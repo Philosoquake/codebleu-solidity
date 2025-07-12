@@ -13,6 +13,7 @@ from .parser import (
     DFG_python,
     DFG_ruby,
     DFG_rust,
+    DFG_solidity,
     index_to_code_token,
     remove_comments_and_docstrings,
     tree_to_token_index,
@@ -30,14 +31,15 @@ dfg_function = {
     "c": DFG_csharp,  # XLCoST uses C# parser for C
     "cpp": DFG_csharp,  # XLCoST uses C# parser for C++
     "rust": DFG_rust,
+    "solidity": DFG_solidity,
 }
 
 
-def calc_dataflow_match(references, candidate, lang, langso_so_file):
-    return corpus_dataflow_match([references], [candidate], lang, langso_so_file)
+def calc_dataflow_match(references, candidate, lang, langso_so_file, keywords=None):
+    return corpus_dataflow_match([references], [candidate], lang, langso_so_file, keywords)
 
 
-def corpus_dataflow_match(references, candidates, lang, tree_sitter_language=None):
+def corpus_dataflow_match(references, candidates, lang, tree_sitter_language=None,keywords=None):
     if not tree_sitter_language:
         tree_sitter_language = get_tree_sitter_language(lang)
 
@@ -51,17 +53,9 @@ def corpus_dataflow_match(references, candidates, lang, tree_sitter_language=Non
         references_sample = references[i]
         candidate = candidates[i]
         for reference in references_sample:
-            try:
-                candidate = remove_comments_and_docstrings(candidate, lang)
-            except Exception:
-                pass
-            try:
-                reference = remove_comments_and_docstrings(reference, lang)
-            except Exception:
-                pass
-
-            cand_dfg = get_data_flow(candidate, parser)
-            ref_dfg = get_data_flow(reference, parser)
+            # Comments are now removed centrally in calc_codebleu function
+            cand_dfg = get_data_flow(candidate, parser, keywords)
+            ref_dfg = get_data_flow(reference, parser, keywords)
 
             normalized_cand_dfg = normalize_dataflow(cand_dfg)
             normalized_ref_dfg = normalize_dataflow(ref_dfg)
@@ -82,7 +76,7 @@ def corpus_dataflow_match(references, candidates, lang, tree_sitter_language=Non
     return score
 
 
-def get_data_flow(code, parser):
+def get_data_flow(code, parser, keywords=None):
     try:
         tree = parser[0].parse(bytes(code, "utf8"))
         root_node = tree.root_node
@@ -103,6 +97,20 @@ def get_data_flow(code, parser):
                 indexs.add(d[1])
             for x in d[-1]:
                 indexs.add(x)
+        
+        # Also include identifiers that are used in expressions (even without explicit dependencies)
+        # but exclude pragma directives and contract-level identifiers using generic patterns
+        for d in DFG:
+            if d[2] == "comesFrom" and len(d[-1]) == 0:
+                identifier = d[0]
+                
+                # Skip if it's likely a pragma directive or contract-level element
+                if _is_structural_identifier(identifier, keywords):
+                    continue
+                    
+                # Include if it's likely a function-level variable or parameter
+                indexs.add(d[1])
+        
         new_DFG = []
         for d in DFG:
             if d[1] in indexs:
@@ -148,6 +156,61 @@ def normalize_dataflow_item(dataflow_item):
     norm_par_vars_name_list = [norm_names[x] for x in par_vars_name_list]
 
     return (norm_var_name, relationship, norm_par_vars_name_list)
+
+
+def _is_structural_identifier(identifier, keywords=None):
+    """
+    Determine if an identifier is a structural element (pragma, contract, etc.) 
+    that should be excluded from dataflow analysis.
+    
+    Args:
+        identifier: The identifier string to check
+        keywords: Optional set/list of language-specific keywords to exclude
+        
+    Returns:
+        bool: True if the identifier should be excluded from dataflow analysis
+    """
+    # Skip empty or whitespace-only identifiers
+    if not identifier or not identifier.strip():
+        return True
+    
+    # Use passed keywords if provided, otherwise use default patterns
+    if keywords is not None:
+        # Convert to lowercase for case-insensitive matching
+        if isinstance(keywords, (list, tuple)):
+            keywords_lower = [k.lower() for k in keywords]
+        else:
+            keywords_lower = [k.lower() for k in keywords] if hasattr(keywords, '__iter__') else []
+        
+        if identifier.lower() in keywords_lower:
+            return True
+    
+    # These patterns are applied regardless of whether keywords are provided
+    # Skip version specifiers and operators (e.g., '^', '>=', '0.8.0', '0.7.0')
+    if identifier.startswith(('^', '>=', '<=', '>', '<', '=')):
+        return True
+    
+    # Skip version numbers (pattern: starts with digit and contains dots)
+    if identifier and identifier[0].isdigit() and '.' in identifier:
+        return True
+    
+    # Skip operators and punctuation
+    operators = {'+', '-', '*', '/', '%', '==', '!=', '<', '>', '<=', '>=', 
+                '&&', '||', '!', '&', '|', '^', '<<', '>>', '~', 
+                '(', ')', '{', '}', '[', ']', ';', ',', '.', ':', '?'}
+    if identifier in operators:
+        return True
+    
+    # Skip license identifiers (common in SPDX comments)
+    if identifier.upper().startswith('SPDX-') or identifier.upper() in ['MIT', 'GPL', 'LGPL', 'BSD', 'APACHE']:
+        return True
+    
+    # Skip single character identifiers that are likely operators or punctuation
+    if len(identifier) == 1 and not identifier.isalnum():
+        return True
+    
+    # If none of the above, it's likely a function-level identifier
+    return False
 
 
 def normalize_dataflow(dataflow):

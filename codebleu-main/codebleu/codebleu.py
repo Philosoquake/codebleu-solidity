@@ -41,14 +41,40 @@ def calc_codebleu(
     references = [[x.strip() for x in ref] if isinstance(ref, list) else [ref.strip()] for ref in references]
     hypothesis = [x.strip() for x in predictions]
 
+    # remove comments from all source code to ensure consistency across all metrics
+    from .parser import remove_comments_and_docstrings
+    
+    # Remove comments from hypothesis
+    clean_hypothesis = []
+    for hyp in hypothesis:
+        try:
+            clean_hyp = remove_comments_and_docstrings(hyp, lang)
+            clean_hypothesis.append(clean_hyp)
+        except Exception:
+            # If comment removal fails, use original
+            clean_hypothesis.append(hyp)
+    
+    # Remove comments from references
+    clean_references = []
+    for ref_list in references:
+        clean_ref_list = []
+        for ref in ref_list:
+            try:
+                clean_ref = remove_comments_and_docstrings(ref, lang)
+                clean_ref_list.append(clean_ref)
+            except Exception:
+                # If comment removal fails, use original
+                clean_ref_list.append(ref)
+        clean_references.append(clean_ref_list)
+
     # calculate ngram match (BLEU)
     if tokenizer is None:
 
         def tokenizer(s):
             return s.split()
 
-    tokenized_hyps = [tokenizer(x) for x in hypothesis]
-    tokenized_refs = [[tokenizer(x) for x in reference] for reference in references]
+    tokenized_hyps = [tokenizer(x) for x in clean_hypothesis]
+    tokenized_refs = [[tokenizer(x) for x in reference] for reference in clean_references]
 
     ngram_match_score = bleu.corpus_bleu(tokenized_refs, tokenized_hyps)
 
@@ -72,7 +98,7 @@ def calc_codebleu(
         # get the tree-sitter language for a given language
         tree_sitter_language = get_tree_sitter_language(lang)
         syntax_match_score = syntax_match.corpus_syntax_match(
-            references, hypothesis, lang, tree_sitter_language=tree_sitter_language
+            clean_references, clean_hypothesis, lang, tree_sitter_language=tree_sitter_language
         )
     except Exception as e:
         print(f"Warning: Syntax match calculation failed for {lang}: {e}")
@@ -85,7 +111,7 @@ def calc_codebleu(
         if 'tree_sitter_language' not in locals():
             tree_sitter_language = get_tree_sitter_language(lang)
         dataflow_match_score = dataflow_match.corpus_dataflow_match(
-            references, hypothesis, lang, tree_sitter_language=tree_sitter_language
+            clean_references, clean_hypothesis, lang, tree_sitter_language=tree_sitter_language,keywords=keywords
         )
     except Exception as e:
         print(f"Warning: Dataflow match calculation failed for {lang}: {e}")

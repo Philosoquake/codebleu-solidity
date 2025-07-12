@@ -11,7 +11,6 @@ from .parser import (
     DFG_php,
     DFG_python,
     DFG_ruby,
-    remove_comments_and_docstrings,
 )
 from .utils import get_tree_sitter_language
 
@@ -35,58 +34,74 @@ def corpus_syntax_match(references, candidates, lang, tree_sitter_language=None)
         tree_sitter_language = get_tree_sitter_language(lang)
 
     parser = Parser()
-    parser.set_language(tree_sitter_language)
-    match_count = 0
-    match_count_candidate_to_reference = 0
-    total_count = 0
+    parser.language = tree_sitter_language
+    total_candidate_matches = 0
+    total_reference_subtrees = 0
 
     for i in range(len(candidates)):
         references_sample = references[i]
         candidate = candidates[i]
+        
+        # Process candidate once
+        # Comments are now removed centrally in calc_codebleu function
+        candidate_tree = parser.parse(bytes(candidate, "utf8")).root_node
+        cand_subtrees = get_structural_subtrees(candidate_tree)
+        
+        # Process all references for this candidate
+        all_ref_subtrees = set()
         for reference in references_sample:
-            # For Solidity, skip comment/docstring removal (regex may break code structure)
-            if lang.lower() != "solidity":
-                try:
-                    candidate = remove_comments_and_docstrings(candidate, lang)
-                except Exception:
-                    pass
-                try:
-                    reference = remove_comments_and_docstrings(reference, lang)
-                except Exception:
-                    pass
-            # Parse code
-            candidate_tree = parser.parse(bytes(candidate, "utf8")).root_node
+            # Comments are now removed centrally in calc_codebleu function
             reference_tree = parser.parse(bytes(reference, "utf8")).root_node
-            # Debug: print the S-expression of the trees
-            print(f"[DEBUG] Candidate tree SEXP: {candidate_tree.sexp()}")
-            print(f"[DEBUG] Reference tree SEXP: {reference_tree.sexp()}")
-            def get_all_sub_trees(root_node):
-                node_stack = []
-                sub_tree_sexp_list = []
-                depth = 1
-                node_stack.append([root_node, depth])
-                while len(node_stack) != 0:
-                    cur_node, cur_depth = node_stack.pop()
-                    # For Solidity, use S-expression for subtree comparison
-                    sub_tree_sexp_list.append([cur_node.sexp() if hasattr(cur_node, 'sexp') else str(cur_node), cur_depth])
-                    for child_node in cur_node.children:
-                        if len(child_node.children) != 0:
-                            depth = cur_depth + 1
-                            node_stack.append([child_node, depth])
-                return sub_tree_sexp_list
-            cand_sexps = [x[0] for x in get_all_sub_trees(candidate_tree)]
-            ref_sexps = [x[0] for x in get_all_sub_trees(reference_tree)]
-            # Fallback: if trees are trivial, skip scoring
-            if not cand_sexps or not ref_sexps or (len(cand_sexps) == 1 and len(ref_sexps) == 1):
-                print("[DEBUG] Trivial or empty tree detected, skipping this pair.")
-                continue
-            for sub_tree in ref_sexps:
-                if sub_tree in cand_sexps:
-                    match_count += 1
-            for sub_tree in cand_sexps:
-                if sub_tree in ref_sexps:
-                    match_count_candidate_to_reference += 1
-            total_count += len(ref_sexps)
-    score = match_count / total_count if total_count > 0 else 0.0
-    print(f"[DEBUG] Syntax match score: {score} (matches: {match_count}, total: {total_count})")
-    return score
+            ref_subtrees = get_structural_subtrees(reference_tree)
+            all_ref_subtrees.update(ref_subtrees)
+        
+        # Count matches: candidate subtrees that appear in any reference
+        candidate_matches = sum(1 for subtree in cand_subtrees if subtree in all_ref_subtrees)
+        
+        total_candidate_matches += candidate_matches
+        total_reference_subtrees += len(all_ref_subtrees)
+
+    if total_reference_subtrees == 0:
+        return 0.0
+    
+    return total_candidate_matches / total_reference_subtrees
+
+
+def get_structural_subtrees(root_node):
+    """Extract structural subtrees, excluding leaf nodes and focusing on syntax structure"""
+    subtrees = set()
+    
+    def traverse(node):
+        # Skip leaf nodes (no children)
+        if len(node.children) == 0:
+            return
+        
+        # Create structural representation (type only, not content)
+        # This focuses on syntax structure, not variable names/literals
+        structural_repr = create_structural_representation(node)
+        subtrees.add(structural_repr)
+        
+        # Recursively process children
+        for child in node.children:
+            traverse(child)
+    
+    traverse(root_node)
+    return subtrees
+
+
+def create_structural_representation(node):
+    """Create a structural representation focusing on syntax, not content"""
+    # Use node type instead of full string representation
+    # This excludes variable names and literals as per paper
+    if len(node.children) == 0:
+        return node.type
+    
+    # Create hierarchical structure representation
+    children_types = []
+    for child in node.children:
+        if len(child.children) > 0:  # Only include non-leaf children
+            children_types.append(create_structural_representation(child))
+        else:
+            children_types.append(child.type)  # Leaf nodes just contribute their type
+    
+    return f"({node.type} {' '.join(children_types)})"

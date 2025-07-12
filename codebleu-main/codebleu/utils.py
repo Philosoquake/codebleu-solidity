@@ -7,7 +7,7 @@
 
 from itertools import chain
 
-from tree_sitter import Language, Parser
+from tree_sitter import Language
 
 AVAILABLE_LANGS = [
     "java",

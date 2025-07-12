@@ -1385,3 +1385,353 @@ def DFG_rust(root_node, index_to_code, states):
                 DFG += temp
 
         return sorted(DFG, key=lambda x: x[1]), states
+
+
+def DFG_solidity(root_node, index_to_code, states):
+    # Solidity-specific statement types
+    assignment = ["assignment_operator", "augmented_assignment_expression", "for_statement"]
+    if_statement = ["if_statement", "conditional_expression"]
+    for_statement = ["for_statement"]
+    while_statement = ["while_statement", "do_while_statement"]
+    do_first_statement = ["for_statement"]  # for loop initialization
+    def_statement = ["variable_declaration", "parameter_declaration", "function_definition"]
+    modifier_statement = ["modifier_definition"]
+    event_statement = ["event_definition"]
+
+    states = states.copy()
+
+    # Handle leaf nodes (literals, identifiers)
+    if (
+            len(root_node.children) == 0 or root_node.type in [
+        "string_literal", "number_literal", "boolean_literal", "address_literal",
+        "hex_string_literal", "unicode_string_literal", "comment"
+    ]
+    ) and root_node.type != "comment":
+        idx, code = index_to_code[(root_node.start_point, root_node.end_point)]
+        if root_node.type == code:
+            return [], states
+        elif code in states:
+            return [(code, idx, "comesFrom", [code], states[code].copy())], states
+        else:
+            if root_node.type == "identifier":
+                states[code] = [idx]
+            return [(code, idx, "comesFrom", [], [])], states
+
+    # Handle variable declarations and function parameters
+    elif root_node.type in def_statement:
+        if root_node.type == "variable_declaration":
+            name = root_node.child_by_field_name("name")
+            value = root_node.child_by_field_name("value")
+        elif root_node.type == "parameter_declaration":
+            name = root_node.child_by_field_name("name")
+            value = None  # Parameters don't have initial values in declaration
+        elif root_node.type == "function_definition":
+            # Handle function definition separately
+            name = root_node.child_by_field_name("name")
+            parameters = root_node.child_by_field_name("parameters")
+            body = root_node.child_by_field_name("body")
+            DFG = []
+
+            # Process parameters first
+            if parameters:
+                temp, states = DFG_solidity(parameters, index_to_code, states)
+                DFG += temp
+
+            # Process function body
+            if body:
+                temp, states = DFG_solidity(body, index_to_code, states)
+                DFG += temp
+
+            return sorted(DFG, key=lambda x: x[1]), states
+
+        DFG = []
+        if value is None:
+            indexs = tree_to_variable_index(name, index_to_code)
+            for index in indexs:
+                idx, code = index_to_code[index]
+                DFG.append((code, idx, "comesFrom", [], []))
+                states[code] = [idx]
+            return sorted(DFG, key=lambda x: x[1]), states
+        else:
+            name_indexs = tree_to_variable_index(name, index_to_code)
+            value_indexs = tree_to_variable_index(value, index_to_code)
+            temp, states = DFG_solidity(value, index_to_code, states)
+            DFG += temp
+            for index1 in name_indexs:
+                idx1, code1 = index_to_code[index1]
+                for index2 in value_indexs:
+                    idx2, code2 = index_to_code[index2]
+                    DFG.append((code1, idx1, "comesFrom", [code2], [idx2]))
+                states[code1] = [idx1]
+            return sorted(DFG, key=lambda x: x[1]), states
+
+    # Handle assignments (including for loop assignments)
+    elif root_node.type in assignment:
+        if root_node.type == "for_statement":
+            # Handle for loop: for (init; condition; update)
+            init_node = root_node.child_by_field_name("init")
+            condition_node = root_node.child_by_field_name("condition")
+            update_node = root_node.child_by_field_name("update")
+
+            if init_node and init_node.type in ["variable_declaration", "assignment_operator"]:
+                right_nodes = [init_node.child_by_field_name("value") or init_node.child_by_field_name("right")]
+                left_nodes = [init_node.child_by_field_name("name") or init_node.child_by_field_name("left")]
+            else:
+                return [], states
+        else:
+            # Regular assignment
+            if root_node.child_by_field_name("right") is None:
+                return [], states
+            left_nodes = [root_node.child_by_field_name("left")]
+            right_nodes = [root_node.child_by_field_name("right")]
+
+            # Handle multiple assignment (less common in Solidity)
+            if hasattr(root_node.child_by_field_name("left"), 'children'):
+                left_children = [x for x in root_node.child_by_field_name("left").children if x.type != ","]
+                if len(left_children) > 1:
+                    left_nodes = left_children
+
+            if hasattr(root_node.child_by_field_name("right"), 'children'):
+                right_children = [x for x in root_node.child_by_field_name("right").children if x.type != ","]
+                if len(right_children) > 1:
+                    right_nodes = right_children
+
+        DFG = []
+        # Process right-hand side first
+        for node in right_nodes:
+            if node:
+                temp, states = DFG_solidity(node, index_to_code, states)
+                DFG += temp
+
+        # Create data flow relationships
+        for left_node, right_node in zip(left_nodes, right_nodes):
+            if left_node and right_node:
+                left_tokens_index = tree_to_variable_index(left_node, index_to_code)
+                right_tokens_index = tree_to_variable_index(right_node, index_to_code)
+                temp = []
+                for token1_index in left_tokens_index:
+                    idx1, code1 = index_to_code[token1_index]
+                    temp.append(
+                        (
+                            code1,
+                            idx1,
+                            "computedFrom",
+                            [index_to_code[x][1] for x in right_tokens_index],
+                            [index_to_code[x][0] for x in right_tokens_index],
+                        )
+                    )
+                    states[code1] = [idx1]
+                DFG += temp
+        return sorted(DFG, key=lambda x: x[1]), states
+
+    # Handle if statements
+    elif root_node.type in if_statement:
+        DFG = []
+        current_states = states.copy()
+        others_states = []
+        tag = False
+
+        # Check for else clause
+        for child in root_node.children:
+            if child.type == "else_clause":
+                tag = True
+                break
+
+        for child in root_node.children:
+            if child.type == "else_clause":
+                temp, new_states = DFG_solidity(child, index_to_code, states)
+                DFG += temp
+                others_states.append(new_states)
+            else:
+                temp, current_states = DFG_solidity(child, index_to_code, current_states)
+                DFG += temp
+
+        others_states.append(current_states)
+        if tag is False:
+            others_states.append(states)
+
+        # Merge states from all branches
+        new_states = {}
+        for dic in others_states:
+            for key in dic:
+                if key not in new_states:
+                    new_states[key] = dic[key].copy()
+                else:
+                    new_states[key] += dic[key]
+        for key in new_states:
+            new_states[key] = sorted(list(set(new_states[key])))
+        return sorted(DFG, key=lambda x: x[1]), new_states
+
+    # Handle for statements
+    elif root_node.type in for_statement:
+        DFG = []
+        # Process for loop twice to handle dependencies
+        for i in range(2):
+            init_node = root_node.child_by_field_name("init")
+            condition_node = root_node.child_by_field_name("condition")
+            update_node = root_node.child_by_field_name("update")
+            body_node = root_node.child_by_field_name("body")
+
+            # Process initialization
+            if init_node:
+                temp, states = DFG_solidity(init_node, index_to_code, states)
+                DFG += temp
+
+            # Process condition
+            if condition_node:
+                temp, states = DFG_solidity(condition_node, index_to_code, states)
+                DFG += temp
+
+            # Process body
+            if body_node:
+                temp, states = DFG_solidity(body_node, index_to_code, states)
+                DFG += temp
+
+            # Process update
+            if update_node:
+                temp, states = DFG_solidity(update_node, index_to_code, states)
+                DFG += temp
+
+        # Deduplicate DFG entries
+        dic = {}
+        for x in DFG:
+            if (x[0], x[1], x[2]) not in dic:
+                dic[(x[0], x[1], x[2])] = [x[3], x[4]]
+            else:
+                dic[(x[0], x[1], x[2])][0] = list(set(dic[(x[0], x[1], x[2])][0] + x[3]))
+                dic[(x[0], x[1], x[2])][1] = sorted(list(set(dic[(x[0], x[1], x[2])][1] + x[4])))
+        DFG = [(x[0], x[1], x[2], y[0], y[1]) for x, y in sorted(dic.items(), key=lambda t: t[0][1])]
+        return sorted(DFG, key=lambda x: x[1]), states
+
+    # Handle while and do-while statements
+    elif root_node.type in while_statement:
+        DFG = []
+        # Process twice to handle loop dependencies
+        for i in range(2):
+            for child in root_node.children:
+                temp, states = DFG_solidity(child, index_to_code, states)
+                DFG += temp
+
+        # Deduplicate DFG entries
+        dic = {}
+        for x in DFG:
+            if (x[0], x[1], x[2]) not in dic:
+                dic[(x[0], x[1], x[2])] = [x[3], x[4]]
+            else:
+                dic[(x[0], x[1], x[2])][0] = list(set(dic[(x[0], x[1], x[2])][0] + x[3]))
+                dic[(x[0], x[1], x[2])][1] = sorted(list(set(dic[(x[0], x[1], x[2])][1] + x[4])))
+        DFG = [(x[0], x[1], x[2], y[0], y[1]) for x, y in sorted(dic.items(), key=lambda t: t[0][1])]
+        return sorted(DFG, key=lambda x: x[1]), states
+
+    # Handle modifier definitions
+    elif root_node.type in modifier_statement:
+        DFG = []
+        # Process modifier parameters and body
+        for child in root_node.children:
+            temp, states = DFG_solidity(child, index_to_code, states)
+            DFG += temp
+        return sorted(DFG, key=lambda x: x[1]), states
+
+    # Handle event definitions
+    elif root_node.type in event_statement:
+        DFG = []
+        # Process event parameters
+        for child in root_node.children:
+            temp, states = DFG_solidity(child, index_to_code, states)
+            DFG += temp
+        return sorted(DFG, key=lambda x: x[1]), states
+
+    # Handle return statements
+    elif root_node.type == "return_statement":
+        DFG = []
+        # Process the return expression to capture dataflow
+        for child in root_node.children:
+            if child.type != "return" and child.type != ";":
+                temp, states = DFG_solidity(child, index_to_code, states)
+                DFG += temp
+        return sorted(DFG, key=lambda x: x[1]), states
+
+    # Handle binary expressions
+    elif root_node.type == "binary_expression":
+        DFG = []
+        # Process both operands
+        for child in root_node.children:
+            if child.type == "identifier":
+                # This is a variable being used in the expression
+                idx, code = index_to_code[(child.start_point, child.end_point)]
+                if code in states:
+                    DFG.append((code, idx, "comesFrom", [code], states[code].copy()))
+                else:
+                    DFG.append((code, idx, "comesFrom", [], []))
+                    states[code] = [idx]
+            elif child.type not in ["+", "-", "*", "/", "%", "==", "!=", "<", ">", "<=", ">=", "&&", "||", "&", "|", "^", "<<", ">>", "**"]:
+                # Process non-operator children
+                temp, states = DFG_solidity(child, index_to_code, states)
+                DFG += temp
+        return sorted(DFG, key=lambda x: x[1]), states
+
+    # Handle general expressions (including parenthesized expressions)
+    elif root_node.type == "expression" or root_node.type == "parenthesized_expression":
+        DFG = []
+        # Process all children to capture nested expressions
+        for child in root_node.children:
+            if child.type not in ["(", ")"]:  # Skip parentheses
+                temp, states = DFG_solidity(child, index_to_code, states)
+                DFG += temp
+        return sorted(DFG, key=lambda x: x[1]), states
+
+    # Handle variable declaration statements
+    elif root_node.type == "variable_declaration_statement":
+        DFG = []
+        # Find the variable declaration and assignment
+        var_decl = None
+        assignment_expr = None
+        
+        for child in root_node.children:
+            if child.type == "variable_declaration":
+                var_decl = child
+            elif child.type == "expression" or child.type == "binary_expression":
+                assignment_expr = child
+        
+        if var_decl and assignment_expr:
+            # Get variable name
+            var_name = None
+            for child in var_decl.children:
+                if child.type == "identifier":
+                    var_name = child
+                    break
+            
+            if var_name:
+                # Process the assignment expression first
+                temp, states = DFG_solidity(assignment_expr, index_to_code, states)
+                DFG += temp
+                
+                # Create dataflow relationship
+                name_idx, name_code = index_to_code[(var_name.start_point, var_name.end_point)]
+                value_indexs = tree_to_variable_index(assignment_expr, index_to_code)
+                
+                for value_idx in value_indexs:
+                    val_idx, val_code = index_to_code[value_idx]
+                    if val_code in states:
+                        DFG.append((name_code, name_idx, "comesFrom", [val_code], [val_idx]))
+                
+                states[name_code] = [name_idx]
+        
+        return sorted(DFG, key=lambda x: x[1]), states
+
+    # Default case: process all children
+    else:
+        DFG = []
+        # Process do_first_statement nodes first (for loop initialization)
+        for child in root_node.children:
+            if child.type in do_first_statement:
+                temp, states = DFG_solidity(child, index_to_code, states)
+                DFG += temp
+
+        # Process remaining children
+        for child in root_node.children:
+            if child.type not in do_first_statement:
+                temp, states = DFG_solidity(child, index_to_code, states)
+                DFG += temp
+
+        return sorted(DFG, key=lambda x: x[1]), states

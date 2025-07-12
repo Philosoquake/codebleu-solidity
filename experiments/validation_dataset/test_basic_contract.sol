@@ -1,97 +1,64 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-/**
- * @title SimpleStorage
- * @dev A basic storage contract for testing CodeBLEU validation
- * This contract demonstrates basic Solidity patterns and best practices
- */
-contract SimpleStorage {
-    // State variables
-    uint256 private storedData;
-    address public owner;
-    mapping(address => uint256) public userData;
-    
-    // Events
-    event DataStored(address indexed from, uint256 value);
-    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
-    
-    // Modifiers
-    modifier onlyOwner() {
-        require(msg.sender == owner, "Only owner can call this function");
-        _;
+/// @title Improved ERC20 Token
+/// @notice Mimics standard ERC20 behavior with slight variations
+contract ImprovedERC20 {
+    string public tokenName = "ReferenceToken";
+    string public tokenSymbol = "RFT";
+    uint8 public tokenDecimals = 18;
+    uint256 public tokenSupply;
+
+    mapping(address => uint256) public balances;
+    mapping(address => mapping(address => uint256)) public allowances;
+
+    event Transfer(address indexed sender, address indexed receiver, uint256 amount);
+    event Approval(address indexed owner, address indexed delegate, uint256 value);
+
+    constructor(uint256 initialAmount) {
+        tokenSupply = initialAmount * 10 ** uint256(tokenDecimals);
+        balances[msg.sender] = tokenSupply;
     }
-    
-    modifier validValue(uint256 _value) {
-        require(_value > 0, "Value must be greater than 0");
-        _;
+
+    function transfer(address receiver, uint256 amount) external returns (bool) {
+        require(balances[msg.sender] >= amount, "Not enough balance");
+        _executeTransfer(msg.sender, receiver, amount);
+        return true;
     }
-    
-    /**
-     * @dev Constructor sets the initial owner
-     */
-    constructor() {
-        owner = msg.sender;
-        storedData = 0;
+
+    function approve(address delegate, uint256 value) external returns (bool) {
+        allowances[msg.sender][delegate] = value;
+        emit Approval(msg.sender, delegate, value);
+        return true;
     }
-    
-    /**
-     * @dev Store a new value
-     * @param _value The value to store
-     */
-    function set(uint256 _value) public validValue(_value) {
-        storedData = _value;
-        userData[msg.sender] = _value;
-        emit DataStored(msg.sender, _value);
+
+    function transferFrom(address from, address to, uint256 amount) external returns (bool) {
+        uint256 permitted = allowances[from][msg.sender];
+        require(permitted >= amount, "Allowance too low");
+        require(balances[from] >= amount, "Insufficient balance");
+
+        allowances[from][msg.sender] = permitted - amount;
+        _executeTransfer(from, to, amount);
+        return true;
     }
-    
-    /**
-     * @dev Retrieve the stored value
-     * @return The stored value
-     */
-    function get() public view returns (uint256) {
-        return storedData;
+
+    function _executeTransfer(address sender, address recipient, uint256 value) internal {
+        require(recipient != address(0), "Recipient cannot be zero");
+
+        balances[sender] -= value;
+        balances[recipient] += value;
+        emit Transfer(sender, recipient, value);
     }
-    
-    /**
-     * @dev Get user's stored data
-     * @param _user The user address
-     * @return The user's stored value
-     */
-    function getUserData(address _user) public view returns (uint256) {
-        return userData[_user];
+
+    function totalSupply() external view returns (uint256) {
+        return tokenSupply;
     }
-    
-    /**
-     * @dev Transfer ownership to a new address
-     * @param _newOwner The new owner address
-     */
-    function transferOwnership(address _newOwner) public onlyOwner {
-        require(_newOwner != address(0), "New owner cannot be zero address");
-        address oldOwner = owner;
-        owner = _newOwner;
-        emit OwnershipTransferred(oldOwner, _newOwner);
+
+    function balanceOf(address account) external view returns (uint256) {
+        return balances[account];
     }
-    
-    /**
-     * @dev Emergency function to reset data (owner only)
-     */
-    function emergencyReset() public onlyOwner {
-        storedData = 0;
-        emit DataStored(msg.sender, 0);
+
+    function allowance(address owner, address spender) external view returns (uint256) {
+        return allowances[owner][spender];
     }
-    
-    /**
-     * @dev Fallback function
-     */
-    fallback() external payable {
-        revert("Function not found");
-    }
-    
-    /**
-     * @dev Receive function
-     */
-    receive() external payable {
-        // Accept ETH
-    }
-} 
+}
