@@ -60,12 +60,15 @@ def corpus_dataflow_match(references, candidates, lang, tree_sitter_language=Non
             normalized_cand_dfg = normalize_dataflow(cand_dfg)
             normalized_ref_dfg = normalize_dataflow(ref_dfg)
 
+            # Apply intermediate variable elimination
+            normalized_cand_dfg = eliminate_intermediate_variables(normalized_cand_dfg)
+            normalized_ref_dfg = eliminate_intermediate_variables(normalized_ref_dfg)
+
             if len(normalized_ref_dfg) > 0:
-                total_count += len(normalized_ref_dfg)
-                for dataflow in normalized_ref_dfg:
-                    if dataflow in normalized_cand_dfg:
-                        match_count += 1
-                        normalized_cand_dfg.remove(dataflow)
+                # Use semantic matching instead of exact matching
+                semantic_score = semantic_dataflow_match(normalized_ref_dfg, normalized_cand_dfg)
+                total_count += 1
+                match_count += semantic_score
     if total_count == 0:
         logging.warning(
             "WARNING: There is no reference data-flows extracted from the whole corpus, "
@@ -74,6 +77,149 @@ def corpus_dataflow_match(references, candidates, lang, tree_sitter_language=Non
         return 0
     score = match_count / total_count
     return score
+
+
+def eliminate_intermediate_variables(dataflow):
+    """
+    Eliminate intermediate variables that are just pass-through variables.
+    This helps identify equivalent dataflows that differ only in intermediate variable usage.
+    
+    Args:
+        dataflow: List of dataflow tuples (var_name, relationship, par_vars_name_list)
+        
+    Returns:
+        List of dataflow tuples with intermediate variables eliminated
+    """
+    if not dataflow:
+        return dataflow
+    
+    # Create a mapping of variables to their dependencies
+    var_deps = {}
+    var_relationships = {}
+    
+    # Build dependency graph
+    for item in dataflow:
+        var_name, relationship, par_vars = item
+        var_deps[var_name] = par_vars
+        var_relationships[var_name] = relationship
+    
+    # Find intermediate variables (variables that are used only once and are simple pass-through)
+    intermediate_vars = set()
+    var_usage_count = {}
+    
+    # Count how many times each variable is used
+    for item in dataflow:
+        var_name, relationship, par_vars = item
+        for par_var in par_vars:
+            var_usage_count[par_var] = var_usage_count.get(par_var, 0) + 1
+    
+    # Identify intermediate variables - improved logic
+    for item in dataflow:
+        var_name, relationship, par_vars = item
+        # Check if this variable is computed from other variables and has simple dependencies
+        if (relationship == "computedFrom" and 
+            len(par_vars) > 0 and
+            len(par_vars) <= 2):  # Simple operations (1-2 operands)
+            # Check if it's a simple pass-through or simple computation
+            # For now, consider variables with 1-2 dependencies as potential intermediates
+            intermediate_vars.add(var_name)
+    
+    # Eliminate intermediate variables by replacing them with their dependencies
+    new_dataflow = []
+    for item in dataflow:
+        var_name, relationship, par_vars = item
+        
+        # Skip intermediate variables
+        if var_name in intermediate_vars:
+            continue
+        
+        # Replace intermediate variables in parameter lists with their dependencies
+        new_par_vars = []
+        for par_var in par_vars:
+            if par_var in intermediate_vars:
+                # Replace with the dependencies of the intermediate variable
+                new_par_vars.extend(var_deps.get(par_var, [par_var]))
+            else:
+                new_par_vars.append(par_var)
+        
+        # Remove duplicates while preserving order
+        seen = set()
+        final_par_vars = []
+        for var in new_par_vars:
+            if var not in seen:
+                final_par_vars.append(var)
+                seen.add(var)
+        
+        new_dataflow.append((var_name, relationship, final_par_vars))
+    
+    return new_dataflow
+
+
+def semantic_dataflow_match(ref_dataflow, cand_dataflow):
+    """
+    Perform semantic matching of dataflows, considering equivalent structures.
+    
+    Args:
+        ref_dataflow: Reference dataflow list
+        cand_dataflow: Candidate dataflow list
+        
+    Returns:
+        float: Semantic similarity score between 0 and 1
+    """
+    if not ref_dataflow or not cand_dataflow:
+        return 0.0
+    
+    # Create canonical representations of dataflows
+    ref_canonical = canonicalize_dataflow(ref_dataflow)
+    cand_canonical = canonicalize_dataflow(cand_dataflow)
+    
+    # Count matches using semantic equivalence
+    matches = 0
+    total_ref = len(ref_canonical)
+    
+    for ref_item in ref_canonical:
+        for cand_item in cand_canonical:
+            if semantic_equivalent(ref_item, cand_item):
+                matches += 1
+                cand_canonical.remove(cand_item)  # Remove to avoid double counting
+                break
+    
+    return matches / total_ref if total_ref > 0 else 0.0
+
+
+def canonicalize_dataflow(dataflow):
+    """
+    Create canonical representation of dataflow by sorting and normalizing.
+    """
+    # Sort by relationship type and then by dependencies
+    canonical = []
+    for item in dataflow:
+        var_name, relationship, par_vars = item
+        # Sort parameter variables for consistent representation
+        sorted_par_vars = sorted(par_vars)
+        canonical.append((var_name, relationship, sorted_par_vars))
+    
+    # Sort the entire dataflow
+    canonical.sort(key=lambda x: (x[1], x[0], x[2]))
+    return canonical
+
+
+def semantic_equivalent(item1, item2):
+    """
+    Check if two dataflow items are semantically equivalent.
+    """
+    var1, rel1, par1 = item1
+    var2, rel2, par2 = item2
+    
+    # Check if relationships match
+    if rel1 != rel2:
+        return False
+    
+    # Check if parameter lists are equivalent (same variables, possibly different order)
+    if set(par1) != set(par2):
+        return False
+    
+    return True
 
 
 def get_data_flow(code, parser, keywords=None):

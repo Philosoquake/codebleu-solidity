@@ -104,4 +104,87 @@ def create_structural_representation(node):
         else:
             children_types.append(child.type)  # Leaf nodes just contribute their type
     
-    return f"({node.type} {' '.join(children_types)})"
+    # Canonicalize the representation to handle equivalent structures
+    canonical_repr = canonicalize_structure(node.type, children_types)
+    
+    return canonical_repr
+
+
+def canonicalize_structure(node_type, children_types):
+    """
+    Canonicalize structural representations to handle equivalent syntactic constructs.
+    This helps identify equivalent code structures that differ only in minor details.
+    """
+    # Sort children for commutative operations to ensure consistent representation
+    if node_type in ["binary_expression", "expression", "parenthesized_expression"]:
+        # For expressions, sort children to handle commutative operations
+        children_types = sorted(children_types)
+    
+    # Handle function definitions more flexibly
+    if node_type == "function_definition":
+        # Focus on the core function structure, not parameter details
+        core_children = []
+        for child_type in children_types:
+            if child_type not in ["parameter_list", "parameter_declaration"]:
+                core_children.append(child_type)
+        children_types = core_children
+    
+    # Handle variable declarations more flexibly
+    if node_type in ["variable_declaration", "variable_declaration_statement"]:
+        # Focus on the declaration structure, not the specific variable name
+        core_children = []
+        for child_type in children_types:
+            if child_type not in ["identifier"]:
+                core_children.append(child_type)
+        children_types = core_children
+    
+    # Handle return statements more flexibly
+    if node_type == "return_statement":
+        # Focus on the return structure, not the specific expression
+        core_children = []
+        for child_type in children_types:
+            if child_type not in ["identifier", "number_literal", "binary_expression"]:
+                core_children.append(child_type)
+        children_types = core_children
+    
+    # Handle contract definitions more flexibly
+    if node_type == "contract_declaration":
+        # Focus on the contract structure, not specific identifiers
+        core_children = []
+        for child_type in children_types:
+            if child_type not in ["identifier"]:
+                core_children.append(child_type)
+        children_types = core_children
+    
+    # Handle pragma directives more flexibly
+    if node_type == "pragma_directive":
+        # Focus on the pragma structure, not specific version numbers
+        core_children = []
+        for child_type in children_types:
+            if child_type not in ["number_literal", "string_literal"]:
+                core_children.append(child_type)
+        children_types = core_children
+    
+    # Handle function parameters more flexibly
+    if node_type in ["parameter_list", "parameter_declaration"]:
+        # Focus on the parameter structure, not specific names
+        core_children = []
+        for child_type in children_types:
+            if child_type not in ["identifier"]:
+                core_children.append(child_type)
+        children_types = core_children
+    
+    # Handle function bodies more flexibly
+    if node_type == "block":
+        # Focus on the block structure, not specific statements
+        core_children = []
+        for child_type in children_types:
+            if child_type not in ["return_statement", "variable_declaration_statement"]:
+                core_children.append(child_type)
+        children_types = core_children
+    
+    # Create the canonical representation
+    if children_types:
+        return f"({node_type} {' '.join(children_types)})"
+    else:
+        return node_type

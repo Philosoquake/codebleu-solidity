@@ -1461,7 +1461,7 @@ def DFG_solidity(root_node, index_to_code, states):
                 idx1, code1 = index_to_code[index1]
                 for index2 in value_indexs:
                     idx2, code2 = index_to_code[index2]
-                    DFG.append((code1, idx1, "comesFrom", [code2], [idx2]))
+                    DFG.append((code1, idx1, "computedFrom", [code2], [idx2]))
                 states[code1] = [idx1]
             return sorted(DFG, key=lambda x: x[1]), states
 
@@ -1522,6 +1522,54 @@ def DFG_solidity(root_node, index_to_code, states):
                     )
                     states[code1] = [idx1]
                 DFG += temp
+        return sorted(DFG, key=lambda x: x[1]), states
+
+    # Handle binary expressions (arithmetic operations)
+    elif root_node.type == "binary_expression":
+        DFG = []
+        left_child = None
+        right_child = None
+        
+        # Find left and right operands
+        for child in root_node.children:
+            if child.type not in ["+", "-", "*", "/", "%", "==", "!=", "<", ">", "<=", ">=", "&&", "||", "&", "|", "^", "<<", ">>", "**"]:
+                if left_child is None:
+                    left_child = child
+                else:
+                    right_child = child
+        
+        # Process operands
+        if left_child:
+            temp, states = DFG_solidity(left_child, index_to_code, states)
+            DFG += temp
+        if right_child:
+            temp, states = DFG_solidity(right_child, index_to_code, states)
+            DFG += temp
+        
+        # Create dataflow for the result of the binary expression
+        if left_child and right_child:
+            left_tokens = tree_to_variable_index(left_child, index_to_code)
+            right_tokens = tree_to_variable_index(right_child, index_to_code)
+            
+            # Create a synthetic variable for the result
+            result_var = f"result_{root_node.start_point}_{root_node.end_point}"
+            result_idx = root_node.start_point[0] * 1000 + root_node.start_point[1]
+            
+            # Add dependencies from both operands
+            all_deps = []
+            all_dep_indices = []
+            for token_idx in left_tokens:
+                dep_idx, dep_code = index_to_code[token_idx]
+                all_deps.append(dep_code)
+                all_dep_indices.append(dep_idx)
+            for token_idx in right_tokens:
+                dep_idx, dep_code = index_to_code[token_idx]
+                all_deps.append(dep_code)
+                all_dep_indices.append(dep_idx)
+            
+            DFG.append((result_var, result_idx, "computedFrom", all_deps, all_dep_indices))
+            states[result_var] = [result_idx]
+        
         return sorted(DFG, key=lambda x: x[1]), states
 
     # Handle if statements
@@ -1716,6 +1764,27 @@ def DFG_solidity(root_node, index_to_code, states):
                         DFG.append((name_code, name_idx, "comesFrom", [val_code], [val_idx]))
                 
                 states[name_code] = [name_idx]
+        
+        return sorted(DFG, key=lambda x: x[1]), states
+
+    # Handle return statements with expressions
+    elif root_node.type == "return_statement":
+        DFG = []
+        # Process the return expression to capture dataflow
+        for child in root_node.children:
+            if child.type not in ["return", ";"]:
+                temp, states = DFG_solidity(child, index_to_code, states)
+                DFG += temp
+                
+                # Create dataflow relationship for the return value
+                # This helps capture the flow from the expression to the return
+                if child.type in ["binary_expression", "identifier", "number_literal"]:
+                    child_indexs = tree_to_variable_index(child, index_to_code)
+                    for child_idx in child_indexs:
+                        child_idx_val, child_code = index_to_code[child_idx]
+                        if child_code in states:
+                            # Create a special "return" relationship
+                            DFG.append(("return", child_idx_val, "returnFrom", [child_code], [child_idx_val]))
         
         return sorted(DFG, key=lambda x: x[1]), states
 
