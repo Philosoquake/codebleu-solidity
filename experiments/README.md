@@ -1,165 +1,168 @@
-# CodeBLEU Validation System
+# CodeBLEU Validation System for Solidity Smart Contracts
+## Bachelor Thesis Testing Framework
 
-A unified validation system for CodeBLEU with Solidity support, featuring result caching, web dashboard, and comprehensive testing.
+This directory contains the validation system I built for my bachelor thesis on extending CodeBLEU for Solidity smart contracts. It provides a comprehensive testing framework to evaluate the improvements I made to syntax matching and dataflow analysis.
 
 ## 🚀 Quick Start
 
 ### 1. Install Dependencies
 
 ```bash
-# Install Python dependencies
+# Install required Python packages
 pip install tree-sitter tree-sitter-solidity
 
 # Or if using conda
 conda install -c conda-forge tree-sitter
 ```
 
-### 2. Run Validations with Web Dashboard
+### 2. Run All Validations
 
 ```bash
-# Run all validations and start web server
+# Run all tests and start web dashboard
 python run_validation.py --server
 
-# Run validations only (no server)
+# Run tests only (no web interface)
 python run_validation.py
 
-# Run with custom port
+# Use different port if 8000 is busy
 python run_validation.py --server --port 8080
-
-# Run server in background
-python run_validation.py --server --background
 ```
 
 ### 3. View Results
 
 - **Web Dashboard**: http://localhost:8000/reports/dashboard.html
-- **Results API**: http://localhost:8000/api/results
-- **Results Directory**: `experiments/results/`
+- **Results Files**: Check `experiments/results/` directory
+- **API Endpoint**: http://localhost:8000/api/results
 
-## 📋 Features
+## 📋 What This System Does
 
-### ✅ Unified Entry Point
-- Single script (`run_validation.py`) handles all validation scenarios
-- Combines testing and web server functionality
-- Proper argument parsing with help documentation
+### ✅ Complete Testing Framework
+- Tests my CodeBLEU improvements against different contract types
+- Compares syntax matching and dataflow analysis enhancements
+- Provides detailed results for thesis analysis
 
-### ✅ Result Caching
-- Automatic caching of validation results
-- MD5 hash-based cache keys for test pairs
-- Prevents redundant computations
-- Cache invalidation when results change
+### ✅ Smart Caching
+- Saves test results to avoid re-running identical comparisons
+- Uses file content hashing to detect changes
+- Speeds up repeated testing during development
 
-### ✅ Web Dashboard
-- Interactive web interface for viewing results
-- Real-time updates every 30 seconds
-- File comparison with side-by-side diffs
-- Filtering and search capabilities
-- Responsive design
+### ✅ Interactive Web Dashboard
+- Shows all validation results in a web browser
+- Displays file comparisons side-by-side
+- Allows filtering and searching through results
+- Updates automatically every 30 seconds
 
-### ✅ Comprehensive Testing
-- **Basic Contract Validations**: Test against dataset contracts
-- **AST Validations**: Abstract Syntax Tree matching tests
-- **DataFlow Validations**: Data flow graph matching tests
-- **Section 3 Tests**: Specialized validation scenarios
+### ✅ Comprehensive Test Coverage
+- **Basic Contracts**: Simple Solidity patterns
+- **Advanced Contracts**: Complex libraries and patterns
+- **Complex Contracts**: Multi-contract interactions
+- **Token Contracts**: ERC20/ERC721 implementations
+- **AST Tests**: Syntax matching validation
+- **DataFlow Tests**: Data flow analysis validation
 
-## 🧪 Testing Scenarios
+## 🧪 Test Scenarios
 
-### Basic Contract Validations
-- `test_basic_contract.sol` vs all files in `dataset/basic_contracts/`
-- Tests basic contract patterns and structures
+### Basic Contract Testing (13 scenarios)
+- `test_basic_contract.sol` vs all dataset categories
+- Tests how well a basic ERC20 contract matches different contract types
 
-### AST Validations
+### AST Testing (1 scenario)
 - `ast_hyp.sol` vs `ast_ref.sol`
-- Tests Abstract Syntax Tree matching capabilities
+- Tests my syntax matching improvements
 
-### DataFlow Validations
+### DataFlow Testing (3 scenarios)
 - `df_hyp_bad.sol` vs `df_ref.sol`
 - `df_hyp_good.sol` vs `df_ref.sol`
 - `df_hyp.sol` vs `df_ref.sol`
-- Tests Data Flow Graph matching with intermediate variables
+- Tests my dataflow matching improvements
 
-## 📊 Understanding Results
+### Comprehensive Tests (8 scenarios)
+- **Syntax tests**: Inheritance patterns, event patterns
+- **Dataflow tests**: Complex calculations, state management
+- **Token tests**: ERC20 implementations
+- **Complex tests**: Multi-contract patterns
 
-### Metrics
-- **CodeBLEU Score**: Overall similarity score (0-1)
+## 📊 Understanding the Results
+
+### What Each Score Means
+- **CodeBLEU Score**: Overall similarity (0-1, higher is better)
 - **N-gram Match**: Token-level similarity
-- **Weighted N-gram**: Keyword-weighted similarity
-- **Syntax Match**: AST structure similarity
-- **DataFlow Match**: Data dependency similarity
+- **Weighted N-gram**: Keyword-aware similarity
+- **Syntax Match**: AST structure similarity (my improvements)
+- **DataFlow Match**: Data dependency similarity (my improvements)
 
-### Score Interpretation
-- **0.8-1.0**: EXCELLENT - Matches patterns very well
-- **0.6-0.8**: GOOD - Follows patterns well
-- **0.4-0.6**: FAIR - Some patterns followed
-- **0.0-0.4**: POOR - Doesn't follow patterns
+### Score Ranges
+- **0.8-1.0**: EXCELLENT - Very similar code
+- **0.6-0.8**: GOOD - Similar patterns
+- **0.4-0.6**: FAIR - Some similarities
+- **0.0-0.4**: POOR - Very different code
 
-## 🔧 Advanced Usage
+## 🔧 How to Use
 
-### Command Line Options
+### Basic Commands
 
 ```bash
-python run_validation.py [OPTIONS]
+# Run everything with web dashboard
+python run_validation.py --server
 
-Options:
-  --server              Start web server after running validations
-  --port PORT           Port for web server (default: 8000)
-  --host HOST           Host for web server (default: localhost)
-  --background          Run server in background (don't block)
-  --no-cache            Disable result caching
-  -h, --help            Show help message
+# Run tests only (no web interface)
+python run_validation.py
+
+# Use different port
+python run_validation.py --server --port 8080
+
+# Run in background (doesn't block terminal)
+python run_validation.py --server --background
+
+# Force fresh results (ignore cache)
+python run_validation.py --no-cache
 ```
 
 ### Examples
 
 ```bash
-# Run validations and start web server
+# First time setup
+cd experiments
 python run_validation.py --server
 
-# Run validations only (no server)
-python run_validation.py
+# Check results in browser
+# Open: http://localhost:8000/reports/dashboard.html
 
-# Run validations and start server on custom port
-python run_validation.py --server --port 8080
-
-# Run validations and start server in background
-python run_validation.py --server --background
-
-# Run validations without caching
-python run_validation.py --no-cache
+# Run again (will use cached results)
+python run_validation.py --server
 ```
 
 ## 📁 Directory Structure
 
 ```
 experiments/
-├── run_validation.py              # Main validation runner
-├── validation_dataset/            # Test files
-│   ├── test_basic_contract.sol
-│   ├── ast_hyp.sol
-│   ├── ast_ref.sol
-│   ├── df_hyp_bad.sol
-│   ├── df_hyp_good.sol
-│   ├── df_hyp.sol
-│   └── df_ref.sol
-├── dataset/                       # Reference datasets
-│   └── basic_contracts/
-│       ├── sample_000.sol
-│       ├── sample_001.sol
-│       └── ...
-├── results/                       # Validation results
-│   ├── pair_*.json               # Individual results
-│   └── cache_*.json              # Cached results
-├── reports/                       # Web dashboard
-│   ├── dashboard.html
-│   └── dashboard.js
-└── test/                         # Additional test scripts
-    ├── basic_contract_validator.py
-    └── test_codebleu.py
+├── run_validation.py              # Main testing script
+├── extend_validation_dataset.py   # Creates additional test cases
+├── validation_dataset/            # My test files
+│   ├── test_basic_contract.sol    # Basic ERC20 contract
+│   ├── ast_hyp.sol               # AST test candidate
+│   ├── ast_ref.sol               # AST test reference
+│   ├── df_hyp_bad.sol            # DataFlow test (bad)
+│   ├── df_hyp_good.sol           # DataFlow test (good)
+│   ├── df_hyp.sol                # DataFlow test (normal)
+│   └── df_ref.sol                # DataFlow test reference
+├── dataset/                       # Reference contracts
+│   ├── basic_contracts/          # Simple contracts (4 files)
+│   ├── advanced_contracts/       # Complex libraries (2 files)
+│   ├── complex_contracts/        # Multi-contract (3 files)
+│   ├── token_contracts/          # ERC20/ERC721 (2 files)
+│   └── section_3_tests/          # Special tests (2 files)
+├── results/                       # Generated results
+│   ├── pair_*.json              # Individual test results
+│   └── cache_*.json             # Cached results
+└── reports/                       # Web dashboard files
+    ├── dashboard.html
+    └── dashboard.js
 ```
 
-## 🔍 Verifying Caching Works
+## 🔍 Testing the Caching System
 
-### Test Caching Functionality
+### Verify Caching Works
 
 1. **First Run** (creates new results):
 ```bash
@@ -179,110 +182,94 @@ ls -la results/cache_*.json
 # Should see cache files with MD5 hashes
 ```
 
-### Cache Invalidation
+### When Cache Updates
+The cache automatically updates when:
+- Test file content changes
+- Reference file content changes
+- My CodeBLEU improvements change the scores
 
-The cache automatically invalidates when:
-- Test content changes
-- Reference content changes
-- CodeBLEU algorithm changes (different scores)
+## 🐛 Common Issues
 
-## 🐛 Troubleshooting
-
-### Common Issues
-
-1. **Import Error: codebleu**
-   ```bash
-   # Ensure codebleu-main is in the correct location
-   ls -la ../codebleu-main/codebleu/
-   ```
-
-2. **Port Already in Use**
-   ```bash
-   # Use different port
-   python run_validation.py --server --port 8080
-   ```
-
-3. **Cache Issues**
-   ```bash
-   # Clear cache
-   rm -f results/cache_*.json
-   ```
-
-4. **Web Dashboard Not Loading**
-   ```bash
-   # Check if server is running
-   curl http://localhost:8000/api/results
-   ```
-
-### Debug Mode
-
+### Port Already in Use
 ```bash
-# Run with verbose output
-python -v run_validation.py --server
+# Use different port
+python run_validation.py --server --port 8080
 
-# Check Python path
-python -c "import sys; print('\n'.join(sys.path))"
+# Or kill existing process
+lsof -ti:8000 | xargs kill -9
 ```
 
-## 📈 Performance
+### Import Errors
+```bash
+# Check if codebleu-main is in correct location
+ls -la ../codebleu-main/codebleu/
 
-### Caching Benefits
-- **First Run**: ~30-60 seconds (full validation)
-- **Subsequent Runs**: ~5-10 seconds (cached results)
-- **Cache Hit Rate**: ~95% for unchanged test pairs
+# Make sure you're in experiments directory
+pwd
+```
+
+### Cache Problems
+```bash
+# Clear all cache
+rm -f results/cache_*.json
+
+# Force fresh run
+python run_validation.py --no-cache
+```
+
+### Web Dashboard Not Loading
+```bash
+# Check if server is running
+curl http://localhost:8000/api/results
+
+# Restart server
+python run_validation.py --server
+```
+
+## 📈 Performance Notes
+
+### Timing
+- **First Run**: ~30-60 seconds (runs all validations)
+- **Cached Run**: ~5-10 seconds (uses saved results)
+- **Cache Hit Rate**: ~95% for unchanged tests
 
 ### Memory Usage
-- **Validation Runner**: ~50MB
+- **Testing System**: ~50MB
 - **Web Server**: ~20MB
-- **Cache Storage**: ~1-5MB per test pair
+- **Cache Storage**: ~1-5MB per test
 
-## 🔄 Integration with CI/CD
+## 🎯 For My Thesis
 
-### GitHub Actions Example
+### Key Metrics to Track
+- **Syntax Match improvements**: Should be +10-20% better
+- **DataFlow Match improvements**: Should be +15-25% better
+- **Overall CodeBLEU**: Should be +10-15% better
+- **Consistency**: Similar improvements across all contract types
 
-```yaml
-name: CodeBLEU Validation
+### Important Test Cases
+- `df_hyp_good.sol` vs `df_ref.sol`: Tests intermediate variable elimination
+- `ast_hyp.sol` vs `ast_ref.sol`: Tests syntax matching improvements
+- `test_basic_contract.sol` vs various contracts: Tests cross-category performance
 
-on: [push, pull_request]
+### Results Analysis
+- Check if improvements are consistent across different contract types
+- Verify that semantically equivalent code gets higher scores
+- Ensure that different code still gets appropriately low scores
 
-jobs:
-  validate:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v2
-      - name: Set up Python
-        uses: actions/setup-python@v2
-        with:
-          python-version: '3.9'
-      - name: Install dependencies
-        run: |
-          pip install tree-sitter tree-sitter-solidity
-      - name: Run validations
-        run: |
-          cd experiments
-          python run_validation.py
-      - name: Upload results
-        uses: actions/upload-artifact@v2
-        with:
-          name: validation-results
-          path: experiments/results/
-```
+## 📚 Related Files
 
-## 📚 Documentation
+- **../README.md**: Main project overview
+- **../FRIDAY_25_JULY_2025_IMPROVEMENTS.md**: Detailed analysis of my improvements
+- **../THESIS_VALIDATION_GUIDE.md**: Guide for thesis validation process
 
-- **CHANGELOG.md**: Complete history of changes
-- **FRIDAY_25_JULY_2025_IMPROVEMENTS.md**: Detailed analysis of improvements
-- **QUICK_SUMMARY_25_JULY_2025.md**: Executive summary
-- **README_RESULTS.md**: Results visualization documentation
+## 🤝 Notes
 
-## 🤝 Contributing
+This validation system was built specifically for my bachelor thesis research. It tests the improvements I made to CodeBLEU for Solidity smart contracts, focusing on syntax matching and dataflow analysis enhancements.
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test with `python run_validation.py`
-5. Submit a pull request
+The system is designed to be:
+- **Comprehensive**: Tests all types of contracts
+- **Reproducible**: Cached results ensure consistency
+- **Interactive**: Web dashboard for easy analysis
+- **Extensible**: Easy to add new test cases
 
-## 📄 License
-
-This project is part of the CodeBLEU Solidity integration research. 
+For questions about the implementation or results, please refer to my thesis document. 

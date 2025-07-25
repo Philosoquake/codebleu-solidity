@@ -3,9 +3,6 @@
 
 ### 🎯 Overview
 
-This guide provides comprehensive instructions for validating your CodeBLEU improvements across all contract types and scenarios for your bachelor thesis.
-
----
 
 ## 📋 Step-by-Step Validation Process
 
