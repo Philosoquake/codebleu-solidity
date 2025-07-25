@@ -1,0 +1,25 @@
+{
+  "metadata": {
+    "timestamp": "2025-07-25T19:22:16.956243",
+    "validation_type": "dataflow_state.sol_VS_dataflow_state_ref.sol",
+    "result_id": "7514c2a5",
+    "cache_hash": "9a4f8c6e",
+    "cached": false
+  },
+  "test_contract_validation": {
+    "codebleu_score": 0.6352573363788716,
+    "ngram_match": 0.26180162920038824,
+    "weighted_ngram": 0.27922771631509835,
+    "syntax_match": 1.0,
+    "dataflow_match": 1.0,
+    "validation_status": "GOOD - Follows patterns well"
+  },
+  "files": {
+    "test_contract": "pragma solidity ^0.8.0;\n\ncontract StateDataFlow {\n    mapping(address => uint) public balances;\n    mapping(address => mapping(address => uint)) public allowances;\n    \n    function transfer(address to, uint amount) public {\n        require(balances[msg.sender] >= amount, \"Insufficient balance\");\n        balances[msg.sender] -= amount;\n        balances[to] += amount;\n    }\n    \n    function approve(address spender, uint amount) public {\n        allowances[msg.sender][spender] = amount;\n    }\n}",
+    "reference_contracts": {
+      "reference_contract_0.sol": "pragma solidity ^0.8.0;\n\ncontract StateFlow {\n    mapping(address => uint) public accounts;\n    mapping(address => mapping(address => uint)) public permissions;\n    \n    function send(address recipient, uint value) public {\n        require(accounts[msg.sender] >= value, \"Not enough funds\");\n        accounts[msg.sender] -= value;\n        accounts[recipient] += value;\n    }\n    \n    function authorize(address delegate, uint value) public {\n        permissions[msg.sender][delegate] = value;\n    }\n}"
+    }
+  },
+  "diff": "--- dataflow_state_ref.sol\n+++ dataflow_state.sol\n@@ -1,16 +1,16 @@\n pragma solidity ^0.8.0;\n \n-contract StateFlow {\n-    mapping(address => uint) public accounts;\n-    mapping(address => mapping(address => uint)) public permissions;\n+contract StateDataFlow {\n+    mapping(address => uint) public balances;\n+    mapping(address => mapping(address => uint)) public allowances;\n     \n-    function send(address recipient, uint value) public {\n-        require(accounts[msg.sender] >= value, \"Not enough funds\");\n-        accounts[msg.sender] -= value;\n-        accounts[recipient] += value;\n+    function transfer(address to, uint amount) public {\n+        require(balances[msg.sender] >= amount, \"Insufficient balance\");\n+        balances[msg.sender] -= amount;\n+        balances[to] += amount;\n     }\n     \n-    function authorize(address delegate, uint value) public {\n-        permissions[msg.sender][delegate] = value;\n+    function approve(address spender, uint amount) public {\n+        allowances[msg.sender][spender] = amount;\n     }\n }",
+  "score_explanation": "Good match, but some differences exist. Low n-gram match: token overlap is low. Low weighted n-gram match: keyword/token overlap is low."
+}

@@ -3,6 +3,12 @@
 
 from .utils import tree_to_variable_index
 
+# VERSION_INFO: ENHANCED_DFG_EXTRACTION_v1.0
+# Added: Enhanced binary_expression handling, improved variable_declaration, return_statement enhancements
+# Date: 2025-07-25
+# Features: Better computedFrom relationships, synthetic result variables, returnFrom relationships
+
+
 
 def DFG_python(root_node, index_to_code, states):
     assignment = ["assignment", "augmented_assignment", "for_in_clause"]

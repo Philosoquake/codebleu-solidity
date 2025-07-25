@@ -5,6 +5,12 @@ import logging
 from tree_sitter import Parser
 
 from .parser import (
+
+# VERSION_INFO: ENHANCED_DATAFLOW_MATCHING_v1.0
+# Added: eliminate_intermediate_variables, semantic_dataflow_match, canonicalize_dataflow
+# Date: 2025-07-25
+# Features: Intermediate variable elimination, semantic matching, enhanced normalization
+
     DFG_csharp,
     DFG_go,
     DFG_java,
