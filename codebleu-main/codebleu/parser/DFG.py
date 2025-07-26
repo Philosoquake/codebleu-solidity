@@ -3,10 +3,11 @@
 
 from .utils import tree_to_variable_index
 
-# VERSION_INFO: ENHANCED_DFG_EXTRACTION_v1.0
+# VERSION_INFO: ENHANCED_DFG_EXTRACTION_v2.0
 # Added: Enhanced binary_expression handling, improved variable_declaration, return_statement enhancements
-# Date: 2025-07-25
-# Features: Better computedFrom relationships, synthetic result variables, returnFrom relationships
+# Added: Structural normalization, pattern unification, enhanced expression handling
+# Date: 2025-07-26
+# Features: Better computedFrom relationships, synthetic result variables, returnFrom relationships, structural normalization
 
 
 
@@ -1695,33 +1696,81 @@ def DFG_solidity(root_node, index_to_code, states):
             DFG += temp
         return sorted(DFG, key=lambda x: x[1]), states
 
-    # Handle return statements
+    # Handle return statements with enhanced structural normalization
     elif root_node.type == "return_statement":
         DFG = []
         # Process the return expression to capture dataflow
         for child in root_node.children:
-            if child.type != "return" and child.type != ";":
+            if child.type not in ["return", ";"]:
                 temp, states = DFG_solidity(child, index_to_code, states)
                 DFG += temp
+                
+                # Enhanced return statement handling with structural normalization
+                if child.type in ["binary_expression", "identifier", "number_literal", "parenthesized_expression"]:
+                    child_indexs = tree_to_variable_index(child, index_to_code)
+                    for child_idx in child_indexs:
+                        child_idx_val, child_code = index_to_code[child_idx]
+                        if child_code in states:
+                            # Create a special "returnFrom" relationship for better structural matching
+                            DFG.append(("return", child_idx_val, "returnFrom", [child_code], [child_idx_val]))
+        
         return sorted(DFG, key=lambda x: x[1]), states
 
-    # Handle binary expressions
+    # Handle binary expressions with structural normalization
     elif root_node.type == "binary_expression":
         DFG = []
-        # Process both operands
+        left_child = None
+        right_child = None
+        operator = None
+        
+        # Extract operands and operator with enhanced pattern recognition
         for child in root_node.children:
-            if child.type == "identifier":
-                # This is a variable being used in the expression
-                idx, code = index_to_code[(child.start_point, child.end_point)]
-                if code in states:
-                    DFG.append((code, idx, "comesFrom", [code], states[code].copy()))
-                else:
-                    DFG.append((code, idx, "comesFrom", [], []))
-                    states[code] = [idx]
-            elif child.type not in ["+", "-", "*", "/", "%", "==", "!=", "<", ">", "<=", ">=", "&&", "||", "&", "|", "^", "<<", ">>", "**"]:
-                # Process non-operator children
-                temp, states = DFG_solidity(child, index_to_code, states)
-                DFG += temp
+            if child.type in ["+", "-", "*", "/", "%", "==", "!=", "<", ">", "<=", ">=", "&&", "||", "&", "|", "^", "<<", ">>", "**"]:
+                operator = child.type
+            elif left_child is None:
+                left_child = child
+            else:
+                right_child = child
+        
+        # Process operands with structural normalization
+        if left_child:
+            temp, states = DFG_solidity(left_child, index_to_code, states)
+            DFG += temp
+        if right_child:
+            temp, states = DFG_solidity(right_child, index_to_code, states)
+            DFG += temp
+        
+        # Create enhanced dataflow for the result with structural normalization
+        if left_child and right_child and operator:
+            left_tokens = tree_to_variable_index(left_child, index_to_code)
+            right_tokens = tree_to_variable_index(right_child, index_to_code)
+            
+            # Create a normalized synthetic variable for the result
+            result_var = f"result_{operator}_{root_node.start_point[0]}_{root_node.start_point[1]}"
+            result_idx = root_node.start_point[0] * 1000 + root_node.start_point[1]
+            
+            # Collect all dependencies with structural normalization
+            all_deps = []
+            all_dep_indices = []
+            for token_idx in left_tokens:
+                dep_idx, dep_code = index_to_code[token_idx]
+                all_deps.append(dep_code)
+                all_dep_indices.append(dep_idx)
+            for token_idx in right_tokens:
+                dep_idx, dep_code = index_to_code[token_idx]
+                all_deps.append(dep_code)
+                all_dep_indices.append(dep_idx)
+            
+            # Sort dependencies for commutative operations to ensure consistent matching
+            if operator in ["+", "*", "==", "!=", "&&", "||", "&", "|", "^"]:
+                # Sort for commutative operations
+                sorted_pairs = sorted(zip(all_deps, all_dep_indices))
+                all_deps = [pair[0] for pair in sorted_pairs]
+                all_dep_indices = [pair[1] for pair in sorted_pairs]
+            
+            DFG.append((result_var, result_idx, "computedFrom", all_deps, all_dep_indices))
+            states[result_var] = [result_idx]
+        
         return sorted(DFG, key=lambda x: x[1]), states
 
     # Handle general expressions (including parenthesized expressions)
