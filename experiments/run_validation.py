@@ -373,6 +373,31 @@ class ValidationRunner:
                 )
                 if result:
                     results.append(result)
+
+        # Advanced contracts cross-validation
+        print("\n📋 Running advanced contracts cross-validation...")
+        advanced_samples = [
+            ("advanced_sample_002", "advanced_sample_005")
+        ]
+        
+        for sample1, sample2 in advanced_samples:
+            sample1_path = Path(__file__).parent / "dataset" / "advanced_contracts" / f"{sample1.split('_', 1)[1]}.sol"
+            sample2_path = Path(__file__).parent / "dataset" / "advanced_contracts" / f"{sample2.split('_', 1)[1]}.sol"
+            
+            if sample1_path.exists() and sample2_path.exists():
+                with open(sample1_path, encoding="utf-8") as f:
+                    sample1_content = f.read()
+                with open(sample2_path, encoding="utf-8") as f:
+                    sample2_content = f.read()
+                
+                # Validate sample1 against sample2
+                result1 = self.run_single_validation(
+                    sample1_content, sample2_content,
+                    sample1, sample2
+                )
+                if result1:
+                    results.append(result1)
+                
         
         print(f"\n✅ Completed {len(results)} comprehensive validations")
         print(f"📊 Validation Summary:")

@@ -2,71 +2,65 @@ from datasets import load_dataset
 import os
 from pathlib import Path
 import re
+from typing import List, Tuple, Optional
 
-def is_solidity_06_plus(source_code):
+def is_solidity_06_plus(source_code: str) -> bool:
     """
     Check if the source code uses Solidity 0.6 or higher.
-    
-    Args:
-        source_code: The source code string
-        
-    Returns:
-        bool: True if Solidity 0.6+, False otherwise
+    Optimized for speed.
     """
-    # Look for pragma solidity statements
-    pragma_pattern = r'pragma\s+solidity\s+([^;]+);'
-    matches = re.findall(pragma_pattern, source_code, re.IGNORECASE)
-    
-    if not matches:
-        print("  No pragma solidity found")
-        return False  # No pragma found, exclude
-    
-    for match in matches:
-        version_str = match.strip()
-        print(f"  Found pragma: pragma solidity {version_str};")
+    # Quick check for common 0.6+ patterns first
+    if any(version in source_code for version in ['0.6', '0.7', '0.8', '0.9']):
+        # Look for pragma solidity statements
+        pragma_pattern = r'pragma\s+solidity\s+([^;]+);'
+        matches = re.findall(pragma_pattern, source_code, re.IGNORECASE)
         
-        # Handle version ranges like ^0.6.0, >=0.6.0, etc.
-        if '^' in version_str:
-            # Extract the version after ^
-            version = version_str.split('^')[1].strip()
-            print(f"  Parsed version (from ^): {version}")
-        elif '>=' in version_str:
-            # Extract the version after >=
-            version = version_str.split('>=')[1].strip()
-            print(f"  Parsed version (from >=): {version}")
-        elif '>' in version_str:
-            # Extract the version after >
-            version = version_str.split('>')[1].strip()
-            print(f"  Parsed version (from >): {version}")
-        else:
-            # Direct version specification
-            version = version_str
-            print(f"  Parsed version (direct): {version}")
+        if not matches:
+            return False
         
-        # Parse version numbers
-        try:
-            # Handle version formats like 0.6.0, 0.8.19, etc.
-            if version.startswith('0.'):
-                parts = version.split('.')
-                if len(parts) >= 2:
+        for match in matches:
+            version_str = match.strip()
+            
+            # Handle version ranges like ^0.6.0, >=0.6.0, etc.
+            if '^' in version_str:
+                version = version_str.split('^')[1].strip()
+            elif '>=' in version_str:
+                version = version_str.split('>=')[1].strip()
+            elif '>' in version_str:
+                version = version_str.split('>')[1].strip()
+            else:
+                version = version_str
+            
+            # Quick version check
+            try:
+                if version.startswith('0.') and len(version.split('.')) >= 2:
+                    parts = version.split('.')
                     major = int(parts[0])
                     minor = int(parts[1])
-                    print(f"  Version parts: major={major}, minor={minor}")
                     if major == 0 and minor >= 6:
-                        print(f"  ✓ SOLIDITY 0.6+ DETECTED: {version}")
                         return True
-                    else:
-                        print(f"  ✗ Version too old: {version}")
-            elif version.startswith('0.6') or version.startswith('0.7') or version.startswith('0.8') or version.startswith('0.9'):
-                print(f"  ✓ SOLIDITY 0.6+ DETECTED: {version}")
-                return True
-            else:
-                print(f"  ✗ Unknown version format: {version}")
-        except (ValueError, IndexError) as e:
-            print(f"  ✗ Error parsing version '{version}': {e}")
-            continue
+                elif any(version.startswith(v) for v in ['0.6', '0.7', '0.8', '0.9']):
+                    return True
+            except (ValueError, IndexError):
+                continue
     
     return False
+
+def create_single_solidity_file(sample, index, output_dir="dataset"):
+    """
+    Create a single Solidity file from a dataset sample immediately.
+    """
+    output_path = Path(output_dir)
+    output_path.mkdir(exist_ok=True)
+    
+    source_code = sample.get('source_code', '')
+    filename = f"sample_{index:03d}.sol"
+    file_path = output_path / filename
+    
+    with open(file_path, 'w', encoding='utf-8') as f:
+        f.write(source_code)
+    
+    return file_path, len(source_code)
 
 def create_solidity_files_from_samples(samples, output_dir="dataset"):
     """
@@ -98,57 +92,110 @@ def create_solidity_files_from_samples(samples, output_dir="dataset"):
     
     print(f"\nCreated {len(samples)} Solidity files in {output_path.absolute()}")
 
-# Load only a tiny portion using streaming to avoid downloading the full dataset
+# Configuration
+TARGET_COUNT = 25
+BATCH_SIZE = 100  # Larger batches for better efficiency
+MAX_POSITION = 10000  # Increased search space
+PROGRESS_INTERVAL = 200  # Show progress every N positions
+
+print(f"🚀 Fast Solidity 0.6+ Contract Finder (Optimized)")
+print(f"📊 Target: {TARGET_COUNT} files | Batch size: {BATCH_SIZE} | Max search: {MAX_POSITION}")
+
+# Load dataset
 dataset = load_dataset("ASSERT-KTH/DISL", "raw", split="train", streaming=True)
 
-# Set to store unique source codes to avoid duplicates
-seen_source_codes = set()
-small_dataset = []
-target_count = 10
-current_position = 0
+# Create output directory
+output_dir = Path("dataset")
+output_dir.mkdir(exist_ok=True)
+print(f"📁 Output directory: {output_dir.absolute()}")
 
-print(f"Searching for {target_count} distinct Solidity 0.6+ files...")
+# Tracking variables
+found_samples = []
+seen_hashes = set()
+files_created = 0
+position = 0
 
-while len(small_dataset) < target_count and current_position < 1000:  # Safety limit
-    # Skip to the current position
-    iterator = dataset.skip(current_position).take(1)
-    sample = list(iterator)[0]
-    source_code = sample.get('source_code', '')
+print(f"\n🔍 Starting optimized sequential search...")
+
+try:
+    while len(found_samples) < TARGET_COUNT and position < MAX_POSITION:
+        # Process in batches but sequentially to avoid timeout issues
+        try:
+            # Take a batch of samples
+            batch_iter = dataset.skip(position).take(BATCH_SIZE)
+            batch = list(batch_iter)
+            
+            if not batch:  # End of dataset
+                print(f"⚠️  Reached end of dataset at position {position}")
+                break
+            
+            # Process each sample in the batch
+            for i, sample in enumerate(batch):
+                current_pos = position + i
+                source_code = sample.get('source_code', '')
+                
+                # Quick hash check for duplicates
+                code_hash = hash(source_code.strip())
+                if code_hash in seen_hashes:
+                    continue
+                
+                # Check if it's Solidity 0.6+
+                if is_solidity_06_plus(source_code):
+                    # Create file immediately
+                    file_path, file_size = create_single_solidity_file(
+                        sample, files_created, "dataset"
+                    )
+                    
+                    found_samples.append(sample)
+                    seen_hashes.add(code_hash)
+                    files_created += 1
+                    
+                    print(f"✅ Created {files_created}/{TARGET_COUNT}: sample_{files_created-1:03d}.sol ({file_size} chars) [pos {current_pos}]")
+                    
+                    # Check if we've reached our target
+                    if len(found_samples) >= TARGET_COUNT:
+                        break
+            
+            position += len(batch)
+            
+            # Show progress periodically
+            if position % PROGRESS_INTERVAL == 0:
+                print(f"🔄 Processed {position} contracts, found {len(found_samples)} files ({(len(found_samples)/position)*100:.2f}% success rate)")
+                
+        except Exception as e:
+            print(f"❌ Error processing batch at position {position}: {e}")
+            position += BATCH_SIZE  # Skip this batch and continue
+            continue
     
-    print(f"\n--- Position {current_position} ---")
-    # Show first few lines to see the pragma
-    lines = source_code.split('\n')
-    print("First 5 lines:")
-    for i, line in enumerate(lines[:5]):
-        print(f"  {i+1}: {line}")
-    
-    # Check if it's Solidity 0.6+ and not a duplicate
-    if is_solidity_06_plus(source_code) and source_code not in seen_source_codes:
-        small_dataset.append(sample)
-        seen_source_codes.add(source_code)
-        print(f"Position {current_position}: Solidity 0.6+ ✓ (Unique - {len(small_dataset)}/{target_count})")
+except KeyboardInterrupt:
+    print(f"\n⏹️  Search interrupted by user")
+except Exception as e:
+    print(f"❌ Unexpected error: {e}")
+
+# Final results
+print(f"\n🎉 Search completed!")
+print(f"📊 Final Summary:")
+print(f"   - Files created: {files_created}")
+print(f"   - Target reached: {'✅ YES' if files_created >= TARGET_COUNT else '❌ NO'}")
+print(f"   - Positions searched: {position}")
+print(f"   - Success rate: {(files_created/max(position, 1))*100:.3f}%")
+print(f"📁 Files saved in: {output_dir.absolute()}")
+
+# Show sample of what was found
+if found_samples:
+    print(f"\n📝 Sample preview (first file):")
+    first_lines = found_samples[0]['source_code'].split('\n')[:8]
+    for i, line in enumerate(first_lines):
+        print(f"   {i+1}: {line}")
+    if len(first_lines) == 8:
+        print("   ...")
+        
+    # List created files
+    if files_created <= 10:
+        print(f"\n📋 Created files:")
+        for i in range(files_created):
+            print(f"   - sample_{i:03d}.sol")
     else:
-        if not is_solidity_06_plus(source_code):
-            print(f"Position {current_position}: Not Solidity 0.6+ ✗")
-        else:
-            print(f"Position {current_position}: Duplicate ✗")
-    
-    current_position += 1
-
-print(f"\nFound {len(small_dataset)} distinct Solidity 0.6+ samples")
-print(f"Number of columns: {len(small_dataset[0].keys()) if small_dataset else 0}")
-
-# Create Solidity files from the samples
-if small_dataset:
-    create_solidity_files_from_samples(small_dataset)
-    
-    # Show the first sample (always the same)
-    first_sample = small_dataset[0]
-    print(f"\nFirst sample source code:\n{first_sample['source_code']}")
-    
-    # Show the second sample (always the same)
-    if len(small_dataset) > 1:
-        second_sample = small_dataset[1]
-        print(f"\nSecond sample source code:\n{second_sample['source_code']}")
+        print(f"\n📋 Created {files_created} files: sample_000.sol to sample_{files_created-1:03d}.sol")
 else:
-    print("No Solidity 0.6+ files found.")
+    print("❌ No Solidity 0.6+ files found.")
