@@ -93,7 +93,7 @@ def create_solidity_files_from_samples(samples, output_dir="dataset"):
     print(f"\nCreated {len(samples)} Solidity files in {output_path.absolute()}")
 
 # Configuration
-TARGET_COUNT = 25
+TARGET_COUNT = 100
 BATCH_SIZE = 100  # Larger batches for better efficiency
 MAX_POSITION = 10000  # Increased search space
 PROGRESS_INTERVAL = 200  # Show progress every N positions
