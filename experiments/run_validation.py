@@ -18,6 +18,8 @@ from pathlib import Path
 from datetime import datetime
 import uuid
 import difflib
+import cgi
+import tempfile
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 
 # Add the codebleu-main directory to sys.path for import
@@ -439,6 +441,23 @@ class CodeBLEURequestHandler(SimpleHTTPRequestHandler):
         # Serve static files normally
         super().do_GET()
     
+    def do_POST(self):
+        """Handle POST requests for file uploads and processing."""
+        if self.path.startswith('/api/upload'):
+            self.handle_file_upload()
+            return
+        
+        # Default response for unknown POST endpoints
+        self.send_error_response("Unknown endpoint")
+    
+    def do_OPTIONS(self):
+        """Handle preflight requests for CORS."""
+        self.send_response(200)
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self.end_headers()
+    
     def handle_api_results(self):
         """Handle API requests for results data."""
         try:
@@ -514,6 +533,85 @@ class CodeBLEURequestHandler(SimpleHTTPRequestHandler):
         self.send_header('Content-Type', 'application/json')
         self.end_headers()
         self.wfile.write(json.dumps({"error": message}).encode('utf-8'))
+    
+    def handle_file_upload(self):
+        """Handle file upload and processing."""
+        try:
+            # Get content length
+            content_length = int(self.headers.get('Content-Length', 0))
+            if content_length == 0:
+                self.send_error_response("No content received")
+                return
+            
+            # Read the raw POST data
+            post_data = self.rfile.read(content_length)
+            
+            # Parse JSON data (simpler approach for now)
+            try:
+                data = json.loads(post_data.decode('utf-8'))
+                candidate_file = data.get('candidate_file')
+                reference_file = data.get('reference_file')
+                candidate_filename = data.get('candidate_filename', 'candidate.sol')
+                reference_filename = data.get('reference_filename', 'reference.sol')
+            except json.JSONDecodeError:
+                self.send_error_response("Invalid JSON data received")
+                return
+            
+            # Validate that both files are provided
+            if not candidate_file or not reference_file:
+                self.send_error_response("Both candidate and reference files are required")
+                return
+            
+            # Validate file content (basic Solidity validation)
+            if not self.is_valid_solidity(candidate_file):
+                self.send_error_response("Candidate file is not a valid Solidity contract")
+                return
+            
+            if not self.is_valid_solidity(reference_file):
+                self.send_error_response("Reference file is not a valid Solidity contract")
+                return
+            
+            # Process the files using the existing validation logic
+            runner = ValidationRunner()
+            result = runner.run_single_validation(
+                test_content=candidate_file,
+                reference_content=reference_file,
+                test_name=candidate_filename,
+                reference_name=reference_filename
+            )
+            
+            if result:
+                # Return the result as JSON
+                self.send_json_response(result)
+            else:
+                self.send_error_response("Failed to process the uploaded files")
+                
+        except Exception as e:
+            print(f"Error processing file upload: {e}")
+            self.send_error_response(f"Error processing files: {str(e)}")
+    
+    def is_valid_solidity(self, content):
+        """Basic validation to check if content looks like Solidity code."""
+        if not content or not isinstance(content, str):
+            return False
+        
+        content = content.strip()
+        if len(content) < 10:  # Too short to be a valid contract
+            return False
+        
+        # Check for basic Solidity keywords
+        solidity_keywords = ['contract', 'function', 'public', 'private', 'internal', 'external', 'view', 'pure']
+        content_lower = content.lower()
+        
+        # Must contain at least one contract keyword
+        if not any(keyword in content_lower for keyword in solidity_keywords):
+            return False
+        
+        # Must contain opening and closing braces (basic structure)
+        if content.count('{') == 0 or content.count('}') == 0:
+            return False
+        
+        return True
 
 class WebServer:
     """Web server for serving the CodeBLEU dashboard."""
