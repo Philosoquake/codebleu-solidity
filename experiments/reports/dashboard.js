@@ -267,6 +267,9 @@ class CodeBLEUDashboard {
                     <button onclick="dashboard.exportResult('${
                       metadata.result_id
                     }')" class="btn btn-secondary">Export</button>
+                    <button onclick="dashboard.deleteResult('${
+                      metadata.result_id
+                    }')" class="btn btn-danger"> Delete</button>
                 </div>
             </div>
         `;
@@ -564,6 +567,94 @@ class CodeBLEUDashboard {
     link.click();
 
     URL.revokeObjectURL(url);
+  }
+
+  async deleteResult(resultId) {
+    const result = this.results.find((r) => r.metadata?.result_id === resultId);
+    if (!result) {
+      alert("Result not found");
+      return;
+    }
+
+    // Show confirmation dialog
+    const validationType = result.metadata?.validation_type || "Unknown";
+    const confirmed = confirm(`Are you sure you want to delete the validation result for "${validationType}"?\n\nThis action cannot be undone.`);
+    
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      // Send delete request to backend
+      const response = await fetch(`/api/delete/${resultId}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (response.ok) {
+        // Remove from local results array
+        this.results = this.results.filter(r => r.metadata?.result_id !== resultId);
+        
+        // Re-render the dashboard
+        this.renderDashboard();
+        
+        // Show success message
+        this.showNotification(`Validation result "${validationType}" has been deleted successfully.`, 'success');
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to delete result');
+      }
+    } catch (error) {
+      console.error('Error deleting result:', error);
+      this.showNotification(`Failed to delete result: ${error.message}`, 'error');
+    }
+  }
+
+  showNotification(message, type = 'info') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `notification notification-${type}`;
+    notification.style.cssText = `
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 20px;
+      border-radius: 8px;
+      color: white;
+      font-weight: 600;
+      z-index: 1000;
+      max-width: 400px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      animation: slideIn 0.3s ease-out;
+    `;
+    
+    // Set background color based on type
+    if (type === 'success') {
+      notification.style.background = '#28a745';
+    } else if (type === 'error') {
+      notification.style.background = '#dc3545';
+    } else {
+      notification.style.background = '#17a2b8';
+    }
+    
+    notification.textContent = message;
+    
+    // Add to page
+    document.body.appendChild(notification);
+    
+    // Remove after 5 seconds
+    setTimeout(() => {
+      if (notification.parentNode) {
+        notification.style.animation = 'slideOut 0.3s ease-in';
+        setTimeout(() => {
+          if (notification.parentNode) {
+            notification.parentNode.removeChild(notification);
+          }
+        }, 300);
+      }
+    }, 5000);
   }
 
   exportResults() {

@@ -454,9 +454,18 @@ class CodeBLEURequestHandler(SimpleHTTPRequestHandler):
         """Handle preflight requests for CORS."""
         self.send_response(200)
         self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS')
         self.send_header('Access-Control-Allow-Headers', 'Content-Type')
         self.end_headers()
+    
+    def do_DELETE(self):
+        """Handle DELETE requests for result deletion."""
+        if self.path.startswith('/api/delete/'):
+            self.handle_delete_result()
+            return
+        
+        # Default response for unknown DELETE endpoints
+        self.send_error_response("Unknown endpoint")
     
     def handle_api_results(self):
         """Handle API requests for results data."""
@@ -612,6 +621,68 @@ class CodeBLEURequestHandler(SimpleHTTPRequestHandler):
             return False
         
         return True
+    
+    def handle_delete_result(self):
+        """Handle deletion of a validation result."""
+        try:
+            # Extract result ID from path
+            result_id = self.path.split('/api/delete/')[-1]
+            if not result_id:
+                self.send_error_response("Result ID is required")
+                return
+            
+            results_dir = Path("results")
+            if not results_dir.exists():
+                self.send_error_response("Results directory not found")
+                return
+            
+            # Find the result file by ID
+            result_file = None
+            cache_file = None
+            
+            for file_path in results_dir.glob("*.json"):
+                try:
+                    with open(file_path, 'r', encoding='utf-8') as f:
+                        result = json.load(f)
+                        if result.get("metadata", {}).get("result_id") == result_id:
+                            result_file = file_path
+                            # Also find the associated cache file
+                            cache_hash = result.get("metadata", {}).get("cache_hash")
+                            if cache_hash:
+                                cache_file = results_dir / f"cache_{cache_hash}.json"
+                            break
+                except Exception as e:
+                    print(f"Error reading {file_path}: {e}")
+                    continue
+            
+            if not result_file:
+                self.send_error_response(f"Result with ID {result_id} not found")
+                return
+            
+            # Delete the result file
+            try:
+                result_file.unlink()
+                print(f"Deleted result file: {result_file}")
+            except Exception as e:
+                print(f"Error deleting result file: {e}")
+                self.send_error_response(f"Failed to delete result file: {e}")
+                return
+            
+            # Delete the cache file if it exists
+            if cache_file and cache_file.exists():
+                try:
+                    cache_file.unlink()
+                    print(f"Deleted cache file: {cache_file}")
+                except Exception as e:
+                    print(f"Error deleting cache file: {e}")
+                    # Don't fail the request if cache deletion fails
+            
+            # Return success response
+            self.send_json_response({"message": "Result deleted successfully"})
+            
+        except Exception as e:
+            print(f"Error in handle_delete_result: {e}")
+            self.send_error_response(f"Error deleting result: {str(e)}")
 
 class WebServer:
     """Web server for serving the CodeBLEU dashboard."""
