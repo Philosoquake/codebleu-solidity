@@ -22,6 +22,28 @@ import cgi
 import tempfile
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 
+# Import the contract classifier
+try:
+    from contract_classifier import classify_solidity_contract, get_contract_types
+except ImportError:
+    # Fallback if classifier is not available
+    def classify_solidity_contract(contract_content: str) -> dict:
+        return {
+            "contract_type": "unknown",
+            "display_name": "Unknown",
+            "confidence": 0.0,
+            "description": "Contract type could not be determined",
+            "classification_method": "fallback"
+        }
+    
+    def get_contract_types() -> list:
+        return [
+            {"value": "basic_contracts", "label": "Basic Contracts", "description": "Basic utility contracts"},
+            {"value": "token_contracts", "label": "Token Contracts", "description": "ERC-20, ERC-721, ERC-1155 tokens"},
+            {"value": "complex_contracts", "label": "Complex Contracts", "description": "Advanced smart contracts"},
+            {"value": "advanced_contracts", "label": "Advanced Contracts", "description": "Sophisticated DeFi and governance contracts"}
+        ]
+
 # Add the codebleu-main directory to sys.path for import
 sys.path.append(str(Path(__file__).parent.parent / "codebleu-main"))
 
@@ -159,6 +181,15 @@ class ValidationRunner:
             syntax_match = result.get("syntax_match_score", 0)
             dataflow_match = result.get("dataflow_match_score", 0)
             
+            # Classify contracts using AI
+            test_classification = classify_solidity_contract(test_content)
+            reference_classification = classify_solidity_contract(reference_content)
+            
+            # Determine the primary contract type for this comparison
+            primary_contract_type = self._determine_primary_contract_type(
+                test_classification, reference_classification, test_name, reference_name
+            )
+            
             # Create result structure
             validation_result = {
                 "codebleu_score": codebleu_score,
@@ -173,16 +204,29 @@ class ValidationRunner:
             diff = self.get_unified_diff(reference_content, test_content, reference_name, test_name)
             score_explanation = self.explain_score(codebleu_score, ngram_match, weighted_ngram, syntax_match, dataflow_match)
             
-            # Create full result
+            # Create full result with enhanced metadata
             full_result = {
                 "metadata": {
                     "timestamp": datetime.now().isoformat(),
                     "validation_type": f"{test_name}_VS_{reference_name}",
+                    "contract_type": primary_contract_type,
+                    "test_contract_type": test_classification.get("contract_type", "unknown"),
+                    "reference_contract_type": reference_classification.get("contract_type", "unknown"),
+                    "test_contract_display_name": test_classification.get("display_name", "Unknown"),
+                    "reference_contract_display_name": reference_classification.get("display_name", "Unknown"),
+                    "classification_confidence": max(
+                        test_classification.get("confidence", 0),
+                        reference_classification.get("confidence", 0)
+                    ),
                     "result_id": str(uuid.uuid4())[:8],
                     "cache_hash": test_hash,
                     "cached": False
                 },
                 "test_contract_validation": validation_result,
+                "contract_classifications": {
+                    "test_contract": test_classification,
+                    "reference_contract": reference_classification
+                },
                 "files": {
                     "test_contract": test_content,
                     "reference_contracts": {
@@ -205,11 +249,71 @@ class ValidationRunner:
             self.save_cached_result(test_hash, full_result)
             
             print(f"✅ Generated new result: {filename}")
+            print(f"   📋 Contract Types: {test_classification.get('display_name', 'Unknown')} vs {reference_classification.get('display_name', 'Unknown')}")
             return full_result
                 
         except Exception as e:
             print(f"❌ Error in validation {test_name}_VS_{reference_name}: {e}")
             return None
+    
+    def _determine_primary_contract_type(self, test_classification: dict, reference_classification: dict, 
+                                       test_name: str, reference_name: str) -> str:
+        """Determine the primary contract type for filtering purposes."""
+        
+        # If both contracts have the same type and high confidence, use that
+        if (test_classification.get("contract_type") == reference_classification.get("contract_type") and
+            test_classification.get("confidence", 0) > 0.7 and reference_classification.get("confidence", 0) > 0.7):
+            return test_classification.get("contract_type", "unknown")
+        
+        # If one has higher confidence, use that
+        test_confidence = test_classification.get("confidence", 0)
+        ref_confidence = reference_classification.get("confidence", 0)
+        
+        if test_confidence > ref_confidence and test_confidence > 0.6:
+            return test_classification.get("contract_type", "unknown")
+        elif ref_confidence > 0.6:
+            return reference_classification.get("contract_type", "unknown")
+        
+        # Try to infer from filenames
+        filename_type = self._infer_type_from_filename(test_name, reference_name)
+        if filename_type:
+            return filename_type
+        
+        # Default to unknown
+        return "unknown"
+    
+    def _infer_type_from_filename(self, test_name: str, reference_name: str) -> str:
+        """Infer contract type from filename patterns."""
+        
+        # Check for common patterns in filenames
+        combined_name = f"{test_name}_{reference_name}".lower()
+        
+        # Check for token-related patterns
+        if any(keyword in combined_name for keyword in ["token", "erc20", "erc721", "erc1155", "nft"]):
+            return "token_contracts"
+        
+        # Check for advanced/DeFi patterns
+        if any(keyword in combined_name for keyword in ["defi", "lending", "amm", "dao", "governance", "auction", "staking", "yield"]):
+            return "advanced_contracts"
+        
+        # Check for complex patterns
+        if any(keyword in combined_name for keyword in ["complex", "sophisticated", "governance", "multisig", "auction"]):
+            return "complex_contracts"
+        
+        # Check for basic/utility patterns
+        if any(keyword in combined_name for keyword in ["basic", "simple", "utility", "sample"]):
+            return "basic_contracts"
+        
+        # Check for specific sample patterns
+        if "sample_" in combined_name:
+            # Try to infer from sample numbers or patterns
+            if any(str(i) in combined_name for i in range(0, 50)):  # Lower sample numbers often basic
+                return "basic_contracts"
+            elif any(str(i) in combined_name for i in range(50, 100)):  # Higher sample numbers often more complex
+                return "complex_contracts"
+        
+        # Default to basic contracts for unknown patterns
+        return "basic_contracts"
     
     def run_all_validations(self) -> list:
         """Run all validation scenarios for bachelor thesis."""
@@ -438,6 +542,11 @@ class CodeBLEURequestHandler(SimpleHTTPRequestHandler):
             self.handle_results_listing()
             return
         
+        # Handle contract types API
+        if self.path.startswith('/api/contract-types'):
+            self.handle_contract_types()
+            return
+        
         # Serve static files normally
         super().do_GET()
     
@@ -528,6 +637,14 @@ class CodeBLEURequestHandler(SimpleHTTPRequestHandler):
             
         except Exception as e:
             self.send_error_response(f"Error listing results: {e}")
+    
+    def handle_contract_types(self):
+        """Handle API requests for contract types."""
+        try:
+            contract_types = get_contract_types()
+            self.send_json_response(contract_types)
+        except Exception as e:
+            self.send_error_response(f"Error loading contract types: {e}")
     
     def send_json_response(self, data):
         """Send JSON response."""

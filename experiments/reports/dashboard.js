@@ -7,6 +7,7 @@
 
 class CodeBLEUDashboard {
   constructor() {
+    console.log("CodeBLEUDashboard constructor called");
     this.results = [];
     this.currentFilters = {
       type: "",
@@ -14,7 +15,7 @@ class CodeBLEUDashboard {
       dateRange: "",
     };
     this.charts = {};
-    this.init();
+    console.log("Dashboard constructor completed");
   }
 
   async init() {
@@ -37,6 +38,15 @@ class CodeBLEUDashboard {
           `Loaded ${this.results.length} results from API:`,
           this.results
         );
+        
+        // Debug: Check for new contract type fields
+        if (this.results.length > 0) {
+          const firstResult = this.results[0];
+          console.log("First result metadata:", firstResult.metadata);
+          console.log("Contract type:", firstResult.metadata?.contract_type);
+          console.log("Test contract type:", firstResult.metadata?.test_contract_display_name);
+          console.log("Reference contract type:", firstResult.metadata?.reference_contract_display_name);
+        }
       } else {
         console.error(
           "API endpoint failed:",
@@ -92,12 +102,12 @@ class CodeBLEUDashboard {
       const metadata = result.metadata || {};
       const validation = result.test_contract_validation || {};
 
-      // Type filter
-      if (
-        this.currentFilters.type &&
-        metadata.validation_type !== this.currentFilters.type
-      ) {
-        return false;
+      // Type filter - now uses the new contract_type field
+      if (this.currentFilters.type) {
+        const contractType = metadata.contract_type || "unknown";
+        if (contractType !== this.currentFilters.type) {
+          return false;
+        }
       }
 
       // Status filter
@@ -174,11 +184,11 @@ class CodeBLEUDashboard {
         : 0;
 
     results.forEach((result) => {
-      const type = result.metadata?.validation_type || "unknown";
+      const contractType = result.metadata?.contract_type || "unknown";
       const status =
         result.test_contract_validation?.validation_status || "Unknown";
 
-      typeCounts[type] = (typeCounts[type] || 0) + 1;
+      typeCounts[contractType] = (typeCounts[contractType] || 0) + 1;
       statusCounts[status.split()[0]] =
         (statusCounts[status.split()[0]] || 0) + 1;
     });
@@ -186,12 +196,10 @@ class CodeBLEUDashboard {
     // Update statistics display
     this.updateStatElement("totalValidations", total);
     this.updateStatElement("avgScore", avgScore.toFixed(4));
-    this.updateStatElement("basicContracts", typeCounts.basic_contract || 0);
-    this.updateStatElement("tokenContracts", typeCounts.token_contract || 0);
-    this.updateStatElement(
-      "complexContracts",
-      typeCounts.complex_contract || 0
-    );
+    this.updateStatElement("basicContracts", typeCounts.basic_contracts || 0);
+    this.updateStatElement("tokenContracts", typeCounts.token_contracts || 0);
+    this.updateStatElement("complexContracts", typeCounts.complex_contracts || 0);
+    this.updateStatElement("advancedContracts", typeCounts.advanced_contracts || 0);
   }
 
   updateStatElement(elementId, value) {
@@ -202,8 +210,12 @@ class CodeBLEUDashboard {
   }
 
   renderResults(results) {
+    console.log("Rendering results:", results.length, "items");
     const container = document.getElementById("resultsContainer");
-    if (!container) return;
+    if (!container) {
+      console.error("Results container not found");
+      return;
+    }
 
     container.innerHTML = "";
 
@@ -227,10 +239,17 @@ class CodeBLEUDashboard {
       validation.codebleu_score || validation.basic_pattern_score || 0;
     const status = validation.validation_status || "Unknown";
     const statusClass = this.getStatusClass(status);
+    
+    // Get contract type information
+    const contractType = metadata.contract_type || "unknown";
+    const testType = metadata.test_contract_display_name || "Unknown";
+    const refType = metadata.reference_contract_display_name || "Unknown";
+    const confidence = metadata.classification_confidence || 0;
+    const fileInfo = this.extractFileNames(metadata.validation_type);
 
     const resultDiv = document.createElement("div");
     resultDiv.className = "result-card";
-    resultDiv.setAttribute("data-type", metadata.validation_type || "unknown");
+    resultDiv.setAttribute("data-type", contractType);
     resultDiv.setAttribute("data-status", status.split()[0]);
 
     resultDiv.innerHTML = `
@@ -244,6 +263,11 @@ class CodeBLEUDashboard {
                     <div class="result-meta">ID: ${
                       metadata.result_id || "N/A"
                     } | ${metadata.timestamp || "Unknown"}</div>
+                    <div class="file-info">
+                        <div>📄 Candidate: ${fileInfo.candidate} <span class="contract-type-badge">${testType}</span></div>
+                        <div>📋 Reference: ${fileInfo.reference} <span class="contract-type-badge">${refType}</span></div>
+                        ${confidence > 0.5 ? `<div class="classification-confidence">🤖 AI Classification Confidence: ${(confidence * 100).toFixed(1)}%</div>` : ''}
+                    </div>
                 </div>
                 <span class="status-badge ${statusClass}">${
       status.split()[0]
@@ -708,11 +732,46 @@ class CodeBLEUDashboard {
     }
     console.log(`Updated results count: ${this.results.length}`);
   }
+
+  extractFileNames(validationType) {
+    if (!validationType) {
+      return { candidate: "Unknown", reference: "Unknown" };
+    }
+    
+    // Handle different validation type formats
+    if (validationType.includes("_VS_")) {
+      const parts = validationType.split("_VS_");
+      if (parts.length === 2) {
+        let candidate = parts[0];
+        let reference = parts[1];
+        
+        // Remove "test_" prefix if present
+        if (candidate.startsWith("test_")) {
+          candidate = candidate.substring(5);
+        }
+        if (reference.startsWith("test_")) {
+          reference = reference.substring(5);
+        }
+        
+        // Remove file extensions
+        candidate = candidate.replace(/\.sol$/, "");
+        reference = reference.replace(/\.sol$/, "");
+        
+        return { candidate, reference };
+      }
+    }
+    
+    // Fallback
+    return { candidate: "Unknown", reference: "Unknown" };
+  }
 }
 
 // Initialize dashboard when DOM is loaded
 document.addEventListener("DOMContentLoaded", () => {
+  console.log("DOM loaded, initializing dashboard...");
   window.dashboard = new CodeBLEUDashboard();
+  console.log("Dashboard initialized:", window.dashboard);
+  window.dashboard.init();
 });
 
 // Export for use in other scripts
