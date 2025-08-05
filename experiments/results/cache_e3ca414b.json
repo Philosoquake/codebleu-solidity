@@ -1,0 +1,49 @@
+{
+  "metadata": {
+    "timestamp": "2025-08-05T20:10:36.938895",
+    "validation_type": "ast_hyp.sol_VS_ast_ref.sol",
+    "contract_type": "basic_contracts",
+    "test_contract_type": "unknown",
+    "reference_contract_type": "unknown",
+    "test_contract_display_name": "Unknown",
+    "reference_contract_display_name": "Unknown",
+    "classification_confidence": 0.0,
+    "result_id": "169a2c83",
+    "cache_hash": "e3ca414b",
+    "cached": false
+  },
+  "test_contract_validation": {
+    "codebleu_score": 0.7654091416067774,
+    "ngram_match": 0.5201592023534242,
+    "weighted_ngram": 0.5414773640736857,
+    "syntax_match": 1.0,
+    "dataflow_match": 1.0,
+    "validation_status": "GOOD - Follows patterns well"
+  },
+  "contract_classifications": {
+    "test_contract": {
+      "contract_type": "unknown",
+      "display_name": "Unknown",
+      "confidence": 0.0,
+      "description": "Contract type could not be determined",
+      "all_scores": {},
+      "classification_method": "unknown"
+    },
+    "reference_contract": {
+      "contract_type": "unknown",
+      "display_name": "Unknown",
+      "confidence": 0.0,
+      "description": "Contract type could not be determined",
+      "all_scores": {},
+      "classification_method": "unknown"
+    }
+  },
+  "files": {
+    "test_contract": "pragma solidity ^0.8.0;\ncontract Test {\n    function add(uint x, uint y) public pure returns (uint) {\n        return x + y;\n    }\n} ",
+    "reference_contracts": {
+      "reference_contract_0.sol": "pragma solidity ^0.8.0;\ncontract Test {\n    function sum(uint a, uint b) public pure returns (uint) {\n        return a + b;\n    }\n} "
+    }
+  },
+  "diff": "--- ast_ref.sol\n+++ ast_hyp.sol\n@@ -1,6 +1,6 @@\n pragma solidity ^0.8.0;\n contract Test {\n-    function sum(uint a, uint b) public pure returns (uint) {\n-        return a + b;\n+    function add(uint x, uint y) public pure returns (uint) {\n+        return x + y;\n     }\n } ",
+  "score_explanation": "Good match, but some differences exist."
+}

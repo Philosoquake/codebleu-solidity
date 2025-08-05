@@ -1,0 +1,49 @@
+{
+  "metadata": {
+    "timestamp": "2025-08-05T20:10:36.985321",
+    "validation_type": "complex_multicontract.sol_VS_complex_multicontract_ref.sol",
+    "contract_type": "complex_contracts",
+    "test_contract_type": "unknown",
+    "reference_contract_type": "unknown",
+    "test_contract_display_name": "Unknown",
+    "reference_contract_display_name": "Unknown",
+    "classification_confidence": 0.0,
+    "result_id": "50ce61db",
+    "cache_hash": "5dfdd09b",
+    "cached": false
+  },
+  "test_contract_validation": {
+    "codebleu_score": 0.46412133666718436,
+    "ngram_match": 0.21569571691333275,
+    "weighted_ngram": 0.23338222234799713,
+    "syntax_match": 1.0,
+    "dataflow_match": 0.4074074074074074,
+    "validation_status": "FAIR - Some patterns followed"
+  },
+  "contract_classifications": {
+    "test_contract": {
+      "contract_type": "unknown",
+      "display_name": "Unknown",
+      "confidence": 0.0,
+      "description": "Contract type could not be determined",
+      "all_scores": {},
+      "classification_method": "unknown"
+    },
+    "reference_contract": {
+      "contract_type": "unknown",
+      "display_name": "Unknown",
+      "confidence": 0.0,
+      "description": "Contract type could not be determined",
+      "all_scores": {},
+      "classification_method": "unknown"
+    }
+  },
+  "files": {
+    "test_contract": "pragma solidity ^0.8.0;\n\ncontract Library {\n    function safeAdd(uint a, uint b) public pure returns (uint) {\n        require(a + b >= a, \"Overflow\");\n        return a + b;\n    }\n}\n\ncontract ComplexContract {\n    Library public lib;\n    \n    constructor(address libraryAddress) {\n        lib = Library(libraryAddress);\n    }\n    \n    function complexCalculation(uint a, uint b, uint c) public view returns (uint) {\n        uint result = lib.safeAdd(a, b);\n        result = lib.safeAdd(result, c);\n        return result;\n    }\n}",
+    "reference_contracts": {
+      "reference_contract_0.sol": "pragma solidity ^0.8.0;\n\ncontract MathLib {\n    function add(uint x, uint y) public pure returns (uint) {\n        require(x + y >= x, \"Overflow detected\");\n        return x + y;\n    }\n}\n\ncontract AdvancedContract {\n    MathLib public math;\n    \n    constructor(address mathAddress) {\n        math = MathLib(mathAddress);\n    }\n    \n    function advancedCalculation(uint x, uint y, uint z) public view returns (uint) {\n        uint sum = math.add(x, y);\n        sum = math.add(sum, z);\n        return sum;\n    }\n}"
+    }
+  },
+  "diff": "--- complex_multicontract_ref.sol\n+++ complex_multicontract.sol\n@@ -1,22 +1,22 @@\n pragma solidity ^0.8.0;\n \n-contract MathLib {\n-    function add(uint x, uint y) public pure returns (uint) {\n-        require(x + y >= x, \"Overflow detected\");\n-        return x + y;\n+contract Library {\n+    function safeAdd(uint a, uint b) public pure returns (uint) {\n+        require(a + b >= a, \"Overflow\");\n+        return a + b;\n     }\n }\n \n-contract AdvancedContract {\n-    MathLib public math;\n+contract ComplexContract {\n+    Library public lib;\n     \n-    constructor(address mathAddress) {\n-        math = MathLib(mathAddress);\n+    constructor(address libraryAddress) {\n+        lib = Library(libraryAddress);\n     }\n     \n-    function advancedCalculation(uint x, uint y, uint z) public view returns (uint) {\n-        uint sum = math.add(x, y);\n-        sum = math.add(sum, z);\n-        return sum;\n+    function complexCalculation(uint a, uint b, uint c) public view returns (uint) {\n+        uint result = lib.safeAdd(a, b);\n+        result = lib.safeAdd(result, c);\n+        return result;\n     }\n }",
+  "score_explanation": "Partial match; some structure or logic differs. Low dataflow match: variable dependencies differ. Low n-gram match: token overlap is low. Low weighted n-gram match: keyword/token overlap is low."
+}

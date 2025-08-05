@@ -1,0 +1,49 @@
+{
+  "metadata": {
+    "timestamp": "2025-08-05T20:10:36.951350",
+    "validation_type": "syntax_inheritance.sol_VS_syntax_inheritance_ref.sol",
+    "contract_type": "basic_contracts",
+    "test_contract_type": "unknown",
+    "reference_contract_type": "unknown",
+    "test_contract_display_name": "Unknown",
+    "reference_contract_display_name": "Unknown",
+    "classification_confidence": 0.0,
+    "result_id": "c32392c2",
+    "cache_hash": "d70fa776",
+    "cached": false
+  },
+  "test_contract_validation": {
+    "codebleu_score": 0.5504002353126767,
+    "ngram_match": 0.24361677010066848,
+    "weighted_ngram": 0.2579841711500382,
+    "syntax_match": 1.0,
+    "dataflow_match": 0.7,
+    "validation_status": "FAIR - Some patterns followed"
+  },
+  "contract_classifications": {
+    "test_contract": {
+      "contract_type": "unknown",
+      "display_name": "Unknown",
+      "confidence": 0.0,
+      "description": "Contract type could not be determined",
+      "all_scores": {},
+      "classification_method": "unknown"
+    },
+    "reference_contract": {
+      "contract_type": "unknown",
+      "display_name": "Unknown",
+      "confidence": 0.0,
+      "description": "Contract type could not be determined",
+      "all_scores": {},
+      "classification_method": "unknown"
+    }
+  },
+  "files": {
+    "test_contract": "pragma solidity ^0.8.0;\n\ncontract Base {\n    uint public value;\n    \n    function setValue(uint _value) public virtual {\n        value = _value;\n    }\n}\n\ncontract Derived is Base {\n    function setValue(uint _value) public override {\n        value = _value * 2;\n    }\n}",
+    "reference_contracts": {
+      "reference_contract_0.sol": "pragma solidity ^0.8.0;\n\ncontract Parent {\n    uint public data;\n    \n    function updateData(uint _data) public virtual {\n        data = _data;\n    }\n}\n\ncontract Child is Parent {\n    function updateData(uint _data) public override {\n        data = _data * 2;\n    }\n}"
+    }
+  },
+  "diff": "--- syntax_inheritance_ref.sol\n+++ syntax_inheritance.sol\n@@ -1,15 +1,15 @@\n pragma solidity ^0.8.0;\n \n-contract Parent {\n-    uint public data;\n+contract Base {\n+    uint public value;\n     \n-    function updateData(uint _data) public virtual {\n-        data = _data;\n+    function setValue(uint _value) public virtual {\n+        value = _value;\n     }\n }\n \n-contract Child is Parent {\n-    function updateData(uint _data) public override {\n-        data = _data * 2;\n+contract Derived is Base {\n+    function setValue(uint _value) public override {\n+        value = _value * 2;\n     }\n }",
+  "score_explanation": "Partial match; some structure or logic differs. Low n-gram match: token overlap is low. Low weighted n-gram match: keyword/token overlap is low."
+}
