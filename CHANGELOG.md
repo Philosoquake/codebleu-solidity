@@ -2,16 +2,23 @@
 
 ## Create dataset
 
-1. Write the create_dataset.py file to create a dataset of 5 samples from the DISL dataset.
-2. The script uses a dataset folder to store the samples.
-3. The script randomizes the samples to avoid duplicates.
-4. The script uses streams instead of loading the full dataset since its extremely large.
-    Using streams is more efficient and allows us to work with a smaller subset of the dataset
-    and stop the script when we have the desired number of samples.
-5. The script filters for Solidity 0.6+ files so that we only use codebleu on solidity 0.6+ files
-    that have the latest version of solidity.
-6. Research showed that keywords were not changed from 0.6 to 0.8, they remained the same.
-7. The script stores in memory the samples to avoid having duplicates in the dataset for source code.
+### Added
+- Solidity language support to CodeBLEU framework
+- Enhanced dataflow matching with intermediate variable elimination
+- Improved syntax matching with canonical structure representation
+- Comprehensive testing framework with web dashboard
+- AI-based contract classification system
+
+### Changed
+- Updated CodeBLEU parser to handle Solidity-specific constructs
+- Enhanced DFG extraction for better dataflow analysis
+- Improved structural normalization for equivalent code variants
+
+### Technical Details
+- Added Solidity keywords file (`codebleu-main/codebleu/keywords/solidity.txt`)
+- Enhanced `dataflow_match.py` with semantic equivalence detection
+- Updated `syntax_match.py` with canonical structure representation
+- Implemented comprehensive validation system in `experiments/` directory
 
 ## Organize dataset
 
