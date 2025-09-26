@@ -1,7 +1,7 @@
 # CodeBLEU Validation System for Solidity Smart Contracts
 ## Bachelor Thesis Testing Framework
 
-This directory contains the validation system I built for my bachelor thesis on extending CodeBLEU for Solidity smart contracts. It provides a comprehensive testing framework to evaluate the improvements I made to syntax matching and dataflow analysis, enhanced with AI-powered contract classification.
+This directory contains the validation system I built for my bachelor thesis on extending CodeBLEU for Solidity smart contracts. It provides a comprehensive testing framework to evaluate the improvements I made to syntax matching and dataflow analysis, enhanced with automated contract classification.
 
 ## 🚀 Quick Start
 
@@ -41,8 +41,8 @@ python run_validation.py --server --port 8080
 - Compares syntax matching and dataflow analysis enhancements
 - Provides detailed results for thesis analysis
 
-### ✅ Enhanced AI-Powered Contract Classification
-- **Automatic Classification**: Every contract is automatically classified using advanced AI
+### ✅ Automated Contract Classification
+- **Automatic Classification**: Every contract is automatically classified using pattern matching
 - **High Accuracy**: 95.1% success rate with meaningful categories
 - **Multi-factor Analysis**: Uses pattern recognition, library detection, and structural analysis
 - **Confidence Scoring**: Provides reliability metrics for each classification
@@ -62,7 +62,8 @@ python run_validation.py --server --port 8080
 ### ✅ Comprehensive Test Coverage
 - **Basic Contracts**: Simple utility contracts, proxies, factories (27 files)
 - **Token Contracts**: ERC20/ERC721/ERC1155 implementations (71 files)
-- **Unknown**: Corrupted/incomplete files (5 files)
+- **Complex Contracts**: Multi-contract systems (3 files)
+- **Advanced Contracts**: DeFi protocols (2 files)
 - **AST Tests**: Syntax matching validation
 - **DataFlow Tests**: Data flow analysis validation
 
@@ -88,10 +89,10 @@ python run_validation.py --server --port 8080
 - **Token tests**: ERC20 implementations
 - **Complex tests**: Multi-contract patterns
 
-## 🤖 AI Contract Classification System
+## 🤖 Automated Contract Classification System
 
 ### How It Works
-The enhanced AI classifier uses advanced pattern recognition and multi-factor analysis:
+The automated classifier uses pattern matching and multi-factor analysis:
 
 1. **Contract Structure Analysis**: Analyzes size, complexity, imports, and inheritance
 2. **Pattern Recognition**: 3-tier system (strong/regular/weak patterns)
@@ -100,17 +101,19 @@ The enhanced AI classifier uses advanced pattern recognition and multi-factor an
 5. **Confidence Scoring**: Provides reliability metrics for each classification
 
 ### Classification Methods
-- **`enhanced_ai_analysis`**: Primary classification using all enhanced features (92.2%)
+- **`enhanced_pattern_analysis`**: Primary classification using all enhanced features (92.2%)
 - **`fallback_basic_analysis`**: Fallback when strong basic indicators detected (1.9%)
 - **`fallback_token_analysis`**: Fallback when strong token indicators detected (1.0%)
 - **`unknown`**: When no reliable classification can be made (4.9%)
 
 ### Current Dataset Distribution
-After enhanced AI reorganization:
+After automated reorganization:
 - **Basic Contracts**: 27 files (26.2%)
 - **Token Contracts**: 71 files (68.9%)
-- **Unknown**: 5 files (4.9%)
-- **Total**: 103 files
+- **Complex Contracts**: 3 files (2.9%)
+- **Advanced Contracts**: 2 files (1.9%)
+- **Unknown**: 3 files (2.9%)
+- **Total**: 106 files
 
 ## 📊 Understanding the Results
 
@@ -183,10 +186,10 @@ experiments/
 │   ├── df_hyp.sol                # DataFlow test (normal)
 │   └── df_ref.sol                # DataFlow test reference
 ├── dataset/                       # Reference contracts
-│   ├── basic_contracts/          # Simple contracts (4 files)
+│   ├── basic_contracts/          # Simple contracts (27 files)
 │   ├── advanced_contracts/       # Complex libraries (2 files)
 │   ├── complex_contracts/        # Multi-contract (3 files)
-│   ├── token_contracts/          # ERC20/ERC721 (2 files)
+│   ├── token_contracts/          # ERC20/ERC721 (71 files)
 │   └── section_3_tests/          # Special tests (2 files)
 ├── results/                       # Generated results
 │   ├── pair_*.json              # Individual test results

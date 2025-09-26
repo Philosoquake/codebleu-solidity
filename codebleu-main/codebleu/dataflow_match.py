@@ -439,11 +439,87 @@ def semantic_equivalent(item1, item2):
     if rel1 != rel2:
         return False
     
+    # Normalize variable names for Solidity-specific patterns
+    normalized_par1 = [normalize_solidity_variable(var) for var in par1]
+    normalized_par2 = [normalize_solidity_variable(var) for var in par2]
+    
     # Check if parameter lists are equivalent (same variables, possibly different order)
-    if set(par1) != set(par2):
+    if set(normalized_par1) != set(normalized_par2):
         return False
     
     return True
+
+
+def normalize_solidity_variable(var_name):
+    """
+    Normalize Solidity variable names to improve matching.
+    Maps semantically equivalent variable names to canonical forms.
+    """
+    if not var_name:
+        return var_name
+    
+    # Common Solidity variable name patterns
+    normalization_map = {
+        # Balance-related variables
+        'userBalance': 'balance',
+        'accountBalance': 'balance', 
+        'tokenBalance': 'balance',
+        'walletBalance': 'balance',
+        'userFunds': 'balance',
+        'accountFunds': 'balance',
+        
+        # Owner-related variables
+        'contractOwner': 'owner',
+        'ownerAddress': 'owner',
+        'tokenOwner': 'owner',
+        'walletOwner': 'owner',
+        'contractAdmin': 'owner',
+        'adminAddress': 'owner',
+        
+        # Count-related variables
+        'proposalCount': 'count',
+        'totalProposals': 'count',
+        'bidCount': 'count',
+        'voteCount': 'count',
+        'transactionCount': 'count',
+        'totalTransactions': 'count',
+        
+        # Amount-related variables
+        'transferAmount': 'amount',
+        'depositAmount': 'amount',
+        'withdrawAmount': 'amount',
+        'voteWeight': 'amount',
+        'transferValue': 'amount',
+        'depositValue': 'amount',
+        
+        # Generic parameter names
+        'firstNumber': 'a',
+        'secondNumber': 'b',
+        'newValue': 'value',
+        'newAmount': 'amount',
+        'newOwner': 'owner',
+        'newBalance': 'balance',
+        'inputValue': 'value',
+        'inputAmount': 'amount',
+        
+        # Function parameter patterns
+        'num1': 'a',
+        'num2': 'b',
+        'x': 'a',
+        'y': 'b',
+        'param1': 'a',
+        'param2': 'b',
+        
+        # Solidity-specific patterns
+        'msgSender': 'sender',
+        'caller': 'sender',
+        'fromAddress': 'sender',
+        'toAddress': 'recipient',
+        'recipient': 'recipient',
+        'targetAddress': 'recipient',
+    }
+    
+    return normalization_map.get(var_name, var_name)
 
 
 def get_data_flow(code, parser, keywords=None):

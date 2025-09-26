@@ -1492,6 +1492,24 @@ def DFG_solidity(root_node, index_to_code, states):
             left_nodes = [root_node.child_by_field_name("left")]
             right_nodes = [root_node.child_by_field_name("right")]
 
+            # Handle Solidity-specific assignment patterns
+            if root_node.type == "augmented_assignment_expression":
+                # Handle +=, -=, *=, /=, %=, etc.
+                operator = root_node.child_by_field_name("operator")
+                if operator:
+                    # Create synthetic variable for augmented assignment
+                    left_var = left_nodes[0]
+                    if left_var:
+                        left_indexs = tree_to_variable_index(left_var, index_to_code)
+                        for left_idx in left_indexs:
+                            idx, code = index_to_code[left_idx]
+                            # Mark as computed from itself and right side
+                            right_indexs = tree_to_variable_index(right_nodes[0], index_to_code)
+                            for right_idx in right_indexs:
+                                right_idx_val, right_code = index_to_code[right_idx]
+                                states[code] = [idx]
+                                return [(code, idx, "computedFrom", [code, right_code], [idx, right_idx_val])], states
+
             # Handle multiple assignment (less common in Solidity)
             if hasattr(root_node.child_by_field_name("left"), 'children'):
                 left_children = [x for x in root_node.child_by_field_name("left").children if x.type != ","]

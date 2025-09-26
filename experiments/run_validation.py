@@ -162,7 +162,7 @@ class ValidationRunner:
         # Check cache first - if we have a cached result, use it immediately
         cached_result = self.load_cached_result(test_hash)
         if cached_result:
-            print(f"✅ Using cached result for {test_name}_VS_{reference_name}")
+            print(f" Using cached result for {test_name}_VS_{reference_name}")
             return cached_result
         
         # No cache found, run validation
@@ -248,12 +248,12 @@ class ValidationRunner:
             # Save to cache
             self.save_cached_result(test_hash, full_result)
             
-            print(f"✅ Generated new result: {filename}")
+            print(f" Generated new result: {filename}")
             print(f"   📋 Contract Types: {test_classification.get('display_name', 'Unknown')} vs {reference_classification.get('display_name', 'Unknown')}")
             return full_result
                 
         except Exception as e:
-            print(f"❌ Error in validation {test_name}_VS_{reference_name}: {e}")
+            print(f" Error in validation {test_name}_VS_{reference_name}: {e}")
             return None
     
     def _determine_primary_contract_type(self, test_classification: dict, reference_classification: dict, 
@@ -839,25 +839,25 @@ class WebServer:
                 self.stop()
                 
         except Exception as e:
-            print(f"❌ Error starting server: {e}")
+            print(f" Error starting server: {e}")
             sys.exit(1)
     
     def stop(self):
         """Stop the web server."""
         if self.server:
-            print("\n🛑 Stopping server...")
+            print("\n Stopping server...")
             self.server.shutdown()
             self.server.server_close()
-            print("✅ Server stopped")
+            print(" Server stopped")
     
     def open_browser(self):
         """Open the dashboard in the default browser."""
         try:
             dashboard_url = f"http://{self.host}:{self.port}/reports/dashboard.html"
-            print(f"🌐 Opening dashboard in browser: {dashboard_url}")
+            print(f" Opening dashboard in browser: {dashboard_url}")
             webbrowser.open(dashboard_url)
         except Exception as e:
-            print(f"⚠️  Could not open browser automatically: {e}")
+            print(f"  Could not open browser automatically: {e}")
             print(f"   Please open manually: http://{self.host}:{self.port}/reports/dashboard.html")
 
 def main():

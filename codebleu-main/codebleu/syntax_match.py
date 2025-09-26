@@ -120,7 +120,7 @@ def canonicalize_structure(node_type, children_types):
         # For expressions, sort children to handle commutative operations
         children_types = sorted(children_types)
     
-    # Handle function definitions more flexibly
+    # Solidity-specific structural normalization
     if node_type == "function_definition":
         # Focus on the core function structure, not parameter details
         core_children = []
@@ -128,6 +128,36 @@ def canonicalize_structure(node_type, children_types):
             if child_type not in ["parameter_list", "parameter_declaration"]:
                 core_children.append(child_type)
         children_types = core_children
+    
+    # Normalize Solidity-specific constructs
+    elif node_type == "contract_definition":
+        # Focus on contract structure, normalize visibility modifiers
+        normalized_children = []
+        for child_type in children_types:
+            if child_type in ["public", "private", "internal", "external"]:
+                normalized_children.append("visibility_modifier")
+            elif child_type in ["view", "pure", "payable"]:
+                normalized_children.append("state_modifier")
+            else:
+                normalized_children.append(child_type)
+        children_types = normalized_children
+    
+    # Normalize variable declarations
+    elif node_type == "variable_declaration":
+        # Focus on variable type and structure, not name
+        normalized_children = []
+        for child_type in children_types:
+            if child_type in ["uint256", "uint8", "uint32", "uint64", "uint128"]:
+                normalized_children.append("uint_type")
+            elif child_type in ["int256", "int8", "int32", "int64", "int128"]:
+                normalized_children.append("int_type")
+            elif child_type in ["bytes32", "bytes16", "bytes8", "bytes4", "bytes1"]:
+                normalized_children.append("bytes_type")
+            elif child_type in ["public", "private", "internal", "external"]:
+                normalized_children.append("visibility_modifier")
+            else:
+                normalized_children.append(child_type)
+        children_types = normalized_children
     
     # Handle variable declarations more flexibly
     if node_type in ["variable_declaration", "variable_declaration_statement"]:
