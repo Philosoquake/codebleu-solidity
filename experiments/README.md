@@ -1,314 +1,158 @@
-# CodeBLEU Validation System for Solidity Smart Contracts
-## Bachelor Thesis Testing Framework
+# Experiments - CodeBLEU for Solidity
 
-This directory contains the validation system I built for my bachelor thesis on extending CodeBLEU for Solidity smart contracts. It provides a comprehensive testing framework to evaluate the improvements I made to syntax matching and dataflow analysis, enhanced with automated contract classification.
+This directory contains all experimental scripts and tools for your Bachelor thesis: **"Extending CodeBLEU for Solidity Smart Contracts"**
 
-## 🚀 Quick Start
+---
 
-### 1. Install Dependencies
+## 🚀 **Quick Start - Complete Workflow**
 
+### **Step 1: Download Contracts** 
 ```bash
-# Install required Python packages
-pip install tree-sitter tree-sitter-solidity
-
-# Or if using conda
-conda install -c conda-forge tree-sitter
+python download_contracts.py
 ```
+- Downloads 1000 unique Solidity contracts from Hugging Face DISL
+- Saves to `dataset/` directory
+- Skips duplicates automatically
 
-### 2. Run All Validations
-
+### **Step 2: Classify Contracts** 
 ```bash
-# Run all tests and start web dashboard
-python run_validation.py --server
-
-# Run tests only (no web interface)
-python run_validation.py
-
-# Use different port if 8000 is busy
-python run_validation.py --server --port 8080
+python classify_contracts.py
 ```
+- Classifies all contracts by type (Basic/Token/Advanced/Complex)
+- Organizes contracts into subdirectories
+- Saves results to `classification_results_[timestamp].json`
 
-### 3. View Results
-
-- **Web Dashboard**: http://localhost:8000/reports/dashboard.html
-- **Results Files**: Check `experiments/results/` directory
-- **API Endpoint**: http://localhost:8000/api/results
-
-## 📋 What This System Does
-
-### ✅ Complete Testing Framework
-- Tests my CodeBLEU improvements against different contract types
-- Compares syntax matching and dataflow analysis enhancements
-- Provides detailed results for thesis analysis
-
-### ✅ Automated Contract Classification
-- **Automatic Classification**: Every contract is automatically classified using pattern matching
-- **High Accuracy**: 95.1% success rate with meaningful categories
-- **Multi-factor Analysis**: Uses pattern recognition, library detection, and structural analysis
-- **Confidence Scoring**: Provides reliability metrics for each classification
-
-### ✅ Smart Caching
-- Saves test results to avoid re-running identical comparisons
-- Uses file content hashing to detect changes
-- Speeds up repeated testing during development
-
-### ✅ Interactive Web Dashboard
-- Shows all validation results in a web browser
-- Displays file comparisons side-by-side
-- Allows filtering and searching through results
-- Updates automatically every 30 seconds
-- **Contract Type Badges**: Visual indicators for contract types with confidence scores
-
-### ✅ Comprehensive Test Coverage
-- **Basic Contracts**: Simple utility contracts, proxies, factories (27 files)
-- **Token Contracts**: ERC20/ERC721/ERC1155 implementations (71 files)
-- **Complex Contracts**: Multi-contract systems (3 files)
-- **Advanced Contracts**: DeFi protocols (2 files)
-- **AST Tests**: Syntax matching validation
-- **DataFlow Tests**: Data flow analysis validation
-
-## 🧪 Test Scenarios
-
-### Basic Contract Testing (13 scenarios)
-- `test_basic_contract.sol` vs all dataset categories
-- Tests how well a basic ERC20 contract matches different contract types
-
-### AST Testing (1 scenario)
-- `ast_hyp.sol` vs `ast_ref.sol`
-- Tests my syntax matching improvements
-
-### DataFlow Testing (3 scenarios)
-- `df_hyp_bad.sol` vs `df_ref.sol`
-- `df_hyp_good.sol` vs `df_ref.sol`
-- `df_hyp.sol` vs `df_ref.sol`
-- Tests my dataflow matching improvements
-
-### Comprehensive Tests (8 scenarios)
-- **Syntax tests**: Inheritance patterns, event patterns
-- **Dataflow tests**: Complex calculations, state management
-- **Token tests**: ERC20 implementations
-- **Complex tests**: Multi-contract patterns
-
-## 🤖 Automated Contract Classification System
-
-### How It Works
-The automated classifier uses pattern matching and multi-factor analysis:
-
-1. **Contract Structure Analysis**: Analyzes size, complexity, imports, and inheritance
-2. **Pattern Recognition**: 3-tier system (strong/regular/weak patterns)
-3. **Library Detection**: Identifies OpenZeppelin, Chainlink, Uniswap, etc.
-4. **Anti-Pattern System**: Penalty system for conflicting indicators
-5. **Confidence Scoring**: Provides reliability metrics for each classification
-
-### Classification Methods
-- **`enhanced_pattern_analysis`**: Primary classification using all enhanced features (92.2%)
-- **`fallback_basic_analysis`**: Fallback when strong basic indicators detected (1.9%)
-- **`fallback_token_analysis`**: Fallback when strong token indicators detected (1.0%)
-- **`unknown`**: When no reliable classification can be made (4.9%)
-
-### Current Dataset Distribution
-After automated reorganization:
-- **Basic Contracts**: 27 files (26.2%)
-- **Token Contracts**: 71 files (68.9%)
-- **Complex Contracts**: 3 files (2.9%)
-- **Advanced Contracts**: 2 files (1.9%)
-- **Unknown**: 3 files (2.9%)
-- **Total**: 106 files
-
-## 📊 Understanding the Results
-
-### What Each Score Means
-- **CodeBLEU Score**: Overall similarity (0-1, higher is better)
-- **N-gram Match**: Token-level similarity
-- **Weighted N-gram**: Keyword-aware similarity
-- **Syntax Match**: AST structure similarity (my improvements)
-- **DataFlow Match**: Data dependency similarity (my improvements)
-
-### Score Ranges
-- **0.8-1.0**: EXCELLENT - Very similar code
-- **0.6-0.8**: GOOD - Similar patterns
-- **0.4-0.6**: FAIR - Some similarities
-- **0.0-0.4**: POOR - Very different code
-
-### Classification Confidence
-- **High (70%+)**: 6 files (5.8%) - Strong patterns + library detection
-- **Medium (40-70%)**: 58 files (56.3%) - Regular patterns + some strong indicators
-- **Low (20-40%)**: 34 files (33.0%) - Weak patterns + fallback classification
-- **Very Low (<20%)**: 5 files (4.9%) - Insufficient indicators
-
-## 🔧 How to Use
-
-### Basic Commands
-
+### **Step 3: Run Validation & Testing**
 ```bash
-# Run everything with web dashboard
-python run_validation.py --server
+# Option A: Web server only (manual upload/compare)
+python run_validation_server.py --server
 
-# Run tests only (no web interface)
-python run_validation.py
-
-# Use different port
-python run_validation.py --server --port 8080
-
-# Run in background (doesn't block terminal)
-python run_validation.py --server --background
-
-# Force fresh results (ignore cache)
-python run_validation.py --no-cache
+# Option B: Automated tests + web server
+python run_validation_server.py --server --run-validations
 ```
+- Runs automated validation tests from `validation_dataset/`
+- Starts web interface at http://localhost:8000/reports/dashboard.html
+- Manual upload and comparison via web UI
+- Results cached in `results/`
 
-### Examples
-
+### **Step 4: Official Similarity Analysis**
 ```bash
-# First time setup
-cd experiments
-python run_validation.py --server
-
-# Check results in browser
-# Open: http://localhost:8000/reports/dashboard.html
-
-# Run again (will use cached results)
-python run_validation.py --server
+cd "types of code similarities"
+python run_official_analysis.py
 ```
+- Generates systematic variants for 998 verified contracts (3,452+ test cases)
+- Uses official libraries: rouge-score, sacrebleu, nltk
+- Runs CodeBLEU, ROUGE-4, METEOR, and BLEU metrics
+- Saves comprehensive results to `similarity_results/`
 
-## 📁 Directory Structure
+---
+
+## 📁 **Directory Structure**
 
 ```
 experiments/
-├── run_validation.py              # Main testing script
-├── extend_validation_dataset.py   # Creates additional test cases
-├── validation_dataset/            # My test files
-│   ├── test_basic_contract.sol    # Basic ERC20 contract
-│   ├── ast_hyp.sol               # AST test candidate
-│   ├── ast_ref.sol               # AST test reference
-│   ├── df_hyp_bad.sol            # DataFlow test (bad)
-│   ├── df_hyp_good.sol           # DataFlow test (good)
-│   ├── df_hyp.sol                # DataFlow test (normal)
-│   └── df_ref.sol                # DataFlow test reference
-├── dataset/                       # Reference contracts
-│   ├── basic_contracts/          # Simple contracts (27 files)
-│   ├── advanced_contracts/       # Complex libraries (2 files)
-│   ├── complex_contracts/        # Multi-contract (3 files)
-│   ├── token_contracts/          # ERC20/ERC721 (71 files)
-│   └── section_3_tests/          # Special tests (2 files)
-├── results/                       # Generated results
-│   ├── pair_*.json              # Individual test results
-│   └── cache_*.json             # Cached results
-└── reports/                       # Web dashboard files
-    ├── dashboard.html
-    └── dashboard.js
+├── download_contracts.py            # Downloads 1000 contracts from Hugging Face DISL
+├── classify_contracts.py            # Classifies and organizes contracts by type
+├── run_validation_server.py         # Validation tests + web server (all 4 metrics)
+├── classification_results_*.json    # Classification results (646KB)
+├── README.md                        # This file - complete workflow guide
+│
+├── dataset/                          # Your 1000 Solidity contracts
+│   ├── basic_contracts/              # Utility, factory, proxy (174 contracts)
+│   ├── token_contracts/              # ERC-20/721/1155 (807 contracts)
+│   ├── advanced_contracts/           # DeFi, AMM, lending (1 contract)
+│   ├── complex_contracts/            # Governance, staking (0 contracts)
+│   ├── unknown/                      # Unclassified (16 contracts)
+│   └── section_3_tests/              # Special test files (2 contracts)
+│
+├── validation_dataset/               # Predefined test pairs (19 files)
+│   ├── ast_hyp.sol, ast_ref.sol      # AST matching tests
+│   ├── df_*.sol                      # DataFlow matching tests
+│   ├── syntax_*.sol                  # Syntax matching tests
+│   ├── dataflow_*.sol                # Complex dataflow tests
+│   ├── token_erc20*.sol              # Token contract tests
+│   └── test_basic_contract.sol       # Main test contract
+│
+├── results/                          # Validation results (cached)
+├── reports/                          # Web interface files
+│   ├── dashboard.html                # Results dashboard
+│   └── upload.html                   # Upload interface
+│
+└── types of code similarities/       # Similarity analysis framework
+    ├── run_official_analysis.py      # ⭐ MAIN ENTRY POINT for analysis
+    ├── official_metrics.py           # Official libraries: rouge-score, sacrebleu, nltk
+    ├── contract_variant_generator.py # Generates systematic variants
+    ├── similarity_results/           # Analysis results (3,452+ tests)
+    └── implementation_approach/      # Documentation
+        └── IMPLEMENTATION_APPROACH.md
 ```
 
-## 🔍 Testing the Caching System
+---
 
-### Verify Caching Works
+## 🎯 **Main Scripts Explained**
 
-1. **First Run** (creates new results):
+### **1. `download_contracts.py`**
+- **Purpose**: Build your evaluation dataset
+- **Input**: Hugging Face DISL dataset
+- **Output**: 1000 unique `.sol` files in `dataset/`
+- **Run once**: Unless you need more contracts
+
+### **2. `classify_contracts.py`**
+- **Purpose**: Organize contracts by complexity
+- **Input**: Contracts in `dataset/`
+- **Output**: Organized subdirectories + `classification_results_*.json`
+- **Run once**: After downloading contracts
+
+### **3. `run_validation_server.py`**
+- **Purpose**: Main validation tool for thesis
+- **Input**: `validation_dataset/` files (automated) OR manual uploads (web UI)
+- **Output**: Results in `results/`, web interface at port 8000
+- **Run often**: For testing and demonstrations
+
+### **4. `types of code similarities/run_official_analysis.py`**
+- **Purpose**: Comprehensive metric comparison with official libraries
+- **Input**: Systematic variants generated from 998 verified contracts
+- **Output**: Complete analysis with all 4 metrics (3,452+ test cases)
+- **Run for thesis**: Final evaluation results with realistic scores
+
+---
+
+## 📊 **For Your Thesis**
+
+### **Key Results:**
+1. **Dataset**: 998 verified Solidity contracts from Hugging Face DISL
+2. **Classification**: 80.9% tokens, 17.4% basic, 1.6% unknown, 0.1% advanced
+3. **Test Variants**: 3,452 systematic variants from real contracts
+   - Type 1 (Exact Match): 1,582 tests (comments/whitespace changes)
+   - Type 2 (Variable Renaming): 1,056 tests (same structure, renamed variables)
+   - Type 3 (Structural Changes): 164 tests (added/removed functions)
+   - Type 4 (Functional Similarity): 650 tests (cross-category comparisons)
+4. **Official Metrics**: All tests evaluated with official libraries
+   - **CodeBLEU: 0.753** ⭐ (custom Solidity extension)
+   - **ROUGE-4 F1: 0.709** ⭐ (rouge-score library)
+   - **METEOR: 0.814** ⭐ (nltk library)
+   - **BLEU: 0.766** ⭐ (sacrebleu library)
+5. **Validation**: 19 predefined test pairs covering AST, DataFlow, Syntax
+
+### **Main Workflow:**
 ```bash
-python run_validation.py
-# Should show: "✅ Generated new result: pair_*.json"
+# One-time setup (already done):
+python download_contracts.py    # Get contracts
+python classify_contracts.py    # Organize contracts
+
+# For thesis work:
+python run_validation_server.py --server              # Manual testing
+python run_validation_server.py --run-validations     # Automated tests
+cd "types of code similarities" && python run_official_analysis.py  # Full analysis
 ```
 
-2. **Second Run** (uses cached results):
-```bash
-python run_validation.py
-# Should show: "✅ Using cached result for *"
-```
+---
 
-3. **Check Cache Files**:
-```bash
-ls -la results/cache_*.json
-# Should see cache files with MD5 hashes
-```
+## 📖 **Documentation**
 
-### When Cache Updates
-The cache automatically updates when:
-- Test file content changes
-- Reference file content changes
-- My CodeBLEU improvements change the scores
+- **`README.md`** (this file) - Complete workflow guide
+- **`types of code similarities/implementation_approach/IMPLEMENTATION_APPROACH.md`** - Complete guide to ROUGE/METEOR/BLEU implementation
+- **`classification_results_[timestamp].json`** - Detailed classification results for all 1000 contracts
 
-## 🐛 Common Issues
+---
 
-### Port Already in Use
-```bash
-# Use different port
-python run_validation.py --server --port 8080
-
-# Or kill existing process
-lsof -ti:8000 | xargs kill -9
-```
-
-### Import Errors
-```bash
-# Check if codebleu-main is in correct location
-ls -la ../codebleu-main/codebleu/
-
-# Make sure you're in experiments directory
-pwd
-```
-
-### Cache Problems
-```bash
-# Clear all cache
-rm -f results/cache_*.json
-
-# Force fresh run
-python run_validation.py --no-cache
-```
-
-### Web Dashboard Not Loading
-```bash
-# Check if server is running
-curl http://localhost:8000/api/results
-
-# Restart server
-python run_validation.py --server
-```
-
-## 📈 Performance Notes
-
-### Timing
-- **First Run**: ~30-60 seconds (runs all validations)
-- **Cached Run**: ~5-10 seconds (uses saved results)
-- **Cache Hit Rate**: ~95% for unchanged tests
-
-### Memory Usage
-- **Testing System**: ~50MB
-- **Web Server**: ~20MB
-- **Cache Storage**: ~1-5MB per test
-
-## 🎯 For My Thesis
-
-### Key Metrics to Track
-- **Syntax Match improvements**: Should be +10-20% better
-- **DataFlow Match improvements**: Should be +15-25% better
-- **Overall CodeBLEU**: Should be +10-15% better
-- **Consistency**: Similar improvements across all contract types
-
-### Important Test Cases
-- `df_hyp_good.sol` vs `df_ref.sol`: Tests intermediate variable elimination
-- `ast_hyp.sol` vs `ast_ref.sol`: Tests syntax matching improvements
-- `test_basic_contract.sol` vs various contracts: Tests cross-category performance
-
-### Results Analysis
-- Check if improvements are consistent across different contract types
-- Verify that semantically equivalent code gets higher scores
-- Ensure that different code still gets appropriately low scores
-
-## 📚 Related Files
-
-- **../README.md**: Main project overview
-- **../FRIDAY_25_JULY_2025_IMPROVEMENTS.md**: Detailed analysis of my improvements
-- **../THESIS_VALIDATION_GUIDE.md**: Guide for thesis validation process
-
-## 🤝 Notes
-
-This validation system was built specifically for my bachelor thesis research. It tests the improvements I made to CodeBLEU for Solidity smart contracts, focusing on syntax matching and dataflow analysis enhancements.
-
-The system is designed to be:
-- **Comprehensive**: Tests all types of contracts
-- **Reproducible**: Cached results ensure consistency
-- **Interactive**: Web dashboard for easy analysis
-- **Extensible**: Easy to add new test cases
-
-For questions about the implementation or results, please refer to my thesis document. 

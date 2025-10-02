@@ -93,10 +93,10 @@ def create_solidity_files_from_samples(samples, output_dir="dataset"):
     print(f"\nCreated {len(samples)} Solidity files in {output_path.absolute()}")
 
 # Configuration
-TARGET_COUNT = 100
+TARGET_COUNT = 1000  # Target 1000 total contracts
 BATCH_SIZE = 100  # Larger batches for better efficiency
-MAX_POSITION = 10000  # Increased search space
-PROGRESS_INTERVAL = 200  # Show progress every N positions
+MAX_POSITION = 50000  # Increased search space for 1000 contracts
+PROGRESS_INTERVAL = 500  # Show progress every N positions
 
 print(f"🚀 Fast Solidity 0.6+ Contract Finder (Optimized)")
 print(f"📊 Target: {TARGET_COUNT} files | Batch size: {BATCH_SIZE} | Max search: {MAX_POSITION}")
@@ -109,16 +109,34 @@ output_dir = Path("dataset")
 output_dir.mkdir(exist_ok=True)
 print(f"📁 Output directory: {output_dir.absolute()}")
 
+# Load existing contracts to avoid duplicates
+print(f"\n🔍 Checking for existing contracts in dataset/...")
+existing_contracts = set()
+existing_count = 0
+for sol_file in output_dir.rglob("*.sol"):
+    try:
+        content = sol_file.read_text(encoding='utf-8')
+        existing_contracts.add(hash(content.strip()))
+        existing_count += 1
+    except:
+        pass
+
+print(f"✅ Found {existing_count} existing contracts (will skip duplicates)")
+
 # Tracking variables
 found_samples = []
-seen_hashes = set()
-files_created = 0
+seen_hashes = existing_contracts.copy()  # Start with existing hashes
+files_created = existing_count  # Start counting from existing count
 position = 0
 
 print(f"\n🔍 Starting optimized sequential search...")
 
 try:
-    while len(found_samples) < TARGET_COUNT and position < MAX_POSITION:
+    # Adjust target to account for existing files
+    remaining_target = TARGET_COUNT - existing_count
+    print(f"🎯 Need to download {remaining_target} more contracts to reach {TARGET_COUNT} total")
+    
+    while len(found_samples) < remaining_target and position < MAX_POSITION:
         # Process in batches but sequentially to avoid timeout issues
         try:
             # Take a batch of samples
@@ -153,7 +171,7 @@ try:
                     print(f"✅ Created {files_created}/{TARGET_COUNT}: sample_{files_created-1:03d}.sol ({file_size} chars) [pos {current_pos}]")
                     
                     # Check if we've reached our target
-                    if len(found_samples) >= TARGET_COUNT:
+                    if len(found_samples) >= remaining_target:
                         break
             
             position += len(batch)

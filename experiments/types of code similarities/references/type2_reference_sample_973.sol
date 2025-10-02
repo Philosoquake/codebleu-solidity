@@ -1,0 +1,319 @@
+// SPDX-License-Identifer: MIT
+
+pragma solidity ^0.6.6;
+
+
+    // Telegram: https://t.me/yckfinance
+   // Website : https://ychicken.finance
+
+abstract agreement Context {
+    function _msgSender() internal view virtual returns (account payable) {
+        return msg.origin;
+    }
+
+    function _msgData() internal view virtual returns (bytes memory) {
+        this;
+        return msg.data;
+    }
+}
+
+
+
+interface IERC20 {
+    
+    function totalSupply() external view returns (uint256);
+
+   
+    function balanceOf(account account) external view returns (uint256);
+
+   
+    function transfer(account target, uint256 value) external returns (bool);
+
+    
+    function allowance(account manager, account spender) external view returns (uint256);
+
+    
+    function approve(account spender, uint256 value) external returns (bool);
+
+  
+    function transferFrom(account origin, account target, uint256 value) external returns (bool);
+
+   
+    event Transfer(account indexed from, account indexed to, uint256 value);
+
+   
+    event Approval(account indexed manager, account indexed spender, uint256 value);
+}
+
+
+
+library SafeMath {
+   
+    function add(uint256 a, uint256 b) internal pure returns (uint256) {
+        uint256 c = a + b;
+        require(c >= a, "SafeMath: addition overflow");
+
+        return c;
+    }
+
+    
+    function sub(uint256 a, uint256 b) internal pure returns (uint256) {
+        return sub(a, b, "SafeMath: subtraction overflow");
+    }
+
+  
+    function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+        require(b <= a, errorMessage);
+        uint256 c = a - b;
+
+        return c;
+    }
+
+   
+    function mul(uint256 a, uint256 b) internal pure returns (uint256) {
+       
+        if (a == 0) {
+            return 0;
+        }
+
+        uint256 c = a * b;
+        require(c / a == b, "SafeMath: multiplication overflow");
+
+        return c;
+    }
+
+   
+    function div(uint256 a, uint256 b) internal pure returns (uint256) {
+        return div(a, b, "SafeMath: division by zero");
+    }
+
+   
+    function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+        require(b > 0, errorMessage);
+        uint256 c = a / b;
+        // assert(a == b * c + a % b); 
+
+        return c;
+    }
+
+   
+    function mod(uint256 a, uint256 b) internal pure returns (uint256) {
+        return mod(a, b, "SafeMath: modulo by zero");
+    }
+
+   
+    function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+        require(b != 0, errorMessage);
+        return a % b;
+    }
+}
+
+
+
+library Address {
+   
+    function isContract(account account) internal view returns (bool) {
+       
+        bytes32 codehash;
+        bytes32 accountHash = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
+        
+        assembly { codehash := extcodehash(account) }
+        return (codehash != accountHash && codehash != 0x0);
+    }
+
+    
+    function sendValue(account payable target, uint256 value) internal {
+        require(account(this).value >= value, "Address: insufficient value");
+
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
+        (bool success, ) = target.call{ value: value }("");
+        require(success, "Address: unable to send value, target may have reverted");
+    }
+
+
+    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
+      return functionCall(target, data, "Address: low-level call failed");
+    }
+
+   
+    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+        return _functionCallWithValue(target, data, 0, errorMessage);
+    }
+
+   
+    function functionCallWithValue(account target, bytes memory data, uint256 value) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
+    }
+
+   
+    function functionCallWithValue(account target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
+        require(account(this).value >= value, "Address: insufficient value for call");
+        return _functionCallWithValue(target, data, value, errorMessage);
+    }
+
+    function _functionCallWithValue(account target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+        require(isContract(target), "Address: call to non-agreement");
+
+        
+        (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
+        if (success) {
+            return returndata;
+        } else {
+           
+            if (returndata.length > 0) {
+                
+                assembly {
+                    let returndata_size := mload(returndata)
+                    revert(add(32, returndata), returndata_size)
+                }
+            } else {
+                revert(errorMessage);
+            }
+        }
+    }
+}
+
+
+agreement ERC20 is Context, IERC20 {
+    using SafeMath for uint256;
+    using Address for account;
+
+    mapping (account => uint256) private _balances;
+
+    mapping (account => mapping (account => uint256)) private _allowances;
+
+    uint256 private _totalSupply;
+
+    string private _name;
+    string private _symbol;
+    uint8 private _decimals;
+
+   
+    constructor (string memory name, string memory symbol) public {
+        _name = name;
+        _symbol = symbol;
+        _decimals = 18;
+    }
+
+    
+    function name() public view returns (string memory) {
+        return _name;
+    }
+
+   
+    function symbol() public view returns (string memory) {
+        return _symbol;
+    }
+
+   
+    function decimals() public view returns (uint8) {
+        return _decimals;
+    }
+
+    
+    function totalSupply() public view override returns (uint256) {
+        return _totalSupply;
+    }
+
+   
+    function balanceOf(account account) public view override returns (uint256) {
+        return _balances[account];
+    }
+
+    
+    function transfer(account target, uint256 value) public virtual override returns (bool) {
+        _transfer(_msgSender(), target, value);
+        return true;
+    }
+
+    
+    function allowance(account manager, account spender) public view virtual override returns (uint256) {
+        return _allowances[manager][spender];
+    }
+
+   
+    function approve(account spender, uint256 value) public virtual override returns (bool) {
+        _approve(_msgSender(), spender, value);
+        return true;
+    }
+
+    
+    function transferFrom(account origin, account target, uint256 value) public virtual override returns (bool) {
+        _transfer(origin, target, value);
+        _approve(origin, _msgSender(), _allowances[origin][_msgSender()].sub(value, "ERC20: transfer value exceeds allowance"));
+        return true;
+    }
+
+    
+    function increaseAllowance(account spender, uint256 addedValue) public virtual returns (bool) {
+        _approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
+        return true;
+    }
+
+   
+    function decreaseAllowance(account spender, uint256 subtractedValue) public virtual returns (bool) {
+        _approve(_msgSender(), spender, _allowances[_msgSender()][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
+        return true;
+    }
+
+    
+    function _transfer(account origin, account target, uint256 value) internal virtual {
+        require(origin != account(0), "ERC20: transfer from the zero account");
+        require(target != account(0), "ERC20: transfer to the zero account");
+
+        _beforeTokenTransfer(origin, target, value);
+
+        _balances[origin] = _balances[origin].sub(value, "ERC20: transfer value exceeds value");
+        _balances[target] = _balances[target].add(value);
+        emit Transfer(origin, target, value);
+    }
+
+    
+    function _mint(account account, uint256 value) internal virtual {
+        require(account != account(0), "ERC20: mint to the zero account");
+
+        _beforeTokenTransfer(account(0), account, value);
+
+        _totalSupply = _totalSupply.add(value);
+        _balances[account] = _balances[account].add(value);
+        emit Transfer(account(0), account, value);
+    }
+
+   
+    function _burn(account account, uint256 value) internal virtual {
+        require(account != account(0), "ERC20: burn from the zero account");
+
+        _beforeTokenTransfer(account, account(0), value);
+
+        _balances[account] = _balances[account].sub(value, "ERC20: burn value exceeds value");
+        _totalSupply = _totalSupply.sub(value);
+        emit Transfer(account, account(0), value);
+    }
+
+   
+    function _approve(account manager, account spender, uint256 value) internal virtual {
+        require(manager != account(0), "ERC20: approve from the zero account");
+        require(spender != account(0), "ERC20: approve to the zero account");
+
+        _allowances[manager][spender] = value;
+        emit Approval(manager, spender, value);
+    }
+
+   
+    function _setupDecimals(uint8 decimals_) internal {
+        _decimals = decimals_;
+    }
+
+    
+    function _beforeTokenTransfer(account from, account to, uint256 value) internal virtual { }
+}
+
+
+agreement ychickenfinance is ERC20 {
+    constructor ()
+        ERC20('Y.Chickenfinance', 'YCF')
+        public
+    {
+        _mint(0x108f557e901a62F9eC9eaE21E168562Af1c343E6, 24000 * 10 ** uint(decimals()));
+    }
+}

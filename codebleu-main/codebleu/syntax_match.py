@@ -11,6 +11,7 @@ from .parser import (
     DFG_php,
     DFG_python,
     DFG_ruby,
+    DFG_solidity,
 )
 from .utils import get_tree_sitter_language
 
@@ -22,6 +23,7 @@ dfg_function = {
     "php": DFG_php,
     "javascript": DFG_javascript,
     "c_sharp": DFG_csharp,
+    "solidity": DFG_solidity,
 }
 
 
@@ -90,7 +92,8 @@ def get_structural_subtrees(root_node):
 
 
 def create_structural_representation(node):
-    """Create a structural representation focusing on syntax, not content"""
+    """Create a structural representation focusing on syntax, not content
+    Enhanced for Solidity with contract-specific normalization"""
     # Use node type instead of full string representation
     # This excludes variable names and literals as per paper
     if len(node.children) == 0:
@@ -155,6 +158,34 @@ def canonicalize_structure(node_type, children_types):
                 normalized_children.append("bytes_type")
             elif child_type in ["public", "private", "internal", "external"]:
                 normalized_children.append("visibility_modifier")
+            else:
+                normalized_children.append(child_type)
+        children_types = normalized_children
+    
+    # Handle Solidity-specific modifiers and keywords
+    elif node_type in ["modifier_definition", "event_definition", "struct_definition"]:
+        # Normalize Solidity-specific definitions
+        normalized_children = []
+        for child_type in children_types:
+            if child_type in ["indexed", "anonymous"]:
+                normalized_children.append("event_modifier")
+            elif child_type in ["public", "private", "internal", "external"]:
+                normalized_children.append("visibility_modifier")
+            else:
+                normalized_children.append(child_type)
+        children_types = normalized_children
+    
+    # Handle function calls and member expressions
+    elif node_type in ["call_expression", "member_expression"]:
+        # Normalize common Solidity patterns
+        normalized_children = []
+        for child_type in children_types:
+            if child_type in ["msg", "block", "tx", "this"]:
+                normalized_children.append("blockchain_context")
+            elif child_type in ["require", "assert", "revert"]:
+                normalized_children.append("validation_call")
+            elif child_type in ["transfer", "send", "call", "delegatecall", "staticcall"]:
+                normalized_children.append("external_call")
             else:
                 normalized_children.append(child_type)
         children_types = normalized_children

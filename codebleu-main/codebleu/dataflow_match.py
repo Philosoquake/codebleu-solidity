@@ -522,6 +522,83 @@ def normalize_solidity_variable(var_name):
     return normalization_map.get(var_name, var_name)
 
 
+def extract_basic_dataflow(root_node, index_to_code):
+    """
+    Enhanced fallback: Extract basic dataflow when full DFG parsing fails.
+    Extracts variable assignments, function calls, and state variable access.
+    """
+    DFG = []
+    states = {}
+    
+    def traverse(node, depth=0):
+        if depth > 20:  # Prevent infinite recursion
+            return
+            
+        try:
+            # Look for assignment expressions
+            if node.type in ["assignment_expression", "variable_declaration", "assignment_operator"]:
+                # Try different field names for left/right
+                left_node = (node.child_by_field_name("left") or 
+                           node.child_by_field_name("name") or 
+                           (node.children[0] if node.children else None))
+                right_node = (node.child_by_field_name("right") or 
+                            node.child_by_field_name("value") or 
+                            (node.children[-1] if len(node.children) > 1 else None))
+                
+                if left_node and right_node:
+                    left_idx = (left_node.start_point, left_node.end_point)
+                    right_idx = (right_node.start_point, right_node.end_point)
+                    
+                    if left_idx in index_to_code and right_idx in index_to_code:
+                        left_data = index_to_code[left_idx]
+                        right_data = index_to_code[right_idx]
+                        
+                        # Only add if both are valid identifiers
+                        if (isinstance(left_data, tuple) and isinstance(right_data, tuple) and
+                            len(left_data) >= 2 and len(right_data) >= 2):
+                            DFG.append((left_data[1], left_data[0], "computedFrom", 
+                                      [right_data[1]], [right_data[0]]))
+                            states[left_data[1]] = [left_data[0]]
+            
+            # Look for function calls
+            elif node.type in ["call_expression", "member_expression"]:
+                try:
+                    idx = (node.start_point, node.end_point)
+                    if idx in index_to_code:
+                        func_data = index_to_code[idx]
+                        if isinstance(func_data, tuple) and len(func_data) >= 2:
+                            DFG.append((func_data[1], func_data[0], "comesFrom", [], []))
+                except:
+                    pass
+            
+            # Look for identifiers (variable usage)
+            elif node.type == "identifier":
+                try:
+                    idx = (node.start_point, node.end_point)
+                    if idx in index_to_code:
+                        var_data = index_to_code[idx]
+                        if isinstance(var_data, tuple) and len(var_data) >= 2:
+                            var_name = var_data[1]
+                            if var_name in states:
+                                DFG.append((var_name, var_data[0], "comesFrom", [var_name], states[var_name].copy()))
+                            else:
+                                DFG.append((var_name, var_data[0], "comesFrom", [], []))
+                                states[var_name] = [var_data[0]]
+                except:
+                    pass
+            
+            # Recursively traverse children
+            for child in node.children:
+                traverse(child, depth + 1)
+                
+        except Exception:
+            # If anything fails, just continue
+            pass
+    
+    traverse(root_node)
+    return DFG
+
+
 def get_data_flow(code, parser, keywords=None):
     try:
         tree = parser[0].parse(bytes(code, "utf8"))
@@ -534,9 +611,37 @@ def get_data_flow(code, parser, keywords=None):
             index_to_code[index] = (idx, code)
         try:
             DFG, _ = parser[1](root_node, index_to_code, {})
-        except Exception:
+        except Exception as e:
+            # Enhanced error handling: try to extract basic dataflow even if full parsing fails
             DFG = []
-        DFG = sorted(DFG, key=lambda x: x[1])
+            # Fallback: extract at least variable assignments using simple traversal
+            try:
+                DFG = extract_basic_dataflow(root_node, index_to_code)
+            except Exception as fallback_error:
+                # Last resort: create minimal dataflow from identifiers
+                DFG = []
+                try:
+                    # Extract all identifiers as basic dataflow
+                    def extract_identifiers(node):
+                        identifiers = []
+                        if node.type == "identifier":
+                            idx = (node.start_point, node.end_point)
+                            if idx in index_to_code:
+                                identifiers.append(idx)
+                        for child in node.children:
+                            identifiers.extend(extract_identifiers(child))
+                        return identifiers
+                    
+                    all_identifiers = extract_identifiers(root_node)
+                    for i, idx in enumerate(all_identifiers):
+                        if idx in index_to_code:
+                            var_data = index_to_code[idx]
+                            if isinstance(var_data, tuple) and len(var_data) >= 2:
+                                DFG.append((var_data[1], var_data[0], "comesFrom", [], []))
+                except:
+                    DFG = []
+        
+        DFG = sorted(DFG, key=lambda x: x[1]) if DFG else []
         indexs = set()
         for d in DFG:
             if len(d[-1]) != 0:
