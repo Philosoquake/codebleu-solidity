@@ -3,7 +3,7 @@
 
 **Author**: Klevi Elezi  
 **Date**: October 2025  
-**University**: Bachelor Thesis - Data Engineering
+**University**: TUHH - Bachelor Thesis - Data Engineering
 
 ---
 
