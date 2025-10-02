@@ -155,6 +155,7 @@ class ContractReferenceGenerator:
         contract_start = -1
         contract_end = -1
         function_positions = []
+        state_variables = []
         
         for i, line in enumerate(lines):
             if 'contract ' in line and contract_start == -1:
@@ -164,21 +165,166 @@ class ContractReferenceGenerator:
                 break
             elif 'function ' in line and contract_start != -1:
                 function_positions.append(i)
+            elif contract_start != -1 and self._is_state_variable(line):
+                state_variables.append(i)
         
         if contract_start == -1 or contract_end == -1:
             return original_content  # Can't modify, return original
         
-        # Add a simple function before the closing brace
-        new_function = '''
-    // Added function for structural modification
-    function getContractInfo() public pure returns (string memory) {
-        return "This is a modified contract";
+        # Apply multiple structural modifications
+        modified_lines = lines.copy()
+        
+        # 1. Add new state variables (significant structural change)
+        if state_variables:
+            # Add after the first state variable
+            insert_pos = state_variables[0] + 1
+            new_state_vars = [
+                "    uint256 public newCounter;",
+                "    bool public isModified;",
+                "    address public modifier;",
+                "    mapping(address => uint256) public userBalances;",
+                "    uint256[] public dataArray;",
+                "    struct UserInfo {",
+                "        uint256 id;",
+                "        string name;",
+                "        bool active;",
+                "    }",
+                "    UserInfo[] public users;"
+            ]
+            for j, var in enumerate(new_state_vars):
+                modified_lines.insert(insert_pos + j, var)
+            contract_end += len(new_state_vars)  # Adjust end position
+        
+        # 2. Add multiple substantial functions
+        substantial_functions = [
+            '''
+    // Added for structural modification - Event emission
+    event ContractModified(address indexed user, uint256 timestamp);
+    event UserAdded(address indexed user, uint256 id);
+    event DataProcessed(uint256[] data, uint256 result);
+    
+    function modifyContract() public {
+        require(msg.sender != address(0), "Invalid sender");
+        newCounter++;
+        isModified = true;
+        modifier = msg.sender;
+        emit ContractModified(msg.sender, block.timestamp);
+    }''',
+            '''
+    // Added for structural modification - Complex logic
+    function processData(uint256[] memory data) public pure returns (uint256) {
+        uint256 result = 0;
+        for (uint256 i = 0; i < data.length; i++) {
+            if (data[i] > 100) {
+                result += data[i] * 2;
+            } else {
+                result += data[i];
+            }
+        }
+        return result;
+    }''',
+            '''
+    // Added for structural modification - State management
+    function resetState() public {
+        require(msg.sender == modifier, "Only modifier can reset");
+        newCounter = 0;
+        isModified = false;
+        modifier = address(0);
+    }''',
+            '''
+    // Added for structural modification - User management
+    function addUser(string memory name) public {
+        users.push(UserInfo({
+            id: users.length,
+            name: name,
+            active: true
+        }));
+        emit UserAdded(msg.sender, users.length - 1);
+    }
+    
+    function getUser(uint256 index) public view returns (UserInfo memory) {
+        require(index < users.length, "User not found");
+        return users[index];
+    }''',
+            '''
+    // Added for structural modification - Balance management
+    function setBalance(address user, uint256 amount) public {
+        require(msg.sender == modifier, "Only modifier can set balance");
+        userBalances[user] = amount;
+    }
+    
+    function getBalance(address user) public view returns (uint256) {
+        return userBalances[user];
     }'''
+        ]
         
-        # Insert new function before the closing brace
-        lines.insert(contract_end, new_function)
+        # Insert functions before the closing brace
+        for func in substantial_functions:
+            modified_lines.insert(contract_end, func)
         
-        return '\n'.join(lines)
+        # 3. Modify existing functions (add require statements, events, etc.)
+        modified_lines = self._add_structural_modifications_to_functions(modified_lines, function_positions)
+        
+        return '\n'.join(modified_lines)
+    
+    def _is_state_variable(self, line: str) -> bool:
+        """Check if line declares a state variable."""
+        line = line.strip()
+        if not line or line.startswith('//') or line.startswith('/*'):
+            return False
+        
+        # Common state variable patterns
+        state_patterns = [
+            r'^\s*(uint256|uint|int|bool|address|string|bytes|mapping)\s+',
+            r'^\s*(public|private|internal|external)\s+(uint256|uint|int|bool|address|string|bytes|mapping)\s+',
+            r'^\s*(uint256|uint|int|bool|address|string|bytes|mapping)\s+(public|private|internal|external)\s+'
+        ]
+        
+        for pattern in state_patterns:
+            if re.match(pattern, line):
+                return True
+        return False
+    
+    def _add_structural_modifications_to_functions(self, lines: List[str], function_positions: List[int]) -> List[str]:
+        """Add structural modifications to existing functions."""
+        if not function_positions:
+            return lines
+        
+        modified_lines = lines.copy()
+        
+        # Add modifications to the first few functions
+        for i, func_pos in enumerate(function_positions[:2]):  # Modify first 2 functions
+            # Find the end of this function
+            func_end = self._find_function_end(modified_lines, func_pos)
+            if func_end > func_pos:
+                # Add a require statement at the beginning of the function
+                func_start = func_pos
+                indent = self._get_indentation(modified_lines[func_start])
+                
+                require_statement = f"{indent}    require(msg.sender != address(0), 'Invalid sender');"
+                modified_lines.insert(func_start + 1, require_statement)
+        
+        return modified_lines
+    
+    def _find_function_end(self, lines: List[str], start_pos: int) -> int:
+        """Find the end position of a function starting at start_pos."""
+        brace_count = 0
+        in_function = False
+        
+        for i in range(start_pos, len(lines)):
+            line = lines[i].strip()
+            if '{' in line:
+                brace_count += line.count('{')
+                in_function = True
+            if '}' in line:
+                brace_count -= line.count('}')
+                if in_function and brace_count == 0:
+                    return i
+        return start_pos
+    
+    def _get_indentation(self, line: str) -> str:
+        """Get the indentation of a line."""
+        return line[:len(line) - len(line.lstrip())]
     
     def generate_type4_reference(self, original_content: str, filename: str, 
                               all_contracts: Dict[str, List[Tuple[str, str]]]) -> str:
@@ -352,7 +498,7 @@ class ContractReferenceGenerator:
         test_data_dir.mkdir(exist_ok=True)
         
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        output_path = test_data_dir / f"contract_references_{timestamp}.json"
+        output_path = test_data_dir / "evaluation_test_cases.json"
         
         with open(output_path, 'w') as f:
             json.dump(references, f, indent=2)

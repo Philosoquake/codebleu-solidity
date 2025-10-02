@@ -264,8 +264,8 @@ class CodeBLEUDashboard {
                       metadata.result_id || "N/A"
                     } | ${metadata.timestamp || "Unknown"}</div>
                     <div class="file-info">
-                        <div>📄 Candidate: ${fileInfo.candidate} <span class="contract-type-badge">${testType}</span></div>
-                        <div>📋 Reference: ${fileInfo.reference} <span class="contract-type-badge">${refType}</span></div>
+                        <div> Candidate: ${fileInfo.candidate} <span class="contract-type-badge">${testType}</span></div>
+                        <div> Reference: ${fileInfo.reference} <span class="contract-type-badge">${refType}</span></div>
                         ${confidence > 0.5 ? `<div class="classification-confidence">🤖 AI Classification Confidence: ${(confidence * 100).toFixed(1)}%</div>` : ''}
                     </div>
                 </div>

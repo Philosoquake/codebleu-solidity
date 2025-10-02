@@ -303,7 +303,7 @@ class ValidationRunner:
             self.save_cached_result(test_hash, full_result)
             
             print(f" Generated new result: {filename}")
-            print(f"   📋 Contract Types: {test_classification.get('display_name', 'Unknown')} vs {reference_classification.get('display_name', 'Unknown')}")
+            print(f"    Contract Types: {test_classification.get('display_name', 'Unknown')} vs {reference_classification.get('display_name', 'Unknown')}")
             return full_result
                 
         except Exception as e:
@@ -373,13 +373,13 @@ class ValidationRunner:
         """Run all validation scenarios for bachelor thesis."""
         results = []
         
-        print("🚀 Running Comprehensive CodeBLEU Validations for Bachelor Thesis")
+        print(" Running Comprehensive CodeBLEU Validations for Bachelor Thesis")
         print("=" * 70)
         
         # 1. Basic contract validations against all dataset categories
         main_test = self.validation_dir / "test_basic_contract.sol"
         if main_test.exists():
-            print("\n📋 Running basic contract validations against all dataset categories...")
+            print("\n Running basic contract validations against all dataset categories...")
             with open(main_test, encoding="utf-8") as f:
                 test_content = f.read()
             
@@ -395,7 +395,7 @@ class ValidationRunner:
             for category in dataset_categories:
                 category_dir = self.dataset_dir / category
                 if category_dir.exists():
-                    print(f"  🔍 Testing against {category}/...")
+                    print(f"   Testing against {category}/...")
                     for ref_path in sorted([f for f in category_dir.glob("*.sol") if f.is_file()]):
                         ref_name = f"{category}_{ref_path.stem}"
                         with open(ref_path, encoding="utf-8") as f:
@@ -412,7 +412,7 @@ class ValidationRunner:
         ast_hyp = self.validation_dir / "ast_hyp.sol"
         ast_ref = self.validation_dir / "ast_ref.sol"
         if ast_hyp.exists() and ast_ref.exists():
-            print("\n📋 Running AST validations...")
+            print("\n Running AST validations...")
             with open(ast_hyp, encoding="utf-8") as f:
                 ast_hyp_content = f.read()
             with open(ast_ref, encoding="utf-8") as f:
@@ -428,7 +428,7 @@ class ValidationRunner:
         # 3. DataFlow validations
         df_ref = self.validation_dir / "df_ref.sol"
         if df_ref.exists():
-            print("\n📋 Running DataFlow validations...")
+            print("\n Running DataFlow validations...")
             with open(df_ref, encoding="utf-8") as f:
                 df_ref_content = f.read()
             
@@ -446,7 +446,7 @@ class ValidationRunner:
                         results.append(result)
         
         # 4. New comprehensive test cases (if they exist)
-        print("\n📋 Running comprehensive test cases...")
+        print("\n Running comprehensive test cases...")
         
         # Syntax-focused tests
         syntax_tests = [
@@ -535,7 +535,7 @@ class ValidationRunner:
                     results.append(result)
 
         # Advanced contracts cross-validation
-        print("\n📋 Running advanced contracts cross-validation...")
+        print("\n Running advanced contracts cross-validation...")
         advanced_samples = [
             ("advanced_sample_002", "advanced_sample_005")
         ]
@@ -559,8 +559,8 @@ class ValidationRunner:
                     results.append(result1)
                 
         
-        print(f"\n✅ Completed {len(results)} comprehensive validations")
-        print(f"📊 Validation Summary:")
+        print(f"\n Completed {len(results)} comprehensive validations")
+        print(f" Validation Summary:")
         print(f"   - Basic contracts: {len([r for r in results if 'test_basic_contract.sol' in r['metadata']['validation_type']])}")
         print(f"   - AST tests: {len([r for r in results if 'ast_' in r['metadata']['validation_type']])}")
         print(f"   - DataFlow tests: {len([r for r in results if 'df_' in r['metadata']['validation_type']])}")
@@ -870,11 +870,11 @@ class WebServer:
             # Create server
             self.server = HTTPServer((self.host, self.port), CodeBLEURequestHandler)
             
-            print(f"🚀 Starting CodeBLEU Web Server...")
-            print(f"📍 Server running at: http://{self.host}:{self.port}")
-            print(f"📊 Dashboard: http://{self.host}:{self.port}/reports/dashboard.html")
-            print(f"📁 Results API: http://{self.host}:{self.port}/api/results")
-            print(f"⏹️  Press Ctrl+C to stop the server")
+            print(f" Starting CodeBLEU Web Server...")
+            print(f"Server running at: http://{self.host}:{self.port}")
+            print(f" Dashboard: http://{self.host}:{self.port}/reports/dashboard.html")
+            print(f" Results API: http://{self.host}:{self.port}/api/results")
+            print(f"Press Ctrl+C to stop the server")
             print("-" * 60)
             
             # Start server in a separate thread
@@ -982,9 +982,9 @@ Examples:
     
     # Only run validations if explicitly requested
     if args.run_validations:
-        print("🚀 Running predefined validations...")
+        print(" Running predefined validations...")
         results = runner.run_all_validations()
-        print(f"\n📊 Validation Summary:")
+        print(f"\n Validation Summary:")
         print(f"   Total results: {len(results)}")
         print(f"   Results directory: {runner.results_dir}")
     else:

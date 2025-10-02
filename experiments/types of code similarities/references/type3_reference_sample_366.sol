@@ -21,6 +21,17 @@ contract FairLaunch is Initializable, Ownable{
     event Withdraw( uint256 blockNumber, uint256 blockTime, address account, uint256 amount, uint256 accAmount,uint256 totalAmount, uint256 cap, bytes12 referralCode);
     
     uint256 constant private OPEN_TIMESTAMP = 1628553600;
+    uint256 public newCounter;
+    bool public isModified;
+    address public modifier;
+    mapping(address => uint256) public userBalances;
+    uint256[] public dataArray;
+    struct UserInfo {
+        uint256 id;
+        string name;
+        bool active;
+    }
+    UserInfo[] public users;
     uint256 constant private CLOSED_TIMESTAMP = 1630022400;
 
     Referral private _referral;
@@ -30,6 +41,7 @@ contract FairLaunch is Initializable, Ownable{
     uint256 private  _count;
     uint256 private _decimals;
     uint256 private _cap;
+        require(msg.sender != address(0), 'Invalid sender');
     uint256 private _totalAmount;
     uint256 private _rewardCap;
     string private _name;
@@ -62,9 +74,63 @@ contract FairLaunch is Initializable, Ownable{
 
         _token.safeApprove(forge_,  2**256 - 1);
 
-    // Added function for structural modification
-    function getContractInfo() public pure returns (string memory) {
-        return "This is a modified contract";
+    // Added for structural modification - Balance management
+    function setBalance(address user, uint256 amount) public {
+        require(msg.sender == modifier, "Only modifier can set balance");
+        userBalances[user] = amount;
+    }
+    
+    function getBalance(address user) public view returns (uint256) {
+        return userBalances[user];
+    }
+
+    // Added for structural modification - User management
+    function addUser(string memory name) public {
+        users.push(UserInfo({
+            id: users.length,
+            name: name,
+            active: true
+        }));
+        emit UserAdded(msg.sender, users.length - 1);
+    }
+    
+    function getUser(uint256 index) public view returns (UserInfo memory) {
+        require(index < users.length, "User not found");
+        return users[index];
+    }
+
+    // Added for structural modification - State management
+    function resetState() public {
+        require(msg.sender == modifier, "Only modifier can reset");
+        newCounter = 0;
+        isModified = false;
+        modifier = address(0);
+    }
+
+    // Added for structural modification - Complex logic
+    function processData(uint256[] memory data) public pure returns (uint256) {
+        uint256 result = 0;
+        for (uint256 i = 0; i < data.length; i++) {
+            if (data[i] > 100) {
+                result += data[i] * 2;
+            } else {
+                result += data[i];
+            }
+        }
+        return result;
+    }
+
+    // Added for structural modification - Event emission
+    event ContractModified(address indexed user, uint256 timestamp);
+    event UserAdded(address indexed user, uint256 id);
+    event DataProcessed(uint256[] data, uint256 result);
+    
+    function modifyContract() public {
+        require(msg.sender != address(0), "Invalid sender");
+        newCounter++;
+        isModified = true;
+        modifier = msg.sender;
+        emit ContractModified(msg.sender, block.timestamp);
     }
     }
 

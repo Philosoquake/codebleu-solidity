@@ -7,9 +7,9 @@
 
 ---
 
-## What I Was Asked to Build
+## What I Built
 
-For my bachelor thesis, I needed to extend CodeBLEU with additional evaluation metrics to provide a comprehensive comparison framework. My supervisor requested:
+For my bachelor thesis, I extended CodeBLEU with additional evaluation metrics to provide a comprehensive comparison framework. The requirements included:
 
 1. **Four Types of Code Similarity Testing:**
    - Type 1: Exactly the same code, just different comments and whitespace
@@ -95,7 +95,7 @@ f1 = min(rouge_4.fmeasure, 1.0)
 METEOR measures semantic similarity with explicit ordering. It's more sophisticated than ROUGE because it considers not just exact matches, but also semantic relationships between words/tokens.
 
 **Why I chose it:**
-- Better at understanding the meaning behind code, not just exact matches
+- Effective at understanding the meaning behind code, not just exact matches
 - Good for detecting Type 4 (functional similarity) where code does the same thing but looks different
 - Uses advanced algorithms like stemming and synonym matching
 
@@ -165,7 +165,7 @@ I created a comprehensive testing system that generates realistic test cases fro
 1. **Systematic Test Generation:**
    - Generated 3,452 test cases from 998 verified contracts from Hugging Face DISL
    - Created 4 types of similarity variants to test different scenarios
-   - Used real-world contracts, not artificial examples
+   - Used real-world contracts from production codebases
 
 2. **Balanced Test Distribution:**
    - Type 1: 1,582 tests (exact matches with different comments/whitespace)
@@ -222,7 +222,7 @@ My implementation is based on established academic research:
    - Originally designed for summarization evaluation
    - I used their ROUGE-4 approach for measuring structural similarity in code
 
-3. **METEOR:** Banerjee, S., & Lavie, A. "METEOR: An automatic metric for MT evaluation with improved correlation with human judgments." ACL 2005.
+3. **METEOR:** Banerjee, S., & Lavie, A. "METEOR: An automatic metric for MT evaluation with correlation with human judgments." ACL 2005.
    - Advanced semantic similarity metric for machine translation
    - I applied their semantic matching approach to code analysis
 
@@ -230,7 +230,7 @@ My implementation is based on established academic research:
    - The original CodeBLEU paper that I extended for Solidity
    - My work builds directly on their framework
 
-### How I Can Explain My Approach to My Supervisor
+### Technical Approach
 
 **1. Why I chose official libraries:**
 "I chose to use official, peer-reviewed libraries (rouge-score, sacrebleu, nltk) instead of building custom implementations because:
@@ -261,14 +261,14 @@ My implementation is based on established academic research:
 - **`codebleu_evaluation.py`** - Main evaluation script that runs everything
 
 ### Generated Data:
-- **`test_data/contract_references_*.json`** - Generated test cases (3,452+ from 998 contracts)
+- **`test_data/evaluation_test_cases.json`** - Generated test cases (3,452+ from 998 contracts)
 - **`evaluation_results/`** - Analysis results with all metrics
 - **`references/`** - Generated .sol files for inspection
 
 ### Documentation:
-- **`HOW_TO_RUN_CODEBLEU_EVALUATION.md`** - Complete guide for running the evaluation
-- **`IMPLEMENTATION_APPROACH.md`** - This document explaining my approach
-- **`THESIS_IMPLEMENTATION_DOCUMENTATION.md`** - Complete technical documentation
+- **`evaluation_guide/1_how_to_run_evaluation.md`** - Complete guide for running the evaluation
+- **`implementation_approach.md`** - This document explaining my approach
+- **`thesis_implementation_documentation.md`** - Complete technical documentation
 
 ## What This Means for My Thesis
 

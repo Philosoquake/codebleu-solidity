@@ -187,10 +187,10 @@ class CodeBLEUUpload {
         const compareBtn = document.getElementById('compareBtn');
         if (this.candidateFile && this.referenceFile) {
             compareBtn.disabled = false;
-            compareBtn.textContent = '🔍 Compare Contracts';
+            compareBtn.textContent = ' Compare Contracts';
         } else {
             compareBtn.disabled = true;
-            compareBtn.textContent = '🔍 Compare Contracts';
+            compareBtn.textContent = ' Compare Contracts';
         }
     }
 
@@ -232,7 +232,7 @@ class CodeBLEUUpload {
             this.showError(`Comparison failed: ${error.message}`);
         } finally {
             compareBtn.disabled = false;
-            compareBtn.textContent = '🔍 Compare Contracts';
+            compareBtn.textContent = ' Compare Contracts';
         }
     }
 
@@ -282,7 +282,7 @@ class CodeBLEUUpload {
         cacheInfo.className = 'success';
         cacheInfo.style.marginTop = '15px';
         cacheInfo.innerHTML = `
-            <strong>📋 Cached Result</strong><br>
+            <strong> Cached Result</strong><br>
             This comparison was previously processed and cached for faster retrieval.<br>
             <small>Cache Hash: ${metadata.cache_hash || 'N/A'} | Timestamp: ${metadata.timestamp || 'N/A'}</small>
         `;

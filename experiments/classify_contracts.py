@@ -19,7 +19,7 @@ Usage:
     
 Output:
     - Organizes contracts into dataset/[type]/ subdirectories
-    - Saves classification results to classification_results_[timestamp].json
+    - Saves classification results to contract_classification_results.json
     - Displays comprehensive summary statistics
 """
 
@@ -841,7 +841,7 @@ class EnhancedContractClassifier:
         sol_files = list(dataset_path.rglob("*.sol"))
         total_files = len(sol_files)
         
-        print(f"🔍 Classifying {total_files} contracts...")
+        print(f" Classifying {total_files} contracts...")
         
         for i, file_path in enumerate(sol_files, 1):
             try:
@@ -863,7 +863,7 @@ class EnhancedContractClassifier:
                     print(f"   Progress: {i}/{total_files} ({i/total_files*100:.1f}%)")
                     
             except Exception as e:
-                print(f"⚠️  Error processing {file_path.name}: {e}")
+                print(f"  Error processing {file_path.name}: {e}")
                 results["contracts"][file_path.name] = {
                     "path": str(file_path),
                     "classification": self._get_unknown_classification(),
@@ -1053,12 +1053,12 @@ def classify_dataset_contracts(dataset_path: str, save_results: bool = True) -> 
         from datetime import datetime
         
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        results_file = Path(dataset_path).parent / f"classification_results_{timestamp}.json"
+        results_file = Path(dataset_path).parent / "classification_data" / "contract_classification_results.json"
         
         with open(results_file, 'w') as f:
             json.dump(results, f, indent=2)
         
-        print(f"📄 Results saved to: {results_file}")
+        print(f" Results saved to: {results_file}")
     
     return results
 

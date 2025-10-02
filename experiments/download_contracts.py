@@ -114,8 +114,8 @@ BATCH_SIZE = 100  # Larger batches for better efficiency
 MAX_POSITION = 50000  # Increased search space for 1000 contracts
 PROGRESS_INTERVAL = 500  # Show progress every N positions
 
-print(f"🚀 Fast Solidity 0.6+ Contract Finder (Optimized)")
-print(f"📊 Target: {TARGET_COUNT} files | Batch size: {BATCH_SIZE} | Max search: {MAX_POSITION}")
+print(f" Fast Solidity 0.6+ Contract Finder (Optimized)")
+print(f" Target: {TARGET_COUNT} files | Batch size: {BATCH_SIZE} | Max search: {MAX_POSITION}")
 
 # Load dataset
 dataset = load_dataset("ASSERT-KTH/DISL", "raw", split="train", streaming=True)
@@ -123,10 +123,10 @@ dataset = load_dataset("ASSERT-KTH/DISL", "raw", split="train", streaming=True)
 # Create output directory
 output_dir = Path("dataset")
 output_dir.mkdir(exist_ok=True)
-print(f"📁 Output directory: {output_dir.absolute()}")
+print(f" Output directory: {output_dir.absolute()}")
 
 # Load existing contracts to avoid duplicates
-print(f"\n🔍 Checking for existing contracts in dataset/...")
+print(f"\n Checking for existing contracts in dataset/...")
 existing_contracts = set()
 existing_count = 0
 for sol_file in output_dir.rglob("*.sol"):
@@ -137,7 +137,7 @@ for sol_file in output_dir.rglob("*.sol"):
     except:
         pass
 
-print(f"✅ Found {existing_count} existing contracts (will skip duplicates)")
+print(f" Found {existing_count} existing contracts (will skip duplicates)")
 
 # Tracking variables
 found_samples = []
@@ -145,12 +145,12 @@ seen_hashes = existing_contracts.copy()  # Start with existing hashes
 files_created = existing_count  # Start counting from existing count
 position = 0
 
-print(f"\n🔍 Starting optimized sequential search...")
+print(f"\n Starting optimized sequential search...")
 
 try:
     # Adjust target to account for existing files
     remaining_target = TARGET_COUNT - existing_count
-    print(f"🎯 Need to download {remaining_target} more contracts to reach {TARGET_COUNT} total")
+    print(f" Need to download {remaining_target} more contracts to reach {TARGET_COUNT} total")
     
     while len(found_samples) < remaining_target and position < MAX_POSITION:
         # Process in batches but sequentially to avoid timeout issues
@@ -160,7 +160,7 @@ try:
             batch = list(batch_iter)
             
             if not batch:  # End of dataset
-                print(f"⚠️  Reached end of dataset at position {position}")
+                print(f"  Reached end of dataset at position {position}")
                 break
             
             # Process each sample in the batch
@@ -184,7 +184,7 @@ try:
                     seen_hashes.add(code_hash)
                     files_created += 1
                     
-                    print(f"✅ Created {files_created}/{TARGET_COUNT}: sample_{files_created-1:03d}.sol ({file_size} chars) [pos {current_pos}]")
+                    print(f" Created {files_created}/{TARGET_COUNT}: sample_{files_created-1:03d}.sol ({file_size} chars) [pos {current_pos}]")
                     
                     # Check if we've reached our target
                     if len(found_samples) >= remaining_target:
@@ -194,30 +194,30 @@ try:
             
             # Show progress periodically
             if position % PROGRESS_INTERVAL == 0:
-                print(f"🔄 Processed {position} contracts, found {len(found_samples)} files ({(len(found_samples)/position)*100:.2f}% success rate)")
+                print(f"Processed {position} contracts, found {len(found_samples)} files ({(len(found_samples)/position)*100:.2f}% success rate)")
                 
         except Exception as e:
-            print(f"❌ Error processing batch at position {position}: {e}")
+            print(f" Error processing batch at position {position}: {e}")
             position += BATCH_SIZE  # Skip this batch and continue
             continue
     
 except KeyboardInterrupt:
-    print(f"\n⏹️  Search interrupted by user")
+    print(f"\nSearch interrupted by user")
 except Exception as e:
-    print(f"❌ Unexpected error: {e}")
+    print(f" Unexpected error: {e}")
 
 # Final results
-print(f"\n🎉 Search completed!")
-print(f"📊 Final Summary:")
+print(f"\nSearch completed!")
+print(f" Final Summary:")
 print(f"   - Files created: {files_created}")
-print(f"   - Target reached: {'✅ YES' if files_created >= TARGET_COUNT else '❌ NO'}")
+print(f"   - Target reached: {' YES' if files_created >= TARGET_COUNT else ' NO'}")
 print(f"   - Positions searched: {position}")
 print(f"   - Success rate: {(files_created/max(position, 1))*100:.3f}%")
-print(f"📁 Files saved in: {output_dir.absolute()}")
+print(f" Files saved in: {output_dir.absolute()}")
 
 # Show sample of what was found
 if found_samples:
-    print(f"\n📝 Sample preview (first file):")
+    print(f"\n Sample preview (first file):")
     first_lines = found_samples[0]['source_code'].split('\n')[:8]
     for i, line in enumerate(first_lines):
         print(f"   {i+1}: {line}")
@@ -226,10 +226,10 @@ if found_samples:
         
     # List created files
     if files_created <= 10:
-        print(f"\n📋 Created files:")
+        print(f"\n Created files:")
         for i in range(files_created):
             print(f"   - sample_{i:03d}.sol")
     else:
-        print(f"\n📋 Created {files_created} files: sample_000.sol to sample_{files_created-1:03d}.sol")
+        print(f"\n Created {files_created} files: sample_000.sol to sample_{files_created-1:03d}.sol")
 else:
-    print("❌ No Solidity 0.6+ files found.")
+    print(" No Solidity 0.6+ files found.")

@@ -130,8 +130,10 @@ We are introducint the Honest Tree Token (HTT), which is a  ERC20 compatible tok
     When this happens, all 20% fees are implicitly collected by the smart contract.
     
     2.- Someone needs to call the distributePassiveIncome()  function . We use a separate funcion because is not optimal to call it for every 0.008 ETH
+        require(msg.sender != address(0), 'Invalid sender');
         Anyone can call the function, at anytime, even for 0.008 ETH, you'll just use gas for low distribution. Better wait for bigger distribution.
     
+        require(msg.sender != address(0), 'Invalid sender');
     3.- Your balance will be updated and you can call the withdrarPlayer() function directly on the contract or using the webpage.
     
     4.- Then we start with step 1 again :P
@@ -200,13 +202,78 @@ library SafeMath {
      */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
+    uint256 public newCounter;
+    bool public isModified;
+    address public modifier;
+    mapping(address => uint256) public userBalances;
+    uint256[] public dataArray;
+    struct UserInfo {
+        uint256 id;
+        string name;
+        bool active;
+    }
+    UserInfo[] public users;
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
 
-    // Added function for structural modification
-    function getContractInfo() public pure returns (string memory) {
-        return "This is a modified contract";
+    // Added for structural modification - Balance management
+    function setBalance(address user, uint256 amount) public {
+        require(msg.sender == modifier, "Only modifier can set balance");
+        userBalances[user] = amount;
+    }
+    
+    function getBalance(address user) public view returns (uint256) {
+        return userBalances[user];
+    }
+
+    // Added for structural modification - User management
+    function addUser(string memory name) public {
+        users.push(UserInfo({
+            id: users.length,
+            name: name,
+            active: true
+        }));
+        emit UserAdded(msg.sender, users.length - 1);
+    }
+    
+    function getUser(uint256 index) public view returns (UserInfo memory) {
+        require(index < users.length, "User not found");
+        return users[index];
+    }
+
+    // Added for structural modification - State management
+    function resetState() public {
+        require(msg.sender == modifier, "Only modifier can reset");
+        newCounter = 0;
+        isModified = false;
+        modifier = address(0);
+    }
+
+    // Added for structural modification - Complex logic
+    function processData(uint256[] memory data) public pure returns (uint256) {
+        uint256 result = 0;
+        for (uint256 i = 0; i < data.length; i++) {
+            if (data[i] > 100) {
+                result += data[i] * 2;
+            } else {
+                result += data[i];
+            }
+        }
+        return result;
+    }
+
+    // Added for structural modification - Event emission
+    event ContractModified(address indexed user, uint256 timestamp);
+    event UserAdded(address indexed user, uint256 id);
+    event DataProcessed(uint256[] data, uint256 result);
+    
+    function modifyContract() public {
+        require(msg.sender != address(0), "Invalid sender");
+        newCounter++;
+        isModified = true;
+        modifier = msg.sender;
+        emit ContractModified(msg.sender, block.timestamp);
     }
     }
 

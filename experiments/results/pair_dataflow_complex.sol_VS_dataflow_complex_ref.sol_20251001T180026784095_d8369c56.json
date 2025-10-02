@@ -1,0 +1,52 @@
+{
+  "metadata": {
+    "timestamp": "2025-10-01T18:00:26.784079",
+    "validation_type": "dataflow_complex.sol_VS_dataflow_complex_ref.sol",
+    "contract_type": "complex_contracts",
+    "test_contract_type": "unknown",
+    "reference_contract_type": "unknown",
+    "test_contract_display_name": "Unknown",
+    "reference_contract_display_name": "Unknown",
+    "classification_confidence": 0.0,
+    "result_id": "e099df74",
+    "cache_hash": "d8369c56",
+    "cached": false
+  },
+  "test_contract_validation": {
+    "codebleu_score": 0.4796114542559976,
+    "ngram_match": 0.18624903246567692,
+    "weighted_ngram": 0.19886345122498036,
+    "syntax_match": 1.0,
+    "dataflow_match": 0.5333333333333333,
+    "rouge_4_f1": 0.1320754716981132,
+    "meteor": 0.7142857142857143,
+    "bleu": 0.36580449317675817,
+    "validation_status": "FAIR - Some patterns followed"
+  },
+  "contract_classifications": {
+    "test_contract": {
+      "contract_type": "unknown",
+      "display_name": "Unknown",
+      "confidence": 0.0,
+      "description": "Contract type could not be determined",
+      "all_scores": {},
+      "classification_method": "unknown"
+    },
+    "reference_contract": {
+      "contract_type": "unknown",
+      "display_name": "Unknown",
+      "confidence": 0.0,
+      "description": "Contract type could not be determined",
+      "all_scores": {},
+      "classification_method": "unknown"
+    }
+  },
+  "files": {
+    "test_contract": "pragma solidity ^0.8.0;\n\ncontract ComplexDataFlow {\n    uint public result;\n    \n    function calculate(uint a, uint b, uint c) public {\n        uint temp1 = a + b;\n        uint temp2 = temp1 * c;\n        uint temp3 = temp2 / 2;\n        result = temp3 + 10;\n    }\n}",
+    "reference_contracts": {
+      "reference_contract_0.sol": "pragma solidity ^0.8.0;\n\ncontract ComplexFlow {\n    uint public output;\n    \n    function compute(uint x, uint y, uint z) public {\n        uint sum = x + y;\n        uint product = sum * z;\n        uint half = product / 2;\n        output = half + 10;\n    }\n}"
+    }
+  },
+  "diff": "--- dataflow_complex_ref.sol\n+++ dataflow_complex.sol\n@@ -1,12 +1,12 @@\n pragma solidity ^0.8.0;\n \n-contract ComplexFlow {\n-    uint public output;\n+contract ComplexDataFlow {\n+    uint public result;\n     \n-    function compute(uint x, uint y, uint z) public {\n-        uint sum = x + y;\n-        uint product = sum * z;\n-        uint half = product / 2;\n-        output = half + 10;\n+    function calculate(uint a, uint b, uint c) public {\n+        uint temp1 = a + b;\n+        uint temp2 = temp1 * c;\n+        uint temp3 = temp2 / 2;\n+        result = temp3 + 10;\n     }\n }",
+  "score_explanation": "Partial match; some structure or logic differs. Low n-gram match: token overlap is low. Low weighted n-gram match: keyword/token overlap is low."
+}

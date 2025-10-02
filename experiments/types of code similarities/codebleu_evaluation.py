@@ -36,12 +36,12 @@ def load_latest_references():
     """Load the latest contract references file."""
     # First check test_data directory
     test_data_dir = Path("test_data")
-    reference_files = list(test_data_dir.glob("contract_references_*.json"))
+    reference_files = list(test_data_dir.glob("evaluation_test_cases.json"))
     
     # If not found, check current directory
     if not reference_files:
         references_dir = Path(".")
-        reference_files = list(references_dir.glob("contract_references_*.json"))
+        reference_files = list(references_dir.glob("evaluation_test_cases.json"))
     if not reference_files:
         print(" No reference files found!")
         return []
