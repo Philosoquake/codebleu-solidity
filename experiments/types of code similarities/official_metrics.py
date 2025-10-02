@@ -46,14 +46,14 @@ except LookupError:
     nltk.download('wordnet')
 
 # Add the codebleu-main directory to sys.path for import
-sys.path.append(str(Path(__file__).parent.parent / "codebleu-main"))
+sys.path.append(str(Path(__file__).parent.parent.parent / "codebleu-main"))
 
 try:
     from codebleu import calc_codebleu
 except ImportError:
     # Try to import directly from codebleu/codebleu.py using importlib
     import importlib.util
-    codebleu_path = Path(__file__).parent.parent / "codebleu-main" / "codebleu" / "codebleu.py"
+    codebleu_path = Path(__file__).parent.parent.parent / "codebleu-main" / "codebleu" / "codebleu.py"
     spec = importlib.util.spec_from_file_location("codebleu_module", codebleu_path)
     if spec is None or spec.loader is None:
         print("Failed to find codebleu/codebleu.py for dynamic import.")
