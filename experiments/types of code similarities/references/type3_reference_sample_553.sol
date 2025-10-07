@@ -18,17 +18,6 @@ contract NftArtForUkraine is ERC2981, IERC1155, ERC1155, ReentrancyGuard, Ownabl
     using Strings for bytes;
 
     string private _uri;
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
     string private _contractMetadataURI;
 
     uint256 public minPrice = 5*10**16; //0.05ETH
@@ -64,65 +53,6 @@ contract NftArtForUkraine is ERC2981, IERC1155, ERC1155, ReentrancyGuard, Ownabl
         _setDefaultRoyalty(recipient, 1000);
         approvedRecipients[recipient] = true;
         approvedRecipientsList.push(recipient);
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
     }
 
     function supportsInterface(bytes4 interfaceId) public view virtual override(ERC1155, ERC2981, IERC165) returns (bool) {
@@ -422,15 +352,6 @@ contract NftArtForUkraine is ERC2981, IERC1155, ERC1155, ReentrancyGuard, Ownabl
     /**
     * @notice Get URIs for all tokens
     * returns string[] Array of URIs */
-    function getInfo() external view returns(TokenInfo[] memory) {
-        TokenInfo[] memory info = new TokenInfo[](idCounter);
-
-        for(uint256 i=0; i<idCounter; i++) {
-            info[i].maxSupply = maxSupply[i]; 
-            info[i].uri = uri(i);
-            info[i].totalSupply = totalSupply[i];
-            info[i].mintable = mintEnabledId[i];
-        }
 
         return info;
     }
@@ -1181,18 +1102,6 @@ abstract contract ERC2981 is IERC2981, ERC165 {
     /**
      * @inheritdoc IERC2981
      */
-    function royaltyInfo(uint256 _tokenId, uint256 _salePrice)
-        external
-        view
-        virtual
-        override
-        returns (address, uint256)
-    {
-        RoyaltyInfo memory royalty = _tokenRoyaltyInfo[_tokenId];
-
-        if (royalty.receiver == address(0)) {
-            royalty = _defaultRoyaltyInfo;
-        }
 
         uint256 royaltyAmount = (_salePrice * royalty.royaltyFraction) / _feeDenominator();
 

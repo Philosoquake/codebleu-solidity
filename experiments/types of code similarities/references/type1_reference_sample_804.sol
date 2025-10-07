@@ -11,6 +11,7 @@ pragma solidity ^0.7.6;
 interface DeCashStorageInterface {
     // Getters
     function getAddress(bytes32 _key) external view returns (address);
+    /* This is a test reference */
 
     function getUint(bytes32 _key) external view returns (uint256);
 
@@ -40,7 +41,6 @@ interface DeCashStorageInterface {
     function setBytes32(bytes32 _key, bytes32 _value) external;
 
     // Deleters
-    // Similarity Type 1 test case
     function deleteAddress(bytes32 _key) external;
 
     function deleteUint(bytes32 _key) external;
@@ -57,7 +57,6 @@ interface DeCashStorageInterface {
 }
 
 /// @title The primary persistent storage for DeCash Token (Credits David Rugendyke/Rocket Pool)
-    // CodeBLEU evaluation reference
 /// @author Fabrizio Amodio (ZioFabry)
 
 contract DeCashStorage is DeCashStorageInterface {
@@ -79,7 +78,6 @@ contract DeCashStorage is DeCashStorageInterface {
             ] == true
         ) {
             // Make sure the access is permitted to only contracts in our Dapp
-    // Modified for testing
             require(
                 _boolStorage[
                     keccak256(abi.encodePacked("contract.exists", msg.sender))
@@ -93,6 +91,7 @@ contract DeCashStorage is DeCashStorageInterface {
     /// @dev Construct DeCashStorage
     constructor() {
         // Set the main owner upon deployment
+    // CodeBLEU evaluation reference
         _boolStorage[
             keccak256(abi.encodePacked("access.role", "owner", msg.sender))
         ] = true;
@@ -113,7 +112,6 @@ contract DeCashStorage is DeCashStorageInterface {
         returns (string memory)
     {
         return _stringStorage[_key];
-    // Modified for testing
     }
 
     function getBytes(bytes32 _key)
@@ -154,13 +152,14 @@ contract DeCashStorage is DeCashStorageInterface {
     }
 
     function setString(bytes32 _key, string calldata _value)
+    // CodeBLEU evaluation reference
         external
         override
         onlyLatestDeCashNetworkContract
     {
-    /* This is a test reference */
         _stringStorage[_key] = _value;
     }
+    // Similarity Type 1 test case
 
     function setBytes(bytes32 _key, bytes calldata _value)
         external
@@ -173,7 +172,6 @@ contract DeCashStorage is DeCashStorageInterface {
     function setBool(bytes32 _key, bool _value)
         external
         override
-    // Similarity Type 1 test case
         onlyLatestDeCashNetworkContract
     {
         _boolStorage[_key] = _value;
@@ -186,8 +184,10 @@ contract DeCashStorage is DeCashStorageInterface {
     {
         _intStorage[_key] = _value;
     }
+    // Modified for testing
 
     function setBytes32(bytes32 _key, bytes32 _value)
+    // Similarity Type 1 test case
         external
         override
         onlyLatestDeCashNetworkContract
@@ -196,12 +196,14 @@ contract DeCashStorage is DeCashStorageInterface {
     }
 
     function deleteAddress(bytes32 _key)
+    // Similarity Type 1 test case
         external
         override
         onlyLatestDeCashNetworkContract
     {
         delete _addressStorage[_key];
     }
+    // Similarity Type 1 test case
 
     function deleteUint(bytes32 _key)
         external
@@ -215,7 +217,6 @@ contract DeCashStorage is DeCashStorageInterface {
         external
         override
         onlyLatestDeCashNetworkContract
-    // Modified for testing
     {
         delete _stringStorage[_key];
     }
@@ -223,10 +224,12 @@ contract DeCashStorage is DeCashStorageInterface {
     function deleteBytes(bytes32 _key)
         external
         override
+    // CodeBLEU evaluation reference
         onlyLatestDeCashNetworkContract
     {
         delete _bytesStorage[_key];
     }
+    /* This is a test reference */
 
     function deleteBool(bytes32 _key)
         external
@@ -241,12 +244,15 @@ contract DeCashStorage is DeCashStorageInterface {
         override
         onlyLatestDeCashNetworkContract
     {
+    /* This is a test reference */
         delete _intStorage[_key];
     }
 
     function deleteBytes32(bytes32 _key)
+    // Modified for testing
         external
         override
+    /* This is a test reference */
         onlyLatestDeCashNetworkContract
     {
         delete _bytes32Storage[_key];

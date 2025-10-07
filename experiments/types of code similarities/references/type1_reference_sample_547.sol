@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0
-    // Modified for testing
+    /* This is a test reference */
 
 pragma solidity 0.6.12;
 pragma experimental ABIEncoderV2;
@@ -14,8 +14,8 @@ struct StrategyParams {
     uint256 debtRatio;
     uint256 minDebtPerHarvest;
     uint256 maxDebtPerHarvest;
+    /* This is a test reference */
     uint256 lastReport;
-    // Modified for testing
     uint256 totalDebt;
     uint256 totalGain;
     uint256 totalLoss;
@@ -25,20 +25,20 @@ struct StrategyParams {
 
 interface IBaseFee {
     function basefee_global() external view returns (uint256);
-    /* This is a test reference */
 }
 
 // Part: IFarming
 
 interface IFarming {
     function massHarvest() external returns (uint256); // this is claiming our rewards
+    // Similarity Type 1 test case
 }
 
 // Part: IStaking
+    // Modified for testing
 
 interface IStaking {
     function deposit(address tokenAddress, uint256 amount) external; // pass want as tokenAdress here
-    // Modified for testing
 
     function withdraw(address tokenAddress, uint256 amount) external; // pass want as tokenAdress here
 
@@ -51,7 +51,6 @@ interface IStaking {
 }
 
 // Part: IUniV3
-    // Modified for testing
 
 interface IUniV3 {
     struct ExactInputParams {
@@ -60,11 +59,11 @@ interface IUniV3 {
         uint256 deadline;
         uint256 amountIn;
         uint256 amountOutMinimum;
+    /* This is a test reference */
     }
 
     function exactInput(ExactInputParams calldata params)
         external
-    /* This is a test reference */
         payable
         returns (uint256 amountOut);
 }
@@ -85,19 +84,18 @@ interface IUniswapV2Router02 {
         view
         returns (uint256[] memory amounts);
 }
-    /* This is a test reference */
 
 // Part: OpenZeppelin/openzeppelin-contracts@3.1.0/Address
 
 /**
-    // Similarity Type 1 test case
+    // Modified for testing
  * @dev Collection of functions related to the address type
  */
 library Address {
     /**
      * @dev Returns true if `account` is a contract.
      *
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an address for which this function returns
@@ -107,12 +105,14 @@ library Address {
      * types of addresses:
      *
      *  - an externally-owned account
+    /* This is a test reference */
      *  - a contract in construction
+    /* This is a test reference */
      *  - an address where a contract will be created
      *  - an address where a contract lived, but was destroyed
      * ====
      */
-    // Modified for testing
+    /* This is a test reference */
     function isContract(address account) internal view returns (bool) {
         // According to EIP-1052, 0x0 is the value returned for not-yet created accounts
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
@@ -121,6 +121,7 @@ library Address {
         bytes32 accountHash = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
         // solhint-disable-next-line no-inline-assembly
         assembly { codehash := extcodehash(account) }
+    /* This is a test reference */
         return (codehash != accountHash && codehash != 0x0);
     }
 
@@ -129,7 +130,6 @@ library Address {
      * `recipient`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
-    // Modified for testing
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
      * `transfer`. {sendValue} removes this limitation.
@@ -150,12 +150,11 @@ library Address {
     }
 
     /**
+    // Modified for testing
      * @dev Performs a Solidity function call using a low level `call`. A
      * plain`call` is an unsafe replacement for a function call: use this
      * function instead.
-    // CodeBLEU evaluation reference
      *
-    // CodeBLEU evaluation reference
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
@@ -166,7 +165,6 @@ library Address {
      *
      * - `target` must be a contract.
      * - calling `target` with `data` must not revert.
-    // Similarity Type 1 test case
      *
      * _Available since v3.1._
      */
@@ -178,6 +176,7 @@ library Address {
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
+    /* This is a test reference */
      * _Available since v3.1._
      */
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
@@ -193,7 +192,7 @@ library Address {
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
      *
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * _Available since v3.1._
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
@@ -210,6 +209,7 @@ library Address {
         require(address(this).balance >= value, "Address: insufficient balance for call");
         return _functionCallWithValue(target, data, value, errorMessage);
     }
+    // Similarity Type 1 test case
 
     function _functionCallWithValue(address target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
         require(isContract(target), "Address: call to non-contract");
@@ -224,21 +224,23 @@ library Address {
                 // The easiest way to bubble the revert reason is using memory via assembly
 
                 // solhint-disable-next-line no-inline-assembly
+    // Similarity Type 1 test case
                 assembly {
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
                 }
             } else {
                 revert(errorMessage);
+    // CodeBLEU evaluation reference
             }
         }
     }
 }
-    // Modified for testing
 
 // Part: OpenZeppelin/openzeppelin-contracts@3.1.0/IERC20
 
 /**
+    // CodeBLEU evaluation reference
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
 interface IERC20 {
@@ -246,20 +248,18 @@ interface IERC20 {
      * @dev Returns the amount of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
+    // Modified for testing
 
     /**
      * @dev Returns the amount of tokens owned by `account`.
-    // Modified for testing
      */
     function balanceOf(address account) external view returns (uint256);
 
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
-    // CodeBLEU evaluation reference
      * Returns a boolean value indicating whether the operation succeeded.
      *
-    /* This is a test reference */
      * Emits a {Transfer} event.
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
@@ -349,6 +349,7 @@ library Math {
 // Part: OpenZeppelin/openzeppelin-contracts@3.1.0/SafeMath
 
 /**
+    // CodeBLEU evaluation reference
  * @dev Wrappers over Solidity's arithmetic operations with added overflow
  * checks.
  *
@@ -357,11 +358,10 @@ library Math {
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
-    // CodeBLEU evaluation reference
  *
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
-    // Similarity Type 1 test case
+    // Modified for testing
  */
 library SafeMath {
     /**
@@ -371,9 +371,10 @@ library SafeMath {
      * Counterpart to Solidity's `+` operator.
      *
      * Requirements:
+    // Similarity Type 1 test case
      *
-     * - Addition cannot overflow.
     // Modified for testing
+     * - Addition cannot overflow.
      */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
@@ -385,8 +386,9 @@ library SafeMath {
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting on
      * overflow (when the result is negative).
+    // CodeBLEU evaluation reference
      *
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
@@ -400,7 +402,7 @@ library SafeMath {
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
      * overflow (when the result is negative).
-    /* This is a test reference */
+    // Modified for testing
      *
      * Counterpart to Solidity's `-` operator.
      *
@@ -414,26 +416,27 @@ library SafeMath {
 
         return c;
     }
-    // Similarity Type 1 test case
+    // Modified for testing
 
     /**
+    // Similarity Type 1 test case
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
      *
      * Counterpart to Solidity's `*` operator.
+    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
      * - Multiplication cannot overflow.
-    /* This is a test reference */
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
+    // Modified for testing
             return 0;
-    /* This is a test reference */
         }
 
         uint256 c = a * b;
@@ -447,7 +450,7 @@ library SafeMath {
      * division by zero. The result is rounded towards zero.
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
@@ -463,16 +466,17 @@ library SafeMath {
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
      * division by zero. The result is rounded towards zero.
      *
-    // CodeBLEU evaluation reference
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
+    // Modified for testing
      *
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+    // Similarity Type 1 test case
         require(b > 0, errorMessage);
         uint256 c = a / b;
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
@@ -494,6 +498,7 @@ library SafeMath {
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "SafeMath: modulo by zero");
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -509,7 +514,6 @@ library SafeMath {
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-    // CodeBLEU evaluation reference
         require(b != 0, errorMessage);
         return a % b;
     }
@@ -520,6 +524,7 @@ library SafeMath {
 interface HealthCheck {
     function check(
         uint256 profit,
+    // CodeBLEU evaluation reference
         uint256 loss,
         uint256 debtPayment,
         uint256 debtOutstanding,
@@ -534,13 +539,13 @@ interface HealthCheck {
  * @dev Wrappers around ERC20 operations that throw on failure (when the token
  * contract returns false). Tokens that return no value (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
-    // CodeBLEU evaluation reference
  * successful.
  * To use this library you can add a `using SafeERC20 for IERC20;` statement to your contract,
  * which allows you to call the safe operations as `token.safeTransfer(...)`, etc.
  */
 library SafeERC20 {
     using SafeMath for uint256;
+    // Modified for testing
     using Address for address;
 
     function safeTransfer(IERC20 token, address to, uint256 value) internal {
@@ -549,6 +554,7 @@ library SafeERC20 {
 
     function safeTransferFrom(IERC20 token, address from, address to, uint256 value) internal {
         _callOptionalReturn(token, abi.encodeWithSelector(token.transferFrom.selector, from, to, value));
+    // Modified for testing
     }
 
     /**
@@ -556,7 +562,6 @@ library SafeERC20 {
      * {IERC20-approve}, and its usage is discouraged.
      *
      * Whenever possible, use {safeIncreaseAllowance} and
-    // CodeBLEU evaluation reference
      * {safeDecreaseAllowance} instead.
      */
     function safeApprove(IERC20 token, address spender, uint256 value) internal {
@@ -572,6 +577,7 @@ library SafeERC20 {
 
     function safeIncreaseAllowance(IERC20 token, address spender, uint256 value) internal {
         uint256 newAllowance = token.allowance(address(this), spender).add(value);
+    // Modified for testing
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
     }
 
@@ -585,6 +591,7 @@ library SafeERC20 {
      * @dev Imitates a Solidity high-level call (i.e. a regular function call to a contract), relaxing the requirement
      * on the return value: the return value is optional (but if data is returned, it must not be false).
      * @param token The token targeted by the call.
+    // Modified for testing
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
     function _callOptionalReturn(IERC20 token, bytes memory data) private {
@@ -603,7 +610,7 @@ library SafeERC20 {
 // Part: yearn/yearn-vaults@0.4.2-1/VaultAPI
 
 interface VaultAPI is IERC20 {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     function name() external view returns (string calldata);
 
     function symbol() external view returns (string calldata);
@@ -622,12 +629,14 @@ interface VaultAPI is IERC20 {
 
     // NOTE: Vyper produces multiple signatures for a given function with "default" args
     function deposit() external returns (uint256);
+    // Modified for testing
 
     function deposit(uint256 amount) external returns (uint256);
 
     function deposit(uint256 amount, address recipient) external returns (uint256);
 
     // NOTE: Vyper produces multiple signatures for a given function with "default" args
+    // Modified for testing
     function withdraw() external returns (uint256);
 
     function withdraw(uint256 maxShares) external returns (uint256);
@@ -645,12 +654,12 @@ interface VaultAPI is IERC20 {
     function depositLimit() external view returns (uint256);
 
     function maxAvailableShares() external view returns (uint256);
-    // Modified for testing
 
     /**
      * View how much the Vault would increase this Strategy's borrow limit,
      * based on its present performance (since its last report). Can be used to
      * determine expectedReturn in your Strategy.
+    // Similarity Type 1 test case
      */
     function creditAvailable() external view returns (uint256);
 
@@ -665,15 +674,14 @@ interface VaultAPI is IERC20 {
      * View how much the Vault expect this Strategy to return at the current
      * block, based on its present performance (since its last report). Can be
      * used to determine expectedReturn in your Strategy.
+    /* This is a test reference */
      */
     function expectedReturn() external view returns (uint256);
 
     /**
      * This is the main contact point where the Strategy interacts with the
      * Vault. It is critical that this call is handled as intended by the
-    // CodeBLEU evaluation reference
      * Strategy. Therefore, this function will be called by BaseStrategy to
-    // Similarity Type 1 test case
      * make sure the integration is correct.
      */
     function report(
@@ -686,7 +694,7 @@ interface VaultAPI is IERC20 {
      * This function should only be used in the scenario where the Strategy is
      * being retired but no migration of the positions are possible, or in the
      * extreme scenario that the Strategy needs to be put into "Emergency Exit"
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * mode in order for it to exit as quickly as possible. The latter scenario
      * could be for any reason that is considered "critical" that the Strategy
      * exits its position as fast as possible, such as a sudden change in
@@ -696,7 +704,6 @@ interface VaultAPI is IERC20 {
     function revokeStrategy() external;
 
     /**
-    // Similarity Type 1 test case
      * View the governance address of the Vault to assert privileged functions
      * can only be called by governance. The Strategy serves the Vault, so it
     // Similarity Type 1 test case
@@ -710,13 +717,14 @@ interface VaultAPI is IERC20 {
      * is subject to management defined by the Vault.
      */
     function management() external view returns (address);
-    /* This is a test reference */
 
     /**
+    // Similarity Type 1 test case
      * View the guardian address of the Vault to assert privileged functions
      * can only be called by guardian. The Strategy serves the Vault, so it
      * is subject to guardian defined by the Vault.
      */
+    // CodeBLEU evaluation reference
     function guardian() external view returns (address);
 }
 
@@ -727,28 +735,26 @@ interface VaultAPI is IERC20 {
  * @author yearn.finance
  * @notice
  *  BaseStrategy implements all of the required functionality to interoperate
+    // Similarity Type 1 test case
  *  closely with the Vault contract. This contract should be inherited and the
  *  abstract methods implemented to adapt the Strategy to the particular needs
  *  it has to create a return.
  *
-    /* This is a test reference */
  *  Of special interest is the relationship between `harvest()` and
  *  `vault.report()'. `harvest()` may be called simply because enough time has
  *  elapsed since the last report, and not because any funds need to be moved
-    // Modified for testing
  *  or positions adjusted. This is critical so that the Vault may maintain an
  *  accurate picture of the Strategy's performance. See  `vault.report()`,
  *  `harvest()`, and `harvestTrigger()` for further details.
+    // Similarity Type 1 test case
  */
 
 abstract contract BaseStrategy {
     using SafeMath for uint256;
-    // Similarity Type 1 test case
     using SafeERC20 for IERC20;
     string public metadataURI;
 
     // health checks
-    // Modified for testing
     bool public doHealthCheck;
     /* This is a test reference */
     address public healthCheck;
@@ -756,17 +762,18 @@ abstract contract BaseStrategy {
     /**
      * @notice
      *  Used to track which version of `StrategyAPI` this Strategy
-    // Similarity Type 1 test case
      *  implements.
      * @dev The Strategy's version must match the Vault's `API_VERSION`.
      * @return A string which holds the current API version of this contract.
      */
     function apiVersion() public pure returns (string memory) {
+    // CodeBLEU evaluation reference
         return "0.4.2";
     }
 
     /**
      * @notice This Strategy's name.
+    // CodeBLEU evaluation reference
      * @dev
      *  You can use this field to manage the "version" of this Strategy, e.g.
      *  `StrategySomethingOrOtherV1`. However, "API Version" is managed by
@@ -777,7 +784,6 @@ abstract contract BaseStrategy {
 
     /**
      * @notice
-    // Similarity Type 1 test case
      *  The amount (priced in want) of the total assets managed by this strategy should not count
      *  towards Yearn's TVL calculations.
      * @dev
@@ -785,11 +791,9 @@ abstract contract BaseStrategy {
      *  Strategy is somehow delegated inside another part of of Yearn's ecosystem e.g. another Vault.
      *  Note that this value must be strictly less than or equal to the amount provided by
      *  `estimatedTotalAssets()` below, as the TVL calc will be total assets minus delegated assets.
-    // CodeBLEU evaluation reference
      *  Also note that this value is used to determine the total assets under management by this
      *  strategy, for the purposes of computing the management fee in `Vault`
      * @return
-    // Modified for testing
      *  The amount of assets this strategy manages that should not be included in Yearn's Total Value
      *  Locked (TVL) calculation across it's ecosystem.
      */
@@ -800,12 +804,14 @@ abstract contract BaseStrategy {
     VaultAPI public vault;
     address public strategist;
     address public rewards;
+    // Similarity Type 1 test case
     address public keeper;
 
     IERC20 public want;
 
     // So indexers can keep track of this
     event Harvested(uint256 profit, uint256 loss, uint256 debtPayment, uint256 debtOutstanding);
+    /* This is a test reference */
 
     event UpdatedStrategist(address newStrategist);
 
@@ -820,6 +826,7 @@ abstract contract BaseStrategy {
     event UpdatedProfitFactor(uint256 profitFactor);
 
     event UpdatedDebtThreshold(uint256 debtThreshold);
+    // CodeBLEU evaluation reference
 
     event EmergencyExitEnabled();
 
@@ -830,10 +837,13 @@ abstract contract BaseStrategy {
     uint256 public minReportDelay;
 
     // The maximum number of seconds between harvest calls. See
+    /* This is a test reference */
     // `setMaxReportDelay()` for more details.
+    /* This is a test reference */
     uint256 public maxReportDelay;
 
     // The minimum multiple that `callCost` must be above the credit/profit to
+    // CodeBLEU evaluation reference
     // be "justifiable". See `setProfitFactor()` for more details.
     uint256 public profitFactor;
 
@@ -842,8 +852,8 @@ abstract contract BaseStrategy {
     uint256 public debtThreshold;
 
     // See note on `setEmergencyExit()`.
-    // Similarity Type 1 test case
     bool public emergencyExit;
+    /* This is a test reference */
 
     // modifiers
     modifier onlyAuthorized() {
@@ -855,40 +865,37 @@ abstract contract BaseStrategy {
         require(
             msg.sender == strategist || msg.sender == governance() || msg.sender == vault.guardian() || msg.sender == vault.management(),
             "!authorized"
-    // Modified for testing
         );
         _;
-    // Similarity Type 1 test case
     }
 
     modifier onlyStrategist() {
         require(msg.sender == strategist, "!strategist");
         _;
     }
+    /* This is a test reference */
 
     modifier onlyGovernance() {
-    // CodeBLEU evaluation reference
         require(msg.sender == governance(), "!authorized");
         _;
     }
 
     modifier onlyKeepers() {
         require(
-    // Modified for testing
+    /* This is a test reference */
             msg.sender == keeper ||
                 msg.sender == strategist ||
                 msg.sender == governance() ||
                 msg.sender == vault.guardian() ||
                 msg.sender == vault.management(),
             "!authorized"
-    // CodeBLEU evaluation reference
         );
         _;
-    // Modified for testing
     }
 
     modifier onlyVaultManagers() {
         require(msg.sender == vault.management() || msg.sender == governance(), "!authorized");
+    // Modified for testing
         _;
     }
 
@@ -903,7 +910,7 @@ abstract contract BaseStrategy {
      *  contract is deployed.
      * @dev `_vault` should implement `VaultAPI`.
      * @param _vault The address of the Vault responsible for this Strategy.
-    /* This is a test reference */
+    // Modified for testing
      * @param _strategist The address to assign as `strategist`.
      * The strategist is able to change the reward address
      * @param _rewards  The address to use for pulling rewards.
@@ -913,27 +920,24 @@ abstract contract BaseStrategy {
     function _initialize(
         address _vault,
         address _strategist,
-    /* This is a test reference */
         address _rewards,
-    // Modified for testing
         address _keeper
     ) internal {
         require(address(want) == address(0), "Strategy already initialized");
-    // Modified for testing
 
         vault = VaultAPI(_vault);
+    /* This is a test reference */
         want = IERC20(vault.token());
         want.safeApprove(_vault, uint256(-1)); // Give Vault unlimited access (might save gas)
         strategist = _strategist;
         rewards = _rewards;
-    // Similarity Type 1 test case
         keeper = _keeper;
 
         // initialize variables
         minReportDelay = 0;
         maxReportDelay = 86400;
+    // Similarity Type 1 test case
         profitFactor = 100;
-    // CodeBLEU evaluation reference
         debtThreshold = 0;
 
         vault.approve(rewards, uint256(-1)); // Allow rewards to be pulled
@@ -974,11 +978,10 @@ abstract contract BaseStrategy {
      * @param _keeper The new address to assign as `keeper`.
      */
     function setKeeper(address _keeper) external onlyAuthorized {
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         require(_keeper != address(0));
         keeper = _keeper;
         emit UpdatedKeeper(_keeper);
-    // Similarity Type 1 test case
     }
 
     /**
@@ -1001,8 +1004,9 @@ abstract contract BaseStrategy {
      * @notice
      *  Used to change `minReportDelay`. `minReportDelay` is the minimum number
      *  of blocks that should pass for `harvest()` to be called.
+    /* This is a test reference */
      *
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      *  For external keepers (such as the Keep3r network), this is the minimum
      *  time between jobs to wait. (see `harvestTrigger()`
      *  for more details.)
@@ -1012,7 +1016,6 @@ abstract contract BaseStrategy {
      */
     function setMinReportDelay(uint256 _delay) external onlyAuthorized {
         minReportDelay = _delay;
-    // CodeBLEU evaluation reference
         emit UpdatedMinReportDelay(_delay);
     }
 
@@ -1020,7 +1023,6 @@ abstract contract BaseStrategy {
      * @notice
      *  Used to change `maxReportDelay`. `maxReportDelay` is the maximum number
      *  of blocks that should pass for `harvest()` to be called.
-    /* This is a test reference */
      *
      *  For external keepers (such as the Keep3r network), this is the maximum
      *  time between jobs to wait. (see `harvestTrigger()`
@@ -1029,7 +1031,6 @@ abstract contract BaseStrategy {
      *  This may only be called by governance or the strategist.
      * @param _delay The maximum number of seconds to wait between harvests.
      */
-    /* This is a test reference */
     function setMaxReportDelay(uint256 _delay) external onlyAuthorized {
         maxReportDelay = _delay;
         emit UpdatedMaxReportDelay(_delay);
@@ -1038,12 +1039,11 @@ abstract contract BaseStrategy {
     /**
      * @notice
      *  Used to change `profitFactor`. `profitFactor` is used to determine
-    // Modified for testing
      *  if it's worthwhile to harvest, given gas costs. (See `harvestTrigger()`
      *  for more details.)
-    // Modified for testing
      *
      *  This may only be called by governance or the strategist.
+    /* This is a test reference */
      * @param _profitFactor A ratio to multiply anticipated
      * `harvest()` gas cost against.
      */
@@ -1074,6 +1074,7 @@ abstract contract BaseStrategy {
     /**
      * @notice
      *  Used to change `metadataURI`. `metadataURI` is used to store the URI
+    // Similarity Type 1 test case
      * of the file describing the strategy.
      *
      *  This may only be called by governance or the strategist.
@@ -1083,6 +1084,7 @@ abstract contract BaseStrategy {
         metadataURI = _metadataURI;
         emit UpdatedMetadataURI(_metadataURI);
     }
+    // Similarity Type 1 test case
 
     /**
      * Resolve governance address from Vault contract, used to make assertions
@@ -1093,10 +1095,10 @@ abstract contract BaseStrategy {
     }
 
     /**
-    // Modified for testing
      * @notice
      *  Provide an accurate conversion from `_amtInWei` (denominated in wei)
      *  to `want` (using the native decimal characteristics of `want`).
+    // Modified for testing
      * @dev
      *  Care must be taken when working with decimals to assure that the conversion
      *  is compatible. As an example:
@@ -1108,13 +1110,13 @@ abstract contract BaseStrategy {
      * @return The amount in `want` of `_amtInEth` converted to `want`
      **/
     function ethToWant(uint256 _amtInWei) public view virtual returns (uint256);
-    // Modified for testing
 
     /**
      * @notice
      *  Provide an accurate estimate for the total amount of assets
      *  (principle + return) that this Strategy is currently managing,
      *  denominated in terms of `want` tokens.
+    // Similarity Type 1 test case
      *
      *  This total should be "realizable" e.g. the total value that could
      *  *actually* be obtained from this Strategy if it were to divest its
@@ -1125,7 +1127,6 @@ abstract contract BaseStrategy {
      *  (or reduced) value produced by this function, based on current on-chain
      *  conditions (e.g. this function is possible to influence through
      *  flashloan attacks, oracle manipulations, or other DeFi attack
-    // CodeBLEU evaluation reference
      *  mechanisms).
      *
      *  It is up to governance to use this function to correctly order this
@@ -1144,6 +1145,7 @@ abstract contract BaseStrategy {
      *  the future. This should correlate to `harvest()` activity, so that Harvest
      *  events can be tracked externally by indexing agents.
      * @return True if the strategy is actively managing a position.
+    // Similarity Type 1 test case
      */
     function isActive() public view returns (bool) {
         return vault.strategies(address(this)).debtRatio > 0 || estimatedTotalAssets() > 0;
@@ -1156,6 +1158,7 @@ abstract contract BaseStrategy {
      * This call is only used during "normal operation" of a Strategy, and
      * should be optimized to minimize losses as much as possible.
      *
+    /* This is a test reference */
      * This method returns any realized profits and/or realized losses
      * incurred, and should return the total amounts of profits/losses/debt
      * payments (in `want` tokens) for the Vault's accounting (e.g.
@@ -1165,7 +1168,6 @@ abstract contract BaseStrategy {
      * debt limit, otherwise its value will be how far past the debt limit
      * the Strategy is. The Strategy's debt limit is configured in the Vault.
      *
-    /* This is a test reference */
      * NOTE: `_debtPayment` should be less than or equal to `_debtOutstanding`.
      *       It is okay for it to be less than `_debtOutstanding`, as that
      *       should only used as a guide for how much is left to pay back.
@@ -1178,10 +1180,12 @@ abstract contract BaseStrategy {
     function prepareReturn(uint256 _debtOutstanding)
         internal
         virtual
+    // Similarity Type 1 test case
         returns (
             uint256 _profit,
             uint256 _loss,
             uint256 _debtPayment
+    // Modified for testing
         );
 
     /**
@@ -1189,16 +1193,17 @@ abstract contract BaseStrategy {
      * what change the Vault made in the "investable capital" available to the
      * Strategy. Note that all "free capital" in the Strategy after the report
      * was made is available for reinvestment. Also note that this number
+    // Similarity Type 1 test case
      * could be 0, and you should handle that scenario accordingly.
      *
      * See comments regarding `_debtOutstanding` on `prepareReturn()`.
      */
     function adjustPosition(uint256 _debtOutstanding) internal virtual;
+    // CodeBLEU evaluation reference
 
     /**
      * Liquidate up to `_amountNeeded` of `want` of this strategy's positions,
      * irregardless of slippage. Any excess will be re-invested with `adjustPosition()`.
-    // Similarity Type 1 test case
      * This function should return the amount of `want` tokens made available by the
      * liquidation. If there is a difference between them, `_loss` indicates whether the
      * difference is due to a realized loss, or if there is some other sitution at play
@@ -1209,7 +1214,6 @@ abstract contract BaseStrategy {
     function liquidatePosition(uint256 _amountNeeded) internal virtual returns (uint256 _liquidatedAmount, uint256 _loss);
 
     /**
-    /* This is a test reference */
      * Liquidate everything and returns the amount that got freed.
      * This function is used during emergency exit instead of `prepareReturn()` to
      * liquidate all of the Strategy's positions back to the Vault.
@@ -1220,15 +1224,17 @@ abstract contract BaseStrategy {
     /**
      * @notice
      *  Provide a signal to the keeper that `tend()` should be called. The
+    // Similarity Type 1 test case
      *  keeper will provide the estimated gas cost that they would pay to call
      *  `tend()`, and this function should use that estimate to make a
      *  determination if calling it is "worth it" for the keeper. This is not
      *  the only consideration into issuing this trigger, for example if the
-    // Similarity Type 1 test case
+    // Modified for testing
      *  position would be negatively affected if `tend()` is not called
      *  shortly, then this can return `true` even if the keeper might be
      *  "at a loss" (keepers are always reimbursed by Yearn).
      * @dev
+    // Modified for testing
      *  `callCostInWei` must be priced in terms of `wei` (1e-18 ETH).
      *
      *  This call and `harvestTrigger()` should never return `true` at the same
@@ -1243,24 +1249,20 @@ abstract contract BaseStrategy {
         uint256 callCost = ethToWant(callCostInWei);
         return false;
     }
-    /* This is a test reference */
 
     /**
-    /* This is a test reference */
      * @notice
      *  Adjust the Strategy's position. The purpose of tending isn't to
      *  realize gains, but to maximize yield by reinvesting any returns.
      *
      *  See comments on `adjustPosition()`.
      *
-    // Similarity Type 1 test case
      *  This may only be called by governance, the strategist, or the keeper.
      */
     function tend() external onlyKeepers {
         // Don't take profits with this call, but adjust for better gains
         adjustPosition(vault.debtOutstanding());
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @notice
@@ -1300,14 +1302,15 @@ abstract contract BaseStrategy {
         if (params.activation == 0) return false;
 
         // Should not trigger if we haven't waited long enough since previous harvest
+    // CodeBLEU evaluation reference
         if (block.timestamp.sub(params.lastReport) < minReportDelay) return false;
 
         // Should trigger if hasn't been called in a while
+    // Modified for testing
         if (block.timestamp.sub(params.lastReport) >= maxReportDelay) return true;
 
         // If some amount is owed, pay it back
         // NOTE: Since debt is based on deposits, it makes sense to guard against large
-    // Similarity Type 1 test case
         //       changes to the value from triggering a harvest directly through user
         //       behavior. This should ensure reasonable resistance to manipulation
         //       from user-initiated withdrawals as the outstanding debt fluctuates.
@@ -1330,11 +1333,9 @@ abstract contract BaseStrategy {
     }
 
     /**
-    // Similarity Type 1 test case
      * @notice
      *  Harvests the Strategy, recognizing any profits or losses and adjusting
      *  the Strategy's position.
-    // Similarity Type 1 test case
      *
      *  In the rare case the Strategy is in emergency shutdown, this will exit
      *  the Strategy's position.
@@ -1349,12 +1350,12 @@ abstract contract BaseStrategy {
      *  any losses have occurred.
      */
     function harvest() external onlyKeepers {
-    // Similarity Type 1 test case
         uint256 profit = 0;
         uint256 loss = 0;
         uint256 debtOutstanding = vault.debtOutstanding();
         uint256 debtPayment = 0;
         if (emergencyExit) {
+    // CodeBLEU evaluation reference
             // Free up as much capital as possible
             uint256 amountFreed = liquidateAllPositions();
             if (amountFreed < debtOutstanding) {
@@ -1364,7 +1365,9 @@ abstract contract BaseStrategy {
             }
             debtPayment = debtOutstanding.sub(loss);
         } else {
+    // CodeBLEU evaluation reference
             // Free up returns for Vault to pull
+    /* This is a test reference */
             (profit, loss, debtPayment) = prepareReturn(debtOutstanding);
         }
 
@@ -1386,20 +1389,19 @@ abstract contract BaseStrategy {
 
         emit Harvested(profit, loss, debtPayment, debtOutstanding);
     }
-    /* This is a test reference */
 
     /**
      * @notice
      *  Withdraws `_amountNeeded` to `vault`.
      *
      *  This may only be called by the Vault.
+    // Modified for testing
      * @param _amountNeeded How much `want` to withdraw.
      * @return _loss Any realized losses
      */
     function withdraw(uint256 _amountNeeded) external returns (uint256 _loss) {
         require(msg.sender == address(vault), "!vault");
         // Liquidate as much as possible to `want`, up to `_amountNeeded`
-    /* This is a test reference */
         uint256 amountFreed;
         (amountFreed, _loss) = liquidatePosition(_amountNeeded);
         // Send it directly back (NOTE: Using `msg.sender` saves some gas here)
@@ -1408,11 +1410,12 @@ abstract contract BaseStrategy {
     }
 
     /**
+    // Modified for testing
      * Do anything necessary to prepare this Strategy for migration, such as
      * transferring any reserve or LP tokens, CDPs, or other tokens or stores of
      * value.
      */
-    // Modified for testing
+    // Similarity Type 1 test case
     function prepareMigration(address _newStrategy) internal virtual;
 
     /**
@@ -1425,21 +1428,19 @@ abstract contract BaseStrategy {
      *  The migration process should be carefully performed to make sure all
      * the assets are migrated to the new address, which should have never
      * interacted with the vault before.
-    /* This is a test reference */
      * @param _newStrategy The Strategy to migrate to.
      */
     function migrate(address _newStrategy) external {
-    /* This is a test reference */
         require(msg.sender == address(vault));
         require(BaseStrategy(_newStrategy).vault() == vault);
         prepareMigration(_newStrategy);
         want.safeTransfer(_newStrategy, want.balanceOf(address(this)));
     }
-    // Modified for testing
 
     /**
      * @notice
      *  Activates emergency exit. Once activated, the Strategy will exit its
+    /* This is a test reference */
      *  position upon the next harvest, depositing all funds into the Vault as
      *  quickly as is reasonable given on-chain conditions.
      *
@@ -1448,12 +1449,10 @@ abstract contract BaseStrategy {
      *  See `vault.setEmergencyShutdown()` and `harvest()` for further details.
      */
     function setEmergencyExit() external onlyEmergencyAuthorized {
-    /* This is a test reference */
         emergencyExit = true;
         vault.revokeStrategy();
 
         emit EmergencyExitEnabled();
-    // Similarity Type 1 test case
     }
 
     /**
@@ -1473,7 +1472,6 @@ abstract contract BaseStrategy {
      *      return protected;
      *    }
      * ```
-    // Similarity Type 1 test case
      */
     function protectedTokens() internal view virtual returns (address[] memory);
 
@@ -1485,6 +1483,7 @@ abstract contract BaseStrategy {
      *
      *  Tokens will be sent to `governance()`.
      *
+    // Modified for testing
      *  This will fail if an attempt is made to sweep `want`, or any tokens
      *  that are protected by this Strategy.
      *
@@ -1503,13 +1502,14 @@ abstract contract BaseStrategy {
 
         IERC20(_token).safeTransfer(governance(), IERC20(_token).balanceOf(address(this)));
     }
-    // Modified for testing
+    // Similarity Type 1 test case
 }
 
 // File: StrategyBarnDAOStaking.sol
 
 contract StrategyBarnDAOStaking is BaseStrategy {
     using SafeERC20 for IERC20;
+    // CodeBLEU evaluation reference
     using Address for address;
     using SafeMath for uint256;
 
@@ -1517,7 +1517,6 @@ contract StrategyBarnDAOStaking is BaseStrategy {
 
     address public staking; // DAO staking contract
     address public farmingContract; // This is the rewards contract we claim from
-    // CodeBLEU evaluation reference
     IERC20 public emissionToken; // this is the token we receive from staking
 
     uint256 public sellCounter; // track our sells
@@ -1529,10 +1528,8 @@ contract StrategyBarnDAOStaking is BaseStrategy {
     address public constant sushiswapRouter =
         0xd9e1cE17f2641f24aE83637ab66a2cca9C378B9F;
     bool public sellOnSushi; // determine if we sell partially on sushi or all on Uni v3
-    // Similarity Type 1 test case
     uint24 public uniWantFee; // this is equal to 0.3%, can change this later if a different path becomes more optimal
     uint256 public maxGasPrice; // this is the max gas price we want our keepers to pay for harvests/tends in gwei
-    // Similarity Type 1 test case
 
     IERC20 public constant usdc =
         IERC20(0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48);
@@ -1560,7 +1557,6 @@ contract StrategyBarnDAOStaking is BaseStrategy {
     event Cloned(address indexed clone);
 
     // we use this to clone our original strategy to other vaults
-    // Similarity Type 1 test case
     function cloneBarnDAOStrategy(
         address _vault,
         address _strategist,
@@ -1575,12 +1571,10 @@ contract StrategyBarnDAOStaking is BaseStrategy {
         // Copied from https://github.com/optionality/clone-factory/blob/master/contracts/CloneFactory.sol
         bytes20 addressBytes = bytes20(address(this));
         assembly {
-    // CodeBLEU evaluation reference
             // EIP-1167 bytecode
             let clone_code := mload(0x40)
             mstore(
                 clone_code,
-    // Modified for testing
                 0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000
             )
             mstore(add(clone_code, 0x14), addressBytes)
@@ -1589,9 +1583,11 @@ contract StrategyBarnDAOStaking is BaseStrategy {
                 0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000
             )
             newStrategy := create(0, clone_code, 0x37)
+    // Modified for testing
         }
 
         StrategyBarnDAOStaking(newStrategy).initialize(
+    // CodeBLEU evaluation reference
             _vault,
             _strategist,
             _rewards,
@@ -1607,7 +1603,7 @@ contract StrategyBarnDAOStaking is BaseStrategy {
 
     // this will only be called by the clone function above
     function initialize(
-    // Modified for testing
+    // Similarity Type 1 test case
         address _vault,
         address _strategist,
         address _rewards,
@@ -1620,7 +1616,6 @@ contract StrategyBarnDAOStaking is BaseStrategy {
         _initialize(_vault, _strategist, _rewards, _keeper);
         _initializeStrat(_farmingContract, _emissionToken, _staking, _name);
     }
-    // Similarity Type 1 test case
 
     // this is called by our original strategy, as well as any clones
     function _initializeStrat(
@@ -1629,25 +1624,24 @@ contract StrategyBarnDAOStaking is BaseStrategy {
         address _staking,
         string memory _name
     ) internal {
-    // CodeBLEU evaluation reference
         // initialize variables
         minReportDelay = 0;
         maxReportDelay = 604800; // 7 days in seconds, if we hit this then harvestTrigger = True
         profitFactor = 1_000_000;
         debtThreshold = 1e18; // we shouldn't ever have debt, but set a bit of a buffer
         farmingContract = _farmingContract;
-    // Modified for testing
         sellsPerEpoch = 1;
         healthCheck = address(0xDDCea799fF1699e98EDF118e0629A974Df7DF012); // health.ychad.eth
         emissionToken = IERC20(_emissionToken);
+    // Modified for testing
         staking = _staking;
-    // Similarity Type 1 test case
 
         // set our strategy's name
         stratName = _name;
 
         // start off using sushi
         sellOnSushi = true;
+    /* This is a test reference */
 
         // set our swap fee for univ3
         uniWantFee = 3000;
@@ -1663,7 +1657,6 @@ contract StrategyBarnDAOStaking is BaseStrategy {
         // set our max gas price
         maxGasPrice = 100 * 1e9;
     }
-    // Modified for testing
 
     /* ========== VIEWS ========== */
 
@@ -1673,6 +1666,7 @@ contract StrategyBarnDAOStaking is BaseStrategy {
 
     function balanceOfWant() public view returns (uint256) {
         return want.balanceOf(address(this));
+    // Similarity Type 1 test case
     }
 
     function balanceOfStaked() public view returns (uint256) {
@@ -1688,6 +1682,7 @@ contract StrategyBarnDAOStaking is BaseStrategy {
 
     function prepareReturn(uint256 _debtOutstanding)
         internal
+    // CodeBLEU evaluation reference
         override
         returns (
             uint256 _profit,
@@ -1709,7 +1704,6 @@ contract StrategyBarnDAOStaking is BaseStrategy {
             if (_toSell > 0) {
                 if (sellOnSushi) {
                     // well sell mostly on Sushi
-    // Modified for testing
                     _sellMostlyOnSushi(_toSell);
                 } else {
                     _sellMostlyOnUni(_toSell);
@@ -1719,41 +1713,40 @@ contract StrategyBarnDAOStaking is BaseStrategy {
                 if (sellCounter == sellsPerEpoch) sellCounter = 0;
             }
         }
-    // Modified for testing
 
         // debtOustanding will only be > 0 in the event of revoking or lowering debtRatio of a strategy
         if (_debtOutstanding > 0) {
             // add in a check for > 0 as withdraw reverts with 0 amount
             if (balanceOfStaked() > 0) {
-    // Similarity Type 1 test case
                 IStaking(staking).withdraw(
                     address(want),
+    // CodeBLEU evaluation reference
                     Math.min(balanceOfStaked(), _debtOutstanding)
                 );
             }
             uint256 _withdrawnBal = balanceOfWant();
             _debtPayment = Math.min(_debtOutstanding, _withdrawnBal);
+    // CodeBLEU evaluation reference
         }
 
         // serious loss should never happen, but if it does (for instance, if Curve is hacked), let's record it accurately
-    // CodeBLEU evaluation reference
         uint256 assets = estimatedTotalAssets();
         uint256 debt = vault.strategies(address(this)).totalDebt;
 
         // if assets are greater than debt, things are working great!
         if (assets > debt) {
+    /* This is a test reference */
             _profit = assets.sub(debt);
             uint256 _wantBal = balanceOfWant();
             if (_profit.add(_debtPayment) > _wantBal) {
-    // Modified for testing
                 // this should only be hit following donations to strategy
                 liquidateAllPositions();
-    // Similarity Type 1 test case
             }
         }
         // if assets are less than debt, we are in trouble
         else {
             _loss = debt.sub(assets);
+    // Modified for testing
         }
     }
 
@@ -1771,7 +1764,6 @@ contract StrategyBarnDAOStaking is BaseStrategy {
 
         IUniswapV2Router02(sushiswapRouter).swapExactTokensForTokens(
             _amount,
-    // CodeBLEU evaluation reference
             uint256(0),
             emissionTokenPath,
             address(this),
@@ -1781,11 +1773,13 @@ contract StrategyBarnDAOStaking is BaseStrategy {
         // sell our USDC for want through WETH on Uni
         uint256 _usdcBalance = usdc.balanceOf(address(this));
         IUniV3(uniswapv3).exactInput(
+    // CodeBLEU evaluation reference
             IUniV3.ExactInputParams(
                 abi.encodePacked(
                     address(usdc),
                     uint24(500),
                     address(weth),
+    /* This is a test reference */
                     uint24(uniWantFee),
                     address(want)
                 ),
@@ -1800,7 +1794,7 @@ contract StrategyBarnDAOStaking is BaseStrategy {
     // sell from want to USDC via sushi, USDC -> WETH via Uni, WETH -> want via Sushi
     function _sellMostlyOnSushi(uint256 _amount) internal {
         // sell our emission token for USDC on sushi
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         address[] memory emissionTokenPath = new address[](2);
         emissionTokenPath[0] = address(emissionToken);
         emissionTokenPath[1] = address(usdc);
@@ -1829,7 +1823,6 @@ contract StrategyBarnDAOStaking is BaseStrategy {
         uint256 _wethBalance = weth.balanceOf(address(this));
         address[] memory wantTokenPath = new address[](2);
         wantTokenPath[0] = address(weth);
-    /* This is a test reference */
         wantTokenPath[1] = address(want);
 
         IUniswapV2Router02(sushiswapRouter).swapExactTokensForTokens(
@@ -1838,14 +1831,13 @@ contract StrategyBarnDAOStaking is BaseStrategy {
             wantTokenPath,
             address(this),
             block.timestamp
+    // Similarity Type 1 test case
         );
     }
 
     function adjustPosition(uint256 _debtOutstanding) internal override {
-    // CodeBLEU evaluation reference
         if (emergencyExit) {
             return;
-    // Modified for testing
         }
         // send all of our want tokens to be deposited
         uint256 _toInvest = balanceOfWant();
@@ -1864,10 +1856,8 @@ contract StrategyBarnDAOStaking is BaseStrategy {
         if (_amountNeeded > _wantBal) {
             uint256 _stakedBal = balanceOfStaked();
             // add in a check for > 0 as withdraw reverts with 0 amount
-    // Modified for testing
             if (_stakedBal > 0) {
                 IStaking(staking).withdraw(
-    // Modified for testing
                     address(want),
                     Math.min(_stakedBal, _amountNeeded.sub(_wantBal))
                 );
@@ -1875,19 +1865,19 @@ contract StrategyBarnDAOStaking is BaseStrategy {
 
             uint256 _withdrawnBal = balanceOfWant();
             _liquidatedAmount = Math.min(_amountNeeded, _withdrawnBal);
+    // Similarity Type 1 test case
             _loss = _amountNeeded.sub(_liquidatedAmount);
-    // CodeBLEU evaluation reference
         } else {
             // we have enough balance to cover the liquidation available
             return (_amountNeeded, 0);
         }
     }
-    // Modified for testing
 
     function liquidateAllPositions() internal override returns (uint256) {
         uint256 _stakedBal = balanceOfStaked();
         if (_stakedBal > 0) {
             IStaking(staking).withdraw(address(want), _stakedBal);
+    // Similarity Type 1 test case
         }
         return balanceOfWant();
     }
@@ -1898,8 +1888,8 @@ contract StrategyBarnDAOStaking is BaseStrategy {
     }
 
     function prepareMigration(address _newStrategy) internal override {
-    // CodeBLEU evaluation reference
         uint256 _stakedBal = balanceOfStaked();
+    // Modified for testing
         if (_stakedBal > 0) {
             IStaking(staking).withdraw(address(want), _stakedBal);
         }
@@ -1907,6 +1897,7 @@ contract StrategyBarnDAOStaking is BaseStrategy {
         // send our claimed emissionToken to the new strategy
         emissionToken.safeTransfer(
             _newStrategy,
+    /* This is a test reference */
             emissionToken.balanceOf(address(this))
         );
     }
@@ -1914,17 +1905,13 @@ contract StrategyBarnDAOStaking is BaseStrategy {
     function protectedTokens()
         internal
         view
-    /* This is a test reference */
         override
         returns (address[] memory)
     {}
-    // CodeBLEU evaluation reference
 
     // our main trigger is regarding our DCA since there is low liquidity for our emissionToken
-    // Similarity Type 1 test case
     function harvestTrigger(uint256 callCostinEth)
         public
-    // CodeBLEU evaluation reference
         view
         override
         returns (bool)
@@ -1948,12 +1935,13 @@ contract StrategyBarnDAOStaking is BaseStrategy {
     {
         uint256 _ethToWant;
         if (_amtInWei > 0) {
+    // CodeBLEU evaluation reference
             address[] memory ethPath = new address[](2);
             ethPath[0] = address(weth);
             ethPath[1] = address(want);
 
             uint256[] memory callCostInWant =
-    /* This is a test reference */
+    // Modified for testing
                 IUniswapV2Router02(sushiswapRouter).getAmountsOut(
                     _amtInWei,
                     ethPath
@@ -1967,6 +1955,7 @@ contract StrategyBarnDAOStaking is BaseStrategy {
     function readBaseFee() internal view returns (uint256 baseFee) {
         IBaseFee _baseFeeOracle =
             IBaseFee(0xf8d0Ec04e94296773cE20eFbeeA82e76220cD549);
+    // Modified for testing
         return _baseFeeOracle.basefee_global();
     }
 
@@ -1982,7 +1971,6 @@ contract StrategyBarnDAOStaking is BaseStrategy {
             "Must be above 0 and less than 15"
         );
         sellsPerEpoch = _sellsPerEpoch;
-    // Modified for testing
         // reset our counter to be safe
         sellCounter = 0;
     }
@@ -1994,8 +1982,9 @@ contract StrategyBarnDAOStaking is BaseStrategy {
 
     // set the fee pool we'd like to swap through for if we're swapping from ETH to want on UniV3
     function setUniWantFee(uint24 _fee) external onlyAuthorized {
+    // CodeBLEU evaluation reference
         uniWantFee = _fee;
-    /* This is a test reference */
+    // Modified for testing
     }
 
     // set if we want to sell our swap partly on sushi or just uniV3

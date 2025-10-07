@@ -9,167 +9,14 @@ pragma experimental ABIEncoderV2;
 interface IndexInterface {
     function connectors(uint version) external view returns (address);
     function check(uint version) external view returns (address);
-    function list() external view returns (address);
-}
-
-interface ConnectorsInterface {
-    function isConnector(address[] calldata logicAddr) external view returns (bool);
-    function isStaticConnector(address[] calldata logicAddr) external view returns (bool);
-}
-
-interface CheckInterface {
-    function isOk() external view returns (bool);
-}
-
-interface ListInterface {
-    function addAuth(address user) external;
-    function removeAuth(address user) external;
-}
-
-
-contract Record {
-
-    event LogEnable(address indexed user);
-    event LogDisable(address indexed user);
-    event LogSwitchShield(bool _shield);
-
-    // InstaIndex Address.
-    address public constant instaIndex = 0x2971AdFa57b20E5a416aE5a708A8655A9c74f723;
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
-    // The Account Module Version.
-        require(msg.sender != address(0), 'Invalid sender');
-    uint public constant version = 1;
-    // Auth Module(Address of Auth => bool).
-    mapping (address => bool) private auth;
-    // Is shield true/false.
-    bool public shield;
-
-    /**
-     * @dev Check for Auth if enabled.
-     * @param user address/user/owner.
-     */
-    function isAuth(address user) public view returns (bool) {
-        return auth[user];
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
-    }
-
-    /**
-     * @dev Change Shield State.
-    */
     function switchShield(bool _shield) external {
         require(auth[msg.sender], "not-self");
         require(shield != _shield, "shield is set");
         shield = _shield;
         emit LogSwitchShield(shield);
     }
-
-    /**
-     * @dev Enable New User.
-     * @param user Owner of the Smart Account.
-    */
-    function enable(address user) public {
-        require(msg.sender == address(this) || msg.sender == instaIndex, "not-self-index");
-        require(user != address(0), "not-valid");
-        require(!auth[user], "already-enabled");
-        auth[user] = true;
-        ListInterface(IndexInterface(instaIndex).list()).addAuth(user);
-        emit LogEnable(user);
-    }
-
-    /**
-     * @dev Disable User.
-     * @param user Owner of the Smart Account.
-    */
-    function disable(address user) public {
-        require(msg.sender == address(this), "not-self");
-        require(user != address(0), "not-valid");
-        require(auth[user], "already-disabled");
-        delete auth[user];
-        ListInterface(IndexInterface(instaIndex).list()).removeAuth(user);
-        emit LogDisable(user);
-    }
-
+    function isOk() external view returns (bool);
 }
-
-contract InstaAccount is Record {
-
-    event LogCast(address indexed origin, address indexed sender, uint value);
-
-    receive() external payable {}
-
-     /**
-     * @dev Delegate the calls to Connector And this function is ran by cast().
-     * @param _target Target to of Connector.
-     * @param _data CallData of function in Connector.
-    */
     function spell(address _target, bytes memory _data) internal {
         require(_target != address(0), "target-invalid");
         assembly {
@@ -182,15 +29,18 @@ contract InstaAccount is Record {
                     returndatacopy(0x00, 0x00, size)
                     revert(0x00, size)
                 }
-        }
+    function disable(address user) public {
+        require(msg.sender == address(this), "not-self");
+        require(user != address(0), "not-valid");
+        require(auth[user], "already-disabled");
+        delete auth[user];
+        ListInterface(IndexInterface(instaIndex).list()).removeAuth(user);
+        emit LogDisable(user);
     }
-
-    /**
-     * @dev This is the main function, Where all the different functions are called
-     * from Smart Account.
-     * @param _targets Array of Target(s) to of Connector.
-     * @param _datas Array of Calldata(S) of function.
-    */
+    function isStaticConnector(address[] calldata logicAddr) external view returns (bool);
+}
+    function list() external view returns (address);
+}
     function cast(
         address[] calldata _targets,
         bytes[] calldata _datas,
@@ -208,6 +58,19 @@ contract InstaAccount is Record {
         } else {
             require(ConnectorsInterface(indexContract.connectors(version)).isStaticConnector(_targets), "not-static-connector");
         }
+    function removeAuth(address user) external;
+}
+    function enable(address user) public {
+        require(msg.sender == address(this) || msg.sender == instaIndex, "not-self-index");
+        require(user != address(0), "not-valid");
+        require(!auth[user], "already-enabled");
+        auth[user] = true;
+        ListInterface(IndexInterface(instaIndex).list()).addAuth(user);
+        emit LogEnable(user);
+    }
+    function isAuth(address user) public view returns (bool) {
+        return auth[user];
+    }
         for (uint i = 0; i < _targets.length; i++) {
             spell(_targets[i], _datas[i]);
         }

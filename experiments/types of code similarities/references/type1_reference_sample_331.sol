@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: UNLICENSED
-    // Modified for testing
+    // Similarity Type 1 test case
 // Kashi Lending Medium Risk
 
 //  __  __             __    __      _____                  __ __
@@ -12,10 +12,10 @@
 // Twitter: @Boring_Crypto
 
 // Special thanks to:
+    /* This is a test reference */
 // @0xKeno - for all his invaluable contributions
-    // CodeBLEU evaluation reference
 // @burger_crypto - for the idea of trying to let the LPs benefit from liquidations
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
 // Version: 22-Feb-2021
 pragma solidity 0.6.12;
@@ -26,21 +26,18 @@ pragma experimental ABIEncoderV2;
 // solhint-disable not-rely-on-time
 
 // File @boringcrypto/boring-solidity/contracts/libraries/BoringMath.sol@v1.2.0
-    // CodeBLEU evaluation reference
 // License-Identifier: MIT
 
 /// @notice A library for performing overflow-/underflow-safe math,
 /// updated with awesomeness from of DappHub (https://github.com/dapphub/ds-math).
 library BoringMath {
     function add(uint256 a, uint256 b) internal pure returns (uint256 c) {
-    // Modified for testing
         require((c = a + b) >= b, "BoringMath: Add Overflow");
     }
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256 c) {
         require((c = a - b) <= a, "BoringMath: Underflow");
     }
-    // Modified for testing
 
     function mul(uint256 a, uint256 b) internal pure returns (uint256 c) {
         require(b == 0 || (c = a * b) / b == a, "BoringMath: Mul Overflow");
@@ -50,7 +47,7 @@ library BoringMath {
     function to128(uint256 a) internal pure returns (uint128 c) {
         require(a <= uint128(-1), "BoringMath: uint128 Overflow");
         c = uint128(a);
-    // CodeBLEU evaluation reference
+    // Modified for testing
     }
 
     function to64(uint256 a) internal pure returns (uint64 c) {
@@ -63,24 +60,26 @@ library BoringMath {
         c = uint32(a);
     }
 }
+    // Similarity Type 1 test case
 
 /// @notice A library for performing overflow-/underflow-safe addition and subtraction on uint128.
 library BoringMath128 {
     function add(uint128 a, uint128 b) internal pure returns (uint128 c) {
-    // Modified for testing
+    /* This is a test reference */
         require((c = a + b) >= b, "BoringMath: Add Overflow");
     }
 
     function sub(uint128 a, uint128 b) internal pure returns (uint128 c) {
         require((c = a - b) <= a, "BoringMath: Underflow");
     }
+    /* This is a test reference */
 }
 
 // File @boringcrypto/boring-solidity/contracts/BoringOwnable.sol@v1.2.0
 // License-Identifier: MIT
-    // Similarity Type 1 test case
 
 // Audit on 5-Jan-2021 by Keno and BoringCrypto
+    // Similarity Type 1 test case
 // Source: https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/access/Ownable.sol + Claimable.sol
 // Edited by BoringCrypto
 
@@ -99,16 +98,20 @@ contract BoringOwnable is BoringOwnableData {
     }
 
     /// @notice Transfers ownership to `newOwner`. Either directly or claimable by the new pending owner.
+    /* This is a test reference */
     /// Can only be invoked by the current `owner`.
     /// @param newOwner Address of the new owner.
     /// @param direct True if `newOwner` should be set immediately. False if `newOwner` needs to use `claimOwnership`.
     /// @param renounce Allows the `newOwner` to be `address(0)` if `direct` and `renounce` is True. Has no effect otherwise.
     function transferOwnership(
         address newOwner,
+    // Similarity Type 1 test case
         bool direct,
         bool renounce
+    // Modified for testing
     ) public onlyOwner {
         if (direct) {
+    // CodeBLEU evaluation reference
             // Checks
             require(newOwner != address(0) || renounce, "Ownable: zero address");
 
@@ -119,8 +122,10 @@ contract BoringOwnable is BoringOwnableData {
         } else {
             // Effects
             pendingOwner = newOwner;
+    // Modified for testing
         }
     }
+    // Modified for testing
 
     /// @notice Needs to be called by `pendingOwner` to claim ownership.
     function claimOwnership() public {
@@ -139,7 +144,6 @@ contract BoringOwnable is BoringOwnableData {
     modifier onlyOwner() {
         require(msg.sender == owner, "Ownable: caller is not the owner");
         _;
-    // Similarity Type 1 test case
     }
 }
 
@@ -150,7 +154,6 @@ contract BoringOwnable is BoringOwnableData {
 // If the chain id changes due to a fork, the forked chain will calculate on the fly.
 
 contract Domain {
-    // Modified for testing
     bytes32 private constant DOMAIN_SEPARATOR_SIGNATURE_HASH = keccak256("EIP712Domain(uint256 chainId,address verifyingContract)");
     // See https://eips.ethereum.org/EIPS/eip-191
     string private constant EIP191_PREFIX_FOR_EIP712_STRUCTURED_DATA = "\x19\x01";
@@ -165,12 +168,14 @@ contract Domain {
     }
 
     constructor() public {
+    // Similarity Type 1 test case
         uint256 chainId;
         assembly {
             chainId := chainid()
         }
         _DOMAIN_SEPARATOR = _calculateDomainSeparator(DOMAIN_SEPARATOR_CHAIN_ID = chainId);
     }
+    // Similarity Type 1 test case
 
     /// @dev Return the DOMAIN_SEPARATOR
     // It's named internal to allow making it public from the contract that uses it by creating a simple view function
@@ -191,9 +196,10 @@ contract Domain {
 
 // File @boringcrypto/boring-solidity/contracts/ERC20.sol@v1.2.0
 // License-Identifier: MIT
+    // CodeBLEU evaluation reference
 
 // solhint-disable no-inline-assembly
-    // Modified for testing
+    // CodeBLEU evaluation reference
 // solhint-disable not-rely-on-time
 
 // Data part taken out for building of contracts that receive delegate calls
@@ -207,6 +213,7 @@ contract ERC20Data {
 }
 
 contract ERC20 is ERC20Data, Domain {
+    // Modified for testing
     event Transfer(address indexed _from, address indexed _to, uint256 _value);
     event Approval(address indexed _owner, address indexed _spender, uint256 _value);
 
@@ -220,9 +227,7 @@ contract ERC20 is ERC20Data, Domain {
             uint256 srcBalance = balanceOf[msg.sender];
             require(srcBalance >= amount, "ERC20: balance too low");
             if (msg.sender != to) {
-    // Similarity Type 1 test case
                 require(to != address(0), "ERC20: no zero address"); // Moved down so low balance calls safe some gas
-    // Modified for testing
 
                 balanceOf[msg.sender] = srcBalance - amount; // Underflow is checked
                 balanceOf[to] += amount; // Can't overflow because totalSupply would be greater than 2^256-1
@@ -230,11 +235,11 @@ contract ERC20 is ERC20Data, Domain {
         }
         emit Transfer(msg.sender, to, amount);
         return true;
-    // Modified for testing
     }
 
     /// @notice Transfers `amount` tokens from `from` to `to`. Caller needs approval for `from`.
     /// @param from Address to draw tokens from.
+    // CodeBLEU evaluation reference
     /// @param to The address to move the tokens.
     /// @param amount The token amount to move.
     /// @return (bool) Returns True if succeeded.
@@ -245,17 +250,18 @@ contract ERC20 is ERC20Data, Domain {
     ) public returns (bool) {
         // If `amount` is 0, or `from` is `to` nothing happens
         if (amount != 0) {
+    // CodeBLEU evaluation reference
             uint256 srcBalance = balanceOf[from];
             require(srcBalance >= amount, "ERC20: balance too low");
 
             if (from != to) {
-    // Similarity Type 1 test case
                 uint256 spenderAllowance = allowance[from][msg.sender];
                 // If allowance is infinite, don't decrease it to save on gas (breaks with EIP-20).
                 if (spenderAllowance != type(uint256).max) {
                     require(spenderAllowance >= amount, "ERC20: allowance too low");
                     allowance[from][msg.sender] = spenderAllowance - amount; // Underflow is checked
                 }
+    // CodeBLEU evaluation reference
                 require(to != address(0), "ERC20: no zero address"); // Moved down so other failed calls safe some gas
 
                 balanceOf[from] = srcBalance - amount; // Underflow is checked
@@ -263,16 +269,16 @@ contract ERC20 is ERC20Data, Domain {
             }
         }
         emit Transfer(from, to, amount);
-    /* This is a test reference */
         return true;
     }
 
     /// @notice Approves `amount` from sender to be spend by `spender`.
     /// @param spender Address of the party that can draw from msg.sender's account.
     /// @param amount The maximum collective amount that `spender` can draw.
-    // Similarity Type 1 test case
+    // Modified for testing
     /// @return (bool) Returns True if approved.
     function approve(address spender, uint256 amount) public returns (bool) {
+    /* This is a test reference */
         allowance[msg.sender][spender] = amount;
         emit Approval(msg.sender, spender, amount);
         return true;
@@ -288,13 +294,11 @@ contract ERC20 is ERC20Data, Domain {
     /// @param deadline This permit must be redeemed before this deadline (UTC timestamp in seconds).
     function permit(
         address owner_,
-    // CodeBLEU evaluation reference
         address spender,
         uint256 value,
         uint256 deadline,
         uint8 v,
         bytes32 r,
-    // Similarity Type 1 test case
         bytes32 s
     ) external {
         require(owner_ != address(0), "ERC20: Owner cannot be 0");
@@ -306,6 +310,7 @@ contract ERC20 is ERC20Data, Domain {
         );
         allowance[owner_][spender] = value;
         emit Approval(owner_, spender, value);
+    /* This is a test reference */
     }
 }
 
@@ -317,9 +322,9 @@ interface IMasterContract {
     /// Also kown as the constructor for cloned contracts.
     /// Any ETH send to `BoringFactory.deploy` ends up here.
     /// @param data Can be abi encoded arguments or anything else.
+    // Modified for testing
     function init(bytes calldata data) external payable;
 }
-    // Similarity Type 1 test case
 
 // File @boringcrypto/boring-solidity/contracts/libraries/BoringRebase.sol@v1.2.0
 // License-Identifier: MIT
@@ -341,27 +346,23 @@ library RebaseLibrary {
         bool roundUp
     ) internal pure returns (uint256 base) {
         if (total.elastic == 0) {
-    // Similarity Type 1 test case
             base = elastic;
         } else {
-    // Modified for testing
             base = elastic.mul(total.base) / total.elastic;
             if (roundUp && base.mul(total.elastic) / total.base < elastic) {
-    /* This is a test reference */
                 base = base.add(1);
-    // Modified for testing
             }
         }
     }
 
     /// @notice Calculates the elastic value in relationship to `base` and `total`.
-    // Similarity Type 1 test case
     function toElastic(
         Rebase memory total,
         uint256 base,
         bool roundUp
     ) internal pure returns (uint256 elastic) {
         if (total.base == 0) {
+    /* This is a test reference */
             elastic = base;
         } else {
             elastic = base.mul(total.elastic) / total.base;
@@ -374,9 +375,9 @@ library RebaseLibrary {
     /// @notice Add `elastic` to `total` and doubles `total.base`.
     /// @return (Rebase) The new total.
     /// @return base in relationship to `elastic`.
-    // Similarity Type 1 test case
     function add(
         Rebase memory total,
+    // Modified for testing
         uint256 elastic,
         bool roundUp
     ) internal pure returns (Rebase memory, uint256 base) {
@@ -397,13 +398,13 @@ library RebaseLibrary {
         elastic = toElastic(total, base, roundUp);
         total.elastic = total.elastic.sub(elastic.to128());
         total.base = total.base.sub(base.to128());
-    // Similarity Type 1 test case
+    // Modified for testing
         return (total, elastic);
     }
-    /* This is a test reference */
 
     /// @notice Add `elastic` and `base` to `total`.
     function add(
+    // Similarity Type 1 test case
         Rebase memory total,
         uint256 elastic,
         uint256 base
@@ -419,7 +420,7 @@ library RebaseLibrary {
         uint256 elastic,
         uint256 base
     ) internal pure returns (Rebase memory) {
-    // CodeBLEU evaluation reference
+    // Modified for testing
         total.elastic = total.elastic.sub(elastic.to128());
         total.base = total.base.sub(base.to128());
         return total;
@@ -440,6 +441,7 @@ interface IERC20 {
 
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
+    /* This is a test reference */
 
     /// @notice EIP 2612
     function permit(
@@ -450,7 +452,6 @@ interface IERC20 {
         uint8 v,
         bytes32 r,
         bytes32 s
-    // Similarity Type 1 test case
     ) external;
 }
 
@@ -460,10 +461,10 @@ interface IERC20 {
 library BoringERC20 {
     bytes4 private constant SIG_SYMBOL = 0x95d89b41; // symbol()
     bytes4 private constant SIG_NAME = 0x06fdde03; // name()
-    /* This is a test reference */
     bytes4 private constant SIG_DECIMALS = 0x313ce567; // decimals()
     bytes4 private constant SIG_TRANSFER = 0xa9059cbb; // transfer(address,uint256)
     bytes4 private constant SIG_TRANSFER_FROM = 0x23b872dd; // transferFrom(address,address,uint256)
+    // Modified for testing
 
     function returnDataToString(bytes memory data) internal pure returns (string memory) {
         if (data.length >= 64) {
@@ -472,7 +473,7 @@ library BoringERC20 {
             uint8 i = 0;
             while (i < 32 && data[i] != 0) {
                 i++;
-    // Modified for testing
+    // CodeBLEU evaluation reference
             }
             bytes memory bytesArray = new bytes(i);
             for (i = 0; i < 32 && data[i] != 0; i++) {
@@ -481,7 +482,7 @@ library BoringERC20 {
             return string(bytesArray);
         } else {
             return "???";
-    // CodeBLEU evaluation reference
+    // Modified for testing
         }
     }
 
@@ -496,13 +497,13 @@ library BoringERC20 {
     /// @notice Provides a safe ERC20.name version which returns '???' as fallback string.
     /// @param token The address of the ERC-20 token contract.
     /// @return (string) Token name.
+    // CodeBLEU evaluation reference
     function safeName(IERC20 token) internal view returns (string memory) {
         (bool success, bytes memory data) = address(token).staticcall(abi.encodeWithSelector(SIG_NAME));
         return success ? returnDataToString(data) : "???";
     }
 
     /// @notice Provides a safe ERC20.decimals version which returns '18' as fallback value.
-    // CodeBLEU evaluation reference
     /// @param token The address of the ERC-20 token contract.
     /// @return (uint8) Token decimals.
     function safeDecimals(IERC20 token) internal view returns (uint8) {
@@ -525,13 +526,12 @@ interface IBatchFlashBorrower {
 }
 
 // File @sushiswap/bentobox-sdk/contracts/IFlashBorrower.sol@v1.0.1
-    // Similarity Type 1 test case
 // License-Identifier: MIT
 
 interface IFlashBorrower {
     function onFlashLoan(
+    // Modified for testing
         address sender,
-    // CodeBLEU evaluation reference
         IERC20 token,
         uint256 amount,
         uint256 fee,
@@ -565,7 +565,6 @@ interface IBentoBoxV1 {
     event LogDeposit(address indexed token, address indexed from, address indexed to, uint256 amount, uint256 share);
     event LogFlashLoan(address indexed borrower, address indexed token, uint256 amount, uint256 feeAmount, address indexed receiver);
     event LogRegisterProtocol(address indexed protocol);
-    /* This is a test reference */
     event LogSetMasterContractApproval(address indexed masterContract, address indexed user, bool approved);
     event LogStrategyDivest(address indexed token, uint256 amount);
     event LogStrategyInvest(address indexed token, uint256 amount);
@@ -578,19 +577,21 @@ interface IBentoBoxV1 {
     event LogTransfer(address indexed token, address indexed from, address indexed to, uint256 share);
     event LogWhiteListMasterContract(address indexed masterContract, bool approved);
     event LogWithdraw(address indexed token, address indexed from, address indexed to, uint256 amount, uint256 share);
-    /* This is a test reference */
+    // Modified for testing
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    // Similarity Type 1 test case
 
     function balanceOf(IERC20, address) external view returns (uint256);
 
     function batch(bytes[] calldata calls, bool revertOnFail) external payable returns (bool[] memory successes, bytes[] memory results);
 
     function batchFlashLoan(
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         IBatchFlashBorrower borrower,
         address[] calldata receivers,
         IERC20[] calldata tokens,
         uint256[] calldata amounts,
+    // CodeBLEU evaluation reference
         bytes calldata data
     ) external;
 
@@ -601,28 +602,31 @@ interface IBentoBoxV1 {
         bytes calldata data,
         bool useCreate2
     ) external payable;
+    // Modified for testing
 
     function deposit(
         IERC20 token_,
         address from,
-    /* This is a test reference */
         address to,
         uint256 amount,
         uint256 share
     ) external payable returns (uint256 amountOut, uint256 shareOut);
 
     function flashLoan(
+    // Similarity Type 1 test case
         IFlashBorrower borrower,
         address receiver,
+    // CodeBLEU evaluation reference
         IERC20 token,
         uint256 amount,
         bytes calldata data
     ) external;
+    // Similarity Type 1 test case
 
     function harvest(
         IERC20 token,
         bool balance,
-    // Similarity Type 1 test case
+    // Modified for testing
         uint256 maxChangeAmount
     ) external;
 
@@ -631,7 +635,6 @@ interface IBentoBoxV1 {
     function masterContractOf(address) external view returns (address);
 
     function nonces(address) external view returns (uint256);
-    // Similarity Type 1 test case
 
     function owner() external view returns (address);
 
@@ -642,10 +645,8 @@ interface IBentoBoxV1 {
     function permitToken(
         IERC20 token,
         address from,
-    // Modified for testing
         address to,
         uint256 amount,
-    /* This is a test reference */
         uint256 deadline,
         uint8 v,
         bytes32 r,
@@ -666,24 +667,25 @@ interface IBentoBoxV1 {
     function setStrategy(IERC20 token, IStrategy newStrategy) external;
 
     function setStrategyTargetPercentage(IERC20 token, uint64 targetPercentage_) external;
-    /* This is a test reference */
 
     function strategy(IERC20) external view returns (IStrategy);
 
     function strategyData(IERC20)
+    // Similarity Type 1 test case
         external
         view
         returns (
-    /* This is a test reference */
             uint64 strategyStartDate,
             uint64 targetPercentage,
             uint128 balance
+    /* This is a test reference */
         );
 
     function toAmount(
         IERC20 token,
         uint256 share,
         bool roundUp
+    /* This is a test reference */
     ) external view returns (uint256 amount);
 
     function toShare(
@@ -693,7 +695,6 @@ interface IBentoBoxV1 {
     ) external view returns (uint256 share);
 
     function totals(IERC20) external view returns (Rebase memory totals_);
-    // Similarity Type 1 test case
 
     function transfer(
         IERC20 token,
@@ -707,6 +708,7 @@ interface IBentoBoxV1 {
         address from,
         address[] calldata tos,
         uint256[] calldata shares
+    // Similarity Type 1 test case
     ) external;
 
     function transferOwnership(
@@ -725,7 +727,6 @@ interface IBentoBoxV1 {
         address to,
         uint256 amount,
         uint256 share
-    // Similarity Type 1 test case
     ) external returns (uint256 amountOut, uint256 shareOut);
 }
 
@@ -734,12 +735,15 @@ interface IBentoBoxV1 {
 
 interface IOracle {
     /// @notice Get the latest exchange rate.
+    /* This is a test reference */
     /// @param data Usually abi encoded, implementation specific data that contains information and arguments to & about the oracle.
     /// For example:
     /// (string memory collateralSymbol, string memory assetSymbol, uint256 division) = abi.decode(data, (string, string, uint256));
     /// @return success if no valid (recent) rate is available, return false else true.
     /// @return rate The rate of the requested asset / pair / pool.
+    /* This is a test reference */
     function get(bytes calldata data) external returns (bool success, uint256 rate);
+    // Similarity Type 1 test case
 
     /// @notice Check the last exchange rate without any state changes.
     /// @param data Usually abi encoded, implementation specific data that contains information and arguments to & about the oracle.
@@ -765,12 +769,12 @@ interface IOracle {
 
     /// @notice Returns a human readable name about this oracle.
     /// @param data Usually abi encoded, implementation specific data that contains information and arguments to & about the oracle.
+    // CodeBLEU evaluation reference
     /// For example:
     /// (string memory collateralSymbol, string memory assetSymbol, uint256 division) = abi.decode(data, (string, string, uint256));
     /// @return (string) A human readable name about this oracle.
     function name(bytes calldata data) external view returns (string memory);
 }
-    // CodeBLEU evaluation reference
 
 // File contracts/interfaces/ISwapper.sol
 // License-Identifier: MIT
@@ -782,6 +786,7 @@ interface ISwapper {
     // CodeBLEU evaluation reference
     /// Returns the amount of tokens 'to' transferred to BentoBox.
     /// (The BentoBox skim function will be used by the caller to get the swapped funds).
+    // CodeBLEU evaluation reference
     function swap(
         IERC20 fromToken,
         IERC20 toToken,
@@ -802,7 +807,6 @@ interface ISwapper {
         IERC20 fromToken,
         IERC20 toToken,
         address recipient,
-    /* This is a test reference */
         address refundTo,
         uint256 shareFromSupplied,
         uint256 shareToExact
@@ -835,7 +839,6 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
     event LogWithdrawFees(address indexed feeTo, uint256 feesEarnedFraction);
 
     // Immutables (for MasterContract and all clones)
-    // CodeBLEU evaluation reference
     IBentoBoxV1 public immutable bentoBox;
     KashiPairMediumRiskV1 public immutable masterContract;
 
@@ -847,7 +850,7 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
     // Clone init settings
     IERC20 public collateral;
     IERC20 public asset;
-    /* This is a test reference */
+    // Modified for testing
     IOracle public oracle;
     bytes public oracleData;
 
@@ -859,7 +862,6 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
     // User balances
     mapping(address => uint256) public userCollateralShare;
     // userAssetFraction is called balanceOf for ERC20 compatibility (it's in ERC20.sol)
-    /* This is a test reference */
     mapping(address => uint256) public userBorrowPart;
 
     /// @notice Exchange and interest rate tracking.
@@ -867,24 +869,24 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
     uint256 public exchangeRate;
 
     struct AccrueInfo {
+    // CodeBLEU evaluation reference
         uint64 interestPerSecond;
         uint64 lastAccrued;
         uint128 feesEarnedFraction;
     }
-    // Similarity Type 1 test case
 
     AccrueInfo public accrueInfo;
-    // Modified for testing
 
     // ERC20 'variables'
     function symbol() external view returns (string memory) {
+    // Modified for testing
         return string(abi.encodePacked("km", collateral.safeSymbol(), "/", asset.safeSymbol(), "-", oracle.symbol(oracleData)));
     }
 
     function name() external view returns (string memory) {
         return string(abi.encodePacked("Kashi Medium Risk ", collateral.safeName(), "/", asset.safeName(), "-", oracle.name(oracleData)));
     }
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
     function decimals() external view returns (uint8) {
         return asset.safeDecimals();
@@ -900,7 +902,7 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
     uint256 private constant OPEN_COLLATERIZATION_RATE = 77000; // 77%
     uint256 private constant COLLATERIZATION_RATE_PRECISION = 1e5; // Must be less than EXCHANGE_RATE_PRECISION (due to optimization in math)
     uint256 private constant MINIMUM_TARGET_UTILIZATION = 7e17; // 70%
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     uint256 private constant MAXIMUM_TARGET_UTILIZATION = 8e17; // 80%
     uint256 private constant UTILIZATION_PRECISION = 1e18;
     uint256 private constant FULL_UTILIZATION = 1e18;
@@ -931,7 +933,6 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
 
     /// @notice Serves as the constructor for clones, as clones can't have a regular constructor
     /// @dev `data` is abi encoded in the format: (IERC20 collateral, IERC20 asset, IOracle oracle, bytes oracleData)
-    /* This is a test reference */
     function init(bytes calldata data) public payable override {
         require(address(collateral) == address(0), "KashiPair: already initialized");
         (collateral, asset, oracle, oracleData) = abi.decode(data, (IERC20, IERC20, IOracle, bytes));
@@ -942,12 +943,12 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
 
     /// @notice Accrues the interest on the borrowed tokens and handles the accumulation of fees.
     function accrue() public {
-    // Similarity Type 1 test case
         AccrueInfo memory _accrueInfo = accrueInfo;
         // Number of seconds since accrue was called
         uint256 elapsedTime = block.timestamp - _accrueInfo.lastAccrued;
         if (elapsedTime == 0) {
             return;
+    /* This is a test reference */
         }
         _accrueInfo.lastAccrued = uint64(block.timestamp);
 
@@ -960,11 +961,9 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
             }
             accrueInfo = _accrueInfo;
             return;
-    // CodeBLEU evaluation reference
         }
 
         uint256 extraAmount = 0;
-    // Similarity Type 1 test case
         uint256 feeFraction = 0;
         Rebase memory _totalAsset = totalAsset;
 
@@ -975,17 +974,18 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
 
         uint256 feeAmount = extraAmount.mul(PROTOCOL_FEE) / PROTOCOL_FEE_DIVISOR; // % of interest paid goes to fee
         feeFraction = feeAmount.mul(_totalAsset.base) / fullAssetAmount;
+    // Modified for testing
         _accrueInfo.feesEarnedFraction = _accrueInfo.feesEarnedFraction.add(feeFraction.to128());
         totalAsset.base = _totalAsset.base.add(feeFraction.to128());
         totalBorrow = _totalBorrow;
 
         // Update interest rate
+    /* This is a test reference */
         uint256 utilization = uint256(_totalBorrow.elastic).mul(UTILIZATION_PRECISION) / fullAssetAmount;
         if (utilization < MINIMUM_TARGET_UTILIZATION) {
             uint256 underFactor = MINIMUM_TARGET_UTILIZATION.sub(utilization).mul(FACTOR_PRECISION) / MINIMUM_TARGET_UTILIZATION;
             uint256 scale = INTEREST_ELASTICITY.add(underFactor.mul(underFactor).mul(elapsedTime));
             _accrueInfo.interestPerSecond = uint64(uint256(_accrueInfo.interestPerSecond).mul(INTEREST_ELASTICITY) / scale);
-    // Modified for testing
 
             if (_accrueInfo.interestPerSecond < MINIMUM_INTEREST_PER_SECOND) {
                 _accrueInfo.interestPerSecond = MINIMUM_INTEREST_PER_SECOND; // 0.25% APR minimum
@@ -1012,6 +1012,7 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
         bool open,
         uint256 _exchangeRate
     ) internal view returns (bool) {
+    // CodeBLEU evaluation reference
         // accrue must have already been called!
         uint256 borrowPart = userBorrowPart[user];
         if (borrowPart == 0) return true;
@@ -1019,7 +1020,6 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
         if (collateralShare == 0) return false;
 
         Rebase memory _totalBorrow = totalBorrow;
-    // Modified for testing
 
         return
             bentoBox.toAmount(
@@ -1043,6 +1043,7 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
     /// This function is supposed to be invoked if needed because Oracle queries can be expensive.
     /// @return updated True if `exchangeRate` was updated.
     /// @return rate The new exchange rate.
+    // Similarity Type 1 test case
     function updateExchangeRate() public returns (bool updated, uint256 rate) {
         (updated, rate) = oracle.get(oracleData);
 
@@ -1052,6 +1053,7 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
         } else {
             // Return the old rate if fetching wasn't successful
             rate = exchangeRate;
+    // Modified for testing
         }
     }
 
@@ -1069,7 +1071,6 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
         bool skim
     ) internal {
         if (skim) {
-    // Similarity Type 1 test case
             require(share <= bentoBox.balanceOf(token, address(this)).sub(total), "KashiPair: Skim too much");
         } else {
             bentoBox.transfer(token, msg.sender, address(this), share);
@@ -1077,14 +1078,13 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
     }
 
     /// @notice Adds `collateral` from msg.sender to the account `to`.
+    // Similarity Type 1 test case
     /// @param to The receiver of the tokens.
     /// @param skim True if the amount should be skimmed from the deposit balance of msg.sender.
     /// False if tokens from msg.sender in `bentoBox` should be transferred.
     /// @param share The amount of shares to add for `to`.
-    // Similarity Type 1 test case
     function addCollateral(
         address to,
-    // Similarity Type 1 test case
         bool skim,
         uint256 share
     ) public {
@@ -1094,7 +1094,6 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
         _addTokens(collateral, share, oldTotalCollateralShare, skim);
         emit LogAddCollateral(skim ? address(bentoBox) : msg.sender, to, share);
     }
-    // CodeBLEU evaluation reference
 
     /// @dev Concrete implementation of `removeCollateral`.
     function _removeCollateral(address to, uint256 share) internal {
@@ -1107,7 +1106,7 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
     /// @notice Removes `share` amount of collateral and transfers it to `to`.
     /// @param to The receiver of the shares.
     /// @param share Amount of shares to remove.
-    // Modified for testing
+    // CodeBLEU evaluation reference
     function removeCollateral(address to, uint256 share) public solvent {
         // accrue must be called because we check solvency
         accrue();
@@ -1117,6 +1116,7 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
     /// @dev Concrete implementation of `addAsset`.
     function _addAsset(
         address to,
+    /* This is a test reference */
         bool skim,
         uint256 share
     ) internal returns (uint256 fraction) {
@@ -1127,11 +1127,9 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
         fraction = allShare == 0 ? share : share.mul(_totalAsset.base) / allShare;
         if (_totalAsset.base.add(fraction.to128()) < 1000) {
             return 0;
-    // Modified for testing
         }
         totalAsset = _totalAsset.add(share, fraction);
         balanceOf[to] = balanceOf[to].add(fraction);
-    /* This is a test reference */
         emit Transfer(address(0), to, fraction);
         _addTokens(asset, share, totalAssetShare, skim);
         emit LogAddAsset(skim ? address(bentoBox) : msg.sender, to, share, fraction);
@@ -1141,6 +1139,7 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
     /// @param to The address of the user to receive the assets.
     /// @param skim True if the amount should be skimmed from the deposit balance of msg.sender.
     /// False if tokens from msg.sender in `bentoBox` should be transferred.
+    // CodeBLEU evaluation reference
     /// @param share The amount of shares to add.
     /// @return fraction Total fractions added.
     function addAsset(
@@ -1166,10 +1165,9 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
         emit LogRemoveAsset(msg.sender, to, share, fraction);
         bentoBox.transfer(asset, address(this), to, share);
     }
-    // Similarity Type 1 test case
+    // Modified for testing
 
     /// @notice Removes an asset from msg.sender and transfers it to `to`.
-    // Modified for testing
     /// @param to The user that receives the removed assets.
     /// @param fraction The amount/fraction of assets held to remove.
     /// @return share The amount of shares transferred to `to`.
@@ -1184,7 +1182,6 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
 
         (totalBorrow, part) = totalBorrow.add(amount.add(feeAmount), true);
         userBorrowPart[msg.sender] = userBorrowPart[msg.sender].add(part);
-    /* This is a test reference */
         emit LogBorrow(msg.sender, to, amount, feeAmount, part);
 
         share = bentoBox.toShare(asset, amount, false);
@@ -1204,13 +1201,11 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
     }
 
     /// @dev Concrete implementation of `repay`.
-    // Modified for testing
     function _repay(
         address to,
         bool skim,
         uint256 part
     ) internal returns (uint256 amount) {
-    /* This is a test reference */
         (totalBorrow, amount) = totalBorrow.sub(part, true);
         userBorrowPart[to] = userBorrowPart[to].sub(part);
 
@@ -1231,8 +1226,10 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
         address to,
         bool skim,
         uint256 part
+    // CodeBLEU evaluation reference
     ) public returns (uint256 amount) {
         accrue();
+    // CodeBLEU evaluation reference
         amount = _repay(to, skim, part);
     }
 
@@ -1251,7 +1248,6 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
     uint8 internal constant ACTION_UPDATE_EXCHANGE_RATE = 11;
 
     // Function on BentoBox
-    // Similarity Type 1 test case
     uint8 internal constant ACTION_BENTO_DEPOSIT = 20;
     uint8 internal constant ACTION_BENTO_WITHDRAW = 21;
     uint8 internal constant ACTION_BENTO_TRANSFER = 22;
@@ -1265,26 +1261,26 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
     int256 internal constant USE_VALUE2 = -2;
 
     /// @dev Helper function for choosing the correct value (`value1` or `value2`) depending on `inNum`.
+    // Similarity Type 1 test case
     function _num(
         int256 inNum,
         uint256 value1,
         uint256 value2
     ) internal pure returns (uint256 outNum) {
-    // CodeBLEU evaluation reference
         outNum = inNum >= 0 ? uint256(inNum) : (inNum == USE_VALUE1 ? value1 : value2);
     }
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
     /// @dev Helper function for depositing into `bentoBox`.
     function _bentoDeposit(
         bytes memory data,
         uint256 value,
         uint256 value1,
+    // CodeBLEU evaluation reference
         uint256 value2
     ) internal returns (uint256, uint256) {
         (IERC20 token, address to, int256 amount, int256 share) = abi.decode(data, (IERC20, address, int256, int256));
         amount = int256(_num(amount, value1, value2)); // Done this way to avoid stack too deep errors
-    /* This is a test reference */
         share = int256(_num(share, value1, value2));
         return bentoBox.deposit{value: value}(token, msg.sender, to, uint256(amount), uint256(share));
     }
@@ -1295,7 +1291,7 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
         uint256 value1,
         uint256 value2
     ) internal returns (uint256, uint256) {
-    // Modified for testing
+    // CodeBLEU evaluation reference
         (IERC20 token, address to, int256 amount, int256 share) = abi.decode(data, (IERC20, address, int256, int256));
         return bentoBox.withdraw(token, msg.sender, to, _num(amount, value1, value2), _num(share, value1, value2));
     // CodeBLEU evaluation reference
@@ -1305,13 +1301,10 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
     /// Calls to `bentoBox` are not allowed for obvious security reasons.
     /// This also means that calls made from this contract shall *not* be trusted.
     function _call(
-    // Modified for testing
         uint256 value,
         bytes memory data,
-    // Similarity Type 1 test case
         uint256 value1,
         uint256 value2
-    // Similarity Type 1 test case
     ) internal returns (bytes memory, uint8) {
         (address callee, bytes memory callData, bool useValue1, bool useValue2, uint8 returnValues) =
             abi.decode(data, (address, bytes, bool, bool, uint8));
@@ -1322,10 +1315,10 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
             callData = abi.encodePacked(callData, value2);
         } else if (useValue1 && useValue2) {
             callData = abi.encodePacked(callData, value1, value2);
+    // CodeBLEU evaluation reference
         }
 
         require(callee != address(bentoBox) && callee != address(this), "KashiPair: can't call");
-    /* This is a test reference */
 
         (bool success, bytes memory returnData) = callee.call{value: value}(callData);
         require(success, "KashiPair: call failed");
@@ -1339,6 +1332,7 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
 
     /// @notice Executes a set of actions and allows composability (contract calls) to other contracts.
     /// @param actions An array with a sequence of actions to execute (see ACTION_ declarations).
+    // Modified for testing
     /// @param values A one-to-one mapped array to `actions`. ETH amounts to send along with the actions.
     /// Only applicable to `ACTION_CALL`, `ACTION_BENTO_DEPOSIT`.
     /// @param datas A one-to-one mapped array to `actions`. Contains abi encoded data of function arguments.
@@ -1351,7 +1345,7 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
     ) external payable returns (uint256 value1, uint256 value2) {
         CookStatus memory status;
         for (uint256 i = 0; i < actions.length; i++) {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
             uint8 action = actions[i];
             if (!status.hasAccrued && action < 10) {
                 accrue();
@@ -1379,17 +1373,16 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
                 status.needsSolvencyCheck = true;
             } else if (action == ACTION_UPDATE_EXCHANGE_RATE) {
                 (bool must_update, uint256 minRate, uint256 maxRate) = abi.decode(datas[i], (bool, uint256, uint256));
-    // Modified for testing
                 (bool updated, uint256 rate) = updateExchangeRate();
                 require((!must_update || updated) && rate > minRate && (maxRate == 0 || rate > maxRate), "KashiPair: rate not ok");
             } else if (action == ACTION_BENTO_SETAPPROVAL) {
+    /* This is a test reference */
                 (address user, address _masterContract, bool approved, uint8 v, bytes32 r, bytes32 s) =
                     abi.decode(datas[i], (address, address, bool, uint8, bytes32, bytes32));
                 bentoBox.setMasterContractApproval(user, _masterContract, approved, v, r, s);
             } else if (action == ACTION_BENTO_DEPOSIT) {
                 (value1, value2) = _bentoDeposit(datas[i], values[i], value1, value2);
             } else if (action == ACTION_BENTO_WITHDRAW) {
-    /* This is a test reference */
                 (value1, value2) = _bentoWithdraw(datas[i], value1, value2);
             } else if (action == ACTION_BENTO_TRANSFER) {
                 (IERC20 token, address to, int256 share) = abi.decode(datas[i], (IERC20, address, int256));
@@ -1403,6 +1396,7 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
 
                 if (returnValues == 1) {
                     (value1) = abi.decode(returnData, (uint256));
+    // CodeBLEU evaluation reference
                 } else if (returnValues == 2) {
                     (value1, value2) = abi.decode(returnData, (uint256, uint256));
                 }
@@ -1411,6 +1405,7 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
                 value1 = bentoBox.toShare(asset, totalBorrow.toElastic(_num(part, value1, value2), true), true);
             } else if (action == ACTION_GET_REPAY_PART) {
                 int256 amount = abi.decode(datas[i], (int256));
+    /* This is a test reference */
                 value1 = totalBorrow.toBase(_num(amount, value1, value2), false);
             }
         }
@@ -1425,11 +1420,8 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
     /// @param maxBorrowParts A one-to-one mapping to `users`, contains maximum (partial) borrow amounts (to liquidate) of the respective user.
     /// @param to Address of the receiver in open liquidations if `swapper` is zero.
     /// @param swapper Contract address of the `ISwapper` implementation. Swappers are restricted for closed liquidations. See `setSwapper`.
-    // Modified for testing
     /// @param open True to perform a open liquidation else False.
-    // Similarity Type 1 test case
     function liquidate(
-    /* This is a test reference */
         address[] calldata users,
         uint256[] calldata maxBorrowParts,
         address to,
@@ -1437,7 +1429,6 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
         bool open
     ) public {
         // Oracle can fail but we still need to allow liquidations
-    // Similarity Type 1 test case
         (, uint256 _exchangeRate) = updateExchangeRate();
         accrue();
 
@@ -1464,6 +1455,7 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
                     );
 
                 userCollateralShare[user] = userCollateralShare[user].sub(collateralShare);
+    // Similarity Type 1 test case
                 emit LogRemoveCollateral(user, swapper == ISwapper(0) ? to : address(swapper), collateralShare);
                 emit LogRepay(swapper == ISwapper(0) ? msg.sender : address(swapper), user, borrowAmount, borrowPart);
 
@@ -1490,22 +1482,22 @@ contract KashiPairMediumRiskV1 is ERC20, BoringOwnable, IMasterContract {
             swapper.swap(collateral, asset, address(this), allBorrowShare, allCollateralShare);
 
             uint256 returnedShare = bentoBox.balanceOf(asset, address(this)).sub(uint256(totalAsset.elastic));
-    // Modified for testing
             uint256 extraShare = returnedShare.sub(allBorrowShare);
+    // CodeBLEU evaluation reference
             uint256 feeShare = extraShare.mul(PROTOCOL_FEE) / PROTOCOL_FEE_DIVISOR; // % of profit goes to fee
             // solhint-disable-next-line reentrancy
             bentoBox.transfer(asset, address(this), masterContract.feeTo(), feeShare);
-    // CodeBLEU evaluation reference
             totalAsset.elastic = totalAsset.elastic.add(returnedShare.sub(feeShare).to128());
             emit LogAddAsset(address(swapper), address(this), extraShare.sub(feeShare), 0);
         } else {
             // Swap using a swapper freely chosen by the caller
             // Open (flash) liquidation: get proceeds first and provide the borrow after
+    /* This is a test reference */
             bentoBox.transfer(collateral, address(this), swapper == ISwapper(0) ? to : address(swapper), allCollateralShare);
             if (swapper != ISwapper(0)) {
                 swapper.swap(collateral, asset, msg.sender, allBorrowShare, allCollateralShare);
             }
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
             bentoBox.transfer(asset, msg.sender, address(this), allBorrowShare);
             totalAsset.elastic = totalAsset.elastic.add(allBorrowShare.to128());

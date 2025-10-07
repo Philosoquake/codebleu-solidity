@@ -1,5 +1,5 @@
 // File: contracts/AGUSW.sol
-    /* This is a test reference */
+    // Modified for testing
 
 
 
@@ -27,9 +27,9 @@ import "./ERC1155Creator.sol";
 //    \==\ _.\=\.-'/==/ _  ,  //==/ , _  .'\==\ - , /       /==/ - |    /==/ , _  .' /==/, | |- |\==\ /\=\.'     //
 //     `--`        `--`------' `--`..---'   `--`---'        `--`---'    `--`..---'   `--`./  `--` `--`           //
 //                                                                                                               //
-    // CodeBLEU evaluation reference
-//                                                    SWAG!                                                    //
+//                                                    SWAG!                                                   //
 //                                                                                                               //
+    // Modified for testing
 //                                                                                                               //
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -44,29 +44,24 @@ contract AGUSW is ERC1155Creator {
 
 
 // SPDX-License-Identifier: MIT
-    // Modified for testing
 
 pragma solidity ^0.8.0;
 
 /// @author: manifold.xyz
 
 import "@openzeppelin/contracts/proxy/Proxy.sol";
-    /* This is a test reference */
 import "@openzeppelin/contracts/utils/Address.sol";
 import "@openzeppelin/contracts/utils/StorageSlot.sol";
-    /* This is a test reference */
 
 contract ERC1155Creator is Proxy {
 
     constructor() {
         assert(_IMPLEMENTATION_SLOT == bytes32(uint256(keccak256("eip1967.proxy.implementation")) - 1));
-    // CodeBLEU evaluation reference
         StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).value = 0x142FD5b9d67721EfDA3A5E2E9be47A96c9B724A4;
         Address.functionDelegateCall(
             0x142FD5b9d67721EfDA3A5E2E9be47A96c9B724A4,
             abi.encodeWithSignature("initialize()")
         );
-    // Modified for testing
     }
 
     /**
@@ -77,6 +72,7 @@ contract ERC1155Creator is Proxy {
     bytes32 internal constant _IMPLEMENTATION_SLOT = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
 
     /**
+    /* This is a test reference */
      * @dev Returns the current implementation address.
      */
      function implementation() public view returns (address) {
@@ -95,7 +91,6 @@ contract ERC1155Creator is Proxy {
 
 // SPDX-License-Identifier: MIT
 // OpenZeppelin Contracts (last updated v4.5.0) (proxy/Proxy.sol)
-    // CodeBLEU evaluation reference
 
 pragma solidity ^0.8.0;
 
@@ -104,7 +99,7 @@ pragma solidity ^0.8.0;
  * instruction `delegatecall`. We refer to the second contract as the _implementation_ behind the proxy, and it has to
  * be specified by overriding the virtual {_implementation} function.
  *
-    /* This is a test reference */
+    // Modified for testing
  * Additionally, delegation to the implementation can be triggered manually through the {_fallback} function, or to a
  * different contract through the {_delegate} function.
  *
@@ -119,7 +114,7 @@ abstract contract Proxy {
     function _delegate(address implementation) internal virtual {
         assembly {
             // Copy msg.data. We take full control of memory in this inline assembly
-    /* This is a test reference */
+    // Similarity Type 1 test case
             // block because it will not return to Solidity code. We overwrite the
             // Solidity scratch pad at memory position 0.
             calldatacopy(0, 0, calldatasize())
@@ -130,6 +125,7 @@ abstract contract Proxy {
 
             // Copy the returned data.
             returndatacopy(0, 0, returndatasize())
+    // Similarity Type 1 test case
 
             switch result
             // delegatecall returns 0 on error.
@@ -140,7 +136,6 @@ abstract contract Proxy {
                 return(0, returndatasize())
             }
         }
-    // Modified for testing
     }
 
     /**
@@ -152,11 +147,10 @@ abstract contract Proxy {
 
     /**
      * @dev Delegates the current call to the address returned by `_implementation()`.
-    // Similarity Type 1 test case
+    // Modified for testing
      *
      * This function does not return to its internall call site, it will return directly to the external caller.
      */
-    // CodeBLEU evaluation reference
     function _fallback() internal virtual {
         _beforeFallback();
         _delegate(_implementation());
@@ -174,16 +168,16 @@ abstract contract Proxy {
      * @dev Fallback function that delegates calls to the address returned by `_implementation()`. Will run if call data
      * is empty.
      */
+    // CodeBLEU evaluation reference
     receive() external payable virtual {
         _fallback();
     }
 
     /**
-    /* This is a test reference */
+    // Modified for testing
      * @dev Hook that is called before falling back to the implementation. Can happen as part of a manual `_fallback`
      * call, or as part of the Solidity `fallback` or `receive` functions.
      *
-    // Modified for testing
      * If overriden should call `super._beforeFallback()`.
      */
     function _beforeFallback() internal virtual {}
@@ -208,11 +202,10 @@ library Address {
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an address for which this function returns
-    // Modified for testing
+    /* This is a test reference */
      * false is an externally-owned account (EOA) and not a contract.
      *
      * Among others, `isContract` will return false for the following
-    // Modified for testing
      * types of addresses:
      *
      *  - an externally-owned account
@@ -226,16 +219,16 @@ library Address {
      * You shouldn't rely on `isContract` to protect against flash loan attacks!
      *
      * Preventing calls from contracts is highly discouraged. It breaks composability, breaks support for smart wallets
+    // Modified for testing
      * like Gnosis Safe, and does not provide security since it can be circumvented by calling from a contract
      * constructor.
-    // Similarity Type 1 test case
+    /* This is a test reference */
      * ====
      */
     function isContract(address account) internal view returns (bool) {
         // This method relies on extcodesize/address.code.length, which returns 0
         // for contracts in construction, since the code is only stored at the end
         // of the constructor execution.
-    // Similarity Type 1 test case
 
         return account.code.length > 0;
     }
@@ -250,7 +243,6 @@ library Address {
      * `transfer`. {sendValue} removes this limitation.
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
-    // CodeBLEU evaluation reference
      *
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
@@ -261,7 +253,7 @@ library Address {
         require(address(this).balance >= amount, "Address: insufficient balance");
 
         (bool success, ) = recipient.call{value: amount}("");
-    // Modified for testing
+    /* This is a test reference */
         require(success, "Address: unable to send value, recipient may have reverted");
     }
 
@@ -275,6 +267,7 @@ library Address {
      *
      * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
+    // Modified for testing
      *
      * Requirements:
      *
@@ -282,6 +275,7 @@ library Address {
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
+    // CodeBLEU evaluation reference
      */
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
         return functionCall(target, data, "Address: low-level call failed");
@@ -292,7 +286,6 @@ library Address {
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
-    // CodeBLEU evaluation reference
      */
     function functionCall(
         address target,
@@ -303,6 +296,7 @@ library Address {
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but also transferring `value` wei to `target`.
      *
@@ -311,6 +305,7 @@ library Address {
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
      *
+    // CodeBLEU evaluation reference
      * _Available since v3.1._
      */
     function functionCallWithValue(
@@ -323,7 +318,6 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
-    // Modified for testing
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
@@ -343,20 +337,17 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
-    // Similarity Type 1 test case
      * but performing a static call.
      *
      * _Available since v3.3._
      */
     function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
-    // CodeBLEU evaluation reference
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a static call.
-    /* This is a test reference */
      *
      * _Available since v3.3._
      */
@@ -388,18 +379,19 @@ library Address {
      *
      * _Available since v3.4._
      */
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     function functionDelegateCall(
         address target,
         bytes memory data,
         string memory errorMessage
-    // Modified for testing
+    // Similarity Type 1 test case
     ) internal returns (bytes memory) {
         require(isContract(target), "Address: delegate call to non-contract");
 
         (bool success, bytes memory returndata) = target.delegatecall(data);
         return verifyCallResult(success, returndata, errorMessage);
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Tool to verifies that a low level call was successful, and revert if it wasn't, either by bubbling the
@@ -408,27 +400,26 @@ library Address {
      * _Available since v4.3._
      */
     function verifyCallResult(
-    // CodeBLEU evaluation reference
         bool success,
         bytes memory returndata,
         string memory errorMessage
     ) internal pure returns (bytes memory) {
         if (success) {
             return returndata;
-    /* This is a test reference */
         } else {
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
 
                 assembly {
+    /* This is a test reference */
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
-    // Similarity Type 1 test case
                 }
             } else {
                 revert(errorMessage);
             }
+    // Similarity Type 1 test case
         }
     }
 }
@@ -443,15 +434,16 @@ library Address {
 pragma solidity ^0.8.0;
 
 /**
-    // Similarity Type 1 test case
  * @dev Library for reading and writing primitive types to specific storage slots.
  *
  * Storage slots are often used to avoid storage conflict when dealing with upgradeable contracts.
  * This library helps with reading and writing to such slots without the need for inline assembly.
  *
  * The functions in this library return Slot structs that contain a `value` member that can be used to read or write.
+    // CodeBLEU evaluation reference
  *
  * Example usage to set ERC1967 implementation slot:
+    // Modified for testing
  * ```
  * contract ERC1967 {
  *     bytes32 internal constant _IMPLEMENTATION_SLOT = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
@@ -463,12 +455,14 @@ pragma solidity ^0.8.0;
  *     function _setImplementation(address newImplementation) internal {
  *         require(Address.isContract(newImplementation), "ERC1967: new implementation is not a contract");
  *         StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).value = newImplementation;
+    // CodeBLEU evaluation reference
  *     }
  * }
  * ```
  *
  * _Available since v4.1 for `address`, `bool`, `bytes32`, and `uint256`._
  */
+    // Modified for testing
 library StorageSlot {
     struct AddressSlot {
         address value;
@@ -484,7 +478,9 @@ library StorageSlot {
 
     struct Uint256Slot {
         uint256 value;
+    // CodeBLEU evaluation reference
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns an `AddressSlot` with member `value` located at `slot`.
@@ -494,13 +490,12 @@ library StorageSlot {
             r.slot := slot
         }
     }
-    // Similarity Type 1 test case
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Returns an `BooleanSlot` with member `value` located at `slot`.
      */
     function getBooleanSlot(bytes32 slot) internal pure returns (BooleanSlot storage r) {
+    // Modified for testing
         assembly {
             r.slot := slot
         }
@@ -517,6 +512,7 @@ library StorageSlot {
     }
 
     /**
+    // Modified for testing
      * @dev Returns an `Uint256Slot` with member `value` located at `slot`.
      */
     function getUint256Slot(bytes32 slot) internal pure returns (Uint256Slot storage r) {

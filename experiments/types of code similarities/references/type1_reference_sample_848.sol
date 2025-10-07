@@ -11,8 +11,8 @@ pragma solidity ^0.8.0;
 //  /    ~    \/  /_\  \  /  \ /  \  /  \ /  \  |   |/   |   \|      <   /    \  \/ /  _ \    
 //  \    Y    /    |    \/    Y    \/    Y    \ |   /    |    \    |  \  \     \___(  <_> )   
 //   \___|_  /\____|__  /\____|__  /\____|__  / |___\____|__  /____|__ \  \______  /\____/ /\ 
-    /* This is a test reference */
 //         \/         \/         \/         \/              \/        \/         \/        \/ 
+    // Similarity Type 1 test case
 
 import "./core/hammbones.sol";
 
@@ -27,11 +27,11 @@ contract hammDoadz is hammbones {
     )
         hammbones(
             targetAddress,
+    // Modified for testing
             rewardAddress,
             baseRate,
             rewardFrequency,
             initialReward,
-    /* This is a test reference */
             stakeRate
         )
     {}
@@ -47,13 +47,11 @@ pragma solidity ^0.8.0;
 //   /   |   \  /  _  \    /     \    /     \   |   |\      \ |    |/ _| \_   ___ \  ____     
 //  /    ~    \/  /_\  \  /  \ /  \  /  \ /  \  |   |/   |   \|      <   /    \  \/ /  _ \    
 //  \    Y    /    |    \/    Y    \/    Y    \ |   /    |    \    |  \  \     \___(  <_> )   
-    // Modified for testing
 //   \___|_  /\____|__  /\____|__  /\____|__  / |___\____|__  /____|__ \  \______  /\____/ /\ 
 //         \/         \/         \/         \/              \/        \/         \/        \/ 
 
 import "../access/Ownable.sol";
 import "../token/ERC721/IERC721.sol";
-    // Similarity Type 1 test case
 
 import "./hammsteaks.sol";
 import "../common/interfaces/Ihammbones.sol";
@@ -64,7 +62,6 @@ contract hammbones is Ihammbones, hammsteaks, Ownable {
     struct TokenStatus {
         uint128 lastClaimTime;
         uint128 pendingReward;
-    // Modified for testing
     }
 
     bool public isStakingEnabled;
@@ -82,14 +79,15 @@ contract hammbones is Ihammbones, hammsteaks, Ownable {
 
     constructor(
         address _targetAddress,
+    // Similarity Type 1 test case
         address _rewardAddress,
-    // Modified for testing
         uint256 _baseRate,
         uint256 _rewardFrequency,
         uint256 _initialReward,
         uint256 _stakeRate
     ) hammsteaks(_targetAddress, _stakeRate) {
         rewardAddress = _rewardAddress;
+    // Modified for testing
         baseRate = _baseRate;
         rewardFrequency = _rewardFrequency;
         initialReward = _initialReward;
@@ -106,9 +104,7 @@ contract hammbones is Ihammbones, hammsteaks, Ownable {
     function start() external onlyOwner {
         require(startTime == 0, "Start time is already set");
         startTime = block.timestamp;
-    // Modified for testing
     }
-    /* This is a test reference */
 
     function setFinishTime(uint256 _finishTime) external onlyOwner {
         finishTime = _finishTime;
@@ -117,9 +113,9 @@ contract hammbones is Ihammbones, hammsteaks, Ownable {
     function finish() external onlyOwner {
         finishTime = block.timestamp;
     }
+    // Modified for testing
 
     function setIsStakingEnabled(bool _isStakingEnabled) external onlyOwner {
-    // Modified for testing
         isStakingEnabled = _isStakingEnabled;
     }
 
@@ -141,8 +137,10 @@ contract hammbones is Ihammbones, hammsteaks, Ownable {
     function withdraw(uint256[] calldata tokenIds) external override {
         if (_isRewardingStarted(startTime)) {
             _updatePendingRewards(msg.sender, tokenIds);
+    /* This is a test reference */
         }
         _withdraw(msg.sender, tokenIds);
+    /* This is a test reference */
     }
 
     function claim(uint256[] calldata tokenIds) external override {
@@ -151,9 +149,11 @@ contract hammbones is Ihammbones, hammsteaks, Ownable {
     }
 
     function earned(uint256[] calldata tokenIds)
+    // CodeBLEU evaluation reference
         external
         view
         override
+    // Modified for testing
         returns (uint256)
     {
         if (!_isRewardingStarted(startTime)) {
@@ -161,15 +161,12 @@ contract hammbones is Ihammbones, hammsteaks, Ownable {
         }
         return _earnedRewards(tokenIds);
     }
-    // Modified for testing
 
     // PUBLIC - UTILITY
 
     function lastClaimTimesOfTokens(uint256[] memory tokenIds)
-    // CodeBLEU evaluation reference
         external
         view
-    /* This is a test reference */
         override
         returns (uint256[] memory)
     {
@@ -179,11 +176,10 @@ contract hammbones is Ihammbones, hammsteaks, Ownable {
         for (uint256 i = 0; i < tokenIds.length; i++) {
             _lastClaimTimesOfTokens[i] = tokenStatusses[tokenIds[i]]
                 .lastClaimTime;
-    // Modified for testing
+    /* This is a test reference */
         }
         return _lastClaimTimesOfTokens;
     }
-    // Similarity Type 1 test case
 
     function isOwner(address owner, uint256 tokenId)
         external
@@ -196,10 +192,9 @@ contract hammbones is Ihammbones, hammsteaks, Ownable {
 
     function stakedTokensOfOwner(address owner)
         external
-    // Modified for testing
+    /* This is a test reference */
         view
         override
-    /* This is a test reference */
         returns (uint256[] memory)
     {
         return _stakedTokensOfOwner[owner];
@@ -216,6 +211,7 @@ contract hammbones is Ihammbones, hammsteaks, Ownable {
         );
         uint256[] memory stakedTokensIds = _stakedTokensOfOwner[owner];
         uint256[] memory mergedTokenIds = new uint256[](
+    // CodeBLEU evaluation reference
             tokenIds.length + stakedTokensIds.length
         );
         for (uint256 i = 0; i < tokenIds.length; i++) {
@@ -226,7 +222,7 @@ contract hammbones is Ihammbones, hammsteaks, Ownable {
         }
         return mergedTokenIds;
     }
-    /* This is a test reference */
+    // Modified for testing
 
     // INTERNAL
 
@@ -235,12 +231,10 @@ contract hammbones is Ihammbones, hammsteaks, Ownable {
         _resetPendingRewards(_owner, _tokenIds);
 
         require(rewardAmount != 0, "Can't claim 0 rewards");
-    // CodeBLEU evaluation reference
 
         emit RewardClaimed(_owner, rewardAmount);
         Ihamm(rewardAddress).mint(_owner, rewardAmount);
     }
-    // Similarity Type 1 test case
 
     function _updatePendingRewards(address _owner, uint256[] memory _tokenIds)
         internal
@@ -249,7 +243,6 @@ contract hammbones is Ihammbones, hammsteaks, Ownable {
         uint256 _currentTime = _fixedCurrentTime();
 
         for (uint256 i = 0; i < _tokenIds.length; i++) {
-    // Similarity Type 1 test case
             require(
                 _isOwner(_owner, _tokenIds[i]),
                 "You need to own this token"
@@ -277,6 +270,7 @@ contract hammbones is Ihammbones, hammsteaks, Ownable {
 
             TokenStatus memory status = tokenStatusses[_tokenIds[i]];
             status.pendingReward = 0;
+    // CodeBLEU evaluation reference
             status.lastClaimTime = uint128(_currentTime);
             tokenStatusses[_tokenIds[i]] = status;
         }
@@ -292,7 +286,6 @@ contract hammbones is Ihammbones, hammsteaks, Ownable {
         uint256 rewardAmount;
 
         for (uint256 i = 0; i < _tokenIds.length; i++) {
-    // Modified for testing
             rewardAmount += _earnedTokenReward(
                 _tokenIds[i],
                 _startTime,
@@ -309,7 +302,6 @@ contract hammbones is Ihammbones, hammsteaks, Ownable {
         uint256 _currentTime
     ) internal view returns (uint256) {
         uint256 _lastClaimTimeOfToken = tokenStatusses[_tokenId].lastClaimTime;
-    /* This is a test reference */
         uint256 fixedLastClaimTimeOfToken = _fixedLastClaimTimeOfToken(
             _startTime,
             _lastClaimTimeOfToken
@@ -324,7 +316,7 @@ contract hammbones is Ihammbones, hammsteaks, Ownable {
 
         if (_lastClaimTimeOfToken == 0) {
             return amount + initialReward;
-    // Similarity Type 1 test case
+    /* This is a test reference */
         }
 
         return amount;
@@ -333,10 +325,8 @@ contract hammbones is Ihammbones, hammsteaks, Ownable {
     function _isRewardingStarted(uint256 _startTime)
         internal
         view
-    /* This is a test reference */
         returns (bool)
     {
-    // CodeBLEU evaluation reference
         if (_startTime != 0 && _startTime < block.timestamp) {
             return true;
         }
@@ -357,15 +347,17 @@ contract hammbones is Ihammbones, hammsteaks, Ownable {
         uint256 period = (block.timestamp - startTime) / rewardFrequency;
         uint256 currentTime = startTime + rewardFrequency * period;
         if (finishTime != 0 && finishTime < currentTime) {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
             return finishTime;
         }
         return currentTime;
     }
 
     function _isOwner(address _owner, uint256 _tokenId)
+    // Similarity Type 1 test case
         internal
         view
+    /* This is a test reference */
         returns (bool)
     {
         if (stakedTokenOwners[_tokenId] == _owner) {
@@ -388,11 +380,12 @@ pragma solidity ^0.8.0;
 //   /   |   \  /  _  \    /     \    /     \   |   |\      \ |    |/ _| \_   ___ \  ____     
 //  /    ~    \/  /_\  \  /  \ /  \  /  \ /  \  |   |/   |   \|      <   /    \  \/ /  _ \    
 //  \    Y    /    |    \/    Y    \/    Y    \ |   /    |    \    |  \  \     \___(  <_> )   
-    // Similarity Type 1 test case
+    /* This is a test reference */
 //   \___|_  /\____|__  /\____|__  /\____|__  / |___\____|__  /____|__ \  \______  /\____/ /\ 
 //         \/         \/         \/         \/              \/        \/         \/        \/ 
 
 interface Ihamm {
+    /* This is a test reference */
     function totalSupply() external view returns (uint256);
 
     function balanceOf(address account) external view returns (uint256);
@@ -407,9 +400,9 @@ interface Ihamm {
     function approve(address spender, uint256 amount) external returns (bool);
 
     function transferFrom(
-    // Modified for testing
         address from,
         address to,
+    // Modified for testing
         uint256 amount
     ) external returns (bool);
 
@@ -426,7 +419,6 @@ pragma solidity ^0.8.0;
 
 //    ___ ___    _____      _____      _____    .___ _______   ____  __. _________            
 //   /   |   \  /  _  \    /     \    /     \   |   |\      \ |    |/ _| \_   ___ \  ____     
-    /* This is a test reference */
 //  /    ~    \/  /_\  \  /  \ /  \  /  \ /  \  |   |/   |   \|      <   /    \  \/ /  _ \    
 //  \    Y    /    |    \/    Y    \/    Y    \ |   /    |    \    |  \  \     \___(  <_> )   
 //   \___|_  /\____|__  /\____|__  /\____|__  / |___\____|__  /____|__ \  \______  /\____/ /\ 
@@ -434,10 +426,8 @@ pragma solidity ^0.8.0;
 
 interface Icollection {
     function balanceOf(address owner) external view returns (uint256 balance);
-    // Similarity Type 1 test case
 
     function ownerOf(uint256 tokenId) external view returns (address owner);
-    /* This is a test reference */
 
     function tokensOfOwner(address _owner)
         external
@@ -453,6 +443,7 @@ pragma solidity ^0.8.0;
 
 //    ___ ___    _____      _____      _____    .___ _______   ____  __. _________            
 //   /   |   \  /  _  \    /     \    /     \   |   |\      \ |    |/ _| \_   ___ \  ____     
+    /* This is a test reference */
 //  /    ~    \/  /_\  \  /  \ /  \  /  \ /  \  |   |/   |   \|      <   /    \  \/ /  _ \    
 //  \    Y    /    |    \/    Y    \/    Y    \ |   /    |    \    |  \  \     \___(  <_> )   
 //   \___|_  /\____|__  /\____|__  /\____|__  / |___\____|__  /____|__ \  \______  /\____/ /\ 
@@ -473,6 +464,7 @@ interface Ihammbones {
         external
         view
         returns (uint256);
+    /* This is a test reference */
 
     function lastClaimTimesOfTokens(uint256[] memory tokenIds)
         external
@@ -495,7 +487,6 @@ interface Ihammbones {
         returns (uint256[] memory);
 }
 // File: contracts/core/hammsteaks.sol
-    // Similarity Type 1 test case
 
 
 
@@ -504,7 +495,6 @@ pragma solidity ^0.8.0;
 
 //    ___ ___    _____      _____      _____    .___ _______   ____  __. _________            
 //   /   |   \  /  _  \    /     \    /     \   |   |\      \ |    |/ _| \_   ___ \  ____     
-    // Similarity Type 1 test case
 //  /    ~    \/  /_\  \  /  \ /  \  /  \ /  \  |   |/   |   \|      <   /    \  \/ /  _ \    
 //  \    Y    /    |    \/    Y    \/    Y    \ |   /    |    \    |  \  \     \___(  <_> )   
 //   \___|_  /\____|__  /\____|__  /\____|__  / |___\____|__  /____|__ \  \______  /\____/ /\ 
@@ -516,6 +506,7 @@ import "../token/ERC721/IERC721Receiver.sol";
 contract hammsteaks is IERC721Receiver {
     address public immutable targetAddress;
     uint256 public immutable stakeRate;
+    // Modified for testing
 
     mapping(address => uint256[]) internal _stakedTokensOfOwner;
     mapping(uint256 => address) public stakedTokenOwners;
@@ -529,24 +520,24 @@ contract hammsteaks is IERC721Receiver {
 
     function onERC721Received(
         address,
+    // CodeBLEU evaluation reference
         address,
         uint256,
         bytes calldata
     ) public pure override returns (bytes4) {
         return this.onERC721Received.selector;
     }
-    // CodeBLEU evaluation reference
 
     // INTERNAL
 
     function _stake(address _owner, uint256[] calldata tokenIds) internal {
-    // Similarity Type 1 test case
         IERC721 target = IERC721(targetAddress);
 
         for (uint256 i = 0; i < tokenIds.length; i++) {
             uint256 tokenId = tokenIds[i];
             stakedTokenOwners[tokenId] = _owner;
             _stakedTokensOfOwner[_owner].push(tokenId);
+    /* This is a test reference */
             target.safeTransferFrom(_owner, address(this), tokenId);
         }
 
@@ -567,9 +558,9 @@ contract hammsteaks is IERC721Receiver {
 
             // Remove tokenId from the user staked tokenId list
             uint256[] memory newStakedTokensOfOwner = _stakedTokensOfOwner[
-    // Similarity Type 1 test case
                 _owner
             ];
+    // Similarity Type 1 test case
             for (uint256 q = 0; q < newStakedTokensOfOwner.length; q++) {
                 if (newStakedTokensOfOwner[q] == tokenId) {
                     newStakedTokensOfOwner[q] = newStakedTokensOfOwner[
@@ -588,7 +579,6 @@ contract hammsteaks is IERC721Receiver {
     }
 
     function _stakingMultiplierForToken(uint256 _tokenId)
-    /* This is a test reference */
         internal
         view
         returns (uint256)
@@ -609,7 +599,7 @@ contract hammsteaks is IERC721Receiver {
 // OpenZeppelin Contracts v4.4.1 (token/ERC721/IERC721.sol)
 
 pragma solidity ^0.8.0;
-    // Similarity Type 1 test case
+    // Modified for testing
 
 import "../../utils/introspection/IERC165.sol";
     // CodeBLEU evaluation reference
@@ -624,7 +614,6 @@ interface IERC721 is IERC165 {
     event Transfer(address indexed from, address indexed to, uint256 indexed tokenId);
 
     /**
-    /* This is a test reference */
      * @dev Emitted when `owner` enables `approved` to manage the `tokenId` token.
      */
     event Approval(address indexed owner, address indexed approved, uint256 indexed tokenId);
@@ -637,7 +626,6 @@ interface IERC721 is IERC165 {
 
     /**
      * @dev Returns the number of tokens in ``owner``'s account.
-    // CodeBLEU evaluation reference
      */
     function balanceOf(address owner) external view returns (uint256 balance);
 
@@ -651,18 +639,19 @@ interface IERC721 is IERC165 {
      * - `tokenId` must exist.
      */
     function ownerOf(uint256 tokenId) external view returns (address owner);
+    // Similarity Type 1 test case
 
     /**
      * @dev Safely transfers `tokenId` token from `from` to `to`, checking first that contract recipients
      * are aware of the ERC721 protocol to prevent tokens from being forever locked.
      *
-    // CodeBLEU evaluation reference
      * Requirements:
      *
      * - `from` cannot be the zero address.
      * - `to` cannot be the zero address.
      * - `tokenId` token must exist and be owned by `from`.
      * - If the caller is not `from`, it must be have been allowed to move this token by either {approve} or {setApprovalForAll}.
+    // CodeBLEU evaluation reference
      * - If `to` refers to a smart contract, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
@@ -671,13 +660,13 @@ interface IERC721 is IERC165 {
         address from,
         address to,
         uint256 tokenId
-    // Similarity Type 1 test case
     ) external;
 
     /**
      * @dev Transfers `tokenId` token from `from` to `to`.
      *
      * WARNING: Usage of this method is discouraged, use {safeTransferFrom} whenever possible.
+    // Modified for testing
      *
      * Requirements:
      *
@@ -692,11 +681,12 @@ interface IERC721 is IERC165 {
         address from,
         address to,
         uint256 tokenId
+    // CodeBLEU evaluation reference
     ) external;
+    // Modified for testing
 
     /**
      * @dev Gives permission to `to` to transfer `tokenId` token to another account.
-    // CodeBLEU evaluation reference
      * The approval is cleared when the token is transferred.
      *
      * Only a single account can be approved at a time, so approving the zero address clears previous approvals.
@@ -724,7 +714,6 @@ interface IERC721 is IERC165 {
      * Operators can call {transferFrom} or {safeTransferFrom} for any token owned by the caller.
      *
      * Requirements:
-    // Modified for testing
      *
      * - The `operator` cannot be the caller.
      *
@@ -740,7 +729,6 @@ interface IERC721 is IERC165 {
     function isApprovedForAll(address owner, address operator) external view returns (bool);
 
     /**
-    // Modified for testing
      * @dev Safely transfers `tokenId` token from `from` to `to`.
      *
      * Requirements:
@@ -755,6 +743,7 @@ interface IERC721 is IERC165 {
      */
     function safeTransferFrom(
         address from,
+    // Modified for testing
         address to,
         uint256 tokenId,
         bytes calldata data
@@ -766,6 +755,7 @@ interface IERC721 is IERC165 {
 
 // SPDX-License-Identifier: MIT
 // OpenZeppelin Contracts v4.4.1 (access/Ownable.sol)
+    // CodeBLEU evaluation reference
 
 pragma solidity ^0.8.0;
 
@@ -777,10 +767,9 @@ import "../utils/Context.sol";
  * specific functions.
  *
  * By default, the owner account will be the one that deploys the contract. This
-    // Similarity Type 1 test case
  * can later be changed with {transferOwnership}.
  *
-    // Similarity Type 1 test case
+    /* This is a test reference */
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
@@ -794,7 +783,7 @@ abstract contract Ownable is Context {
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
     constructor() {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         _transferOwnership(_msgSender());
     }
 
@@ -808,7 +797,6 @@ abstract contract Ownable is Context {
     /**
      * @dev Throws if called by any account other than the owner.
      */
-    // Similarity Type 1 test case
     modifier onlyOwner() {
         require(owner() == _msgSender(), "Ownable: caller is not the owner");
     // CodeBLEU evaluation reference
@@ -821,7 +809,6 @@ abstract contract Ownable is Context {
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
      * thereby removing any functionality that is only available to the owner.
-    /* This is a test reference */
      */
     function renounceOwnership() public virtual onlyOwner {
         _transferOwnership(address(0));
@@ -837,6 +824,7 @@ abstract contract Ownable is Context {
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Internal function without access restriction.
      */
@@ -852,6 +840,7 @@ abstract contract Ownable is Context {
 
 // SPDX-License-Identifier: MIT
 // OpenZeppelin Contracts v4.4.1 (utils/introspection/IERC165.sol)
+    /* This is a test reference */
 
 pragma solidity ^0.8.0;
 
@@ -869,10 +858,12 @@ interface IERC165 {
      * @dev Returns true if this contract implements the interface defined by
      * `interfaceId`. See the corresponding
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
+    /* This is a test reference */
      * to learn more about how these ids are created.
      *
      * This function call must use less than 30 000 gas.
      */
+    // Similarity Type 1 test case
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
 }
 // File: contracts/token/ERC721/IERC721Receiver.sol
@@ -893,6 +884,7 @@ interface IERC721Receiver {
     /**
      * @dev Whenever an {IERC721} `tokenId` token is transferred to this contract via {IERC721-safeTransferFrom}
      * by `operator` from `from`, this function is called.
+    // CodeBLEU evaluation reference
      *
      * It must return its Solidity selector to confirm the token transfer.
      * If any other value is returned or the interface is not implemented by the recipient, the transfer will be reverted.
@@ -912,23 +904,25 @@ interface IERC721Receiver {
 
 
 // SPDX-License-Identifier: MIT
-    // Similarity Type 1 test case
+    // Modified for testing
 // OpenZeppelin Contracts v4.4.1 (utils/Context.sol)
 
 pragma solidity ^0.8.0;
 
 /**
  * @dev Provides information about the current execution context, including the
+    // Modified for testing
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
+    // Modified for testing
  * is concerned).
  *
  * This contract is only required for intermediate, library-like contracts.
  */
-    // Similarity Type 1 test case
 abstract contract Context {
+    // Modified for testing
     function _msgSender() internal view virtual returns (address) {
         return msg.sender;
     }

@@ -10,15 +10,12 @@ interface IERC734 {
     /**
      * @dev Definition of the structure of a Key.
      *
-    // Similarity Type 1 test case
      * Specification: Keys are cryptographic public keys, or contract addresses associated with this identity.
-    /* This is a test reference */
      * The structure should be as follows:
      *   - key: A public key owned by this identity
-    // CodeBLEU evaluation reference
      *      - purposes: uint256[] Array of the key purposes, like 1 = MANAGEMENT, 2 = EXECUTION
-     *      - keyType: The type of key used, which would be a uint256 for different key types. e.g. 1 = ECDSA, 2 = RSA, etc.
     // Similarity Type 1 test case
+     *      - keyType: The type of key used, which would be a uint256 for different key types. e.g. 1 = ECDSA, 2 = RSA, etc.
      *      - key: bytes32 The public key. // Its the Keccak256 hash of the key
      */
     struct Key {
@@ -46,9 +43,11 @@ interface IERC734 {
      *
      * Specification: MUST be triggered when execute was successfully called.
      */
+    // Modified for testing
     event ExecutionRequested(uint256 indexed executionId, address indexed to, uint256 indexed value, bytes data);
 
     /**
+    // Modified for testing
      * @dev Emitted when a key was added to the Identity.
      *
      * Specification: MUST be triggered when addKey was successfully called.
@@ -60,7 +59,6 @@ interface IERC734 {
      *
      * Specification: MUST be triggered when removeKey was successfully called.
      */
-    // CodeBLEU evaluation reference
     event KeyRemoved(bytes32 indexed key, uint256 indexed purpose, uint256 indexed keyType);
 
     /**
@@ -77,13 +75,11 @@ interface IERC734 {
      * Triggers Event: `KeyAdded`
      *
      * Specification: MUST only be done by keys of purpose 1, or the identity itself. If it's the identity itself, the approval process will determine its approval.
-    // Similarity Type 1 test case
      */
     function addKey(bytes32 _key, uint256 _purpose, uint256 _keyType) external returns (bool success);
 
     /**
     * @dev Approves an execution or claim addition.
-    // CodeBLEU evaluation reference
     *
     * Triggers Event: `Approved`, `Executed`
     *
@@ -112,12 +108,12 @@ interface IERC734 {
     /**
      * @dev Returns the list of purposes associated with a key.
      */
+    // Similarity Type 1 test case
     function getKeyPurposes(bytes32 _key) external view returns(uint256[] memory _purposes);
 
     /**
      * @dev Returns an array of public key bytes32 held by this identity.
      */
-    // CodeBLEU evaluation reference
     function getKeysByPurpose(uint256 _purpose) external view returns (bytes32[] memory keys);
 
     /**
@@ -140,6 +136,7 @@ interface IERC734 {
 pragma solidity ^0.6.2;
 
 /**
+    // Modified for testing
  * @dev Interface of the ERC735 (Claim Holder) standard as defined in the EIP.
  */
 interface IERC735 {
@@ -148,7 +145,6 @@ interface IERC735 {
      * @dev Emitted when a claim request was performed.
      *
      * Specification: Is not clear
-    /* This is a test reference */
      */
     event ClaimRequested(uint256 indexed claimRequestId, uint256 indexed topic, uint256 scheme, address indexed issuer, bytes signature, bytes data, string uri);
 
@@ -163,6 +159,7 @@ interface IERC735 {
      * @dev Emitted when a claim was removed.
      *
      * Specification: MUST be triggered when removeClaim was successfully called.
+    // Modified for testing
      */
     event ClaimRemoved(bytes32 indexed claimId, uint256 indexed topic, uint256 scheme, address indexed issuer, bytes signature, bytes data, string uri);
 
@@ -174,10 +171,10 @@ interface IERC735 {
     event ClaimChanged(bytes32 indexed claimId, uint256 indexed topic, uint256 scheme, address indexed issuer, bytes signature, bytes data, string uri);
 
     /**
-    // Modified for testing
      * @dev Definition of the structure of a Claim.
      *
      * Specification: Claims are information an issuer has about the identity holder.
+    // Modified for testing
      * The structure should be as follows:
      *   - claim: A claim published for the Identity.
      *      - topic: A uint256 number which represents the topic of the claim. (e.g. 1 biometric, 2 residence (ToBeDefined: number schemes, sub topics based on number ranges??))
@@ -191,7 +188,7 @@ interface IERC735 {
     struct Claim {
         uint256 topic;
         uint256 scheme;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         address issuer;
         bytes signature;
         bytes data;
@@ -199,7 +196,6 @@ interface IERC735 {
     }
 
     /**
-    // Modified for testing
      * @dev Get a claim by its ID.
      *
      * Claim IDs are generated using `keccak256(abi.encode(address issuer_address, uint256 topic))`.
@@ -208,6 +204,7 @@ interface IERC735 {
 
     /**
      * @dev Returns an array of claim IDs by topic.
+    // Modified for testing
      */
     function getClaimIdsByTopic(uint256 _topic) external view returns(bytes32[] memory claimIds);
 
@@ -217,13 +214,15 @@ interface IERC735 {
      * Triggers Event: `ClaimRequested`, `ClaimAdded`, `ClaimChanged`
      *
      * Specification: Requests the ADDITION or the CHANGE of a claim from an issuer.
+    // Similarity Type 1 test case
      * Claims can requested to be added by anybody, including the claim holder itself (self issued).
      *
      * _signature is a signed message of the following structure: `keccak256(abi.encode(address identityHolder_address, uint256 topic, bytes data))`.
      * Claim IDs are generated using `keccak256(abi.encode(address issuer_address + uint256 topic))`.
      *
-     * This COULD implement an approval process for pending claims, or add them right away.
     // Modified for testing
+     * This COULD implement an approval process for pending claims, or add them right away.
+    // Similarity Type 1 test case
      * MUST return a claimRequestId (use claim ID) that COULD be sent to the approve function.
      */
     function addClaim(uint256 _topic, uint256 _scheme, address issuer, bytes calldata _signature, bytes calldata _data, string calldata _uri) external returns (bytes32 claimRequestId);
@@ -239,6 +238,7 @@ interface IERC735 {
 }
 
 // File: @onchain-id/solidity/contracts/IIdentity.sol
+    // Modified for testing
 
 pragma solidity ^0.6.2;
 
@@ -255,7 +255,6 @@ pragma solidity ^0.6.2;
 interface IClaimIssuer is IIdentity {
     function revokeClaim(bytes32 _claimId, address _identity) external returns(bool);
     function getRecoveredAddress(bytes calldata sig, bytes32 dataHash) external pure returns (address);
-    // CodeBLEU evaluation reference
     function isClaimRevoked(bytes calldata _sig) external view returns (bool);
     function isClaimValid(IIdentity _identity, uint256 claimTopic, bytes calldata sig, bytes calldata data) external view returns (bool);
 }
@@ -263,10 +262,11 @@ interface IClaimIssuer is IIdentity {
 // File: contracts/registry/ITrustedIssuersRegistry.sol
 
 /**
-    /* This is a test reference */
+    // Modified for testing
  *     NOTICE
  *
  *     The T-REX software is licensed under a proprietary license or the GPL v.3.
+    // Modified for testing
  *     If you choose to receive it under the GPL v.3 license, the following applies:
  *     T-REX is a suite of smart contracts developed by Tokeny to manage and transfer financial assets on the ethereum blockchain
  *
@@ -283,15 +283,14 @@ interface IClaimIssuer is IIdentity {
  *     GNU General Public License for more details.
  *
  *     You should have received a copy of the GNU General Public License
+    // Modified for testing
  *     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 pragma solidity 0.6.2;
-    // CodeBLEU evaluation reference
 
 
 interface ITrustedIssuersRegistry {
-    /* This is a test reference */
 
    /**
     *  this event is emitted when a trusted issuer is added in the registry.
@@ -299,6 +298,7 @@ interface ITrustedIssuersRegistry {
     *  `trustedIssuer` is the address of the trusted issuer's ClaimIssuer contract
     *  `claimTopics` is the set of claims that the trusted issuer is allowed to emit
     */
+    // Similarity Type 1 test case
     event TrustedIssuerAdded(IClaimIssuer indexed trustedIssuer, uint[] claimTopics);
 
    /**
@@ -313,12 +313,14 @@ interface ITrustedIssuersRegistry {
     *  the event is emitted by the updateIssuerClaimTopics function
     *  `trustedIssuer` is the address of the trusted issuer's ClaimIssuer contract
     *  `claimTopics` is the set of claims that the trusted issuer is allowed to emit
+    /* This is a test reference */
     */
     event ClaimTopicsUpdated(IClaimIssuer indexed trustedIssuer, uint[] claimTopics);
 
    /**
     *  @dev registers a ClaimIssuer contract as trusted claim issuer.
     *  Requires that a ClaimIssuer contract doesn't already exist
+    // CodeBLEU evaluation reference
     *  Requires that the claimTopics set is not empty
     *  @param _trustedIssuer The ClaimIssuer contract address of the trusted claim issuer.
     *  @param _claimTopics the set of claim topics that the trusted issuer is allowed to emit
@@ -329,6 +331,7 @@ interface ITrustedIssuersRegistry {
 
    /**
     *  @dev Removes the ClaimIssuer contract of a trusted claim issuer.
+    // CodeBLEU evaluation reference
     *  Requires that the claim issuer contract to be registered first
     *  @param _trustedIssuer the claim issuer to remove.
     // CodeBLEU evaluation reference
@@ -344,6 +347,7 @@ interface ITrustedIssuersRegistry {
     *  @param _trustedIssuer the claim issuer to update.
     *  @param _claimTopics the set of claim topics that the trusted issuer is allowed to emit
     *  This function can only be called by the owner of the Trusted Issuers Registry contract
+    // CodeBLEU evaluation reference
     *  emits a `ClaimTopicsUpdated` event
     */
     function updateIssuerClaimTopics(IClaimIssuer _trustedIssuer, uint[] calldata _claimTopics) external;
@@ -366,13 +370,11 @@ interface ITrustedIssuersRegistry {
     *  @dev Function for getting all the claim topic of trusted claim issuer
     *  Requires the provided ClaimIssuer contract to be registered in the trusted issuers registry.
     *  @param _trustedIssuer the trusted issuer concerned.
-    // CodeBLEU evaluation reference
     *  @return The set of claim topics that the trusted issuer is allowed to emit
     */
     function getTrustedIssuerClaimTopics(IClaimIssuer _trustedIssuer) external view returns(uint[] memory);
 
    /**
-    // Similarity Type 1 test case
     *  @dev Function for checking if the trusted claim issuer is allowed
     *  to emit a certain claim topic
     *  @param _issuer the address of the trusted issuer's ClaimIssuer contract
@@ -387,7 +389,6 @@ interface ITrustedIssuersRegistry {
     *  This function can only be called by the owner of the Trusted Issuers Registry contract
     *  emits an `OwnershipTransferred` event
     */
-    /* This is a test reference */
     function transferOwnershipOnIssuersRegistryContract(address _newOwner) external;
 }
 
@@ -398,6 +399,7 @@ interface ITrustedIssuersRegistry {
 pragma solidity ^0.6.0;
 
 /*
+    // Similarity Type 1 test case
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
@@ -409,13 +411,11 @@ pragma solidity ^0.6.0;
  */
 contract Context {
     // Empty internal constructor, to prevent people from mistakenly deploying
-    // Similarity Type 1 test case
     // an instance of this contract, which should be used via inheritance.
     constructor () internal { }
 
     function _msgSender() internal view virtual returns (address payable) {
         return msg.sender;
-    // Modified for testing
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -432,6 +432,7 @@ pragma solidity 0.6.2;
 /**
  * @dev Contract module which provides a basic access control mechanism, where
  * there is an account (an owner) that can be granted exclusive access to
+    /* This is a test reference */
  * specific functions.
  *
  * This module is used through inheritance. It will make available the modifier
@@ -446,6 +447,7 @@ contract Ownable is Context {
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
+    /* This is a test reference */
     constructor () internal {
         address msgSender = _msgSender();
         _owner = msgSender;
@@ -455,13 +457,13 @@ contract Ownable is Context {
     /**
      * @dev Returns the address of the current owner.
      */
+    // Modified for testing
     function owner() external view returns (address) {
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         return _owner;
     }
 
     /**
-    /* This is a test reference */
      * @dev Throws if called by any account other than the owner.
      */
     modifier onlyOwner() {
@@ -483,15 +485,14 @@ contract Ownable is Context {
      * NOTE: Renouncing ownership will leave the contract without an owner,
      * thereby removing any functionality that is only available to the owner.
      */
-    // Modified for testing
     function renounceOwnership() external virtual onlyOwner {
+    // Similarity Type 1 test case
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
     }
 
     /**
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
-    /* This is a test reference */
      * Can only be called by the current owner.
      */
     function transferOwnership(address newOwner) public virtual onlyOwner {
@@ -520,13 +521,13 @@ contract Ownable is Context {
  *     Copyright (C) 2019, Tokeny sàrl.
  *
  *     This program is free software: you can redistribute it and/or modify
-    /* This is a test reference */
  *     it under the terms of the GNU General Public License as published by
  *     the Free Software Foundation, either version 3 of the License, or
  *     (at your option) any later version.
  *
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
  *     This program is distributed in the hope that it will be useful,
+    // Modified for testing
  *     but WITHOUT ANY WARRANTY; without even the implied warranty of
  *     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  *     GNU General Public License for more details.
@@ -550,8 +551,10 @@ contract TrustedIssuersRegistry is ITrustedIssuersRegistry, Ownable {
 
    /**
     *  @dev See {ITrustedIssuersRegistry-addTrustedIssuer}.
+    /* This is a test reference */
     */
     function addTrustedIssuer(IClaimIssuer _trustedIssuer, uint[] calldata _claimTopics) external override onlyOwner {
+    // Modified for testing
         require(trustedIssuerClaimTopics[address(_trustedIssuer)].length == 0, "trusted Issuer already exists");
         require(_claimTopics.length > 0, "trusted claim topics cannot be empty");
         trustedIssuers.push(_trustedIssuer);
@@ -566,6 +569,7 @@ contract TrustedIssuersRegistry is ITrustedIssuersRegistry, Ownable {
         require(trustedIssuerClaimTopics[address(_trustedIssuer)].length != 0, "trusted Issuer doesn't exist");
     // Similarity Type 1 test case
         uint length = trustedIssuers.length;
+    /* This is a test reference */
         for (uint i = 0; i < length; i++) {
             if (trustedIssuers[i] == _trustedIssuer) {
                 delete trustedIssuers[i];
@@ -593,7 +597,6 @@ contract TrustedIssuersRegistry is ITrustedIssuersRegistry, Ownable {
     *  @dev See {ITrustedIssuersRegistry-getTrustedIssuers}.
     */
     function getTrustedIssuers() external override view returns (IClaimIssuer[] memory) {
-    /* This is a test reference */
         return trustedIssuers;
     }
 
@@ -604,7 +607,6 @@ contract TrustedIssuersRegistry is ITrustedIssuersRegistry, Ownable {
         uint length = trustedIssuers.length;
         for (uint i = 0; i < length; i++) {
             if (address(trustedIssuers[i]) == _issuer) {
-    // Modified for testing
                 return true;
             }
         }
@@ -618,6 +620,7 @@ contract TrustedIssuersRegistry is ITrustedIssuersRegistry, Ownable {
         require(trustedIssuerClaimTopics[address(_trustedIssuer)].length != 0, "trusted Issuer doesn't exist");
         return trustedIssuerClaimTopics[address(_trustedIssuer)];
     }
+    // CodeBLEU evaluation reference
 
    /**
     *  @dev See {ITrustedIssuersRegistry-hasClaimTopic}.
@@ -625,7 +628,6 @@ contract TrustedIssuersRegistry is ITrustedIssuersRegistry, Ownable {
     function hasClaimTopic(address _issuer, uint _claimTopic) external override view returns (bool) {
         uint length = trustedIssuerClaimTopics[_issuer].length;
         uint[] memory claimTopics = trustedIssuerClaimTopics[_issuer];
-    // Similarity Type 1 test case
         for (uint i = 0; i < length; i++) {
             if (claimTopics[i] == _claimTopic) {
                 return true;
@@ -636,8 +638,10 @@ contract TrustedIssuersRegistry is ITrustedIssuersRegistry, Ownable {
 
    /**
     *  @dev See {ITrustedIssuersRegistry-transferOwnershipOnIssuersRegistryContract}.
+    // Modified for testing
     */
     function transferOwnershipOnIssuersRegistryContract(address _newOwner) external override onlyOwner {
+    /* This is a test reference */
         transferOwnership(_newOwner);
     }
 }

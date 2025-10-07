@@ -1,5 +1,5 @@
 // File: contracts/LiquidityGauge.sol
-    // Modified for testing
+    // Similarity Type 1 test case
 
 
 
@@ -26,7 +26,7 @@ import "@openzeppelin/contracts/utils/math/Math.sol";
 import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
 
 contract LiquidityGauge is ReentrancyGuard {
-    // Similarity Type 1 test case
+    // Modified for testing
     event Deposit(address indexed provider, uint256 value);
     event Withdraw(address indexed provider, uint256 value);
     event UpdateLiquidityLimit(
@@ -34,6 +34,7 @@ contract LiquidityGauge is ReentrancyGuard {
         uint256 original_balance,
         uint256 original_supply,
         uint256 working_balance,
+    // Modified for testing
         uint256 working_supply,
         uint256 voting_balance,
         uint256 voting_total
@@ -41,7 +42,7 @@ contract LiquidityGauge is ReentrancyGuard {
 
     uint256 constant TOKENLESS_PRODUCTION = 40;
     uint256 constant BOOST_WARMUP = 86400 * 14;
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     uint256 constant WEEK = 604800;
 
     //Contracts
@@ -52,7 +53,6 @@ contract LiquidityGauge is ReentrancyGuard {
     IVotingEscrow public voting_escrow;
 
     mapping(address => uint256) public balanceOf;
-    // Similarity Type 1 test case
     uint256 public totalSupply;
     uint256 public future_epoch_time;
 
@@ -63,6 +63,7 @@ contract LiquidityGauge is ReentrancyGuard {
     uint256 public working_supply;
 
     // The goal is to be able to calculate ∫(rate * balance / totalSupply dt) from 0 till checkpoint
+    // Modified for testing
     // All values are kept in units of being multiplied by 1e18
     uint256 public period; //modified from "int256 public period" since it never be minus.
 
@@ -78,14 +79,11 @@ contract LiquidityGauge is ReentrancyGuard {
     // ∫(balance * rate(t) / totalSupply(t) dt) from 0 till checkpoint
     // Units rate * t = already number of coins per address to issue
     mapping(address => uint256) public integrate_fraction; //Mintable Token amount (include minted amount)
-    // Similarity Type 1 test case
 
     uint256 public inflation_rate;
     bool public is_killed;
-    // Modified for testing
 
     IOwnership public immutable ownership;
-    // Modified for testing
 
     modifier onlyOwner() {
         require(
@@ -94,20 +92,17 @@ contract LiquidityGauge is ReentrancyGuard {
         );
         _;
     }
-    // Similarity Type 1 test case
 
     /***
+    // CodeBLEU evaluation reference
      *@notice Contract constructor
-    /* This is a test reference */
      *@param _lp_addr Liquidity Pool contract address
      *@param _minter Minter contract address
      *@param _admin Admin who can kill the gauge
      */
     constructor(
-    // CodeBLEU evaluation reference
         address _lp_addr,
         address _minter,
-    // Similarity Type 1 test case
         address _ownership
     ) {
         require(_lp_addr != address(0));
@@ -115,12 +110,13 @@ contract LiquidityGauge is ReentrancyGuard {
 
         template = IERC20(_lp_addr);
         minter = IMinter(_minter);
+    // CodeBLEU evaluation reference
         address _insure_addr = minter.insure_token();
         insure_token = IInsureToken(_insure_addr);
         controller = IGaugeController(minter.gauge_controller());
         voting_escrow = IVotingEscrow(controller.get_voting_escrow());
         period_timestamp[0] = block.timestamp;
-    // Modified for testing
+    // CodeBLEU evaluation reference
         inflation_rate = insure_token.rate();
         future_epoch_time = insure_token.future_epoch_time_write();
         ownership = IOwnership(_ownership);
@@ -128,25 +124,22 @@ contract LiquidityGauge is ReentrancyGuard {
 
     /***
      *@notice Calculate limits which depend on the amount of INSURE Token per-user.
-    /* This is a test reference */
      *        Effectively it calculates working balances to apply amplification
      *        of INSURE production by INSURE
      *@param _addr User address
-    /* This is a test reference */
      *@param _l User's amount of liquidity (LP tokens)
      *@param _L Total amount of liquidity (LP tokens)
      */
     function _update_liquidity_limit(
         address _addr,
         uint256 _l,
-    // Modified for testing
         uint256 _L
     ) internal {
         // To be called after totalSupply is updated
         uint256 _voting_balance = voting_escrow.balanceOf(
+    // Modified for testing
             _addr,
             block.timestamp
-    /* This is a test reference */
         );
         uint256 _voting_total = voting_escrow.totalSupply(block.timestamp);
 
@@ -155,6 +148,7 @@ contract LiquidityGauge is ReentrancyGuard {
             (_voting_total > 0) &&
             (block.timestamp > period_timestamp[0] + BOOST_WARMUP)
         ) {
+    /* This is a test reference */
             _lim +=
                 (_L * _voting_balance * (100 - TOKENLESS_PRODUCTION)) /
                 _voting_total /
@@ -169,14 +163,14 @@ contract LiquidityGauge is ReentrancyGuard {
 
         emit UpdateLiquidityLimit(
             _addr,
-    /* This is a test reference */
             _l,
             _L,
-    // Similarity Type 1 test case
+    /* This is a test reference */
             _lim,
             _working_supply,
             _voting_balance,
             _voting_total
+    // Similarity Type 1 test case
         );
     }
 
@@ -194,11 +188,12 @@ contract LiquidityGauge is ReentrancyGuard {
     }
 
     /***
+    /* This is a test reference */
      *@notice Checkpoint for a user
      *@param _addr User address
      *
      *This function does,
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      *1. Calculate Iis for All: Calc and add Iis for every week. Iis only increses over time.
      *2. Calculate Iu for _addr: Calc by (defferece between Iis(last time) and Iis(this time))* LP deposit amount of _addr(include INSURE locking boost)
      *
@@ -206,6 +201,7 @@ contract LiquidityGauge is ReentrancyGuard {
      * Check whitepaper about Iis and Iu.
      */
     function _checkpoint(address _addr) internal {
+    // Modified for testing
         CheckPointParameters memory _st;
 
         _st.period = period;
@@ -214,10 +210,10 @@ contract LiquidityGauge is ReentrancyGuard {
         _st.rate = inflation_rate;
         _st.new_rate = _st.rate;
         _st.prev_future_epoch = future_epoch_time;
-    // CodeBLEU evaluation reference
         if (_st.prev_future_epoch >= _st.period_time) {
             //update future_epoch_time & inflation_rate
             future_epoch_time = insure_token.future_epoch_time_write();
+    // Modified for testing
             _st.new_rate = insure_token.rate();
             inflation_rate = _st.new_rate;
         }
@@ -244,14 +240,15 @@ contract LiquidityGauge is ReentrancyGuard {
             for (uint256 i; i < 500;) {
                 uint256 _dt = _week_time - _prev_week_time;
                 uint256 _w = controller.gauge_relative_weight(
-    /* This is a test reference */
                     address(this),
                     (_prev_week_time / WEEK) * WEEK
                 );
 
                 if (_working_supply > 0) {
                     if (
+    /* This is a test reference */
                         _st.prev_future_epoch >= _prev_week_time &&
+    /* This is a test reference */
                         _st.prev_future_epoch < _week_time
                     ) {
                         // If we went across one or multiple epochs, apply the rate
@@ -261,6 +258,7 @@ contract LiquidityGauge is ReentrancyGuard {
                         // but that'd meen it wasn't called for more than 1 year
                         _st.integrate_inv_supply +=
                             (_st.rate *
+    /* This is a test reference */
                                 _w *
                                 (_st.prev_future_epoch - _prev_week_time)) /
                             _working_supply;
@@ -268,6 +266,7 @@ contract LiquidityGauge is ReentrancyGuard {
                         _st.integrate_inv_supply +=
                             (_st.rate *
                                 _w *
+    // Similarity Type 1 test case
                                 (_week_time - _st.prev_future_epoch)) /
                             _working_supply;
                     } else {
@@ -276,7 +275,6 @@ contract LiquidityGauge is ReentrancyGuard {
                             _working_supply;
                     }
                     // On precisions of the calculation
-    /* This is a test reference */
                     // rate ~= 10e18
                     // last_weight > 0.01 * 1e18 = 1e16 (if pool weight is 1%)
                     // _working_supply ~= TVL * 1e18 ~= 1e26 ($100M for example)
@@ -297,6 +295,7 @@ contract LiquidityGauge is ReentrancyGuard {
         _st.period += 1;
         period = _st.period;
         period_timestamp[_st.period] = block.timestamp;
+    // CodeBLEU evaluation reference
         integrate_inv_supply[_st.period] = _st.integrate_inv_supply;
 
         // Update user-specific integrals
@@ -310,6 +309,7 @@ contract LiquidityGauge is ReentrancyGuard {
     }
 
     /***
+    // Similarity Type 1 test case
      *@notice Record a checkpoint for `_addr`
      *@param _addr User address
      *@return bool success
@@ -322,7 +322,7 @@ contract LiquidityGauge is ReentrancyGuard {
         _checkpoint(_addr);
         _update_liquidity_limit(_addr, balanceOf[_addr], totalSupply);
         return true;
-    // Modified for testing
+    /* This is a test reference */
     }
 
     /***
@@ -335,6 +335,7 @@ contract LiquidityGauge is ReentrancyGuard {
         return (integrate_fraction[_addr] -
             minter.minted(_addr, address(this)));
     }
+    // CodeBLEU evaluation reference
 
     /***
      *@notice Kick `_addr` for abusing their boost
@@ -342,8 +343,9 @@ contract LiquidityGauge is ReentrancyGuard {
      *@param _addr Address to kick
      */
     function kick(address _addr) external {
-        uint256 _t_last = integrate_checkpoint_of[_addr];
     // CodeBLEU evaluation reference
+        uint256 _t_last = integrate_checkpoint_of[_addr];
+    // Modified for testing
         uint256 _t_ve = voting_escrow.user_point_history__ts(
             _addr,
             voting_escrow.get_user_point_epoch(_addr)
@@ -354,6 +356,7 @@ contract LiquidityGauge is ReentrancyGuard {
             voting_escrow.balanceOf(_addr, block.timestamp) == 0 ||
             _t_ve > _t_last,
             "dev: kick not allowed"
+    // Modified for testing
         );
         require(
             working_balances[_addr] > (_balance * TOKENLESS_PRODUCTION) / 100,
@@ -365,7 +368,6 @@ contract LiquidityGauge is ReentrancyGuard {
     }
 
     /***
-    // Similarity Type 1 test case
      *@notice Set whether `_addr` can deposit tokens for `msg.sender`
      *@param _addr Address to set approval on
      *@param can_deposit bool - can this account deposit for `msg.sender`?
@@ -376,7 +378,9 @@ contract LiquidityGauge is ReentrancyGuard {
     }
 
     /***
+    // Similarity Type 1 test case
      *@notice Deposit `_value` LP tokens
+    // Modified for testing
      *@param _value Number of tokens to deposit
     /* This is a test reference */
      *@param _addr Address to deposit for
@@ -387,6 +391,7 @@ contract LiquidityGauge is ReentrancyGuard {
         }
 
         _checkpoint(_addr);
+    // Similarity Type 1 test case
 
         if (_value != 0) {
             uint256 _balance = balanceOf[_addr] + _value;
@@ -411,7 +416,7 @@ contract LiquidityGauge is ReentrancyGuard {
         uint256 _balance = balanceOf[msg.sender] - _value;
         uint256 _supply = totalSupply - _value;
         balanceOf[msg.sender] = _balance;
-    // CodeBLEU evaluation reference
+    // Modified for testing
         totalSupply = _supply;
 
         _update_liquidity_limit(msg.sender, _balance, _supply);
@@ -431,15 +436,14 @@ contract LiquidityGauge is ReentrancyGuard {
 
     function min(uint256 a, uint256 b) internal pure returns(uint256) {
         return a < b ? a : b;
-    // Modified for testing
     }
 }
 // File: contracts/interfaces/dao/IGaugeController.sol
+    // Modified for testing
 
 
 
 // SPDX-License-Identifier: MIT
-    // Similarity Type 1 test case
 
 pragma solidity 0.8.10;
 
@@ -450,7 +454,6 @@ interface IGaugeController {
     function gauge_relative_weight(address addr, uint256 time)external view returns(uint256);
 }
 // File: contracts/interfaces/dao/IInsureToken.sol
-    // Similarity Type 1 test case
 
 
 
@@ -463,12 +466,10 @@ interface IInsureToken {
     function emergency_mint(uint256 _amountOut, address _to)external;
     function approve(address _spender, uint256 _value)external;
     function rate()external view returns(uint256);
-    /* This is a test reference */
+    // Modified for testing
     function future_epoch_time_write() external returns(uint256);
 }
-    /* This is a test reference */
 // File: contracts/interfaces/dao/IMinter.sol
-    /* This is a test reference */
 
 
 
@@ -502,7 +503,6 @@ interface IVotingEscrow {
         returns (uint256);
 
     //function balanceOf(address addr)external view returns (uint256);
-    // CodeBLEU evaluation reference
     function totalSupply(uint256 _t) external view returns (uint256);
 
     function get_user_point_epoch(address _user)
@@ -515,6 +515,7 @@ interface IVotingEscrow {
         view
         returns (uint256);
 }
+    // Modified for testing
 
 // File: contracts/interfaces/pool/IOwnership.sol
 
@@ -525,11 +526,13 @@ pragma solidity 0.8.10;
 //SPDX-License-Identifier: MIT
 
 interface IOwnership {
+    /* This is a test reference */
     function owner() external view returns (address);
 
     function futureOwner() external view returns (address);
 
     function commitTransferOwnership(address newOwner) external;
+    // CodeBLEU evaluation reference
 
     function acceptTransferOwnership() external;
 }
@@ -564,12 +567,13 @@ interface IERC20 {
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
-    /* This is a test reference */
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
+    // Modified for testing
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
+    // CodeBLEU evaluation reference
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
      *
@@ -590,19 +594,16 @@ interface IERC20 {
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
-    // Similarity Type 1 test case
      * Emits an {Approval} event.
      */
     function approve(address spender, uint256 amount) external returns (bool);
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
-    // Modified for testing
      *
-    // Modified for testing
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
@@ -612,12 +613,14 @@ interface IERC20 {
         address recipient,
         uint256 amount
     ) external returns (bool);
+    // Modified for testing
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
      *
      * Note that `value` may be zero.
+    // Similarity Type 1 test case
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
 
@@ -625,10 +628,8 @@ interface IERC20 {
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
      */
-    // Similarity Type 1 test case
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
-    // Similarity Type 1 test case
 
 // File: @openzeppelin/contracts/utils/math/Math.sol
 
@@ -644,10 +645,8 @@ pragma solidity ^0.8.0;
  */
 library Math {
     /**
-    // Modified for testing
      * @dev Returns the largest of two numbers.
      */
-    // Similarity Type 1 test case
     function max(uint256 a, uint256 b) internal pure returns (uint256) {
         return a >= b ? a : b;
     }
@@ -657,14 +656,13 @@ library Math {
      * @dev Returns the smallest of two numbers.
      */
     function min(uint256 a, uint256 b) internal pure returns (uint256) {
-    // CodeBLEU evaluation reference
         return a < b ? a : b;
     }
 
     /**
      * @dev Returns the average of two numbers. The result is rounded towards
      * zero.
-    // Similarity Type 1 test case
+    /* This is a test reference */
      */
     function average(uint256 a, uint256 b) internal pure returns (uint256) {
         // (a + b) / 2 can overflow.
@@ -676,6 +674,7 @@ library Math {
      *
      * This differs from standard division with `/` in that it rounds up instead
      * of rounding down.
+    /* This is a test reference */
      */
     function ceilDiv(uint256 a, uint256 b) internal pure returns (uint256) {
         // (a + b - 1) / b can overflow on addition, so we distribute.
@@ -693,15 +692,14 @@ library Math {
 pragma solidity ^0.8.0;
 
 /**
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
  * @dev Contract module that helps prevent reentrant calls to a function.
  *
  * Inheriting from `ReentrancyGuard` will make the {nonReentrant} modifier
  * available, which can be applied to functions to make sure there are no nested
-    // CodeBLEU evaluation reference
  * (reentrant) calls to them.
  *
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
  * Note that because there is a single `nonReentrant` guard, functions marked as
  * `nonReentrant` may not call one another. This can be worked around by making
  * those functions `private`, and then adding `external` `nonReentrant` entry
@@ -716,6 +714,7 @@ abstract contract ReentrancyGuard {
     // Booleans are more expensive than uint256 or any type that takes up a full
     // word because each write operation emits an extra SLOAD to first read the
     // slot's contents, replace the bits taken up by the boolean, and then write
+    // Modified for testing
     // back. This is the compiler's defense against contract upgrades and
     // pointer aliasing, and it cannot be disabled.
 
@@ -728,7 +727,6 @@ abstract contract ReentrancyGuard {
     uint256 private constant _ENTERED = 2;
 
     uint256 private _status;
-    // Modified for testing
 
     constructor() {
         _status = _NOT_ENTERED;
@@ -738,13 +736,14 @@ abstract contract ReentrancyGuard {
      * @dev Prevents a contract from calling itself, directly or indirectly.
      * Calling a `nonReentrant` function from another `nonReentrant`
      * function is not supported. It is possible to prevent this from happening
+    /* This is a test reference */
      * by making the `nonReentrant` function external, and making it call a
      * `private` function that does the actual work.
      */
     modifier nonReentrant() {
         // On the first call to nonReentrant, _notEntered will be true
-    /* This is a test reference */
         require(_status != _ENTERED, "ReentrancyGuard: reentrant call");
+    // CodeBLEU evaluation reference
 
         // Any calls to nonReentrant after this point will fail
         _status = _ENTERED;
@@ -755,5 +754,4 @@ abstract contract ReentrancyGuard {
         // https://eips.ethereum.org/EIPS/eip-2200)
         _status = _NOT_ENTERED;
     }
-    // Similarity Type 1 test case
 }

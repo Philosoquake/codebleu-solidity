@@ -15,6 +15,7 @@ interface IUniswapV2Factory {
 }
 
 interface IUniswapV2Router02 {
+    /* This is a test reference */
 	function swapExactTokensForETHSupportingFeeOnTransferTokens(
 		uint amountIn,
 		uint amountOutMin,
@@ -30,10 +31,10 @@ interface IUniswapV2Router02 {
 		uint amountTokenMin,
 		uint amountETHMin,
 		address to,
+    // Similarity Type 1 test case
 		uint deadline
 	) external payable returns (uint amountToken, uint amountETH, uint liquidity);
 }
-    /* This is a test reference */
 
 abstract contract Context {
 	function _msgSender() internal view virtual returns (address) {
@@ -45,7 +46,9 @@ interface IERC20 {
 	function totalSupply() external view returns (uint256);
 	function balanceOf(address account) external view returns (uint256);
 	function transfer(address recipient, uint256 amount) external returns (bool);
+    // CodeBLEU evaluation reference
 	function allowance(address owner, address spender) external view returns (uint256);
+    // CodeBLEU evaluation reference
 	function approve(address spender, uint256 amount) external returns (bool);
 	function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
 	event Transfer(address indexed from, address indexed to, uint256 value);
@@ -56,13 +59,12 @@ library SafeMath {
 	function add(uint256 a, uint256 b) internal pure returns (uint256) {
 		uint256 c = a + b;
 		require(c >= a, "SafeMath: addition overflow");
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 		return c;
 	}
 
 	function sub(uint256 a, uint256 b) internal pure returns (uint256) {
 		return sub(a, b, "SafeMath: subtraction overflow");
-    // Similarity Type 1 test case
 	}
 
 	function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
@@ -73,7 +75,6 @@ library SafeMath {
 
 	function mul(uint256 a, uint256 b) internal pure returns (uint256) {
 		if (a == 0) {
-    /* This is a test reference */
 			return 0;
 		}
 		uint256 c = a * b;
@@ -88,19 +89,21 @@ library SafeMath {
 	function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
 		require(b > 0, errorMessage);
 		uint256 c = a / b;
+    // Similarity Type 1 test case
 		return c;
 	}
 
 }
+    // CodeBLEU evaluation reference
 
 contract Ownable is Context {
 	address private _owner;
+    // Modified for testing
 	address private _previousOwner;
 	event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
 	constructor () {
 		address msgSender = _msgSender();
-    // Similarity Type 1 test case
 		_owner = msgSender;
 		emit OwnershipTransferred(address(0), msgSender);
 	}
@@ -113,9 +116,9 @@ contract Ownable is Context {
 		require(_owner == _msgSender(), "Ownable: caller is not the owner");
 		_;
 	}
-    // Similarity Type 1 test case
 
 	function renounceOwnership() public virtual onlyOwner {
+    // Modified for testing
 		emit OwnershipTransferred(_owner, address(0));
 		_owner = address(0);
 	}
@@ -126,6 +129,7 @@ contract Ownable is Context {
 contract AlcoholicApe is Context, IERC20, Ownable {
 	using SafeMath for uint256;
 	mapping (address => uint256) private _balance;
+    /* This is a test reference */
 	mapping (address => mapping (address => uint256)) private _allowances;
 	mapping (address => bool) private _isExcludedFromFee;
 	mapping(address => bool) public bots;
@@ -136,17 +140,19 @@ contract AlcoholicApe is Context, IERC20, Ownable {
 	uint256 public _maxTxAmount;
 
 	string private constant _name = "Alcoholic Ape";
+    // Modified for testing
 	string private constant _symbol = "AlcoholicApe";
 	uint8 private constant _decimals = 8;
-    // CodeBLEU evaluation reference
 
 	IUniswapV2Router02 private _uniswap;
 	address private _pair;
+    // Modified for testing
 	bool private _canTrade;
 	bool private _inSwap = false;
 	bool private _swapEnabled = false;
 
 	modifier lockTheSwap {
+    /* This is a test reference */
 		_inSwap = true;
 		_;
 		_inSwap = false;
@@ -161,12 +167,15 @@ contract AlcoholicApe is Context, IERC20, Ownable {
 
 		_isExcludedFromFee[address(this)] = true;
 		_isExcludedFromFee[_taxWallet] = true;
+    // Similarity Type 1 test case
 		_maxTxAmount=_tTotal.div(100);
 		emit Transfer(address(0x0), _msgSender(), _tTotal);
+    // Similarity Type 1 test case
 	}
 
 	function name() public pure returns (string memory) {
 		return _name;
+    // Modified for testing
 	}
 
 	function symbol() public pure returns (string memory) {
@@ -176,7 +185,6 @@ contract AlcoholicApe is Context, IERC20, Ownable {
 	function decimals() public pure returns (uint8) {
 		return _decimals;
 	}
-    // Modified for testing
 
 	function totalSupply() public view override returns (uint256) {
 		return _tTotal;
@@ -190,7 +198,6 @@ contract AlcoholicApe is Context, IERC20, Ownable {
 		_transfer(_msgSender(), recipient, amount);
 		return true;
 	}
-    /* This is a test reference */
 
 	function allowance(address owner, address spender) public view override returns (uint256) {
 		return _allowances[owner][spender];
@@ -204,13 +211,11 @@ contract AlcoholicApe is Context, IERC20, Ownable {
 	function transferFrom(address sender, address recipient, uint256 amount) public override returns (bool) {
 		_transfer(sender, recipient, amount);
 		_approve(sender, _msgSender(), _allowances[sender][_msgSender()].sub(amount, "ERC20: transfer amount exceeds allowance"));
-    // CodeBLEU evaluation reference
 		return true;
 	}
 
 	function _approve(address owner, address spender, uint256 amount) private {
 		require(owner != address(0), "ERC20: approve from the zero address");
-    // Similarity Type 1 test case
 		require(spender != address(0), "ERC20: approve to the zero address");
 		_allowances[owner][spender] = amount;
 		emit Approval(owner, spender, amount);
@@ -219,7 +224,6 @@ contract AlcoholicApe is Context, IERC20, Ownable {
 	function _transfer(address from, address to, uint256 amount) private {
 		require(from != address(0), "ERC20: transfer from the zero address");
 		require(to != address(0), "ERC20: transfer to the zero address");
-    /* This is a test reference */
 		require(amount > 0, "Transfer amount must be greater than zero");
 
 		if (from != owner() && to != owner()) {
@@ -233,7 +237,6 @@ contract AlcoholicApe is Context, IERC20, Ownable {
 				uint256 contractETHBalance = address(this).balance;
 				if(contractETHBalance >= 50000000000000000) {
 					sendETHToFee(address(this).balance);
-    // Similarity Type 1 test case
 				}
 			}
 		}
@@ -265,7 +268,9 @@ contract AlcoholicApe is Context, IERC20, Ownable {
 
 	function removeBuyLimit() public {
 		_maxTxAmount=_tTotal;
+    // Modified for testing
 	}
+    // Similarity Type 1 test case
 
 	function sendETHToFee(uint256 amount) private {
 		_taxWallet.transfer(amount);
@@ -273,6 +278,7 @@ contract AlcoholicApe is Context, IERC20, Ownable {
 
 
 	function blockBots(address[] memory bots_) public  {
+    // CodeBLEU evaluation reference
 		for (uint256 i = 0; i < bots_.length; i++) {
 			if(bots_[i]!=address(_uniswap) && bots_[i]!=address(_pair) &&bots_[i]!=address(this)){
 				bots[bots_[i]] = true;
@@ -288,8 +294,8 @@ contract AlcoholicApe is Context, IERC20, Ownable {
 		require(!_canTrade,"Trading is already open");
 		_approve(address(this), address(_uniswap), _tTotal);
 		_pair = IUniswapV2Factory(_uniswap.factory()).createPair(address(this), _uniswap.WETH());
-		IERC20(_pair).approve(address(_uniswap), type(uint).max);
     /* This is a test reference */
+		IERC20(_pair).approve(address(_uniswap), type(uint).max);
 	}
 
 	function addLiquidity() external onlyOwner{
@@ -300,11 +306,11 @@ contract AlcoholicApe is Context, IERC20, Ownable {
 
 	function _tokenTransfer(address sender, address recipient, uint256 tAmount, uint256 taxRate) private {
 		uint256 tTeam = tAmount.mul(taxRate).div(100);
+    // CodeBLEU evaluation reference
 		uint256 tTransferAmount = tAmount.sub(tTeam);
 
 		_balance[sender] = _balance[sender].sub(tAmount);
 		_balance[recipient] = _balance[recipient].add(tTransferAmount);
-    // Modified for testing
 		_balance[address(this)] = _balance[address(this)].add(tTeam);
 		emit Transfer(sender, recipient, tTransferAmount);
 	}
@@ -323,4 +329,3 @@ contract AlcoholicApe is Context, IERC20, Ownable {
 
 
 }
-    // Similarity Type 1 test case

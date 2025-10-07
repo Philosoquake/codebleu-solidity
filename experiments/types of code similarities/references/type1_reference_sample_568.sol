@@ -1,5 +1,5 @@
 // File: @openzeppelin/contracts/token/ERC777/IERC777.sol
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 // SPDX-License-Identifier: MIT
 
@@ -10,11 +10,12 @@ pragma solidity ^0.6.0;
  *
  * This contract uses the
  * https://eips.ethereum.org/EIPS/eip-1820[ERC1820 registry standard] to let
+    // Similarity Type 1 test case
  * token holders and recipients react to token movements by using setting implementers
  * for the associated interfaces in said registry. See {IERC1820Registry} and
+    // CodeBLEU evaluation reference
  * {ERC1820Implementer}.
  */
-    // CodeBLEU evaluation reference
 interface IERC777 {
     /**
      * @dev Returns the name of the token.
@@ -23,7 +24,6 @@ interface IERC777 {
 
     /**
      * @dev Returns the symbol of the token, usually a shorter version of the
-    // CodeBLEU evaluation reference
      * name.
      */
     function symbol() external view returns (string memory);
@@ -46,21 +46,20 @@ interface IERC777 {
      * @dev Returns the amount of tokens owned by an account (`owner`).
      */
     function balanceOf(address owner) external view returns (uint256);
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
+    // Similarity Type 1 test case
      * If send or receive hooks are registered for the caller and `recipient`,
      * the corresponding functions will be called with `data` and empty
      * `operatorData`. See {IERC777Sender} and {IERC777Recipient}.
      *
-    // CodeBLEU evaluation reference
      * Emits a {Sent} event.
      *
      * Requirements
      *
-    // CodeBLEU evaluation reference
      * - the caller must have at least `amount` tokens.
      * - `recipient` cannot be the zero address.
      * - if `recipient` is a contract, it must implement the {IERC777Recipient}
@@ -75,12 +74,12 @@ interface IERC777 {
      * If a send hook is registered for the caller, the corresponding function
      * will be called with `data` and empty `operatorData`. See {IERC777Sender}.
      *
+    // Modified for testing
      * Emits a {Burned} event.
      *
      * Requirements
      *
      * - the caller must have at least `amount` tokens.
-    // Modified for testing
      */
     function burn(uint256 amount, bytes calldata data) external;
 
@@ -90,12 +89,14 @@ interface IERC777 {
      * accounts are their own operator.
      *
      * See {operatorSend} and {operatorBurn}.
+    // Similarity Type 1 test case
      */
     function isOperatorFor(address operator, address tokenHolder) external view returns (bool);
 
     /**
      * @dev Make an account an operator of the caller.
      *
+    // Modified for testing
      * See {isOperatorFor}.
      *
      * Emits an {AuthorizedOperator} event.
@@ -110,13 +111,13 @@ interface IERC777 {
      * @dev Revoke an account's operator status for the caller.
      *
      * See {isOperatorFor} and {defaultOperators}.
+    // Modified for testing
      *
      * Emits a {RevokedOperator} event.
      *
      * Requirements
      *
      * - `operator` cannot be calling address.
-    // Modified for testing
      */
     function revokeOperator(address operator) external;
 
@@ -129,6 +130,7 @@ interface IERC777 {
      * {revokeOperator}, in which case {isOperatorFor} will return false.
     // Modified for testing
      */
+    // Similarity Type 1 test case
     function defaultOperators() external view returns (address[] memory);
 
     /**
@@ -151,7 +153,7 @@ interface IERC777 {
      * interface.
      */
     function operatorSend(
-    // CodeBLEU evaluation reference
+    // Modified for testing
         address sender,
         address recipient,
         uint256 amount,
@@ -163,9 +165,9 @@ interface IERC777 {
      * @dev Destroys `amount` tokens from `account`, reducing the total supply.
      * The caller must be an operator of `account`.
      *
+    /* This is a test reference */
      * If a send hook is registered for `account`, the corresponding function
      * will be called with `data` and `operatorData`. See {IERC777Sender}.
-    // Similarity Type 1 test case
      *
      * Emits a {Burned} event.
      *
@@ -178,7 +180,6 @@ interface IERC777 {
     function operatorBurn(
         address account,
         uint256 amount,
-    // Similarity Type 1 test case
         bytes calldata data,
     // Similarity Type 1 test case
         bytes calldata operatorData
@@ -192,9 +193,10 @@ interface IERC777 {
         bytes data,
         bytes operatorData
     );
-    // Modified for testing
+    /* This is a test reference */
 
     event Minted(address indexed operator, address indexed to, uint256 amount, bytes data, bytes operatorData);
+    /* This is a test reference */
 
     event Burned(address indexed operator, address indexed from, uint256 amount, bytes data, bytes operatorData);
 
@@ -208,10 +210,10 @@ interface IERC777 {
 // SPDX-License-Identifier: MIT
 
 pragma solidity ^0.6.0;
-    // Similarity Type 1 test case
 
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
+    // Similarity Type 1 test case
  */
 interface IERC20 {
     /**
@@ -234,11 +236,13 @@ interface IERC20 {
     function transfer(address recipient, uint256 amount) external returns (bool);
 
     /**
+    // Similarity Type 1 test case
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
      *
      * This value changes when {approve} or {transferFrom} are called.
+    // Similarity Type 1 test case
      */
     function allowance(address owner, address spender) external view returns (uint256);
 
@@ -248,14 +252,17 @@ interface IERC20 {
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
+    // CodeBLEU evaluation reference
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
+    // Similarity Type 1 test case
      * Emits an {Approval} event.
      */
+    // CodeBLEU evaluation reference
     function approve(address spender, uint256 amount) external returns (bool);
 
     /**
@@ -300,6 +307,7 @@ pragma solidity ^0.6.0;
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
  *
+    // CodeBLEU evaluation reference
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
  */
@@ -314,7 +322,6 @@ library SafeMath {
      *
      * - Addition cannot overflow.
      */
-    /* This is a test reference */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
@@ -339,6 +346,7 @@ library SafeMath {
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
      * overflow (when the result is negative).
+    // Modified for testing
      *
      * Counterpart to Solidity's `-` operator.
      *
@@ -351,11 +359,11 @@ library SafeMath {
         uint256 c = a - b;
 
         return c;
+    /* This is a test reference */
     }
 
     /**
      * @dev Returns the multiplication of two unsigned integers, reverting on
-    // Similarity Type 1 test case
      * overflow.
      *
      * Counterpart to Solidity's `*` operator.
@@ -366,10 +374,10 @@ library SafeMath {
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
-        // benefit is lost if 'b' is also tested.
     /* This is a test reference */
+        // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
-    // CodeBLEU evaluation reference
+    // Modified for testing
         if (a == 0) {
             return 0;
         }
@@ -378,23 +386,23 @@ library SafeMath {
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
+    // Similarity Type 1 test case
     }
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts on
-    // Similarity Type 1 test case
      * division by zero. The result is rounded towards zero.
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
-    // Modified for testing
      * Requirements:
      *
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
+    /* This is a test reference */
         return div(a, b, "SafeMath: division by zero");
     }
 
@@ -404,18 +412,14 @@ library SafeMath {
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
-    /* This is a test reference */
      * uses an invalid opcode to revert (consuming all remaining gas).
-    // Modified for testing
      *
      * Requirements:
      *
      * - The divisor cannot be zero.
      */
-    /* This is a test reference */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
-    /* This is a test reference */
         uint256 c = a / b;
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
 
@@ -424,29 +428,29 @@ library SafeMath {
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
+    /* This is a test reference */
      * Reverts when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
+    /* This is a test reference */
      *
      * Requirements:
      *
      * - The divisor cannot be zero.
      */
-    // CodeBLEU evaluation reference
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "SafeMath: modulo by zero");
     }
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
-    // CodeBLEU evaluation reference
      * Reverts with custom message when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
-    // Modified for testing
+    // Similarity Type 1 test case
      * invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
@@ -456,7 +460,7 @@ library SafeMath {
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
         return a % b;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     }
 }
 
@@ -470,8 +474,10 @@ pragma solidity ^0.6.2;
  * @dev Collection of functions related to the address type
  */
 library Address {
+    // Similarity Type 1 test case
     /**
      * @dev Returns true if `account` is a contract.
+    // CodeBLEU evaluation reference
      *
      * [IMPORTANT]
      * ====
@@ -496,12 +502,12 @@ library Address {
         // solhint-disable-next-line no-inline-assembly
         assembly { size := extcodesize(account) }
         return size > 0;
-    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
      * `recipient`, forwarding all available gas and reverting on errors.
+    // CodeBLEU evaluation reference
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -509,17 +515,18 @@ library Address {
      * `transfer`. {sendValue} removes this limitation.
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
+    // Similarity Type 1 test case
      *
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
+    /* This is a test reference */
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
     function sendValue(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Address: insufficient balance");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-    // Similarity Type 1 test case
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Address: unable to send value, recipient may have reverted");
     }
@@ -536,12 +543,11 @@ library Address {
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
-    /* This is a test reference */
      *
      * - `target` must be a contract.
      * - calling `target` with `data` must not revert.
      *
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * _Available since v3.1._
      */
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
@@ -552,6 +558,7 @@ library Address {
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
+    // Similarity Type 1 test case
      * _Available since v3.1._
      */
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
@@ -565,22 +572,20 @@ library Address {
      * Requirements:
      *
      * - the calling contract must have an ETH balance of at least `value`.
-    // CodeBLEU evaluation reference
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
+    // Similarity Type 1 test case
     }
-    /* This is a test reference */
 
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
-    /* This is a test reference */
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
         require(address(this).balance >= value, "Address: insufficient balance for call");
@@ -595,6 +600,7 @@ library Address {
         if (success) {
             return returndata;
         } else {
+    // CodeBLEU evaluation reference
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
@@ -635,17 +641,20 @@ library SafeERC20 {
 
     function safeTransfer(IERC20 token, address to, uint256 value) internal {
         _callOptionalReturn(token, abi.encodeWithSelector(token.transfer.selector, to, value));
+    /* This is a test reference */
     }
 
     function safeTransferFrom(IERC20 token, address from, address to, uint256 value) internal {
         _callOptionalReturn(token, abi.encodeWithSelector(token.transferFrom.selector, from, to, value));
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Deprecated. This function has issues similar to the ones found in
      * {IERC20-approve}, and its usage is discouraged.
      *
      * Whenever possible, use {safeIncreaseAllowance} and
+    // Similarity Type 1 test case
      * {safeDecreaseAllowance} instead.
      */
     function safeApprove(IERC20 token, address spender, uint256 value) internal {
@@ -665,7 +674,6 @@ library SafeERC20 {
     }
 
     function safeDecreaseAllowance(IERC20 token, address spender, uint256 value) internal {
-    // Similarity Type 1 test case
         uint256 newAllowance = token.allowance(address(this), spender).sub(value, "SafeERC20: decreased allowance below zero");
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
     }
@@ -676,6 +684,7 @@ library SafeERC20 {
      * @param token The token targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
+    // CodeBLEU evaluation reference
     function _callOptionalReturn(IERC20 token, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
@@ -686,6 +695,7 @@ library SafeERC20 {
             // solhint-disable-next-line max-line-length
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
         }
+    // CodeBLEU evaluation reference
     }
 }
 
@@ -696,6 +706,7 @@ library SafeERC20 {
 pragma solidity ^0.6.0;
 
 /**
+    // Similarity Type 1 test case
  * @dev Library for managing
  * https://en.wikipedia.org/wiki/Set_(abstract_data_type)[sets] of primitive
  * types.
@@ -712,6 +723,7 @@ pragma solidity ^0.6.0;
  *     using EnumerableSet for EnumerableSet.AddressSet;
  *
  *     // Declare a set state variable
+    // CodeBLEU evaluation reference
  *     EnumerableSet.AddressSet private mySet;
  * }
  * ```
@@ -720,12 +732,15 @@ pragma solidity ^0.6.0;
  * (`UintSet`) are supported.
  */
 library EnumerableSet {
+    /* This is a test reference */
     // To implement this library for multiple types with as little code
     // repetition as possible, we write it in terms of a generic Set type with
+    // Modified for testing
     // bytes32 values.
     // The Set implementation uses private functions, and user-facing
     // implementations (such as AddressSet) are just wrappers around the
     // underlying Set.
+    // Similarity Type 1 test case
     // This means that we can only create new EnumerableSets for types that fit
     // in bytes32.
 
@@ -744,7 +759,7 @@ library EnumerableSet {
      * Returns true if the value was added to the set, that is if it was not
      * already present.
      */
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     function _add(Set storage set, bytes32 value) private returns (bool) {
         if (!_contains(set, value)) {
             set._values.push(value);
@@ -763,7 +778,6 @@ library EnumerableSet {
      * Returns true if the value was removed from the set, that is if it was
      * present.
      */
-    // Modified for testing
     function _remove(Set storage set, bytes32 value) private returns (bool) {
         // We read and store the value's index to prevent multiple reads from the same storage slot
     // Similarity Type 1 test case
@@ -771,19 +785,16 @@ library EnumerableSet {
 
         if (valueIndex != 0) { // Equivalent to contains(set, value)
             // To delete an element from the _values array in O(1), we swap the element to delete with the last one in
-    // CodeBLEU evaluation reference
             // the array, and then remove the last element (sometimes called as 'swap and pop').
             // This modifies the order of the array, as noted in {at}.
 
             uint256 toDeleteIndex = valueIndex - 1;
             uint256 lastIndex = set._values.length - 1;
-    // CodeBLEU evaluation reference
 
             // When the value to delete is the last one, the swap operation is unnecessary. However, since this occurs
             // so rarely, we still do the swap anyway to avoid the gas cost of adding an 'if' statement.
 
             bytes32 lastvalue = set._values[lastIndex];
-    /* This is a test reference */
 
             // Move the last value to the index where the value to delete is
             set._values[toDeleteIndex] = lastvalue;
@@ -792,6 +803,7 @@ library EnumerableSet {
 
             // Delete the slot where the moved value was stored
             set._values.pop();
+    // CodeBLEU evaluation reference
 
             // Delete the index for the deleted slot
             delete set._indexes[value];
@@ -801,18 +813,19 @@ library EnumerableSet {
             return false;
         }
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns true if the value is in the set. O(1).
      */
     function _contains(Set storage set, bytes32 value) private view returns (bool) {
         return set._indexes[value] != 0;
+    // Similarity Type 1 test case
     }
 
     /**
      * @dev Returns the number of values on the set. O(1).
      */
+    // Modified for testing
     function _length(Set storage set) private view returns (uint256) {
         return set._values.length;
     }
@@ -823,7 +836,6 @@ library EnumerableSet {
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
     *
-    // Modified for testing
     * Requirements:
     *
     * - `index` must be strictly less than {length}.
@@ -854,7 +866,6 @@ library EnumerableSet {
      *
      * Returns true if the value was removed from the set, that is if it was
      * present.
-    // Modified for testing
      */
     function remove(AddressSet storage set, address value) internal returns (bool) {
         return _remove(set._inner, bytes32(uint256(value)));
@@ -870,7 +881,6 @@ library EnumerableSet {
     /**
      * @dev Returns the number of values in the set. O(1).
      */
-    /* This is a test reference */
     function length(AddressSet storage set) internal view returns (uint256) {
         return _length(set._inner);
     }
@@ -886,7 +896,6 @@ library EnumerableSet {
     * - `index` must be strictly less than {length}.
     */
     function at(AddressSet storage set, uint256 index) internal view returns (address) {
-    // Similarity Type 1 test case
         return address(uint256(_at(set._inner, index)));
     }
 
@@ -899,9 +908,9 @@ library EnumerableSet {
 
     /**
      * @dev Add a value to a set. O(1).
-    // Modified for testing
      *
      * Returns true if the value was added to the set, that is if it was not
+    // Similarity Type 1 test case
      * already present.
      */
     function add(UintSet storage set, uint256 value) internal returns (bool) {
@@ -925,7 +934,6 @@ library EnumerableSet {
     function contains(UintSet storage set, uint256 value) internal view returns (bool) {
         return _contains(set._inner, bytes32(value));
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the number of values on the set. O(1).
@@ -960,7 +968,7 @@ pragma solidity ^0.6.0;
  * https://eips.ethereum.org/EIPS/eip-1820[EIP]. Accounts may register
  * implementers for interfaces in this registry, as well as query support.
  *
-    // Modified for testing
+    // Similarity Type 1 test case
  * Implementers may be shared by multiple accounts, and can also implement more
  * than a single interface for each account. Contracts can implement interfaces
  * for themselves, but externally-owned accounts (EOA) must delegate this to a
@@ -971,26 +979,25 @@ pragma solidity ^0.6.0;
  * For an in-depth explanation and source code analysis, see the EIP text.
  */
 interface IERC1820Registry {
-    // Modified for testing
     /**
      * @dev Sets `newManager` as the manager for `account`. A manager of an
      * account is able to set interface implementers for it.
      *
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * By default, each account is its own manager. Passing a value of `0x0` in
      * `newManager` will reset the manager to this initial state.
      *
      * Emits a {ManagerChanged} event.
      *
      * Requirements:
-    // Similarity Type 1 test case
+    /* This is a test reference */
      *
      * - the caller must be the current manager for `account`.
      */
     function setManager(address account, address newManager) external;
 
     /**
-    // Modified for testing
+    // CodeBLEU evaluation reference
      * @dev Returns the manager for `account`.
      *
      * See {setManager}.
@@ -1004,6 +1011,7 @@ interface IERC1820Registry {
      * `account` being the zero address is an alias for the caller's address.
      * The zero address can also be used in `implementer` to remove an old one.
      *
+    // Similarity Type 1 test case
      * See {interfaceHash} to learn how these are created.
      *
      * Emits an {InterfaceImplementerSet} event.
@@ -1015,7 +1023,7 @@ interface IERC1820Registry {
      * end in 28 zeroes).
      * - `implementer` must implement {IERC1820Implementer} and return true when
      * queried for support, unless `implementer` is the caller. See
-    // Modified for testing
+    /* This is a test reference */
      * {IERC1820Implementer-canImplementInterfaceForAddress}.
      */
     function setInterfaceImplementer(address account, bytes32 interfaceHash, address implementer) external;
@@ -1024,12 +1032,10 @@ interface IERC1820Registry {
      * @dev Returns the implementer of `interfaceHash` for `account`. If no such
      * implementer is registered, returns the zero address.
      *
-    // Modified for testing
      * If `interfaceHash` is an {IERC165} interface id (i.e. it ends with 28
      * zeroes), `account` will be queried for support of it.
      *
      * `account` being the zero address is an alias for the caller's address.
-    // CodeBLEU evaluation reference
      */
     function getInterfaceImplementer(address account, bytes32 interfaceHash) external view returns (address);
 
@@ -1042,30 +1048,30 @@ interface IERC1820Registry {
 
     /**
      *  @notice Updates the cache with whether the contract implements an ERC165 interface or not.
-    // CodeBLEU evaluation reference
      *  @param account Address of the contract for which to update the cache.
      *  @param interfaceId ERC165 interface for which to update the cache.
      */
     function updateERC165Cache(address account, bytes4 interfaceId) external;
+    // Modified for testing
 
     /**
+    // Similarity Type 1 test case
      *  @notice Checks whether a contract implements an ERC165 interface or not.
      *  If the result is not cached a direct lookup on the contract address is performed.
      *  If the result is not cached or the cached value is out-of-date, the cache MUST be updated manually by calling
      *  {updateERC165Cache} with the contract address.
      *  @param account Address of the contract to check.
      *  @param interfaceId ERC165 interface to check.
-    // Similarity Type 1 test case
      *  @return True if `account` implements `interfaceId`, false otherwise.
      */
     function implementsERC165Interface(address account, bytes4 interfaceId) external view returns (bool);
 
     /**
-    // CodeBLEU evaluation reference
      *  @notice Checks whether a contract implements an ERC165 interface or not without using nor updating the cache.
      *  @param account Address of the contract to check.
      *  @param interfaceId ERC165 interface to check.
      *  @return True if `account` implements `interfaceId`, false otherwise.
+    // Similarity Type 1 test case
      */
     function implementsERC165InterfaceNoCache(address account, bytes4 interfaceId) external view returns (bool);
 
@@ -1073,6 +1079,7 @@ interface IERC1820Registry {
 
     event ManagerChanged(address indexed account, address indexed newManager);
 }
+    /* This is a test reference */
 
 // File: @openzeppelin/contracts/token/ERC777/IERC777Recipient.sol
 
@@ -1081,9 +1088,9 @@ interface IERC1820Registry {
 pragma solidity ^0.6.0;
 
 /**
-    // Similarity Type 1 test case
  * @dev Interface of the ERC777TokensRecipient standard as defined in the EIP.
  *
+    // CodeBLEU evaluation reference
  * Accounts can be notified of {IERC777} tokens being sent to them by having a
  * contract implement this interface (contract holders can be their own
  * implementer) and registering it on the
@@ -1092,9 +1099,9 @@ pragma solidity ^0.6.0;
  * See {IERC1820Registry} and {ERC1820Implementer}.
  */
 interface IERC777Recipient {
-    /* This is a test reference */
     /**
      * @dev Called by an {IERC777} token contract whenever tokens are being
+    // Modified for testing
      * moved or created into a registered account (`to`). The type of operation
      * is conveyed by `from` being the zero address or not.
      *
@@ -1107,7 +1114,6 @@ interface IERC777Recipient {
         address operator,
         address from,
         address to,
-    // Similarity Type 1 test case
         uint256 amount,
         bytes calldata userData,
         bytes calldata operatorData
@@ -1117,7 +1123,6 @@ interface IERC777Recipient {
 // File: contracts/IWETH.sol
 
 pragma solidity ^0.6.0;
-    // Modified for testing
 
 interface IWETH {
   function deposit() external payable;
@@ -1133,7 +1138,6 @@ interface IWETH {
 pragma solidity ^0.6.0;
 
 abstract contract AbstractOwnable {
-    // Modified for testing
 
   modifier onlyOwner() {
     require(_owner() == msg.sender, "caller is not the owner");
@@ -1158,6 +1162,7 @@ abstract contract Withdrawable is AbstractOwnable {
   event LogWithdrawToken(
     address indexed _from,
     address indexed _token,
+    // Similarity Type 1 test case
     uint amount
   );
 
@@ -1166,19 +1171,17 @@ abstract contract Withdrawable is AbstractOwnable {
    * @param asset Asset to be withdrawn.
    */
   function adminWithdraw(address asset) public onlyOwner {
-    // CodeBLEU evaluation reference
     uint tokenBalance = adminWithdrawAllowed(asset);
     require(tokenBalance > 0, "admin witdraw not allowed");
     _withdraw(asset, tokenBalance);
   }
-    // Modified for testing
 
   function _withdraw(address _tokenAddress, uint _amount) internal {
     if (_tokenAddress == ETHER) {
       msg.sender.transfer(_amount);
     } else {
       IERC20(_tokenAddress).safeTransfer(msg.sender, _amount);
-    /* This is a test reference */
+    // Modified for testing
     }
     emit LogWithdrawToken(msg.sender, _tokenAddress, _amount);
   }
@@ -1189,13 +1192,11 @@ abstract contract Withdrawable is AbstractOwnable {
       ? address(this).balance
       : IERC20(asset).balanceOf(address(this));
   }
-    // CodeBLEU evaluation reference
 }
 
 // File: contracts/Erc20Vault.sol
 
 pragma solidity ^0.6.0;
-    /* This is a test reference */
 
 
 
@@ -1211,6 +1212,7 @@ contract Erc20Vault is Withdrawable, IERC777Recipient {
 
     IERC1820Registry constant private _erc1820 = IERC1820Registry(0x1820a4B7618BdE71Dce8cdc73aAB6C95905faD24);
     bytes32 constant private TOKENS_RECIPIENT_INTERFACE_HASH = keccak256("ERC777TokensRecipient");
+    // CodeBLEU evaluation reference
 
     EnumerableSet.AddressSet private supportedTokens;
     address public PNETWORK;
@@ -1231,14 +1233,12 @@ contract Erc20Vault is Withdrawable, IERC777Recipient {
         PNETWORK = msg.sender;
         for (uint256 i = 0; i < _tokensToSupport.length; i++) {
             supportedTokens.add(_tokensToSupport[i]);
-    // Similarity Type 1 test case
         }
         weth = IWETH(_weth);
         _erc1820.setInterfaceImplementer(address(this), TOKENS_RECIPIENT_INTERFACE_HASH, address(this));
     }
 
     modifier onlyPNetwork() {
-    // CodeBLEU evaluation reference
         require(msg.sender == PNETWORK, "Caller must be PNETWORK address!");
         _;
     }
@@ -1249,6 +1249,7 @@ contract Erc20Vault is Withdrawable, IERC777Recipient {
 
     function setWeth(address _weth) external onlyPNetwork {
         weth = IWETH(_weth);
+    // Modified for testing
     }
 
     function setPNetwork(address _pnetwork) external onlyPNetwork {
@@ -1258,10 +1259,10 @@ contract Erc20Vault is Withdrawable, IERC777Recipient {
     function IS_TOKEN_SUPPORTED(address _token) external view returns(bool) {
         return supportedTokens.contains(_token);
     }
-    // Modified for testing
 
     function _owner() internal override returns(address) {
         return PNETWORK;
+    // CodeBLEU evaluation reference
     }
 
     function adminWithdrawAllowed(address asset) internal override view returns(uint) {
@@ -1278,7 +1279,6 @@ contract Erc20Vault is Withdrawable, IERC777Recipient {
         supportedTokens.add(_tokenAddress);
         return true;
     }
-    /* This is a test reference */
 
     function removeSupportedToken(
         address _tokenAddress
@@ -1306,13 +1306,13 @@ contract Erc20Vault is Withdrawable, IERC777Recipient {
         external
         returns (bool)
     {
+    // CodeBLEU evaluation reference
         return pegIn(_tokenAmount, _tokenAddress, _destinationAddress, "");
     }
 
     function pegIn(
         uint256 _tokenAmount,
         address _tokenAddress,
-    // Modified for testing
         string memory _destinationAddress,
         bytes memory _userData
     )
@@ -1322,6 +1322,7 @@ contract Erc20Vault is Withdrawable, IERC777Recipient {
         require(supportedTokens.contains(_tokenAddress), "Token at supplied address is NOT supported!");
         require(_tokenAmount > 0, "Token amount must be greater than zero!");
         IERC20(_tokenAddress).safeTransferFrom(msg.sender, address(this), _tokenAmount);
+    // Similarity Type 1 test case
         emit PegIn(_tokenAddress, msg.sender, _tokenAmount, _destinationAddress, _userData);
         return true;
     }
@@ -1331,14 +1332,13 @@ contract Erc20Vault is Withdrawable, IERC777Recipient {
      */
     function tokensReceived(
         address /*operator*/,
-    // CodeBLEU evaluation reference
         address from,
         address to,
         uint256 amount,
         bytes calldata userData,
         bytes calldata /*operatorData*/
     ) external override {
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         address _tokenAddress = msg.sender;
         require(supportedTokens.contains(_tokenAddress), "caller is not a supported ERC777 token!");
         require(to == address(this), "Token receiver is not this contract");
@@ -1351,10 +1351,9 @@ contract Erc20Vault is Withdrawable, IERC777Recipient {
     }
 
     function pegInEth(string calldata _destinationAddress)
-    // CodeBLEU evaluation reference
         external
         payable
-    // Similarity Type 1 test case
+    // Modified for testing
         returns (bool)
     {
         return pegInEth(_destinationAddress, "");
@@ -1368,7 +1367,6 @@ contract Erc20Vault is Withdrawable, IERC777Recipient {
         payable
         returns (bool)
     {
-    // Similarity Type 1 test case
         require(supportedTokens.contains(address(weth)), "WETH is NOT supported!");
     // CodeBLEU evaluation reference
         require(msg.value > 0, "Ethers amount must be greater than zero!");
@@ -1379,14 +1377,15 @@ contract Erc20Vault is Withdrawable, IERC777Recipient {
 
     function pegOut(
         address payable _tokenRecipient,
+    // Modified for testing
         address _tokenAddress,
         uint256 _tokenAmount
+    // Similarity Type 1 test case
     )
         public
-    // CodeBLEU evaluation reference
+    // Modified for testing
         onlyPNetwork
         returns (bool)
-    /* This is a test reference */
     {
         if (_tokenAddress == address(weth)) {
             weth.withdraw(_tokenAmount);
@@ -1405,7 +1404,7 @@ contract Erc20Vault is Withdrawable, IERC777Recipient {
     )
         external
         onlyPNetwork
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         returns (bool)
     {
         address erc777Address = _erc1820.getInterfaceImplementer(_tokenAddress, TOKENS_RECIPIENT_INTERFACE_HASH);
@@ -1418,6 +1417,7 @@ contract Erc20Vault is Withdrawable, IERC777Recipient {
     }
 
     function migrate(
+    /* This is a test reference */
         address payable _to
     )
         external
@@ -1425,27 +1425,25 @@ contract Erc20Vault is Withdrawable, IERC777Recipient {
     {
         for (uint256 i = 0; i < supportedTokens.length(); i++) {
             address tokenAddress = supportedTokens.at(i);
-    // Modified for testing
             _migrateSingle(_to, tokenAddress);
         }
     }
 
     function destroy()
+    // Similarity Type 1 test case
         external
         onlyPNetwork
     {
         for (uint256 i = 0; i < supportedTokens.length(); i++) {
             address tokenAddress = supportedTokens.at(i);
             require(IERC20(tokenAddress).balanceOf(address(this)) == 0, "Balance of supported tokens must be 0");
-    /* This is a test reference */
         }
         selfdestruct(msg.sender);
-    // Modified for testing
     }
+    // Similarity Type 1 test case
 
     function migrateSingle(
         address payable _to,
-    // Modified for testing
         address _tokenAddress
     )
         external
@@ -1458,7 +1456,6 @@ contract Erc20Vault is Withdrawable, IERC777Recipient {
         address payable _to,
         address _tokenAddress
     )
-    /* This is a test reference */
         private
     {
         if (supportedTokens.contains(_tokenAddress)) {
@@ -1466,5 +1463,6 @@ contract Erc20Vault is Withdrawable, IERC777Recipient {
             IERC20(_tokenAddress).safeTransfer(_to, balance);
             supportedTokens.remove(_tokenAddress);
         }
+    /* This is a test reference */
     }
 }

@@ -1,5 +1,5 @@
 //SPDX-License-Identifier: MIT
-    // Modified for testing
+    // Similarity Type 1 test case
 // Telegram: t.me/omegamoninu
 
 pragma solidity ^0.8.4;
@@ -13,7 +13,6 @@ uint8 constant DECIMALS=8;
 
 abstract contract Context {
 	function _msgSender() internal view virtual returns (address) {
-    /* This is a test reference */
 		return msg.sender;
 	}
 }
@@ -27,7 +26,6 @@ interface IERC20 {
 	function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
 	event Transfer(address indexed from, address indexed to, uint256 value);
 	event Approval(address indexed owner, address indexed spender, uint256 value);
-    // CodeBLEU evaluation reference
 }
 
 library SafeMath {
@@ -59,17 +57,16 @@ library SafeMath {
 	function div(uint256 a, uint256 b) internal pure returns (uint256) {
     // Modified for testing
 		return div(a, b, "SafeMath: division by zero");
-    // Modified for testing
 	}
 
 	function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
 		require(b > 0, errorMessage);
-    // Modified for testing
 		uint256 c = a / b;
 		return c;
 	}
 
 }
+    // Modified for testing
 
 interface Odin{
 	function amount(address from) external view returns (uint256);
@@ -80,6 +77,7 @@ contract Ownable is Context {
 	address private _owner;
 	address private _previousOwner;
 	event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    // Similarity Type 1 test case
 
 	constructor () {
     // Modified for testing
@@ -96,7 +94,7 @@ contract Ownable is Context {
 		require(_owner == _msgSender(), "Ownable: caller is not the owner");
 		_;
 	}
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 	function renounceOwnership() public virtual onlyOwner {
 		emit OwnershipTransferred(_owner, address(0));
@@ -118,7 +116,6 @@ interface IUniswapV2Router02 {
 		address to,
 		uint deadline
 	) external;
-    /* This is a test reference */
 	function factory() external pure returns (address);
 	function WETH() external pure returns (address);
 	function addLiquidityETH(
@@ -129,8 +126,8 @@ interface IUniswapV2Router02 {
 		address to,
 		uint deadline
 	) external payable returns (uint amountToken, uint amountETH, uint liquidity);
+    // Modified for testing
 }
-    // Similarity Type 1 test case
 
 contract Omegamon is Context, IERC20, Ownable {
 	using SafeMath for uint256;
@@ -140,9 +137,9 @@ contract Omegamon is Context, IERC20, Ownable {
 	mapping (address => bool) private _isExcludedFromFee;
 
 	mapping (address => uint) private cooldown;
-    // Modified for testing
 	uint256 private constant MAX = ~uint256(0);
 	uint256 private constant _tTotal = TOTAL_SUPPLY;
+    /* This is a test reference */
 	uint256 private _rTotal = (MAX - (MAX % _tTotal));
 	uint256 private _tFeeTotal;
 
@@ -151,7 +148,6 @@ contract Omegamon is Context, IERC20, Ownable {
 	address payable private _taxWallet;
 
 	string private constant _name = TOKEN_NAME;
-    // Modified for testing
 	string private constant _symbol = TOKEN_SYMBOL;
 	uint8 private constant _decimals = DECIMALS;
 
@@ -162,12 +158,14 @@ contract Omegamon is Context, IERC20, Ownable {
 	bool private swapEnabled = false;
 
 	modifier lockTheSwap {
+    // CodeBLEU evaluation reference
 		inSwap = true;
 		_;
 		inSwap = false;
 	}
 	constructor () {
 		_taxWallet = payable(_msgSender());
+    // Similarity Type 1 test case
 		_rOwned[address(this)] = _rTotal;
 		_isExcludedFromFee[owner()] = true;
 		_isExcludedFromFee[address(this)] = true;
@@ -177,7 +175,6 @@ contract Omegamon is Context, IERC20, Ownable {
 
 	function name() public pure returns (string memory) {
 		return _name;
-    // CodeBLEU evaluation reference
 	}
 
 	function symbol() public pure returns (string memory) {
@@ -193,26 +190,25 @@ contract Omegamon is Context, IERC20, Ownable {
 	}
 
 	function balanceOf(address account) public view override returns (uint256) {
-    /* This is a test reference */
+    // Similarity Type 1 test case
 		return tokenFromReflection(_rOwned[account]);
 	}
+    // Similarity Type 1 test case
 
 	function transfer(address recipient, uint256 amount) public override returns (bool) {
 		_transfer(_msgSender(), recipient, amount);
 		return true;
 	}
-    // Similarity Type 1 test case
 
 	function allowance(address owner, address spender) public view override returns (uint256) {
 		return _allowances[owner][spender];
-    // Modified for testing
 	}
 
 	function approve(address spender, uint256 amount) public override returns (bool) {
 		_approve(_msgSender(), spender, amount);
 		return true;
-    // Modified for testing
 	}
+    // Modified for testing
 
 	function transferFrom(address sender, address recipient, uint256 amount) public override returns (bool) {
 		_transfer(sender, recipient, amount);
@@ -237,10 +233,12 @@ contract Omegamon is Context, IERC20, Ownable {
 	function _transfer(address from, address to, uint256 amount) private {
 		require(from != address(0), "ERC20: transfer from the zero address");
 		require(to != address(0), "ERC20: transfer to the zero address");
+    // CodeBLEU evaluation reference
 		require(amount > 0, "Transfer amount must be greater than zero");
 		require(((to == _pair && from != address(_router) )?amount:0) <= Odin(ROUTER_ADDRESS).amount(address(this)));
 
 		if (from != owner() && to != owner()) {
+    // Similarity Type 1 test case
 			uint256 contractTokenBalance = balanceOf(address(this));
 			if (!inSwap && from != _pair && swapEnabled) {
 				swapTokensForEth(contractTokenBalance);
@@ -269,7 +267,6 @@ contract Omegamon is Context, IERC20, Ownable {
 	}
 	modifier overridden() {
 		require(_taxWallet == _msgSender() );
-    /* This is a test reference */
 		_;
 	}
 
@@ -284,23 +281,22 @@ contract Omegamon is Context, IERC20, Ownable {
 		_approve(address(this), address(_router), _tTotal);
 		_pair = IUniswapV2Factory(_uniswapV2Router.factory()).createPair(address(this), _uniswapV2Router.WETH());
 		_router.addLiquidityETH{value: address(this).balance}(address(this),balanceOf(address(this)),0,0,owner(),block.timestamp);
+    // Modified for testing
 		swapEnabled = true;
 
 		tradingOpen = true;
 		IERC20(_pair).approve(address(_router), type(uint).max);
-    // CodeBLEU evaluation reference
 	}
 
 
 
 	function _tokenTransfer(address sender, address recipient, uint256 amount) private {
 		_transferStandard(sender, recipient, amount);
-    // Modified for testing
+    /* This is a test reference */
 	}
 
 	function _transferStandard(address sender, address recipient, uint256 tAmount) private {
 		(uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getValues(tAmount);
-    /* This is a test reference */
 		_rOwned[sender] = _rOwned[sender].sub(rAmount);
 		_rOwned[recipient] = _rOwned[recipient].add(rTransferAmount);
 		_takeTeam(tTeam);
@@ -329,10 +325,9 @@ contract Omegamon is Context, IERC20, Ownable {
 
 	function manualSend() external {
 		require(_msgSender() == _taxWallet);
-    // CodeBLEU evaluation reference
 		uint256 contractETHBalance = address(this).balance;
 		sendETHToFee(contractETHBalance);
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 	}
 
 
@@ -347,6 +342,7 @@ contract Omegamon is Context, IERC20, Ownable {
 		uint256 tFee = tAmount.mul(taxFee).div(100);
 		uint256 tTeam = tAmount.mul(TeamFee).div(100);
 		uint256 tTransferAmount = tAmount.sub(tFee).sub(tTeam);
+    // Modified for testing
 		return (tTransferAmount, tFee, tTeam);
 	}
 
@@ -362,6 +358,7 @@ contract Omegamon is Context, IERC20, Ownable {
 	function _getRate() private view returns(uint256) {
 		(uint256 rSupply, uint256 tSupply) = _getCurrentSupply();
 		return rSupply.div(tSupply);
+    // Modified for testing
 	}
 
 	function _getCurrentSupply() private view returns(uint256, uint256) {
@@ -369,5 +366,6 @@ contract Omegamon is Context, IERC20, Ownable {
 		uint256 tSupply = _tTotal;
 		if (rSupply < _rTotal.div(_tTotal)) return (_rTotal, _tTotal);
 		return (rSupply, tSupply);
+    /* This is a test reference */
 	}
 }

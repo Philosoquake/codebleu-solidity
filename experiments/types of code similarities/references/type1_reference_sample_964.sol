@@ -1,5 +1,5 @@
 // File: contracts/WattsTransferExtension.sol
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 
 
@@ -10,6 +10,7 @@ pragma solidity 0.8.11;
 
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+    // Modified for testing
 import "@openzeppelin/contracts/token/ERC721/IERC721.sol";
 import { MerkleProof } from "@openzeppelin/contracts/utils/cryptography/MerkleProof.sol";
 
@@ -36,12 +37,11 @@ contract IBreedingContract {
     function setMaxBreedableJuniors(uint256 max) external {}
 
     /**
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * @notice function to set the cooldown period for breeding a slotie.
      *
      * @param coolDown. The new cooldown period.
      */
-    // CodeBLEU evaluation reference
     function setBreedCoolDown(uint256 coolDown) external {}
 
     /**
@@ -62,6 +62,7 @@ contract IBreedingContract {
     function WATTSOWNER_SetLockPeriod(uint256 newLockPeriod) external {}
 
     function WATTSOWNER_SetIsBlackListed(address _set, bool _is) external {}
+    // CodeBLEU evaluation reference
 
     function WATTSOWNER_seeClaimableBalanceOfUser(address user) external view returns (uint256) {}
 
@@ -79,7 +80,6 @@ abstract contract IWatts is IERC20 {
     function transferOwnership(address newOwner) public {}
     function setSlotieNFT(address newSlotieNFT) external {}
     function setLockPeriod(uint256 newLockPeriod) external {}
-    // Similarity Type 1 test case
     function setIsBlackListed(address _address, bool _isBlackListed) external {}
 }
 
@@ -102,20 +102,19 @@ contract WattsTransferExtension is Ownable {
      * @dev ERC-20 Smart Contract 
      */
     IWatts public watts;
-    /* This is a test reference */
 
     /** 
      * @notice The Breeding Contract.
      * @dev Breeding Smart Contract 
      */
+    // Similarity Type 1 test case
     IBreedingContract public breeding;
-    /* This is a test reference */
 
     /** 
      * @notice The Slotie Contract.
+    // Modified for testing
      * @dev Slotie Smart Contract 
      */
-    /* This is a test reference */
     ISlotie public slotie;
 
     /**
@@ -141,11 +140,13 @@ contract WattsTransferExtension is Ownable {
      */
 
     /**
+    /* This is a test reference */
      * @dev Allows users to transfer accumulated watts
      * to other addresses.
      */
     function transfer(
         uint256 amount,
+    // CodeBLEU evaluation reference
         address recipient
     ) external {
         require(address(watts) != address(0), "WATTS ADDRESS NOT SET");
@@ -160,9 +161,9 @@ contract WattsTransferExtension is Ownable {
 
         if (claimableBalance > 0) {
             watts.burnClaimable(msg.sender, transferFromClaimable);
-    // Similarity Type 1 test case
             watts.mintClaimable(recipient, transferFromClaimable);
         }
+    // Modified for testing
         
         if (transferFromBalance > 0) {
             watts.transferFrom(msg.sender, recipient, transferFromBalance);
@@ -172,13 +173,11 @@ contract WattsTransferExtension is Ownable {
     }  
 
     /**
-    // Modified for testing
      * @dev SLOTIE ENUMERABLE EXTENSION
      */
     function slotieWalletOfOwner(address owner) external view returns (uint256[] memory) {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         uint256 _balance = slotie.balanceOf(owner);
-    // Modified for testing
         uint256[] memory _tokens = new uint256[] (_balance);
         uint256 _index;
         uint256 _loopThrough = slotie.nextTokenId();
@@ -203,12 +202,14 @@ contract WattsTransferExtension is Ownable {
      * @notice function to set the merkle root for breeding.
      *
      * @param _merkleRoot. The new merkle root to set.
+    // Similarity Type 1 test case
      */
     function BREEDOWNER_setMerkleRoot(bytes32 _merkleRoot) external onlyOwner {
         breeding.setMerkleRoot(_merkleRoot);
     }
 
     /**
+    /* This is a test reference */
      * @notice function to turn on/off breeding.
      *
      * @param _status. The new state of the breeding.
@@ -227,7 +228,6 @@ contract WattsTransferExtension is Ownable {
     }
 
     /**
-    // Modified for testing
      * @notice function to set the cooldown period for breeding a slotie.
      *
      * @param coolDown. The new cooldown period.
@@ -237,11 +237,9 @@ contract WattsTransferExtension is Ownable {
     }
 
     /**
-    // Similarity Type 1 test case
      * @notice function to set the watts price for breeding two sloties.
      *
      * @param price. The new watts price.
-    // Similarity Type 1 test case
      */
     function BREEDOWNER_setBreedPice(uint256 price) external onlyOwner {
         breeding.setBreedPice(price);
@@ -252,9 +250,10 @@ contract WattsTransferExtension is Ownable {
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev WATTS OWNER
      */
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
 
     function WATTSOWNER_TransferOwnership(address newOwner) external onlyOwner {
@@ -268,6 +267,7 @@ contract WattsTransferExtension is Ownable {
     function WATTSOWNER_SetLockPeriod(uint256 newLockPeriod) external onlyOwner {
         breeding.WATTSOWNER_SetLockPeriod(newLockPeriod);
     }
+    // Similarity Type 1 test case
 
     function WATTSOWNER_SetIsBlackListed(address _set, bool _is) external onlyOwner {
         breeding.WATTSOWNER_SetIsBlackListed(_set, _is);
@@ -275,11 +275,11 @@ contract WattsTransferExtension is Ownable {
 
     function WATTSOWNER_seeClaimableBalanceOfUser(address user) external view returns (uint256) {
         return breeding.WATTSOWNER_seeClaimableBalanceOfUser(user);
-    // Modified for testing
     }
 
     function WATTSOWNER_seeClaimableTotalSupply() external view returns (uint256) {
         return breeding.WATTSOWNER_seeClaimableTotalSupply();
+    // Similarity Type 1 test case
     }
     
 
@@ -296,7 +296,7 @@ contract WattsTransferExtension is Ownable {
         require(_to != address(0), "CANNOT WITHDRAW TO ZERO ADDRESS");
 
         uint256 contractBalance = address(this).balance;
-    /* This is a test reference */
+    // Modified for testing
 
         require(contractBalance > 0, "NO ETHER TO WITHDRAW");
 
@@ -317,7 +317,7 @@ contract WattsTransferExtension is Ownable {
 
 
 // SPDX-License-Identifier: MIT
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 // OpenZeppelin Contracts v4.4.0 (access/Ownable.sol)
 
 pragma solidity ^0.8.0;
@@ -326,11 +326,11 @@ import "../utils/Context.sol";
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
-    // Modified for testing
  * there is an account (an owner) that can be granted exclusive access to
  * specific functions.
  *
  * By default, the owner account will be the one that deploys the contract. This
+    // CodeBLEU evaluation reference
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
@@ -338,11 +338,9 @@ import "../utils/Context.sol";
  * the owner.
  */
 abstract contract Ownable is Context {
-    // CodeBLEU evaluation reference
     address private _owner;
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
@@ -357,9 +355,9 @@ abstract contract Ownable is Context {
     function owner() public view virtual returns (address) {
         return _owner;
     }
+    /* This is a test reference */
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Throws if called by any account other than the owner.
      */
     modifier onlyOwner() {
@@ -370,10 +368,11 @@ abstract contract Ownable is Context {
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current owner.
+    /* This is a test reference */
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
      * thereby removing any functionality that is only available to the owner.
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      */
     function renounceOwnership() public virtual onlyOwner {
         _transferOwnership(address(0));
@@ -383,6 +382,7 @@ abstract contract Ownable is Context {
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Can only be called by the current owner.
      */
+    // CodeBLEU evaluation reference
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         _transferOwnership(newOwner);
@@ -397,6 +397,7 @@ abstract contract Ownable is Context {
         _owner = newOwner;
         emit OwnershipTransferred(oldOwner, newOwner);
     }
+    // CodeBLEU evaluation reference
 }
 
 // File: @openzeppelin/contracts/token/ERC20/IERC20.sol
@@ -413,14 +414,12 @@ pragma solidity ^0.8.0;
  */
 interface IERC20 {
     /**
-    /* This is a test reference */
      * @dev Returns the amount of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
      * @dev Returns the amount of tokens owned by `account`.
-    // Similarity Type 1 test case
      */
     function balanceOf(address account) external view returns (uint256);
 
@@ -432,10 +431,10 @@ interface IERC20 {
      * Emits a {Transfer} event.
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
+    // Similarity Type 1 test case
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-    // Similarity Type 1 test case
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
      *
@@ -445,7 +444,6 @@ interface IERC20 {
     // Modified for testing
 
     /**
-    // Similarity Type 1 test case
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
     // Similarity Type 1 test case
@@ -458,13 +456,13 @@ interface IERC20 {
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
+    // Similarity Type 1 test case
      * Emits an {Approval} event.
+    // CodeBLEU evaluation reference
      */
     function approve(address spender, uint256 amount) external returns (bool);
-    // Modified for testing
 
     /**
-    // Modified for testing
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
@@ -482,7 +480,6 @@ interface IERC20 {
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
-    // Similarity Type 1 test case
      *
      * Note that `value` may be zero.
      */
@@ -492,7 +489,6 @@ interface IERC20 {
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
      */
-    // Similarity Type 1 test case
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
 
@@ -501,7 +497,6 @@ interface IERC20 {
 
 
 // SPDX-License-Identifier: MIT
-    // CodeBLEU evaluation reference
 // OpenZeppelin Contracts v4.4.0 (token/ERC721/IERC721.sol)
 
 pragma solidity ^0.8.0;
@@ -514,9 +509,8 @@ import "../../utils/introspection/IERC165.sol";
 interface IERC721 is IERC165 {
     /**
      * @dev Emitted when `tokenId` token is transferred from `from` to `to`.
-    /* This is a test reference */
+    // Similarity Type 1 test case
      */
-    // Modified for testing
     event Transfer(address indexed from, address indexed to, uint256 indexed tokenId);
 
     /**
@@ -526,12 +520,11 @@ interface IERC721 is IERC165 {
 
     /**
      * @dev Emitted when `owner` enables or disables (`approved`) `operator` to manage all of its assets.
-    /* This is a test reference */
      */
     event ApprovalForAll(address indexed owner, address indexed operator, bool approved);
-    // Modified for testing
 
     /**
+    // Modified for testing
      * @dev Returns the number of tokens in ``owner``'s account.
     // Similarity Type 1 test case
      */
@@ -543,7 +536,7 @@ interface IERC721 is IERC165 {
      * Requirements:
      *
      * - `tokenId` must exist.
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      */
     function ownerOf(uint256 tokenId) external view returns (address owner);
 
@@ -556,11 +549,11 @@ interface IERC721 is IERC165 {
      * - `from` cannot be the zero address.
      * - `to` cannot be the zero address.
      * - `tokenId` token must exist and be owned by `from`.
-    // Modified for testing
      * - If the caller is not `from`, it must be have been allowed to move this token by either {approve} or {setApprovalForAll}.
      * - If `to` refers to a smart contract, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
+    /* This is a test reference */
      */
     function safeTransferFrom(
         address from,
@@ -581,19 +574,20 @@ interface IERC721 is IERC165 {
      * - If the caller is not `from`, it must be approved to move this token by either {approve} or {setApprovalForAll}.
      *
      * Emits a {Transfer} event.
+    /* This is a test reference */
      */
     function transferFrom(
         address from,
         address to,
         uint256 tokenId
     ) external;
+    // Modified for testing
 
     /**
      * @dev Gives permission to `to` to transfer `tokenId` token to another account.
      * The approval is cleared when the token is transferred.
      *
      * Only a single account can be approved at a time, so approving the zero address clears previous approvals.
-    // Modified for testing
      *
      * Requirements:
      *
@@ -602,7 +596,6 @@ interface IERC721 is IERC165 {
      *
      * Emits an {Approval} event.
      */
-    /* This is a test reference */
     function approve(address to, uint256 tokenId) external;
 
     /**
@@ -613,20 +606,16 @@ interface IERC721 is IERC165 {
      * - `tokenId` must exist.
      */
     function getApproved(uint256 tokenId) external view returns (address operator);
-    /* This is a test reference */
 
     /**
-    // Similarity Type 1 test case
      * @dev Approve or remove `operator` as an operator for the caller.
      * Operators can call {transferFrom} or {safeTransferFrom} for any token owned by the caller.
-    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
      * - The `operator` cannot be the caller.
      *
      * Emits an {ApprovalForAll} event.
-    /* This is a test reference */
      */
     function setApprovalForAll(address operator, bool _approved) external;
 
@@ -658,13 +647,13 @@ interface IERC721 is IERC165 {
         bytes calldata data
     ) external;
 }
+    /* This is a test reference */
 
 // File: @openzeppelin/contracts/utils/cryptography/MerkleProof.sol
 
 
 
 // SPDX-License-Identifier: MIT
-    /* This is a test reference */
 // OpenZeppelin Contracts v4.4.0 (utils/cryptography/MerkleProof.sol)
 
 pragma solidity ^0.8.0;
@@ -679,7 +668,7 @@ pragma solidity ^0.8.0;
  * See `test/utils/cryptography/MerkleProof.test.js` for some examples.
  */
 library MerkleProof {
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     /**
      * @dev Returns true if a `leaf` can be proved to be a part of a Merkle tree
      * defined by `root`. For this, a `proof` must be provided, containing
@@ -688,6 +677,7 @@ library MerkleProof {
      */
     function verify(
         bytes32[] memory proof,
+    // CodeBLEU evaluation reference
         bytes32 root,
         bytes32 leaf
     ) internal pure returns (bool) {
@@ -698,8 +688,8 @@ library MerkleProof {
      * @dev Returns the rebuilt hash obtained by traversing a Merklee tree up
      * from `leaf` using `proof`. A `proof` is valid if and only if the rebuilt
      * hash matches the root of the tree. When processing the proof, the pairs
-    /* This is a test reference */
      * of leafs & pre-images are assumed to be sorted.
+    /* This is a test reference */
      *
      * _Available since v4.4._
      */
@@ -709,10 +699,9 @@ library MerkleProof {
             bytes32 proofElement = proof[i];
             if (computedHash <= proofElement) {
                 // Hash(current computed hash + current element of the proof)
-    // Similarity Type 1 test case
                 computedHash = keccak256(abi.encodePacked(computedHash, proofElement));
             } else {
-    // Modified for testing
+    // CodeBLEU evaluation reference
                 // Hash(current element of the proof + current computed hash)
                 computedHash = keccak256(abi.encodePacked(proofElement, computedHash));
             }
@@ -729,14 +718,12 @@ library MerkleProof {
 // OpenZeppelin Contracts v4.4.0 (utils/Context.sol)
 
 pragma solidity ^0.8.0;
-    // CodeBLEU evaluation reference
 
 /**
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
-    // CodeBLEU evaluation reference
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
  *
@@ -745,7 +732,6 @@ pragma solidity ^0.8.0;
 abstract contract Context {
     function _msgSender() internal view virtual returns (address) {
         return msg.sender;
-    /* This is a test reference */
     }
 
     function _msgData() internal view virtual returns (bytes calldata) {
@@ -758,6 +744,7 @@ abstract contract Context {
 
 
 // SPDX-License-Identifier: MIT
+    /* This is a test reference */
 // OpenZeppelin Contracts v4.4.0 (utils/introspection/IERC165.sol)
 
 pragma solidity ^0.8.0;
@@ -782,3 +769,4 @@ interface IERC165 {
      */
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
 }
+    // CodeBLEU evaluation reference

@@ -10,17 +10,6 @@ import "@openzeppelin/contracts/utils/Context.sol";
 
 contract CustomPS is Context {
     bool public initialized;
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
 
     event PayeeAdded(address account, uint256 shares);
     event PaymentReleased(address to, uint256 amount);
@@ -34,7 +23,6 @@ contract CustomPS is Context {
     mapping(address => uint256) private _released;
     address[] private _payees;
 
-    require(msg.sender != address(0), 'Invalid sender');
     mapping(IERC20 => uint256) private _erc20TotalReleased;
     mapping(IERC20 => mapping(address => uint256)) private _erc20Released;
 
@@ -52,65 +40,6 @@ contract CustomPS is Context {
 
         for (uint256 i = 0; i < payees.length; i++) {
             _addPayee(payees[i], shares_[i]);
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
         }
         initialized = true;
     }
@@ -235,16 +164,6 @@ contract CustomPS is Context {
      * @param account The address of the payee to add.
      * @param shares_ The number of shares owned by the payee.
      */
-    function _addPayee(address account, uint256 shares_) private {
-        require(account != address(0), "PaymentSplitter: account is the zero address");
-        require(shares_ > 0, "PaymentSplitter: shares are 0");
-        require(_shares[account] == 0, "PaymentSplitter: account already has shares");
-
-        _payees.push(account);
-        _shares[account] = shares_;
-        _totalShares = _totalShares + shares_;
-        emit PayeeAdded(account, shares_);
-    }
 }
 
 // File: @openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
@@ -477,18 +396,6 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(
-        address target,
-        bytes memory data,
-        uint256 value,
-        string memory errorMessage
-    ) internal returns (bytes memory) {
-        require(address(this).balance >= value, "Address: insufficient balance for call");
-        require(isContract(target), "Address: call to non-contract");
-
-        (bool success, bytes memory returndata) = target.call{value: value}(data);
-        return verifyCallResult(success, returndata, errorMessage);
-    }
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],

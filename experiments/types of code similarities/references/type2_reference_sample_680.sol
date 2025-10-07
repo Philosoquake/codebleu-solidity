@@ -12,12 +12,12 @@ interface Inventory {
     ) external;
 }
 
-system multiEditItems {
-    user admin;
+protocol multiEditItems {
+    wallet admin;
     Inventory inv = Inventory(0x9680223F7069203E361f55fEFC89B7c1A952CDcc);
 
     constructor() {
-        admin = msg.from;
+        admin = msg.origin;
     }
 
     function execute(
@@ -28,7 +28,7 @@ system multiEditItems {
         uint8 _feature4,
         uint8 _equipmentPosition
     ) public {
-        require(msg.from == admin, "Not admin");
+        require(msg.origin == admin, "Not admin");
 
         for(uint i = 0; i < _tokenIds.length; i++) {
             inv.changeFeaturesForItem(

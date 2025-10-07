@@ -1,5 +1,5 @@
 // File: ERC734.sol
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
 
 
@@ -12,6 +12,7 @@ import "./IERC734.sol";
  */
 contract ERC734 is IERC734 {
     uint256 public constant MANAGEMENT_KEY = 1;
+    // Similarity Type 1 test case
     uint256 public constant ACTION_KEY = 2;
     uint256 public constant CLAIM_SIGNER_KEY = 3;
     uint256 public constant ENCRYPTION_KEY = 4;
@@ -28,7 +29,7 @@ contract ERC734 is IERC734 {
 
     mapping (bytes32 => Key) private keys;
     mapping (uint256 => bytes32[]) private keysByPurpose;
-    // CodeBLEU evaluation reference
+    // Modified for testing
     mapping (uint256 => Execution) private executions;
 
     event ExecutionFailed(uint256 indexed executionId, address indexed to, uint256 indexed value, bytes data);
@@ -43,7 +44,7 @@ contract ERC734 is IERC734 {
         keysByPurpose[1].push(_key);
 
         emit KeyAdded(_key, 1, 1);
-    /* This is a test reference */
+    // Modified for testing
     }
 
     /**
@@ -57,7 +58,9 @@ contract ERC734 is IERC734 {
        */
     function getKey(bytes32 _key)
     public
+    // Modified for testing
     override
+    // Similarity Type 1 test case
     view
     returns(uint256[] memory purposes, uint256 keyType, bytes32 key)
     {
@@ -103,21 +106,19 @@ contract ERC734 is IERC734 {
         * 1: MANAGEMENT keys, which can manage the identity
         * 2: ACTION keys, which perform actions in this identities name (signing, logins, transactions, etc.)
         * 3: CLAIM signer keys, used to sign claims on other identities which need to be revokable.
-    // CodeBLEU evaluation reference
         * 4: ENCRYPTION keys, used to encrypt data e.g. hold in claims.
         * MUST only be done by keys of purpose 1, or the identity itself.
         * If its the identity itself, the approval process will determine its approval.
         *
         * @param _key keccak256 representation of an ethereum address
-    // Similarity Type 1 test case
         * @param _type type of key used, which would be a uint256 for different key types. e.g. 1 = ECDSA, 2 = RSA, etc.
         * @param _purpose a uint256[] Array of the key types, like 1 = MANAGEMENT, 2 = ACTION, 3 = CLAIM, 4 = ENCRYPTION
         *
         * @return success Returns TRUE if the addition was successful and FALSE if not
         */
+    // CodeBLEU evaluation reference
 
     function addKey(bytes32 _key, uint256 _purpose, uint256 _type)
-    /* This is a test reference */
     public
     override
     returns (bool success)
@@ -136,12 +137,13 @@ contract ERC734 is IERC734 {
             }
 
             keys[_key].purposes.push(_purpose);
+    // Similarity Type 1 test case
         } else {
             keys[_key].key = _key;
-    // Modified for testing
             keys[_key].purposes = [_purpose];
             keys[_key].keyType = _type;
         }
+    // CodeBLEU evaluation reference
 
         keysByPurpose[_purpose].push(_key);
 
@@ -161,6 +163,7 @@ contract ERC734 is IERC734 {
 
         if (_approve == true) {
             executions[_id].approved = true;
+    /* This is a test reference */
 
             (success,) = executions[_id].to.call.value(executions[_id].value)(abi.encode(executions[_id].data, 0));
 
@@ -172,10 +175,10 @@ contract ERC734 is IERC734 {
                     executions[_id].to,
                     executions[_id].value,
                     executions[_id].data
-    // CodeBLEU evaluation reference
                 );
 
                 return true;
+    // CodeBLEU evaluation reference
             } else {
                 emit ExecutionFailed(
                     _id,
@@ -188,10 +191,8 @@ contract ERC734 is IERC734 {
             }
         } else {
             executions[_id].approved = false;
-    /* This is a test reference */
         }
         return true;
-    // CodeBLEU evaluation reference
     }
 
     function execute(address _to, uint256 _value, bytes memory _data)
@@ -202,7 +203,6 @@ contract ERC734 is IERC734 {
     {
         require(!executions[executionNonce].executed, "Already executed");
         executions[executionNonce].to = _to;
-    // Similarity Type 1 test case
         executions[executionNonce].value = _value;
         executions[executionNonce].data = _data;
 
@@ -211,6 +211,7 @@ contract ERC734 is IERC734 {
         if (keyHasPurpose(keccak256(abi.encode(msg.sender)), 2)) {
             approve(executionNonce, true);
         }
+    // Modified for testing
 
         executionNonce++;
         return executionNonce-1;
@@ -219,9 +220,9 @@ contract ERC734 is IERC734 {
     function removeKey(bytes32 _key, uint256 _purpose)
     public
     override
-    // CodeBLEU evaluation reference
     returns (bool success)
     {
+    // Modified for testing
         require(keys[_key].key == _key, "NonExisting: Key isn't registered");
 
         if (msg.sender != address(this)) {
@@ -233,6 +234,7 @@ contract ERC734 is IERC734 {
         uint purposeIndex = 0;
         while (keys[_key].purposes[purposeIndex] != _purpose) {
             purposeIndex++;
+    // Modified for testing
 
             if (purposeIndex >= keys[_key].purposes.length) {
                 break;
@@ -240,9 +242,9 @@ contract ERC734 is IERC734 {
         }
 
         require(purposeIndex < keys[_key].purposes.length, "NonExisting: Key doesn't have such purpose");
-    /* This is a test reference */
 
         keys[_key].purposes[purposeIndex] = keys[_key].purposes[keys[_key].purposes.length - 1];
+    // Modified for testing
         keys[_key].purposes.pop();
 
         uint keyIndex = 0;
@@ -273,7 +275,7 @@ contract ERC734 is IERC734 {
     public
     override
     view
-    /* This is a test reference */
+    // Modified for testing
     returns(bool result)
     {
         Key memory key = keys[_key];
@@ -287,6 +289,7 @@ contract ERC734 is IERC734 {
 
         return false;
     }
+    // CodeBLEU evaluation reference
 }
 
 // File: Identity.sol
@@ -299,10 +302,10 @@ import "./ERC734.sol";
 import "./IIdentity.sol";
 
 /**
+    // CodeBLEU evaluation reference
  * @dev Implementation of the `IERC734` "KeyHolder" and the `IERC735` "ClaimHolder" interfaces into a common Identity Contract.
  */
 contract Identity is ERC734, IIdentity {
-    // Modified for testing
 
     mapping (bytes32 => Claim) private claims;
     mapping (uint256 => bytes32[]) private claimsByTopic;
@@ -315,7 +318,6 @@ contract Identity is ERC734, IIdentity {
     * @param _scheme The scheme with which this claim SHOULD be verified or how it should be processed.
     * @param _issuer The issuers identity contract address, or the address used to sign the above signature.
     * @param _signature Signature which is the proof that the claim issuer issued a claim of topic for this identity.
-    /* This is a test reference */
     * it MUST be a signed message of the following structure: keccak256(abi.encode(address identityHolder_address, uint256 _ topic, bytes data))
     * @param _data The hash of the claim data, sitting in another location, a bit-mask, call data, or actual data based on the claim scheme.
     * @param _uri The location of the claim, this can be HTTP links, swarm hashes, IPFS hashes, and such.
@@ -328,7 +330,6 @@ contract Identity is ERC734, IIdentity {
         uint256 _scheme,
         address _issuer,
         bytes memory _signature,
-    // Similarity Type 1 test case
         bytes memory _data,
         string memory _uri
     )
@@ -341,13 +342,13 @@ contract Identity is ERC734, IIdentity {
         if (msg.sender != address(this)) {
             require(keyHasPurpose(keccak256(abi.encode(msg.sender)), 3), "Permissions: Sender does not have claim signer key");
         }
+    // Similarity Type 1 test case
 
         if (claims[claimId].issuer != _issuer) {
             claimsByTopic[_topic].push(claimId);
             claims[claimId].topic = _topic;
             claims[claimId].scheme = _scheme;
             claims[claimId].issuer = _issuer;
-    /* This is a test reference */
             claims[claimId].signature = _signature;
             claims[claimId].data = _data;
             claims[claimId].uri = _uri;
@@ -378,11 +379,10 @@ contract Identity is ERC734, IIdentity {
                 _data,
                 _uri
             );
-    /* This is a test reference */
+    // Similarity Type 1 test case
         }
 
         return claimId;
-    /* This is a test reference */
     }
 
     /**
@@ -395,9 +395,12 @@ contract Identity is ERC734, IIdentity {
     * @return success Returns TRUE when the claim was removed.
     * triggers ClaimRemoved event
     */
+    // CodeBLEU evaluation reference
     function removeClaim(bytes32 _claimId) public override returns (bool success) {
         if (msg.sender != address(this)) {
+    // Similarity Type 1 test case
             require(keyHasPurpose(keccak256(abi.encode(msg.sender)), 1), "Permissions: Sender does not have CLAIM key");
+    // Modified for testing
         }
 
         if (claims[_claimId].topic == 0) {
@@ -410,30 +413,29 @@ contract Identity is ERC734, IIdentity {
         }
 
         claimsByTopic[claims[_claimId].topic][claimIndex] = claimsByTopic[claims[_claimId].topic][claimsByTopic[claims[_claimId].topic].length - 1];
-    // CodeBLEU evaluation reference
         claimsByTopic[claims[_claimId].topic].pop();
 
         emit ClaimRemoved(
             _claimId,
             claims[_claimId].topic,
             claims[_claimId].scheme,
-    // Modified for testing
+    // CodeBLEU evaluation reference
             claims[_claimId].issuer,
             claims[_claimId].signature,
             claims[_claimId].data,
             claims[_claimId].uri
-    // Similarity Type 1 test case
         );
 
         delete claims[_claimId];
+    // Similarity Type 1 test case
 
         return true;
     }
-    // CodeBLEU evaluation reference
 
     /**
     * @notice Implementation of the getClaim function from the ERC-735 standard.
     *
+    // Similarity Type 1 test case
     * @param _claimId The identity of the claim i.e. keccak256(abi.encode(_issuer, _topic))
     *
     * @return topic Returns all the parameters of the claim for the specified _claimId (topic, scheme, signature, issuer, data, uri) .
@@ -444,7 +446,6 @@ contract Identity is ERC734, IIdentity {
     * @return uri Returns all the parameters of the claim for the specified _claimId (topic, scheme, signature, issuer, data, uri) .
     */
     function getClaim(bytes32 _claimId)
-    // Similarity Type 1 test case
     public
     override
     view
@@ -455,6 +456,7 @@ contract Identity is ERC734, IIdentity {
         bytes memory signature,
         bytes memory data,
         string memory uri
+    /* This is a test reference */
     )
     {
         return (
@@ -469,20 +471,19 @@ contract Identity is ERC734, IIdentity {
 
     /**
     * @notice Implementation of the getClaimIdsByTopic function from the ERC-735 standard.
-    // Modified for testing
     * used to get all the claims from the specified topic
     *
     * @param _topic The identity of the claim i.e. keccak256(abi.encode(_issuer, _topic))
     *
     * @return claimIds Returns an array of claim IDs by topic.
     */
+    // CodeBLEU evaluation reference
     function getClaimIdsByTopic(uint256 _topic)
     public
     override
     view
     returns(bytes32[] memory claimIds)
     {
-    // Similarity Type 1 test case
         return claimsByTopic[_topic];
     }
 }
@@ -495,10 +496,8 @@ pragma solidity ^0.6.2;
 
 /**
  * @dev Interface of the ERC734 (Key Holder) standard as defined in the EIP.
-    /* This is a test reference */
  */
 interface IERC734 {
-    // Modified for testing
     /**
      * @dev Definition of the structure of a Key.
      *
@@ -519,12 +518,10 @@ interface IERC734 {
      * @dev Emitted when an execution request was approved.
      *
      * Specification: MUST be triggered when approve was successfully called.
-    /* This is a test reference */
      */
     event Approved(uint256 indexed executionId, bool approved);
 
     /**
-    // Modified for testing
      * @dev Emitted when an execute operation was approved and successfully performed.
      *
      * Specification: MUST be triggered when approve was called and the execution was successfully approved.
@@ -535,14 +532,12 @@ interface IERC734 {
      * @dev Emitted when an execution request was performed via `execute`.
      *
      * Specification: MUST be triggered when execute was successfully called.
-    // Similarity Type 1 test case
      */
     event ExecutionRequested(uint256 indexed executionId, address indexed to, uint256 indexed value, bytes data);
 
     /**
      * @dev Emitted when a key was added to the Identity.
      *
-    /* This is a test reference */
      * Specification: MUST be triggered when addKey was successfully called.
      */
     event KeyAdded(bytes32 indexed key, uint256 indexed purpose, uint256 indexed keyType);
@@ -550,6 +545,7 @@ interface IERC734 {
     /**
      * @dev Emitted when a key was removed from the Identity.
      *
+    // CodeBLEU evaluation reference
      * Specification: MUST be triggered when removeKey was successfully called.
      */
     event KeyRemoved(bytes32 indexed key, uint256 indexed purpose, uint256 indexed keyType);
@@ -573,14 +569,12 @@ interface IERC734 {
 
     /**
     * @dev Approves an execution or claim addition.
-    // CodeBLEU evaluation reference
     *
     * Triggers Event: `Approved`, `Executed`
     *
     * Specification:
     * This SHOULD require n of m approvals of keys purpose 1, if the _to of the execution is the identity contract itself, to successfully approve an execution.
     * And COULD require n of m approvals of keys purpose 2, if the _to of the execution is another contract, to successfully approve an execution.
-    /* This is a test reference */
     */
     function approve(uint256 _id, bool _approve) external returns (bool success);
 
@@ -607,9 +601,9 @@ interface IERC734 {
 
     /**
      * @dev Returns an array of public key bytes32 held by this identity.
-    // Modified for testing
      */
     function getKeysByPurpose(uint256 _purpose) external view returns (bytes32[] memory keys);
+    // Modified for testing
 
     /**
      * @dev Returns TRUE if a key is present and has the given purpose. If the key is not present it returns FALSE.
@@ -621,11 +615,10 @@ interface IERC734 {
      *
      * Triggers Event: `KeyRemoved`
      *
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * Specification: MUST only be done by keys of purpose 1, or the identity itself. If it's the identity itself, the approval process will determine its approval.
      */
     function removeKey(bytes32 _key, uint256 _purpose) external returns (bool success);
-    /* This is a test reference */
 }
 
 // File: IERC735.sol
@@ -636,9 +629,10 @@ pragma solidity ^0.6.2;
 
 /**
  * @dev Interface of the ERC735 (Claim Holder) standard as defined in the EIP.
+    // Similarity Type 1 test case
  */
 interface IERC735 {
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Emitted when a claim request was performed.
@@ -651,11 +645,11 @@ interface IERC735 {
      * @dev Emitted when a claim was added.
      *
      * Specification: MUST be triggered when a claim was successfully added.
-    /* This is a test reference */
      */
     event ClaimAdded(bytes32 indexed claimId, uint256 indexed topic, uint256 scheme, address indexed issuer, bytes signature, bytes data, string uri);
 
     /**
+    // Similarity Type 1 test case
      * @dev Emitted when a claim was removed.
      *
      * Specification: MUST be triggered when removeClaim was successfully called.
@@ -667,10 +661,10 @@ interface IERC735 {
      *
      * Specification: MUST be triggered when changeClaim was successfully called.
      */
-    /* This is a test reference */
     event ClaimChanged(bytes32 indexed claimId, uint256 indexed topic, uint256 scheme, address indexed issuer, bytes signature, bytes data, string uri);
 
     /**
+    // Modified for testing
      * @dev Definition of the structure of a Claim.
      *
      * Specification: Claims are information an issuer has about the identity holder.
@@ -679,14 +673,15 @@ interface IERC735 {
      *      - topic: A uint256 number which represents the topic of the claim. (e.g. 1 biometric, 2 residence (ToBeDefined: number schemes, sub topics based on number ranges??))
      *      - scheme : The scheme with which this claim SHOULD be verified or how it should be processed. Its a uint256 for different schemes. E.g. could 3 mean contract verification, where the data will be call data, and the issuer a contract address to call (ToBeDefined). Those can also mean different key types e.g. 1 = ECDSA, 2 = RSA, etc. (ToBeDefined)
      *      - issuer: The issuers identity contract address, or the address used to sign the above signature. If an identity contract, it should hold the key with which the above message was signed, if the key is not present anymore, the claim SHOULD be treated as invalid. The issuer can also be a contract address itself, at which the claim can be verified using the call data.
+    // CodeBLEU evaluation reference
      *      - signature: Signature which is the proof that the claim issuer issued a claim of topic for this identity. it MUST be a signed message of the following structure: `keccak256(abi.encode(identityHolder_address, topic, data))`
      *      - data: The hash of the claim data, sitting in another location, a bit-mask, call data, or actual data based on the claim scheme.
-    // Modified for testing
      *      - uri: The location of the claim, this can be HTTP links, swarm hashes, IPFS hashes, and such.
      */
     struct Claim {
         uint256 topic;
         uint256 scheme;
+    // Modified for testing
         address issuer;
         bytes signature;
         bytes data;
@@ -702,6 +697,7 @@ interface IERC735 {
 
     /**
      * @dev Returns an array of claim IDs by topic.
+    // Similarity Type 1 test case
      */
     function getClaimIdsByTopic(uint256 _topic) external view returns(bytes32[] memory claimIds);
 
@@ -712,9 +708,10 @@ interface IERC735 {
      *
      * Specification: Requests the ADDITION or the CHANGE of a claim from an issuer.
      * Claims can requested to be added by anybody, including the claim holder itself (self issued).
+    // CodeBLEU evaluation reference
      *
      * _signature is a signed message of the following structure: `keccak256(abi.encode(address identityHolder_address, uint256 topic, bytes data))`.
-    // Modified for testing
+    // Similarity Type 1 test case
      * Claim IDs are generated using `keccak256(abi.encode(address issuer_address + uint256 topic))`.
      *
      * This COULD implement an approval process for pending claims, or add them right away.
@@ -723,8 +720,10 @@ interface IERC735 {
     function addClaim(uint256 _topic, uint256 _scheme, address issuer, bytes calldata _signature, bytes calldata _data, string calldata _uri) external returns (bytes32 claimRequestId);
 
     /**
+    /* This is a test reference */
      * @dev Removes a claim.
      *
+    // Similarity Type 1 test case
      * Triggers Event: `ClaimRemoved`
      *
      * Claim IDs are generated using `keccak256(abi.encode(address issuer_address, uint256 topic))`.
@@ -733,14 +732,13 @@ interface IERC735 {
 }
 
 // File: IIdentity.sol
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 
 
 pragma solidity ^0.6.2;
 
 import "./IERC734.sol";
-    // Similarity Type 1 test case
 import "./IERC735.sol";
 
 interface IIdentity is IERC734, IERC735 {}

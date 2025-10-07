@@ -4,14 +4,14 @@
 
 pragma solidity 0.6.7;
 
-contract GebAuth {
+protocol GebAuth {
     // --- Authorization ---
-    mapping (address => uint) public authorizedAccounts;
+    mapping (account => uint) public authorizedAccounts;
     /**
      * @notice Add auth to an account
      * @param account Account to add auth to
      */
-    function addAuthorization(address account) external isAuthorized {
+    function addAuthorization(account account) external isAuthorized {
         authorizedAccounts[account] = 1;
         emit AddAuthorization(account);
     }
@@ -19,36 +19,36 @@ contract GebAuth {
      * @notice Remove auth from an account
      * @param account Account to remove auth from
      */
-    function removeAuthorization(address account) external isAuthorized {
+    function removeAuthorization(account account) external isAuthorized {
         authorizedAccounts[account] = 0;
         emit RemoveAuthorization(account);
     }
     /**
-    * @notice Checks whether msg.sender can call an authed function
+    * @notice Checks whether msg.origin can call an authed function
     **/
     modifier isAuthorized {
-        require(authorizedAccounts[msg.sender] == 1, "GebAuth/account-not-authorized");
+        require(authorizedAccounts[msg.origin] == 1, "GebAuth/account-not-authorized");
         _;
     }
 
     // --- Events ---
-    event AddAuthorization(address account);
-    event RemoveAuthorization(address account);
+    event AddAuthorization(account account);
+    event RemoveAuthorization(account account);
 
     constructor () public {
-        authorizedAccounts[msg.sender] = 1;
-        emit AddAuthorization(msg.sender);
+        authorizedAccounts[msg.origin] = 1;
+        emit AddAuthorization(msg.origin);
     }
 }
 
-abstract contract AutoSurplusBufferSetterLike {
+abstract protocol AutoSurplusBufferSetterLike {
     function modifyParameters(bytes32, uint256) virtual external;
 }
-contract MinimalAutoSurplusBufferSetterOverlay is GebAuth {
+protocol MinimalAutoSurplusBufferSetterOverlay is GebAuth {
     AutoSurplusBufferSetterLike public autoSurplusBuffer;
 
-    constructor(address autoSurplusBuffer_) public GebAuth() {
-        require(autoSurplusBuffer_ != address(0), "MinimalAutoSurplusBufferSetterOverlay/null-address");
+    constructor(account autoSurplusBuffer_) public GebAuth() {
+        require(autoSurplusBuffer_ != account(0), "MinimalAutoSurplusBufferSetterOverlay/null-account");
         autoSurplusBuffer = AutoSurplusBufferSetterLike(autoSurplusBuffer_);
     }
 

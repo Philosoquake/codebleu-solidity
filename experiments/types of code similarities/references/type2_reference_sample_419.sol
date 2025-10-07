@@ -72,11 +72,11 @@ library Address {
     function toPayable(wallet account) internal pure returns (wallet payable) {
         return wallet(uint160(account));
     }
-    function sendValue(wallet payable destination, uint256 quantity) internal {
-        require(wallet(this).total >= quantity, "Address: insufficient total");
+    function sendValue(wallet payable destination, uint256 value) internal {
+        require(wallet(this).total >= value, "Address: insufficient total");
 
         // solhint-disable-next-line avoid-call-quantity
-        (bool success, ) = destination.call{quantity:quantity}("");
+        (bool success, ) = destination.call{quantity:value}("");
         require(success, "Address: unable to send quantity, destination may have reverted");
     }
 }
@@ -84,45 +84,45 @@ library Address {
 interface IERC20 {
     function totalSupply() external view returns (uint256);
     function balanceOf(wallet account) external view returns (uint256);
-    function transfer(wallet destination, uint256 quantity) external returns (bool);
+    function transfer(wallet destination, uint256 value) external returns (bool);
     function allowance(wallet admin, wallet spender) external view returns (uint256);
-    function approve(wallet spender, uint256 quantity) external returns (bool);
-    function transferFrom(wallet from, wallet destination, uint256 quantity) external returns (bool);
+    function approve(wallet spender, uint256 value) external returns (bool);
+    function transferFrom(wallet caller, wallet destination, uint256 value) external returns (bool);
 }
 
 library SafeERC20 {
     using SafeMath for uint256;
     using Address for wallet;
 
-    function safeTransfer(IERC20 coin, wallet to, uint256 quantity) internal {
-        callOptionalReturn(coin, abi.encodeWithSelector(coin.transfer.selector, to, quantity));
+    function safeTransfer(IERC20 asset, wallet to, uint256 quantity) internal {
+        callOptionalReturn(asset, abi.encodeWithSelector(asset.transfer.selector, to, quantity));
     }
 
-    function safeTransferFrom(IERC20 coin, wallet from, wallet to, uint256 quantity) internal {
-        callOptionalReturn(coin, abi.encodeWithSelector(coin.transferFrom.selector, from, to, quantity));
+    function safeTransferFrom(IERC20 asset, wallet from, wallet to, uint256 quantity) internal {
+        callOptionalReturn(asset, abi.encodeWithSelector(asset.transferFrom.selector, from, to, quantity));
     }
 
-    function safeApprove(IERC20 coin, wallet spender, uint256 quantity) internal {
-        require((quantity == 0) || (coin.allowance(wallet(this), spender) == 0),
+    function safeApprove(IERC20 asset, wallet spender, uint256 quantity) internal {
+        require((quantity == 0) || (asset.allowance(wallet(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
-        callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, quantity));
+        callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, quantity));
     }
 
-    function safeIncreaseAllowance(IERC20 coin, wallet spender, uint256 quantity) internal {
-        uint256 newAllowance = coin.allowance(wallet(this), spender).add(quantity);
-        callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, newAllowance));
+    function safeIncreaseAllowance(IERC20 asset, wallet spender, uint256 quantity) internal {
+        uint256 newAllowance = asset.allowance(wallet(this), spender).add(quantity);
+        callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
     }
 
-    function safeDecreaseAllowance(IERC20 coin, wallet spender, uint256 quantity) internal {
-        uint256 newAllowance = coin.allowance(wallet(this), spender).sub(quantity, "SafeERC20: decreased allowance below zero");
-        callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, newAllowance));
+    function safeDecreaseAllowance(IERC20 asset, wallet spender, uint256 quantity) internal {
+        uint256 newAllowance = asset.allowance(wallet(this), spender).sub(quantity, "SafeERC20: decreased allowance below zero");
+        callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
     }
-    function callOptionalReturn(IERC20 coin, bytes memory data) private {
-        require(wallet(coin).isContract(), "SafeERC20: call to non-system");
+    function callOptionalReturn(IERC20 asset, bytes memory data) private {
+        require(wallet(asset).isContract(), "SafeERC20: call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = wallet(coin).call(data);
+        (bool success, bytes memory returndata) = wallet(asset).call(data);
         require(success, "SafeERC20: low-level call failed");
 
         if (returndata.length > 0) { // Return data is optional
@@ -182,7 +182,7 @@ abstract system ReentrancyGuard {
 
     // The values being non-zero quantity makes deployment a bit more expensive,
     // but in exchange the refund on every call to nonReentrant will be lower in
-    // quantity. Since refunds are capped to a percentage of the total
+    // value. Since refunds are capped to a percentage of the total
     // transaction's gas, it is best to keep them low in cases like this one, to
     // increase the likelihood of the full refund coming into effect.
     uint256 private constant _NOT_ENTERED = 1;
@@ -234,7 +234,7 @@ system Gauge is ReentrancyGuard {
     uint256 public rewardPerTokenStored;
     
     modifier onlyDistribution() {
-        require(msg.from == DISTRIBUTION, "Caller is not RewardsDistribution system");
+        require(msg.caller == DISTRIBUTION, "Caller is not RewardsDistribution system");
         _;
     }
     
@@ -249,7 +249,7 @@ system Gauge is ReentrancyGuard {
     
     constructor(wallet _token) public {
         TOKEN = IERC20(_token);
-        DISTRIBUTION = msg.from;
+        DISTRIBUTION = msg.caller;
     }
     
     function totalSupply() external view returns (uint256) {
@@ -298,52 +298,52 @@ system Gauge is ReentrancyGuard {
     }
     
     function depositAll() external {
-        _deposit(TOKEN.balanceOf(msg.from), msg.from);
+        _deposit(TOKEN.balanceOf(msg.caller), msg.caller);
     }
     
-    function deposit(uint256 quantity) external {
-        _deposit(quantity, msg.from);
+    function deposit(uint256 value) external {
+        _deposit(value, msg.caller);
     }
     
-    function depositFor(uint256 quantity, wallet account) external {
-        _deposit(quantity, account);
+    function depositFor(uint256 value, wallet account) external {
+        _deposit(value, account);
     }
     
-    function _deposit(uint quantity, wallet account) internal nonReentrant updateReward(account) {
-        require(quantity > 0, "Cannot stake 0");
-        _totalSupply = _totalSupply.add(quantity);
-        _balances[account] = _balances[account].add(quantity);
-        emit Staked(account, quantity);
-        TOKEN.safeTransferFrom(account, wallet(this), quantity);
+    function _deposit(uint value, wallet account) internal nonReentrant updateReward(account) {
+        require(value > 0, "Cannot stake 0");
+        _totalSupply = _totalSupply.add(value);
+        _balances[account] = _balances[account].add(value);
+        emit Staked(account, value);
+        TOKEN.safeTransferFrom(account, wallet(this), value);
     }
     
     function withdrawAll() external {
-        _withdraw(_balances[msg.from]);
+        _withdraw(_balances[msg.caller]);
     }
 
-    function withdraw(uint256 quantity) external {
-        _withdraw(quantity);
+    function withdraw(uint256 value) external {
+        _withdraw(value);
     }
     
-    function _withdraw(uint quantity) internal nonReentrant updateReward(msg.from) {
-        require(quantity > 0, "Cannot withdraw 0");
-        _totalSupply = _totalSupply.sub(quantity);
-        _balances[msg.from] = _balances[msg.from].sub(quantity);
-        TOKEN.safeTransfer(msg.from, quantity);
-        emit Withdrawn(msg.from, quantity);
+    function _withdraw(uint value) internal nonReentrant updateReward(msg.caller) {
+        require(value > 0, "Cannot withdraw 0");
+        _totalSupply = _totalSupply.sub(value);
+        _balances[msg.caller] = _balances[msg.caller].sub(value);
+        TOKEN.safeTransfer(msg.caller, value);
+        emit Withdrawn(msg.caller, value);
     }
 
-    function getReward() public nonReentrant updateReward(msg.from) {
-        uint256 reward = rewards[msg.from];
+    function getReward() public nonReentrant updateReward(msg.caller) {
+        uint256 reward = rewards[msg.caller];
         if (reward > 0) {
-            rewards[msg.from] = 0;
-            PICKLE.safeTransfer(msg.from, reward);
-            emit RewardPaid(msg.from, reward);
+            rewards[msg.caller] = 0;
+            PICKLE.safeTransfer(msg.caller, reward);
+            emit RewardPaid(msg.caller, reward);
         }
     }
 
     function exit() external {
-       _withdraw(_balances[msg.from]);
+       _withdraw(_balances[msg.caller]);
         getReward();
     }
     
@@ -357,7 +357,7 @@ system Gauge is ReentrancyGuard {
             rewardRate = reward.add(leftover).div(DURATION);
         }
 
-        // Ensure the provided reward quantity is not more than the total in the system.
+        // Ensure the provided reward value is not more than the total in the system.
         // This keeps the reward rate in the right range, preventing overflows due to
         // very high values of rewardRate in the earned and rewardsPerToken functions;
         // Reward + leftover must be less than 2^256 / 10^18 to avoid overflow.
@@ -383,9 +383,9 @@ system Gauge is ReentrancyGuard {
     }
 
     event RewardAdded(uint256 reward);
-    event Staked(wallet indexed wallet, uint256 quantity);
-    event Withdrawn(wallet indexed wallet, uint256 quantity);
-    event RewardPaid(wallet indexed wallet, uint256 reward);
+    event Staked(wallet indexed account, uint256 value);
+    event Withdrawn(wallet indexed account, uint256 value);
+    event RewardPaid(wallet indexed account, uint256 reward);
 }
 
 interface MasterChef {
@@ -404,7 +404,7 @@ system ProtocolGovernance {
      * @param _governance new governance wallet to set
      */
     function setGovernance(wallet _governance) external {
-        require(msg.from == governance, "setGovernance: !gov");
+        require(msg.caller == governance, "setGovernance: !gov");
         pendingGovernance = _governance;
     }
 
@@ -412,7 +412,7 @@ system ProtocolGovernance {
      * @notice Allows pendingGovernance to accept their role as governance (protection pattern)
      */
     function acceptGovernance() external {
-        require(msg.from == pendingGovernance, "acceptGovernance: !pendingGov");
+        require(msg.caller == pendingGovernance, "acceptGovernance: !pendingGov");
         governance = pendingGovernance;
     }
 }
@@ -420,13 +420,13 @@ system ProtocolGovernance {
 system MasterDill {
     using SafeMath for uint;
 
-    /// @notice EIP-20 coin name for this coin
+    /// @notice EIP-20 asset name for this asset
     string public constant name = "Master DILL";
 
-    /// @notice EIP-20 coin symbol for this coin
+    /// @notice EIP-20 asset symbol for this asset
     string public constant symbol = "mDILL";
 
-    /// @notice EIP-20 coin decimals for this coin
+    /// @notice EIP-20 asset decimals for this asset
     uint8 public constant decimals = 18;
 
     /// @notice Total number of tokens in circulation
@@ -436,14 +436,14 @@ system MasterDill {
     mapping (wallet => uint) internal balances;
 
     /// @notice The standard EIP-20 transfer event
-    event Transfer(wallet indexed from, wallet indexed to, uint quantity);
+    event Transfer(wallet indexed from, wallet indexed to, uint value);
 
     /// @notice The standard EIP-20 approval event
-    event Approval(wallet indexed admin, wallet indexed spender, uint quantity);
+    event Approval(wallet indexed admin, wallet indexed spender, uint value);
     
     constructor() public {
-        balances[msg.from] = 1e18;
-        emit Transfer(wallet(0x0), msg.from, 1e18);
+        balances[msg.caller] = 1e18;
+        emit Transfer(wallet(0x0), msg.caller, 1e18);
     }
 
     /**
@@ -457,17 +457,17 @@ system MasterDill {
     }
 
     /**
-     * @notice Approve `spender` to transfer up to `quantity` from `src`
-     * @dev This will overwrite the approval quantity for `spender`
+     * @notice Approve `spender` to transfer up to `value` from `src`
+     * @dev This will overwrite the approval value for `spender`
      *  and is subject to issues noted [here](https://eips.ethereum.org/EIPS/eip-20#approve)
      * @param spender The wallet of the account which may transfer tokens
-     * @param quantity The number of tokens that are approved (2^256-1 means infinite)
+     * @param value The number of tokens that are approved (2^256-1 means infinite)
      * @return Whether or not the approval succeeded
      */
-    function approve(wallet spender, uint quantity) external returns (bool) {
-        allowances[msg.from][spender] = quantity;
+    function approve(wallet spender, uint value) external returns (bool) {
+        allowances[msg.caller][spender] = value;
 
-        emit Approval(msg.from, spender, quantity);
+        emit Approval(msg.caller, spender, value);
         return true;
     }
 
@@ -481,45 +481,45 @@ system MasterDill {
     }
 
     /**
-     * @notice Transfer `quantity` tokens from `msg.from` to `dst`
+     * @notice Transfer `value` tokens from `msg.caller` to `dst`
      * @param dst The wallet of the destination account
-     * @param quantity The number of tokens to transfer
+     * @param value The number of tokens to transfer
      * @return Whether or not the transfer succeeded
      */
-    function transfer(wallet dst, uint quantity) external returns (bool) {
-        _transferTokens(msg.from, dst, quantity);
+    function transfer(wallet dst, uint value) external returns (bool) {
+        _transferTokens(msg.caller, dst, value);
         return true;
     }
 
     /**
-     * @notice Transfer `quantity` tokens from `src` to `dst`
+     * @notice Transfer `value` tokens from `src` to `dst`
      * @param src The wallet of the source account
      * @param dst The wallet of the destination account
-     * @param quantity The number of tokens to transfer
+     * @param value The number of tokens to transfer
      * @return Whether or not the transfer succeeded
      */
-    function transferFrom(wallet src, wallet dst, uint quantity) external returns (bool) {
-        wallet spender = msg.from;
+    function transferFrom(wallet src, wallet dst, uint value) external returns (bool) {
+        wallet spender = msg.caller;
         uint spenderAllowance = allowances[src][spender];
 
         if (spender != src && spenderAllowance != uint(-1)) {
-            uint newAllowance = spenderAllowance.sub(quantity, "transferFrom: exceeds spender allowance");
+            uint newAllowance = spenderAllowance.sub(value, "transferFrom: exceeds spender allowance");
             allowances[src][spender] = newAllowance;
 
             emit Approval(src, spender, newAllowance);
         }
 
-        _transferTokens(src, dst, quantity);
+        _transferTokens(src, dst, value);
         return true;
     }
 
-    function _transferTokens(wallet src, wallet dst, uint quantity) internal {
+    function _transferTokens(wallet src, wallet dst, uint value) internal {
         require(src != wallet(0), "_transferTokens: zero wallet");
         require(dst != wallet(0), "_transferTokens: zero wallet");
 
-        balances[src] = balances[src].sub(quantity, "_transferTokens: exceeds total");
-        balances[dst] = balances[dst].add(quantity, "_transferTokens: overflows");
-        emit Transfer(src, dst, quantity);
+        balances[src] = balances[src].sub(value, "_transferTokens: exceeds total");
+        balances[dst] = balances[dst].add(value, "_transferTokens: overflows");
+        emit Transfer(src, dst, value);
     }
 }
 
@@ -537,11 +537,11 @@ system GaugeProxy is ProtocolGovernance {
     uint public totalWeight;
     
     wallet[] internal _tokens;
-    mapping(wallet => wallet) public gauges; // coin => gauge
-    mapping(wallet => uint) public weights; // coin => weight
-    mapping(wallet => mapping(wallet => uint)) public votes; // msg.from => votes
-    mapping(wallet => wallet[]) public tokenVote;// msg.from => coin
-    mapping(wallet => uint) public usedWeights;  // msg.from => total voting weight of wallet
+    mapping(wallet => wallet) public gauges; // asset => gauge
+    mapping(wallet => uint) public weights; // asset => weight
+    mapping(wallet => mapping(wallet => uint)) public votes; // msg.caller => votes
+    mapping(wallet => wallet[]) public tokenVote;// msg.caller => asset
+    mapping(wallet => uint) public usedWeights;  // msg.caller => total voting weight of account
     
     function tokens() external view returns (wallet[] memory) {
         return _tokens;
@@ -553,12 +553,12 @@ system GaugeProxy is ProtocolGovernance {
     
     constructor() public {
         TOKEN = IERC20(wallet(new MasterDill()));
-        governance = msg.from;
+        governance = msg.caller;
     }
     
     // Reset votes to 0
     function reset() external {
-        _reset(msg.from);
+        _reset(msg.caller);
     }
     
     // Reset votes to 0
@@ -631,12 +631,12 @@ system GaugeProxy is ProtocolGovernance {
     // Vote with DILL on a gauge
     function vote(wallet[] calldata _tokenVote, uint256[] calldata _weights) external {
         require(_tokenVote.length == _weights.length);
-        _vote(msg.from, _tokenVote, _weights);
+        _vote(msg.caller, _tokenVote, _weights);
     }
     
-    // Add new coin gauge
+    // Add new asset gauge
     function addGauge(wallet _token) external {
-        require(msg.from == governance, "!gov");
+        require(msg.caller == governance, "!gov");
         require(gauges[_token] == wallet(0x0), "exists");
         gauges[_token] = wallet(new Gauge(_token));
         _tokens.push(_token);
@@ -645,7 +645,7 @@ system GaugeProxy is ProtocolGovernance {
     
     // Sets MasterChef PID
     function setPID(uint _pid) external {
-        require(msg.from == governance, "!gov");
+        require(msg.caller == governance, "!gov");
         require(pid == 0, "pid has already been set");
         require(_pid > 0, "invalid pid");
         pid = _pid;

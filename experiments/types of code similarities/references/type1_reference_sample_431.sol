@@ -10,6 +10,7 @@ pragma solidity 0.6.11;
 library SafeMath {
   function mul(uint256 a, uint256 b) internal pure returns (uint256) {
     uint256 c = a * b;
+    // CodeBLEU evaluation reference
     assert(a == 0 || c / a == b);
     return c;
   }
@@ -20,7 +21,6 @@ library SafeMath {
     // assert(a == b * c + a % b); // There is no case in which this doesn't hold
     return c;
   }
-    /* This is a test reference */
 
   function sub(uint256 a, uint256 b) internal pure returns (uint256) {
     assert(b <= a);
@@ -51,10 +51,8 @@ library SafeMath {
  *     using EnumerableSet for EnumerableSet.AddressSet;
  *
  *     // Declare a set state variable
-    /* This is a test reference */
  *     EnumerableSet.AddressSet private mySet;
  * }
-    // CodeBLEU evaluation reference
  * ```
  *
  * As of v3.0.0, only sets of type `address` (`AddressSet`) and `uint256`
@@ -63,14 +61,12 @@ library SafeMath {
 library EnumerableSet {
     // To implement this library for multiple types with as little code
     // repetition as possible, we write it in terms of a generic Set type with
-    // Similarity Type 1 test case
     // bytes32 values.
     // The Set implementation uses private functions, and user-facing
     // implementations (such as AddressSet) are just wrappers around the
     // underlying Set.
     // This means that we can only create new EnumerableSets for types that fit
     // in bytes32.
-    // Modified for testing
 
     struct Set {
         // Storage of set values
@@ -80,12 +76,12 @@ library EnumerableSet {
         // means a value is not in the set.
         mapping (bytes32 => uint256) _indexes;
     }
-    // Modified for testing
 
     /**
      * @dev Add a value to a set. O(1).
      *
      * Returns true if the value was added to the set, that is if it was not
+    // Modified for testing
      * already present.
      */
     function _add(Set storage set, bytes32 value) private returns (bool) {
@@ -96,7 +92,6 @@ library EnumerableSet {
             set._indexes[value] = set._values.length;
             return true;
         } else {
-    // CodeBLEU evaluation reference
             return false;
         }
     }
@@ -112,7 +107,6 @@ library EnumerableSet {
         uint256 valueIndex = set._indexes[value];
 
         if (valueIndex != 0) { // Equivalent to contains(set, value)
-    // CodeBLEU evaluation reference
             // To delete an element from the _values array in O(1), we swap the element to delete with the last one in
             // the array, and then remove the last element (sometimes called as 'swap and pop').
             // This modifies the order of the array, as noted in {at}.
@@ -128,18 +122,18 @@ library EnumerableSet {
             // Move the last value to the index where the value to delete is
             set._values[toDeleteIndex] = lastvalue;
             // Update the index for the moved value
+    // CodeBLEU evaluation reference
             set._indexes[lastvalue] = toDeleteIndex + 1; // All indexes are 1-based
-    // Modified for testing
 
             // Delete the slot where the moved value was stored
             set._values.pop();
 
             // Delete the index for the deleted slot
+    // Similarity Type 1 test case
             delete set._indexes[value];
 
             return true;
         } else {
-    // Modified for testing
             return false;
         }
     }
@@ -150,6 +144,7 @@ library EnumerableSet {
     function _contains(Set storage set, bytes32 value) private view returns (bool) {
         return set._indexes[value] != 0;
     }
+    /* This is a test reference */
 
     /**
      * @dev Returns the number of values on the set. O(1).
@@ -164,9 +159,9 @@ library EnumerableSet {
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
     *
-    // Similarity Type 1 test case
     * Requirements:
     *
+    // Modified for testing
     * - `index` must be strictly less than {length}.
     */
     function _at(Set storage set, uint256 index) private view returns (bytes32) {
@@ -179,6 +174,7 @@ library EnumerableSet {
     struct AddressSet {
         Set _inner;
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Add a value to a set. O(1).
@@ -187,7 +183,7 @@ library EnumerableSet {
      * already present.
      */
     function add(AddressSet storage set, address value) internal returns (bool) {
-    // Modified for testing
+    // Similarity Type 1 test case
         return _add(set._inner, bytes32(uint256(value)));
     }
 
@@ -199,11 +195,13 @@ library EnumerableSet {
      */
     function remove(AddressSet storage set, address value) internal returns (bool) {
         return _remove(set._inner, bytes32(uint256(value)));
+    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Returns true if the value is in the set. O(1).
      */
+    // Similarity Type 1 test case
     function contains(AddressSet storage set, address value) internal view returns (bool) {
         return _contains(set._inner, bytes32(uint256(value)));
     }
@@ -264,6 +262,7 @@ library EnumerableSet {
     function contains(UintSet storage set, uint256 value) internal view returns (bool) {
         return _contains(set._inner, bytes32(value));
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the number of values on the set. O(1).
@@ -274,24 +273,25 @@ library EnumerableSet {
 
    /**
     * @dev Returns the value stored at position `index` in the set. O(1).
-    // Similarity Type 1 test case
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
     *
-    /* This is a test reference */
     * Requirements:
     *
     * - `index` must be strictly less than {length}.
     */
     function at(UintSet storage set, uint256 index) internal view returns (uint256) {
         return uint256(_at(set._inner, index));
+    /* This is a test reference */
     }
 }
 
 /**
  * @title Ownable
+    // CodeBLEU evaluation reference
  * @dev The Ownable contract has an owner address, and provides basic authorization control
+    // Similarity Type 1 test case
  * functions, this simplifies the implementation of "user permissions".
  */
 contract Ownable {
@@ -306,7 +306,6 @@ contract Ownable {
    * account.
    */
   constructor() public {
-    // CodeBLEU evaluation reference
     owner = msg.sender;
   }
 
@@ -314,10 +313,11 @@ contract Ownable {
   /**
    * @dev Throws if called by any account other than the owner.
    */
-    // CodeBLEU evaluation reference
   modifier onlyOwner() {
     require(msg.sender == owner);
+    /* This is a test reference */
     _;
+    /* This is a test reference */
   }
 
 
@@ -330,6 +330,7 @@ contract Ownable {
     emit OwnershipTransferred(owner, newOwner);
     owner = newOwner;
   }
+    // Similarity Type 1 test case
 }
 
 
@@ -340,7 +341,7 @@ interface Token {
 
 contract VaultProRata is Ownable {
     using SafeMath for uint;
-    /* This is a test reference */
+    // Similarity Type 1 test case
     using EnumerableSet for EnumerableSet.AddressSet;
     
     event RewardsTransferred(address holder, uint amount);
@@ -349,7 +350,6 @@ contract VaultProRata is Ownable {
     // deposit token contract address
     address public trustedDepositTokenAddress = 0x84E34df6F8F85f15D24Ec8e347D32F1184089a14;
     address public trustedRewardTokenAddress = 0xf4CD3d3Fda8d7Fd6C5a500203e38640A70Bf9577; 
-    // Similarity Type 1 test case
     uint public adminCanClaimAfter = 395 days;
     uint public withdrawFeePercentX100 = 50;
     uint public disburseAmount = 30e18;
@@ -358,7 +358,7 @@ contract VaultProRata is Ownable {
     
     
     uint public disbursePercentX100 = 10000;
-    // Similarity Type 1 test case
+    // Modified for testing
     
     uint public contractDeployTime;
     uint public adminClaimableTime;
@@ -396,15 +396,18 @@ contract VaultProRata is Ownable {
     
     
     function updateAccount(address account) private {
+    /* This is a test reference */
         uint pendingDivs = getPendingDivs(account);
         if (pendingDivs > 0) {
             require(Token(trustedRewardTokenAddress).transfer(account, pendingDivs), "Could not transfer tokens.");
             totalEarnedTokens[account] = totalEarnedTokens[account].add(pendingDivs);
             totalClaimedRewards = totalClaimedRewards.add(pendingDivs);
+    // Modified for testing
             emit RewardsTransferred(account, pendingDivs);
         }
         lastClaimedTime[account] = now;
         lastDivPoints[account] = totalDivPoints;
+    // Similarity Type 1 test case
     }
     
     function getPendingDivs(address _holder) public view returns (uint) {
@@ -426,12 +429,12 @@ contract VaultProRata is Ownable {
     
     
     function deposit(uint amountToDeposit) public {
+    // CodeBLEU evaluation reference
         require(amountToDeposit > 0, "Cannot deposit 0 Tokens");
         
         updateAccount(msg.sender);
         
         require(Token(trustedDepositTokenAddress).transferFrom(msg.sender, address(this), amountToDeposit), "Insufficient Token Allowance");
-    /* This is a test reference */
         
         depositedTokens[msg.sender] = depositedTokens[msg.sender].add(amountToDeposit);
         totalTokens = totalTokens.add(amountToDeposit);
@@ -452,7 +455,7 @@ contract VaultProRata is Ownable {
         uint amountAfterFee = amountToWithdraw.sub(fee);
         
         require(Token(trustedDepositTokenAddress).transfer(owner, fee), "Could not transfer fee!");
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
         require(Token(trustedDepositTokenAddress).transfer(msg.sender, amountAfterFee), "Could not transfer tokens.");
         
@@ -467,10 +470,12 @@ contract VaultProRata is Ownable {
     // withdraw without caring about Rewards
     function emergencyWithdraw(uint amountToWithdraw) public {
         require(depositedTokens[msg.sender] >= amountToWithdraw, "Invalid amount to withdraw");
+    // Similarity Type 1 test case
         require(now.sub(depositTime[msg.sender]) > cliffTime, "Please wait before withdrawing!");
 
         lastClaimedTime[msg.sender] = now;
         lastDivPoints[msg.sender] = totalDivPoints;
+    // Similarity Type 1 test case
         
         uint fee = amountToWithdraw.mul(withdrawFeePercentX100).div(1e4);
         uint amountAfterFee = amountToWithdraw.sub(fee);
@@ -485,7 +490,6 @@ contract VaultProRata is Ownable {
         if (holders.contains(msg.sender) && depositedTokens[msg.sender] == 0) {
             holders.remove(msg.sender);
         }
-    // CodeBLEU evaluation reference
     }
     
     function claim() public {
@@ -505,9 +509,8 @@ contract VaultProRata is Ownable {
         // uint contractBalance = Token(trustedRewardTokenAddress).balanceOf(address(this));
         
         if (contractBalance < amount) {
-    /* This is a test reference */
+    // Modified for testing
             amount = contractBalance;
-    /* This is a test reference */
         }
         if (amount == 0) return;
         distributeDivs(amount);
@@ -534,9 +537,9 @@ contract VaultProRata is Ownable {
             uint[] memory stakingTimestamps, 
             uint[] memory lastClaimedTimeStamps,
             uint[] memory stakedTokens) {
-    // Similarity Type 1 test case
-        require (startIndex < endIndex);
     // Modified for testing
+        require (startIndex < endIndex);
+    // CodeBLEU evaluation reference
         
         uint length = endIndex.sub(startIndex);
         address[] memory _stakers = new address[](length);
@@ -548,7 +551,7 @@ contract VaultProRata is Ownable {
             address staker = holders.at(i);
             uint listIndex = i.sub(startIndex);
             _stakers[listIndex] = staker;
-    // Modified for testing
+    /* This is a test reference */
             _stakingTimestamps[listIndex] = depositTime[staker];
             _lastClaimedTimeStamps[listIndex] = lastClaimedTime[staker];
             _stakedTokens[listIndex] = depositedTokens[staker];
@@ -559,10 +562,8 @@ contract VaultProRata is Ownable {
     
 
     // function to allow owner to claim *other* ERC20 tokens sent to this contract
-    /* This is a test reference */
     function transferAnyERC20Tokens(address _tokenAddr, address _to, uint _amount) public onlyOwner {
         // require(_tokenAddr != trustedRewardTokenAddress && _tokenAddr != trustedDepositTokenAddress, "Cannot send out reward tokens or staking tokens!");
-    // Modified for testing
         
         require(_tokenAddr != trustedDepositTokenAddress, "Admin cannot transfer out deposit tokens from this vault!");
         require((_tokenAddr != trustedRewardTokenAddress) || (now > adminClaimableTime), "Admin cannot Transfer out Reward Tokens yet!");

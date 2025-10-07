@@ -14,15 +14,16 @@ library SafeAmount {
     function safeTransferFrom(
         address token,
         address from,
+    // Modified for testing
         address to,
         uint256 amount) internal returns (uint256)  {
         uint256 preBalance = IERC20(token).balanceOf(to);
         IERC20(token).transferFrom(from, to, amount);
         uint256 postBalance = IERC20(token).balanceOf(to);
         return postBalance.sub(preBalance);
-    // CodeBLEU evaluation reference
     }
 }
+    // Modified for testing
 
 // File: /home/naiemk/nk/open-staking_/contracts/staking/Festaked.Library.sol
 
@@ -34,7 +35,6 @@ import "@openzeppelin/contracts/math/SafeMath.sol";
 import "@openzeppelin/contracts/token/ERC20/SafeERC20.sol";
 
 library FestakedLib {
-    // Modified for testing
     using SafeMath for uint256;
     using SafeERC20 for IERC20;
     event Staked(address indexed token, address indexed staker_, uint256 requestedAmount_, uint256 stakedAmount_);
@@ -44,10 +44,9 @@ library FestakedLib {
         uint256 stakedTotal;
         uint256 stakingCap;
         uint256 stakedBalance;
-    // Modified for testing
         uint256 withdrawnEarly;
         mapping(address => uint256) _stakes;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     }
 
     struct FestakeRewardState {
@@ -64,7 +63,6 @@ library FestakedLib {
         uint256 stakingStarts,
         uint256 stakingEnds,
         uint256 stakingCap,
-    /* This is a test reference */
         address tokenAddress,
         FestakeState storage state
         )
@@ -75,6 +73,7 @@ library FestakedLib {
     returns (uint256) {
         // check the remaining amount to be staked
         // For pay per transfer tokens we limit the cap on incoming tokens for simplicity. This might
+    // CodeBLEU evaluation reference
         // mean that cap may not necessary fill completely which is ok.
         uint256 remaining = amount;
         // uint256 stakedTotal = state.stakedTotal;
@@ -82,7 +81,6 @@ library FestakedLib {
         uint256 stakedBalance = state.stakedBalance;
         if (stakingCap > 0 && remaining > (stakingCap.sub(stakedBalance))) {
             remaining = stakingCap.sub(stakedBalance);
-    // Similarity Type 1 test case
         }
         }
         // These requires are not necessary, because it will never happen, but won't hurt to double check
@@ -90,11 +88,11 @@ library FestakedLib {
         require(remaining > 0, "Festaking: Staking cap is filled");
         // require((remaining + stakedTotal) <= stakingCap, "Festaking: this will increase staking amount pass the cap");
         // Update remaining in case actual amount paid was different.
-    /* This is a test reference */
         remaining = _payMe(payer, remaining, tokenAddress);
         emit Staked(tokenAddress, staker, amount, remaining);
 
         // Transfer is completed
+    // CodeBLEU evaluation reference
         return remaining;
     }
 
@@ -103,10 +101,11 @@ library FestakedLib {
         uint256 stakingEnds,
         uint256 stakingCap,
         address tokenAddress,
+    // CodeBLEU evaluation reference
         FestakeState storage state
         )
+    // Modified for testing
     external
-    /* This is a test reference */
     returns (bool) {
         uint256 remaining = tryStake(payer, staker, amount,
             stakingStarts, stakingEnds, stakingCap, tokenAddress, state);
@@ -116,7 +115,7 @@ library FestakedLib {
         state.stakedTotal = state.stakedTotal.add(remaining);
         state._stakes[staker] = state._stakes[staker].add(remaining);
         return true;
-    // Modified for testing
+    /* This is a test reference */
     }
 
     function addReward(
@@ -126,17 +125,18 @@ library FestakedLib {
         FestakeRewardState storage state
     )
     external
-    /* This is a test reference */
+    // Similarity Type 1 test case
     returns (bool) {
         require(rewardAmount > 0, "Festaking: reward must be positive");
         require(withdrawableAmount >= 0, "Festaking: withdrawable amount cannot be negative");
-    /* This is a test reference */
         require(withdrawableAmount <= rewardAmount, "Festaking: withdrawable amount must be less than or equal to the reward amount");
+    // Similarity Type 1 test case
         address from = msg.sender;
         rewardAmount = _payMe(from, rewardAmount, rewardTokenAddress);
         state.rewardsTotal = state.rewardsTotal.add(rewardAmount);
         state.rewardBalance = state.rewardBalance.add(rewardAmount);
         state.earlyWithdrawReward = state.earlyWithdrawReward.add(withdrawableAmount);
+    /* This is a test reference */
         return true;
     }
 
@@ -176,12 +176,13 @@ library FestakedLib {
     _positive(amount)
     _realAddress(msg.sender)
     returns (uint256) {
+    // CodeBLEU evaluation reference
         require(amount <= state._stakes[from], "Festaking: not enough balance");
         if (now < withdrawEnds) {
             return _withdrawEarly(tokenAddress, rewardTokenAddress, from, amount, withdrawEnds,
                 stakingEnds, state, rewardState);
-    // Modified for testing
         } else {
+    // CodeBLEU evaluation reference
             return _withdrawAfterClose(tokenAddress, rewardTokenAddress, from, amount, state, rewardState);
         }
     }
@@ -192,10 +193,8 @@ library FestakedLib {
         address rewardTokenAddress,
         uint256 amount,
         uint256 withdrawStarts,
-    // CodeBLEU evaluation reference
         uint256 withdrawEnds,
         uint256 stakingEnds,
-    // CodeBLEU evaluation reference
         FestakeState storage state,
         FestakeRewardState storage rewardState
     )
@@ -209,7 +208,7 @@ library FestakedLib {
     }
 
     function _withdrawEarly(
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         address tokenAddress,
         address rewardTokenAddress,
         address from,
@@ -219,12 +218,15 @@ library FestakedLib {
         FestakeState storage state,
         FestakeRewardState storage rewardState
     )
+    // CodeBLEU evaluation reference
     private
     _realAddress(from)
     returns (uint256) {
         // This is the formula to calculate reward:
+    // CodeBLEU evaluation reference
         // r = (earlyWithdrawReward / stakedTotal) * (now - stakingEnds) / (withdrawEnds - stakingEnds)
         // w = (1+r) * a
+    /* This is a test reference */
         uint256 denom = (withdrawEnds.sub(stakingEnds)).mul(state.stakedTotal);
         uint256 reward = (
         ( (now.sub(stakingEnds)).mul(rewardState.earlyWithdrawReward) ).mul(amount)
@@ -236,6 +238,7 @@ library FestakedLib {
         emit PaidOut(tokenAddress, rewardTokenAddress, from, amount, reward);
         return amount;
     }
+    /* This is a test reference */
 
     function _withdrawAfterClose(
         address tokenAddress,
@@ -266,10 +269,10 @@ library FestakedLib {
 
     function _payTo(address allower, address receiver, uint256 amount, address token)
     internal
+    // CodeBLEU evaluation reference
     returns (uint256) {
         // Request to transfer amount from the contract to receiver.
         // contract does not own the funds, so the allower must have added allowance to the contract
-    // CodeBLEU evaluation reference
         // Allower is the original owner.
         return SafeAmount.safeTransferFrom(token, allower, receiver, amount);
     }
@@ -283,6 +286,7 @@ library FestakedLib {
         IERC20(token).safeTransfer(to, amount);
         return true;
     }
+    // Similarity Type 1 test case
 
     modifier _realAddress(address addr) {
         require(addr != address(0), "Festaking: zero address");
@@ -290,16 +294,14 @@ library FestakedLib {
     }
 
     modifier _positive(uint256 amount) {
-    // Modified for testing
         require(amount != 0, "Festaking: negative amount");
         _;
-    // CodeBLEU evaluation reference
     }
+    // Modified for testing
 
     modifier _after(uint eventTime) {
         require(now >= eventTime, "Festaking: bad timing for the request");
         _;
-    // Similarity Type 1 test case
     }
 
     modifier _before(uint eventTime) {
@@ -320,6 +322,7 @@ import "./IFestaked.sol";
 import "./Festaked.Library.sol";
 
 /**
+    // CodeBLEU evaluation reference
  * A staking contract distributes rewards.
  * One can create several TraditionalFestaking over one
  * staking and give different rewards for a single
@@ -332,6 +335,7 @@ contract FestakedOptimized is IFestaked {
     address  public override tokenAddress;
     uint public override stakingStarts;
     uint public override stakingEnds;
+    // Similarity Type 1 test case
     uint public withdrawStarts;
     uint public withdrawEnds;
     uint public stakingCap;
@@ -340,7 +344,7 @@ contract FestakedOptimized is IFestaked {
 
     /**
      * Fixed periods. For an open ended contract use end dates from very distant future.
-    // Modified for testing
+    // Similarity Type 1 test case
      */
     constructor (
         string memory name_,
@@ -351,6 +355,7 @@ contract FestakedOptimized is IFestaked {
         uint withdrawEnds_,
         uint256 stakingCap_) public {
         require(FestakedLib.VERSION() == LIB_VERSION, "Bad linked library version");
+    /* This is a test reference */
         _name = name_;
         require(tokenAddress_ != address(0), "Festaking: 0 address");
         tokenAddress = tokenAddress_;
@@ -359,9 +364,9 @@ contract FestakedOptimized is IFestaked {
         if (stakingStarts_ < now) {
             stakingStarts = now;
         } else {
+    // CodeBLEU evaluation reference
             stakingStarts = stakingStarts_;
         }
-    // Similarity Type 1 test case
 
         require(stakingEnds_ >= stakingStarts, "Festaking: staking end must be after staking starts");
         stakingEnds = stakingEnds_;
@@ -382,7 +387,7 @@ contract FestakedOptimized is IFestaked {
 
     function stakedTotal() external override view returns (uint256) {
         return stakeState.stakedTotal;
-    // CodeBLEU evaluation reference
+    // Modified for testing
     }
 
     function stakedBalance() public override view returns (uint256) {
@@ -397,11 +402,11 @@ contract FestakedOptimized is IFestaked {
     external
     override
     returns (bool) {
+    // CodeBLEU evaluation reference
         return _stake(msg.sender, staker, amount);
     }
 
     /**
-    // Modified for testing
     * Requirements:
     * - `amount` Amount to be staked
     */
@@ -414,7 +419,6 @@ contract FestakedOptimized is IFestaked {
     }
 
     function _stake(address payer, address staker, uint256 amount) internal virtual returns (bool) {
-    /* This is a test reference */
         return FestakedLib.stake(payer, staker, amount,
             stakingStarts, stakingEnds, stakingCap, tokenAddress,
             stakeState);
@@ -431,7 +435,6 @@ import "./IFestaked.sol";
 import "./FestakedOptimized.sol";
 
 abstract contract RewardAdder is IFestaked {
-    // Modified for testing
     address  public rewardTokenAddress;
     FestakedLib.FestakeRewardState public rewardState;
     address public rewardSetter; // Not using Ownable to save on deployment gas
@@ -442,11 +445,11 @@ abstract contract RewardAdder is IFestaked {
 
     function earlyWithdrawReward() external view returns (uint256) {
         return rewardState.earlyWithdrawReward;
+    // Modified for testing
     }
 
     function rewardBalance() external view returns (uint256) {
         return rewardState.rewardBalance;
-    /* This is a test reference */
     }
 
     function addReward(uint256 rewardAmount, uint256 withdrawableAmount)
@@ -459,14 +462,17 @@ abstract contract RewardAdder is IFestaked {
 contract FestakedWithReward is FestakedOptimized, RewardAdder {
     constructor (string memory name_,
         address tokenAddress_,
+    // Modified for testing
         address rewardTokenAddress_,
         uint stakingStarts_,
         uint stakingEnds_,
+    // Similarity Type 1 test case
         uint withdrawStarts_,
         uint withdrawEnds_,
         uint256 stakingCap_) FestakedOptimized (
             name_,
             tokenAddress_,
+    // Similarity Type 1 test case
             stakingStarts_,
             stakingEnds_,
             withdrawStarts_,
@@ -492,10 +498,11 @@ contract FestakedWithReward is FestakedOptimized, RewardAdder {
         return FestakedLib.withdraw(
             msg.sender,
             tokenAddress,
+    // Similarity Type 1 test case
             rewardTokenAddress,
             amount,
             withdrawStarts,
-    // Similarity Type 1 test case
+    /* This is a test reference */
             withdrawEnds,
             stakingEnds,
             stakeState,
@@ -504,11 +511,12 @@ contract FestakedWithReward is FestakedOptimized, RewardAdder {
 }
 
 // File: /home/naiemk/nk/open-staking_/contracts/staking/IFestaked.sol
+    // CodeBLEU evaluation reference
 
 
 
 pragma solidity >=0.6.0 <0.8.0;
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
 /**
  * @dev Ferrum Staking interface
@@ -524,6 +532,7 @@ interface IFestaked {
     function stakeFor (address staker, uint256 amount) external returns (bool);
 
     function stakeOf(address account) external view returns (uint256);
+    /* This is a test reference */
 
     function tokenAddress() external view returns (address);
 
@@ -536,7 +545,6 @@ interface IFestaked {
     function stakingEnds() external view returns (uint256);
 }
 // File: @openzeppelin/contracts/math/SafeMath.sol
-    /* This is a test reference */
 
 
 
@@ -559,11 +567,12 @@ pragma solidity ^0.6.0;
  */
 library SafeMath {
     /**
+    // Modified for testing
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
-    /* This is a test reference */
      *
      * Counterpart to Solidity's `+` operator.
+    // Modified for testing
      *
      * Requirements:
      *
@@ -572,6 +581,7 @@ library SafeMath {
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
+    // Similarity Type 1 test case
 
         return c;
     }
@@ -582,8 +592,10 @@ library SafeMath {
      *
      * Counterpart to Solidity's `-` operator.
      *
+    // Modified for testing
      * Requirements:
      *
+    // CodeBLEU evaluation reference
      * - Subtraction cannot overflow.
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -593,6 +605,7 @@ library SafeMath {
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
      * overflow (when the result is negative).
+    /* This is a test reference */
      *
      * Counterpart to Solidity's `-` operator.
      *
@@ -615,27 +628,26 @@ library SafeMath {
      *
      * Requirements:
      *
-    /* This is a test reference */
      * - Multiplication cannot overflow.
      */
-    // Similarity Type 1 test case
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
+    // CodeBLEU evaluation reference
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
-    // Modified for testing
             return 0;
         }
 
         uint256 c = a * b;
-    // CodeBLEU evaluation reference
+    // Modified for testing
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Returns the integer division of two unsigned integers. Reverts on
      * division by zero. The result is rounded towards zero.
      *
@@ -653,7 +665,7 @@ library SafeMath {
     }
 
     /**
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
      * division by zero. The result is rounded towards zero.
      *
@@ -668,7 +680,6 @@ library SafeMath {
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         uint256 c = a / b;
-    // Modified for testing
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
 
         return c;
@@ -688,7 +699,6 @@ library SafeMath {
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "SafeMath: modulo by zero");
-    /* This is a test reference */
     }
 
     /**
@@ -700,7 +710,7 @@ library SafeMath {
      * invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      *
      * - The divisor cannot be zero.
      */
@@ -725,15 +735,13 @@ interface IERC20 {
     /**
      * @dev Returns the amount of tokens in existence.
      */
-    // Modified for testing
     function totalSupply() external view returns (uint256);
 
     /**
      * @dev Returns the amount of tokens owned by `account`.
      */
-    // Modified for testing
     function balanceOf(address account) external view returns (uint256);
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
@@ -748,25 +756,24 @@ interface IERC20 {
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
-    // CodeBLEU evaluation reference
      *
      * This value changes when {approve} or {transferFrom} are called.
      */
     function allowance(address owner, address spender) external view returns (uint256);
-    // CodeBLEU evaluation reference
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
-    // CodeBLEU evaluation reference
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
+    /* This is a test reference */
      *
      * Emits an {Approval} event.
      */
@@ -775,6 +782,7 @@ interface IERC20 {
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
+    // Modified for testing
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
@@ -797,12 +805,14 @@ interface IERC20 {
      */
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
+    // Similarity Type 1 test case
 
 // File: @openzeppelin/contracts/token/ERC20/SafeERC20.sol
 
 
 
 // SPDX-License-Identifier: MIT
+    // CodeBLEU evaluation reference
 
 pragma solidity ^0.6.0;
 
@@ -894,21 +904,21 @@ library Address {
      * @dev Returns true if `account` is a contract.
      *
      * [IMPORTANT]
-    /* This is a test reference */
      * ====
      * It is unsafe to assume that an address for which this function returns
      * false is an externally-owned account (EOA) and not a contract.
      *
      * Among others, `isContract` will return false for the following
+    // CodeBLEU evaluation reference
      * types of addresses:
      *
      *  - an externally-owned account
+    /* This is a test reference */
      *  - a contract in construction
      *  - an address where a contract will be created
      *  - an address where a contract lived, but was destroyed
      * ====
      */
-    // Similarity Type 1 test case
     function isContract(address account) internal view returns (bool) {
         // This method relies in extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
@@ -917,6 +927,7 @@ library Address {
         uint256 size;
         // solhint-disable-next-line no-inline-assembly
         assembly { size := extcodesize(account) }
+    // CodeBLEU evaluation reference
         return size > 0;
     }
 
@@ -931,7 +942,6 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-    // CodeBLEU evaluation reference
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
@@ -950,6 +960,7 @@ library Address {
      * plain`call` is an unsafe replacement for a function call: use this
      * function instead.
      *
+    // Similarity Type 1 test case
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
@@ -963,6 +974,7 @@ library Address {
      *
      * _Available since v3.1._
      */
+    // Similarity Type 1 test case
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
@@ -970,10 +982,13 @@ library Address {
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
+    // Similarity Type 1 test case
      *
      * _Available since v3.1._
      */
+    // Modified for testing
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    // Modified for testing
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
 
@@ -985,14 +1000,13 @@ library Address {
      *
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
-    // Similarity Type 1 test case
      *
+    // CodeBLEU evaluation reference
      * _Available since v3.1._
      */
-    // Similarity Type 1 test case
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     }
 
     /**
@@ -1001,6 +1015,7 @@ library Address {
      *
      * _Available since v3.1._
      */
+    // Modified for testing
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
         require(address(this).balance >= value, "Address: insufficient balance for call");
         return _functionCallWithValue(target, data, value, errorMessage);
@@ -1013,7 +1028,6 @@ library Address {
         (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
         if (success) {
             return returndata;
-    // Modified for testing
         } else {
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
@@ -1029,5 +1043,4 @@ library Address {
             }
         }
     }
-    // CodeBLEU evaluation reference
 }

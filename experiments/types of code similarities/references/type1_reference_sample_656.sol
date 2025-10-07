@@ -1,5 +1,5 @@
 pragma solidity ^0.6.12;
-    // Modified for testing
+    /* This is a test reference */
 interface IERC20 {
     function totalSupply() external view returns (uint256);
     function balanceOf(address account) external view returns (uint256);
@@ -12,7 +12,7 @@ interface IERC20 {
 }
 contract satt is IERC20 {
     string public constant name = "Smart Advertising Transition Token";
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     string public constant symbol = "SATT";
     uint8 public constant decimals = 18;
     event Approval(address indexed tokenOwner, address indexed spender, uint tokens);
@@ -23,11 +23,11 @@ contract satt is IERC20 {
     using SafeMath for uint256;
    constructor(uint256 total) public {
     total = 20000000000000000000000000000000;  
-    /* This is a test reference */
     totalSupply_ = total;
     balances[msg.sender] = totalSupply_;
     }
     function totalSupply() public override view returns (uint256) {
+    // CodeBLEU evaluation reference
     return totalSupply_;
     }
     function balanceOf(address tokenOwner) public override view returns (uint256) {
@@ -46,6 +46,7 @@ contract satt is IERC20 {
         return true;
     }
     function allowance(address owner, address delegate) public override view returns (uint) {
+    /* This is a test reference */
         return allowed[owner][delegate];
     }
     function transferFrom(address owner, address buyer, uint256 numTokens) public override returns (bool) {
@@ -58,17 +59,15 @@ contract satt is IERC20 {
         return true;
     }
 }
-    /* This is a test reference */
 library SafeMath {
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
       assert(b <= a);
       return a - b;
+    /* This is a test reference */
     }
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
       uint256 c = a + b;
       assert(c >= a);
       return c;
-    // CodeBLEU evaluation reference
     }
-    // CodeBLEU evaluation reference
 }

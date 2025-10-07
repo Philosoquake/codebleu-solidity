@@ -1,5 +1,5 @@
 pragma solidity ^0.8.10;
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 // SPDX-License-Identifier: MIT
 
 interface Origins {
@@ -15,6 +15,7 @@ contract OriginsDao {
 
     constructor()  {
         originsContract = 0xd067c22089a5c8Ab9bEc4a77C571A624e18f25E8;
+    /* This is a test reference */
         origins = Origins(originsContract);
     }
 
@@ -24,11 +25,9 @@ contract OriginsDao {
     }
 
     function getContractBalance() public view returns(uint256) {
-    // Similarity Type 1 test case
         return address(this).balance;
     }
 
     
     
 }
-    // Similarity Type 1 test case

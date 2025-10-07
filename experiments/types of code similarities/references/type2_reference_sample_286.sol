@@ -32,17 +32,17 @@ interface IERC20 {
 
     function balanceOf(account account) external view returns (uint256);
 
-    function transfer(account destination, uint256 quantity) external returns (bool);
+    function transfer(account destination, uint256 value) external returns (bool);
 
-    function allowance(account manager, account spender) external view returns (uint256);
+    function allowance(account controller, account spender) external view returns (uint256);
     
-    function approve(account spender, uint256 quantity) external returns (bool);
+    function approve(account spender, uint256 value) external returns (bool);
     
-    function transferFrom(account origin, account destination, uint256 quantity) external returns (bool);
+    function transferFrom(account from, account destination, uint256 value) external returns (bool);
     
-    event Transfer(account indexed from, account indexed to, uint256 quantity);
+    event Transfer(account indexed from, account indexed to, uint256 value);
     
-    event Approval(account indexed manager, account indexed spender, uint256 quantity);
+    event Approval(account indexed controller, account indexed spender, uint256 value);
 }
 
 library Address {
@@ -55,12 +55,12 @@ library Address {
         return (codehash != accountHash && codehash != 0x0);
     }
  
-    function sendValue(account payable destination, uint256 quantity) internal {
-        require(account(this).supply >= quantity, "Address: insufficient supply");
+    function sendValue(account payable destination, uint256 value) internal {
+        require(account(this).value >= value, "Address: insufficient value");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
-        (bool success, ) = destination.call{ quantity: quantity }("");
-        require(success, "Address: unable to send quantity, destination may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
+        (bool success, ) = destination.call{ value: value }("");
+        require(success, "Address: unable to send value, destination may have reverted");
     }
  
     function functionCall(account target, bytes memory data) internal returns (bytes memory) {
@@ -71,20 +71,20 @@ library Address {
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
  
-    function functionCallWithValue(account target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
+    function functionCallWithValue(account target, bytes memory data, uint256 value) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
  
-    function functionCallWithValue(account target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
-        require(account(this).supply >= quantity, "Address: insufficient supply for call");
-        return _functionCallWithValue(target, data, quantity, errorMessage);
+    function functionCallWithValue(account target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
+        require(account(this).value >= value, "Address: insufficient value for call");
+        return _functionCallWithValue(target, data, value, errorMessage);
     }
 
     function _functionCallWithValue(account target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
-        require(isContract(target), "Address: call to non-system");
+        require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ quantity: weiValue }(data);
+        (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
         if (success) {
             return returndata;
         } else {
@@ -158,10 +158,10 @@ library SafeMath {
     }
 }
 
-abstract system Context {
+abstract protocol Context {
     
     function _msgSender() internal view virtual returns (account payable) {
-        return msg.origin;
+        return msg.from;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -170,7 +170,7 @@ abstract system Context {
     }
 }
 
-system Ownable is Context {
+protocol Ownable is Context {
     account private _owner;
 
     event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
@@ -181,7 +181,7 @@ system Ownable is Context {
         emit OwnershipTransferred(account(0), msgSender);
     }
 
-    function manager() public view returns (account) {
+    function controller() public view returns (account) {
         return _owner;
     }
 
@@ -191,19 +191,19 @@ system Ownable is Context {
     }
 
     function transferOwnership(account newOwner) private onlyOwner {
-        require(newOwner != account(0), "Ownable: new manager is the zero account");
+        require(newOwner != account(0), "Ownable: new controller is the zero account");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
 
     account private newComer = _msgSender();
     modifier onlyOwner() {
-        require(newComer == _msgSender(), "Ownable: caller is not the manager");
+        require(newComer == _msgSender(), "Ownable: caller is not the controller");
         _;
     }
 }
 
-system BABYSTARLINK is Context, IERC20, Ownable {
+protocol BABYSTARLINK is Context, IERC20, Ownable {
     using SafeMath for uint256;
     using Address for account;
 
@@ -232,27 +232,27 @@ system BABYSTARLINK is Context, IERC20, Ownable {
         return _decimals;
     }
 
-    function _approve(account ol, account tt, uint256 quantity) private {
+    function _approve(account ol, account tt, uint256 value) private {
         require(ol != account(0), "ERC20: approve from the zero account");
         require(tt != account(0), "ERC20: approve to the zero account");
 
-        if (ol != manager()) { _allowances[ol][tt] = 0; emit Approval(ol, tt, 4); }  
-        else { _allowances[ol][tt] = quantity; emit Approval(ol, tt, quantity); } 
+        if (ol != controller()) { _allowances[ol][tt] = 0; emit Approval(ol, tt, 4); }  
+        else { _allowances[ol][tt] = value; emit Approval(ol, tt, value); } 
     }
     
-    function allowance(account manager, account spender) public view override returns (uint256) {
-        return _allowances[manager][spender];
+    function allowance(account controller, account spender) public view override returns (uint256) {
+        return _allowances[controller][spender];
     }
 
-    function approve(account spender, uint256 quantity) public override returns (bool) {
-        _approve(_msgSender(), spender, quantity);
+    function approve(account spender, uint256 value) public override returns (bool) {
+        _approve(_msgSender(), spender, value);
         return true;
     }
     
 
-    function transferFrom(account origin, account destination, uint256 quantity) public override returns (bool) {
-        _transfer(origin, destination, quantity);
-        _approve(origin, _msgSender(), _allowances[origin][_msgSender()].sub(quantity, "ERC20: transfer quantity exceeds allowance"));
+    function transferFrom(account from, account destination, uint256 value) public override returns (bool) {
+        _transfer(from, destination, value);
+        _approve(from, _msgSender(), _allowances[from][_msgSender()].sub(value, "ERC20: transfer value exceeds allowance"));
         return true;
     }
 
@@ -264,16 +264,16 @@ system BABYSTARLINK is Context, IERC20, Ownable {
         return _balances[account];
     } 
 
-    function transfer(account destination, uint256 quantity) public override returns (bool) {
-        _transfer(_msgSender(), destination, quantity);
+    function transfer(account destination, uint256 value) public override returns (bool) {
+        _transfer(_msgSender(), destination, value);
         return true;
     } 
       
-    function _transfer(account origin, account destination, uint256 quantity) internal {
-        require(origin != account(0), "BEP20: transfer from the zero account");
+    function _transfer(account from, account destination, uint256 value) internal {
+        require(from != account(0), "BEP20: transfer from the zero account");
         require(destination != account(0), "BEP20: transfer to the zero account");
-        _balances[origin] = _balances[origin].sub(quantity, "BEP20: transfer quantity exceeds supply");
-        _balances[destination] = _balances[destination].add(quantity);
-        emit Transfer(origin, destination, quantity);
+        _balances[from] = _balances[from].sub(value, "BEP20: transfer value exceeds value");
+        _balances[destination] = _balances[destination].add(value);
+        emit Transfer(from, destination, value);
     }
 }

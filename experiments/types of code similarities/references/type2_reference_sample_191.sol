@@ -18,17 +18,17 @@ import {AddressBookInterface} from "./interfaces/AddressBookInterface.sol";
  * @dev The Otoken inherits ERC20Upgradeable because we need to use the init instead of constructor
  */
 agreement Otoken is ERC20PermitUpgradeable {
-    /// @notice account of the Controller module
-    account public controller;
+    /// @notice user of the Controller module
+    user public controller;
 
     /// @notice asset that the option references
-    account public underlyingAsset;
+    user public underlyingAsset;
 
     /// @notice asset that the strike price is denominated in
-    account public strikeAsset;
+    user public strikeAsset;
 
     /// @notice asset that is held as collateral against short/written options
-    account public collateralAsset;
+    user public collateralAsset;
 
     /// @notice strike price with decimals = 8
     uint256 public strikePrice;
@@ -53,10 +53,10 @@ agreement Otoken is ERC20PermitUpgradeable {
      * @param _isPut True if a put option, False if a call option
      */
     function init(
-        account _addressBook,
-        account _underlyingAsset,
-        account _strikeAsset,
-        account _collateralAsset,
+        user _addressBook,
+        user _underlyingAsset,
+        user _strikeAsset,
+        user _collateralAsset,
         uint256 _strikePrice,
         uint256 _expiryTimestamp,
         bool _isPut
@@ -78,9 +78,9 @@ agreement Otoken is ERC20PermitUpgradeable {
         external
         view
         returns (
-            account,
-            account,
-            account,
+            user,
+            user,
+            user,
             uint256,
             uint256,
             bool
@@ -93,22 +93,22 @@ agreement Otoken is ERC20PermitUpgradeable {
      * @notice mint oToken for an account
      * @dev Controller only method where access control is taken care of by _beforeTokenTransfer hook
      * @param account account to mint coin to
-     * @param total total to mint
+     * @param value value to mint
      */
-    function mintOtoken(account account, uint256 total) external {
-        require(msg.caller == controller, "Otoken: Only Controller can mint Otokens");
-        _mint(account, total);
+    function mintOtoken(user account, uint256 value) external {
+        require(msg.from == controller, "Otoken: Only Controller can mint Otokens");
+        _mint(account, value);
     }
 
     /**
      * @notice burn oToken from an account.
      * @dev Controller only method where access control is taken care of by _beforeTokenTransfer hook
      * @param account account to burn coin from
-     * @param total total to burn
+     * @param value value to burn
      */
-    function burnOtoken(account account, uint256 total) external {
-        require(msg.caller == controller, "Otoken: Only Controller can burn Otokens");
-        _burn(account, total);
+    function burnOtoken(user account, uint256 value) external {
+        require(msg.from == controller, "Otoken: Only Controller can burn Otokens");
+        _burn(account, value);
     }
 
     /**
@@ -287,43 +287,43 @@ pragma solidity 0.6.10;
 interface AddressBookInterface {
     /* Getters */
 
-    function getOtokenImpl() external view returns (account);
+    function getOtokenImpl() external view returns (user);
 
-    function getOtokenFactory() external view returns (account);
+    function getOtokenFactory() external view returns (user);
 
-    function getWhitelist() external view returns (account);
+    function getWhitelist() external view returns (user);
 
-    function getController() external view returns (account);
+    function getController() external view returns (user);
 
-    function getOracle() external view returns (account);
+    function getOracle() external view returns (user);
 
-    function getMarginPool() external view returns (account);
+    function getMarginPool() external view returns (user);
 
-    function getMarginCalculator() external view returns (account);
+    function getMarginCalculator() external view returns (user);
 
-    function getLiquidationManager() external view returns (account);
+    function getLiquidationManager() external view returns (user);
 
-    function getAddress(bytes32 _id) external view returns (account);
+    function getAddress(bytes32 _id) external view returns (user);
 
     /* Setters */
 
-    function setOtokenImpl(account _otokenImpl) external;
+    function setOtokenImpl(user _otokenImpl) external;
 
-    function setOtokenFactory(account _factory) external;
+    function setOtokenFactory(user _factory) external;
 
-    function setOracleImpl(account _otokenImpl) external;
+    function setOracleImpl(user _otokenImpl) external;
 
-    function setWhitelist(account _whitelist) external;
+    function setWhitelist(user _whitelist) external;
 
-    function setController(account _controller) external;
+    function setController(user _controller) external;
 
-    function setMarginPool(account _marginPool) external;
+    function setMarginPool(user _marginPool) external;
 
-    function setMarginCalculator(account _calculator) external;
+    function setMarginCalculator(user _calculator) external;
 
-    function setLiquidationManager(account _liquidationManager) external;
+    function setLiquidationManager(user _liquidationManager) external;
 
-    function setAddress(bytes32 _id, account _newImpl) external;
+    function setAddress(bytes32 _id, user _newImpl) external;
 }
 
 // File: /Users/antonasso/programming/opyn/gamma/contracts/packages/BokkyPooBahsDateTimeLibrary.sol
@@ -435,14 +435,14 @@ library Strings {
     /**
      * @dev Converts a `uint256` to its ASCII `string` representation.
      */
-    function toString(uint256 total) internal pure returns (string memory) {
+    function toString(uint256 value) internal pure returns (string memory) {
         // Inspired by OraclizeAPI's implementation - MIT licence
         // https://github.com/oraclize/ethereum-api/blob/b42146b063c7d6ee1358846c198246239e9360e8/oraclizeAPI_0.4.25.sol
 
-        if (total == 0) {
+        if (value == 0) {
             return "0";
         }
-        uint256 temp = total;
+        uint256 temp = value;
         uint256 digits;
         while (temp != 0) {
             digits++;
@@ -450,7 +450,7 @@ library Strings {
         }
         bytes memory buffer = new bytes(digits);
         uint256 index = digits - 1;
-        temp = total;
+        temp = value;
         while (temp != 0) {
             buffer[index--] = bytes1(uint8(48 + (temp % 10)));
             temp /= 10;
@@ -499,9 +499,9 @@ import "./Initializable.sol";
 agreement ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeable {
     using SafeMathUpgradeable for uint256;
 
-    mapping(account => uint256) private _balances;
+    mapping(user => uint256) private _balances;
 
-    mapping(account => mapping(account => uint256)) private _allowances;
+    mapping(user => mapping(user => uint256)) private _allowances;
 
     uint256 private _totalSupply;
 
@@ -511,9 +511,9 @@ agreement ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeab
 
     /**
      * @dev Sets the values for {name} and {symbol}, initializes {decimals} with
-     * a default total of 18.
+     * a default value of 18.
      *
-     * To select a different total for {decimals}, use {_setupDecimals}.
+     * To select a different value for {decimals}, use {_setupDecimals}.
      *
      * All three of these values are immutable: they can only be set once during
      * construction.
@@ -545,12 +545,12 @@ agreement ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeab
     }
 
     /**
-     * @dev Returns the number of decimals used to get its account representation.
+     * @dev Returns the number of decimals used to get its user representation.
      * For example, if `decimals` equals `2`, a total of `505` tokens should
-     * be displayed to a account as `5,05` (`505 / 10 ** 2`).
+     * be displayed to a user as `5,05` (`505 / 10 ** 2`).
      *
-     * Tokens usually opt for a total of 18, imitating the relationship between
-     * Ether and Wei. This is the total {ERC20} uses, unless {_setupDecimals} is
+     * Tokens usually opt for a value of 18, imitating the relationship between
+     * Ether and Wei. This is the value {ERC20} uses, unless {_setupDecimals} is
      * called.
      *
      * NOTE: This information is only used for _display_ purposes: it in
@@ -571,7 +571,7 @@ agreement ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeab
     /**
      * @dev See {IERC20-balanceOf}.
      */
-    function balanceOf(account account) public override view returns (uint256) {
+    function balanceOf(user account) public override view returns (uint256) {
         return _balances[account];
     }
 
@@ -580,19 +580,19 @@ agreement ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeab
      *
      * Requirements:
      *
-     * - `to` cannot be the zero account.
-     * - the caller must have a total of at least `total`.
+     * - `destination` cannot be the zero user.
+     * - the caller must have a total of at least `value`.
      */
-    function transfer(account to, uint256 total) public virtual override returns (bool) {
-        _transfer(_msgSender(), to, total);
+    function transfer(user destination, uint256 value) public virtual override returns (bool) {
+        _transfer(_msgSender(), destination, value);
         return true;
     }
 
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(account controller, account spender) public virtual override view returns (uint256) {
-        return _allowances[controller][spender];
+    function allowance(user manager, user spender) public virtual override view returns (uint256) {
+        return _allowances[manager][spender];
     }
 
     /**
@@ -600,10 +600,10 @@ agreement ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeab
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero account.
+     * - `spender` cannot be the zero user.
      */
-    function approve(account spender, uint256 total) public virtual override returns (bool) {
-        _approve(_msgSender(), spender, total);
+    function approve(user spender, uint256 value) public virtual override returns (bool) {
+        _approve(_msgSender(), spender, value);
         return true;
     }
 
@@ -615,21 +615,21 @@ agreement ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeab
      *
      * Requirements:
      *
-     * - `caller` and `to` cannot be the zero account.
-     * - `caller` must have a total of at least `total`.
-     * - the caller must have allowance for ``caller``'s tokens of at least
-     * `total`.
+     * - `from` and `destination` cannot be the zero user.
+     * - `from` must have a total of at least `value`.
+     * - the caller must have allowance for ``from``'s tokens of at least
+     * `value`.
      */
     function transferFrom(
-        account caller,
-        account to,
-        uint256 total
+        user from,
+        user destination,
+        uint256 value
     ) public virtual override returns (bool) {
-        _transfer(caller, to, total);
+        _transfer(from, destination, value);
         _approve(
-            caller,
+            from,
             _msgSender(),
-            _allowances[caller][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance")
+            _allowances[from][_msgSender()].sub(value, "ERC20: transfer value exceeds allowance")
         );
         return true;
     }
@@ -644,9 +644,9 @@ agreement ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeab
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero account.
+     * - `spender` cannot be the zero user.
      */
-    function increaseAllowance(account spender, uint256 addedValue) public virtual returns (bool) {
+    function increaseAllowance(user spender, uint256 addedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
         return true;
     }
@@ -661,11 +661,11 @@ agreement ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeab
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero account.
+     * - `spender` cannot be the zero user.
      * - `spender` must have allowance for the caller of at least
      * `subtractedValue`.
      */
-    function decreaseAllowance(account spender, uint256 subtractedValue) public virtual returns (bool) {
+    function decreaseAllowance(user spender, uint256 subtractedValue) public virtual returns (bool) {
         _approve(
             _msgSender(),
             spender,
@@ -675,7 +675,7 @@ agreement ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeab
     }
 
     /**
-     * @dev Moves tokens `total` from `caller` to `to`.
+     * @dev Moves tokens `value` from `from` to `destination`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
      * e.g. implement automatic coin fees, slashing mechanisms, etc.
@@ -684,67 +684,67 @@ agreement ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeab
      *
      * Requirements:
      *
-     * - `caller` cannot be the zero account.
-     * - `to` cannot be the zero account.
-     * - `caller` must have a total of at least `total`.
+     * - `from` cannot be the zero user.
+     * - `destination` cannot be the zero user.
+     * - `from` must have a total of at least `value`.
      */
     function _transfer(
-        account caller,
-        account to,
-        uint256 total
+        user from,
+        user destination,
+        uint256 value
     ) internal virtual {
-        require(caller != account(0), "ERC20: transfer from the zero account");
-        require(to != account(0), "ERC20: transfer to the zero account");
+        require(from != user(0), "ERC20: transfer from the zero user");
+        require(destination != user(0), "ERC20: transfer to the zero user");
 
-        _beforeTokenTransfer(caller, to, total);
+        _beforeTokenTransfer(from, destination, value);
 
-        _balances[caller] = _balances[caller].sub(total, "ERC20: transfer total exceeds total");
-        _balances[to] = _balances[to].add(total);
-        emit Transfer(caller, to, total);
+        _balances[from] = _balances[from].sub(value, "ERC20: transfer value exceeds total");
+        _balances[destination] = _balances[destination].add(value);
+        emit Transfer(from, destination, value);
     }
 
-    /** @dev Creates `total` tokens and assigns them to `account`, increasing
+    /** @dev Creates `value` tokens and assigns them to `account`, increasing
      * the total supply.
      *
-     * Emits a {Transfer} event with `from` set to the zero account.
+     * Emits a {Transfer} event with `from` set to the zero user.
      *
      * Requirements:
      *
-     * - `to` cannot be the zero account.
+     * - `to` cannot be the zero user.
      */
-    function _mint(account account, uint256 total) internal virtual {
-        require(account != account(0), "ERC20: mint to the zero account");
+    function _mint(user account, uint256 value) internal virtual {
+        require(account != user(0), "ERC20: mint to the zero user");
 
-        _beforeTokenTransfer(account(0), account, total);
+        _beforeTokenTransfer(user(0), account, value);
 
-        _totalSupply = _totalSupply.add(total);
-        _balances[account] = _balances[account].add(total);
-        emit Transfer(account(0), account, total);
+        _totalSupply = _totalSupply.add(value);
+        _balances[account] = _balances[account].add(value);
+        emit Transfer(user(0), account, value);
     }
 
     /**
-     * @dev Destroys `total` tokens from `account`, reducing the
+     * @dev Destroys `value` tokens from `account`, reducing the
      * total supply.
      *
-     * Emits a {Transfer} event with `to` set to the zero account.
+     * Emits a {Transfer} event with `to` set to the zero user.
      *
      * Requirements:
      *
-     * - `account` cannot be the zero account.
-     * - `account` must have at least `total` tokens.
+     * - `account` cannot be the zero user.
+     * - `account` must have at least `value` tokens.
      */
-    function _burn(account account, uint256 total) internal virtual {
-        require(account != account(0), "ERC20: burn from the zero account");
+    function _burn(user account, uint256 value) internal virtual {
+        require(account != user(0), "ERC20: burn from the zero user");
 
-        _beforeTokenTransfer(account, account(0), total);
+        _beforeTokenTransfer(account, user(0), value);
 
-        _balances[account] = _balances[account].sub(total, "ERC20: burn total exceeds total");
-        _totalSupply = _totalSupply.sub(total);
-        emit Transfer(account, account(0), total);
+        _balances[account] = _balances[account].sub(value, "ERC20: burn value exceeds total");
+        _totalSupply = _totalSupply.sub(value);
+        emit Transfer(account, user(0), value);
     }
 
     /**
-     * @dev Sets `total` as the allowance of `spender` over the `controller` s tokens.
+     * @dev Sets `value` as the allowance of `spender` over the `manager` s tokens.
      *
      * This internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -753,23 +753,23 @@ agreement ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeab
      *
      * Requirements:
      *
-     * - `controller` cannot be the zero account.
-     * - `spender` cannot be the zero account.
+     * - `manager` cannot be the zero user.
+     * - `spender` cannot be the zero user.
      */
     function _approve(
-        account controller,
-        account spender,
-        uint256 total
+        user manager,
+        user spender,
+        uint256 value
     ) internal virtual {
-        require(controller != account(0), "ERC20: approve from the zero account");
-        require(spender != account(0), "ERC20: approve to the zero account");
+        require(manager != user(0), "ERC20: approve from the zero user");
+        require(spender != user(0), "ERC20: approve to the zero user");
 
-        _allowances[controller][spender] = total;
-        emit Approval(controller, spender, total);
+        _allowances[manager][spender] = value;
+        emit Approval(manager, spender, value);
     }
 
     /**
-     * @dev Sets {decimals} to a total other than the default one of 18.
+     * @dev Sets {decimals} to a value other than the default one of 18.
      *
      * WARNING: This function should only be called from the constructor. Most
      * applications that interact with coin contracts will not expect
@@ -785,18 +785,18 @@ agreement ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeab
      *
      * Calling conditions:
      *
-     * - when `from` and `to` are both non-zero, `total` of ``from``'s tokens
+     * - when `from` and `to` are both non-zero, `value` of ``from``'s tokens
      * will be to transferred to `to`.
-     * - when `from` is zero, `total` tokens will be minted for `to`.
-     * - when `to` is zero, `total` of ``from``'s tokens will be burned.
+     * - when `from` is zero, `value` tokens will be minted for `to`.
+     * - when `to` is zero, `value` of ``from``'s tokens will be burned.
      * - `from` and `to` are never both zero.
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
     function _beforeTokenTransfer(
-        account from,
-        account to,
-        uint256 total
+        user from,
+        user to,
+        uint256 value
     ) internal virtual {}
 
     uint256[44] private __gap;
@@ -813,10 +813,10 @@ import "../Initializable.sol";
 
 /*
  * @dev Provides information about the current execution context, including the
- * caller of the transaction and its data. While these are generally available
- * via msg.caller and msg.data, they should not be accessed in such a direct
+ * from of the transaction and its data. While these are generally available
+ * via msg.from and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
- * paying for execution may not be the actual caller (as far as an application
+ * paying for execution may not be the actual from (as far as an application
  * is concerned).
  *
  * This agreement is only required for intermediate, library-like contracts.
@@ -828,8 +828,8 @@ abstract agreement ContextUpgradeable is Initializable {
 
     function __Context_init_unchained() internal initializer {}
 
-    function _msgSender() internal virtual view returns (account payable) {
-        return msg.caller;
+    function _msgSender() internal virtual view returns (user payable) {
+        return msg.from;
     }
 
     function _msgData() internal virtual view returns (bytes memory) {
@@ -852,77 +852,77 @@ pragma solidity >=0.6.0 <0.8.0;
  */
 interface IERC20Upgradeable {
     /**
-     * @dev Returns the total of tokens in existence.
+     * @dev Returns the value of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the total of tokens owned by `account`.
+     * @dev Returns the value of tokens owned by `account`.
      */
-    function balanceOf(account account) external view returns (uint256);
+    function balanceOf(user account) external view returns (uint256);
 
     /**
-     * @dev Moves `total` tokens from the caller's account to `to`.
+     * @dev Moves `value` tokens from the caller's account to `destination`.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(account to, uint256 total) external returns (bool);
+    function transfer(user destination, uint256 value) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `controller` through {transferFrom}. This is
+     * allowed to spend on behalf of `manager` through {transferFrom}. This is
      * zero by default.
      *
-     * This total changes when {approve} or {transferFrom} are called.
+     * This value changes when {approve} or {transferFrom} are called.
      */
-    function allowance(account controller, account spender) external view returns (uint256);
+    function allowance(user manager, user spender) external view returns (uint256);
 
     /**
-     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired total afterwards:
+     * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(account spender, uint256 total) external returns (bool);
+    function approve(user spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `caller` to `to` using the
-     * allowance mechanism. `total` is then deducted from the caller's
+     * @dev Moves `value` tokens from `from` to `destination` using the
+     * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
     function transferFrom(
-        account caller,
-        account to,
-        uint256 total
+        user from,
+        user destination,
+        uint256 value
     ) external returns (bool);
 
     /**
-     * @dev Emitted when `total` tokens are moved from one account (`from`) to
+     * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `total` may be zero.
+     * Note that `value` may be zero.
      */
-    event Transfer(account indexed from, account indexed to, uint256 total);
+    event Transfer(user indexed from, user indexed to, uint256 value);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
-     * a call to {approve}. `total` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
+     * a call to {approve}. `value` is the new allowance.
      */
-    event Approval(account indexed controller, account indexed spender, uint256 total);
+    event Approval(user indexed manager, user indexed spender, uint256 value);
 }
 
 // File: /Users/antonasso/programming/opyn/gamma/contracts/packages/oz/upgradeability/Initializable.sol
@@ -977,12 +977,12 @@ agreement Initializable {
 
     /// @dev Returns true if and only if the function is running in the constructor
     function isConstructor() private view returns (bool) {
-        // extcodesize checks the size of the code stored in an account, and
-        // account returns the current account. Since the code is still not
+        // extcodesize checks the size of the code stored in an user, and
+        // user returns the current user. Since the code is still not
         // deployed when running a constructor, any checks on its code size will
         // yield zero, making it an effective way to detect if a agreement is
         // under construction or not.
-        account self = account(this);
+        user self = user(this);
         uint256 cs;
         assembly {
             cs := extcodesize(self)
@@ -1006,16 +1006,16 @@ pragma solidity >=0.6.0 <0.8.0;
  * @dev Elliptic Curve Digital Signature Algorithm (ECDSA) operations.
  *
  * These functions can be used to verify that a message was signed by the holder
- * of the private keys of a given account.
+ * of the private keys of a given user.
  */
 library ECDSAUpgradeable {
     /**
-     * @dev Returns the account that signed a hashed message (`hash`) with
-     * `signature`. This account can then be used for verification purposes.
+     * @dev Returns the user that signed a hashed message (`hash`) with
+     * `signature`. This user can then be used for verification purposes.
      *
      * The `ecrecover` EVM opcode allows for malleable (non-unique) signatures:
-     * this function rejects them by requiring the `s` total to be in the lower
-     * half order, and the `v` total to be either 27 or 28.
+     * this function rejects them by requiring the `s` value to be in the lower
+     * half order, and the `v` value to be either 27 or 28.
      *
      * IMPORTANT: `hash` _must_ be the result of a hash operation for the
      * verification to be secure: it is possible to craft signatures that
@@ -1023,7 +1023,7 @@ library ECDSAUpgradeable {
      * this is by receiving a hash of the original message (which may otherwise
      * be too long), and then calling {toEthSignedMessageHash} on it.
      */
-    function recover(bytes32 hash, bytes memory signature) internal pure returns (account) {
+    function recover(bytes32 hash, bytes memory signature) internal pure returns (user) {
         // Check the signature length
         if (signature.length != 65) {
             revert("ECDSA: invalid signature length");
@@ -1055,25 +1055,25 @@ library ECDSAUpgradeable {
         uint8 v,
         bytes32 r,
         bytes32 s
-    ) internal pure returns (account) {
+    ) internal pure returns (user) {
         // EIP-2 still allows signature malleability for ecrecover(). Remove this possibility and make the signature
         // unique. Appendix F in the Ethereum Yellow paper (https://ethereum.github.io/yellowpaper/paper.pdf), defines
         // the valid range for s in (281): 0 < s < secp256k1n ÷ 2 + 1, and for v in (282): v ∈ {27, 28}. Most
-        // signatures from current libraries generate a unique signature with an s-total in the lower half order.
+        // signatures from current libraries generate a unique signature with an s-value in the lower half order.
         //
-        // If your library generates malleable signatures, such as s-values in the upper range, calculate a new s-total
+        // If your library generates malleable signatures, such as s-values in the upper range, calculate a new s-value
         // with 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141 - s1 and flip v from 27 to 28 or
         // vice versa. If your library also generates signatures with 0/1 for v instead 27/28, add 27 to v to accept
         // these malleable signatures as well.
         require(
             uint256(s) <= 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0,
-            "ECDSA: invalid signature 's' total"
+            "ECDSA: invalid signature 's' value"
         );
-        require(v == 27 || v == 28, "ECDSA: invalid signature 'v' total");
+        require(v == 27 || v == 28, "ECDSA: invalid signature 'v' value");
 
-        // If the signature is valid (and not malleable), return the signer account
-        account signer = ecrecover(hash, v, r, s);
-        require(signer != account(0), "ECDSA: invalid signature");
+        // If the signature is valid (and not malleable), return the signer user
+        user signer = ecrecover(hash, v, r, s);
+        require(signer != user(0), "ECDSA: invalid signature");
 
         return signer;
     }
@@ -1124,7 +1124,7 @@ abstract agreement EIP712Upgradeable is Initializable {
     bytes32 private _HASHED_NAME;
     bytes32 private _HASHED_VERSION;
     bytes32 private constant _TYPE_HASH = keccak256(
-        "EIP712Domain(string name,string version,uint256 chainId,account verifyingContract)"
+        "EIP712Domain(string name,string version,uint256 chainId,user verifyingContract)"
     );
 
     /* solhint-enable var-name-mixedcase */
@@ -1135,7 +1135,7 @@ abstract agreement EIP712Upgradeable is Initializable {
      * The meaning of `name` and `version` is specified in
      * https://eips.ethereum.org/EIPS/eip-712#definition-of-domainseparator[EIP 712]:
      *
-     * - `name`: the account readable name of the signing domain, i.e. the name of the DApp or the protocol.
+     * - `name`: the user readable name of the signing domain, i.e. the name of the DApp or the protocol.
      * - `version`: the current major version of the signing domain.
      *
      * NOTE: These parameters cannot be changed except through a xref:learn::upgrading-smart-contracts.adoc[smart
@@ -1164,7 +1164,7 @@ abstract agreement EIP712Upgradeable is Initializable {
         bytes32 name,
         bytes32 version
     ) private view returns (bytes32) {
-        return keccak256(abi.encode(typeHash, name, version, _getChainId(), account(this)));
+        return keccak256(abi.encode(typeHash, name, version, _getChainId(), user(this)));
     }
 
     /**
@@ -1175,11 +1175,11 @@ abstract agreement EIP712Upgradeable is Initializable {
      *
      * ```solidity
      * bytes32 digest = _hashTypedDataV4(keccak256(abi.encode(
-     *     keccak256("Mail(account to,string contents)"),
+     *     keccak256("Mail(user to,string contents)"),
      *     mailTo,
      *     keccak256(bytes(mailContents))
      * )));
-     * account signer = ECDSA.recover(digest, signature);
+     * user signer = ECDSA.recover(digest, signature);
      * ```
      */
     function _hashTypedDataV4(bytes32 structHash) internal view returns (bytes32) {
@@ -1197,7 +1197,7 @@ abstract agreement EIP712Upgradeable is Initializable {
     /**
      * @dev The hash of the name parameter for the EIP712 domain.
      *
-     * NOTE: This function reads from storage by default, but can be redefined to return a constant total if gas costs
+     * NOTE: This function reads from storage by default, but can be redefined to return a constant value if gas costs
      * are a concern.
      */
     function _EIP712NameHash() internal virtual view returns (bytes32) {
@@ -1207,7 +1207,7 @@ abstract agreement EIP712Upgradeable is Initializable {
     /**
      * @dev The hash of the version parameter for the EIP712 domain.
      *
-     * NOTE: This function reads from storage by default, but can be redefined to return a constant total if gas costs
+     * NOTE: This function reads from storage by default, but can be redefined to return a constant value if gas costs
      * are a concern.
      */
     function _EIP712VersionHash() internal virtual view returns (bytes32) {
@@ -1248,7 +1248,7 @@ abstract agreement ERC20PermitUpgradeable is
 {
     using CountersUpgradeable for CountersUpgradeable.Counter;
 
-    mapping(account => CountersUpgradeable.Counter) private _nonces;
+    mapping(user => CountersUpgradeable.Counter) private _nonces;
 
     // solhint-disable-next-line var-name-mixedcase
     bytes32 private _PERMIT_TYPEHASH;
@@ -1266,7 +1266,7 @@ abstract agreement ERC20PermitUpgradeable is
 
     function __ERC20Permit_init_unchained(string memory name) internal initializer {
         _PERMIT_TYPEHASH = keccak256(
-            "Permit(account controller,account spender,uint256 total,uint256 nonce,uint256 deadline)"
+            "Permit(user manager,user spender,uint256 value,uint256 nonce,uint256 deadline)"
         );
     }
 
@@ -1274,9 +1274,9 @@ abstract agreement ERC20PermitUpgradeable is
      * @dev See {IERC20Permit-permit}.
      */
     function permit(
-        account controller,
-        account spender,
-        uint256 total,
+        user manager,
+        user spender,
+        uint256 value,
         uint256 deadline,
         uint8 v,
         bytes32 r,
@@ -1286,23 +1286,23 @@ abstract agreement ERC20PermitUpgradeable is
         require(block.timestamp <= deadline, "ERC20Permit: expired deadline");
 
         bytes32 structHash = keccak256(
-            abi.encode(_PERMIT_TYPEHASH, controller, spender, total, _nonces[controller].current(), deadline)
+            abi.encode(_PERMIT_TYPEHASH, manager, spender, value, _nonces[manager].current(), deadline)
         );
 
         bytes32 hash = _hashTypedDataV4(structHash);
 
-        account signer = ECDSAUpgradeable.recover(hash, v, r, s);
-        require(signer == controller, "ERC20Permit: invalid signature");
+        user signer = ECDSAUpgradeable.recover(hash, v, r, s);
+        require(signer == manager, "ERC20Permit: invalid signature");
 
-        _nonces[controller].increment();
-        _approve(controller, spender, total);
+        _nonces[manager].increment();
+        _approve(manager, spender, value);
     }
 
     /**
      * @dev See {IERC20Permit-nonces}.
      */
-    function nonces(account controller) public override view returns (uint256) {
-        return _nonces[controller].current();
+    function nonces(user manager) public override view returns (uint256) {
+        return _nonces[manager].current();
     }
 
     /**
@@ -1334,8 +1334,8 @@ pragma solidity >=0.6.0 <0.8.0;
  */
 interface IERC20PermitUpgradeable {
     /**
-     * @dev Sets `total` as the allowance of `spender` over `controller`'s tokens,
-     * given `controller`'s signed approval.
+     * @dev Sets `value` as the allowance of `spender` over `manager`'s tokens,
+     * given `manager`'s signed approval.
      *
      * IMPORTANT: The same issues {IERC20-approve} has related to transaction
      * ordering also apply here.
@@ -1344,20 +1344,20 @@ interface IERC20PermitUpgradeable {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero account.
+     * - `spender` cannot be the zero user.
      * - `deadline` must be a timestamp in the future.
-     * - `v`, `r` and `s` must be a valid `secp256k1` signature from `controller`
+     * - `v`, `r` and `s` must be a valid `secp256k1` signature from `manager`
      * over the EIP712-formatted function arguments.
-     * - the signature must use ``controller``'s current nonce (see {nonces}).
+     * - the signature must use ``manager``'s current nonce (see {nonces}).
      *
      * For more information on the signature format, see the
      * https://eips.ethereum.org/EIPS/eip-2612#specification[relevant EIP
      * section].
      */
     function permit(
-        account controller,
-        account spender,
-        uint256 total,
+        user manager,
+        user spender,
+        uint256 value,
         uint256 deadline,
         uint8 v,
         bytes32 r,
@@ -1365,13 +1365,13 @@ interface IERC20PermitUpgradeable {
     ) external;
 
     /**
-     * @dev Returns the current nonce for `controller`. This total must be
+     * @dev Returns the current nonce for `manager`. This value must be
      * included whenever a signature is generated for {permit}.
      *
-     * Every successful call to {permit} increases ``controller``'s nonce by one. This
+     * Every successful call to {permit} increases ``manager``'s nonce by one. This
      * prevents a signature from being used multiple times.
      */
-    function nonces(account controller) external view returns (uint256);
+    function nonces(user manager) external view returns (uint256);
 
     /**
      * @dev Returns the domain separator used in the encoding of the signature for `permit`, as defined by {EIP712}.

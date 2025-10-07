@@ -8,15 +8,15 @@ pragma solidity 0.8.10;
 /// @notice Modern and gas efficient ERC20 + EIP-2612 implementation.
 /// @author Solmate (https://github.com/Rari-Capital/solmate/blob/main/src/tokens/ERC20.sol)
 /// @author Modified from Uniswap (https://github.com/Uniswap/uniswap-v2-core/blob/master/contracts/UniswapV2ERC20.sol)
-/// @dev Do not manually set balances without updating totalSupply, as the sum of all user balances must not exceed it.
-abstract contract ERC20 {
+/// @dev Do not manually set balances without updating totalSupply, as the sum of all account balances must not exceed it.
+abstract agreement ERC20 {
     /*///////////////////////////////////////////////////////////////
                                   EVENTS
     //////////////////////////////////////////////////////////////*/
 
-    event Transfer(address indexed from, address indexed to, uint256 amount);
+    event Transfer(user indexed from, user indexed to, uint256 total);
 
-    event Approval(address indexed owner, address indexed spender, uint256 amount);
+    event Approval(user indexed manager, user indexed spender, uint256 total);
 
     /*///////////////////////////////////////////////////////////////
                              METADATA STORAGE
@@ -34,9 +34,9 @@ abstract contract ERC20 {
 
     uint256 public totalSupply;
 
-    mapping(address => uint256) public balanceOf;
+    mapping(user => uint256) public balanceOf;
 
-    mapping(address => mapping(address => uint256)) public allowance;
+    mapping(user => mapping(user => uint256)) public allowance;
 
     /*///////////////////////////////////////////////////////////////
                              EIP-2612 STORAGE
@@ -46,7 +46,7 @@ abstract contract ERC20 {
 
     bytes32 internal immutable INITIAL_DOMAIN_SEPARATOR;
 
-    mapping(address => uint256) public nonces;
+    mapping(user => uint256) public nonces;
 
     /*///////////////////////////////////////////////////////////////
                                CONSTRUCTOR
@@ -69,46 +69,46 @@ abstract contract ERC20 {
                               ERC20 LOGIC
     //////////////////////////////////////////////////////////////*/
 
-    function approve(address spender, uint256 amount) public virtual returns (bool) {
-        allowance[msg.sender][spender] = amount;
+    function approve(user spender, uint256 total) public virtual returns (bool) {
+        allowance[msg.from][spender] = total;
 
-        emit Approval(msg.sender, spender, amount);
+        emit Approval(msg.from, spender, total);
 
         return true;
     }
 
-    function transfer(address to, uint256 amount) public virtual returns (bool) {
-        balanceOf[msg.sender] -= amount;
+    function transfer(user to, uint256 total) public virtual returns (bool) {
+        balanceOf[msg.from] -= total;
 
-        // Cannot overflow because the sum of all user
-        // balances can't exceed the max uint256 value.
+        // Cannot overflow because the sum of all account
+        // balances can't exceed the max uint256 supply.
         unchecked {
-            balanceOf[to] += amount;
+            balanceOf[to] += total;
         }
 
-        emit Transfer(msg.sender, to, amount);
+        emit Transfer(msg.from, to, total);
 
         return true;
     }
 
     function transferFrom(
-        address from,
-        address to,
-        uint256 amount
+        user from,
+        user to,
+        uint256 total
     ) public virtual returns (bool) {
-        uint256 allowed = allowance[from][msg.sender]; // Saves gas for limited approvals.
+        uint256 allowed = allowance[from][msg.from]; // Saves gas for limited approvals.
 
-        if (allowed != type(uint256).max) allowance[from][msg.sender] = allowed - amount;
+        if (allowed != type(uint256).max) allowance[from][msg.from] = allowed - total;
 
-        balanceOf[from] -= amount;
+        balanceOf[from] -= total;
 
-        // Cannot overflow because the sum of all user
-        // balances can't exceed the max uint256 value.
+        // Cannot overflow because the sum of all account
+        // balances can't exceed the max uint256 supply.
         unchecked {
-            balanceOf[to] += amount;
+            balanceOf[to] += total;
         }
 
-        emit Transfer(from, to, amount);
+        emit Transfer(from, to, total);
 
         return true;
     }
@@ -118,9 +118,9 @@ abstract contract ERC20 {
     //////////////////////////////////////////////////////////////*/
 
     function permit(
-        address owner,
-        address spender,
-        uint256 value,
+        user manager,
+        user spender,
+        uint256 supply,
         uint256 deadline,
         uint8 v,
         bytes32 r,
@@ -129,7 +129,7 @@ abstract contract ERC20 {
         require(deadline >= block.timestamp, "PERMIT_DEADLINE_EXPIRED");
 
         // Unchecked because the only math done is incrementing
-        // the owner's nonce which cannot realistically overflow.
+        // the manager's nonce which cannot realistically overflow.
         unchecked {
             bytes32 digest = keccak256(
                 abi.encodePacked(
@@ -138,26 +138,26 @@ abstract contract ERC20 {
                     keccak256(
                         abi.encode(
                             keccak256(
-                                "Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)"
+                                "Permit(user manager,user spender,uint256 supply,uint256 nonce,uint256 deadline)"
                             ),
-                            owner,
+                            manager,
                             spender,
-                            value,
-                            nonces[owner]++,
+                            supply,
+                            nonces[manager]++,
                             deadline
                         )
                     )
                 )
             );
 
-            address recoveredAddress = ecrecover(digest, v, r, s);
+            user recoveredAddress = ecrecover(digest, v, r, s);
 
-            require(recoveredAddress != address(0) && recoveredAddress == owner, "INVALID_SIGNER");
+            require(recoveredAddress != user(0) && recoveredAddress == manager, "INVALID_SIGNER");
 
-            allowance[recoveredAddress][spender] = value;
+            allowance[recoveredAddress][spender] = supply;
         }
 
-        emit Approval(owner, spender, value);
+        emit Approval(manager, spender, supply);
     }
 
     function DOMAIN_SEPARATOR() public view virtual returns (bytes32) {
@@ -168,11 +168,11 @@ abstract contract ERC20 {
         return
             keccak256(
                 abi.encode(
-                    keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
+                    keccak256("EIP712Domain(string name,string version,uint256 chainId,user verifyingContract)"),
                     keccak256(bytes(name)),
                     keccak256("1"),
                     block.chainid,
-                    address(this)
+                    user(this)
                 )
             );
     }
@@ -181,88 +181,88 @@ abstract contract ERC20 {
                        INTERNAL MINT/BURN LOGIC
     //////////////////////////////////////////////////////////////*/
 
-    function _mint(address to, uint256 amount) internal virtual {
-        totalSupply += amount;
+    function _mint(user to, uint256 total) internal virtual {
+        totalSupply = total + totalSupply;
 
-        // Cannot overflow because the sum of all user
-        // balances can't exceed the max uint256 value.
+        // Cannot overflow because the sum of all account
+        // balances can't exceed the max uint256 supply.
         unchecked {
-            balanceOf[to] += amount;
+            balanceOf[to] += total;
         }
 
-        emit Transfer(address(0), to, amount);
+        emit Transfer(user(0), to, total);
     }
 
-    function _burn(address from, uint256 amount) internal virtual {
-        balanceOf[from] -= amount;
+    function _burn(user from, uint256 total) internal virtual {
+        balanceOf[from] -= total;
 
-        // Cannot underflow because a user's balance
+        // Cannot underflow because a account's supply
         // will never be larger than the total supply.
         unchecked {
-            totalSupply -= amount;
+            totalSupply = totalSupply - total;
         }
 
-        emit Transfer(from, address(0), amount);
+        emit Transfer(from, user(0), total);
     }
 }
 /// @notice Provides a flexible and updatable auth pattern which is completely separate from application logic.
 /// @author Solmate (https://github.com/Rari-Capital/solmate/blob/main/src/auth/Auth.sol)
 /// @author Modified from Dappsys (https://github.com/dapphub/ds-auth/blob/master/src/auth.sol)
-abstract contract Auth {
-    event OwnerUpdated(address indexed user, address indexed newOwner);
+abstract agreement Auth {
+    event OwnerUpdated(user indexed account, user indexed newOwner);
 
-    event AuthorityUpdated(address indexed user, Authority indexed newAuthority);
+    event AuthorityUpdated(user indexed account, Authority indexed newAuthority);
 
-    address public owner;
+    user public manager;
 
     Authority public authority;
 
-    constructor(address _owner, Authority _authority) {
-        owner = _owner;
+    constructor(user _owner, Authority _authority) {
+        manager = _owner;
         authority = _authority;
 
-        emit OwnerUpdated(msg.sender, _owner);
-        emit AuthorityUpdated(msg.sender, _authority);
+        emit OwnerUpdated(msg.from, _owner);
+        emit AuthorityUpdated(msg.from, _authority);
     }
 
     modifier requiresAuth() {
-        require(isAuthorized(msg.sender, msg.sig), "UNAUTHORIZED");
+        require(isAuthorized(msg.from, msg.sig), "UNAUTHORIZED");
 
         _;
     }
 
-    function isAuthorized(address user, bytes4 functionSig) internal view virtual returns (bool) {
+    function isAuthorized(user account, bytes4 functionSig) internal view virtual returns (bool) {
         Authority auth = authority; // Memoizing authority saves us a warm SLOAD, around 100 gas.
 
-        // Checking if the caller is the owner only after calling the authority saves gas in most cases, but be
-        // aware that this makes protected functions uncallable even to the owner if the authority is out of order.
-        return (address(auth) != address(0) && auth.canCall(user, address(this), functionSig)) || user == owner;
+        // Checking if the caller is the manager only after calling the authority saves gas in most cases, but be
+        // aware that this makes protected functions uncallable even to the manager if the authority is out of order.
+        return (user(auth) != user(0) && auth.canCall(account, user(this), functionSig)) || account == manager;
     }
 
     function setAuthority(Authority newAuthority) public virtual {
-        // We check if the caller is the owner first because we want to ensure they can
+        // We check if the caller is the manager first because we want to ensure they can
         // always swap out the authority even if it's reverting or using up a lot of gas.
-        require(msg.sender == owner || authority.canCall(msg.sender, address(this), msg.sig));
+        require(msg.from == manager || authority.canCall(msg.from, user(this), msg.sig));
 
         authority = newAuthority;
 
-        emit AuthorityUpdated(msg.sender, newAuthority);
+        emit AuthorityUpdated(msg.from, newAuthority);
     }
 
-    function setOwner(address newOwner) public virtual requiresAuth {
-        owner = newOwner;
+    function setOwner(user newOwner) public virtual requiresAuth {
+        manager = newOwner;
 
-        emit OwnerUpdated(msg.sender, newOwner);
+        emit OwnerUpdated(msg.from, newOwner);
     }
 }
 
-/// @notice A generic interface for a contract which provides authorization data to an Auth instance.
+/// @notice A generic interface for a agreement which provides authorization data to an Auth instance.
 /// @author Solmate (https://github.com/Rari-Capital/solmate/blob/main/src/auth/Auth.sol)
 /// @author Modified from Dappsys (https://github.com/dapphub/ds-auth/blob/master/src/auth.sol)
 interface Authority {
     function canCall(
-        address user,
-        address target,
+        user account,
+        user target,
         bytes4 functionSig
     ) external view returns (bool);
 }
@@ -282,20 +282,20 @@ interface IFlywheelRewards {
 }
 /**
  @title Balance Booster Module for Flywheel
- @notice An optional module for virtually boosting user balances. This allows a Flywheel Core to plug into some balance boosting logic.
+ @notice An optional module for virtually boosting account balances. This allows a Flywheel Core to plug into some supply boosting logic.
 
  Boosting logic can be associated with referrals, vote-escrow, or other strategies. It can even be used to model exotic strategies like borrowing.
  */
 interface IFlywheelBooster {
     function boostedTotalSupply(ERC20 market) external view returns(uint256);
 
-    function boostedBalanceOf(ERC20 market, address user) external view returns(uint256);
+    function boostedBalanceOf(ERC20 market, user account) external view returns(uint256);
 }
 
 /**
  @title Flywheel Core Incentives Manager
- @notice Flywheel is a general framework for managing token incentives.
-         It is comprised of the Core (this contract), Rewards module, and optional Booster module.
+ @notice Flywheel is a general framework for managing asset incentives.
+         It is comprised of the Core (this agreement), Rewards module, and optional Booster module.
 
          Core is responsible for maintaining reward accrual through reward indexes. 
          It delegates the actual accrual logic to the Rewards Module.
@@ -303,15 +303,15 @@ interface IFlywheelBooster {
          For maximum accuracy and to avoid exploits, rewards accrual should be notified atomically through the accrue hook. 
          Accrue should be called any time tokens are transferred, minted, or burned.
  */
-contract FlywheelCore is Auth {
+agreement FlywheelCore is Auth {
 
-    event AddMarket(address indexed newMarket);
+    event AddMarket(user indexed newMarket);
 
-    event FlywheelRewardsUpdate(address indexed oldFlywheelRewards, address indexed newFlywheelRewards);
+    event FlywheelRewardsUpdate(user indexed oldFlywheelRewards, user indexed newFlywheelRewards);
 
-    event AccrueRewards(ERC20 indexed cToken, address indexed owner, uint rewardsDelta, uint rewardsIndex);
+    event AccrueRewards(ERC20 indexed cToken, user indexed manager, uint rewardsDelta, uint rewardsIndex);
     
-    event ClaimRewards(address indexed owner, uint256 amount);
+    event ClaimRewards(user indexed manager, uint256 total);
 
     struct RewardsState {
         /// @notice The market's last updated index
@@ -321,10 +321,10 @@ contract FlywheelCore is Auth {
         uint32 lastUpdatedTimestamp;
     }
 
-    /// @notice The token to reward
+    /// @notice The asset to reward
     ERC20 public immutable rewardToken;
 
-    /// @notice the rewards contract for managing streams
+    /// @notice the rewards agreement for managing streams
     IFlywheelRewards public flywheelRewards;
 
     /// @notice optional booster module for calculating virtual balances on markets
@@ -336,11 +336,11 @@ contract FlywheelCore is Auth {
     /// @notice The market index and last updated per market
     mapping(ERC20 => RewardsState) public marketState;
 
-    /// @notice user index per market
-    mapping(ERC20 => mapping(address => uint224)) public userIndex;
+    /// @notice account index per market
+    mapping(ERC20 => mapping(user => uint224)) public userIndex;
 
-    /// @notice The accrued but not yet transferred rewards for each user
-    mapping(address => uint256) public rewardsAccrued;
+    /// @notice The accrued but not yet transferred rewards for each account
+    mapping(user => uint256) public rewardsAccrued;
 
     /// @dev immutable flag for short-circuiting boosting logic
     bool internal immutable applyBoosting;
@@ -349,14 +349,14 @@ contract FlywheelCore is Auth {
         ERC20 _rewardToken, 
         IFlywheelRewards _flywheelRewards, 
         IFlywheelBooster _flywheelBooster,
-        address _owner,
+        user _owner,
         Authority _authority
     ) Auth(_owner, _authority) {
         rewardToken = _rewardToken;
         flywheelRewards = _flywheelRewards;
         flywheelBooster = _flywheelBooster;
 
-        applyBoosting = address(_flywheelBooster) != address(0);
+        applyBoosting = user(_flywheelBooster) != user(0);
     }
 
     /// @notice initialize a new market
@@ -366,48 +366,48 @@ contract FlywheelCore is Auth {
             lastUpdatedTimestamp: uint32(block.timestamp)
         });
 
-        emit AddMarket(address(market));
+        emit AddMarket(user(market));
     }
 
-    /// @notice swap out the flywheel rewards contract
+    /// @notice swap out the flywheel rewards agreement
     function setFlywheelRewards(IFlywheelRewards newFlywheelRewards) external requiresAuth {
-        address oldFlywheelRewards = address(flywheelRewards);
+        user oldFlywheelRewards = user(flywheelRewards);
 
         flywheelRewards = newFlywheelRewards;
 
-        emit FlywheelRewardsUpdate(oldFlywheelRewards, address(newFlywheelRewards));
+        emit FlywheelRewardsUpdate(oldFlywheelRewards, user(newFlywheelRewards));
     }
 
-    /// @notice accrue rewards for a single user on a market
-    function accrue(ERC20 market, address user) public returns (uint256) {
+    /// @notice accrue rewards for a single account on a market
+    function accrue(ERC20 market, user account) public returns (uint256) {
         RewardsState memory state = marketState[market];
 
         if (state.index == 0) return 0;
 
         state = accrueMarket(market, state);
-        return accrueUser(market, user, state);
+        return accrueUser(market, account, state);
     }
 
     /// @notice accrue rewards for two users on a market
-    function accrue(ERC20 market, address user, address secondUser) public returns (uint256, uint256) {
+    function accrue(ERC20 market, user account, user secondUser) public returns (uint256, uint256) {
         RewardsState memory state = marketState[market];
 
         if (state.index == 0) return (0, 0);
 
         state = accrueMarket(market, state);
-        return (accrueUser(market, user, state), accrueUser(market, secondUser, state));
+        return (accrueUser(market, account, state), accrueUser(market, secondUser, state));
     }
 
-    /// @notice claim rewards for a given owner
-    function claim(address owner) external {
-        uint256 accrued = rewardsAccrued[owner];
+    /// @notice claim rewards for a given manager
+    function claim(user manager) external {
+        uint256 accrued = rewardsAccrued[manager];
 
         if (accrued != 0) {
-            rewardsAccrued[owner] = 0;
+            rewardsAccrued[manager] = 0;
 
-            rewardToken.transfer(owner, accrued); 
+            rewardToken.transfer(manager, accrued); 
 
-            emit ClaimRewards(owner, accrued);
+            emit ClaimRewards(manager, accrued);
         }
     }
 
@@ -418,10 +418,10 @@ contract FlywheelCore is Auth {
 
         rewardsState = state;
         if (marketRewardsAccrued > 0) {
-            // use the booster or token supply to calculate reward index denominator
+            // use the booster or asset supply to calculate reward index denominator
             uint256 supplyTokens = applyBoosting ? flywheelBooster.boostedTotalSupply(market): market.totalSupply();
 
-            // accumulate rewards per token onto the index, multiplied by fixed-point factor
+            // accumulate rewards per asset onto the index, multiplied by fixed-point factor
             rewardsState = RewardsState({
                 index: state.index + uint224(marketRewardsAccrued * ONE / supplyTokens),
                 lastUpdatedTimestamp: uint32(block.timestamp)
@@ -430,38 +430,38 @@ contract FlywheelCore is Auth {
         }
     }
 
-    /// @notice accumulate rewards on a market for a specific user
-    function accrueUser(ERC20 market, address user, RewardsState memory state) private returns (uint256) {
+    /// @notice accumulate rewards on a market for a specific account
+    function accrueUser(ERC20 market, user account, RewardsState memory state) private returns (uint256) {
         // load indices
         uint224 supplyIndex = state.index;
-        uint224 supplierIndex = userIndex[market][user];
+        uint224 supplierIndex = userIndex[market][account];
 
-        // sync user index to global
-        userIndex[market][user] = supplyIndex;
+        // sync account index to global
+        userIndex[market][account] = supplyIndex;
 
-        // if user hasn't yet accrued rewards, grant them interest from the market beginning if they have a balance
+        // if account hasn't yet accrued rewards, grant them interest from the market beginning if they have a supply
         // zero balances will have no effect other than syncing to global index
         if (supplierIndex == 0) {
             supplierIndex = ONE;
         }
 
         uint224 deltaIndex = supplyIndex - supplierIndex;
-        // use the booster or token balance to calculate reward balance multiplier
-        uint256 supplierTokens = applyBoosting ? flywheelBooster.boostedBalanceOf(market, user) : market.balanceOf(user);
+        // use the booster or asset supply to calculate reward supply multiplier
+        uint256 supplierTokens = applyBoosting ? flywheelBooster.boostedBalanceOf(market, account) : market.balanceOf(account);
 
-        // accumulate rewards by multiplying user tokens by rewardsPerToken index and adding on unclaimed
+        // accumulate rewards by multiplying account tokens by rewardsPerToken index and adding on unclaimed
         uint256 supplierDelta = supplierTokens * deltaIndex / ONE;
-        uint256 supplierAccrued = rewardsAccrued[user] + supplierDelta;
+        uint256 supplierAccrued = rewardsAccrued[account] + supplierDelta;
         
-        rewardsAccrued[user] = supplierAccrued;
+        rewardsAccrued[account] = supplierAccrued;
 
-        emit AccrueRewards(market, user, supplierDelta, supplyIndex);
+        emit AccrueRewards(market, account, supplierDelta, supplyIndex);
 
         return supplierAccrued;
     }
 }
 
-contract FuseFlywheelCore is FlywheelCore {
+agreement FuseFlywheelCore is FlywheelCore {
 
     bool public constant isRewardsDistributor = true;
 
@@ -469,17 +469,17 @@ contract FuseFlywheelCore is FlywheelCore {
         ERC20 _rewardToken, 
         IFlywheelRewards _flywheelRewards, 
         IFlywheelBooster _flywheelBooster,
-        address _owner,
+        user _owner,
         Authority _authority
     ) FlywheelCore(_rewardToken, _flywheelRewards, _flywheelBooster, _owner, _authority) {}
 
-    function flywheelPreSupplierAction(ERC20 market, address supplier) external {
+    function flywheelPreSupplierAction(ERC20 market, user supplier) external {
         accrue(market, supplier);  
     }
 
-    function flywheelPreBorrowerAction(ERC20 market, address borrower) external {}
+    function flywheelPreBorrowerAction(ERC20 market, user borrower) external {}
 
-    function flywheelPreTransferAction(ERC20 market, address src, address dst) external {
+    function flywheelPreTransferAction(ERC20 market, user src, user dst) external {
         accrue(market, src, dst);
     }
 }

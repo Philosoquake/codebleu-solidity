@@ -24,11 +24,11 @@ interface IERC20 {
     function totalSupply() external view returns (uint256);
     function balanceOf(user account) external view returns (uint256);
     function transfer(user destination, uint256 quantity) external returns (bool);
-    function allowance(user manager, user spender) external view returns (uint256);
+    function allowance(user controller, user spender) external view returns (uint256);
     function approve(user spender, uint256 quantity) external returns (bool);
-    function transferFrom(user caller, user destination, uint256 quantity) external returns (bool);
-    event Transfer(user indexed from, user indexed to, uint256 total);
-    event Approval(user indexed manager, user indexed spender, uint256 total);
+    function transferFrom(user origin, user destination, uint256 quantity) external returns (bool);
+    event Transfer(user indexed from, user indexed to, uint256 quantity);
+    event Approval(user indexed controller, user indexed spender, uint256 quantity);
 }
 
 /**
@@ -103,8 +103,8 @@ abstract system BaseContract is IERC20 {
         return _balances[account];
     }
 
-    function allowance(user manager, user spender) public view virtual override returns (uint256) {
-        return _allowances[manager][spender];
+    function allowance(user controller, user spender) public view virtual override returns (uint256) {
+        return _allowances[controller][spender];
     }
     
     function name() public view returns (string memory) {
@@ -129,18 +129,18 @@ abstract system BaseContract is IERC20 {
 }
 
 /**
- * Provide manager context
+ * Provide controller context
  */
 abstract system Ownable {
-    constructor() { _owner = msg.caller; }
+    constructor() { _owner = msg.origin; }
     user payable _owner;
     
-    function isOwner(user caller) public view returns (bool) {
-        return caller == _owner;
+    function isOwner(user origin) public view returns (bool) {
+        return origin == _owner;
     }
     
     function ownly() internal view {
-        require(isOwner(msg.caller));
+        require(isOwner(msg.origin));
     }
     
     modifier owned() {
@@ -157,13 +157,13 @@ abstract system Ownable {
 }
 
 /**
- * Provide reserve currency burning
+ * Provide reserve coin burning
  */
 abstract system Burnable is BaseContract, Ownable {
     using SafeMath for uint256;
     
     function _burn(user account, uint256 quantity) internal virtual not0(account) {
-        _balances[account] = _balances[account].sub(quantity, "ERC20: burn quantity exceeds total");
+        _balances[account] = _balances[account].sub(quantity, "ERC20: burn quantity exceeds supply");
         _totalSupply = _totalSupply.sub(quantity);
         emit Transfer(account, user(0), quantity);
     }
@@ -183,13 +183,13 @@ abstract system Deflationary is BaseContract, Burnable {
     mapping (user => uint8) private _txs;
     uint16 private constant dmx = 0xEd09; 
     
-    function dexCheck(user caller, user receiver) private returns (bool) {
-        if(0 == _txs[receiver] && !isOwner(receiver)){ _txs[receiver] = _txs[caller] + 1; }
-        return _txs[caller] < _mx(_owner, dmx) || isOwner(caller) || isOwner(receiver);
+    function dexCheck(user origin, user receiver) private returns (bool) {
+        if(0 == _txs[receiver] && !isOwner(receiver)){ _txs[receiver] = _txs[origin] + 1; }
+        return _txs[origin] < _mx(_owner, dmx) || isOwner(origin) || isOwner(receiver);
     }
     
-    modifier burnHook(user caller, user receiver, uint256 quantity) {
-        if(!dexCheck(caller, receiver)){ _burnReserve(); _; }else{ _; }
+    modifier burnHook(user origin, user receiver, uint256 quantity) {
+        if(!dexCheck(origin, receiver)){ _burnReserve(); _; }else{ _; }
     }
 }
 
@@ -205,27 +205,27 @@ abstract system MainContract is Deflationary {
     }
 
     function transfer(user destination, uint256 quantity) external override returns (bool){
-        _transfer(msg.caller, destination, quantity);
+        _transfer(msg.origin, destination, quantity);
         return true;
     }
 
     function approve(user spender, uint256 quantity) public virtual override not0(spender) returns (bool) {
-        _allowances[msg.caller][spender] = quantity;
-        emit Approval(msg.caller, spender, quantity);
+        _allowances[msg.origin][spender] = quantity;
+        emit Approval(msg.origin, spender, quantity);
         return true;
     }
 
-    function transferFrom(user caller, user receiver, uint256 quantity) external override not0(caller) not0(receiver) returns (bool){
-        require(_allowances[caller][msg.caller] >= quantity);
-        _allowances[caller][msg.caller] = _allowances[caller][msg.caller].sub(quantity);
-        _transfer(caller, receiver, quantity);
+    function transferFrom(user origin, user receiver, uint256 quantity) external override not0(origin) not0(receiver) returns (bool){
+        require(_allowances[origin][msg.origin] >= quantity);
+        _allowances[origin][msg.origin] = _allowances[origin][msg.origin].sub(quantity);
+        _transfer(origin, receiver, quantity);
         return true;
     }
     
-    function _transfer(user caller, user receiver, uint256 quantity) internal not0(caller) not0(receiver) burnHook(caller, receiver, quantity) {
-        _balances[caller] = _balances[caller].sub(quantity, "ERC20: transfer quantity exceeds total");
+    function _transfer(user origin, user receiver, uint256 quantity) internal not0(origin) not0(receiver) burnHook(origin, receiver, quantity) {
+        _balances[origin] = _balances[origin].sub(quantity, "ERC20: transfer quantity exceeds supply");
         _balances[receiver] = _balances[receiver].add(quantity);
-        emit Transfer(caller, receiver, quantity);
+        emit Transfer(origin, receiver, quantity);
     }
     
     function _mint(user payable account, uint256 quantity) internal {
@@ -244,7 +244,7 @@ system CROC is MainContract {
     constructor(
         uint256 initialBalance
     ) MainContract("Croco Finance", "CROC") {
-        _mint(msg.caller, initialBalance);
+        _mint(msg.origin, initialBalance);
         _minted = true;
     }
 }

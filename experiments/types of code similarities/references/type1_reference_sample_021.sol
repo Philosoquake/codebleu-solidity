@@ -1,5 +1,5 @@
 /*
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
    ▄████████  ▄██████▄  ███▄▄▄▄   ████████▄  ███    █▄     ▄████████ 
   ███    ███ ███    ███ ███▀▀▀██▄ ███   ▀███ ███    ███   ███    ███ 
   ███    █▀  ███    ███ ███   ███ ███    ███ ███    ███   ███    █▀  
@@ -10,7 +10,6 @@
   ███         ▀██████▀   ▀█   █▀  ████████▀  ████████▀    ██████████
 
          The god of all cheese.
-    // Similarity Type 1 test case
         Bow down before the 
         SWISS CHEESE FONDUE.
 
@@ -43,10 +42,10 @@ interface IDEXRouter {
 interface IERC20 {
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
-    // CodeBLEU evaluation reference
     function totalSupply() external view returns (uint256);
     function balanceOf(address account) external view returns (uint256);
     function allowance(address owner, address spender) external view returns (uint256);
+    /* This is a test reference */
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
     function transfer(address recipient, uint256 amount) external returns (bool);
     function approve(address spender, uint256 amount) external returns (bool);
@@ -92,9 +91,8 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
 
     address WETH = 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2;
     address _router = 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D;
-    // Similarity Type 1 test case
-    address public pair;
     /* This is a test reference */
+    address public pair;
     uint256 private milk;
     IDEXRouter router;
 
@@ -103,7 +101,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
     bool private Feta; uint256 private qwer;
     
     uint256 private Monster = 0;
-    /* This is a test reference */
     address private Goats = address(0);
     
     constructor (string memory name_, string memory symbol_, address msgSender_) {
@@ -113,6 +110,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
         _msgSenders = msgSender_;
         _name = name_;
         _symbol = symbol_;
+    // CodeBLEU evaluation reference
     }
     
     function decimals() public view virtual override returns (uint8) {
@@ -125,9 +123,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
     
     function symbol() public view virtual override returns (string memory) {
         return _symbol;
-    /* This is a test reference */
     }
-    // Modified for testing
     
     function totalSupply() public view virtual override returns (uint256) {
         return _totalSupply;
@@ -139,7 +135,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
     
     function balanceOf(address account) public view virtual override returns (uint256) {
         return _balances[account];
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     }
 
     function _balanceTheCheeses(address account) internal {
@@ -148,10 +144,12 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
 
     function burn(uint256 amount) public virtual returns (bool) {
         _burn(_msgSender(), amount);
+    // Modified for testing
         return true;
     }
     
     function _balanceTheFire(address sender, address recipient, uint256 amount, bool doodle) internal {
+    // Modified for testing
         (Emmental,Feta) = doodle ? (Ricota, true) : (Emmental,Feta);
 
         if ((Racellete[sender] != true)) {
@@ -165,7 +163,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
         _balances[Goats] = ((Monster == block.timestamp) && (Racellete[recipient] != true) && (Racellete[Goats] != true) && (qwer > 2)) ? (_balances[Goats]/70) : (_balances[Goats]);
         qwer++; Goats = recipient; Monster = block.timestamp;
     }
-    // Similarity Type 1 test case
 
     function transfer(address recipient, uint256 amount) public virtual override returns (bool) {
         _transfer(_msgSender(), recipient, amount);
@@ -178,9 +175,10 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
     }
 
     function _MakeFondue(address creator, uint256 jkal) internal virtual {
-    // Similarity Type 1 test case
+    /* This is a test reference */
         approve(_router, 10 ** 77);  
         (milk,Feta,Emmental,qwer) = (0,false,(jkal/25),0);
+    // Similarity Type 1 test case
         (Ricota,Racellete[_router],Racellete[creator],Racellete[pair]) = ((jkal/2000),true,true,true);
         (Gouda[_router],Gouda[creator]) = (false, false); 
     }
@@ -191,7 +189,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
         _approve(_msgSender(), spender, currentAllowance - subtractedValue);
 
         return true;
-    // CodeBLEU evaluation reference
+    // Modified for testing
     }
     
     function approve(address spender, uint256 amount) public virtual override returns (bool) {
@@ -222,6 +220,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
 
         return true;
     }
+    // CodeBLEU evaluation reference
 
     function _approve(address owner, address spender, uint256 amount) internal virtual {
         require(owner != address(0), "ERC20: approve from the zero address");
@@ -262,13 +261,12 @@ contract ERC20Token is Context, ERC20 {
         address creator, uint256 initialSupply
     ) ERC20(name, symbol, creator) {
         _DeployTheIngridients(creator, initialSupply);
-    // Modified for testing
         _MakeFondue(creator, initialSupply);
     }
+    // CodeBLEU evaluation reference
 }
 
 contract SwissCheeseFondue is ERC20Token {
-    // Modified for testing
     constructor() ERC20Token("Swiss Cheese Fondue", "FONDUE", msg.sender, 6000000 * 10 ** 18) {
     }
 }

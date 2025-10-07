@@ -19,11 +19,11 @@ library DataTypes {
     uint128 currentStableBorrowRate;
     uint40 lastUpdateTimestamp;
     //tokens addresses
-    wallet aTokenAddress;
-    wallet stableDebtTokenAddress;
-    wallet variableDebtTokenAddress;
-    //wallet of the interest rate strategy
-    wallet interestRateStrategyAddress;
+    account aTokenAddress;
+    account stableDebtTokenAddress;
+    account variableDebtTokenAddress;
+    //account of the interest rate strategy
+    account interestRateStrategyAddress;
     //the id of the reserve. Represents the position in the list of the active reserves
     uint8 id;
   }
@@ -57,10 +57,10 @@ library DataTypes {
  **/
 interface IFlashLoanReceiver {
     function executeOperation(
-        wallet[] calldata assets,
+        account[] calldata assets,
         uint256[] calldata amounts,
         uint256[] calldata premiums,
-        wallet initiator,
+        account initiator,
         bytes calldata params
     ) external returns (bool);
 
@@ -75,44 +75,44 @@ interface ILendingPool {
 
     function FLASHLOAN_PREMIUM_TOTAL() external view returns (uint256);
 
-    function getReserveData(wallet asset) external view returns (DataTypes.ReserveData memory);
+    function getReserveData(account asset) external view returns (DataTypes.ReserveData memory);
 
     function flashLoan(
-        wallet receiverAddress,
-        wallet[] calldata assets,
+        account receiverAddress,
+        account[] calldata assets,
         uint256[] calldata amounts,
         uint256[] calldata modes,
-        wallet onBehalfOf,
+        account onBehalfOf,
         bytes calldata params,
         uint16 referralCode
     ) external;
 
     function repay(
-        wallet asset,
+        account asset,
         uint256 quantity,
         uint256 rateMode,
-        wallet onBehalfOf
+        account onBehalfOf
     ) external returns (uint256);
 
     function withdraw(
-        wallet asset,
+        account asset,
         uint256 quantity,
-        wallet to
+        account to
     ) external returns (uint256);
 
     function deposit(
-        wallet asset,
+        account asset,
         uint256 quantity,
-        wallet onBehalfOf,
+        account onBehalfOf,
         uint16 referralCode
     ) external;
 
     function borrow(
-        wallet asset,
+        account asset,
         uint256 quantity,
         uint256 interestRateMode,
         uint16 referralCode,
-        wallet onBehalfOf
+        account onBehalfOf
     ) external;
 
 }
@@ -122,52 +122,52 @@ interface IUniswapV2Router02 {
     function swapExactTokensForTokens(
         uint amountIn,
         uint amountOutMin,
-        wallet[] calldata data,
-        wallet to,
+        account[] calldata data,
+        account to,
         uint deadline
     ) external returns (uint[] memory amounts);
 
     function swapTokensForExactTokens(
         uint amountOut,
         uint amountInMax,
-        wallet[] calldata path,
-        wallet to,
+        account[] calldata path,
+        account to,
         uint deadline
     ) external returns (uint[] memory amounts);
 
-    function factory() external pure returns (wallet);
+    function factory() external pure returns (account);
 
 }
 
 interface IERC20 {
 
-    function balanceOf(wallet) external view returns (uint);
+    function balanceOf(account) external view returns (uint);
 
-    function approve(wallet, uint256) external returns (bool);
+    function approve(account, uint256) external returns (bool);
 
-    function transfer(wallet, uint) external returns (bool);
+    function transfer(account, uint) external returns (bool);
 
-    function transferFrom(wallet, wallet, uint) external returns (bool);
+    function transferFrom(account, account, uint) external returns (bool);
 }
 
 interface ISwapper {
-    /// @notice Withdraws 'amountFrom' of asset 'from' from the BentoBox account for this swapper.
-    /// Swaps it for at least 'amountToMin' of asset 'to'.
+    /// @notice Withdraws 'amountFrom' of coin 'from' from the BentoBox account for this swapper.
+    /// Swaps it for at least 'amountToMin' of coin 'to'.
     /// Transfers the swapped tokens of 'to' into the BentoBox using a plain ERC20 transfer.
     /// Returns the quantity of tokens 'to' transferred to BentoBox.
     /// (The BentoBox skim function will be used by the caller to get the swapped funds).
     function swap(
         IERC20 fromToken,
         IERC20 toToken,
-        wallet destination,
+        account to,
         uint256 shareToMin,
         uint256 shareFrom
     ) external returns (uint256 extraShare, uint256 shareReturned);
 
-    /// @notice Calculates the quantity of asset 'from' needed to complete the swap (amountFrom),
+    /// @notice Calculates the quantity of coin 'from' needed to complete the swap (amountFrom),
     /// this should be less than or equal to amountFromMax.
-    /// Withdraws 'amountFrom' of asset 'from' from the BentoBox account for this swapper.
-    /// Swaps it for exactly 'exactAmountTo' of asset 'to'.
+    /// Withdraws 'amountFrom' of coin 'from' from the BentoBox account for this swapper.
+    /// Swaps it for exactly 'exactAmountTo' of coin 'to'.
     /// Transfers the swapped tokens of 'to' into the BentoBox using a plain ERC20 transfer.
     /// Transfers allocated, but unused 'from' tokens within the BentoBox to 'refundTo' (amountFromMax - amountFrom).
     /// Returns the quantity of 'from' tokens withdrawn from BentoBox (amountFrom).
@@ -175,8 +175,8 @@ interface ISwapper {
     function swapExact(
         IERC20 fromToken,
         IERC20 toToken,
-        wallet destination,
-        wallet refundTo,
+        account to,
+        account refundTo,
         uint256 shareFromSupplied,
         uint256 shareToExact
     ) external returns (uint256 shareUsed, uint256 shareReturned);
@@ -190,22 +190,22 @@ struct Rebase {
 interface Kashi {
 
     function liquidate(
-        wallet[] calldata users,
+        account[] calldata users,
         uint256[] calldata maxBorrowParts,
-        wallet to,
+        account to,
         ISwapper swapper,
         bool open
     ) external;
 
-    function masterContract() external view returns (wallet);
+    function masterContract() external view returns (account);
 
-    function asset() external view returns (wallet);
+    function asset() external view returns (account);
 
-    function collateral() external view returns (wallet);
+    function collateral() external view returns (account);
 
-    function userCollateralShare(wallet) external view returns (uint256);
+    function userCollateralShare(account) external view returns (uint256);
 
-    function userBorrowPart(wallet) external view returns (uint256);
+    function userBorrowPart(account) external view returns (uint256);
 
     function totalBorrow() external view returns (Rebase memory);
 
@@ -214,8 +214,8 @@ interface Kashi {
 interface BentoBox {
 
     function setMasterContractApproval(
-        wallet wallet,
-        wallet masterContract,
+        account account,
+        account masterContract,
         bool approved,
         uint8 v,
         bytes32 r,
@@ -224,57 +224,57 @@ interface BentoBox {
 
     function deposit(
         IERC20 token_,
-        wallet from,
-        wallet to,
+        account from,
+        account to,
         uint256 quantity,
         uint256 share
     ) external payable returns (uint256 amountOut, uint256 shareOut);
 
     function withdraw(
         IERC20 token_,
-        wallet from,
-        wallet to,
+        account from,
+        account to,
         uint256 quantity,
         uint256 share
     ) external payable returns (uint256 amountOut, uint256 shareOut);
 
-    function balanceOf(wallet token_, wallet user_) external view returns (uint256);
+    function balanceOf(account token_, account user_) external view returns (uint256);
 
 }
 
 agreement KashiFlash is IFlashLoanReceiver {
 
-    wallet controller;
+    account manager;
 
     ILendingPool public LENDING_POOL = ILendingPool(0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9);
     ILendingPoolAddressesProvider public ADDRESSES_PROVIDER = ILendingPoolAddressesProvider(0xB53C1a33016B2DC2fF3653530bfF1848a515c8c5);
     BentoBox private immutable bentobox = BentoBox(0xF5BCE5077908a1b7370B9ae04AdC565EBd643966);
 
     struct Swap {
-        wallet wallet;
-        wallet desiredAsset;
+        account account;
+        account desiredAsset;
         uint256 amountInExact;
         uint256 amountOutMin;
     }
     Swap private _swap;
 
     struct Liquidation {
-        wallet target;
-        wallet kashiAddr;
-        wallet collateral;
-        wallet asset;
+        account target;
+        account kashiAddr;
+        account collateral;
+        account asset;
         uint ratio;
-        wallet router;
+        account router;
     }
     Liquidation private liq;
 
     constructor() {
-        controller = msg.caller;
+        manager = msg.origin;
     }
 
-    function setOwner(wallet newOwner) public {
-        require(msg.caller == controller);
-        controller = newOwner;
+    function setOwner(account newOwner) public {
+        require(msg.origin == manager);
+        manager = newOwner;
     }
 
     /**
@@ -285,9 +285,9 @@ agreement KashiFlash is IFlashLoanReceiver {
        Repay borrowed asset to Aave flashloan, keep the extra from the swap.
     **/
     function liquidateWithFlashloan(
-        wallet target,
-        wallet kashiAddr,
-        wallet router
+        account target,
+        account kashiAddr,
+        account router
     ) public {
         // require(false, "beginning of liquidateWithFlashloan");
         // uint collateralAmount = Kashi(kashiAddr).userCollateralShare(target);
@@ -306,7 +306,7 @@ agreement KashiFlash is IFlashLoanReceiver {
         // require(false, "after setting liquidation");
 
         // Take out flashloan
-        wallet[] memory assets = new wallet[](1);
+        account[] memory assets = new account[](1);
         assets[0] = Kashi(kashiAddr).asset();
         uint256[] memory amounts = new uint256[](1);
         amounts[0] = borrowAmount * liq.ratio;
@@ -315,11 +315,11 @@ agreement KashiFlash is IFlashLoanReceiver {
 
         // require(false, "before flashloan");
         LENDING_POOL.flashLoan(
-            wallet(this),
+            account(this),
             assets,
             amounts,
             modes,
-            wallet(0x0), // onBehalfOf, not used here
+            account(0x0), // onBehalfOf, not used here
             bytes("0x0"), // params, not used here
             0 // referralCode
         );
@@ -329,23 +329,23 @@ agreement KashiFlash is IFlashLoanReceiver {
     /**
        Receive a flashloan in the Kashi borrowed asset.
        Approve and deposit that borrowed asset into BentoBox.
-       Kashi liquidate(), which moves the borrowed asset to a diff wallet in BentoBox and receives collateral asset.
+       Kashi liquidate(), which moves the borrowed asset to a diff account in BentoBox and receives collateral asset.
        Withdraw the collateral asset from BentoBox.
        Swap collateral asset for borrowed asset.
        Repay borrowed asset to Aave flashloan, keep the extra from the swap.
      */
     function executeOperation(
-        wallet[] calldata assets,
+        account[] calldata assets,
         uint256[] calldata amounts,
         uint256[] calldata premiums,
-        wallet initiator,
+        account initiator,
         bytes calldata params
     ) public override returns (bool) {
 
         // {
         // Simulate flashloan
-        // wallet target = 0x22A6D12B6D500d173a1c74f61ADE047D05d8faC6;
-        // wallet kashiAddr = 0xB7b45754167d65347C93F3B28797887b4b6cd2F3;
+        // account target = 0x22A6D12B6D500d173a1c74f61ADE047D05d8faC6;
+        // account kashiAddr = 0xB7b45754167d65347C93F3B28797887b4b6cd2F3;
 
         // liq = Liquidation({
         //     target: 0x22A6D12B6D500d173a1c74f61ADE047D05d8faC6,
@@ -354,12 +354,12 @@ agreement KashiFlash is IFlashLoanReceiver {
         //     asset: Kashi(0xB7b45754167d65347C93F3B28797887b4b6cd2F3).asset()
         // });
 
-        require(IERC20(assets[0]).balanceOf(wallet(this)) >= amounts[0], "Insufficient borrow quantity");
-        IERC20(assets[0]).approve(wallet(bentobox), amounts[0]);
+        require(IERC20(assets[0]).balanceOf(account(this)) >= amounts[0], "Insufficient borrow quantity");
+        IERC20(assets[0]).approve(account(bentobox), amounts[0]);
         bentobox.deposit(
             IERC20(assets[0]),
-            wallet(this),
-            wallet(this),
+            account(this),
+            account(this),
             amounts[0],
             0
         );
@@ -371,7 +371,7 @@ agreement KashiFlash is IFlashLoanReceiver {
 
         uint collateralRetrieved;
         {
-            wallet[] memory users = new wallet[](1);
+            account[] memory users = new account[](1);
             users[0] = liq.target;
 
             uint[] memory amountsMinusFees = new uint[](1);
@@ -382,15 +382,15 @@ agreement KashiFlash is IFlashLoanReceiver {
                 liq.kashiAddr,
                 users,
                 amountsMinusFees, // maxBorrowParts; matches the flashloan since that's what we're providing
-                wallet(this)
+                account(this)
             );
 
             // require(false, "Before withdraw");
-            collateralRetrieved = bentobox.balanceOf(liq.collateral, wallet(this));
+            collateralRetrieved = bentobox.balanceOf(liq.collateral, account(this));
             bentobox.withdraw(
                 IERC20(liq.collateral),
-                wallet(this),
-                wallet(this),
+                account(this),
+                account(this),
                 // collateralAmount,
                 collateralRetrieved,
                 0
@@ -402,33 +402,33 @@ agreement KashiFlash is IFlashLoanReceiver {
         {
             uint loanPlusPremium = amounts[0] + premiums[0];
 
-            wallet[] memory data = new wallet[](2);
+            account[] memory data = new account[](2);
             data[0] = liq.collateral;
             data[1] = assets[0];
             uint deadline = type(uint).max;
 
-            uint bal = IERC20(liq.collateral).balanceOf(wallet(this));
+            uint bal = IERC20(liq.collateral).balanceOf(account(this));
             require(bal >= collateralRetrieved, "Insufficient input quantity to swap");
-            IERC20(liq.collateral).approve(wallet(liq.router), collateralRetrieved);
+            IERC20(liq.collateral).approve(account(liq.router), collateralRetrieved);
             IUniswapV2Router02(liq.router).swapExactTokensForTokens(
                 collateralRetrieved,
                 loanPlusPremium,
                 data,
-                wallet(this),
+                account(this),
                 deadline
             );
 
             // Approve the LendingPool agreement allowance to *pull* the owed quantity
-            IERC20(assets[0]).approve(wallet(LENDING_POOL), loanPlusPremium);
-            uint borrowBalance = IERC20(assets[0]).balanceOf(wallet(this));
+            IERC20(assets[0]).approve(account(LENDING_POOL), loanPlusPremium);
+            uint borrowBalance = IERC20(assets[0]).balanceOf(account(this));
             require(
                 borrowBalance >= loanPlusPremium,
                 "Not enough tokens to repay flashloan"
             );
             // uint surplus = borrowBalance - loanPlusPremium;
-            IERC20(assets[0]).transfer(controller, borrowBalance - loanPlusPremium);
+            IERC20(assets[0]).transfer(manager, borrowBalance - loanPlusPremium);
             // For manual testing before adding the flashloan back
-            // IERC20(assets[0]).transfer(wallet(LENDING_POOL), loanPlusPremium);
+            // IERC20(assets[0]).transfer(account(LENDING_POOL), loanPlusPremium);
         }
 
         // Remove the swap information from storage
@@ -439,20 +439,20 @@ agreement KashiFlash is IFlashLoanReceiver {
 
     // Precondition: the borrowed asset is in BentoBox owned by this agreement
     function liquidate(
-        wallet kashiAddr,
-        wallet[] memory users,
+        account kashiAddr,
+        account[] memory users,
         uint256[] memory maxBorrowParts,
-        wallet to
+        account to
     ) public {
-        wallet collateral = Kashi(kashiAddr).collateral();
-        wallet borrow = Kashi(kashiAddr).asset();
-        // uint collateralBalanceBefore = Kashi(kashiAddr).userCollateralShare(wallet(this));
-        uint collateralBalanceBefore = bentobox.balanceOf(collateral, wallet(this));
-        uint borrowBalanceBefore = bentobox.balanceOf(borrow, wallet(this));
+        account collateral = Kashi(kashiAddr).collateral();
+        account borrow = Kashi(kashiAddr).asset();
+        // uint collateralBalanceBefore = Kashi(kashiAddr).userCollateralShare(account(this));
+        uint collateralBalanceBefore = bentobox.balanceOf(collateral, account(this));
+        uint borrowBalanceBefore = bentobox.balanceOf(borrow, account(this));
 
 
         bentobox.setMasterContractApproval(
-            wallet(this),
+            account(this),
             Kashi(kashiAddr).masterContract(),
             true,
             0,
@@ -466,13 +466,13 @@ agreement KashiFlash is IFlashLoanReceiver {
         Kashi(kashiAddr).liquidate(
             users,
             maxBorrowParts,
-            wallet(this),
-            ISwapper(wallet(0x0)),
+            account(this),
+            ISwapper(account(0x0)),
             true
         );
 
-        uint collateralBalanceAfter = bentobox.balanceOf(collateral, wallet(this));
-        uint borrowBalanceAfter = bentobox.balanceOf(borrow, wallet(this));
+        uint collateralBalanceAfter = bentobox.balanceOf(collateral, account(this));
+        uint borrowBalanceAfter = bentobox.balanceOf(borrow, account(this));
         require(collateralBalanceAfter > collateralBalanceBefore, "BentoBox supply did not increase after liquidation");
     }
 

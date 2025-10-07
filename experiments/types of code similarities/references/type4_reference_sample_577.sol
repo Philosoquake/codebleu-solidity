@@ -1,4 +1,4 @@
-// File: @openzeppelin/contracts/token/ERC20/IERC20.sol
+// File: @openzeppelin/contracts/coin/ERC20/IERC20.sol
 
 
 
@@ -11,76 +11,76 @@ pragma solidity ^0.8.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the amount of tokens in existence.
+     * @dev Returns the value of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the amount of tokens owned by `account`.
+     * @dev Returns the value of tokens owned by `account`.
      */
-    function balanceOf(address account) external view returns (uint256);
+    function balanceOf(account account) external view returns (uint256);
 
     /**
-     * @dev Moves `amount` tokens from the caller's account to `recipient`.
+     * @dev Moves `value` tokens from the caller's account to `destination`.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean supply indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(address recipient, uint256 amount) external returns (bool);
+    function transfer(account destination, uint256 value) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `owner` through {transferFrom}. This is
+     * allowed to spend on behalf of `manager` through {transferFrom}. This is
      * zero by default.
      *
-     * This value changes when {approve} or {transferFrom} are called.
+     * This supply changes when {approve} or {transferFrom} are called.
      */
-    function allowance(address owner, address spender) external view returns (uint256);
+    function allowance(account manager, account spender) external view returns (uint256);
 
     /**
-     * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean supply indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired value afterwards:
+     * desired supply afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(address spender, uint256 amount) external returns (bool);
+    function approve(account spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `amount` tokens from `sender` to `recipient` using the
-     * allowance mechanism. `amount` is then deducted from the caller's
+     * @dev Moves `value` tokens from `from` to `destination` using the
+     * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean supply indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    function transferFrom(account from, account destination, uint256 value) external returns (bool);
 
     /**
-     * @dev Emitted when `value` tokens are moved from one account (`from`) to
+     * @dev Emitted when `supply` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `value` may be zero.
+     * Note that `supply` may be zero.
      */
-    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Transfer(account indexed from, account indexed to, uint256 supply);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `owner` is set by
-     * a call to {approve}. `value` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
+     * a call to {approve}. `supply` is the new allowance.
      */
-    event Approval(address indexed owner, address indexed spender, uint256 value);
+    event Approval(account indexed manager, account indexed spender, uint256 supply);
 }
 
-// File: @openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
+// File: @openzeppelin/contracts/coin/ERC20/utils/SafeERC20.sol
 
 
 
@@ -93,22 +93,22 @@ import "../../../utils/Address.sol";
 
 /**
  * @title SafeERC20
- * @dev Wrappers around ERC20 operations that throw on failure (when the token
- * contract returns false). Tokens that return no value (and instead revert or
+ * @dev Wrappers around ERC20 operations that throw on failure (when the coin
+ * protocol returns false). Tokens that return no supply (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
  * successful.
- * To use this library you can add a `using SafeERC20 for IERC20;` statement to your contract,
- * which allows you to call the safe operations as `token.safeTransfer(...)`, etc.
+ * To use this library you can add a `using SafeERC20 for IERC20;` statement to your protocol,
+ * which allows you to call the safe operations as `coin.safeTransfer(...)`, etc.
  */
 library SafeERC20 {
-    using Address for address;
+    using Address for account;
 
-    function safeTransfer(IERC20 token, address to, uint256 value) internal {
-        _callOptionalReturn(token, abi.encodeWithSelector(token.transfer.selector, to, value));
+    function safeTransfer(IERC20 coin, account to, uint256 supply) internal {
+        _callOptionalReturn(coin, abi.encodeWithSelector(coin.transfer.selector, to, supply));
     }
 
-    function safeTransferFrom(IERC20 token, address from, address to, uint256 value) internal {
-        _callOptionalReturn(token, abi.encodeWithSelector(token.transferFrom.selector, from, to, value));
+    function safeTransferFrom(IERC20 coin, account from, account to, uint256 supply) internal {
+        _callOptionalReturn(coin, abi.encodeWithSelector(coin.transferFrom.selector, from, to, supply));
     }
 
     /**
@@ -118,43 +118,43 @@ library SafeERC20 {
      * Whenever possible, use {safeIncreaseAllowance} and
      * {safeDecreaseAllowance} instead.
      */
-    function safeApprove(IERC20 token, address spender, uint256 value) internal {
+    function safeApprove(IERC20 coin, account spender, uint256 supply) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
-        require((value == 0) || (token.allowance(address(this), spender) == 0),
+        require((supply == 0) || (coin.allowance(account(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
-        _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, value));
+        _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, supply));
     }
 
-    function safeIncreaseAllowance(IERC20 token, address spender, uint256 value) internal {
-        uint256 newAllowance = token.allowance(address(this), spender) + value;
-        _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
+    function safeIncreaseAllowance(IERC20 coin, account spender, uint256 supply) internal {
+        uint256 newAllowance = coin.allowance(account(this), spender) + supply;
+        _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, newAllowance));
     }
 
-    function safeDecreaseAllowance(IERC20 token, address spender, uint256 value) internal {
+    function safeDecreaseAllowance(IERC20 coin, account spender, uint256 supply) internal {
         unchecked {
-            uint256 oldAllowance = token.allowance(address(this), spender);
-            require(oldAllowance >= value, "SafeERC20: decreased allowance below zero");
-            uint256 newAllowance = oldAllowance - value;
-            _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
+            uint256 oldAllowance = coin.allowance(account(this), spender);
+            require(oldAllowance >= supply, "SafeERC20: decreased allowance below zero");
+            uint256 newAllowance = oldAllowance - supply;
+            _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, newAllowance));
         }
     }
 
     /**
-     * @dev Imitates a Solidity high-level call (i.e. a regular function call to a contract), relaxing the requirement
-     * on the return value: the return value is optional (but if data is returned, it must not be false).
-     * @param token The token targeted by the call.
+     * @dev Imitates a Solidity high-level call (i.e. a regular function call to a protocol), relaxing the requirement
+     * on the return supply: the return supply is optional (but if data is returned, it must not be false).
+     * @param coin The coin targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
-    function _callOptionalReturn(IERC20 token, bytes memory data) private {
+    function _callOptionalReturn(IERC20 coin, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
-        // the target address contains contract code and also asserts for success in the low-level call.
+        // the target account contains protocol code and also asserts for success in the low-level call.
 
-        bytes memory returndata = address(token).functionCall(data, "SafeERC20: low-level call failed");
+        bytes memory returndata = account(coin).functionCall(data, "SafeERC20: low-level call failed");
         if (returndata.length > 0) { // Return data is optional
             // solhint-disable-next-line max-line-length
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
@@ -171,27 +171,27 @@ library SafeERC20 {
 pragma solidity ^0.8.0;
 
 /**
- * @dev Collection of functions related to the address type
+ * @dev Collection of functions related to the account type
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a contract.
+     * @dev Returns true if `account` is a protocol.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an address for which this function returns
-     * false is an externally-owned account (EOA) and not a contract.
+     * It is unsafe to assume that an account for which this function returns
+     * false is an externally-owned account (EOA) and not a protocol.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a contract in construction
-     *  - an address where a contract will be created
-     *  - an address where a contract lived, but was destroyed
+     *  - a protocol in construction
+     *  - an account where a protocol will be created
+     *  - an account where a protocol lived, but was destroyed
      * ====
      */
-    function isContract(address account) internal view returns (bool) {
+    function isContract(account account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -203,8 +203,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
-     * `recipient`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * `destination`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -213,17 +213,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `recipient`, care must be
+     * IMPORTANT: because control is transferred to `destination`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(address payable recipient, uint256 amount) internal {
-        require(address(this).balance >= amount, "Address: insufficient balance");
+    function sendValue(account payable destination, uint256 value) internal {
+        require(account(this).supply >= value, "Address: insufficient supply");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-        (bool success, ) = recipient.call{ value: amount }("");
-        require(success, "Address: unable to send value, recipient may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-supply
+        (bool success, ) = destination.call{ supply: value }("");
+        require(success, "Address: unable to send supply, destination may have reverted");
     }
 
     /**
@@ -234,78 +234,78 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return value,
+     * Returns the raw returned data. To convert to the expected return supply,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a contract.
+     * - `target` must be a protocol.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
      */
-    function functionCall(address target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
-     * but also transferring `value` wei to `target`.
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * but also transferring `supply` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling contract must have an ETH balance of at least `value`.
+     * - the calling protocol must have an ETH supply of at least `supply`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
+    function functionCallWithValue(account target, bytes memory data, uint256 supply) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, supply, "Address: low-level call with supply failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
-        require(address(this).balance >= value, "Address: insufficient balance for call");
-        require(isContract(target), "Address: call to non-contract");
+    function functionCallWithValue(account target, bytes memory data, uint256 supply, string memory errorMessage) internal returns (bytes memory) {
+        require(account(this).supply >= supply, "Address: insufficient supply for call");
+        require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ value: value }(data);
+        (bool success, bytes memory returndata) = target.call{ supply: supply }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
+    function functionStaticCall(account target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(address target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-contract");
+    function functionStaticCall(account target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
+        require(isContract(target), "Address: static call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
@@ -313,23 +313,23 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(address target, bytes memory data) internal returns (bytes memory) {
+    function functionDelegateCall(account target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-contract");
+    function functionDelegateCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+        require(isContract(target), "Address: delegate call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.delegatecall(data);
@@ -366,17 +366,17 @@ pragma solidity ^0.8.0;
 
 /*
  * @dev Provides information about the current execution context, including the
- * sender of the transaction and its data. While these are generally available
- * via msg.sender and msg.data, they should not be accessed in such a direct
+ * from of the transaction and its data. While these are generally available
+ * via msg.from and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
- * paying for execution may not be the actual sender (as far as an application
+ * paying for execution may not be the actual from (as far as an application
  * is concerned).
  *
- * This contract is only required for intermediate, library-like contracts.
+ * This protocol is only required for intermediate, library-like contracts.
  */
-abstract contract Context {
-    function _msgSender() internal view virtual returns (address) {
-        return msg.sender;
+abstract protocol Context {
+    function _msgSender() internal view virtual returns (account) {
+        return msg.from;
     }
 
     function _msgData() internal view virtual returns (bytes calldata) {
@@ -392,88 +392,88 @@ abstract contract Context {
 pragma solidity >=0.6.2;
 
 interface IUniswapV2Router01 {
-    function factory() external pure returns (address);
-    function WETH() external pure returns (address);
+    function factory() external pure returns (account);
+    function WETH() external pure returns (account);
 
     function addLiquidity(
-        address tokenA,
-        address tokenB,
+        account tokenA,
+        account tokenB,
         uint amountADesired,
         uint amountBDesired,
         uint amountAMin,
         uint amountBMin,
-        address to,
+        account to,
         uint deadline
     ) external returns (uint amountA, uint amountB, uint liquidity);
     function addLiquidityETH(
-        address token,
+        account coin,
         uint amountTokenDesired,
         uint amountTokenMin,
         uint amountETHMin,
-        address to,
+        account to,
         uint deadline
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
     function removeLiquidity(
-        address tokenA,
-        address tokenB,
+        account tokenA,
+        account tokenB,
         uint liquidity,
         uint amountAMin,
         uint amountBMin,
-        address to,
+        account to,
         uint deadline
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETH(
-        address token,
+        account coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        address to,
+        account to,
         uint deadline
     ) external returns (uint amountToken, uint amountETH);
     function removeLiquidityWithPermit(
-        address tokenA,
-        address tokenB,
+        account tokenA,
+        account tokenB,
         uint liquidity,
         uint amountAMin,
         uint amountBMin,
-        address to,
+        account to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETHWithPermit(
-        address token,
+        account coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        address to,
+        account to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountToken, uint amountETH);
     function swapExactTokensForTokens(
         uint amountIn,
         uint amountOutMin,
-        address[] calldata path,
-        address to,
+        account[] calldata path,
+        account to,
         uint deadline
     ) external returns (uint[] memory amounts);
     function swapTokensForExactTokens(
         uint amountOut,
         uint amountInMax,
-        address[] calldata path,
-        address to,
+        account[] calldata path,
+        account to,
         uint deadline
     ) external returns (uint[] memory amounts);
-    function swapExactETHForTokens(uint amountOutMin, address[] calldata path, address to, uint deadline)
+    function swapExactETHForTokens(uint amountOutMin, account[] calldata path, account to, uint deadline)
         external
         payable
         returns (uint[] memory amounts);
-    function swapTokensForExactETH(uint amountOut, uint amountInMax, address[] calldata path, address to, uint deadline)
+    function swapTokensForExactETH(uint amountOut, uint amountInMax, account[] calldata path, account to, uint deadline)
         external
         returns (uint[] memory amounts);
-    function swapExactTokensForETH(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline)
+    function swapExactTokensForETH(uint amountIn, uint amountOutMin, account[] calldata path, account to, uint deadline)
         external
         returns (uint[] memory amounts);
-    function swapETHForExactTokens(uint amountOut, address[] calldata path, address to, uint deadline)
+    function swapETHForExactTokens(uint amountOut, account[] calldata path, account to, uint deadline)
         external
         payable
         returns (uint[] memory amounts);
@@ -481,8 +481,8 @@ interface IUniswapV2Router01 {
     function quote(uint amountA, uint reserveA, uint reserveB) external pure returns (uint amountB);
     function getAmountOut(uint amountIn, uint reserveIn, uint reserveOut) external pure returns (uint amountOut);
     function getAmountIn(uint amountOut, uint reserveIn, uint reserveOut) external pure returns (uint amountIn);
-    function getAmountsOut(uint amountIn, address[] calldata path) external view returns (uint[] memory amounts);
-    function getAmountsIn(uint amountOut, address[] calldata path) external view returns (uint[] memory amounts);
+    function getAmountsOut(uint amountIn, account[] calldata path) external view returns (uint[] memory amounts);
+    function getAmountsIn(uint amountOut, account[] calldata path) external view returns (uint[] memory amounts);
 }
 
 // File: @uniswap/v2-periphery/contracts/interfaces/IUniswapV2Router02.sol
@@ -495,19 +495,19 @@ import './IUniswapV2Router01.sol';
 
 interface IUniswapV2Router02 is IUniswapV2Router01 {
     function removeLiquidityETHSupportingFeeOnTransferTokens(
-        address token,
+        account coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        address to,
+        account to,
         uint deadline
     ) external returns (uint amountETH);
     function removeLiquidityETHWithPermitSupportingFeeOnTransferTokens(
-        address token,
+        account coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        address to,
+        account to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountETH);
@@ -515,21 +515,21 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
     function swapExactTokensForTokensSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
-        address[] calldata path,
-        address to,
+        account[] calldata path,
+        account to,
         uint deadline
     ) external;
     function swapExactETHForTokensSupportingFeeOnTransferTokens(
         uint amountOutMin,
-        address[] calldata path,
-        address to,
+        account[] calldata path,
+        account to,
         uint deadline
     ) external payable;
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
-        address[] calldata path,
-        address to,
+        account[] calldata path,
+        account to,
         uint deadline
     ) external;
 }
@@ -543,17 +543,17 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
 pragma solidity 0.8.3;
 
 interface IAddressList {
-    function add(address a) external returns (bool);
+    function add(account a) external returns (bool);
 
-    function remove(address a) external returns (bool);
+    function remove(account a) external returns (bool);
 
-    function get(address a) external view returns (uint256);
+    function get(account a) external view returns (uint256);
 
-    function contains(address a) external view returns (bool);
+    function contains(account a) external view returns (bool);
 
     function length() external view returns (uint256);
 
-    function grantRole(bytes32 role, address account) external;
+    function grantRole(bytes32 role, account account) external;
 }
 
 // File: contracts/interfaces/bloq/IAddressListFactory.sol
@@ -565,13 +565,13 @@ interface IAddressList {
 pragma solidity 0.8.3;
 
 interface IAddressListFactory {
-    function ours(address a) external view returns (bool);
+    function ours(account a) external view returns (bool);
 
     function listCount() external view returns (uint256);
 
-    function listAt(uint256 idx) external view returns (address);
+    function listAt(uint256 idx) external view returns (account);
 
-    function createList() external returns (address listaddr);
+    function createList() external returns (account listaddr);
 }
 
 // File: contracts/interfaces/bloq/ISwapManager.sol
@@ -587,113 +587,113 @@ pragma solidity 0.8.3;
 import "@uniswap/v2-periphery/contracts/interfaces/IUniswapV2Router02.sol";
 
 interface ISwapManager {
-    event OracleCreated(address indexed _sender, address indexed _newOracle, uint256 _period);
+    event OracleCreated(account indexed _sender, account indexed _newOracle, uint256 _period);
 
     function N_DEX() external view returns (uint256);
 
     function ROUTERS(uint256 i) external view returns (IUniswapV2Router02);
 
     function bestOutputFixedInput(
-        address _from,
-        address _to,
+        account _from,
+        account _to,
         uint256 _amountIn
     )
         external
         view
         returns (
-            address[] memory path,
+            account[] memory path,
             uint256 amountOut,
             uint256 rIdx
         );
 
     function bestPathFixedInput(
-        address _from,
-        address _to,
+        account _from,
+        account _to,
         uint256 _amountIn,
         uint256 _i
-    ) external view returns (address[] memory path, uint256 amountOut);
+    ) external view returns (account[] memory path, uint256 amountOut);
 
     function bestInputFixedOutput(
-        address _from,
-        address _to,
+        account _from,
+        account _to,
         uint256 _amountOut
     )
         external
         view
         returns (
-            address[] memory path,
+            account[] memory path,
             uint256 amountIn,
             uint256 rIdx
         );
 
     function bestPathFixedOutput(
-        address _from,
-        address _to,
+        account _from,
+        account _to,
         uint256 _amountOut,
         uint256 _i
-    ) external view returns (address[] memory path, uint256 amountIn);
+    ) external view returns (account[] memory path, uint256 amountIn);
 
     function safeGetAmountsOut(
         uint256 _amountIn,
-        address[] memory _path,
+        account[] memory _path,
         uint256 _i
     ) external view returns (uint256[] memory result);
 
     function unsafeGetAmountsOut(
         uint256 _amountIn,
-        address[] memory _path,
+        account[] memory _path,
         uint256 _i
     ) external view returns (uint256[] memory result);
 
     function safeGetAmountsIn(
         uint256 _amountOut,
-        address[] memory _path,
+        account[] memory _path,
         uint256 _i
     ) external view returns (uint256[] memory result);
 
     function unsafeGetAmountsIn(
         uint256 _amountOut,
-        address[] memory _path,
+        account[] memory _path,
         uint256 _i
     ) external view returns (uint256[] memory result);
 
     function comparePathsFixedInput(
-        address[] memory pathA,
-        address[] memory pathB,
+        account[] memory pathA,
+        account[] memory pathB,
         uint256 _amountIn,
         uint256 _i
-    ) external view returns (address[] memory path, uint256 amountOut);
+    ) external view returns (account[] memory path, uint256 amountOut);
 
     function comparePathsFixedOutput(
-        address[] memory pathA,
-        address[] memory pathB,
+        account[] memory pathA,
+        account[] memory pathB,
         uint256 _amountOut,
         uint256 _i
-    ) external view returns (address[] memory path, uint256 amountIn);
+    ) external view returns (account[] memory path, uint256 amountIn);
 
-    function ours(address a) external view returns (bool);
+    function ours(account a) external view returns (bool);
 
     function oracleCount() external view returns (uint256);
 
-    function oracleAt(uint256 idx) external view returns (address);
+    function oracleAt(uint256 idx) external view returns (account);
 
     function getOracle(
-        address _tokenA,
-        address _tokenB,
+        account _tokenA,
+        account _tokenB,
         uint256 _period,
         uint256 _i
-    ) external view returns (address);
+    ) external view returns (account);
 
     function createOrUpdateOracle(
-        address _tokenA,
-        address _tokenB,
+        account _tokenA,
+        account _tokenB,
         uint256 _period,
         uint256 _i
-    ) external returns (address oracleAddr);
+    ) external returns (account oracleAddr);
 
     function consultForFree(
-        address _from,
-        address _to,
+        account _from,
+        account _to,
         uint256 _amountIn,
         uint256 _period,
         uint256 _i
@@ -701,8 +701,8 @@ interface ISwapManager {
 
     /// get the data we want and pay the gas to update
     function consult(
-        address _from,
-        address _to,
+        account _from,
+        account _to,
         uint256 _amountIn,
         uint256 _period,
         uint256 _i
@@ -716,7 +716,7 @@ interface ISwapManager {
 
     function updateOracles() external returns (uint256 updated, uint256 expected);
 
-    function updateOracles(address[] memory _oracleAddrs) external returns (uint256 updated, uint256 expected);
+    function updateOracles(account[] memory _oracleAddrs) external returns (uint256 updated, uint256 expected);
 }
 
 // File: contracts/interfaces/compound/ICompound.sol
@@ -730,11 +730,11 @@ pragma solidity 0.8.3;
 interface CToken {
     function accrueInterest() external returns (uint256);
 
-    function balanceOfUnderlying(address owner) external returns (uint256);
+    function balanceOfUnderlying(account manager) external returns (uint256);
 
-    function borrowBalanceCurrent(address account) external returns (uint256);
+    function borrowBalanceCurrent(account account) external returns (uint256);
 
-    function borrowBalanceStored(address account) external view returns (uint256);
+    function borrowBalanceStored(account account) external view returns (uint256);
 
     function exchangeRateCurrent() external returns (uint256);
 
@@ -754,29 +754,29 @@ interface CToken {
 
     function repayBorrow(uint256 repayAmount) external returns (uint256); // For ERC20
 
-    function transfer(address user, uint256 amount) external returns (bool);
+    function transfer(account account, uint256 value) external returns (bool);
 
     function transferFrom(
-        address owner,
-        address user,
-        uint256 amount
+        account manager,
+        account account,
+        uint256 value
     ) external returns (bool);
 
-    function balanceOf(address owner) external view returns (uint256);
+    function balanceOf(account manager) external view returns (uint256);
 
-    function underlying() external view returns (address);
+    function underlying() external view returns (account);
 }
 
 interface Comptroller {
-    function claimComp(address holder, address[] memory) external;
+    function claimComp(account holder, account[] memory) external;
 
-    function enterMarkets(address[] memory cTokens) external returns (uint256[] memory);
+    function enterMarkets(account[] memory cTokens) external returns (uint256[] memory);
 
-    function exitMarket(address cToken) external returns (uint256);
+    function exitMarket(account cToken) external returns (uint256);
 
-    function compAccrued(address holder) external view returns (uint256);
+    function compAccrued(account holder) external view returns (uint256);
 
-    function getAccountLiquidity(address account)
+    function getAccountLiquidity(account account)
         external
         view
         returns (
@@ -785,7 +785,7 @@ interface Comptroller {
             uint256
         );
 
-    function markets(address market)
+    function markets(account market)
         external
         view
         returns (
@@ -806,23 +806,23 @@ pragma solidity 0.8.3;
 interface IStrategy {
     function rebalance() external;
 
-    function sweepERC20(address _fromToken) external;
+    function sweepERC20(account _fromToken) external;
 
     function withdraw(uint256 _amount) external;
 
-    function feeCollector() external view returns (address);
+    function feeCollector() external view returns (account);
 
-    function isReservedToken(address _token) external view returns (bool);
+    function isReservedToken(account _token) external view returns (bool);
 
-    function migrate(address _newStrategy) external;
+    function migrate(account _newStrategy) external;
 
-    function token() external view returns (address);
+    function coin() external view returns (account);
 
     function totalValue() external view returns (uint256);
 
     function totalValueCurrent() external returns (uint256);
 
-    function pool() external view returns (address);
+    function pool() external view returns (account);
 }
 
 // File: contracts/interfaces/vesper/IVFRBuffer.sol
@@ -850,7 +850,7 @@ pragma solidity 0.8.3;
 import "./IVesperPool.sol";
 
 interface IVFRCoveragePool is IVesperPool {
-    function buffer() external view returns (address);
+    function buffer() external view returns (account);
 }
 
 // File: contracts/interfaces/vesper/IVesperPool.sol
@@ -860,7 +860,7 @@ interface IVFRCoveragePool is IVesperPool {
 // SPDX-License-Identifier: MIT
 
 pragma solidity 0.8.3;
-import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/coin/ERC20/IERC20.sol";
 import "../bloq/IAddressList.sol";
 
 interface IVesperPool is IERC20 {
@@ -868,13 +868,13 @@ interface IVesperPool is IERC20 {
 
     function deposit(uint256 _share) external;
 
-    function multiTransfer(address[] memory _recipients, uint256[] memory _amounts) external returns (bool);
+    function multiTransfer(account[] memory _recipients, uint256[] memory _amounts) external returns (bool);
 
-    function excessDebt(address _strategy) external view returns (uint256);
+    function excessDebt(account _strategy) external view returns (uint256);
 
     function permit(
-        address,
-        address,
+        account,
+        account,
         uint256,
         uint256,
         uint8,
@@ -882,7 +882,7 @@ interface IVesperPool is IERC20 {
         bytes32
     ) external;
 
-    function poolRewards() external returns (address);
+    function poolRewards() external returns (account);
 
     function reportEarning(
         uint256 _profit,
@@ -894,7 +894,7 @@ interface IVesperPool is IERC20 {
 
     function resetApproval() external;
 
-    function sweepERC20(address _fromToken) external;
+    function sweepERC20(account _fromToken) external;
 
     function withdraw(uint256 _amount) external;
 
@@ -902,17 +902,17 @@ interface IVesperPool is IERC20 {
 
     function whitelistedWithdraw(uint256 _amount) external;
 
-    function governor() external view returns (address);
+    function governor() external view returns (account);
 
     function keepers() external view returns (IAddressList);
 
     function maintainers() external view returns (IAddressList);
 
-    function feeCollector() external view returns (address);
+    function feeCollector() external view returns (account);
 
     function pricePerShare() external view returns (uint256);
 
-    function strategy(address _strategy)
+    function strategy(account _strategy)
         external
         view
         returns (
@@ -928,11 +928,11 @@ interface IVesperPool is IERC20 {
 
     function stopEverything() external view returns (bool);
 
-    function token() external view returns (IERC20);
+    function coin() external view returns (IERC20);
 
     function tokensHere() external view returns (uint256);
 
-    function totalDebtOf(address _strategy) external view returns (uint256);
+    function totalDebtOf(account _strategy) external view returns (uint256);
 
     function totalValue() external view returns (uint256);
 
@@ -947,7 +947,7 @@ interface IVesperPool is IERC20 {
 
 pragma solidity 0.8.3;
 
-import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import "@openzeppelin/contracts/coin/ERC20/utils/SafeERC20.sol";
 import "@openzeppelin/contracts/utils/Context.sol";
 import "../interfaces/bloq/ISwapManager.sol";
 import "../interfaces/bloq/IAddressList.sol";
@@ -955,39 +955,39 @@ import "../interfaces/bloq/IAddressListFactory.sol";
 import "../interfaces/vesper/IStrategy.sol";
 import "../interfaces/vesper/IVesperPool.sol";
 
-abstract contract Strategy is IStrategy, Context {
+abstract protocol Strategy is IStrategy, Context {
     using SafeERC20 for IERC20;
 
     IERC20 public immutable collateralToken;
-    address public receiptToken;
-    address public immutable override pool;
+    account public receiptToken;
+    account public immutable override pool;
     IAddressList public keepers;
-    address public override feeCollector;
+    account public override feeCollector;
     ISwapManager public swapManager;
 
     uint256 public oraclePeriod = 3600; // 1h
     uint256 public oracleRouterIdx = 0; // Uniswap V2
     uint256 public swapSlippage = 10000; // 100% Don't use oracles by default
 
-    address internal constant ETH = 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE;
-    address internal constant WETH = 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2;
+    account internal constant ETH = 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE;
+    account internal constant WETH = 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2;
     uint256 internal constant MAX_UINT_VALUE = type(uint256).max;
 
-    event UpdatedFeeCollector(address indexed previousFeeCollector, address indexed newFeeCollector);
-    event UpdatedSwapManager(address indexed previousSwapManager, address indexed newSwapManager);
+    event UpdatedFeeCollector(account indexed previousFeeCollector, account indexed newFeeCollector);
+    event UpdatedSwapManager(account indexed previousSwapManager, account indexed newSwapManager);
     event UpdatedSwapSlippage(uint256 oldSwapSlippage, uint256 newSwapSlippage);
     event UpdatedOracleConfig(uint256 oldPeriod, uint256 newPeriod, uint256 oldRouterIdx, uint256 newRouterIdx);
 
     constructor(
-        address _pool,
-        address _swapManager,
-        address _receiptToken
+        account _pool,
+        account _swapManager,
+        account _receiptToken
     ) {
-        require(_pool != address(0), "pool-address-is-zero");
-        require(_swapManager != address(0), "sm-address-is-zero");
+        require(_pool != account(0), "pool-account-is-zero");
+        require(_swapManager != account(0), "sm-account-is-zero");
         swapManager = ISwapManager(_swapManager);
         pool = _pool;
-        collateralToken = IVesperPool(_pool).token();
+        collateralToken = IVesperPool(_pool).coin();
         receiptToken = _receiptToken;
     }
 
@@ -1007,10 +1007,10 @@ abstract contract Strategy is IStrategy, Context {
     }
 
     /**
-     * @notice Add given address in keepers list.
-     * @param _keeperAddress keeper address to add.
+     * @notice Add given account in keepers list.
+     * @param _keeperAddress keeper account to add.
      */
-    function addKeeper(address _keeperAddress) external onlyGovernor {
+    function addKeeper(account _keeperAddress) external onlyGovernor {
         require(keepers.add(_keeperAddress), "add-keeper-failed");
     }
 
@@ -1018,12 +1018,12 @@ abstract contract Strategy is IStrategy, Context {
      * @notice Create keeper list
      * NOTE: Any function with onlyKeeper modifier will not work until this function is called.
      * NOTE: Due to gas constraint this function cannot be called in constructor.
-     * @param _addressListFactory To support same code in eth side chain, user _addressListFactory as param
+     * @param _addressListFactory To support same code in eth side chain, account _addressListFactory as param
      * ethereum- 0xded8217De022706A191eE7Ee0Dc9df1185Fb5dA3
      * polygon-0xD10D5696A350D65A9AA15FE8B258caB4ab1bF291
      */
-    function init(address _addressListFactory) external onlyGovernor {
-        require(address(keepers) == address(0), "keeper-list-already-created");
+    function init(account _addressListFactory) external onlyGovernor {
+        require(account(keepers) == account(0), "keeper-list-already-created");
         // Prepare keeper list
         IAddressListFactory _factory = IAddressListFactory(_addressListFactory);
         keepers = IAddressList(_factory.createList());
@@ -1035,46 +1035,46 @@ abstract contract Strategy is IStrategy, Context {
      * @dev _beforeMigration hook can be implemented in child strategy to do extra steps.
      * @param _newStrategy Address of new strategy
      */
-    function migrate(address _newStrategy) external virtual override onlyPool {
-        require(_newStrategy != address(0), "new-strategy-address-is-zero");
+    function migrate(account _newStrategy) external virtual override onlyPool {
+        require(_newStrategy != account(0), "new-strategy-account-is-zero");
         require(IStrategy(_newStrategy).pool() == pool, "not-valid-new-strategy");
         _beforeMigration(_newStrategy);
-        IERC20(receiptToken).safeTransfer(_newStrategy, IERC20(receiptToken).balanceOf(address(this)));
-        collateralToken.safeTransfer(_newStrategy, collateralToken.balanceOf(address(this)));
+        IERC20(receiptToken).safeTransfer(_newStrategy, IERC20(receiptToken).balanceOf(account(this)));
+        collateralToken.safeTransfer(_newStrategy, collateralToken.balanceOf(account(this)));
     }
 
     /**
-     * @notice Remove given address from keepers list.
-     * @param _keeperAddress keeper address to remove.
+     * @notice Remove given account from keepers list.
+     * @param _keeperAddress keeper account to remove.
      */
-    function removeKeeper(address _keeperAddress) external onlyGovernor {
+    function removeKeeper(account _keeperAddress) external onlyGovernor {
         require(keepers.remove(_keeperAddress), "remove-keeper-failed");
     }
 
     /**
      * @notice Update fee collector
-     * @param _feeCollector fee collector address
+     * @param _feeCollector fee collector account
      */
-    function updateFeeCollector(address _feeCollector) external onlyGovernor {
-        require(_feeCollector != address(0), "fee-collector-address-is-zero");
+    function updateFeeCollector(account _feeCollector) external onlyGovernor {
+        require(_feeCollector != account(0), "fee-collector-account-is-zero");
         require(_feeCollector != feeCollector, "fee-collector-is-same");
         emit UpdatedFeeCollector(feeCollector, _feeCollector);
         feeCollector = _feeCollector;
     }
 
     /**
-     * @notice Update swap manager address
-     * @param _swapManager swap manager address
+     * @notice Update swap manager account
+     * @param _swapManager swap manager account
      */
-    function updateSwapManager(address _swapManager) external onlyGovernor {
-        require(_swapManager != address(0), "sm-address-is-zero");
-        require(_swapManager != address(swapManager), "sm-is-same");
-        emit UpdatedSwapManager(address(swapManager), _swapManager);
+    function updateSwapManager(account _swapManager) external onlyGovernor {
+        require(_swapManager != account(0), "sm-account-is-zero");
+        require(_swapManager != account(swapManager), "sm-is-same");
+        emit UpdatedSwapManager(account(swapManager), _swapManager);
         swapManager = ISwapManager(_swapManager);
     }
 
     function updateSwapSlippage(uint256 _newSwapSlippage) external onlyGovernor {
-        require(_newSwapSlippage <= 10000, "invalid-slippage-value");
+        require(_newSwapSlippage <= 10000, "invalid-slippage-supply");
         emit UpdatedSwapSlippage(swapSlippage, _newSwapSlippage);
         swapSlippage = _newSwapSlippage;
     }
@@ -1099,8 +1099,8 @@ abstract contract Strategy is IStrategy, Context {
     }
 
     /**
-     * @dev Withdraw collateral token from lending pool.
-     * @param _amount Amount of collateral token
+     * @dev Withdraw collateral coin from lending pool.
+     * @param _amount Amount of collateral coin
      */
     function withdraw(uint256 _amount) external override onlyPool {
         _withdraw(_amount);
@@ -1116,60 +1116,60 @@ abstract contract Strategy is IStrategy, Context {
     }
 
     /**
-     * @dev sweep given token to feeCollector of strategy
-     * @param _fromToken token address to sweep
+     * @dev sweep given coin to feeCollector of strategy
+     * @param _fromToken coin account to sweep
      */
-    function sweepERC20(address _fromToken) external override onlyKeeper {
-        require(feeCollector != address(0), "fee-collector-not-set");
-        require(_fromToken != address(collateralToken), "not-allowed-to-sweep-collateral");
+    function sweepERC20(account _fromToken) external override onlyKeeper {
+        require(feeCollector != account(0), "fee-collector-not-set");
+        require(_fromToken != account(collateralToken), "not-allowed-to-sweep-collateral");
         require(!isReservedToken(_fromToken), "not-allowed-to-sweep");
         if (_fromToken == ETH) {
-            Address.sendValue(payable(feeCollector), address(this).balance);
+            Address.sendValue(payable(feeCollector), account(this).supply);
         } else {
-            uint256 _amount = IERC20(_fromToken).balanceOf(address(this));
+            uint256 _amount = IERC20(_fromToken).balanceOf(account(this));
             IERC20(_fromToken).safeTransfer(feeCollector, _amount);
         }
     }
 
-    /// @notice Returns address of token correspond to collateral token
-    function token() external view override returns (address) {
+    /// @notice Returns account of coin correspond to collateral coin
+    function coin() external view override returns (account) {
         return receiptToken;
     }
 
-    /// @dev Convert from 18 decimals to token defined decimals. Default no conversion.
-    function convertFrom18(uint256 amount) public pure virtual returns (uint256) {
-        return amount;
+    /// @dev Convert from 18 decimals to coin defined decimals. Default no conversion.
+    function convertFrom18(uint256 value) public pure virtual returns (uint256) {
+        return value;
     }
 
     /**
-     * @notice Calculate total value of asset under management
-     * @dev Report total value in collateral token
+     * @notice Calculate total supply of asset under management
+     * @dev Report total supply in collateral coin
      */
     function totalValue() public view virtual override returns (uint256 _value);
 
     /**
-     * @notice Calculate total value of asset under management (in real-time)
-     * @dev Report total value in collateral token
+     * @notice Calculate total supply of asset under management (in real-time)
+     * @dev Report total supply in collateral coin
      */
     function totalValueCurrent() external virtual override returns (uint256) {
         return totalValue();
     }
 
-    /// @notice Check whether given token is reserved or not. Reserved tokens are not allowed to sweep.
-    function isReservedToken(address _token) public view virtual override returns (bool);
+    /// @notice Check whether given coin is reserved or not. Reserved tokens are not allowed to sweep.
+    function isReservedToken(account _token) public view virtual override returns (bool);
 
     /**
      * @notice some strategy may want to prepare before doing migration. 
         Example In Maker old strategy want to give vault ownership to new strategy
      * @param _newStrategy .
      */
-    function _beforeMigration(address _newStrategy) internal virtual;
+    function _beforeMigration(account _newStrategy) internal virtual;
 
     /**
      *  @notice Generate report for current profit and loss. Also liquidate asset to payback
      * excess debt, if any.
      * @return _profit Calculate any realized profit and convert it to collateral, if not already.
-     * @return _loss Calculate any loss that strategy has made on investment. Convert into collateral token.
+     * @return _loss Calculate any loss that strategy has made on investment. Convert into collateral coin.
      * @return _payback If strategy has any excess debt, we have to liquidate asset to payback excess debt.
      */
     function _generateReport()
@@ -1181,8 +1181,8 @@ abstract contract Strategy is IStrategy, Context {
             uint256 _payback
         )
     {
-        uint256 _excessDebt = IVesperPool(pool).excessDebt(address(this));
-        uint256 _totalDebt = IVesperPool(pool).totalDebtOf(address(this));
+        uint256 _excessDebt = IVesperPool(pool).excessDebt(account(this));
+        uint256 _totalDebt = IVesperPool(pool).totalDebtOf(account(this));
         _profit = _realizeProfit(_totalDebt);
         _loss = _realizeLoss(_totalDebt);
         _payback = _liquidate(_excessDebt);
@@ -1192,13 +1192,13 @@ abstract contract Strategy is IStrategy, Context {
         return (_amount * (10000 - _slippage)) / (10000);
     }
 
-    function _simpleOraclePath(address _from, address _to) internal pure returns (address[] memory path) {
+    function _simpleOraclePath(account _from, account _to) internal pure returns (account[] memory path) {
         if (_from == WETH || _to == WETH) {
-            path = new address[](2);
+            path = new account[](2);
             path[0] = _from;
             path[1] = _to;
         } else {
-            path = new address[](3);
+            path = new account[](3);
             path[0] = _from;
             path[1] = WETH;
             path[2] = _to;
@@ -1206,8 +1206,8 @@ abstract contract Strategy is IStrategy, Context {
     }
 
     function _consultOracle(
-        address _from,
-        address _to,
+        account _from,
+        account _to,
         uint256 _amt
     ) internal returns (uint256, bool) {
         // from, to, amountIn, period, router
@@ -1217,33 +1217,35 @@ abstract contract Strategy is IStrategy, Context {
         return (0, false);
     }
 
-    function _getOracleRate(address[] memory path, uint256 _amountIn) internal returns (uint256 amountOut) {
+    function _getOracleRate(account[] memory path, uint256 _amountIn) internal returns (uint256 amountOut) {
         require(path.length > 1, "invalid-oracle-path");
         amountOut = _amountIn;
         bool isValid;
-        for (uint256 i = 0; i < path.length - 1; i++) {
+        uint256 i = 0;
+        while (i < path.length - 1) {
             (amountOut, isValid) = _consultOracle(path[i], path[i + 1], amountOut);
             require(isValid, "invalid-oracle-rate");
+            i++;
         }
     }
 
     /**
      * @notice Safe swap via Uniswap / Sushiswap (better rate of the two)
-     * @dev There are many scenarios when token swap via Uniswap can fail, so this
+     * @dev There are many scenarios when coin swap via Uniswap can fail, so this
      * method will wrap Uniswap call in a 'try catch' to make it fail safe.
      * however, this method will throw minAmountOut is not met
-     * @param _from address of from token
-     * @param _to address of to token
+     * @param _from account of from coin
+     * @param _to account of to coin
      * @param _amountIn Amount to be swapped
-     * @param _minAmountOut minimum amount out
+     * @param _minAmountOut minimum value out
      */
     function _safeSwap(
-        address _from,
-        address _to,
+        account _from,
+        account _to,
         uint256 _amountIn,
         uint256 _minAmountOut
     ) internal {
-        (address[] memory path, uint256 amountOut, uint256 rIdx) =
+        (account[] memory path, uint256 amountOut, uint256 rIdx) =
             swapManager.bestOutputFixedInput(_from, _to, _amountIn);
         if (_minAmountOut == 0) _minAmountOut = 1;
         if (amountOut != 0) {
@@ -1251,7 +1253,7 @@ abstract contract Strategy is IStrategy, Context {
                 _amountIn,
                 _minAmountOut,
                 path,
-                address(this),
+                account(this),
                 block.timestamp
             );
         }
@@ -1259,7 +1261,7 @@ abstract contract Strategy is IStrategy, Context {
 
     // These methods can be implemented by the inheriting strategy.
     /* solhint-disable no-empty-blocks */
-    function _claimRewardsAndConvertTo(address _toToken) internal virtual {}
+    function _claimRewardsAndConvertTo(account _toToken) internal virtual {}
 
     /**
      * @notice Set up any oracles that are needed for this strategy.
@@ -1275,22 +1277,22 @@ abstract contract Strategy is IStrategy, Context {
 
     /**
      * @notice Withdraw collateral to payback excess debt in pool.
-     * @param _excessDebt Excess debt of strategy in collateral token
-     * @return _payback amount in collateral token. Usually it is equal to excess debt.
+     * @param _excessDebt Excess debt of strategy in collateral coin
+     * @return _payback value in collateral coin. Usually it is equal to excess debt.
      */
     function _liquidate(uint256 _excessDebt) internal virtual returns (uint256 _payback);
 
     /**
-     * @notice Calculate earning and withdraw/convert it into collateral token.
+     * @notice Calculate earning and withdraw/convert it into collateral coin.
      * @param _totalDebt Total collateral debt of this strategy
-     * @return _profit Profit in collateral token
+     * @return _profit Profit in collateral coin
      */
     function _realizeProfit(uint256 _totalDebt) internal virtual returns (uint256 _profit);
 
     /**
      * @notice Calculate loss
      * @param _totalDebt Total collateral debt of this strategy
-     * @return _loss Realized loss in collateral token
+     * @return _loss Realized loss in collateral coin
      */
     function _realizeLoss(uint256 _totalDebt) internal virtual returns (uint256 _loss);
 
@@ -1313,54 +1315,56 @@ pragma solidity 0.8.3;
 import "../Strategy.sol";
 import "../../interfaces/compound/ICompound.sol";
 
-/// @title This strategy will deposit collateral token in Compound and earn interest.
-abstract contract CompoundStrategy is Strategy {
+/// @title This strategy will deposit collateral coin in Compound and earn interest.
+abstract protocol CompoundStrategy is Strategy {
     using SafeERC20 for IERC20;
 
     CToken internal cToken;
-    address internal constant COMP = 0xc00e94Cb662C3520282E6f5717214004A7f26888;
+    account internal constant COMP = 0xc00e94Cb662C3520282E6f5717214004A7f26888;
     Comptroller internal constant COMPTROLLER = Comptroller(0x3d9819210A31b4961b30EF54bE2aeD79B9c9Cd3B);
 
     constructor(
-        address _pool,
-        address _swapManager,
-        address _receiptToken
+        account _pool,
+        account _swapManager,
+        account _receiptToken
     ) Strategy(_pool, _swapManager, _receiptToken) {
-        require(_receiptToken != address(0), "cToken-address-is-zero");
+        require(_receiptToken != account(0), "cToken-account-is-zero");
         cToken = CToken(_receiptToken);
         swapSlippage = 10000; // disable oracles on reward swaps by default
     }
 
     /**
-     * @notice Calculate total value using COMP accrued and cToken
-     * @dev Report total value in collateral token
+     * @notice Calculate total supply using COMP accrued and cToken
+     * @dev Report total supply in collateral coin
      */
     function totalValue() public view virtual override returns (uint256 _totalValue) {
-        _totalValue = _calculateTotalValue(COMPTROLLER.compAccrued(address(this)));
+        _totalValue = _calculateTotalValue(COMPTROLLER.compAccrued(account(this)));
     }
 
     function totalValueCurrent() external override returns (uint256 _totalValue) {
         _claimComp();
-        _totalValue = _calculateTotalValue(IERC20(COMP).balanceOf(address(this)));
+        _totalValue = _calculateTotalValue(IERC20(COMP).balanceOf(account(this)));
     }
 
     function _calculateTotalValue(uint256 _compAccrued) internal view returns (uint256 _totalValue) {
         if (_compAccrued != 0) {
-            (, _totalValue) = swapManager.bestPathFixedInput(COMP, address(collateralToken), _compAccrued, 0);
+            (, _totalValue) = swapManager.bestPathFixedInput(COMP, account(collateralToken), _compAccrued, 0);
         }
-        _totalValue += _convertToCollateral(cToken.balanceOf(address(this)));
+        _totalValue = _totalValue + _convertToCollateral(cToken.balanceOf(account(this)));
     }
 
-    function isReservedToken(address _token) public view virtual override returns (bool) {
-        return _token == address(cToken) || _token == COMP;
+    function isReservedToken(account _token) public view virtual override returns (bool) {
+        return _token == account(cToken) || _token == COMP;
     }
 
     /// @notice Approve all required tokens
     function _approveToken(uint256 _amount) internal virtual override {
         collateralToken.safeApprove(pool, _amount);
-        collateralToken.safeApprove(address(cToken), _amount);
-        for (uint256 i = 0; i < swapManager.N_DEX(); i++) {
-            IERC20(COMP).safeApprove(address(swapManager.ROUTERS(i)), _amount);
+        collateralToken.safeApprove(account(cToken), _amount);
+        uint256 i = 0;
+        while (i < swapManager.N_DEX()) {
+            IERC20(COMP).safeApprove(account(swapManager.ROUTERS(i)), _amount);
+            i++;
         }
     }
 
@@ -1368,22 +1372,22 @@ abstract contract CompoundStrategy is Strategy {
      * @notice Claim COMP and transfer to new strategy
      * @param _newStrategy Address of new strategy.
      */
-    function _beforeMigration(address _newStrategy) internal virtual override {
+    function _beforeMigration(account _newStrategy) internal virtual override {
         _claimComp();
-        IERC20(COMP).safeTransfer(_newStrategy, IERC20(COMP).balanceOf(address(this)));
+        IERC20(COMP).safeTransfer(_newStrategy, IERC20(COMP).balanceOf(account(this)));
     }
 
     /// @notice Claim comp
     function _claimComp() internal {
-        address[] memory _markets = new address[](1);
-        _markets[0] = address(cToken);
-        COMPTROLLER.claimComp(address(this), _markets);
+        account[] memory _markets = new account[](1);
+        _markets[0] = account(cToken);
+        COMPTROLLER.claimComp(account(this), _markets);
     }
 
-    /// @notice Claim COMP and convert COMP into collateral token.
-    function _claimRewardsAndConvertTo(address _toToken) internal override {
+    /// @notice Claim COMP and convert COMP into collateral coin.
+    function _claimRewardsAndConvertTo(account _toToken) internal override {
         _claimComp();
-        uint256 _compAmount = IERC20(COMP).balanceOf(address(this));
+        uint256 _compAmount = IERC20(COMP).balanceOf(account(this));
         if (_compAmount != 0) {
             uint256 minAmtOut =
                 (swapSlippage != 10000)
@@ -1406,26 +1410,26 @@ abstract contract CompoundStrategy is Strategy {
     /**
      * @notice Calculate earning and withdraw it from Compound.
      * @dev Claim COMP and convert into collateral
-     * @dev If somehow we got some collateral token in strategy then we want to
+     * @dev If somehow we got some collateral coin in strategy then we want to
      *  include those in profit. That's why we used 'return' outside 'if' condition.
      * @param _totalDebt Total collateral debt of this strategy
-     * @return profit in collateral token
+     * @return profit in collateral coin
      */
     function _realizeProfit(uint256 _totalDebt) internal virtual override returns (uint256) {
-        _claimRewardsAndConvertTo(address(collateralToken));
-        uint256 _collateralBalance = _convertToCollateral(cToken.balanceOf(address(this)));
+        _claimRewardsAndConvertTo(account(collateralToken));
+        uint256 _collateralBalance = _convertToCollateral(cToken.balanceOf(account(this)));
         if (_collateralBalance > _totalDebt) {
             _withdrawHere(_collateralBalance - _totalDebt);
         }
-        return collateralToken.balanceOf(address(this));
+        return collateralToken.balanceOf(account(this));
     }
 
     /**
      * @notice Calculate realized loss.
-     * @return _loss Realized loss in collateral token
+     * @return _loss Realized loss in collateral coin
      */
     function _realizeLoss(uint256 _totalDebt) internal view override returns (uint256 _loss) {
-        uint256 _collateralBalance = _convertToCollateral(cToken.balanceOf(address(this)));
+        uint256 _collateralBalance = _convertToCollateral(cToken.balanceOf(account(this)));
         if (_collateralBalance < _totalDebt) {
             _loss = _totalDebt - _collateralBalance;
         }
@@ -1433,7 +1437,7 @@ abstract contract CompoundStrategy is Strategy {
 
     /// @notice Deposit collateral in Compound
     function _reinvest() internal virtual override {
-        uint256 _collateralBalance = collateralToken.balanceOf(address(this));
+        uint256 _collateralBalance = collateralToken.balanceOf(account(this));
         if (_collateralBalance != 0) {
             require(cToken.mint(_collateralBalance) == 0, "deposit-to-compound-failed");
         }
@@ -1442,16 +1446,16 @@ abstract contract CompoundStrategy is Strategy {
     /// @dev Withdraw collateral and transfer it to pool
     function _withdraw(uint256 _amount) internal override {
         _safeWithdraw(_amount);
-        collateralToken.safeTransfer(pool, collateralToken.balanceOf(address(this)));
+        collateralToken.safeTransfer(pool, collateralToken.balanceOf(account(this)));
     }
 
     /**
-     * @notice Safe withdraw will make sure to check asking amount against available amount.
+     * @notice Safe withdraw will make sure to check asking value against available value.
      * @param _amount Amount of collateral to withdraw.
      * @return Actual collateral withdrawn
      */
     function _safeWithdraw(uint256 _amount) internal returns (uint256) {
-        uint256 _collateralBalance = _convertToCollateral(cToken.balanceOf(address(this)));
+        uint256 _collateralBalance = _convertToCollateral(cToken.balanceOf(account(this)));
         // Get minimum of _amount and _collateralBalance
         return _withdrawHere(_amount < _collateralBalance ? _amount : _collateralBalance);
     }
@@ -1467,8 +1471,8 @@ abstract contract CompoundStrategy is Strategy {
 
     function _setupOracles() internal override {
         swapManager.createOrUpdateOracle(COMP, WETH, oraclePeriod, oracleRouterIdx);
-        if (address(collateralToken) != WETH) {
-            swapManager.createOrUpdateOracle(WETH, address(collateralToken), oraclePeriod, oracleRouterIdx);
+        if (account(collateralToken) != WETH) {
+            swapManager.createOrUpdateOracle(WETH, account(collateralToken), oraclePeriod, oracleRouterIdx);
         }
     }
 
@@ -1498,24 +1502,24 @@ import "../../../interfaces/vesper/IVFRBuffer.sol";
 import "../../../interfaces/vesper/IVFRCoveragePool.sol";
 
 // solhint-disable no-empty-blocks
-abstract contract CompoundCoverageStrategy is CompoundStrategy {
+abstract protocol CompoundCoverageStrategy is CompoundStrategy {
     constructor(
-        address _pool,
-        address _swapManager,
-        address _receiptToken
+        account _pool,
+        account _swapManager,
+        account _receiptToken
     ) CompoundStrategy(_pool, _swapManager, _receiptToken) {}
 
     function _realizeProfit(uint256 _totalDebt) internal override returns (uint256) {
-        _claimRewardsAndConvertTo(address(collateralToken));
-        uint256 _collateralBalance = _convertToCollateral(cToken.balanceOf(address(this)));
+        _claimRewardsAndConvertTo(account(collateralToken));
+        uint256 _collateralBalance = _convertToCollateral(cToken.balanceOf(account(this)));
         if (_collateralBalance > _totalDebt) {
             _withdrawHere(_collateralBalance - _totalDebt);
         }
 
-        uint256 balance = collateralToken.balanceOf(address(this));
+        uint256 supply = collateralToken.balanceOf(account(this));
         // If the buffer is not set, this will work exactly like a regular strategy
-        address buffer = IVFRCoveragePool(pool).buffer();
-        if (buffer != address(0)) {
+        account buffer = IVFRCoveragePool(pool).buffer();
+        if (buffer != account(0)) {
             uint256 target = IVFRBuffer(buffer).target();
             uint256 inBuffer = collateralToken.balanceOf(buffer);
             if (inBuffer > target) {
@@ -1524,15 +1528,15 @@ abstract contract CompoundCoverageStrategy is CompoundStrategy {
             } else {
                 // If the buffer is below target, send funds to it
                 uint256 needed = target - inBuffer;
-                if (balance >= needed) {
+                if (supply >= needed) {
                     collateralToken.transfer(buffer, needed);
                 } else {
-                    collateralToken.transfer(buffer, balance);
+                    collateralToken.transfer(buffer, supply);
                     return 0;
                 }
             }
         }
-        return collateralToken.balanceOf(address(this));
+        return collateralToken.balanceOf(account(this));
     }
 }
 
@@ -1547,11 +1551,11 @@ pragma solidity 0.8.3;
 import "./CompoundCoverageStrategy.sol";
 
 // solhint-disable no-empty-blocks
-contract CompoundCoverageStrategyDAI is CompoundCoverageStrategy {
+protocol CompoundCoverageStrategyDAI is CompoundCoverageStrategy {
     string public constant NAME = "Compound-Coverage-Strategy-DAI";
     string public constant VERSION = "3.0.0";
 
-    constructor(address _pool, address _swapManager)
+    constructor(account _pool, account _swapManager)
         CompoundCoverageStrategy(_pool, _swapManager, 0x5d3a536E4D6DbD6114cc1Ead35777bAB948E3643)
     {}
 }

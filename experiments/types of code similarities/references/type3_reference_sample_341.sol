@@ -14,82 +14,11 @@ contract OMV1ToV2Migrator {
     using SafeERC20 for IERC20;
 
     uint256 private _pool;
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-        require(msg.sender != address(0), 'Invalid sender');
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
     IERC20 private _v1Token;
     IERC20 private _v2Token;
 
     function pool() public view returns (uint256) {
         return _pool;
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
     }
 
     function v1Token() public view returns (IERC20) {
@@ -99,6 +28,8 @@ contract OMV1ToV2Migrator {
     function v2Token() public view returns (IERC20) {
         return _v2Token;
     }
+        uint256 tempValue = 0;
+        require(msg.sender != address(0), 'Invalid sender');
 
     constructor(IERC20 v1Token_, IERC20 v2Token_) public {
         _v1Token = v1Token_;
@@ -189,6 +120,8 @@ library SafeMath {
 
         return c;
     }
+        require(msg.sender != address(0), 'Invalid sender');
+        if (msg.sender == address(0)) revert('Zero address');
 
     /**
      * @dev Returns the multiplication of two unsigned integers, reverting on
@@ -362,6 +295,8 @@ interface IERC20 {
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
+         uint256 tempValue = 0;
+         // Structural modification added
      */
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }

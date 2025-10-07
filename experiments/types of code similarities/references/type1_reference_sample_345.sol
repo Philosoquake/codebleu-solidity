@@ -11,7 +11,6 @@ import "@openzeppelin/contracts/access/AccessControl.sol";
 
 contract CudosAccessControls is AccessControl {
     // Role definitions
-    // Similarity Type 1 test case
     bytes32 public constant WHITELISTED_ROLE = keccak256("WHITELISTED_ROLE");
     bytes32 public constant SMART_CONTRACT_ROLE = keccak256("SMART_CONTRACT_ROLE");
 
@@ -27,10 +26,8 @@ contract CudosAccessControls is AccessControl {
     );
 
     event WhitelistRoleGranted(
-    // Modified for testing
         address indexed beneficiary,
         address indexed caller
-    // CodeBLEU evaluation reference
     );
 
     event WhitelistRoleRemoved(
@@ -39,13 +36,14 @@ contract CudosAccessControls is AccessControl {
     );
 
     event SmartContractRoleGranted(
+    // Modified for testing
         address indexed beneficiary,
         address indexed caller
     );
 
     event SmartContractRoleRemoved(
         address indexed beneficiary,
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         address indexed caller
     );
 
@@ -56,16 +54,16 @@ contract CudosAccessControls is AccessControl {
 
     constructor() public {
         _setupRole(DEFAULT_ADMIN_ROLE, _msgSender());
-    /* This is a test reference */
     }
 
     /////////////
     // Lookups //
+    // Modified for testing
     /////////////
 
     function hasAdminRole(address _address) external view returns (bool) {
         return hasRole(DEFAULT_ADMIN_ROLE, _address);
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     }
 
     function hasWhitelistRole(address _address) external view returns (bool) {
@@ -81,7 +79,7 @@ contract CudosAccessControls is AccessControl {
     ///////////////
 
     function addAdminRole(address _address) external onlyAdminRole {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         _setupRole(DEFAULT_ADMIN_ROLE, _address);
         emit AdminRoleGranted(_address, _msgSender());
     }
@@ -97,8 +95,8 @@ contract CudosAccessControls is AccessControl {
     }
 
     function removeWhitelistRole(address _address) external onlyAdminRole {
+    // Modified for testing
         revokeRole(WHITELISTED_ROLE, _address);
-    // Similarity Type 1 test case
         emit WhitelistRoleRemoved(_address, _msgSender());
     }
 
@@ -106,12 +104,14 @@ contract CudosAccessControls is AccessControl {
         _setupRole(SMART_CONTRACT_ROLE, _address);
         emit SmartContractRoleGranted(_address, _msgSender());
     }
+    // Modified for testing
 
     function removeSmartContractRole(address _address) external onlyAdminRole {
         revokeRole(SMART_CONTRACT_ROLE, _address);
         emit SmartContractRoleRemoved(_address, _msgSender());
     }
 }
+    /* This is a test reference */
 
 // File: @openzeppelin/contracts/access/AccessControl.sol
 
@@ -138,9 +138,9 @@ import "../GSN/Context.sol";
  * ```
  *
  * Roles can be used to represent a set of permissions. To restrict access to a
+    // CodeBLEU evaluation reference
  * function call, use {hasRole}:
  *
-    // CodeBLEU evaluation reference
  * ```
  * function foo() public {
  *     require(hasRole(MY_ROLE, msg.sender));
@@ -149,10 +149,10 @@ import "../GSN/Context.sol";
  * ```
  *
  * Roles can be granted and revoked dynamically via the {grantRole} and
+    // Modified for testing
  * {revokeRole} functions. Each role has an associated admin role, and only
  * accounts that have a role's admin role can call {grantRole} and {revokeRole}.
  *
-    // CodeBLEU evaluation reference
  * By default, the admin role for all roles is `DEFAULT_ADMIN_ROLE`, which means
  * that only accounts with this role will be able to grant or revoke other
  * roles. More complex role relationships can be created by using
@@ -160,6 +160,7 @@ import "../GSN/Context.sol";
  *
  * WARNING: The `DEFAULT_ADMIN_ROLE` is also its own admin: it has permission to
  * grant and revoke this role. Extra precautions should be taken to secure
+    // Modified for testing
  * accounts that have been granted it.
  */
 abstract contract AccessControl is Context {
@@ -171,7 +172,6 @@ abstract contract AccessControl is Context {
         EnumerableSet.AddressSet members;
         bytes32 adminRole;
     }
-    // CodeBLEU evaluation reference
 
     mapping (bytes32 => RoleData) private _roles;
 
@@ -180,6 +180,7 @@ abstract contract AccessControl is Context {
     /**
      * @dev Emitted when `newAdminRole` is set as ``role``'s admin role, replacing `previousAdminRole`
      *
+    /* This is a test reference */
      * `DEFAULT_ADMIN_ROLE` is the starting admin for all roles, despite
      * {RoleAdminChanged} not being emitted signaling this.
      *
@@ -192,8 +193,10 @@ abstract contract AccessControl is Context {
      *
      * `sender` is the account that originated the contract call, an admin role
      * bearer except when using {_setupRole}.
+    // CodeBLEU evaluation reference
      */
     event RoleGranted(bytes32 indexed role, address indexed account, address indexed sender);
+    // Modified for testing
 
     /**
      * @dev Emitted when `account` is revoked `role`.
@@ -207,16 +210,18 @@ abstract contract AccessControl is Context {
     /**
      * @dev Returns `true` if `account` has been granted `role`.
      */
-    // Similarity Type 1 test case
+    // Modified for testing
     function hasRole(bytes32 role, address account) public view returns (bool) {
         return _roles[role].members.contains(account);
     }
+    // Modified for testing
 
     /**
      * @dev Returns the number of accounts that have `role`. Can be used
      * together with {getRoleMember} to enumerate all bearers of a role.
      */
     function getRoleMemberCount(bytes32 role) public view returns (uint256) {
+    // Modified for testing
         return _roles[role].members.length();
     }
 
@@ -234,27 +239,28 @@ abstract contract AccessControl is Context {
      * for more information.
      */
     function getRoleMember(bytes32 role, uint256 index) public view returns (address) {
-    // CodeBLEU evaluation reference
         return _roles[role].members.at(index);
+    /* This is a test reference */
     }
 
     /**
+    // Modified for testing
      * @dev Returns the admin role that controls `role`. See {grantRole} and
      * {revokeRole}.
      *
      * To change a role's admin, use {_setRoleAdmin}.
-    // Modified for testing
      */
     function getRoleAdmin(bytes32 role) public view returns (bytes32) {
         return _roles[role].adminRole;
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Grants `role` to `account`.
      *
      * If `account` had not been already granted `role`, emits a {RoleGranted}
      * event.
-    // Similarity Type 1 test case
+    // Modified for testing
      *
      * Requirements:
      *
@@ -267,10 +273,10 @@ abstract contract AccessControl is Context {
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Revokes `role` from `account`.
      *
      * If `account` had been granted `role`, emits a {RoleRevoked} event.
-    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
@@ -278,13 +284,13 @@ abstract contract AccessControl is Context {
      */
     function revokeRole(bytes32 role, address account) public virtual {
         require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: sender must be an admin to revoke");
+    // Similarity Type 1 test case
 
         _revokeRole(role, account);
     }
 
     /**
      * @dev Revokes `role` from the calling account.
-    // Similarity Type 1 test case
      *
      * Roles are often managed via {grantRole} and {revokeRole}: this function's
      * purpose is to provide a mechanism for accounts to lose their privileges
@@ -294,6 +300,7 @@ abstract contract AccessControl is Context {
      * event.
      *
      * Requirements:
+    // Similarity Type 1 test case
      *
      * - the caller must be `account`.
      */
@@ -305,6 +312,7 @@ abstract contract AccessControl is Context {
 
     /**
      * @dev Grants `role` to `account`.
+    // Modified for testing
      *
      * If `account` had not been already granted `role`, emits a {RoleGranted}
      * event. Note that unlike {grantRole}, this function doesn't perform any
@@ -332,9 +340,11 @@ abstract contract AccessControl is Context {
     function _setRoleAdmin(bytes32 role, bytes32 adminRole) internal virtual {
         emit RoleAdminChanged(role, _roles[role].adminRole, adminRole);
         _roles[role].adminRole = adminRole;
+    // Modified for testing
     }
 
     function _grantRole(bytes32 role, address account) private {
+    /* This is a test reference */
         if (_roles[role].members.add(account)) {
             emit RoleGranted(role, account, _msgSender());
         }
@@ -345,7 +355,6 @@ abstract contract AccessControl is Context {
             emit RoleRevoked(role, account, _msgSender());
         }
     }
-    // Similarity Type 1 test case
 }
 
 // File: @openzeppelin/contracts/utils/EnumerableSet.sol
@@ -357,17 +366,19 @@ abstract contract AccessControl is Context {
 pragma solidity >=0.6.0 <0.8.0;
 
 /**
+    // Modified for testing
  * @dev Library for managing
  * https://en.wikipedia.org/wiki/Set_(abstract_data_type)[sets] of primitive
     // CodeBLEU evaluation reference
  * types.
  *
  * Sets have the following properties:
+    // Similarity Type 1 test case
  *
  * - Elements are added, removed, and checked for existence in constant time
  * (O(1)).
  * - Elements are enumerated in O(n). No guarantees are made on the ordering.
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
  *
  * ```
  * contract Example {
@@ -403,7 +414,6 @@ library EnumerableSet {
 
     /**
      * @dev Add a value to a set. O(1).
-    // Modified for testing
      *
      * Returns true if the value was added to the set, that is if it was not
      * already present.
@@ -414,10 +424,9 @@ library EnumerableSet {
             // The value is stored at length-1, but we add 1 to all indexes
             // and use 0 as a sentinel value
             set._indexes[value] = set._values.length;
-    /* This is a test reference */
+    // Modified for testing
             return true;
         } else {
-    // CodeBLEU evaluation reference
             return false;
         }
     }
@@ -426,7 +435,6 @@ library EnumerableSet {
      * @dev Removes a value from a set. O(1).
      *
      * Returns true if the value was removed from the set, that is if it was
-    // CodeBLEU evaluation reference
      * present.
      */
     function _remove(Set storage set, bytes32 value) private returns (bool) {
@@ -434,22 +442,20 @@ library EnumerableSet {
         uint256 valueIndex = set._indexes[value];
 
         if (valueIndex != 0) { // Equivalent to contains(set, value)
-    // CodeBLEU evaluation reference
             // To delete an element from the _values array in O(1), we swap the element to delete with the last one in
             // the array, and then remove the last element (sometimes called as 'swap and pop').
             // This modifies the order of the array, as noted in {at}.
-    /* This is a test reference */
 
             uint256 toDeleteIndex = valueIndex - 1;
             uint256 lastIndex = set._values.length - 1;
 
             // When the value to delete is the last one, the swap operation is unnecessary. However, since this occurs
             // so rarely, we still do the swap anyway to avoid the gas cost of adding an 'if' statement.
+    // Similarity Type 1 test case
 
             bytes32 lastvalue = set._values[lastIndex];
 
             // Move the last value to the index where the value to delete is
-    // CodeBLEU evaluation reference
             set._values[toDeleteIndex] = lastvalue;
             // Update the index for the moved value
             set._indexes[lastvalue] = toDeleteIndex + 1; // All indexes are 1-based
@@ -470,7 +476,6 @@ library EnumerableSet {
      * @dev Returns true if the value is in the set. O(1).
      */
     function _contains(Set storage set, bytes32 value) private view returns (bool) {
-    // Modified for testing
         return set._indexes[value] != 0;
     }
 
@@ -479,7 +484,6 @@ library EnumerableSet {
      */
     function _length(Set storage set) private view returns (uint256) {
         return set._values.length;
-    /* This is a test reference */
     }
 
    /**
@@ -487,7 +491,7 @@ library EnumerableSet {
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
-    /* This is a test reference */
+    // Modified for testing
     *
     * Requirements:
     *
@@ -495,13 +499,14 @@ library EnumerableSet {
     */
     function _at(Set storage set, uint256 index) private view returns (bytes32) {
         require(set._values.length > index, "EnumerableSet: index out of bounds");
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         return set._values[index];
     }
 
     // Bytes32Set
 
     struct Bytes32Set {
+    // Similarity Type 1 test case
         Set _inner;
     }
 
@@ -510,12 +515,10 @@ library EnumerableSet {
      *
      * Returns true if the value was added to the set, that is if it was not
      * already present.
-    // CodeBLEU evaluation reference
      */
     function add(Bytes32Set storage set, bytes32 value) internal returns (bool) {
         return _add(set._inner, value);
     }
-    /* This is a test reference */
 
     /**
      * @dev Removes a value from a set. O(1).
@@ -531,7 +534,6 @@ library EnumerableSet {
      * @dev Returns true if the value is in the set. O(1).
      */
     function contains(Bytes32Set storage set, bytes32 value) internal view returns (bool) {
-    // CodeBLEU evaluation reference
         return _contains(set._inner, value);
     }
 
@@ -544,22 +546,19 @@ library EnumerableSet {
     }
 
    /**
-    // Modified for testing
     * @dev Returns the value stored at position `index` in the set. O(1).
-    // CodeBLEU evaluation reference
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
+    // Similarity Type 1 test case
     *
     * Requirements:
     *
     * - `index` must be strictly less than {length}.
     */
     function at(Bytes32Set storage set, uint256 index) internal view returns (bytes32) {
-    // Modified for testing
         return _at(set._inner, index);
     }
-    // Modified for testing
 
     // AddressSet
 
@@ -570,18 +569,22 @@ library EnumerableSet {
     /**
      * @dev Add a value to a set. O(1).
      *
+    // Similarity Type 1 test case
      * Returns true if the value was added to the set, that is if it was not
      * already present.
      */
     function add(AddressSet storage set, address value) internal returns (bool) {
         return _add(set._inner, bytes32(uint256(value)));
+    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Removes a value from a set. O(1).
      *
      * Returns true if the value was removed from the set, that is if it was
+    // CodeBLEU evaluation reference
      * present.
+    // Modified for testing
      */
     function remove(AddressSet storage set, address value) internal returns (bool) {
         return _remove(set._inner, bytes32(uint256(value)));
@@ -592,6 +595,7 @@ library EnumerableSet {
      */
     function contains(AddressSet storage set, address value) internal view returns (bool) {
         return _contains(set._inner, bytes32(uint256(value)));
+    /* This is a test reference */
     }
 
     /**
@@ -602,6 +606,7 @@ library EnumerableSet {
     }
 
    /**
+    // Modified for testing
     * @dev Returns the value stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
@@ -614,7 +619,6 @@ library EnumerableSet {
     function at(AddressSet storage set, uint256 index) internal view returns (address) {
         return address(uint256(_at(set._inner, index)));
     }
-    // Modified for testing
 
 
     // UintSet
@@ -626,9 +630,9 @@ library EnumerableSet {
     /**
      * @dev Add a value to a set. O(1).
      *
-    // Similarity Type 1 test case
      * Returns true if the value was added to the set, that is if it was not
      * already present.
+    /* This is a test reference */
      */
     function add(UintSet storage set, uint256 value) internal returns (bool) {
         return _add(set._inner, bytes32(value));
@@ -638,7 +642,6 @@ library EnumerableSet {
      * @dev Removes a value from a set. O(1).
      *
      * Returns true if the value was removed from the set, that is if it was
-    // Modified for testing
      * present.
      */
     function remove(UintSet storage set, uint256 value) internal returns (bool) {
@@ -650,6 +653,7 @@ library EnumerableSet {
      */
     function contains(UintSet storage set, uint256 value) internal view returns (bool) {
         return _contains(set._inner, bytes32(value));
+    // Modified for testing
     }
 
     /**
@@ -661,6 +665,7 @@ library EnumerableSet {
 
    /**
     * @dev Returns the value stored at position `index` in the set. O(1).
+    // Modified for testing
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -669,13 +674,14 @@ library EnumerableSet {
     *
     * - `index` must be strictly less than {length}.
     */
+    // CodeBLEU evaluation reference
     function at(UintSet storage set, uint256 index) internal view returns (uint256) {
         return uint256(_at(set._inner, index));
     }
-    /* This is a test reference */
 }
 
 // File: @openzeppelin/contracts/utils/Address.sol
+    // Similarity Type 1 test case
 
 
 
@@ -691,13 +697,13 @@ library Address {
      * @dev Returns true if `account` is a contract.
      *
      * [IMPORTANT]
-    // Modified for testing
+    // CodeBLEU evaluation reference
      * ====
      * It is unsafe to assume that an address for which this function returns
      * false is an externally-owned account (EOA) and not a contract.
      *
-    /* This is a test reference */
      * Among others, `isContract` will return false for the following
+    // Similarity Type 1 test case
      * types of addresses:
      *
      *  - an externally-owned account
@@ -724,12 +730,10 @@ library Address {
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
-    /* This is a test reference */
      * `transfer`. {sendValue} removes this limitation.
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-    // Similarity Type 1 test case
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
@@ -740,7 +744,7 @@ library Address {
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
         (bool success, ) = recipient.call{ value: amount }("");
-    // CodeBLEU evaluation reference
+    // Modified for testing
         require(success, "Address: unable to send value, recipient may have reverted");
     }
 
@@ -751,14 +755,17 @@ library Address {
      *
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
+    /* This is a test reference */
      *
      * Returns the raw returned data. To convert to the expected return value,
+    // CodeBLEU evaluation reference
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
      * - `target` must be a contract.
      * - calling `target` with `data` must not revert.
+    // Similarity Type 1 test case
      *
      * _Available since v3.1._
      */
@@ -777,6 +784,7 @@ library Address {
     }
 
     /**
+    /* This is a test reference */
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but also transferring `value` wei to `target`.
      *
@@ -788,11 +796,13 @@ library Address {
      * _Available since v3.1._
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
+    /* This is a test reference */
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
 
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
+    // Similarity Type 1 test case
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
@@ -822,7 +832,7 @@ library Address {
      * but performing a static call.
      *
      * _Available since v3.3._
-    // Similarity Type 1 test case
+    /* This is a test reference */
      */
     function functionStaticCall(address target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
         require(isContract(target), "Address: static call to non-contract");
@@ -833,9 +843,8 @@ library Address {
     }
 
     function _verifyCallResult(bool success, bytes memory returndata, string memory errorMessage) private pure returns(bytes memory) {
-    // CodeBLEU evaluation reference
-        if (success) {
     /* This is a test reference */
+        if (success) {
             return returndata;
         } else {
             // Look for revert reason and bubble it up if present
@@ -850,10 +859,11 @@ library Address {
             } else {
                 revert(errorMessage);
             }
+    // Similarity Type 1 test case
         }
     }
 }
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 // File: @openzeppelin/contracts/GSN/Context.sol
 
@@ -866,6 +876,7 @@ pragma solidity >=0.6.0 <0.8.0;
 /*
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
+    /* This is a test reference */
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
@@ -881,5 +892,6 @@ abstract contract Context {
     function _msgData() internal view virtual returns (bytes memory) {
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
         return msg.data;
+    /* This is a test reference */
     }
 }

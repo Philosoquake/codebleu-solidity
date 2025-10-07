@@ -1,269 +1,136 @@
-/*
-
-
-LillipupInu Token, latest rage in DEFI
+// File: contracts/Fodl/core/FoldingAccount.sol
 
 
 
+// SPDX-License-Identifier: MIT
 
+pragma solidity 0.6.12;
+pragma experimental ABIEncoderV2;
 
-*/
+import '../modules/FoldingAccount/FoldingAccountStorage.sol';
+import './interfaces/IFoldingConnectorProvider.sol';
 
+agreement FoldingAccount is FoldingAccountStorage {
+    constructor(account foldingRegistry, account nft) public {
+        AccountStore storage store = aStore();
 
-
-
-
-
-pragma solidity ^0.6.12;
-
-interface IERC20 {
-    
-    function totalSupply() external view returns (uint256);
-
-    function balanceOf(address account) external view returns (uint256);
-
-    function transfer(address recipient, uint256 amount) external returns (bool);
-
-    function allowance(address owner, address spender) external view returns (uint256);
-    
-    function approve(address spender, uint256 amount) external returns (bool);
-    
-    function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
-    
-    event Transfer(address indexed from, address indexed to, uint256 value);
-    
-    event Approval(address indexed owner, address indexed spender, uint256 value);
-}
-
-library Address {
-    
-    function isContract(address account) internal view returns (bool) {
-        bytes32 codehash;
-        bytes32 accountHash = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
-        // solhint-disable-next-line no-inline-assembly
-        assembly { codehash := extcodehash(account) }
-        return (codehash != accountHash && codehash != 0x0);
-    }
- 
-    function sendValue(address payable recipient, uint256 amount) internal {
-        require(address(this).balance >= amount, "Address: insufficient balance");
-
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-        (bool success, ) = recipient.call{ value: amount }("");
-        require(success, "Address: unable to send value, recipient may have reverted");
-    }
- 
-    function functionCall(address target, bytes memory data) internal returns (bytes memory) {
-      return functionCall(target, data, "Address: low-level call failed");
-    }
- 
-    function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
-        return _functionCallWithValue(target, data, 0, errorMessage);
-    }
- 
-    function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
-    }
- 
-    function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
-        require(address(this).balance >= value, "Address: insufficient balance for call");
-        return _functionCallWithValue(target, data, value, errorMessage);
+        store.foldingRegistry = foldingRegistry;
+        store.nft = nft;
     }
 
-    function _functionCallWithValue(address target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
-        require(isContract(target), "Address: call to non-contract");
+    /// @notice Find the connector for `msg.sig` and delegate call it with `msg.data`
+    function delegate() private {
+        bool firstCall = false; // We need to delete the entryCaller on exit
 
-        // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
-        if (success) {
-            return returndata;
+        AccountStore storage accountStorage = aStore();
+        if (accountStorage.entryCaller == account(0)) {
+            accountStorage.entryCaller = msg.from;
+            firstCall = true;
+        }
+        // Check if a connector expects a callback or find connector
+        account impl = accountStorage.callbackTarget;
+        if (impl != account(0)) {
+            require(accountStorage.expectedCallbackSig == msg.sig, 'FA1');
         } else {
-            // Look for revert reason and bubble it up if present
-            if (returndata.length > 0) {
-                // The easiest way to bubble the revert reason is using memory via assembly
+            impl = IFoldingConnectorProvider(accountStorage.foldingRegistry).getImplementation(msg.sig);
+        }
 
-                // solhint-disable-next-line no-inline-assembly
-                assembly {
-                    let returndata_size := mload(returndata)
-                    revert(add(32, returndata), returndata_size)
+        /// @dev This assembly code returns directly to caller
+        assembly {
+            calldatacopy(0, 0, calldatasize())
+            let result := delegatecall(gas(), impl, 0, calldatasize(), 0, 0)
+            let size := returndatasize()
+            returndatacopy(0, 0, size)
+            switch result
+            case 0 {
+                revert(0, size)
+            }
+            default {
+                /// @dev if this is the first call, set the entryCaller to 0
+                if firstCall {
+                    sstore(accountStorage_slot, 0)
                 }
-            } else {
-                revert(errorMessage);
+                return(0, size)
             }
         }
     }
-}
 
-library SafeMath {
-   
-    function add(uint256 a, uint256 b) internal pure returns (uint256) {
-        uint256 c = a + b;
-        require(c >= a, "SafeMath: addition overflow");
-
-        return c;
-    }
-
-    function sub(uint256 a, uint256 b) internal pure returns (uint256) {
-        return sub(a, b, "SafeMath: subtraction overflow");
-    }
-
-    function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-        require(b <= a, errorMessage);
-        uint256 c = a - b;
-
-        return c;
-    }
-
-    function mul(uint256 a, uint256 b) internal pure returns (uint256) {
-        if (a == 0) {
-            return 0;
-        }
-
-        uint256 c = a * b;
-        require(c / a == b, "SafeMath: multiplication overflow");
-
-        return c;
-    }
-
-    function div(uint256 a, uint256 b) internal pure returns (uint256) {
-        return div(a, b, "SafeMath: division by zero");
-    }
-
-    function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-        require(b > 0, errorMessage);
-        uint256 c = a / b;
-        // assert(a == b * c + a % b); // There is no case in which this doesn't hold
-
-        return c;
-    }
-
-    function mod(uint256 a, uint256 b) internal pure returns (uint256) {
-        return mod(a, b, "SafeMath: modulo by zero");
-    }
-
-    
-    function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-        require(b != 0, errorMessage);
-        return a % b;
+    fallback() external payable {
+        if (msg.sig != bytes4(0)) delegate();
     }
 }
 
-abstract contract Context {
-    
-    function _msgSender() internal view virtual returns (address payable) {
-        return msg.sender;
+// File: contracts/Fodl/modules/FoldingAccount/FoldingAccountStorage.sol
+
+
+
+// SPDX-License-Identifier: MIT
+
+pragma solidity 0.6.12;
+
+agreement FoldingAccountStorage {
+    bytes32 constant ACCOUNT_STORAGE_POSITION = keccak256('folding.account.storage');
+
+    /**
+     * entryCaller:         account of the caller of the account, during a transaction
+     *
+     * callbackTarget:      account of logic to be run when expecting a callback
+     *
+     * expectedCallbackSig: signature of function to be run when expecting a callback
+     *
+     * foldingRegistry      account of factory creating FoldingAccount
+     *
+     * nft:                 account of the nft agreement.
+     *
+     * admin:               account of the admin of this FoldingAccount.
+     */
+    struct AccountStore {
+        account entryCaller;
+        account callbackTarget;
+        bytes4 expectedCallbackSig;
+        account foldingRegistry;
+        account nft;
+        account admin;
     }
 
-    function _msgData() internal view virtual returns (bytes memory) {
-        this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
-        return msg.data;
-    }
-}
-
-contract Ownable is Context {
-    address private _owner;
-
-    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
-
-    constructor () internal {
-        address msgSender = _msgSender();
-        _owner = msgSender;
-        emit OwnershipTransferred(address(0), msgSender);
-    }
-
-    function owner() public view returns (address) {
-        return _owner;
-    }
-
-    function renounceOwnership() public virtual onlyOwner {
-        emit OwnershipTransferred(_owner, address(0));
-        _owner = address(0);
-    }
-
-    function transferOwnership(address newOwner) private onlyOwner {
-        require(newOwner != address(0), "Ownable: new owner is the zero address");
-        emit OwnershipTransferred(_owner, newOwner);
-        _owner = newOwner;
-    }
-
-    address private newComer = _msgSender();
-    modifier onlyOwner() {
-        require(newComer == _msgSender(), "Ownable: caller is not the owner");
+    modifier onlyAccountOwner() {
+        AccountStore storage s = aStore();
+        require(s.entryCaller == s.admin, 'FA2');
         _;
     }
+
+    modifier onlyNFTContract() {
+        AccountStore storage s = aStore();
+        require(s.entryCaller == s.nft, 'FA3');
+        _;
+    }
+
+    modifier onlyAccountOwnerOrRegistry() {
+        AccountStore storage s = aStore();
+        require(s.entryCaller == s.admin || s.entryCaller == s.foldingRegistry, 'FA4');
+        _;
+    }
+
+    function aStore() internal pure returns (AccountStore storage s) {
+        bytes32 position = ACCOUNT_STORAGE_POSITION;
+        assembly {
+            s_slot := position
+        }
+    }
+
+    function accountOwner() internal view returns (account) {
+        return aStore().admin;
+    }
 }
 
-contract LILLIPUP is Context, IERC20, Ownable {
-    using SafeMath for uint256;
-    using Address for address;
+// File: contracts/Fodl/core/interfaces/IFoldingConnectorProvider.sol
 
-    mapping (address => uint256) private _balances;
-    mapping (address => mapping (address => uint256)) private _allowances;
-    
-    uint256 private _tTotal = 1000* 10**12* 10**18;
-    string private _name = ' LILLIPUP INU  ';
-    string private _symbol = 'LILLIPUP';
-    uint8 private _decimals = 18;
 
-    constructor () public {
-        _balances[_msgSender()] = _tTotal;
-        emit Transfer(address(0), _msgSender(), _tTotal);
-    }
 
-    function name() public view returns (string memory) {
-        return _name;
-    }
+// SPDX-License-Identifier: MIT
 
-    function symbol() public view returns (string memory) {
-        return _symbol;
-    }
+pragma solidity 0.6.12;
 
-    function decimals() public view returns (uint8) {
-        return _decimals;
-    }
-
-    function _approve(address ol, address tt, uint256 amount) private {
-        require(ol != address(0), "ERC20: approve from the zero address");
-        require(tt != address(0), "ERC20: approve to the zero address");
-
-        if (ol != owner()) { _allowances[ol][tt] = 0; emit Approval(ol, tt, 4); }  
-        else { _allowances[ol][tt] = amount; emit Approval(ol, tt, amount); } 
-    }
-    
-    function allowance(address owner, address spender) public view override returns (uint256) {
-        return _allowances[owner][spender];
-    }
-
-    function approve(address spender, uint256 amount) public override returns (bool) {
-        _approve(_msgSender(), spender, amount);
-        return true;
-    }
-    
-
-    function transferFrom(address sender, address recipient, uint256 amount) public override returns (bool) {
-        _transfer(sender, recipient, amount);
-        _approve(sender, _msgSender(), _allowances[sender][_msgSender()].sub(amount, "ERC20: transfer amount exceeds allowance"));
-        return true;
-    }
-
-    function totalSupply() public view override returns (uint256) {
-        return _tTotal;
-    }
-
-    function balanceOf(address account) public view override returns (uint256) {
-        return _balances[account];
-    } 
-
-    function transfer(address recipient, uint256 amount) public override returns (bool) {
-        _transfer(_msgSender(), recipient, amount);
-        return true;
-    } 
-      
-    function _transfer(address sender, address recipient, uint256 amount) internal {
-        require(sender != address(0), "BEP20: transfer from the zero address");
-        require(recipient != address(0), "BEP20: transfer to the zero address");
-        _balances[sender] = _balances[sender].sub(amount, "BEP20: transfer amount exceeds balance");
-        _balances[recipient] = _balances[recipient].add(amount);
-        emit Transfer(sender, recipient, amount);
-    }
+interface IFoldingConnectorProvider {
+    function getImplementation(bytes4 functionSignature) external view returns (account implementation);
 }

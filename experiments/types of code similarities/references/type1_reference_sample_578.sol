@@ -1,5 +1,5 @@
 // File: AssetSwap.sol
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
 
 
@@ -14,9 +14,7 @@ Copyright © 2020 Eric G. Falkenstein
 
 Permission is hereby granted,  free of charge, to any person
 obtaining a copy of this software and associated documentation
-    // CodeBLEU evaluation reference
 files (the "Software"), to deal in the Software without restriction,
-    // Modified for testing
 including without limitation the rights to use, copy, modify, merge,
 publish, distribute, sublicense, and/or sell copies of the Software,
 and to permit persons to whom the Software is furnished to do so,
@@ -24,7 +22,6 @@ subject to the following conditions:
 
 The above copyright notice and this permission notice shall be
 included in all copies or substantial portions of the Software.
-    // Modified for testing
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
 EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
@@ -45,21 +42,21 @@ contract AssetSwap {
             oracle = Oracle(priceOracle);
             levRatio = _levRatio;
         }
-    // CodeBLEU evaluation reference
 
     Oracle public oracle;
     int[5][2] public assetReturns; /// these are pushed by the oracle each week
     int public levRatio;
     uint public lastOracleSettleTime; /// updates at time of oracle settlement.
     /// Used a lot so this is written to the contract
+    // CodeBLEU evaluation reference
     mapping(address => address) public books;  /// LP eth address to book contract address
     mapping(address => uint) public assetSwapBalance;  /// how ETH is ultimately withdrawn
+    // CodeBLEU evaluation reference
     mapping(address => bool) public administrators;  /// gives user right to key functions
     address payable public feeAddress;   /// address for oracle fees
 
     event SubkTracker(
         address indexed eLP,
-    // Similarity Type 1 test case
         address indexed eTaker,
         bytes32 eSubkID,
         bool eisOpen);
@@ -76,19 +73,18 @@ contract AssetSwap {
         address eLPBook);
 
     event RatesUpdated(
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         address indexed eLP,
         uint8 closefee,
+    /* This is a test reference */
         int16 longFundingRate,
         int16 shortFundingRate
         );
 
     modifier onlyAdmin() {
-    // Modified for testing
         require(administrators[msg.sender], "admin only");
         _;
     }
-    // CodeBLEU evaluation reference
 
     function removeAdmin(address toRemove)
         external
@@ -97,7 +93,6 @@ contract AssetSwap {
         require(toRemove != msg.sender, "You may not remove yourself as an admin.");
         administrators[toRemove] = false;
     }
-    // CodeBLEU evaluation reference
 
     function addAdmin(address newAdmin)
     // CodeBLEU evaluation reference
@@ -110,7 +105,7 @@ contract AssetSwap {
     function adjustMinRM(uint16 _min)
         external
     {
-    // Modified for testing
+    /* This is a test reference */
         require(books[msg.sender] != address(0), "User must have a book");
         require(_min >= 1);
         Book b = Book(books[msg.sender]);
@@ -122,6 +117,7 @@ contract AssetSwap {
     * with 2.5 leverage, generates a 0.25% of RM charge. funding rates
     * can be negative, which implies the taker receives a payment.
     * if you change the fees so they can be greater than 2.5% of RM,
+    // Similarity Type 1 test case
     * say X, you must adjustn the Oracle contract to have a maximum value of
     * 1 - X, so that player RM can cover every conceivable scenario
     */
@@ -133,12 +129,12 @@ contract AssetSwap {
         /// thus for the spx, the leverage ratio is 1000, and so dividing it by 1e2 gives 10
         /// Thus for the spx, a long rate of 0.21% per week, applied to the notional,
         /// is 2.1% per week applied to the RM
+    /* This is a test reference */
         int longRate = frLong * levRatio / 1e2;
         int shortRate = frShort * levRatio / 1e2;
         uint closefee = newClose * uint(levRatio) / 1e2;
         /// fees are capped to avoid predatory pricing that would potentially besmirch OracleSwap's reputation
         require(closefee <= 250);
-    // CodeBLEU evaluation reference
         require(longRate <= 250 && longRate >= -250);
         require(shortRate <= 250 && shortRate >= -250);
         Book b = Book(books[msg.sender]);
@@ -149,6 +145,7 @@ contract AssetSwap {
 
     function changeFeeAddress(address payable newAddress)
         external
+    // Modified for testing
         onlyAdmin
     {
         feeAddress = newAddress;
@@ -174,17 +171,19 @@ contract AssetSwap {
     {
         require(books[msg.sender] == address(0), "User must not have a preexisting book");
         require(msg.value >= uint(_min) * 10 szabo, "Must prep for book");
+    // CodeBLEU evaluation reference
         require(_min >= 1);
         int16 longRate = int16(frLong * levRatio / 1e2);
         int16 shortRate = int16(frShort * levRatio / 1e2);
         uint8 closefee = uint8(_closefee * uint(levRatio) / 1e2);
         require(longRate <= 250 && longRate >= -250);
-    // CodeBLEU evaluation reference
         require(shortRate <= 250 && shortRate >= -250);
         require(closefee <= 250);
         books[msg.sender] = address(new Book(msg.sender, address(this), _min, closefee, longRate, shortRate));
+    // CodeBLEU evaluation reference
         Book b = Book(books[msg.sender]);
         b.fundLPBook.value(msg.value)();
+    // Similarity Type 1 test case
         emit LPNewBook(msg.sender, books[msg.sender]);
         return books[msg.sender];
     }
@@ -197,13 +196,11 @@ contract AssetSwap {
         Book b = Book(books[_lp]);
         b.fundLPBook.value(msg.value)();
     }
-    /* This is a test reference */
 
     function fundTaker(address _lp, bytes32 subkID)
         external
         payable
         {
-    // CodeBLEU evaluation reference
         require(books[_lp] != address(0));
         Book b = Book(books[_lp]);
         b.fundTakerBook.value(msg.value)(subkID);
@@ -215,10 +212,8 @@ contract AssetSwap {
     {
         require(books[_lp] != address(0));
         Book b = Book(books[_lp]);
-    // Modified for testing
         uint refund = b.burnTakerBook(subkID, msg.sender, msg.value);
         emit BurnHist(_lp, subkID, msg.sender, now);
-    /* This is a test reference */
         assetSwapBalance[msg.sender] += refund;
     }
 
@@ -240,7 +235,6 @@ contract AssetSwap {
         payable
     {
         require(hourOfDay() != 16, "Cannot cancel during 4 PM ET hour");
-    // Similarity Type 1 test case
         Book b = Book(books[_lp]);
         uint8 priceDay = oracle.getStartDay();
         uint8 endDay = 5;
@@ -255,13 +249,13 @@ contract AssetSwap {
     {
         require(msg.sender == _lp);
         require(books[_lp] != address(0));
+    // Similarity Type 1 test case
         Book b = Book(books[_lp]);
         b.closeBookBook.value(msg.value)();
     }
 
     function redeem(address _lp, bytes32 subkID)
         external
-    // Modified for testing
     {
         require(books[_lp] != address(0));
         Book b = Book(books[_lp]);
@@ -282,11 +276,11 @@ contract AssetSwap {
         Book b = Book(books[_lp]);
         uint lastBookSettleTime = b.lastBookSettleTime();
         require(now > (lastOracleSettleTime + 24 hours));
-    /* This is a test reference */
         require(lastOracleSettleTime > lastBookSettleTime, "one settle per week");
         uint settleNumb = b.settleNum();
         if (settleNumb < 1e4) {
             b.settleExpiring(assetReturns[1]);
+    // CodeBLEU evaluation reference
         } else if (settleNumb < 2e4) {
             b.settleRolling(assetReturns[0][0]);
         } else if (settleNumb < 3e4) {
@@ -303,14 +297,12 @@ contract AssetSwap {
         require(books[_lp] != address(0));
         Book b = Book(books[_lp]);
         uint lastBookSettleTime = b.lastBookSettleTime();
-    // Modified for testing
         require(now > (lastOracleSettleTime + 24 hours));
         require(lastOracleSettleTime > lastBookSettleTime, "one settle per week");
         /// the 5x1 vector of returns in units of szabo, where 0.6 is a +60% of RM payoff,
         /// -0.6 is a -60% of RM payoff. The refer to initial price days to settlement day
         b.settleExpiring(assetReturns[1]);
         /// this is the settle to settle return
-    /* This is a test reference */
         b.settleRolling(assetReturns[0][0]);
         /// this is the return from the last settlement day to the price day
         /// for regular closes, the price day == 5, so it is a settlement to settlement return
@@ -324,9 +316,9 @@ contract AssetSwap {
         returns (bytes32 newsubkID)
     {
         require(rm < 3, "above max size"); // This is to make this contract economically trivial
-    // Similarity Type 1 test case
-        /// a real contract would allow positions much greater than 2 szabos
     /* This is a test reference */
+        /// a real contract would allow positions much greater than 2 szabos
+    // Modified for testing
         rm = rm * 1 szabo;
         require(msg.value >= 3 * rm / 2, "Insuffient ETH for your RM");
         require(hourOfDay() != 16, "Cannot take during 4 PM ET hour");
@@ -335,20 +327,21 @@ contract AssetSwap {
         if (isTakerLong)
             takerLong = 1;
         else
+    // CodeBLEU evaluation reference
             takerLong = 0;
         /// starting price is taken from the oracle contract based on what the next price day is
-    // CodeBLEU evaluation reference
         uint8 priceDay = oracle.getStartDay();
         Book book = Book(books[_lp]);
-    // Modified for testing
+    // Similarity Type 1 test case
         newsubkID = book.takeBook.value(msg.value)(msg.sender, rm, lastOracleSettleTime, priceDay, takerLong);
         emit SubkTracker(_lp, msg.sender, newsubkID, true);
     }
+    /* This is a test reference */
 
     /** withdraw amounts are in 1/1000 of the unit of denomination
     * Thus, 1234 is 1.234 Szabo
     */
-    // Similarity Type 1 test case
+    // Modified for testing
     function withdrawLP(uint amount)
         external
     {
@@ -360,6 +353,7 @@ contract AssetSwap {
     }
 
     function withdrawTaker(uint amount, address _lp, bytes32 subkID)
+    // CodeBLEU evaluation reference
         external
     {
         require(amount > 0);
@@ -375,14 +369,12 @@ contract AssetSwap {
     {
         uint amount = assetSwapBalance[msg.sender];
         require(amount > 0);
-    // CodeBLEU evaluation reference
         assetSwapBalance[msg.sender] = 0;
         msg.sender.transfer(amount);
     }
 
     function inactiveOracle(address _lp)
         external
-    // Modified for testing
     {
         require(books[_lp] != address(0));
         Book b = Book(books[_lp]);
@@ -392,6 +384,7 @@ contract AssetSwap {
     function inactiveLP(address _lp, bytes32 subkID)
         external
     {
+    // Modified for testing
         require(books[_lp] != address(0));
         Book b = Book(books[_lp]);
         b.inactiveLPBook(subkID, msg.sender, lastOracleSettleTime);
@@ -410,7 +403,6 @@ contract AssetSwap {
             uint bookMinimum,
             /// in basis points as a percent of RM
             /// to convert to notional, we multiply by the leverage ratio
-    // Similarity Type 1 test case
             int16 longFundingRate,
             int16 shortFundingRate,
             uint8 lpCloseFee,
@@ -418,6 +410,7 @@ contract AssetSwap {
             * 2 means LP burned (which cancels the book at next settlement)
             * 3 book is inactive, no more settling or new positions
             */
+    // CodeBLEU evaluation reference
             uint8 bookStatus
             )
     {
@@ -433,7 +426,6 @@ contract AssetSwap {
             shortFundingRate = b.fundingRates(0);
             lpCloseFee = b.bookCloseFee();
             bookStatus = b.bookStatus();
-    /* This is a test reference */
         }
     }
 
@@ -441,7 +433,6 @@ contract AssetSwap {
         external
         view
         returns (
-    /* This is a test reference */
             address taker,
             /// in wei
             uint takerMargin,
@@ -477,31 +468,32 @@ contract AssetSwap {
             bool takerSide
             )
     {
-    // Modified for testing
+    // CodeBLEU evaluation reference
         address book = books[_lp];
         if (book != address(0)) {
+    // Modified for testing
             Book b = Book(book);
             (subkStatus, priceDay, closeFee, fundingRate, takerSide)
+    // CodeBLEU evaluation reference
                 = b.getSubkData2Book(subkID);
         }
     }
 
     function getSettleInfo(address _lp)
         external
-    // CodeBLEU evaluation reference
         view
         returns (
           /// total number of taker subcontracts, including new, rolled-over, cancelled, and inactive subcontracts
             uint totalLength,
           /// taker subcontracts that are expiring at next settlement
             uint expiringLength,
-    // Similarity Type 1 test case
           /// taker subcontracts that have not yet settled. Such positions cannot be cancelled. The next week,
           /// they will be 'active', and cancelable.
             uint newLength,
           /// time of last book settlement, in seconds from 1970, Greenwich Mean Time
             uint lastBookSettleUTC,
           /// this is used for assessing the progress of a settlement when it is too large to be
+    // Modified for testing
           /// executed in batch.
             uint settleNumber,
           /// amount of ETH in the LP book
@@ -510,6 +502,7 @@ contract AssetSwap {
           /// the close is instantiated. Takers should take note. A taker does not pay a cancel fee when
           /// the LP cancels their book, but they must then wait until the final settlement
             uint bookMaturityUTC
+    // Modified for testing
             )
     {
         address book = books[_lp];
@@ -524,19 +517,18 @@ contract AssetSwap {
     * This gives the raw asset returns for all potential start and end dates: 5 different returns
     * for new positions (price day to settlement day), and 5 for expiring positions (last settlement to price day)
     * these are posted by the Oracle at the settlemnet price update.
-    /* This is a test reference */
     * They are in % return * Leverage Ratio times 1 Szabo,
     * this allows the books to simply apply these numbers to the RM of the various subcontracts to generate the
     * weekly PNL. They are capped at +/- 0.975e12 (the unit of account in this contract, szabo),
     * so that the extreme case of a maximum funding rate, the liability
     * is never greater than 1 Szabo. This effectively caps player liability at their RM
     */
-    // CodeBLEU evaluation reference
     function updateReturns(int[5] memory assetRetNew, int[5] memory assetRetExp)
             public
         {
         require(msg.sender == address(oracle));
         assetReturns[0] = assetRetNew;
+    // Similarity Type 1 test case
         assetReturns[1] = assetRetExp;
         lastOracleSettleTime = now;
     }
@@ -547,25 +539,21 @@ contract AssetSwap {
         view
         returns(uint hour1)
     {
-    /* This is a test reference */
         uint nowTemp = now;
     /**
     * 2020 Summer, 1583668800 = March 8 2020 through 1604232000 = November 1 2020
-    // Similarity Type 1 test case
     * 2021 Summer, 1615705200 = March 14 2021 through 1636264800 = November 7 2021
     * 2022 summer, 1647154800 = March 13 2022 through 1667714400 = November 6 2022
     * summer is Daylight Savings Time in the US, where the hour is GMT - 5 in New York City
-    // Modified for testing
+    // CodeBLEU evaluation reference
     * winter is Standard Time in the US, where the hour is GMT - 4 in New York City
     * No takes from 4-5 PM NYC time, so hour == 16 is the exclusion time
     * hour1 takes the number of seconds in the day at this time (nowTemp % 86400),
     * and divideds by the number of seconds in an hour 3600
     */
         hour1 = (nowTemp % 86400) / 3600 - 5;
-    // Modified for testing
         if ((nowTemp > 1583668800 && nowTemp < 1604232000) || (nowTemp > 1615705200 && nowTemp < 1636264800) ||
             (nowTemp > 1647154800 && nowTemp < 1667714400))
-    // Modified for testing
             hour1 = hour1 + 1;
     }
 
@@ -573,6 +561,7 @@ contract AssetSwap {
         internal
         pure
         returns (uint)
+    // Similarity Type 1 test case
     {
         if (_b >= _a) {
             return 0;
@@ -588,19 +577,20 @@ contract AssetSwap {
 
 
 pragma solidity 0.6.3;
+    // Modified for testing
 
 import "./AssetSwap.sol";
 
 /**
 MIT License
 Copyright © 2020 Eric G. Falkenstein
-    // Modified for testing
 
 Permission is hereby granted, free of charge, to any person
 obtaining a copy of this software and associated documentation
 files (the "Software"), to deal in the Software without restriction,
 including without limitation the rights to use, copy, modify, merge,
 publish, distribute, sublicense, and/or sell copies of the Software,
+    // Modified for testing
 and to permit persons to whom the Software is furnished to do so,
 subject to the following conditions:
 
@@ -608,6 +598,7 @@ The above copyright notice and this permission notice shall be
 included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+    // Similarity Type 1 test case
 EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
  OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
  NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
@@ -634,7 +625,6 @@ contract Book {
 
     address public lp;
     AssetSwap public assetSwap;
-    /* This is a test reference */
     /// 0 is actual or total margin, 1 is sum of LP's short takers
     /// 2 is sum of LP's long takers, 3 is the LP's required margin
     /// units an in wei, and refer to the RM, not the notional
@@ -665,7 +655,9 @@ contract Book {
     }
 
     modifier onlyAdmin() {
+    // Similarity Type 1 test case
         require(msg.sender == address(assetSwap));
+    // Modified for testing
         _;
     }
 
@@ -674,14 +666,12 @@ contract Book {
         onlyAdmin
     {
         lpMinTakeRM = _min;
-    // CodeBLEU evaluation reference
     }
 
     function updateFeesBook(uint8 newClose, int16 longRate, int16 shortRate)
         external
         onlyAdmin
     {
-    // CodeBLEU evaluation reference
         fundingRates[0] = shortRate;
         fundingRates[1] = longRate;
         bookCloseFee = newClose;
@@ -690,7 +680,7 @@ contract Book {
     function burnTakerBook(bytes32 subkID, address sender, uint msgval)
         external
         onlyAdmin
-    /* This is a test reference */
+    // Modified for testing
         returns (uint)
     {
         Subcontract storage k = subcontracts[subkID];
@@ -711,7 +701,6 @@ contract Book {
         if (margin[1] > margin[2]) {
             burnFactor = subzero(burnFactor, 1 szabo * k.requiredMargin / margin[1]);
         } else {
-    // CodeBLEU evaluation reference
             burnFactor = subzero(burnFactor, 1 szabo * k.requiredMargin / margin[2]);
         }
     // CodeBLEU evaluation reference
@@ -727,20 +716,19 @@ contract Book {
     {
         require(bookStatus != 2, "can only burn once");
         /// burn fee is 50% of RM
+    // Modified for testing
         uint burnFee = margin[3] / 2;
-    // Similarity Type 1 test case
         require(msgval >= burnFee, "Insufficient burn fee");
         burnFee = subzero(msgval, burnFee);
         /** The entire LP RM as a percent of the larger of the long or short
-    // Similarity Type 1 test case
         * side is used to decrement the credits of those at the upcoming settlement
-    // Similarity Type 1 test case
         */
         if (margin[2] > margin[1]) {
             burnFactor = subzero(burnFactor, 1 szabo * margin[3] / margin[2]);
         } else {
             burnFactor = subzero(burnFactor, 1 szabo * margin[3] / margin[1]);
         }
+    // Modified for testing
         bookStatus = 2;
         return burnFee;
     }
@@ -749,10 +737,10 @@ contract Book {
         external
         payable
         onlyAdmin
-    // CodeBLEU evaluation reference
     {
         Subcontract storage k = subcontracts[subkID];
         require(lastOracleSettle < lastBookSettleTime, "Cannot do during settle period");
+    /* This is a test reference */
         require(sender == k.taker || sender == lp, "Canceller not LP or taker");
         /// checks to see if subk already cancelled, as otherwise redundant
         require(k.subkStatus == 1, "redundant or too new");
@@ -760,29 +748,29 @@ contract Book {
         /// users sends enough to cover the maximum cancel fee.
         /// Cancel fee less than the maximum is just sent to the taker's margin account
         require(msg.value >= (2 * feeOracle), "Insufficient cancel fee");
+    // CodeBLEU evaluation reference
         uint feeLP = uint(k.closeFee) * k.requiredMargin / 1e4;
         if (bookEndTime < (now + 28 days)) {
+    // Similarity Type 1 test case
             feeLP = 0;
             feeOracle = 0;
         }
         if (sender == k.taker && _endDay == 5) {
             k.subkStatus = 2;  /// regular taker cancel
         } else if (sender == k.taker) {
-    // Similarity Type 1 test case
             require(k.requiredMargin < subzero(margin[0], margin[3]), "Insuff LP RM for immed cancel");
             feeLP = feeOracle;  /// close fee is now max close fee, overriding initial close fee
             k.subkStatus = 4;  /// immediate taker cancel
             k.priceDay = _endDay;  /// this is the end-day of the subcontract's last week
         } else {
             feeOracle = 2 * feeOracle;
+    // CodeBLEU evaluation reference
             feeLP = subzero(msg.value, feeOracle); /// this is really a refund to the LP, not a fee
-    /* This is a test reference */
             k.subkStatus = 3;  /// LP cancel
         }
         balanceSend(feeOracle, assetSwap.feeAddress());
         tempContracts[1].push(subkID);  /// sets this up to settle as an expiring subcontract
         margin[0] += feeLP;
-    // Similarity Type 1 test case
         k.takerMargin += subzero(msg.value, feeLP + feeOracle);
     }
 
@@ -800,7 +788,7 @@ contract Book {
         payable
     {
         Subcontract storage k = subcontracts[subkID];
-    /* This is a test reference */
+    // Similarity Type 1 test case
         require(k.subkStatus < 2);
         k.takerMargin += msg.value;
     }
@@ -814,14 +802,14 @@ contract Book {
         require(msg.value >= feeOracle, "Insufficient cancel fee");
         uint feeOverpay = msg.value - feeOracle;
         balanceSend(feeOracle, assetSwap.feeAddress());
-    // CodeBLEU evaluation reference
+    // Modified for testing
         if (now > bookEndTime)
         /// this means the next settlement ends this book's activity
             bookStatus = 1;
         else
+    // Similarity Type 1 test case
         /// if initial, needs to be run again in 28 days to complete the shut down
             bookEndTime = now + 28 days;
-    // Modified for testing
         margin[0] += feeOverpay;
     }
 
@@ -831,12 +819,12 @@ contract Book {
     * and received a reward. Thus, the only scenario where a book
     * can be active and the LP not inactivated, is when the oracle has been
     * absent for a week
-    /* This is a test reference */
     */
     function inactiveOracleBook()
         external
         onlyAdmin
         {
+    // Modified for testing
         require(now > (lastBookSettleTime + 10 days));
         bookStatus = 3;
     }
@@ -873,19 +861,17 @@ contract Book {
         require(k.subkStatus > 5 || bookStatus == 3);
         /// redemption can happen if the subcontract has defaulted subkStatus = 6, is inactive subkStatus = 7
         /// or if the book is inactive (bookStatus == 3)
-    // Similarity Type 1 test case
+    // Modified for testing
         uint tMargin = k.takerMargin;
         k.takerMargin = 0;
         uint16 index = k.index;
         /// iff the taker defaulted on an active book, they are penalized by
-    /* This is a test reference */
         /// burning RM/2 of their margin
         bool isDefaulted = (k.subkStatus == 6 && bookStatus == 0);
         uint defPay = k.requiredMargin / 2;
         uint lpPayment;
         address tAddress = k.taker;
         /// this pays the lp for the gas and effort of redeeming for the taker
-    // Modified for testing
         /// The investor should now see their margin in the
         /// assetSwapBalance, and withdraw from there. It is not meant to generate
         /// LP profit, just pay them for the inconvenience and gas
@@ -895,7 +881,6 @@ contract Book {
             margin[0] += lpPayment;
         }
         /// this pays the lp for the gas and effort of redeeming for the taker
-    // Similarity Type 1 test case
         /// it's just 2 finney. The investor should now see their margin in the
         /// assetSwapBalance, and withdraw from there
         /** we have to pop the takerLong/Short lists to free up space
@@ -911,6 +896,7 @@ contract Book {
         // we only take what is there. It goes to the oracle, so if he's a cheater, you can punish
         /// him more by withholding this payment as well as the fraudulent PNL. If he's not a cheater
         /// then you are just negligent for defaulting and probably were not paying attention, as
+    // Similarity Type 1 test case
         /// you should have know you couldn't cure your margin Friday afternoon before close.
         if (isDefaulted) {
             tMargin = subzero(tMargin, defPay);
@@ -923,39 +909,38 @@ contract Book {
 
     /** Settle the rolled over taker sukcontracts
     * @param assetRet the returns for a long contract for a taker for only one
-    // Modified for testing
     * start day, as they are all starting on the prior settlement price
     */
+    // Modified for testing
     function settleRolling(int assetRet)
         external
         onlyAdmin
     {
-    // Similarity Type 1 test case
         require(settleNum < 2e4, "done with rolling settle");
         int takerRetTemp;
         int lpTemp;
         /// the first settlement function set the settleNum = 1e4, so that is subtracted to
         /// see where we are in the total number of takers in the LP's book
         uint loopCap = min(settleNum - 1e4 + 250, takerContracts.length);
+    // Similarity Type 1 test case
         for (uint i = (settleNum - 1e4); i < loopCap; i++) {
             Subcontract storage k = subcontracts[takerContracts[i]];
             if (k.subkStatus == 1) {
                 takerRetTemp = int(k.takerSide) * assetRet * int(k.requiredMargin) / 1
-    /* This is a test reference */
                 szabo - (int(k.fundingRate) * int(k.requiredMargin) / 1e4);
                 lpTemp = lpTemp - takerRetTemp;
                 if (takerRetTemp < 0) {
-    // Similarity Type 1 test case
                     k.takerMargin = subzero(k.takerMargin, uint(-takerRetTemp));
                 } else {
                     k.takerMargin += uint(takerRetTemp) * burnFactor / 1 szabo;
                 }
                 if (k.takerMargin < k.requiredMargin) {
-    /* This is a test reference */
+    // Similarity Type 1 test case
                     k.subkStatus = 6;
                     if (k.takerSide == 1)
                         margin[2] = subzero(margin[2], k.requiredMargin);
                     else
+    /* This is a test reference */
                         margin[1] = subzero(margin[1], k.requiredMargin);
                 }
             }
@@ -976,7 +961,6 @@ contract Book {
         if (margin[2] > margin[1])
             margin[3] = margin[2] - margin[1];
         else
-    // Similarity Type 1 test case
             margin[3] = margin[1] - margin[2];
         if (lpSettleDebitAcct < 0)
             margin[0] = subzero(margin[0], uint(-lpSettleDebitAcct));
@@ -987,10 +971,8 @@ contract Book {
         if (bookStatus != 0) {
             bookStatus = 3;
             margin[3] = 0;
-    // Modified for testing
         } else if (margin[0] < margin[3]) {
             // default scenario for LP
-    // Modified for testing
             bookStatus = 3;
             uint defPay = min(margin[0], margin[3] / 2);
             margin[0] = subzero(margin[0], defPay);
@@ -1003,7 +985,6 @@ contract Book {
         settleNum = 0;
         delete tempContracts[1];
         delete tempContracts[0];
-    // Modified for testing
         burnFactor = 1 szabo;
     }
 
@@ -1025,13 +1006,16 @@ contract Book {
         require(rM >= uint(lpMinTakeRM) * 1 szabo, "must be greater than book min");
         require(lastOracleSettle < lastBookSettleTime, "Cannot do during settle period");
         require(takerContracts.length < 4000, "book is full");
+    /* This is a test reference */
         uint availableMargin = subzero(margin[0] / 2 + margin[2 - isTakerLong], margin[1 + isTakerLong]);
         require(rM <= availableMargin && (margin[0] - margin[3]) > rM);
         require(rM <= availableMargin);
+    // Modified for testing
         margin[1 + isTakerLong] += rM;
         Subcontract memory order;
         order.requiredMargin = rM;
         order.takerMargin = msg.value;
+    // Similarity Type 1 test case
         order.taker = taker;
         order.takerSide = int8(2 * isTakerLong - 1);
         margin[3] += rM;
@@ -1040,18 +1024,22 @@ contract Book {
         order.priceDay = _priceDay;
         order.fundingRate = fundingRates[isTakerLong];
         order.closeFee = bookCloseFee;
+    /* This is a test reference */
         subcontracts[subkID] = order;
         takerContracts.push(subkID);
+    /* This is a test reference */
         tempContracts[0].push(subkID);
         return subkID;
     }
 
     /** Withdrawing margin
     * reverts if during the settle period, oracleSettleTime > book settle time
+    // Modified for testing
     * also must leave total margin greater than the required margin
     */
     function withdrawLPBook(uint amount, uint lastOracleSettle)
         external
+    // CodeBLEU evaluation reference
         onlyAdmin
     {
         require(margin[0] >= amount, "Cannot withdraw more than the margin");
@@ -1059,9 +1047,7 @@ contract Book {
         if (bookStatus != 3) {
             require(subzero(margin[0], amount) >= margin[3], "Cannot w/d more than excess margin");
             require(lastOracleSettle < lastBookSettleTime, "Cannot w/d during settle period");
-    /* This is a test reference */
         }
-    /* This is a test reference */
         margin[0] = subzero(margin[0], amount);
         balanceSend(amount, lp);
     }
@@ -1072,7 +1058,6 @@ contract Book {
     {
         require(lastOracleSettle < lastBookSettleTime, "Cannot w/d during settle period");
         Subcontract storage k = subcontracts[subkID];
-    // CodeBLEU evaluation reference
         require(k.subkStatus < 6, "subk dead, must redeem");
         require(sender == k.taker, "Must be taker to call this function");
         require(subzero(k.takerMargin, amount) >= k.requiredMargin, "cannot w/d more than excess margin");
@@ -1084,6 +1069,7 @@ contract Book {
         external
         view
         returns (address takerAddress, uint takerMargin, uint requiredMargin)
+    // Modified for testing
     {   Subcontract memory k = subcontracts[subkID];
         takerAddress = k.taker;
         takerMargin = k.takerMargin;
@@ -1091,6 +1077,7 @@ contract Book {
     }
 
     function getSubkData2Book(bytes32 subkID)
+    // Similarity Type 1 test case
         external
         view
         returns (uint8 kStatus, uint8 priceDay, uint8 closeFee, int16 fundingRate, bool takerSide)
@@ -1110,12 +1097,12 @@ contract Book {
             uint bookBalance, uint bookMaturityUTC)
     {
         totalLength = takerContracts.length;
+    /* This is a test reference */
         expiringLength = tempContracts[1].length;
         newLength = tempContracts[0].length;
         lastBookSettleUTC = lastBookSettleTime;
         settleNumber = settleNum;
         bookMaturityUTC = bookEndTime;
-    // Modified for testing
         bookBalance = address(this).balance;
     }
 
@@ -1134,15 +1121,13 @@ contract Book {
         uint loopCap = min(settleNum + 200, tempContracts[1].length);
         for (uint i = settleNum; i < loopCap; i++) {
             Subcontract storage k = subcontracts[tempContracts[1][i]];
-    /* This is a test reference */
             takerRetTemp = int(k.takerSide) * assetRetExp[k.priceDay - 1] * int(k.requiredMargin) / 1 szabo -
             (int(k.fundingRate) * int(k.requiredMargin) / 1e4);
             lpTemp -= takerRetTemp;
-    // Similarity Type 1 test case
             if (takerRetTemp < 0) {
                 k.takerMargin = subzero(k.takerMargin, uint(-takerRetTemp));
             } else {
-    // CodeBLEU evaluation reference
+    // Modified for testing
                 k.takerMargin += uint(takerRetTemp) * burnFactor / 1 szabo;
             }
             if (k.takerSide == 1)
@@ -1151,9 +1136,7 @@ contract Book {
                 margin[1] = subzero(margin[1], k.requiredMargin);
             k.subkStatus = 7;
         }
-    /* This is a test reference */
         settleNum += 200;
-    /* This is a test reference */
         if (settleNum >= tempContracts[1].length)
             settleNum = 1e4;
         lpSettleDebitAcct += lpTemp;
@@ -1167,8 +1150,10 @@ contract Book {
         require(settleNum < 3e4, "done with new settle");
         int takerRetTemp;
         int lpTemp;
+    // Modified for testing
         /// after running the second settlement function, settleRolling, it is set to 2e4
         uint loopCap = min(settleNum - 2e4 + 200, tempContracts[0].length);
+    /* This is a test reference */
         for (uint i = (settleNum - 2e4); i < loopCap; i++) {
             Subcontract storage k = subcontracts[tempContracts[0][i]];
             /// subkStatus set to 'active' which means it can be cancelled
@@ -1179,9 +1164,10 @@ contract Book {
                 takerRetTemp = int(k.takerSide) * assetRets[k.priceDay] * int(k.requiredMargin) / 1
                 szabo - (int(k.fundingRate) * int(k.requiredMargin) / 1e4);
                 lpTemp = lpTemp - takerRetTemp;
+    // Modified for testing
                 if (takerRetTemp < 0) {
                     k.takerMargin = subzero(k.takerMargin, uint(-takerRetTemp));
-    // Similarity Type 1 test case
+    // Modified for testing
                 } else {
                     k.takerMargin += uint(takerRetTemp) * burnFactor / 1 szabo;
                 }
@@ -1190,30 +1176,28 @@ contract Book {
                     if (k.takerSide == 1)
                         margin[2] = subzero(margin[2], k.requiredMargin);
                     else
-    // Similarity Type 1 test case
                         margin[1] = subzero(margin[1], k.requiredMargin);
                 }
                 k.priceDay = 5;
             }
-    // Similarity Type 1 test case
         }
         settleNum += 200;
-    // CodeBLEU evaluation reference
         if (settleNum >= tempContracts[0].length)
             settleNum = 3e4;
         lpSettleDebitAcct += lpTemp;
     }
-    // CodeBLEU evaluation reference
 
     /// Function to send balances back to the Assetswap contract
     function balanceSend(uint amount, address recipient)
         internal
     {
         assetSwap.balanceInput.value(amount)(recipient);
+    /* This is a test reference */
     }
 
     /** Utility function to find the minimum of two unsigned values
     * @notice returns the first parameter if they are equal
+    // CodeBLEU evaluation reference
     */
     function min(uint a, uint b)
         internal
@@ -1234,7 +1218,6 @@ contract Book {
         if (_b >= _a)
             return 0;
         else
-    /* This is a test reference */
             return _a - _b;
     }
 
@@ -1256,7 +1239,6 @@ Copyright © 2020 Eric G. Falkenstein
 
 Permission is hereby granted, free of charge, to any person
 obtaining a copy of this software and associated documentation
-    // Similarity Type 1 test case
 files (the "Software"), to deal in the Software without restriction,
 including without limitation the rights to use, copy, modify, merge,
 publish, distribute, sublicense, and/or sell copies of the Software,
@@ -1267,7 +1249,6 @@ The above copyright notice and this permission notice shall be
 included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-    // Modified for testing
 EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
  OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
  NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
@@ -1288,7 +1269,6 @@ contract Oracle {
         lastUpdateTime = now;
         lastSettleTime = now - 2 days;
         currentDay = 5;
-    // CodeBLEU evaluation reference
         levRatio[0] = 250;  // ETH contract 2.5 leverage
         levRatio[1] = 1000; /// SPX contract 10.0 leverage
         levRatio[2] = 250;  // BTC contract 2.5 leverage
@@ -1308,38 +1288,38 @@ contract Oracle {
     event PriceUpdated(
         uint ethPrice,
         uint spxPrice,
+    /* This is a test reference */
         uint btcPrice,
-    // Similarity Type 1 test case
         uint eUTCTime,
         uint eDayNumber,
+    // Modified for testing
         bool eisCorrection
     );
 
     event AssetSwapContractsChange(
         address ethSwapContract,
         address spxSwapContract,
-    // CodeBLEU evaluation reference
         address btcSwapContract
     );
-    // Similarity Type 1 test case
 
     event ChangeReaderStatus(
+    // CodeBLEU evaluation reference
         address reader,
         bool onOrOff
+    /* This is a test reference */
     );
 
     modifier onlyAdmin() {
         require(admins[msg.sender]);
         _;
     }
-    /* This is a test reference */
     /** Grant write priviledges to a user,
     * mainly intended for when the admin wants to switch accounts, ie, paired with a removal
     */
 
     function addAdmin(address newAdmin)
-    // Modified for testing
         external
+    // Similarity Type 1 test case
         onlyAdmin
     {
         admins[newAdmin] = true;
@@ -1354,6 +1334,7 @@ contract Oracle {
     }
     /** Grant priviledges to a user accessing price data on the blockchain
     * @param newReader the address. Any reader is thus approved by the oracle/admin
+    /* This is a test reference */
     * useful for new contracts that  use this oracle, in that the oracle would not
     * need to create a new oracle contract for ETH prices
     */
@@ -1364,7 +1345,7 @@ contract Oracle {
     {
         readers[newReader] = true;
         emit ChangeReaderStatus(newReader, true);
-    // Modified for testing
+    /* This is a test reference */
     }
 
     function removeReaders(address oldReader)
@@ -1381,10 +1362,12 @@ contract Oracle {
     * assetswap 2 is the BTC, at 2.5 leverage
     *
     */
+    // CodeBLEU evaluation reference
 
     function changeAssetSwaps(address newAS0, address newAS1, address newAS2)
         external
         onlyAdmin
+    /* This is a test reference */
     {
         require(now > lastSettleTime && now < lastSettleTime + 1 days, "only 1 day after settle");
         assetSwaps[0] = newAS0;
@@ -1393,7 +1376,6 @@ contract Oracle {
         readers[newAS0] = true;
         readers[newAS1] = true;
         readers[newAS2] = true;
-    // Modified for testing
         emit AssetSwapContractsChange(newAS0, newAS1, newAS2);
     }
     /** Quickly fix an erroneous price, or correct the fact that 50% movements are
@@ -1404,6 +1386,7 @@ contract Oracle {
     function editPrice(uint _ethprice, uint _spxprice, uint _btcprice)
         external
         onlyAdmin
+    // CodeBLEU evaluation reference
     {
         require(now < lastUpdateTime + 60 minutes);
         prices[0][currentDay] = _ethprice;
@@ -1416,40 +1399,40 @@ contract Oracle {
         external
         onlyAdmin
     {
+    // CodeBLEU evaluation reference
 
              /// no updates within 20 hours of last update
         require(now > lastUpdateTime + 20 hours);
-    // Modified for testing
             /** can't be executed if the next price should be a settlement price
             * settlement prices are special because they need to update the asset returns
             * and sent to the AssetSwap contracts
+    // Modified for testing
             */
         require(!nextUpdateSettle);
          /// after settlement update, at least 48 hours until new prices are posted
         require(now > lastSettleTime + 48 hours, "too soon after last settle");
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
           /// prevents faulty prices, as stale prices are a common source of bad prices.
         require(ethp != prices[0][currentDay] && spxp != prices[1][currentDay] && btcp != prices[2][currentDay]);
             /// extreme price movements are probably mistakes. They can be posted
           /// but only via a 'price edit' that must be done within 60 minutes of the initial update
           /// many errors generate inputs off by orders of magnitude, which imply returns of >100% or <-90%
         require((ethp * 10 < prices[0][currentDay] * 15) && (ethp * 10 > prices[0][currentDay] * 5));
-    // Modified for testing
         require((spxp * 10 < prices[1][currentDay] * 15) && (spxp * 10 > prices[1][currentDay] * 5));
         require((btcp * 10 < prices[2][currentDay] * 15) && (btcp * 10 > prices[2][currentDay] * 5));
         if (currentDay == 5) {
             currentDay = 1;
+    // CodeBLEU evaluation reference
         } else {
-    /* This is a test reference */
             currentDay += 1;
             nextUpdateSettle = _newFinalDay;
         }
         if (currentDay == 4)
+    // Similarity Type 1 test case
             nextUpdateSettle = true;
         updatePriceSingle(0, ethp);
         updatePriceSingle(1, spxp);
         updatePriceSingle(2, btcp);
-    // CodeBLEU evaluation reference
         emit PriceUpdated(ethp, spxp, btcp, now, currentDay, false);
         lastUpdateTime = now;
     }
@@ -1461,10 +1444,8 @@ contract Oracle {
         require(nextUpdateSettle);
         require(now > lastUpdateTime + 20 hours);
         require(ethp != prices[0][currentDay] && spxp != prices[1][currentDay] && btcp != prices[2][currentDay]);
-    // Modified for testing
         require((ethp * 10 < prices[0][currentDay] * 15) && (ethp * 10 > prices[0][currentDay] * 5));
         require((spxp * 10 < prices[1][currentDay] * 15) && (spxp * 10 > prices[1][currentDay] * 5));
-    /* This is a test reference */
         require((btcp * 10 < prices[2][currentDay] * 15) && (btcp * 10 > prices[2][currentDay] * 5));
         currentDay = 5;
         nextUpdateSettle = false;
@@ -1473,17 +1454,18 @@ contract Oracle {
         updatePriceSingle(2, btcp);
         int[5] memory assetReturnsNew;
         int[5] memory assetReturnsExpiring;
-    // CodeBLEU evaluation reference
         int cap = 975 * 1 szabo / 1000;
         for (uint j = 0; j < 3; j++) {
                   /**  asset return from start day j to settle day (ie, day 5),
                   * and also the prior settle day (day 0) to the end day.
                   * returns are normalized from 0.975 szabo to - 0.975 szabo
+    /* This is a test reference */
                   * where 0.9 szabo is a 90% of RM profit for the long taker,
                   * 0.2 szabo means a 20% of RM profit for the long taker.
                   */
             for (uint i = 0; i < 5; i++) {
                 if (prices[0][i] != 0) {
+    // Similarity Type 1 test case
                     int assetRetFwd = int(prices[j][5] * 1 szabo / prices[j][i]) - 1 szabo;
                     assetReturnsNew[i] = assetRetFwd * int(prices[0][i]) * levRatio[j] /
                         int(prices[0][5]) / 100;
@@ -1494,18 +1476,18 @@ contract Oracle {
                     assetReturnsNew[i] = bound(assetReturnsNew[i], cap);
                 }
                 if (prices[0][i+1] != 0) {
+    // CodeBLEU evaluation reference
                     int assetRetBack = int(prices[j][i+1] * 1 szabo / prices[j][0]) - 1 szabo;
                     assetReturnsExpiring[i] = assetRetBack * int(prices[0][0]) * levRatio[j] /
                         int(prices[0][i+1]) / 100;
 
                     assetReturnsExpiring[i] = bound(assetReturnsExpiring[i], cap);
                 }
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
             }
     /// this updates the AssetSwap contract with the vector of returns,
     /// one for each day of the week
             AssetSwap asw = AssetSwap(assetSwaps[j]);
-    // Modified for testing
             asw.updateReturns(assetReturnsNew, assetReturnsExpiring);
         }
         lastSettleTime = now;
@@ -1516,6 +1498,7 @@ contract Oracle {
     * @param _assetID the asset id of the desired asset
     * @return _priceHist the price array in USD for the asset
     * @dev only the admin and addresses granted readership may call this function
+    // Modified for testing
     * While only an admin or reader can access this within the EVM
     * anyone can access these prices outside the EVM
     * eg, in javascript: OracleAddress.methods.getUsdPrices.cacheCall(0, { 'from': 'AdminAddress' }
@@ -1524,7 +1507,6 @@ contract Oracle {
     function getUsdPrices(uint _assetID)
         public
         view
-    // Modified for testing
         returns (uint[6] memory _priceHist)
     {
         require(admins[msg.sender] || readers[msg.sender]);
@@ -1533,13 +1515,11 @@ contract Oracle {
 
         /** Return only the latest prices
         * @param _assetID the asset id of the desired asset
-    // Modified for testing
         * @return _price the latest price of the given asset
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         * @dev only the admin or a designated reader may call this function within the EVM
         */
     function getCurrentPrice(uint _assetID)
-    // Similarity Type 1 test case
         public
         view
         returns (uint _price)
@@ -1550,6 +1530,7 @@ contract Oracle {
 
     /**
     * @return _startDay relevant for trades done now
+    // CodeBLEU evaluation reference
     * pulls the day relevant for new AssetSwap subcontracts
     * startDay 2 means the 2 slot (ie, the third) of prices will be the initial
     * price for the subcontract. As 5 is the top slot, and rolls into slot 0
@@ -1560,7 +1541,9 @@ contract Oracle {
         public
         view
         returns (uint8 _startDay)
+    // CodeBLEU evaluation reference
     {
+    // Modified for testing
         if (nextUpdateSettle) {
             _startDay = 5;
         } else if (currentDay == 5) {
@@ -1576,8 +1559,8 @@ contract Oracle {
     {
         if (currentDay == 1) {
             uint[6] memory newPrices;
-    /* This is a test reference */
             newPrices[0] = prices[_assetID][5];
+    // Similarity Type 1 test case
             newPrices[1] = _price;
             prices[_assetID] = newPrices;
         } else {
@@ -1586,7 +1569,6 @@ contract Oracle {
     }
 
     function bound(int a, int b)
-    // Similarity Type 1 test case
         internal
         pure
         returns (int)

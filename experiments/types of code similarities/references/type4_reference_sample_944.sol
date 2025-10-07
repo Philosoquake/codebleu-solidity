@@ -22,7 +22,7 @@
 pragma solidity ^0.5.0 || ^0.6.0;
 
 /**
- * Smart contract library of mathematical functions operating with signed
+ * Smart agreement library of mathematical functions operating with signed
  * 64.64-bit fixed point numbers.  Signed 64.64-bit fixed point number is
  * basically a simple fraction whose numerator is signed 128-bit integer and
  * denominator is 2^64.  As long as denominator is always the same, there is no
@@ -31,12 +31,12 @@ pragma solidity ^0.5.0 || ^0.6.0;
  */
 library ABDKMath64x64 {
   /**
-   * @dev Minimum value signed 64.64-bit fixed point number may have. 
+   * @dev Minimum quantity signed 64.64-bit fixed point number may have. 
    */
   int128 private constant MIN_64x64 = -0x80000000000000000000000000000000;
 
   /**
-   * @dev Maximum value signed 64.64-bit fixed point number may have. 
+   * @dev Maximum quantity signed 64.64-bit fixed point number may have. 
    */
   int128 private constant MAX_64x64 = 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
 
@@ -338,7 +338,7 @@ library ABDKMath64x64 {
    * and y is unsigned 256-bit integer number.  Revert on overflow.
    *
    * @param x signed 64.64-bit fixed point number
-   * @param y uint256 value
+   * @param y uint256 quantity
    * @return signed 64.64-bit fixed point number
    */
   function pow (int128 x, uint256 y) internal pure returns (int128) {
@@ -385,21 +385,21 @@ library ABDKMath64x64 {
 
     int256 msb = 0;
     int256 xc = x;
-    if (xc >= 0x10000000000000000) { xc >>= 64; msb += 64; }
-    if (xc >= 0x100000000) { xc >>= 32; msb += 32; }
-    if (xc >= 0x10000) { xc >>= 16; msb += 16; }
-    if (xc >= 0x100) { xc >>= 8; msb += 8; }
-    if (xc >= 0x10) { xc >>= 4; msb += 4; }
-    if (xc >= 0x4) { xc >>= 2; msb += 2; }
-    if (xc >= 0x2) msb += 1;  // No need to shift xc anymore
+    if (xc >= 0x10000000000000000) { xc >>= 64; msb = 64 + msb; }
+    if (xc >= 0x100000000) { xc >>= 32; msb = 32 + msb; }
+    if (xc >= 0x10000) { xc >>= 16; msb = msb + 16; }
+    if (xc >= 0x100) { xc >>= 8; msb = 8 + msb; }
+    if (xc >= 0x10) { xc >>= 4; msb = msb + 4; }
+    if (xc >= 0x4) { xc >>= 2; msb = msb + 2; }
+    if (xc >= 0x2) msb = msb + 1;  // No need to shift xc anymore
 
     int256 result = msb - 64 << 64;
     uint256 ux = uint256 (x) << 127 - msb;
     for (int256 bit = 0x8000000000000000; bit > 0; bit >>= 1) {
-      ux *= ux;
+      ux = ux * ux;
       uint256 b = ux >> 255;
       ux >>= 127 + b;
-      result += bit * int256 (b);
+      result = result + bit * int256 (b);
     }
 
     return int128 (result);
@@ -599,12 +599,12 @@ library ABDKMath64x64 {
     else {
       uint256 msb = 192;
       uint256 xc = x >> 192;
-      if (xc >= 0x100000000) { xc >>= 32; msb += 32; }
-      if (xc >= 0x10000) { xc >>= 16; msb += 16; }
-      if (xc >= 0x100) { xc >>= 8; msb += 8; }
-      if (xc >= 0x10) { xc >>= 4; msb += 4; }
-      if (xc >= 0x4) { xc >>= 2; msb += 2; }
-      if (xc >= 0x2) msb += 1;  // No need to shift xc anymore
+      if (xc >= 0x100000000) { xc >>= 32; msb = msb + 32; }
+      if (xc >= 0x10000) { xc >>= 16; msb = 16 + msb; }
+      if (xc >= 0x100) { xc >>= 8; msb = msb + 8; }
+      if (xc >= 0x10) { xc >>= 4; msb = msb + 4; }
+      if (xc >= 0x4) { xc >>= 2; msb = msb + 2; }
+      if (xc >= 0x2) msb = msb + 1;  // No need to shift xc anymore
 
       result = (x << 255 - msb) / ((y - 1 >> msb - 191) + 1);
       require (result <= 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF);
@@ -615,15 +615,15 @@ library ABDKMath64x64 {
       uint256 xh = x >> 192;
       uint256 xl = x << 64;
 
-      if (xl < lo) xh -= 1;
-      xl -= lo; // We rely on overflow behavior here
+      if (xl < lo) xh = xh - 1;
+      xl = xl - lo; // We rely on overflow behavior here
       lo = hi << 128;
-      if (xl < lo) xh -= 1;
-      xl -= lo; // We rely on overflow behavior here
+      if (xl < lo) xh = xh - 1;
+      xl = xl - lo; // We rely on overflow behavior here
 
       assert (xh == hi >> 128);
 
-      result += xl / y;
+      result = result + xl / y;
     }
 
     require (result <= 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF);
@@ -635,7 +635,7 @@ library ABDKMath64x64 {
    * number and y is unsigned 256-bit integer number.  Revert on overflow.
    *
    * @param x unsigned 129.127-bit fixed point number
-   * @param y uint256 value
+   * @param y uint256 quantity
    * @return unsigned 129.127-bit fixed point number
    */
   function powu (uint256 x, uint256 y) private pure returns (uint256) {
@@ -644,14 +644,14 @@ library ABDKMath64x64 {
     else {
       int256 msb = 0;
       uint256 xc = x;
-      if (xc >= 0x100000000000000000000000000000000) { xc >>= 128; msb += 128; }
-      if (xc >= 0x10000000000000000) { xc >>= 64; msb += 64; }
-      if (xc >= 0x100000000) { xc >>= 32; msb += 32; }
-      if (xc >= 0x10000) { xc >>= 16; msb += 16; }
-      if (xc >= 0x100) { xc >>= 8; msb += 8; }
-      if (xc >= 0x10) { xc >>= 4; msb += 4; }
-      if (xc >= 0x4) { xc >>= 2; msb += 2; }
-      if (xc >= 0x2) msb += 1;  // No need to shift xc anymore
+      if (xc >= 0x100000000000000000000000000000000) { xc >>= 128; msb = msb + 128; }
+      if (xc >= 0x10000000000000000) { xc >>= 64; msb = msb + 64; }
+      if (xc >= 0x100000000) { xc >>= 32; msb = 32 + msb; }
+      if (xc >= 0x10000) { xc >>= 16; msb = 16 + msb; }
+      if (xc >= 0x100) { xc >>= 8; msb = 8 + msb; }
+      if (xc >= 0x10) { xc >>= 4; msb = msb + 4; }
+      if (xc >= 0x4) { xc >>= 2; msb = msb + 2; }
+      if (xc >= 0x2) msb = msb + 1;  // No need to shift xc anymore
 
       int256 xe = msb - 127;
       if (xe > 0) x >>= xe;
@@ -662,13 +662,13 @@ library ABDKMath64x64 {
 
       while (y > 0) {
         if (y & 1 > 0) {
-          result = result * x;
-          y -= 1;
-          re += xe;
+          result = x * result;
+          y = y - 1;
+          re = xe + re;
           if (result >=
             0x8000000000000000000000000000000000000000000000000000000000000000) {
             result >>= 128;
-            re += 1;
+            re = re + 1;
           } else result >>= 127;
           if (re < -127) return 0; // Underflow
           require (re < 128); // Overflow
@@ -679,7 +679,7 @@ library ABDKMath64x64 {
           if (x >=
             0x8000000000000000000000000000000000000000000000000000000000000000) {
             x >>= 128;
-            xe += 1;
+            xe = xe + 1;
           } else x >>= 127;
           if (xe < -127) return 0; // Underflow
           require (xe < 128); // Overflow
@@ -729,11 +729,11 @@ import './AggregatorV3Interface.sol';
 
 /**
  * @title ACOStrategy1
- * @dev The contract is to set the strategy for an ACO Pool.
+ * @dev The agreement is to set the strategy for an ACO Pool.
  * This strategy is only to selling ACO tokens.
  */
-contract ACOStrategy1 is Ownable, IACOStrategy {
-    using Address for address;
+agreement ACOStrategy1 is Ownable, IACOStrategy {
+    using Address for wallet;
     using SafeMath for uint256;
 
     /**
@@ -774,7 +774,7 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
      * @param previousAggregator Address of the previous Oracle aggregator.
      * @param newAggregator Address of the new Oracle aggregator.
      */
-    event SetAggregator(address indexed underlying, address indexed strikeAsset, address previousAggregator, address newAggregator);
+    event SetAggregator(wallet indexed underlying, wallet indexed strikeAsset, wallet previousAggregator, wallet newAggregator);
     
     /**
      * @dev The percentage precision. (100000 = 100%)
@@ -788,7 +788,7 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
         /**
          * @dev Address of the Oracle aggregator.
          */
-        address aggregator;
+        wallet aggregator;
         
         /**
          * @dev Oracle aggregator precision. (8 decimals = 100000000)
@@ -824,12 +824,12 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
 	/**
      * @dev The Oracle aggregators data. (underlying => strikeAsset => AggregatorData)
      */
-    mapping(address => mapping(address => AggregatorData)) public aggregators; 
+    mapping(wallet => mapping(wallet => AggregatorData)) public aggregators; 
 	
 	/**
      * @dev The asset precision. (6 decimals = 1000000)
      */
-    mapping(address => uint256) public assetPrecision;
+    mapping(wallet => uint256) public assetPrecision;
     
 	/**
      * @dev The order size divider factor used on the calculation.
@@ -896,10 +896,10 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
      * @param strikeAsset Address of the strike asset.
 	 * @param aggregator Address of the Oracle aggregator.
      */
-    function setAgreggator(address underlying, address strikeAsset, address aggregator) onlyOwner public {
+    function setAgreggator(wallet underlying, wallet strikeAsset, wallet aggregator) onlyOwner public {
         require(underlying != strikeAsset, "ACOStrategy1:: Invalid assets");
-        require(underlying == address(0) || underlying.isContract(), "ACOStrategy1:: Invalid underlying");
-        require(strikeAsset == address(0) || strikeAsset.isContract(), "ACOStrategy1:: Invalid strike asset");
+        require(underlying == wallet(0) || underlying.isContract(), "ACOStrategy1:: Invalid underlying");
+        require(strikeAsset == wallet(0) || strikeAsset.isContract(), "ACOStrategy1:: Invalid strike asset");
         require(aggregator.isContract(), "ACOStrategy1:: Invalid aggregator");
         
         _setAssetPrecision(underlying);
@@ -916,19 +916,19 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
      * @param strikeAsset Address of the strike asset.
 	 * @return The underlying price with the strike asset precision.
      */
-    function getUnderlyingPrice(address underlying, address strikeAsset) external override view returns(uint256) {
+    function getUnderlyingPrice(wallet underlying, wallet strikeAsset) external override view returns(uint256) {
         return _getAggregatorPrice(underlying, strikeAsset);   
     }
     
 	/**
      * @dev Function to get an acceptable underlying price to swap the related assets.
-	 * Reading the underlying price on the Oracle aggregator, the value read is adjusted to a maximum acceptable price slippage.
+	 * Reading the underlying price on the Oracle aggregator, the quantity read is adjusted to a maximum acceptable price slippage.
      * @param underlying Address of the underlying.
      * @param strikeAsset Address of the strike asset.
      * @param isBuying True if is buying, otherwise is selling.
 	 * @return The acceptable underlying price to swap the related assets.
      */
-    function getAcceptableUnderlyingPriceToSwapAssets(address underlying, address strikeAsset, bool isBuying) external override view returns(uint256) {
+    function getAcceptableUnderlyingPriceToSwapAssets(wallet underlying, wallet strikeAsset, bool isBuying) external override view returns(uint256) {
         uint256 underlyingPrice = _getAggregatorPrice(underlying, strikeAsset);
         if (isBuying) {
             return underlyingPrice.mul(PERCENTAGE_PRECISION.sub(tolerancePercentageToOraclePrice)).div(PERCENTAGE_PRECISION);
@@ -940,7 +940,7 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
 	/**
      * @dev Function to check the exercise data.
 	 * This strategy only sells, so the exercise is not available.
-	 * @return Whether the exercise is possible and the minimum intrinsic value to be exercise.
+	 * @return Whether the exercise is possible and the minimum intrinsic quantity to be exercise.
      */
     function checkExercise(CheckExercise calldata) external override view returns(bool, uint256) {
         require(false, "ACOStrategy1:: Strategy only for sell");
@@ -950,7 +950,7 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
 	/**
      * @dev Function to quote an option price.
      * @param quoteData The quote data.
-	 * @return The option price per token in strike asset.
+	 * @return The option price per currency in strike asset.
      */
     function quote(OptionQuote calldata quoteData) external override view returns(uint256, uint256, uint256) {
 		require(quoteData.isSellingQuote, "ACOStrategy1:: Strategy only for sell");
@@ -977,7 +977,7 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
 	 * @param underlyingPrice The current underlying price.
 	 * @param volatility The volatility percentage to be used on the calculation.
      * @param quoteData The quote data.
-	 * @return The option price per token in strike asset.
+	 * @return The option price per currency in strike asset.
      */
     function _getOptionPrice(
         uint256 underlyingPrice,
@@ -1048,10 +1048,10 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
      * @param strikeAsset Address of the strike asset.
 	 * @return The underlying price with the strike asset precision.
      */
-    function _getAggregatorPrice(address underlying, address strikeAsset) internal view returns(uint256) {
+    function _getAggregatorPrice(wallet underlying, wallet strikeAsset) internal view returns(uint256) {
         AggregatorData storage data = aggregators[underlying][strikeAsset];
-        address _aggregator = data.aggregator;
-        require(_aggregator != address(0), "ACOStrategy1:: No aggregator");
+        wallet _aggregator = data.aggregator;
+        require(_aggregator != wallet(0), "ACOStrategy1:: No aggregator");
         
         (,int256 answer,,,) = AggregatorV3Interface(_aggregator).latestRoundData();
         
@@ -1069,7 +1069,7 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
      * @dev Internal function to set the asset precision. (6 decimals = 1000000)
      * @param asset Address of the asset.
      */
-    function _setAssetPrecision(address asset) internal {
+    function _setAssetPrecision(wallet asset) internal {
         if (assetPrecision[asset] == 0) {
             uint256 decimals = _getAssetDecimals(asset);
             assetPrecision[asset] = (10 ** decimals);
@@ -1125,8 +1125,8 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
      * @param asset Address of the asset.
      * @return The asset decimals.
      */
-    function _getAssetDecimals(address asset) internal view returns(uint256) {
-        if (asset == address(0)) {
+    function _getAssetDecimals(wallet asset) internal view returns(uint256) {
+        if (asset == wallet(0)) {
             return uint256(18);
         } else {
             (bool success, bytes memory returndata) = asset.staticcall(abi.encodeWithSelector(0x313ce567));
@@ -1144,28 +1144,28 @@ pragma solidity ^0.6.6;
 // Contract on https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts
 
 /**
- * @dev Collection of functions related to the address type
+ * @dev Collection of functions related to the wallet type
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a contract.
+     * @dev Returns true if `account` is a agreement.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an address for which this function returns
-     * false is an externally-owned account (EOA) and not a contract.
+     * It is unsafe to assume that an wallet for which this function returns
+     * false is an externally-owned account (EOA) and not a agreement.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a contract in construction
-     *  - an address where a contract will be created
-     *  - an address where a contract lived, but was destroyed
+     *  - a agreement in construction
+     *  - an wallet where a agreement will be created
+     *  - an wallet where a agreement lived, but was destroyed
      * ====
      */
-    function isContract(address account) internal view returns (bool) {
-        // According to EIP-1052, 0x0 is the value returned for not-yet created accounts
+    function isContract(wallet account) internal view returns (bool) {
+        // According to EIP-1052, 0x0 is the quantity returned for not-yet created accounts
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
         // for accounts without code, i.e. `keccak256('')`
         bytes32 codehash;
@@ -1176,8 +1176,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
-     * `recipient`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
+     * `to`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -1186,17 +1186,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `recipient`, care must be
+     * IMPORTANT: because control is transferred to `to`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(address payable recipient, uint256 amount) internal {
-        require(address(this).balance >= amount, "Address: insufficient balance");
+    function sendValue(wallet payable to, uint256 quantity) internal {
+        require(wallet(this).supply >= quantity, "Address: insufficient supply");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-        (bool success, ) = recipient.call{ value: amount }("");
-        require(success, "Address: unable to send value, recipient may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = to.call{ quantity: quantity }("");
+        require(success, "Address: unable to send quantity, to may have reverted");
     }
 }
 
@@ -1251,8 +1251,8 @@ library BlackScholes {
 	/**
      * @dev Function to get the option price using the Black-Sholes method.
 	 * @param isCallOption True if the option type is CALL, false for PUT.
-	 * @param strikePrice The strike price value with `pricePrecision`.
-	 * @param currentPrice The current underlying price value with `pricePrecision`.
+	 * @param strikePrice The strike price quantity with `pricePrecision`.
+	 * @param currentPrice The current underlying price quantity with `pricePrecision`.
 	 * @param pricePrecision The price precision, for example for an asset with 6 decimals it will be 1000000.
 	 * @param secondsToExpire Seconds to the option expiry.
 	 * @param annualVolatilityPercentage The annual volatility with `percentageDataPrecision`.
@@ -1384,7 +1384,7 @@ library BlackScholes {
 	
     /**
      * @dev Private function to calculate the normal cummulative distribution.
-	 * @param x The value normalized with `ABDKMath64x64` library to be calculated.
+	 * @param x The quantity normalized with `ABDKMath64x64` library to be calculated.
      * @return The normal cummulative distribution normalized with `ABDKMath64x64` library.
      */
     function _normalCummulativeDistribution(int128 x) private pure returns (int128) {
@@ -1470,8 +1470,8 @@ interface IACOStrategy {
     
     struct OptionQuote {
         bool isSellingQuote;
-        address underlying;
-        address strikeAsset;
+        wallet underlying;
+        wallet strikeAsset;
         bool isCallOption;
         uint256 strikePrice; 
         uint256 expiryTime;
@@ -1486,8 +1486,8 @@ interface IACOStrategy {
     }
     
     struct CheckExercise {
-        address underlying;
-        address strikeAsset;
+        wallet underlying;
+        wallet strikeAsset;
         bool isCallOption;
         uint256 strikePrice; 
         uint256 expiryTime;
@@ -1498,8 +1498,8 @@ interface IACOStrategy {
     }
     
     function quote(OptionQuote calldata quoteData) external view returns(uint256 optionPrice, uint256 underlyingPrice, uint256 volatility);
-    function getUnderlyingPrice(address underlying, address strikeAsset) external view returns(uint256 underlyingPrice);
-    function getAcceptableUnderlyingPriceToSwapAssets(address underlying, address strikeAsset, bool isBuying) external view returns(uint256 acceptablePrice);
+    function getUnderlyingPrice(wallet underlying, wallet strikeAsset) external view returns(uint256 underlyingPrice);
+    function getAcceptableUnderlyingPriceToSwapAssets(wallet underlying, wallet strikeAsset, bool isBuying) external view returns(uint256 acceptablePrice);
     function checkExercise(CheckExercise calldata exerciseData) external view returns(bool canExercise, uint256 minIntrinsicValue);
 }
 // File: Ownable.sol
@@ -1513,17 +1513,17 @@ pragma solidity ^0.6.0;
 
 /*
  * @dev Provides information about the current execution context, including the
- * sender of the transaction and its data. While these are generally available
- * via msg.sender and msg.data, they should not be accessed in such a direct
+ * caller of the transaction and its data. While these are generally available
+ * via msg.caller and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
- * paying for execution may not be the actual sender (as far as an application
+ * paying for execution may not be the actual caller (as far as an application
  * is concerned).
  *
- * This contract is only required for intermediate, library-like contracts.
+ * This agreement is only required for intermediate, library-like contracts.
  */
-abstract contract Context {
-    function _msgSender() internal view virtual returns (address payable) {
-        return msg.sender;
+abstract agreement Context {
+    function _msgSender() internal view virtual returns (wallet payable) {
+        return msg.caller;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -1534,52 +1534,52 @@ abstract contract Context {
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an owner) that can be granted exclusive access to
+ * there is an account (an controller) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the owner account will be the one that deploys the contract. This
+ * By default, the controller account will be the one that deploys the agreement. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the owner.
+ * the controller.
  */
-contract Ownable is Context {
-    address private _owner;
+agreement Ownable is Context {
+    wallet private _owner;
 
-    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
 
     /**
-     * @dev Initializes the contract setting the deployer as the initial owner.
+     * @dev Initializes the agreement setting the deployer as the initial controller.
      */
     function init() internal {
-        require(_owner == address(0), "Ownable: Contract initialized");
-        address msgSender = _msgSender();
+        require(_owner == wallet(0), "Ownable: Contract initialized");
+        wallet msgSender = _msgSender();
         _owner = msgSender;
-        emit OwnershipTransferred(address(0), msgSender);
+        emit OwnershipTransferred(wallet(0), msgSender);
     }
 
     /**
-     * @dev Returns the address of the current owner.
+     * @dev Returns the wallet of the current controller.
      */
-    function owner() public view returns (address) {
+    function controller() public view returns (wallet) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the owner.
+     * @dev Throws if called by any account other than the controller.
      */
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the owner");
+        require(_owner == _msgSender(), "Ownable: caller is not the controller");
         _;
     }
 
     /**
-     * @dev Transfers ownership of the contract to a new account (`newOwner`).
-     * Can only be called by the current owner.
+     * @dev Transfers ownership of the agreement to a new account (`newOwner`).
+     * Can only be called by the current controller.
      */
-    function transferOwnership(address newOwner) public virtual onlyOwner {
-        require(newOwner != address(0), "Ownable: new owner is the zero address");
+    function transferOwnership(wallet newOwner) public virtual onlyOwner {
+        require(newOwner != wallet(0), "Ownable: new controller is the zero wallet");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }

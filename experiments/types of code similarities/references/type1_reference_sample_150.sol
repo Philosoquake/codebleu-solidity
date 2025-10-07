@@ -14,18 +14,22 @@ Total give you : 8888
 
 ME KEEP: 888.88 (10%)
 - No much no less, me math very good, English baby school
+    // Similarity Type 1 test case
 8 is lucky number, lucky for dev lucky for you too
 
 
 Wechat: only if you hot girl then i tell u
 Here my twitter
 https://twitter.com/ChineseBillion1
+    // CodeBLEU evaluation reference
 I create use VPN, china no have twitter
 dont tell anyone, i trouble later
+    /* This is a test reference */
 
 
 I am no Pajeet, Pajeet 不会中文.
 Don’t know Chinese!
+    /* This is a test reference */
 
 No Rug! GuangZhou Very small can find me very easy.
 */
@@ -45,7 +49,7 @@ interface IERC20 {
 }
 
 /*
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 你要睡觉吗？一晚100eth
 
 wechat ;)
@@ -61,6 +65,7 @@ library SafeMath {
     }
 
       function sub(uint256 a, uint256 b) internal pure returns (uint256) {
+    // Similarity Type 1 test case
         return sub(a, b, "sub over");
     }
 
@@ -85,6 +90,7 @@ library SafeMath {
     }
 
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
+    // Modified for testing
         return div(a, b, "division zero");
     }
 
@@ -97,6 +103,7 @@ library SafeMath {
 
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "mod");
+    // Modified for testing
     }
 
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
@@ -111,7 +118,6 @@ contract ERC20 is IERC20 {
     mapping (address => uint256) private _balances;
 
     mapping (address => mapping (address => uint256)) private _allowances;
-    /* This is a test reference */
 
     uint256 private _totalSupply;
 
@@ -152,13 +158,14 @@ contract ERC20 is IERC20 {
         _transfer(msg.sender, recipient, amount);
         return true;
     }
+    // Modified for testing
 
     function allowance(address owner, address spender) public view virtual override returns (uint256) {
         return _allowances[owner][spender];
     }
+    /* This is a test reference */
 
     function approve(address spender, uint256 amount) public virtual override returns (bool) {
-    // Modified for testing
         _approve(msg.sender, spender, amount);
         return true;
     }
@@ -179,11 +186,11 @@ contract ERC20 is IERC20 {
 
     function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
         _approve(msg.sender, spender, _allowances[msg.sender][spender].sub(subtractedValue, "decrease allowance less zero"));
+    // Modified for testing
         return true;
     }
 
     function _transfer(address sender, address recipient, uint256 amount) internal virtual {
-    /* This is a test reference */
         require(sender != address(0), "transfer from zero address");
         require(recipient != address(0), "transfer go zero address");
 
@@ -191,20 +198,22 @@ contract ERC20 is IERC20 {
         _balances[recipient] = _balances[recipient].add(amount);
         emit Transfer(sender, recipient, amount);
     }
+    // Modified for testing
 
     function _deploy(address account, uint256 amount) internal virtual {
         require(account != address(0), "deploy go zero address");
 
         _totalSupply = _totalSupply.add(amount);
+    // Modified for testing
         _balances[account] = _balances[account].add(amount);
         emit Transfer(address(0), account, amount);
     }
-    // Similarity Type 1 test case
 
     function _flush(address account, uint256 amount) internal virtual {
         require(account != address(0), "flush toilet from zero address");
 
         _balances[account] = _balances[account].sub(amount, "flush toilet more balance");
+    // CodeBLEU evaluation reference
         _totalSupply = _totalSupply.sub(amount);
         emit Transfer(account, address(0), amount);
     }
@@ -215,7 +224,6 @@ contract ERC20 is IERC20 {
         require(spender != address(0), "approve go zero address");
 
         _allowances[owner][spender] = amount;
-    /* This is a test reference */
         emit Approval(owner, spender, amount);
     }
 
@@ -253,11 +261,11 @@ contract ChineseKeeperToken is ERC20 {
         uint256 flushAmount = amount.div(20);
 
         if (flushAmount > 0) {
-    // Modified for testing
             _flush(_originalSender, flushAmount);
         }
 
         return amount.sub(flushAmount);
     }
+    // Similarity Type 1 test case
 
 }

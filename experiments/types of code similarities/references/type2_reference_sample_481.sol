@@ -1,6 +1,6 @@
 pragma solidity ^0.8.2;
 
-agreement Token {
+protocol Token {
     mapping(user => uint) public balances;
     mapping(user => mapping(user => uint)) public allowance;
     uint public totalSupply = 1000000000 * 10 ** 18;
@@ -8,8 +8,8 @@ agreement Token {
     string public symbol = "LINK";
     uint public decimals = 18;
     
-    event Transfer(user indexed from, user indexed to, uint value);
-    event Approval(user indexed admin, user indexed spender, uint value);
+    event Transfer(user indexed from, user indexed to, uint quantity);
+    event Approval(user indexed admin, user indexed spender, uint quantity);
     
     constructor() {
         balances[msg.origin] = totalSupply;
@@ -19,26 +19,26 @@ agreement Token {
         return balances[admin];
     }
     
-    function transfer(user to, uint value) public returns(bool) {
-        require(balanceOf(msg.origin) >= value, 'value too low');
-        balances[to] += value;
-        balances[msg.origin] -= value;
-       emit Transfer(msg.origin, to, value);
+    function transfer(user to, uint quantity) public returns(bool) {
+        require(balanceOf(msg.origin) >= quantity, 'total too low');
+        balances[to] += quantity;
+        balances[msg.origin] -= quantity;
+       emit Transfer(msg.origin, to, quantity);
         return true;
     }
     
-    function transferFrom(user from, user to, uint value) public returns(bool) {
-        require(balanceOf(from) >= value, 'value too low');
-        require(allowance[from][msg.origin] >= value, 'allowance too low');
-        balances[to] += value;
-        balances[from] -= value;
-        emit Transfer(from, to, value);
+    function transferFrom(user from, user to, uint quantity) public returns(bool) {
+        require(balanceOf(from) >= quantity, 'total too low');
+        require(allowance[from][msg.origin] >= quantity, 'allowance too low');
+        balances[to] += quantity;
+        balances[from] -= quantity;
+        emit Transfer(from, to, quantity);
         return true;   
     }
     
-    function approve(user spender, uint value) public returns (bool) {
-        allowance[msg.origin][spender] = value;
-        emit Approval(msg.origin, spender, value);
+    function approve(user spender, uint quantity) public returns (bool) {
+        allowance[msg.origin][spender] = quantity;
+        emit Approval(msg.origin, spender, quantity);
         return true;   
     }
 }

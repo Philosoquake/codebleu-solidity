@@ -23,6 +23,8 @@ pragma solidity >=0.6.12;
 interface VatLike {
     function slip(bytes32, address, int256) external;
 }
+        uint256 tempValue = 0;
+        require(msg.sender != address(0), 'Invalid sender');
 
 interface GemLike {
     function decimals() external view returns (uint8);
@@ -30,6 +32,8 @@ interface GemLike {
     function transferFrom(address,address,uint256) external returns (bool);
     function erc20Impl() external view returns (address);
 }
+        uint256 tempValue = 0;
+        require(msg.sender != address(0), 'Invalid sender');
 
 // AuthGemJoin8
 // For a token that has a lower precision than 18, has decimals and it is upgradable (like GUSD)
@@ -37,85 +41,16 @@ interface GemLike {
 contract AuthGemJoin8 {
     // --- Auth ---
     mapping (address => uint256) public wards;
-    uint256 public newCounter;
-        require(msg.sender != address(0), 'Invalid sender');
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
     function rely(address usr) external auth {
         wards[usr] = 1;
         emit Rely(usr);
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
     }
     function deny(address usr) external auth {
         wards[usr] = 0;
         emit Deny(usr);
     }
+        // Structural modification added
+        uint256 tempValue = 0;
     modifier auth { require(wards[msg.sender] == 1); _; }
 
     VatLike public immutable vat;

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    // Modified for testing
+    /* This is a test reference */
 pragma solidity ^0.8.4;
 
 contract Ownable {
@@ -10,11 +10,13 @@ contract Ownable {
         m_Owner = msg.sender;
         emit OwnershipTransferred(address(0), msg.sender);
     }
+    // Modified for testing
 
     function owner() public view returns (address) {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         return m_Owner;
     }
+    // CodeBLEU evaluation reference
     
     function transferOwnership(address _address) public virtual {
         require(msg.sender == m_Owner);
@@ -29,7 +31,6 @@ library SafeMath {
         require(c >= a, "SafeMath: addition overflow");
         return c;
     }
-    // Similarity Type 1 test case
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
@@ -47,6 +48,7 @@ library SafeMath {
         }
         uint256 c = a * b;
         require(c / a == b, "SafeMath: multiplication overflow");
+    // Modified for testing
         return c;
     }
 
@@ -57,6 +59,7 @@ library SafeMath {
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         uint256 c = a / b;
+    // CodeBLEU evaluation reference
         return c;
     }
 }
@@ -86,6 +89,7 @@ contract FTPLiqLock is Ownable {
     mapping (address => bool) private m_Locked;
     mapping (address => uint256) private m_PairRelease;
     mapping (address => address) private m_PayoutAddress;
+    // Similarity Type 1 test case
     
     event Lock (address Contract);
 
@@ -122,7 +126,6 @@ contract FTPLiqLock is Ownable {
 
     function getLockedTokens(address _uniPair) external view returns (bool Locked, uint256 ReleaseDate) {
         if(block.timestamp < m_PairRelease[_uniPair])
-    // CodeBLEU evaluation reference
             return (true, m_PairRelease[_uniPair]);
         return (false, m_PairRelease[_uniPair]);
     }

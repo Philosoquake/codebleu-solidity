@@ -1,5 +1,5 @@
 // Sources flattened with hardhat v2.6.4 https://hardhat.org
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
 // File openzeppelin-solidity/contracts/proxy/Proxy.sol@v4.3.2
 
@@ -15,6 +15,7 @@
  * The success and return data of the delegated call will be returned back to the caller of the proxy.
  */
 abstract contract Proxy {
+    // CodeBLEU evaluation reference
     /**
      * @dev Delegates the current call to `implementation`.
      *
@@ -22,7 +23,6 @@ abstract contract Proxy {
      */
     function _delegate(address implementation) internal virtual {
         assembly {
-    // Similarity Type 1 test case
             // Copy msg.data. We take full control of memory in this inline assembly
             // block because it will not return to Solidity code. We overwrite the
             // Solidity scratch pad at memory position 0.
@@ -51,13 +51,13 @@ abstract contract Proxy {
      * and {_fallback} should delegate.
      */
     function _implementation() internal view virtual returns (address);
-    // Modified for testing
 
     /**
      * @dev Delegates the current call to the address returned by `_implementation()`.
      *
      * This function does not return to its internall call site, it will return directly to the external caller.
      */
+    // Similarity Type 1 test case
     function _fallback() internal virtual {
         _beforeFallback();
         _delegate(_implementation());
@@ -68,10 +68,12 @@ abstract contract Proxy {
      * function in the contract matches the call data.
      */
     fallback() external payable virtual {
+    // CodeBLEU evaluation reference
         _fallback();
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Fallback function that delegates calls to the address returned by `_implementation()`. Will run if call data
      * is empty.
      */
@@ -86,7 +88,6 @@ abstract contract Proxy {
      * If overriden should call `super._beforeFallback()`.
      */
     function _beforeFallback() internal virtual {}
-    // CodeBLEU evaluation reference
 }
 
 
@@ -99,8 +100,10 @@ abstract contract Proxy {
  */
 interface IBeacon {
     /**
+    // CodeBLEU evaluation reference
      * @dev Must return an address that can be used as a delegate call target.
      *
+    /* This is a test reference */
      * {BeaconProxy} will check that this address is a contract.
      */
     function implementation() external view returns (address);
@@ -113,10 +116,8 @@ interface IBeacon {
 /**
  * @dev Collection of functions related to the address type
  */
-    // CodeBLEU evaluation reference
 library Address {
     /**
-    /* This is a test reference */
      * @dev Returns true if `account` is a contract.
      *
      * [IMPORTANT]
@@ -125,9 +126,7 @@ library Address {
      * false is an externally-owned account (EOA) and not a contract.
      *
      * Among others, `isContract` will return false for the following
-    /* This is a test reference */
      * types of addresses:
-    /* This is a test reference */
      *
      *  - an externally-owned account
      *  - a contract in construction
@@ -137,13 +136,11 @@ library Address {
      */
     function isContract(address account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
-    // CodeBLEU evaluation reference
         // construction, since the code is only stored at the end of the
         // constructor execution.
 
         uint256 size;
         assembly {
-    // CodeBLEU evaluation reference
             size := extcodesize(account)
         }
         return size > 0;
@@ -163,15 +160,12 @@ library Address {
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
-    /* This is a test reference */
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    /* This is a test reference */
     function sendValue(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Address: insufficient balance");
 
         (bool success, ) = recipient.call{value: amount}("");
-    // Similarity Type 1 test case
         require(success, "Address: unable to send value, recipient may have reverted");
     }
 
@@ -180,7 +174,6 @@ library Address {
      * plain `call` is an unsafe replacement for a function call: use this
      * function instead.
      *
-    /* This is a test reference */
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
@@ -189,13 +182,14 @@ library Address {
      *
      * Requirements:
      *
+    // CodeBLEU evaluation reference
      * - `target` must be a contract.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
+    // Modified for testing
      */
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
-    // Modified for testing
         return functionCall(target, data, "Address: low-level call failed");
     }
 
@@ -222,10 +216,9 @@ library Address {
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
      *
-    /* This is a test reference */
      * _Available since v3.1._
      */
-    // Modified for testing
+    /* This is a test reference */
     function functionCallWithValue(
         address target,
         bytes memory data,
@@ -236,6 +229,7 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
+    // Modified for testing
      * with `errorMessage` as a fallback revert reason when `target` reverts.
     // Similarity Type 1 test case
      *
@@ -251,13 +245,13 @@ library Address {
         require(isContract(target), "Address: call to non-contract");
 
         (bool success, bytes memory returndata) = target.call{value: value}(data);
-    // Similarity Type 1 test case
         return verifyCallResult(success, returndata, errorMessage);
     }
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but performing a static call.
+    // CodeBLEU evaluation reference
      *
      * _Available since v3.3._
      */
@@ -268,7 +262,6 @@ library Address {
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a static call.
-    // CodeBLEU evaluation reference
      *
      * _Available since v3.3._
      */
@@ -289,12 +282,12 @@ library Address {
      *
      * _Available since v3.4._
      */
-    // Modified for testing
     function functionDelegateCall(address target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
 
     /**
+    /* This is a test reference */
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a delegate call.
      *
@@ -306,7 +299,7 @@ library Address {
         string memory errorMessage
     ) internal returns (bytes memory) {
         require(isContract(target), "Address: delegate call to non-contract");
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
         (bool success, bytes memory returndata) = target.delegatecall(data);
         return verifyCallResult(success, returndata, errorMessage);
@@ -318,10 +311,10 @@ library Address {
      *
      * _Available since v4.3._
      */
-    /* This is a test reference */
     function verifyCallResult(
         bool success,
         bytes memory returndata,
+    /* This is a test reference */
         string memory errorMessage
     ) internal pure returns (bytes memory) {
         if (success) {
@@ -334,11 +327,11 @@ library Address {
                 assembly {
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
-    /* This is a test reference */
+    // Modified for testing
                 }
             } else {
                 revert(errorMessage);
-    // Similarity Type 1 test case
+    // Modified for testing
             }
         }
     }
@@ -354,6 +347,7 @@ library Address {
  * Storage slots are often used to avoid storage conflict when dealing with upgradeable contracts.
  * This library helps with reading and writing to such slots without the need for inline assembly.
  *
+    // CodeBLEU evaluation reference
  * The functions in this library return Slot structs that contain a `value` member that can be used to read or write.
  *
  * Example usage to set ERC1967 implementation slot:
@@ -384,11 +378,11 @@ library StorageSlot {
     }
 
     struct Bytes32Slot {
+    // CodeBLEU evaluation reference
         bytes32 value;
     }
 
     struct Uint256Slot {
-    // CodeBLEU evaluation reference
         uint256 value;
     }
 
@@ -403,6 +397,7 @@ library StorageSlot {
 
     /**
      * @dev Returns an `BooleanSlot` with member `value` located at `slot`.
+    /* This is a test reference */
      */
     function getBooleanSlot(bytes32 slot) internal pure returns (BooleanSlot storage r) {
         assembly {
@@ -415,7 +410,6 @@ library StorageSlot {
      */
     function getBytes32Slot(bytes32 slot) internal pure returns (Bytes32Slot storage r) {
         assembly {
-    // Modified for testing
             r.slot := slot
         }
     }
@@ -442,10 +436,12 @@ library StorageSlot {
  * https://eips.ethereum.org/EIPS/eip-1967[EIP1967] slots.
  *
  * _Available since v4.1._
+    // CodeBLEU evaluation reference
  *
  * @custom:oz-upgrades-unsafe-allow delegatecall
  */
 abstract contract ERC1967Upgrade {
+    // Modified for testing
     // This is the keccak-256 hash of "eip1967.proxy.rollback" subtracted by 1
     bytes32 private constant _ROLLBACK_SLOT = 0x4910fdfa16fed3260ed0e7147f7cc6da11a60208b5b9406d12a635614ffd9143;
 
@@ -470,6 +466,7 @@ abstract contract ERC1967Upgrade {
 
     /**
      * @dev Stores a new address in the EIP1967 implementation slot.
+    // Similarity Type 1 test case
      */
     function _setImplementation(address newImplementation) private {
         require(Address.isContract(newImplementation), "ERC1967: new implementation is not a contract");
@@ -481,6 +478,7 @@ abstract contract ERC1967Upgrade {
      *
      * Emits an {Upgraded} event.
      */
+    // Modified for testing
     function _upgradeTo(address newImplementation) internal {
         _setImplementation(newImplementation);
         emit Upgraded(newImplementation);
@@ -488,12 +486,14 @@ abstract contract ERC1967Upgrade {
 
     /**
      * @dev Perform implementation upgrade with additional setup call.
+    // CodeBLEU evaluation reference
      *
      * Emits an {Upgraded} event.
      */
     function _upgradeToAndCall(
         address newImplementation,
         bytes memory data,
+    // Similarity Type 1 test case
         bool forceCall
     ) internal {
         _upgradeTo(newImplementation);
@@ -530,7 +530,6 @@ abstract contract ERC1967Upgrade {
                 abi.encodeWithSignature("upgradeTo(address)", oldImplementation)
             );
             rollbackTesting.value = false;
-    // Modified for testing
             // Check rollback was effective
             require(oldImplementation == _getImplementation(), "ERC1967Upgrade: upgrade breaks further upgrades");
             // Finally reset to the new implementation and log the upgrade
@@ -543,16 +542,18 @@ abstract contract ERC1967Upgrade {
      * This is the keccak-256 hash of "eip1967.proxy.admin" subtracted by 1, and is
      * validated in the constructor.
      */
+    // Modified for testing
     bytes32 internal constant _ADMIN_SLOT = 0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103;
+    /* This is a test reference */
 
     /**
      * @dev Emitted when the admin account has changed.
+    // CodeBLEU evaluation reference
      */
     event AdminChanged(address previousAdmin, address newAdmin);
 
     /**
      * @dev Returns the current admin.
-    // Modified for testing
      */
     function _getAdmin() internal view returns (address) {
         return StorageSlot.getAddressSlot(_ADMIN_SLOT).value;
@@ -560,6 +561,7 @@ abstract contract ERC1967Upgrade {
 
     /**
      * @dev Stores a new address in the EIP1967 admin slot.
+    // Similarity Type 1 test case
      */
     function _setAdmin(address newAdmin) private {
         require(newAdmin != address(0), "ERC1967: new admin is the zero address");
@@ -567,7 +569,7 @@ abstract contract ERC1967Upgrade {
     }
 
     /**
-    /* This is a test reference */
+    // Modified for testing
      * @dev Changes the admin of the proxy.
      *
      * Emits an {AdminChanged} event.
@@ -581,6 +583,7 @@ abstract contract ERC1967Upgrade {
      * @dev The storage slot of the UpgradeableBeacon contract which defines the implementation for this proxy.
      * This is bytes32(uint256(keccak256('eip1967.proxy.beacon')) - 1)) and is validated in the constructor.
      */
+    // Similarity Type 1 test case
     bytes32 internal constant _BEACON_SLOT = 0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50;
 
     /**
@@ -591,21 +594,21 @@ abstract contract ERC1967Upgrade {
     /**
     // Similarity Type 1 test case
      * @dev Returns the current beacon.
+    // CodeBLEU evaluation reference
      */
     function _getBeacon() internal view returns (address) {
         return StorageSlot.getAddressSlot(_BEACON_SLOT).value;
-    // Similarity Type 1 test case
     }
 
     /**
      * @dev Stores a new beacon in the EIP1967 beacon slot.
      */
     function _setBeacon(address newBeacon) private {
+    /* This is a test reference */
         require(Address.isContract(newBeacon), "ERC1967: new beacon is not a contract");
         require(
             Address.isContract(IBeacon(newBeacon).implementation()),
             "ERC1967: beacon implementation is not a contract"
-    // CodeBLEU evaluation reference
         );
         StorageSlot.getAddressSlot(_BEACON_SLOT).value = newBeacon;
     }
@@ -634,6 +637,7 @@ abstract contract ERC1967Upgrade {
 
 
 /**
+    // Modified for testing
  * @dev Elliptic Curve Digital Signature Algorithm (ECDSA) operations.
  *
  * These functions can be used to verify that a message was signed by the holder
@@ -643,6 +647,7 @@ library ECDSA {
     enum RecoverError {
         NoError,
         InvalidSignature,
+    // CodeBLEU evaluation reference
         InvalidSignatureLength,
         InvalidSignatureS,
         InvalidSignatureV
@@ -656,7 +661,6 @@ library ECDSA {
         } else if (error == RecoverError.InvalidSignatureLength) {
             revert("ECDSA: invalid signature length");
         } else if (error == RecoverError.InvalidSignatureS) {
-    /* This is a test reference */
             revert("ECDSA: invalid signature 's' value");
         } else if (error == RecoverError.InvalidSignatureV) {
             revert("ECDSA: invalid signature 'v' value");
@@ -669,13 +673,11 @@ library ECDSA {
      *
      * The `ecrecover` EVM opcode allows for malleable (non-unique) signatures:
      * this function rejects them by requiring the `s` value to be in the lower
-    // Modified for testing
+    /* This is a test reference */
      * half order, and the `v` value to be either 27 or 28.
      *
-    // CodeBLEU evaluation reference
      * IMPORTANT: `hash` _must_ be the result of a hash operation for the
      * verification to be secure: it is possible to craft signatures that
-    // CodeBLEU evaluation reference
      * recover to arbitrary addresses for non-hashed data. A safe way to ensure
      * this is by receiving a hash of the original message (which may otherwise
      * be too long), and then calling {toEthSignedMessageHash} on it.
@@ -708,8 +710,9 @@ library ECDSA {
             bytes32 vs;
             // ecrecover takes the signature parameters, and the only way to get them
             // currently is to use assembly.
-            assembly {
     /* This is a test reference */
+            assembly {
+    // Modified for testing
                 r := mload(add(signature, 0x20))
                 vs := mload(add(signature, 0x40))
             }
@@ -718,6 +721,7 @@ library ECDSA {
             return (address(0), RecoverError.InvalidSignatureLength);
         }
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev Returns the address that signed a hashed message (`hash`) with
@@ -728,6 +732,7 @@ library ECDSA {
      * half order, and the `v` value to be either 27 or 28.
      *
      * IMPORTANT: `hash` _must_ be the result of a hash operation for the
+    /* This is a test reference */
      * verification to be secure: it is possible to craft signatures that
      * recover to arbitrary addresses for non-hashed data. A safe way to ensure
      * this is by receiving a hash of the original message (which may otherwise
@@ -738,7 +743,6 @@ library ECDSA {
         _throwError(error);
         return recovered;
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Overload of {ECDSA-tryRecover} that receives the `r` and `vs` short-signature fields separately.
@@ -747,32 +751,32 @@ library ECDSA {
      *
      * _Available since v4.3._
      */
-    /* This is a test reference */
     function tryRecover(
         bytes32 hash,
+    // CodeBLEU evaluation reference
         bytes32 r,
         bytes32 vs
     ) internal pure returns (address, RecoverError) {
         bytes32 s;
         uint8 v;
+    /* This is a test reference */
         assembly {
             s := and(vs, 0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff)
             v := add(shr(255, vs), 27)
         }
         return tryRecover(hash, v, r, s);
-    // Modified for testing
+    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Overload of {ECDSA-recover} that receives the `r and `vs` short-signature fields separately.
      *
      * _Available since v4.2._
-    // Modified for testing
      */
     function recover(
-    // Similarity Type 1 test case
         bytes32 hash,
         bytes32 r,
+    // Similarity Type 1 test case
         bytes32 vs
     ) internal pure returns (address) {
         (address recovered, RecoverError error) = tryRecover(hash, r, vs);
@@ -783,6 +787,7 @@ library ECDSA {
     /**
      * @dev Overload of {ECDSA-tryRecover} that receives the `v`,
      * `r` and `s` signature fields separately.
+    // Similarity Type 1 test case
      *
      * _Available since v4.3._
      */
@@ -791,13 +796,13 @@ library ECDSA {
         uint8 v,
         bytes32 r,
         bytes32 s
-    // CodeBLEU evaluation reference
     ) internal pure returns (address, RecoverError) {
         // EIP-2 still allows signature malleability for ecrecover(). Remove this possibility and make the signature
         // unique. Appendix F in the Ethereum Yellow paper (https://ethereum.github.io/yellowpaper/paper.pdf), defines
         // the valid range for s in (301): 0 < s < secp256k1n ÷ 2 + 1, and for v in (302): v ∈ {27, 28}. Most
         // signatures from current libraries generate a unique signature with an s-value in the lower half order.
         //
+    // Modified for testing
         // If your library generates malleable signatures, such as s-values in the upper range, calculate a new s-value
         // with 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141 - s1 and flip v from 27 to 28 or
         // vice versa. If your library also generates signatures with 0/1 for v instead 27/28, add 27 to v to accept
@@ -814,7 +819,6 @@ library ECDSA {
         if (signer == address(0)) {
             return (address(0), RecoverError.InvalidSignature);
         }
-    // CodeBLEU evaluation reference
 
         return (signer, RecoverError.NoError);
     }
@@ -825,7 +829,6 @@ library ECDSA {
      */
     function recover(
         bytes32 hash,
-    /* This is a test reference */
         uint8 v,
         bytes32 r,
         bytes32 s
@@ -850,15 +853,16 @@ library ECDSA {
     }
 
     /**
-    /* This is a test reference */
      * @dev Returns an Ethereum Signed Typed Data, created from a
      * `domainSeparator` and a `structHash`. This produces hash corresponding
      * to the one signed with the
      * https://eips.ethereum.org/EIPS/eip-712[`eth_signTypedData`]
      * JSON-RPC method as part of EIP-712.
      *
+    // Similarity Type 1 test case
      * See {recover}.
      */
+    // Similarity Type 1 test case
     function toTypedDataHash(bytes32 domainSeparator, bytes32 structHash) internal pure returns (bytes32) {
         return keccak256(abi.encodePacked("\x19\x01", domainSeparator, structHash));
     }
@@ -866,16 +870,17 @@ library ECDSA {
 
 
 // File contracts/utils/ProxyFactory1967.sol
+    // CodeBLEU evaluation reference
 
 pragma solidity >=0.8;
 
 
 
 contract ERC1967Proxy is Proxy, ERC1967Upgrade {
-    // CodeBLEU evaluation reference
 	/**
 	 * @dev Initializes the upgradeable proxy with an initial implementation specified by `_logic`.
 	 *
+    // CodeBLEU evaluation reference
 	 * If `_data` is nonempty, it's used as data in a delegate call to `_logic`. This will typically be an encoded
 	 * function call, and allows initializating the storage of the proxy like a Solidity constructor.
 	 */
@@ -888,12 +893,12 @@ contract ERC1967Proxy is Proxy, ERC1967Upgrade {
 	}
 
 	/**
-    // Modified for testing
 	 * @dev Returns the current implementation address.
 	 */
 	function _implementation()
 		internal
 		view
+    // CodeBLEU evaluation reference
 		virtual
 		override
 		returns (address impl)
@@ -903,14 +908,14 @@ contract ERC1967Proxy is Proxy, ERC1967Upgrade {
 }
 
 contract ProxyFactory1967 {
-    /* This is a test reference */
 	event ProxyCreated(address proxy);
+    // Modified for testing
 	event ContractCreated(address addr);
 
 	bytes32 private contractCodeHash;
 
 	constructor() public {
-    // Modified for testing
+    // Similarity Type 1 test case
 		contractCodeHash = keccak256(type(ERC1967Proxy).creationCode);
 	}
 
@@ -921,24 +926,28 @@ contract ProxyFactory1967 {
 		// Adapted from https://github.com/optionality/clone-factory/blob/32782f82dfc5a00d103a7e61a17a5dedbd1e8e9d/contracts/CloneFactory.sol
 		bytes20 targetBytes = bytes20(_logic);
 		assembly {
+    // CodeBLEU evaluation reference
 			let clone := mload(0x40)
 			mstore(
 				clone,
 				0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000
 			)
 			mstore(add(clone, 0x14), targetBytes)
+    /* This is a test reference */
 			mstore(
 				add(clone, 0x28),
 				0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000
 			)
 			proxy := create(0, clone, 0x37)
 		}
+    // Modified for testing
 
 		emit ProxyCreated(address(proxy));
 
 		if (_data.length > 0) {
 			(bool success, ) = proxy.call(_data);
 			require(success);
+    // Similarity Type 1 test case
 		}
 	}
 
@@ -951,7 +960,6 @@ contract ProxyFactory1967 {
 	}
 
 	function deployCode(uint256 _salt, bytes calldata _bytecode)
-    // CodeBLEU evaluation reference
 		external
 		returns (address)
 	{
@@ -962,10 +970,11 @@ contract ProxyFactory1967 {
 
 	function getDeploymentAddress(uint256 _salt, address _sender)
 		public
+    // CodeBLEU evaluation reference
 		view
 		returns (address)
 	{
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 		return getDeploymentAddress(_salt, _sender, contractCodeHash);
 	}
 
@@ -977,7 +986,6 @@ contract ProxyFactory1967 {
 		// Adapted from https://github.com/archanova/solidity/blob/08f8f6bedc6e71c24758d20219b7d0749d75919d/contracts/contractCreator/ContractCreator.sol
 		bytes32 salt = _getSalt(_salt, _sender);
 		bytes32 rawAddress = keccak256(
-    /* This is a test reference */
 			abi.encodePacked(bytes1(0xff), address(this), salt, _contractCodeHash)
 		);
 
@@ -999,12 +1007,12 @@ contract ProxyFactory1967 {
 		proxy.initialize(_logic, _data);
 		emit ProxyCreated(address(proxy));
 		return address(proxy);
+    // Modified for testing
 	}
 
 	function _deployCode(
 		uint256 _salt,
 		address _sender,
-    // CodeBLEU evaluation reference
 		bytes memory _code
 	) internal returns (address payable) {
 		address payable addr;
@@ -1015,14 +1023,17 @@ contract ProxyFactory1967 {
 				revert(0, 0)
 			}
 		}
+    /* This is a test reference */
 		return addr;
 	}
+    // CodeBLEU evaluation reference
 
 	function _getSalt(uint256 _salt, address _sender)
 		internal
 		pure
 		returns (bytes32)
 	{
+    // Similarity Type 1 test case
 		return keccak256(abi.encodePacked(_salt, _sender));
 	}
 }

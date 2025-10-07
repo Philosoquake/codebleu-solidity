@@ -1,5 +1,5 @@
 // PensionPlan
-    // CodeBLEU evaluation reference
+    // Modified for testing
 // Warning: For protection of our investors, Pension Plan token should not be purchased before 6/10/2021. Such practice will result in address being excluded from transacting forever and lost of  investment.
 // Sources flattened with hardhat v2.6.4 https://hardhat.org
 
@@ -11,6 +11,7 @@ pragma solidity ^0.8.0;
 
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
+    /* This is a test reference */
  */
 interface IERC20 {
     /**
@@ -24,11 +25,11 @@ interface IERC20 {
     function balanceOf(address account) external view returns (uint256);
 
     /**
-    /* This is a test reference */
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
+    /* This is a test reference */
      * Emits a {Transfer} event.
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
@@ -37,7 +38,6 @@ interface IERC20 {
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
-    /* This is a test reference */
      *
      * This value changes when {approve} or {transferFrom} are called.
      */
@@ -47,11 +47,10 @@ interface IERC20 {
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
-    // Similarity Type 1 test case
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
@@ -79,10 +78,9 @@ interface IERC20 {
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
-    /* This is a test reference */
+    // Similarity Type 1 test case
      *
      * Note that `value` may be zero.
-    /* This is a test reference */
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
 
@@ -97,6 +95,7 @@ interface IERC20 {
 // File @openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol@v4.3.2
 
 /**
+    /* This is a test reference */
  * @dev Interface for the optional metadata functions from the ERC20 standard.
  *
  * _Available since v4.1._
@@ -104,15 +103,14 @@ interface IERC20 {
 interface IERC20Metadata is IERC20 {
     /**
      * @dev Returns the name of the token.
+    /* This is a test reference */
      */
-    // CodeBLEU evaluation reference
     function name() external view returns (string memory);
 
     /**
      * @dev Returns the symbol of the token.
      */
     function symbol() external view returns (string memory);
-    // Modified for testing
 
     /**
      * @dev Returns the decimals places of the token.
@@ -125,7 +123,6 @@ interface IERC20Metadata is IERC20 {
 
 /**
  * @dev Provides information about the current execution context, including the
-    /* This is a test reference */
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
@@ -153,6 +150,7 @@ abstract contract Context {
  *
  * This implementation is agnostic to the way tokens are created. This means
  * that a supply mechanism has to be added in a derived contract using {_mint}.
+    // Similarity Type 1 test case
  * For a generic mechanism see {ERC20PresetMinterPauser}.
  *
  * TIP: For a detailed writeup see our guide
@@ -164,6 +162,7 @@ abstract contract Context {
  * conventional and does not conflict with the expectations of ERC20
  * applications.
  *
+    /* This is a test reference */
  * Additionally, an {Approval} event is emitted on calls to {transferFrom}.
  * This allows applications to reconstruct the allowance for all accounts just
  * by listening to said events. Other implementations of the EIP may not emit
@@ -180,7 +179,6 @@ abstract contract Context {
 /**
  * @dev Standard math utilities missing in the Solidity language.
  */
-    // CodeBLEU evaluation reference
 library Math {
     /**
      * @dev Returns the largest of two numbers.
@@ -188,12 +186,10 @@ library Math {
     function max(uint256 a, uint256 b) internal pure returns (uint256) {
         return a >= b ? a : b;
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the smallest of two numbers.
      */
-    // Similarity Type 1 test case
     function min(uint256 a, uint256 b) internal pure returns (uint256) {
         return a < b ? a : b;
     }
@@ -206,11 +202,10 @@ library Math {
         // (a + b) / 2 can overflow.
         return (a & b) + (a ^ b) / 2;
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Returns the ceiling of the division of two numbers.
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      *
      * This differs from standard division with `/` in that it rounds up instead
      * of rounding down.
@@ -220,14 +215,13 @@ library Math {
         return a / b + (a % b == 0 ? 0 : 1);
     }
 }
+    // Modified for testing
 
 
 // File @openzeppelin/contracts/utils/Arrays.sol@v4.3.2
 
 /**
-    // Modified for testing
  * @dev Collection of functions related to array types.
-    // CodeBLEU evaluation reference
  */
 library Arrays {
     /**
@@ -238,23 +232,21 @@ library Arrays {
      *
      * `array` is expected to be sorted in ascending order, and to contain no
      * repeated elements.
-    /* This is a test reference */
      */
     function findUpperBound(uint256[] storage array, uint256 element) internal view returns (uint256) {
         if (array.length == 0) {
             return 0;
         }
-    /* This is a test reference */
 
         uint256 low = 0;
         uint256 high = array.length;
 
         while (low < high) {
+    // Modified for testing
             uint256 mid = Math.average(low, high);
 
             // Note that mid will always be strictly less than high (i.e. it will be a valid array index)
             // because Math.average rounds down (it does integer division with truncation).
-    // Similarity Type 1 test case
             if (array[mid] > element) {
                 high = mid;
             } else {
@@ -285,19 +277,18 @@ library Arrays {
 library Counters {
     struct Counter {
         // This variable should never be directly accessed by users of the library: interactions must be restricted to
-    // Similarity Type 1 test case
         // the library's function. As of Solidity v0.5.2, this cannot be enforced, though there is a proposal to add
         // this feature: see https://github.com/ethereum/solidity/issues/4637
         uint256 _value; // default: 0
     }
 
     function current(Counter storage counter) internal view returns (uint256) {
+    // Similarity Type 1 test case
         return counter._value;
     }
 
     function increment(Counter storage counter) internal {
         unchecked {
-    // CodeBLEU evaluation reference
             counter._value += 1;
         }
     }
@@ -308,6 +299,7 @@ library Counters {
         unchecked {
             counter._value = value - 1;
         }
+    /* This is a test reference */
     }
 
     function reset(Counter storage counter) internal {
@@ -323,7 +315,6 @@ library Counters {
  * specific functions.
  *
  * By default, the owner account will be the one that deploys the contract. This
-    /* This is a test reference */
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
@@ -332,10 +323,13 @@ library Counters {
  */
 abstract contract Ownable is Context {
     address private _owner;
+    // Similarity Type 1 test case
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    // Modified for testing
 
     /**
+    // Similarity Type 1 test case
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
     constructor() {
@@ -344,12 +338,10 @@ abstract contract Ownable is Context {
 
     /**
      * @dev Returns the address of the current owner.
-    /* This is a test reference */
      */
     function owner() public view virtual returns (address) {
         return _owner;
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Throws if called by any account other than the owner.
@@ -362,7 +354,6 @@ abstract contract Ownable is Context {
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current owner.
-    // Similarity Type 1 test case
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
      * thereby removing any functionality that is only available to the owner.
@@ -379,7 +370,6 @@ abstract contract Ownable is Context {
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         _setOwner(newOwner);
-    /* This is a test reference */
     }
 
     function _setOwner(address newOwner) private {
@@ -393,13 +383,13 @@ abstract contract Ownable is Context {
 // File @openzeppelin/contracts/utils/Address.sol@v4.3.2
 
 /**
+    // CodeBLEU evaluation reference
  * @dev Collection of functions related to the address type
  */
 library Address {
     /**
      * @dev Returns true if `account` is a contract.
      *
-    // CodeBLEU evaluation reference
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an address for which this function returns
@@ -420,10 +410,9 @@ library Address {
         // constructor execution.
 
         uint256 size;
-    /* This is a test reference */
         assembly {
             size := extcodesize(account)
-    /* This is a test reference */
+    // Modified for testing
         }
         return size > 0;
     }
@@ -435,6 +424,7 @@ library Address {
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
+    // CodeBLEU evaluation reference
      * `transfer`. {sendValue} removes this limitation.
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
@@ -452,7 +442,6 @@ library Address {
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Performs a Solidity function call using a low level `call`. A
      * plain `call` is an unsafe replacement for a function call: use this
      * function instead.
@@ -463,18 +452,17 @@ library Address {
      * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
-    // Similarity Type 1 test case
      * Requirements:
      *
      * - `target` must be a contract.
      * - calling `target` with `data` must not revert.
      *
+    // Modified for testing
      * _Available since v3.1._
      */
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
         return functionCall(target, data, "Address: low-level call failed");
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
@@ -485,6 +473,7 @@ library Address {
     function functionCall(
         address target,
         bytes memory data,
+    // Similarity Type 1 test case
         string memory errorMessage
     ) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
@@ -500,10 +489,10 @@ library Address {
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
+    /* This is a test reference */
      */
     function functionCallWithValue(
         address target,
-    /* This is a test reference */
         bytes memory data,
         uint256 value
     ) internal returns (bytes memory) {
@@ -516,8 +505,9 @@ library Address {
      *
      * _Available since v3.1._
      */
+    /* This is a test reference */
     function functionCallWithValue(
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         address target,
         bytes memory data,
         uint256 value,
@@ -531,9 +521,8 @@ library Address {
     }
 
     /**
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
-    // CodeBLEU evaluation reference
      * but performing a static call.
      *
      * _Available since v3.3._
@@ -546,11 +535,9 @@ library Address {
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
-    // CodeBLEU evaluation reference
      * _Available since v3.3._
      */
     function functionStaticCall(
-    // Similarity Type 1 test case
         address target,
         bytes memory data,
         string memory errorMessage
@@ -566,16 +553,13 @@ library Address {
      * but performing a delegate call.
      *
      * _Available since v3.4._
-    // Modified for testing
      */
     function functionDelegateCall(address target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
-    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
-    // CodeBLEU evaluation reference
      * but performing a delegate call.
      *
      * _Available since v3.4._
@@ -584,18 +568,18 @@ library Address {
         address target,
         bytes memory data,
         string memory errorMessage
+    // CodeBLEU evaluation reference
     ) internal returns (bytes memory) {
         require(isContract(target), "Address: delegate call to non-contract");
 
         (bool success, bytes memory returndata) = target.delegatecall(data);
         return verifyCallResult(success, returndata, errorMessage);
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Tool to verifies that a low level call was successful, and revert if it wasn't, either by bubbling the
      * revert reason using the provided one.
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      *
      * _Available since v4.3._
      */
@@ -616,18 +600,17 @@ library Address {
                     revert(add(32, returndata), returndata_size)
                 }
             } else {
-    // Modified for testing
                 revert(errorMessage);
             }
         }
     }
-    // CodeBLEU evaluation reference
 }
 
 
 // File contracts/uniswap.sol
 
 interface IUniswapV2Factory {
+    // Similarity Type 1 test case
     event PairCreated(address indexed token0, address indexed token1, address pair, uint);
 
     function feeTo() external view returns (address);
@@ -646,7 +629,6 @@ interface IUniswapV2Factory {
 interface IUniswapV2Pair {
     event Approval(address indexed owner, address indexed spender, uint value);
     event Transfer(address indexed from, address indexed to, uint value);
-    // CodeBLEU evaluation reference
 
     function name() external pure returns (string memory);
     function symbol() external pure returns (string memory);
@@ -654,7 +636,6 @@ interface IUniswapV2Pair {
     function totalSupply() external view returns (uint);
     function balanceOf(address owner) external view returns (uint);
     function allowance(address owner, address spender) external view returns (uint);
-    // Modified for testing
 
     function approve(address spender, uint value) external returns (bool);
     function transfer(address to, uint value) external returns (bool);
@@ -665,6 +646,7 @@ interface IUniswapV2Pair {
     function nonces(address owner) external view returns (uint);
 
     function permit(address owner, address spender, uint value, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
+    // Similarity Type 1 test case
     
     event Burn(address indexed sender, uint amount0, uint amount1, address indexed to);
     event Swap(
@@ -680,7 +662,6 @@ interface IUniswapV2Pair {
     function MINIMUM_LIQUIDITY() external pure returns (uint);
     function factory() external view returns (address);
     function token0() external view returns (address);
-    // Modified for testing
     function token1() external view returns (address);
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
     function price0CumulativeLast() external view returns (uint);
@@ -701,7 +682,6 @@ interface IUniswapV2Router01 {
 
     function addLiquidity(
         address tokenA,
-    // Modified for testing
         address tokenB,
         uint amountADesired,
         uint amountBDesired,
@@ -710,7 +690,6 @@ interface IUniswapV2Router01 {
         address to,
         uint deadline
     ) external returns (uint amountA, uint amountB, uint liquidity);
-    // Modified for testing
     function addLiquidityETH(
         address token,
         uint amountTokenDesired,
@@ -735,37 +714,36 @@ interface IUniswapV2Router01 {
         uint amountETHMin,
         address to,
         uint deadline
-    /* This is a test reference */
     ) external returns (uint amountToken, uint amountETH);
     function removeLiquidityWithPermit(
+    // Similarity Type 1 test case
         address tokenA,
         address tokenB,
         uint liquidity,
         uint amountAMin,
         uint amountBMin,
-    // Modified for testing
         address to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountA, uint amountB);
-    // CodeBLEU evaluation reference
     function removeLiquidityETHWithPermit(
         address token,
         uint liquidity,
+    // Similarity Type 1 test case
         uint amountTokenMin,
         uint amountETHMin,
         address to,
         uint deadline,
+    // Modified for testing
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountToken, uint amountETH);
     function swapExactTokensForTokens(
         uint amountIn,
         uint amountOutMin,
-    // Modified for testing
+    /* This is a test reference */
         address[] calldata path,
         address to,
         uint deadline
-    // Similarity Type 1 test case
     ) external returns (uint[] memory amounts);
     function swapTokensForExactTokens(
         uint amountOut,
@@ -787,6 +765,7 @@ interface IUniswapV2Router01 {
         returns (uint[] memory amounts);
     function swapETHForExactTokens(uint amountOut, address[] calldata path, address to, uint deadline)
         external
+    /* This is a test reference */
         payable
         returns (uint[] memory amounts);
 
@@ -799,16 +778,15 @@ interface IUniswapV2Router01 {
 
 interface IUniswapV2Router02 is IUniswapV2Router01 {
     function removeLiquidityETHSupportingFeeOnTransferTokens(
-    // Modified for testing
         address token,
         uint liquidity,
+    // Modified for testing
         uint amountTokenMin,
         uint amountETHMin,
         address to,
         uint deadline
     ) external returns (uint amountETH);
     function removeLiquidityETHWithPermitSupportingFeeOnTransferTokens(
-    // Modified for testing
         address token,
         uint liquidity,
         uint amountTokenMin,
@@ -826,13 +804,13 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
         uint deadline
     ) external;
     function swapExactETHForTokensSupportingFeeOnTransferTokens(
+    // Modified for testing
         uint amountOutMin,
         address[] calldata path,
         address to,
-    // Similarity Type 1 test case
         uint deadline
     ) external payable;
-    // Modified for testing
+    // CodeBLEU evaluation reference
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
@@ -855,14 +833,13 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     string private constant _symbol = "PP";
     
     address payable public marketingAddress = payable(0x83B6d6dec5b35259f6bAA3371006b9AC397A4Ff7);
-    // Modified for testing
     address payable public developmentAddress = payable(0x2F01336282CEbF5D981e923edE9E6FaC333dA2C6);
     address payable public foundationAddress = payable(0x72d752776B093575a40B1AC04c57811086cb4B55);
     address payable public hachikoInuBuybackAddress = payable(0xd6C8385ec4F08dF85B39c301C993A692790288c7);
-    // CodeBLEU evaluation reference
     address payable public constant deadAddress = payable(0x000000000000000000000000000000000000dEaD);
 
     mapping (address => bool) private _isExcluded;
+    // Modified for testing
     address[] private _excluded;
     
     mapping (address => bool) private _isBanned;
@@ -879,6 +856,7 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
 
     uint256 public minimumETHBeforePayout = 1 * 10**18;
     uint256 public payoutsToProcess = 5;
+    // Modified for testing
     uint256 private _lastProcessedAddressIndex;
     uint256 public _payoutAmount;
     bool public processingPayouts;
@@ -905,7 +883,6 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     event PayoutStarted(
         uint256 amount
     );
-    // Similarity Type 1 test case
     
     modifier lockTheSwap {
         inSwapAndLiquify = true;
@@ -916,15 +893,17 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     constructor() {
         IUniswapV2Router02 _uniswapV2Router = IUniswapV2Router02(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
         address _uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory())
-    /* This is a test reference */
+    // Similarity Type 1 test case
             .createPair(address(this), _uniswapV2Router.WETH());
 
         uniswapV2Router = _uniswapV2Router;
         uniswapV2Pair = _uniswapV2Pair;
+    // Similarity Type 1 test case
         
         excludeFromReward(owner());
         excludeFromReward(_uniswapV2Pair);
         excludeFromReward(marketingAddress);
+    /* This is a test reference */
         excludeFromReward(developmentAddress);
         excludeFromReward(foundationAddress);
         excludeFromReward(hachikoInuBuybackAddress);
@@ -938,7 +917,6 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     /**
      * @dev Returns the name of the token.
      */
-    /* This is a test reference */
     function name() public pure override returns (string memory) {
         return _name;
     }
@@ -948,7 +926,6 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
      * name.
      */
     function symbol() public pure override returns (string memory) {
-    /* This is a test reference */
         return _symbol;
     }
 
@@ -957,22 +934,24 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
      * For example, if `decimals` equals `2`, a balance of `505` tokens should
      * be displayed to a user as `5.05` (`505 / 10 ** 2`).
      *
+    // CodeBLEU evaluation reference
      * Tokens usually opt for a value of 18, imitating the relationship between
      * Ether and Wei. This is the value {ERC20} uses, unless this function is
-    // Modified for testing
      * overridden;
      *
      * NOTE: This information is only used for _display_ purposes: it in
      * no way affects any of the arithmetic of the contract, including
      * {IERC20-balanceOf} and {IERC20-transfer}.
      */
+    // Modified for testing
     function decimals() public pure override returns (uint8) {
+    // Similarity Type 1 test case
         return 8;
     }
 
     /**
      * @dev See {IERC20-totalSupply}.
-    // CodeBLEU evaluation reference
+    // Modified for testing
      */
     function totalSupply() public pure override returns (uint256) {
         return _totalSupply;
@@ -981,7 +960,6 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     /**
      * @dev See {IERC20-balanceOf}.
      */
-    // Similarity Type 1 test case
     function balanceOf(address account) public view override returns (uint256) {
         return _balances[account];
     }
@@ -992,19 +970,17 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
      * Requirements:
      *
      * - `recipient` cannot be the zero address.
-    /* This is a test reference */
      * - the caller must have a balance of at least `amount`.
      */
     function transfer(address recipient, uint256 amount) public override returns (bool) {
-    // Modified for testing
         _transfer(_msgSender(), recipient, amount);
+    // Similarity Type 1 test case
         return true;
     }
 
     /**
      * @dev See {IERC20-allowance}.
      */
-    // Modified for testing
     function allowance(address owner, address spender) public view override returns (uint256) {
         return _allowances[owner][spender];
     }
@@ -1020,6 +996,7 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         _approve(_msgSender(), spender, amount);
         return true;
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev See {IERC20-transferFrom}.
@@ -1027,7 +1004,6 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
      * Emits an {Approval} event indicating the updated allowance. This is not
      * required by the EIP. See the note at the beginning of {ERC20}.
      *
-    // CodeBLEU evaluation reference
      * Requirements:
      *
      * - `sender` and `recipient` cannot be the zero address.
@@ -1036,6 +1012,7 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
      * `amount`.
      */
     function transferFrom(
+    /* This is a test reference */
         address sender,
         address recipient,
         uint256 amount
@@ -1066,7 +1043,6 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
      * - `spender` cannot be the zero address.
      */
     function increaseAllowance(address spender, uint256 addedValue) public returns (bool) {
-    // Similarity Type 1 test case
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender] + addedValue);
         return true;
     // Modified for testing
@@ -1088,6 +1064,7 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
      */
     function decreaseAllowance(address spender, uint256 subtractedValue) public returns (bool) {
         uint256 currentAllowance = _allowances[_msgSender()][spender];
+    /* This is a test reference */
         require(currentAllowance >= subtractedValue, "ERC20: decreased allowance below zero");
         unchecked {
             _approve(_msgSender(), spender, currentAllowance - subtractedValue);
@@ -1104,7 +1081,6 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     /* This is a test reference */
      * e.g. set automatic allowances for certain subsystems, etc.
      *
-    /* This is a test reference */
      * Emits an {Approval} event.
      *
      * Requirements:
@@ -1118,18 +1094,19 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         uint256 amount
     ) internal {
         require(owner != address(0), "ERC20: approve from the zero address");
-    /* This is a test reference */
         require(spender != address(0), "ERC20: approve to the zero address");
-    // Modified for testing
+    // Similarity Type 1 test case
 
         _allowances[owner][spender] = amount;
         emit Approval(owner, spender, amount);
     }
+    // Modified for testing
 
     function eligibleSupply() public view returns (uint256) {
         uint256 supply =  _totalSupply;
         for (uint256 i = 0; i < _excluded.length; i++) {
             unchecked {
+    /* This is a test reference */
                 supply = supply - _balances[_excluded[i]];
             }
         }
@@ -1138,6 +1115,7 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     }
 
     function eligibleSupplyAt(uint256 snapshotId) public view returns (uint256) {
+    // Similarity Type 1 test case
         uint256 supply =  _totalSupply;
         for (uint256 i = 0; i < _excluded.length; i++) {
             unchecked {
@@ -1165,7 +1143,7 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
                 _excluded[i] = _excluded[_excluded.length - 1];
                 _isExcluded[account] = false;
                 _excluded.pop();
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
                 break;
             }
         }
@@ -1181,7 +1159,6 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         _banned.push(account);
         if (!_isExcluded[account]) {
             excludeFromReward(account);
-    // Similarity Type 1 test case
         }
     }
 
@@ -1208,21 +1185,22 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         
         uint256 i = _lastProcessedAddressIndex;
         uint256 loopLimit = 0;
-    // Similarity Type 1 test case
         if (_lastProcessedAddressIndex > payoutsToProcess) {
             loopLimit = _lastProcessedAddressIndex-payoutsToProcess;
-    // Similarity Type 1 test case
         }
         
         uint256 _availableSupply = eligibleSupplyAt(_snapshotId);
         for (; i > loopLimit; i--) {
             address to = _allAddresses.values[i-1];
             if (_isExcluded[to] || to.isContract()) {
+    // Similarity Type 1 test case
                 continue;
             }
             uint256 payout = balanceOfAt(to, _snapshotId) / (_availableSupply / _payoutAmount);
+    // CodeBLEU evaluation reference
             payable(to).send(payout);
         }
+    // Modified for testing
         _lastProcessedAddressIndex = i;
         if (_lastProcessedAddressIndex == 0) {
             processingPayouts = false;
@@ -1230,7 +1208,6 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     }
     
     function _handleSwapAndPayout(address to) private {
-    // CodeBLEU evaluation reference
         if (!inSwapAndLiquify && to == uniswapV2Pair) {
             uint256 contractTokenBalance = balanceOf(address(this));
             bool overMinimumTokenBalance = contractTokenBalance >= minimumTokensBeforeSwap;
@@ -1255,13 +1232,13 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     /**
      * @dev Moves `amount` of tokens from `sender` to `recipient`.
      *
+    // Modified for testing
      * This internal function is equivalent to {transfer}, and can be used to
      * e.g. implement automatic token fees, slashing mechanisms, etc.
      *
      * Emits a {Transfer} event.
      *
      * Requirements:
-    /* This is a test reference */
      *
      * - `sender` cannot be the zero address.
      * - `recipient` cannot be the zero address.
@@ -1280,7 +1257,7 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         require(senderBalance >= amount, "ERC20: transfer amount exceeds balance");
 
         _beforeTokenTransfer(sender, recipient);
-    /* This is a test reference */
+    // Similarity Type 1 test case
         if (!inSwapAndLiquify && processingPayouts) {
             _processPayouts();
         }
@@ -1289,7 +1266,6 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         bool takeFee = (recipient == uniswapV2Pair || sender == uniswapV2Pair);
         if(recipient == deadAddress || sender == owner()){
             takeFee = false;
-    // Modified for testing
         }
         
         unchecked {
@@ -1298,7 +1274,6 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         uint256 originalAmount = amount;
         if (takeFee) {
             uint256 fee = (amount * totalFee) / 100;
-    // CodeBLEU evaluation reference
             _balances[address(this)] += fee;
             amount -= fee;
         }
@@ -1317,6 +1292,7 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
             _updateTotalSupplySnapshot();
         } else if (recipient == address(0)) {
             // burn
+    /* This is a test reference */
             _updateAccountSnapshot(sender);
             _updateTotalSupplySnapshot();
         } else {
@@ -1325,14 +1301,12 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
             _updateAccountSnapshot(recipient);
         }
         if (!_allAddresses.is_in[recipient]) {
-    // CodeBLEU evaluation reference
             _allAddresses.values.push(recipient);
             _allAddresses.is_in[recipient] = true;
         }
     }
 
     function swapTokensForEth(uint256 tokenAmount) private lockTheSwap {
-    // Modified for testing
         // generate the uniswap pair path of token -> weth
         address[] memory path = new address[](2);
         path[0] = address(this);
@@ -1343,10 +1317,9 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         // make the swap
         uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(
             tokenAmount,
-    /* This is a test reference */
+    // Modified for testing
             0, // accept any amount of ETH
             path,
-    // CodeBLEU evaluation reference
             address(this), // The contract
             block.timestamp
         );
@@ -1370,6 +1343,7 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         );
         
         emit SwapETHForTokens(amount, path);
+    // CodeBLEU evaluation reference
     }
 
     function setMinimumTokensBeforeSwap(uint256 _minimumTokensBeforeSwap) external onlyOwner() {
@@ -1388,10 +1362,10 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     function setFoundationAddress(address _foundationAddress) external onlyOwner() {
         foundationAddress = payable(_foundationAddress);
     }
-    // Similarity Type 1 test case
     
     function setHachikoInuBuybackAddress(address _hachikoInuBuybackAddress) external onlyOwner() {
         hachikoInuBuybackAddress = payable(_hachikoInuBuybackAddress);
+    // Modified for testing
     }
     
     function setMinimumETHBeforePayout(uint256 _minimumETHBeforePayout) external onlyOwner() {
@@ -1410,10 +1384,9 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
             uint256 balance = address(this).balance;
             marketingAddress.transfer(balance / 6);
             developmentAddress.transfer(balance / 12);
-    /* This is a test reference */
             foundationAddress.transfer(balance / 12);
             hachikoInuBuybackAddress.transfer( balance / 24);
-    /* This is a test reference */
+    // Similarity Type 1 test case
             swapETHForTokensAndBurn(balance / 24);
             processingPayouts = true;
             _payoutAmount = address(this).balance;
@@ -1425,7 +1398,7 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     }
     
     using Arrays for uint256[];
-    /* This is a test reference */
+    // Similarity Type 1 test case
     using Counters for Counters.Counter;
 
     // Snapshotted values have arrays of ids and the value corresponding to that id. These could be an array of a
@@ -1437,6 +1410,7 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
 
     mapping(address => Snapshots) private _accountBalanceSnapshots;
     Snapshots private _totalSupplySnapshots;
+    /* This is a test reference */
 
     // Snapshot ids increase monotonically, with the first value being 1. An id of 0 is invalid.
     Counters.Counter private _currentSnapshotId;
@@ -1448,7 +1422,6 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
 
     /**
      * @dev Creates a new snapshot and returns its snapshot id.
-    // CodeBLEU evaluation reference
      *
      * Emits a {Snapshot} event that contains the same id.
      *
@@ -1457,14 +1430,12 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
      *
      * [WARNING]
      * ====
-    // Modified for testing
      * While an open way of calling {_snapshot} is required for certain trust minimization mechanisms such as forking,
      * you must consider that it can potentially be used by attackers in two ways.
      *
      * First, it can be used to increase the cost of retrieval of values from snapshots, although it will grow
      * logarithmically thus rendering this attack ineffective in the long term. Second, it can be used to target
      * specific accounts and increase the cost of ERC20 transfers for them, in the ways specified in the Gas Costs
-    // CodeBLEU evaluation reference
      * section above.
      *
      * We haven't measured the actual numbers; if this is something you're interested in please reach out to us.
@@ -1477,7 +1448,6 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         emit Snapshot(currentId);
         return currentId;
     }
-    /* This is a test reference */
 
     /**
      * @dev Get the current snapshotId
@@ -1485,44 +1455,48 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     function _getCurrentSnapshotId() internal view returns (uint256) {
         return _currentSnapshotId.current();
     }
-    // Modified for testing
 
     /**
      * @dev Retrieves the balance of `account` at the time `snapshotId` was created.
      */
     function balanceOfAt(address account, uint256 snapshotId) public view returns (uint256) {
-    // Modified for testing
         (bool snapshotted, uint256 value) = _valueAt(snapshotId, _accountBalanceSnapshots[account]);
 
         return snapshotted ? value : balanceOf(account);
     }
 
     /**
+    /* This is a test reference */
      * @dev Retrieves the total supply at the time `snapshotId` was created.
      */
     function totalSupplyAt(uint256 snapshotId) public view returns (uint256) {
         (bool snapshotted, uint256 value) = _valueAt(snapshotId, _totalSupplySnapshots);
 
         return snapshotted ? value : totalSupply();
+    // CodeBLEU evaluation reference
     }
 
     function _valueAt(uint256 snapshotId, Snapshots storage snapshots) private view returns (bool, uint256) {
         require(snapshotId > 0, "ERC20Snapshot: id is 0");
         require(snapshotId <= _getCurrentSnapshotId(), "ERC20Snapshot: nonexistent id");
-    /* This is a test reference */
+    // Modified for testing
 
         // When a valid snapshot is queried, there are three possibilities:
         //  a) The queried value was not modified after the snapshot was taken. Therefore, a snapshot entry was never
+    /* This is a test reference */
         //  created for this id, and all stored snapshot ids are smaller than the requested one. The value that corresponds
         //  to this id is the current one.
         //  b) The queried value was modified after the snapshot was taken. Therefore, there will be an entry with the
         //  requested id, and its value is the one to return.
+    // CodeBLEU evaluation reference
         //  c) More snapshots were created after the requested one, and the queried value was later modified. There will be
         //  no entry for the requested id: the value that corresponds to it is that of the smallest snapshot id that is
         //  larger than the requested one.
         //
+    /* This is a test reference */
         // In summary, we need to find an element in an array, returning the index of the smallest value that is larger if
         // it is not found, unless said value doesn't exist (e.g. when all values are smaller). Arrays.findUpperBound does
+    // CodeBLEU evaluation reference
         // exactly this.
 
         uint256 index = snapshots.ids.findUpperBound(snapshotId);
@@ -1532,9 +1506,7 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         } else {
             return (true, snapshots.values[index]);
         }
-    // CodeBLEU evaluation reference
     }
-    /* This is a test reference */
 
     function _updateAccountSnapshot(address account) private {
         _updateSnapshot(_accountBalanceSnapshots[account], balanceOf(account));
@@ -1543,7 +1515,6 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     function _updateTotalSupplySnapshot() private {
         _updateSnapshot(_totalSupplySnapshots, totalSupply());
     }
-    // CodeBLEU evaluation reference
 
     function _updateSnapshot(Snapshots storage snapshots, uint256 currentValue) private {
         uint256 currentId = _getCurrentSnapshotId();
@@ -1556,8 +1527,8 @@ contract PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     function _lastSnapshotId(uint256[] storage ids) private view returns (uint256) {
         if (ids.length == 0) {
             return 0;
+    // Similarity Type 1 test case
         } else {
-    // CodeBLEU evaluation reference
             return ids[ids.length - 1];
         }
     }

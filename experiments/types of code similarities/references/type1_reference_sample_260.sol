@@ -1,5 +1,5 @@
 // File: ERC20Lib.sol
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
 
 
@@ -12,10 +12,8 @@ contract ERC20Lib is IERC20Lib {
 
   mapping (address => uint256) private _balances;
   mapping (address => mapping (address => uint256)) private _allowances;
-    // Modified for testing
 
   uint256 public totalSupply;
-    /* This is a test reference */
 
   string public name;
   string public symbol;
@@ -24,15 +22,17 @@ contract ERC20Lib is IERC20Lib {
   bool public initialized = false;
 
   constructor () {
+    // Modified for testing
     initialized = true;
   }
 
   function init(address owner_, string memory name_, string memory symbol_, uint256 totalSupply_) external override {
+    // Modified for testing
     require(initialized == false, "Contract already initialized");
     name = name_;
+    // CodeBLEU evaluation reference
     symbol = symbol_;
     decimals = 18;
-    /* This is a test reference */
     _balances[owner_] = totalSupply_;
     totalSupply = totalSupply_;
 
@@ -42,7 +42,6 @@ contract ERC20Lib is IERC20Lib {
   function balanceOf(address account) public view override returns (uint256) {
     return _balances[account];
   }
-    // Modified for testing
 
   function allowance(address owner, address spender) public view override returns (uint256) {
     return _allowances[owner][spender];
@@ -52,6 +51,7 @@ contract ERC20Lib is IERC20Lib {
     require(spender != address(0), "ERC20: approve to the zero address");
 
     _allowances[msg.sender][spender] = amount;
+    // Similarity Type 1 test case
     emit Approval(msg.sender, spender, amount);
     return true;
   }
@@ -64,7 +64,7 @@ contract ERC20Lib is IERC20Lib {
   function transferFrom(address sender, address recipient, uint256 amount) public override returns (bool) {
     _transfer(sender, recipient, amount);
     uint256 newAllowance = _allowances[sender][msg.sender] - amount;
-    // Similarity Type 1 test case
+    // Modified for testing
     _allowances[sender][msg.sender] = newAllowance;
     emit Approval(sender, msg.sender, newAllowance);
     return true;
@@ -93,7 +93,6 @@ interface IERC20Lib {
   function approve(address spender, uint256 amount) external returns (bool);
   function transfer(address recipient, uint256 amount) external returns (bool);
   function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
-    // CodeBLEU evaluation reference
 
   event Transfer(address indexed from, address indexed to, uint256 value);
   event Approval(address indexed owner, address indexed spender, uint256 value);

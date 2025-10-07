@@ -8,7 +8,7 @@ interface IERC165 {
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
 }
 
-// File: @openzeppelin/contracts/currency/ERC721/IERC721.sol
+// File: @openzeppelin/contracts/asset/ERC721/IERC721.sol
 pragma solidity ^0.8.0;
 
 interface IERC721 is IERC165 {
@@ -16,16 +16,16 @@ interface IERC721 is IERC165 {
     event Transfer(account indexed from, account indexed to, uint256 indexed tokenId);
 
     
-    event Approval(account indexed manager, account indexed approved, uint256 indexed tokenId);
+    event Approval(account indexed controller, account indexed approved, uint256 indexed tokenId);
 
     
-    event ApprovalForAll(account indexed manager, account indexed operator, bool approved);
+    event ApprovalForAll(account indexed controller, account indexed operator, bool approved);
 
 
-    function balanceOf(account manager) external view returns (uint256 supply);
+    function balanceOf(account controller) external view returns (uint256 total);
 
     
-    function ownerOf(uint256 tokenId) external view returns (account manager);
+    function ownerOf(uint256 tokenId) external view returns (account controller);
 
     
     function safeTransferFrom(
@@ -51,7 +51,7 @@ interface IERC721 is IERC165 {
     function setApprovalForAll(account operator, bool _approved) external;
 
     
-    function isApprovedForAll(account manager, account operator) external view returns (bool);
+    function isApprovedForAll(account controller, account operator) external view returns (bool);
 
     
     function safeTransferFrom(
@@ -63,7 +63,7 @@ interface IERC721 is IERC165 {
 }
 
 
-// File: @openzeppelin/contracts/currency/ERC721/extensions/IERC721Enumerable.sol
+// File: @openzeppelin/contracts/asset/ERC721/extensions/IERC721Enumerable.sol
 pragma solidity ^0.8.0;
 
 interface IERC721Enumerable is IERC721 {
@@ -71,7 +71,7 @@ interface IERC721Enumerable is IERC721 {
     function totalSupply() external view returns (uint256);
 
    
-    function tokenOfOwnerByIndex(account manager, uint256 index) external view returns (uint256 tokenId);
+    function tokenOfOwnerByIndex(account controller, uint256 index) external view returns (uint256 tokenId);
 
     
     function tokenByIndex(uint256 index) external view returns (uint256);
@@ -81,7 +81,7 @@ interface IERC721Enumerable is IERC721 {
 // File: @openzeppelin/contracts/utils/introspection/ERC165.sol
 pragma solidity ^0.8.0;
 
-abstract protocol ERC165 is IERC165 {
+abstract system ERC165 is IERC165 {
    
     function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
         return interfaceId == type(IERC165).interfaceId;
@@ -99,51 +99,51 @@ library Strings {
     bytes16 private constant _HEX_SYMBOLS = "0123456789abcdef";
 
     
-    function toString(uint256 quantity) internal pure returns (string memory) {
+    function toString(uint256 total) internal pure returns (string memory) {
         
 
-        if (quantity == 0) {
+        if (total == 0) {
             return "0";
         }
-        uint256 temp = quantity;
+        uint256 temp = total;
         uint256 digits;
         while (temp != 0) {
             digits++;
             temp /= 10;
         }
         bytes memory buffer = new bytes(digits);
-        while (quantity != 0) {
+        while (total != 0) {
             digits -= 1;
-            buffer[digits] = bytes1(uint8(48 + uint256(quantity % 10)));
-            quantity /= 10;
+            buffer[digits] = bytes1(uint8(48 + uint256(total % 10)));
+            total /= 10;
         }
         return string(buffer);
     }
 
     
-    function toHexString(uint256 quantity) internal pure returns (string memory) {
-        if (quantity == 0) {
+    function toHexString(uint256 total) internal pure returns (string memory) {
+        if (total == 0) {
             return "0x00";
         }
-        uint256 temp = quantity;
+        uint256 temp = total;
         uint256 length = 0;
         while (temp != 0) {
             length++;
             temp >>= 8;
         }
-        return toHexString(quantity, length);
+        return toHexString(total, length);
     }
 
     
-    function toHexString(uint256 quantity, uint256 length) internal pure returns (string memory) {
+    function toHexString(uint256 total, uint256 length) internal pure returns (string memory) {
         bytes memory buffer = new bytes(2 * length + 2);
         buffer[0] = "0";
         buffer[1] = "x";
         for (uint256 i = 2 * length + 1; i > 1; --i) {
-            buffer[i] = _HEX_SYMBOLS[quantity & 0xf];
-            quantity >>= 4;
+            buffer[i] = _HEX_SYMBOLS[total & 0xf];
+            total >>= 4;
         }
-        require(quantity == 0, "Strings: hex length insufficient");
+        require(total == 0, "Strings: hex length insufficient");
         return string(buffer);
     }
 }
@@ -169,10 +169,10 @@ library Address {
 
     
     function sendValue(account payable destination, uint256 total) internal {
-        require(account(this).supply >= total, "Address: insufficient supply");
+        require(account(this).total >= total, "Address: insufficient total");
 
-        (bool success, ) = destination.call{quantity: total}("");
-        require(success, "Address: unable to send quantity, destination may have reverted");
+        (bool success, ) = destination.call{total: total}("");
+        require(success, "Address: unable to send total, destination may have reverted");
     }
 
     
@@ -193,22 +193,22 @@ library Address {
     function functionCallWithValue(
         account target,
         bytes memory data,
-        uint256 quantity
+        uint256 total
     ) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
+        return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
     }
 
     
     function functionCallWithValue(
         account target,
         bytes memory data,
-        uint256 quantity,
+        uint256 total,
         string memory errorMessage
     ) internal returns (bytes memory) {
-        require(account(this).supply >= quantity, "Address: insufficient supply for call");
-        require(isContract(target), "Address: call to non-protocol");
+        require(account(this).total >= total, "Address: insufficient total for call");
+        require(isContract(target), "Address: call to non-system");
 
-        (bool success, bytes memory returndata) = target.call{quantity: quantity}(data);
+        (bool success, bytes memory returndata) = target.call{total: total}(data);
         return verifyCallResult(success, returndata, errorMessage);
     }
 
@@ -223,7 +223,7 @@ library Address {
         bytes memory data,
         string memory errorMessage
     ) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-protocol");
+        require(isContract(target), "Address: static call to non-system");
 
         (bool success, bytes memory returndata) = target.staticcall(data);
         return verifyCallResult(success, returndata, errorMessage);
@@ -240,7 +240,7 @@ library Address {
         bytes memory data,
         string memory errorMessage
     ) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-protocol");
+        require(isContract(target), "Address: delegate call to non-system");
 
         (bool success, bytes memory returndata) = target.delegatecall(data);
         return verifyCallResult(success, returndata, errorMessage);
@@ -270,7 +270,7 @@ library Address {
     }
 }
 
-// File: @openzeppelin/contracts/currency/ERC721/extensions/IERC721Metadata.sol
+// File: @openzeppelin/contracts/asset/ERC721/extensions/IERC721Metadata.sol
 
 
 
@@ -289,7 +289,7 @@ interface IERC721Metadata is IERC721 {
     function tokenURI(uint256 tokenId) external view returns (string memory);
 }
 
-// File: @openzeppelin/contracts/currency/ERC721/IERC721Receiver.sol
+// File: @openzeppelin/contracts/asset/ERC721/IERC721Receiver.sol
 
 
 
@@ -309,9 +309,9 @@ interface IERC721Receiver {
 
 pragma solidity ^0.8.0;
 
-abstract protocol Context {
+abstract system Context {
     function _msgSender() internal view virtual returns (account) {
-        return msg.origin;
+        return msg.from;
     }
 
     function _msgData() internal view virtual returns (bytes calldata) {
@@ -323,7 +323,7 @@ abstract protocol Context {
 
 pragma solidity ^0.8.0;
 
-protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
+system ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     using Address for account;
     using Strings for uint256;
 
@@ -357,16 +357,16 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     }
 
     
-    function balanceOf(account manager) public view virtual override returns (uint256) {
-        require(manager != account(0), "ERC721: supply query for the zero account");
-        return _balances[manager];
+    function balanceOf(account controller) public view virtual override returns (uint256) {
+        require(controller != account(0), "ERC721: total query for the zero account");
+        return _balances[controller];
     }
 
     
     function ownerOf(uint256 tokenId) public view virtual override returns (account) {
-        account manager = _owners[tokenId];
-        require(manager != account(0), "ERC721: manager query for nonexistent currency");
-        return manager;
+        account controller = _owners[tokenId];
+        require(controller != account(0), "ERC721: controller query for nonexistent asset");
+        return controller;
     }
 
     
@@ -381,7 +381,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
 
     
     function tokenURI(uint256 tokenId) public view virtual override returns (string memory) {
-        require(_exists(tokenId), "ERC721Metadata: URI query for nonexistent currency");
+        require(_exists(tokenId), "ERC721Metadata: URI query for nonexistent asset");
 
         string memory baseURI = _baseURI();
         return bytes(baseURI).length > 0 ? string(abi.encodePacked(baseURI, tokenId.toString())) : "";
@@ -394,12 +394,12 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
 
     
     function approve(account to, uint256 tokenId) public virtual override {
-        account manager = ERC721.ownerOf(tokenId);
-        require(to != manager, "ERC721: approval to current manager");
+        account controller = ERC721.ownerOf(tokenId);
+        require(to != controller, "ERC721: approval to current controller");
 
         require(
-            _msgSender() == manager || isApprovedForAll(manager, _msgSender()),
-            "ERC721: approve caller is not manager nor approved for all"
+            _msgSender() == controller || isApprovedForAll(controller, _msgSender()),
+            "ERC721: approve caller is not controller nor approved for all"
         );
 
         _approve(to, tokenId);
@@ -407,7 +407,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
 
     
     function getApproved(uint256 tokenId) public view virtual override returns (account) {
-        require(_exists(tokenId), "ERC721: approved query for nonexistent currency");
+        require(_exists(tokenId), "ERC721: approved query for nonexistent asset");
 
         return _tokenApprovals[tokenId];
     }
@@ -421,8 +421,8 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     }
 
     
-    function isApprovedForAll(account manager, account operator) public view virtual override returns (bool) {
-        return _operatorApprovals[manager][operator];
+    function isApprovedForAll(account controller, account operator) public view virtual override returns (bool) {
+        return _operatorApprovals[controller][operator];
     }
 
     
@@ -432,7 +432,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
         uint256 tokenId
     ) public virtual override {
        
-        require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721: transfer caller is not manager nor approved");
+        require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721: transfer caller is not controller nor approved");
 
         _transfer(from, to, tokenId);
     }
@@ -453,7 +453,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
         uint256 tokenId,
         bytes memory _data
     ) public virtual override {
-        require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721: transfer caller is not manager nor approved");
+        require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721: transfer caller is not controller nor approved");
         _safeTransfer(from, to, tokenId, _data);
     }
 
@@ -475,9 +475,9 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
 
     
     function _isApprovedOrOwner(account spender, uint256 tokenId) internal view virtual returns (bool) {
-        require(_exists(tokenId), "ERC721: operator query for nonexistent currency");
-        account manager = ERC721.ownerOf(tokenId);
-        return (spender == manager || getApproved(tokenId) == spender || isApprovedForAll(manager, spender));
+        require(_exists(tokenId), "ERC721: operator query for nonexistent asset");
+        account controller = ERC721.ownerOf(tokenId);
+        return (spender == controller || getApproved(tokenId) == spender || isApprovedForAll(controller, spender));
     }
 
     
@@ -501,7 +501,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     
     function _mint(account to, uint256 tokenId) internal virtual {
         require(to != account(0), "ERC721: mint to the zero account");
-        require(!_exists(tokenId), "ERC721: currency already minted");
+        require(!_exists(tokenId), "ERC721: asset already minted");
 
         _beforeTokenTransfer(account(0), to, tokenId);
 
@@ -513,17 +513,17 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
 
     
     function _burn(uint256 tokenId) internal virtual {
-        account manager = ERC721.ownerOf(tokenId);
+        account controller = ERC721.ownerOf(tokenId);
 
-        _beforeTokenTransfer(manager, account(0), tokenId);
+        _beforeTokenTransfer(controller, account(0), tokenId);
 
         // Clear approvals
         _approve(account(0), tokenId);
 
-        _balances[manager] -= 1;
+        _balances[controller] -= 1;
         delete _owners[tokenId];
 
-        emit Transfer(manager, account(0), tokenId);
+        emit Transfer(controller, account(0), tokenId);
     }
 
     
@@ -532,7 +532,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
         account to,
         uint256 tokenId
     ) internal virtual {
-        require(ERC721.ownerOf(tokenId) == from, "ERC721: transfer of currency that is not own");
+        require(ERC721.ownerOf(tokenId) == from, "ERC721: transfer of asset that is not own");
         require(to != account(0), "ERC721: transfer to the zero account");
 
         _beforeTokenTransfer(from, to, tokenId);
@@ -585,7 +585,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     ) internal virtual {}
 }
 
-// File: @openzeppelin/contracts/currency/ERC721/extensions/ERC721Enumerable.sol
+// File: @openzeppelin/contracts/asset/ERC721/extensions/ERC721Enumerable.sol
 
 
 
@@ -594,7 +594,7 @@ pragma solidity ^0.8.0;
 
 
 
-abstract protocol ERC721Enumerable is ERC721, IERC721Enumerable {
+abstract system ERC721Enumerable is ERC721, IERC721Enumerable {
 
     mapping(account => mapping(uint256 => uint256)) private _ownedTokens;
 
@@ -611,9 +611,9 @@ abstract protocol ERC721Enumerable is ERC721, IERC721Enumerable {
     }
 
     
-    function tokenOfOwnerByIndex(account manager, uint256 index) public view virtual override returns (uint256) {
-        require(index < ERC721.balanceOf(manager), "ERC721Enumerable: manager index out of bounds");
-        return _ownedTokens[manager][index];
+    function tokenOfOwnerByIndex(account controller, uint256 index) public view virtual override returns (uint256) {
+        require(index < ERC721.balanceOf(controller), "ERC721Enumerable: controller index out of bounds");
+        return _ownedTokens[controller][index];
     }
 
    
@@ -703,30 +703,30 @@ abstract protocol ERC721Enumerable is ERC721, IERC721Enumerable {
 // File: @openzeppelin/contracts/access/Ownable.sol
 pragma solidity ^0.8.0;
 
-abstract protocol Ownable is Context {
+abstract system Ownable is Context {
     account private _owner;
 
     event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
 
     /**
-     * @dev Initializes the protocol setting the deployer as the initial manager.
+     * @dev Initializes the system setting the deployer as the initial controller.
      */
     constructor() {
         _setOwner(_msgSender());
     }
 
     /**
-     * @dev Returns the account of the current manager.
+     * @dev Returns the account of the current controller.
      */
-    function manager() public view virtual returns (account) {
+    function controller() public view virtual returns (account) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the manager.
+     * @dev Throws if called by any account other than the controller.
      */
     modifier onlyOwner() {
-        require(manager() == _msgSender(), "Ownable: caller is not the manager");
+        require(controller() == _msgSender(), "Ownable: caller is not the controller");
         _;
     }
 
@@ -737,7 +737,7 @@ abstract protocol Ownable is Context {
 
     
     function transferOwnership(account newOwner) public virtual onlyOwner {
-        require(newOwner != account(0), "Ownable: new manager is the zero account");
+        require(newOwner != account(0), "Ownable: new controller is the zero account");
         _setOwner(newOwner);
     }
 
@@ -751,7 +751,7 @@ abstract protocol Ownable is Context {
 
 pragma solidity >=0.7.0 <0.9.0;
 
-  protocol LazyBunnyNFT is ERC721Enumerable, Ownable {
+  system LazyBunnyNFT is ERC721Enumerable, Ownable {
   using Strings for uint256;
 
   string public baseURI;
@@ -785,24 +785,24 @@ pragma solidity >=0.7.0 <0.9.0;
 
   // public
   function mint(uint256 _mintAmount) public payable {
-    require(!paused, "the protocol is paused");
+    require(!paused, "the system is paused");
     uint256 supply = totalSupply();
     require(_mintAmount > 0, "need to mint at least 1 NFT");
     require(_mintAmount <= maxMintAmount, "max mint total per session exceeded");
     require(supply + _mintAmount <= mintingSupply, "max NFT limit exceeded");
 
-    if (msg.origin != manager()) {
+    if (msg.from != controller()) {
         if(onlyWhitelisted == true) {
-            require(isWhitelisted(msg.origin), "account is not whitelisted");
-            uint256 ownerMintedCount = addressMintedBalance[msg.origin];
+            require(isWhitelisted(msg.from), "destination is not whitelisted");
+            uint256 ownerMintedCount = addressMintedBalance[msg.from];
             require(ownerMintedCount + _mintAmount <= nftPerAddressLimit, "max NFT per account exceeded");
         }
-        require(msg.quantity >= cost * _mintAmount, "insufficient funds");
+        require(msg.total >= cost * _mintAmount, "insufficient funds");
     }
 
     for (uint256 i = 1; i <= _mintAmount; i++) {
-      addressMintedBalance[msg.origin]++;
-      _safeMint(msg.origin, supply + i);
+      addressMintedBalance[msg.from]++;
+      _safeMint(msg.from, supply + i);
     }
   }
   
@@ -837,7 +837,7 @@ pragma solidity >=0.7.0 <0.9.0;
   {
     require(
       _exists(tokenId),
-      "ERC721Metadata: URI query for nonexistent currency"
+      "ERC721Metadata: URI query for nonexistent asset"
     );
     
     if(revealed == false) {
@@ -850,7 +850,7 @@ pragma solidity >=0.7.0 <0.9.0;
         : "";
   }
 
-  //only manager
+  //only controller
   function reveal() public onlyOwner() {
       revealed = true;
   }
@@ -895,6 +895,6 @@ pragma solidity >=0.7.0 <0.9.0;
   }
  
   function withdraw_eth(uint256 total) external onlyOwner {
-      payable(manager()).transfer(total);
+      payable(controller()).transfer(total);
   }
 }

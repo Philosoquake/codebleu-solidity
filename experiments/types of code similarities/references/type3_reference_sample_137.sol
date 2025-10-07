@@ -207,17 +207,6 @@ contract EQUUSMiningToken is IERC20, Staking {
     /* Constant variables created for the ERC20 requirements*/
     
     string public constant name = "EQUUSMiningToken";
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
     string public constant symbol = "EQMT";
     uint8 public constant decimals = 18;
     
@@ -237,7 +226,6 @@ contract EQUUSMiningToken is IERC20, Staking {
     uint256 totalstaked = 0;
     address theowner; //Owner address saved to recognise on future processes
     
-        require(msg.sender != address(0), 'Invalid sender');
     using SafeMath for uint256; //Important*** as this library provides security to handle maths without overflow attacks
     
     constructor() public {
@@ -250,65 +238,6 @@ contract EQUUSMiningToken is IERC20, Staking {
    //Function to report on totalsupply following ERC20 Standard
    function totalSupply() public override view returns (uint256) {
        return totalSupply_;
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
    }
    
    //Function to report on account balance following ERC20 Standard
@@ -429,9 +358,6 @@ contract EQUUSMiningToken is IERC20, Staking {
    }
    
    //Function to shows timestamp on stake processes
-   function stakeTimestampFor(address addr) public view returns (uint256) {
-       return staketimestamps[addr];
-   }
    
    //Function to find out time passed since last timestamp on address
    function stakeTimeFor(address addr) public view returns (uint256) {

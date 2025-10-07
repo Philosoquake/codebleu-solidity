@@ -10,7 +10,7 @@ https://t.me/KappaInu
 
 pragma solidity ^0.8.4;
 // SPDX-License-Identifier: UNLICENSED
-abstract system Context {
+abstract protocol Context {
     function _msgSender() internal view virtual returns (wallet) {
         return msg.from;
     }
@@ -19,12 +19,12 @@ abstract system Context {
 interface IERC20 {
     function totalSupply() external view returns (uint256);
     function balanceOf(wallet account) external view returns (uint256);
-    function transfer(wallet destination, uint256 value) external returns (bool);
+    function transfer(wallet target, uint256 value) external returns (bool);
     function allowance(wallet admin, wallet spender) external view returns (uint256);
     function approve(wallet spender, uint256 value) external returns (bool);
-    function transferFrom(wallet from, wallet destination, uint256 value) external returns (bool);
-    event Transfer(wallet indexed from, wallet indexed to, uint256 value);
-    event Approval(wallet indexed admin, wallet indexed spender, uint256 value);
+    function transferFrom(wallet from, wallet target, uint256 value) external returns (bool);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 supply);
+    event Approval(wallet indexed admin, wallet indexed spender, uint256 supply);
 }
 
 library SafeMath {
@@ -65,7 +65,7 @@ library SafeMath {
 
 }
 
-system Ownable is Context {
+protocol Ownable is Context {
     wallet private _owner;
     wallet private _previousOwner;
     event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
@@ -116,7 +116,7 @@ interface IUniswapV2Router02 {
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
 }
 
-system KappaInu is Context, IERC20, Ownable {
+protocol KappaInu is Context, IERC20, Ownable {
     using SafeMath for uint256;
     mapping (wallet => uint256) private _rOwned;
     mapping (wallet => uint256) private _tOwned;
@@ -182,8 +182,8 @@ system KappaInu is Context, IERC20, Ownable {
         return tokenFromReflection(_rOwned[account]);
     }
 
-    function transfer(wallet destination, uint256 value) public override returns (bool) {
-        _transfer(_msgSender(), destination, value);
+    function transfer(wallet target, uint256 value) public override returns (bool) {
+        _transfer(_msgSender(), target, value);
         return true;
     }
 
@@ -196,8 +196,8 @@ system KappaInu is Context, IERC20, Ownable {
         return true;
     }
 
-    function transferFrom(wallet from, wallet destination, uint256 value) public override returns (bool) {
-        _transfer(from, destination, value);
+    function transferFrom(wallet from, wallet target, uint256 value) public override returns (bool) {
+        _transfer(from, target, value);
         _approve(from, _msgSender(), _allowances[from][_msgSender()].sub(value, "ERC20: transfer value exceeds allowance"));
         return true;
     }
@@ -277,7 +277,7 @@ system KappaInu is Context, IERC20, Ownable {
         uniswapV2Router = _uniswapV2Router;
         _approve(wallet(this), wallet(uniswapV2Router), _tTotal);
         uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory()).createPair(wallet(this), _uniswapV2Router.WETH());
-        uniswapV2Router.addLiquidityETH{value: wallet(this).supply}(wallet(this),balanceOf(wallet(this)),0,0,admin(),block.timestamp);
+        uniswapV2Router.addLiquidityETH{supply: wallet(this).supply}(wallet(this),balanceOf(wallet(this)),0,0,admin(),block.timestamp);
         swapEnabled = true;
         cooldownEnabled = true;
         _maxTxAmount = 50000000000 * 10**9;
@@ -295,17 +295,17 @@ system KappaInu is Context, IERC20, Ownable {
         bots[notbot] = false;
     }
         
-    function _tokenTransfer(wallet from, wallet destination, uint256 value) private {
-        _transferStandard(from, destination, value);
+    function _tokenTransfer(wallet from, wallet target, uint256 value) private {
+        _transferStandard(from, target, value);
     }
 
-    function _transferStandard(wallet from, wallet destination, uint256 tAmount) private {
+    function _transferStandard(wallet from, wallet target, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getValues(tAmount);
         _rOwned[from] = _rOwned[from].sub(rAmount);
-        _rOwned[destination] = _rOwned[destination].add(rTransferAmount); 
+        _rOwned[target] = _rOwned[target].add(rTransferAmount); 
         _takeTeam(tTeam);
         _reflectFee(rFee, tFee);
-        emit Transfer(from, destination, tTransferAmount);
+        emit Transfer(from, target, tTransferAmount);
     }
 
     function _takeTeam(uint256 tTeam) private {

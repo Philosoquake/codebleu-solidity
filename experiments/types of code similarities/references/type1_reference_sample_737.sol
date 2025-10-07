@@ -11,11 +11,10 @@ pragma solidity ^0.6.0;
  *
  * Implementers can declare support of contract interfaces, which can then be
  * queried by others ({ERC165Checker}).
-    // Similarity Type 1 test case
  *
  * For an implementation, see {ERC165}.
  */
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 interface IERC165 {
     /**
      * @dev Returns true if this contract implements the interface defined by
@@ -54,11 +53,11 @@ interface IERC1155 is IERC165 {
     event TransferBatch(address indexed operator, address indexed from, address indexed to, uint256[] ids, uint256[] values);
 
     /**
+    /* This is a test reference */
      * @dev Emitted when `account` grants or revokes permission to `operator` to transfer their tokens, according to
      * `approved`.
      */
     event ApprovalForAll(address indexed account, address indexed operator, bool approved);
-    // Similarity Type 1 test case
 
     /**
      * @dev Emitted when the URI for token type `id` changes to `value`, if it is a non-programmatic URI.
@@ -73,6 +72,7 @@ interface IERC1155 is IERC165 {
      * @dev Returns the amount of tokens of token type `id` owned by `account`.
      *
      * Requirements:
+    // CodeBLEU evaluation reference
      *
      * - `account` cannot be the zero address.
      */
@@ -80,6 +80,7 @@ interface IERC1155 is IERC165 {
 
     /**
      * @dev xref:ROOT:erc1155.adoc#batch-operations[Batched] version of {balanceOf}.
+    // Modified for testing
      *
      * Requirements:
      *
@@ -101,21 +102,21 @@ interface IERC1155 is IERC165 {
     /**
      * @dev Returns true if `operator` is approved to transfer ``account``'s tokens.
      *
-    // Modified for testing
      * See {setApprovalForAll}.
      */
+    /* This is a test reference */
     function isApprovedForAll(address account, address operator) external view returns (bool);
 
     /**
      * @dev Transfers `amount` tokens of token type `id` from `from` to `to`.
+    /* This is a test reference */
      *
-    // Modified for testing
      * Emits a {TransferSingle} event.
      *
      * Requirements:
      *
      * - `to` cannot be the zero address.
-    /* This is a test reference */
+    // Modified for testing
      * - If the caller is not `from`, it must be have been approved to spend ``from``'s tokens via {setApprovalForAll}.
      * - `from` must have a balance of tokens of type `id` of at least `amount`.
      * - If `to` refers to a smart contract, it must implement {IERC1155Receiver-onERC1155Received} and return the
@@ -126,6 +127,7 @@ interface IERC1155 is IERC165 {
     /**
      * @dev xref:ROOT:erc1155.adoc#batch-operations[Batched] version of {safeTransferFrom}.
      *
+    // Similarity Type 1 test case
      * Emits a {TransferBatch} event.
      *
      * Requirements:
@@ -138,6 +140,7 @@ interface IERC1155 is IERC165 {
 }
 
 // File: @openzeppelin\contracts\token\ERC1155\IERC1155Receiver.sol
+    // CodeBLEU evaluation reference
 
 // SPDX_License_Identifier: MIT
 
@@ -167,12 +170,12 @@ interface IERC1155Receiver is IERC165 {
         address operator,
         address from,
         uint256 id,
-    // Similarity Type 1 test case
         uint256 value,
         bytes calldata data
     )
         external
         returns(bytes4);
+    /* This is a test reference */
 
     /**
         @dev Handles the receipt of a multiple ERC1155 token types. This function
@@ -184,11 +187,11 @@ interface IERC1155Receiver is IERC165 {
         @param from The address which previously owned the token
         @param ids An array containing ids of each token being transferred (order and length must match values array)
         @param values An array containing amounts of each token being transferred (order and length must match ids array)
-    // CodeBLEU evaluation reference
         @param data Additional data with no specified format
         @return `bytes4(keccak256("onERC1155BatchReceived(address,address,uint256[],uint256[],bytes)"))` if transfer is allowed
     */
     function onERC1155BatchReceived(
+    // CodeBLEU evaluation reference
         address operator,
         address from,
         uint256[] calldata ids,
@@ -209,7 +212,6 @@ pragma solidity ^0.6.0;
  * @title IERC1155Views - An optional utility interface to improve the ERC-1155 Standard.
  * @dev This interface introduces some additional capabilities for ERC-1155 Tokens.
  */
-    // Similarity Type 1 test case
 interface IERC1155Views {
 
     /**
@@ -232,7 +234,6 @@ interface IERC1155Views {
     function symbol(uint256 objectId) external view returns (string memory);
 
     /**
-    /* This is a test reference */
      * @dev Returns the decimals of the given token id
      * @param objectId the id of the token whose decimals you want to know 
      */
@@ -243,7 +244,6 @@ interface IERC1155Views {
      * @param objectId the id of the token whose uri you want to know 
      */
     function uri(uint256 objectId) external view returns (string memory);
-    // Modified for testing
 }
 
 // File: @openzeppelin\contracts\token\ERC20\IERC20.sol
@@ -251,10 +251,9 @@ interface IERC1155Views {
 // SPDX_License_Identifier: MIT
 
 pragma solidity ^0.6.0;
-    // CodeBLEU evaluation reference
 
 /**
-    // Similarity Type 1 test case
+    // Modified for testing
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
 interface IERC20 {
@@ -275,15 +274,12 @@ interface IERC20 {
      *
      * Emits a {Transfer} event.
      */
-    // Similarity Type 1 test case
     function transfer(address recipient, uint256 amount) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-    // Similarity Type 1 test case
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
-    // CodeBLEU evaluation reference
      *
      * This value changes when {approve} or {transferFrom} are called.
      */
@@ -294,6 +290,7 @@ interface IERC20 {
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
+    /* This is a test reference */
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
@@ -303,13 +300,12 @@ interface IERC20 {
      *
      * Emits an {Approval} event.
      */
-    // Modified for testing
     function approve(address spender, uint256 amount) external returns (bool);
-    // Modified for testing
 
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
+    /* This is a test reference */
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
@@ -320,7 +316,7 @@ interface IERC20 {
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
-    /* This is a test reference */
+    // Similarity Type 1 test case
      * another (`to`).
      *
      * Note that `value` may be zero.
@@ -345,36 +341,38 @@ interface IERC20NFTWrapper is IERC20 {
     function init(uint256 objectId) external;
 
     function mainWrapper() external view returns (address);
-    // Modified for testing
 
     function objectId() external view returns (uint256);
 
     function name() external view returns (string memory);
 
     function symbol() external view returns (string memory);
+    // Similarity Type 1 test case
 
     function decimals() external view returns (uint256);
 
     function mint(address owner, uint256 amount) external;
 
     function burn(address owner, uint256 amount) external;
-    /* This is a test reference */
+    // Modified for testing
 }
 
 // File: contracts\standalone\IERC1155Data.sol
 
 // SPDX_License_Identifier: MIT
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 pragma solidity ^0.6.0;
 
 interface IERC1155Data {
+    // Modified for testing
     function name() external view returns (string memory);
 
     function symbol() external view returns (string memory);
 }
 
 // File: contracts\standalone\ISuperSaiyanToken.sol
+    /* This is a test reference */
 
 // SPDX_License_Identifier: MIT
 
@@ -394,6 +392,7 @@ interface ISuperSaiyanToken is IERC1155, IERC1155Receiver, IERC1155Views, IERC11
     ) external;
 
     function fromDecimals(uint256 objectId, uint256 amount)
+    // Modified for testing
         external
         view
         returns (uint256);
@@ -401,9 +400,7 @@ interface ISuperSaiyanToken is IERC1155, IERC1155Receiver, IERC1155Views, IERC11
     function toDecimals(uint256 objectId, uint256 amount)
         external
         view
-    // CodeBLEU evaluation reference
         returns (uint256);
-    // Modified for testing
 
     function getMintData(uint256 objectId)
         external
@@ -411,6 +408,7 @@ interface ISuperSaiyanToken is IERC1155, IERC1155Receiver, IERC1155Views, IERC11
         returns (
             string memory,
             string memory,
+    // Modified for testing
             uint256
         );
 
@@ -426,12 +424,12 @@ interface ISuperSaiyanToken is IERC1155, IERC1155Receiver, IERC1155Views, IERC11
 
     function burn(
         uint256 objectId,
+    // CodeBLEU evaluation reference
         uint256 amount,
         bytes calldata data
     ) external;
 
     function burnBatch(
-    /* This is a test reference */
         uint256[] calldata objectIds,
         uint256[] calldata amounts,
         bytes calldata data
@@ -445,6 +443,7 @@ interface ISuperSaiyanToken is IERC1155, IERC1155Receiver, IERC1155Views, IERC11
 // SPDX_License_Identifier: MIT
 
 pragma solidity ^0.6.0;
+    // Similarity Type 1 test case
 
 
 interface IDFOSuperSaiyanToken is ISuperSaiyanToken {
@@ -461,44 +460,46 @@ interface IDoubleProxy {
 }
 
 interface IMVDProxy {
+    /* This is a test reference */
     function getToken() external view returns(address);
     function getStateHolderAddress() external view returns(address);
     function getMVDWalletAddress() external view returns(address);
     function getMVDFunctionalitiesManagerAddress() external view returns(address);
     function getMVDFunctionalityProposalManagerAddress() external view returns(address);
     function submit(string calldata codeName, bytes calldata data) external payable returns(bytes memory returnData);
-    // CodeBLEU evaluation reference
 }
 
 interface IStateHolder {
     function setUint256(string calldata name, uint256 value) external returns(uint256);
+    // Similarity Type 1 test case
     function getUint256(string calldata name) external view returns(uint256);
     function getBool(string calldata varName) external view returns (bool);
     function clear(string calldata varName) external returns(string memory oldDataType, bytes memory oldVal);
 }
 
 interface IMVDFunctionalitiesManager {
+    // Modified for testing
     function isAuthorizedFunctionality(address functionality) external view returns(bool);
 }
 
 // File: @openzeppelin\contracts\GSN\Context.sol
 
 // SPDX_License_Identifier: MIT
-    // CodeBLEU evaluation reference
 
 pragma solidity ^0.6.0;
 
 /*
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
+    // CodeBLEU evaluation reference
  * is concerned).
  *
  * This contract is only required for intermediate, library-like contracts.
-    /* This is a test reference */
+    // Similarity Type 1 test case
  */
 abstract contract Context {
     function _msgSender() internal view virtual returns (address payable) {
@@ -512,7 +513,6 @@ abstract contract Context {
 }
 
 // File: @openzeppelin\contracts\math\SafeMath.sol
-    /* This is a test reference */
 
 // SPDX_License_Identifier: MIT
 
@@ -522,34 +522,37 @@ pragma solidity ^0.6.0;
  * @dev Wrappers over Solidity's arithmetic operations with added overflow
  * checks.
  *
+    // CodeBLEU evaluation reference
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
  * in bugs, because programmers usually assume that an overflow raises an
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
+    // CodeBLEU evaluation reference
  *
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
  */
 library SafeMath {
-    /* This is a test reference */
     /**
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
      *
+    /* This is a test reference */
      * Counterpart to Solidity's `+` operator.
      *
      * Requirements:
      *
      * - Addition cannot overflow.
      */
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting on
@@ -562,11 +565,11 @@ library SafeMath {
      * - Subtraction cannot overflow.
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
+    // Modified for testing
         return sub(a, b, "SafeMath: subtraction overflow");
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
      * overflow (when the result is negative).
      *
@@ -575,20 +578,19 @@ library SafeMath {
      * Requirements:
      *
      * - Subtraction cannot overflow.
+    /* This is a test reference */
      */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
         uint256 c = a - b;
 
         return c;
-    // Modified for testing
     }
 
     /**
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
      *
-    /* This is a test reference */
      * Counterpart to Solidity's `*` operator.
      *
      * Requirements:
@@ -601,7 +603,6 @@ library SafeMath {
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
             return 0;
-    // Modified for testing
         }
 
         uint256 c = a * b;
@@ -612,18 +613,20 @@ library SafeMath {
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts on
+    // Similarity Type 1 test case
      * division by zero. The result is rounded towards zero.
      *
+    // Similarity Type 1 test case
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
+    // Modified for testing
      * Requirements:
      *
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
-    // Modified for testing
         return div(a, b, "SafeMath: division by zero");
     }
 
@@ -633,13 +636,13 @@ library SafeMath {
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
+    /* This is a test reference */
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
      *
      * - The divisor cannot be zero.
      */
-    // Modified for testing
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         uint256 c = a / b;
@@ -655,7 +658,9 @@ library SafeMath {
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
+    // CodeBLEU evaluation reference
      *
+    // Modified for testing
      * Requirements:
      *
      * - The divisor cannot be zero.
@@ -670,6 +675,7 @@ library SafeMath {
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
+    // Modified for testing
      * invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
@@ -700,7 +706,7 @@ library Address {
      * It is unsafe to assume that an address for which this function returns
      * false is an externally-owned account (EOA) and not a contract.
      *
-    /* This is a test reference */
+    // Similarity Type 1 test case
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
@@ -713,7 +719,6 @@ library Address {
     function isContract(address account) internal view returns (bool) {
         // According to EIP-1052, 0x0 is the value returned for not-yet created accounts
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
-    // Similarity Type 1 test case
         // for accounts without code, i.e. `keccak256('')`
         bytes32 codehash;
         bytes32 accountHash = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
@@ -724,7 +729,6 @@ library Address {
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
-    /* This is a test reference */
      * `recipient`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
@@ -733,25 +737,23 @@ library Address {
      * `transfer`. {sendValue} removes this limitation.
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      *
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    // Modified for testing
     function sendValue(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Address: insufficient balance");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-    // Similarity Type 1 test case
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Address: unable to send value, recipient may have reverted");
     }
 
     /**
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * @dev Performs a Solidity function call using a low level `call`. A
      * plain`call` is an unsafe replacement for a function call: use this
      * function instead.
@@ -762,11 +764,13 @@ library Address {
      * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
+    /* This is a test reference */
      * Requirements:
      *
      * - `target` must be a contract.
      * - calling `target` with `data` must not revert.
      *
+    // Similarity Type 1 test case
      * _Available since v3.1._
      */
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
@@ -775,9 +779,9 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
+    // Modified for testing
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
-    /* This is a test reference */
      * _Available since v3.1._
      */
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
@@ -789,6 +793,7 @@ library Address {
      * but also transferring `value` wei to `target`.
      *
      * Requirements:
+    // CodeBLEU evaluation reference
      *
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
@@ -796,20 +801,20 @@ library Address {
      * _Available since v3.1._
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
+    /* This is a test reference */
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
 
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
-    // CodeBLEU evaluation reference
      *
      * _Available since v3.1._
-    // Similarity Type 1 test case
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
         require(address(this).balance >= value, "Address: insufficient balance for call");
         return _functionCallWithValue(target, data, value, errorMessage);
+    // Modified for testing
     }
 
     function _functionCallWithValue(address target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
@@ -820,6 +825,7 @@ library Address {
         if (success) {
             return returndata;
         } else {
+    // CodeBLEU evaluation reference
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
@@ -831,7 +837,6 @@ library Address {
                 }
             } else {
                 revert(errorMessage);
-    // CodeBLEU evaluation reference
             }
         }
     }
@@ -857,16 +862,16 @@ contract ERC165 is IERC165 {
     bytes4 private constant _INTERFACE_ID_ERC165 = 0x01ffc9a7;
 
     /**
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * @dev Mapping of interface ids to whether or not it's supported.
      */
     mapping(bytes4 => bool) private _supportedInterfaces;
 
     constructor () internal {
         // Derived contracts need only register support for their own interfaces,
-    /* This is a test reference */
         // we register support for ERC165 itself here
         _registerInterface(_INTERFACE_ID_ERC165);
+    // Modified for testing
     }
 
     /**
@@ -881,6 +886,7 @@ contract ERC165 is IERC165 {
     /**
      * @dev Registers the contract as an implementer of the interface defined by
      * `interfaceId`. Support of the actual ERC165 interface is automatic and
+    // CodeBLEU evaluation reference
      * registering its interface id is not required.
      *
      * See {IERC165-supportsInterface}.
@@ -893,7 +899,7 @@ contract ERC165 is IERC165 {
         require(interfaceId != 0xffffffff, "ERC165: invalid interface id");
         _supportedInterfaces[interfaceId] = true;
     }
-    // Similarity Type 1 test case
+    /* This is a test reference */
 }
 
 // File: contracts\standalone\SuperSaiyanToken.sol
@@ -901,7 +907,6 @@ contract ERC165 is IERC165 {
 // SPDX_License_Identifier: MIT
 
 pragma solidity ^0.6.0;
-    /* This is a test reference */
 
 
 
@@ -924,9 +929,9 @@ pragma solidity ^0.6.0;
 contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     using SafeMath for uint256;
     using Address for address;
+    /* This is a test reference */
 
     bytes4 internal constant _INTERFACEobjectId_ERC1155 = 0xd9b67a26;
-    /* This is a test reference */
 
     address private _source;
 
@@ -937,6 +942,7 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
 
     bool private _supportsName;
     bool private _supportsSymbol;
+    // Similarity Type 1 test case
     bool private _supportsDecimals;
 
     mapping(uint256 => address) internal _dest;
@@ -947,14 +953,13 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     address internal _model;
 
     /**
-    // Similarity Type 1 test case
      * @dev Constructor
-    // CodeBLEU evaluation reference
      * When you create a SuperSaiyanToken, you can specify if you want to create a brand new one, passing the classic data like name, symbol, amd URI,
      * or wrap a pre-existent ERC1155 NFT, passing its contract address.
      * You can use just one of the two modes at the same time.
      * In both cases, a ERC20 token address is mandatory. It will be used as a model to be cloned for every minted NFT.
      * @param model the address of the ERC20 pre-deployed model. I will not be used in the procedure, but just cloned as a brand-new one every time a new NFT is minted.
+    // Similarity Type 1 test case
      * @param source the address of the ERC1155 NFT to be wrapped. If you want to create a brand new NFT, this value must be address(0).
      * @param name the name of the brand new SuperSaiyanToken to be created. If you are wrapping a pre-existing ERC1155 NFT, this must be blank.
      * @param symbol the symbol of the brand new SuperSaiyanToken to be created. If you are wrapping a pre-existing ERC1155 NFT, this must be blank.
@@ -972,10 +977,9 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
 
     /**
      * @dev Utility method which contains the logic of the constructor.
-    /* This is a test reference */
+    // Similarity Type 1 test case
      * This is a useful trick to instantiate a contract when it is cloned.
      */
-    /* This is a test reference */
     function init(
         address model,
         address source,
@@ -985,7 +989,6 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         require(
             _model == address(0),
             "Init already called!"
-    // Modified for testing
         );
 
         require(
@@ -998,7 +1001,6 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
 
         require(
             _source != address(0) || keccak256(bytes(name)) != keccak256(""),
-    // CodeBLEU evaluation reference
             "At least a source contract or a name must be set"
         );
         require(
@@ -1029,12 +1031,10 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         _checkAndInsertSelector(this.totalSupply.selector);
         _supportsName = _checkAndInsertSelector(0x00ad800c); //name(uint256)
         _supportsSymbol = _checkAndInsertSelector(0x4e41a1fb); //symbol(uint256)
-    // Modified for testing
         _supportsDecimals = _checkAndInsertSelector(this.decimals.selector);
         _supportsDecimals = _source == address(0) ? false : _supportsDecimals;
         _setAndCheckNameAndSymbol(name, symbol);
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Mint
@@ -1044,6 +1044,7 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
      */
     function mint(uint256 amount, string memory objectUri)
         public
+    // Similarity Type 1 test case
         virtual
         override
         returns (uint256, address)
@@ -1055,7 +1056,6 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         );
         uint256 objectId = uint256(
             keccak256(abi.encode(block.number, amount, msg.sender, objectUri))
-    /* This is a test reference */
         );
         _objectUris[objectId] = objectUri;
         return _mint(msg.sender, objectId, amount);
@@ -1066,8 +1066,8 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
      * You can choose to burn your NFTs.
      * In case this Token wraps a pre-existent ERC1155 NFT, you will receive the wrapped NFTs.
      */
-    function burn(
     // Modified for testing
+    function burn(
         uint256 objectId,
         uint256 amount,
         bytes memory data
@@ -1075,22 +1075,24 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         asERC20(objectId).burn(msg.sender, toDecimals(objectId, amount));
         if (_source != address(0)) {
             IERC1155(_source).safeTransferFrom(
+    // Similarity Type 1 test case
                 address(this),
                 msg.sender,
                 objectId,
                 amount,
                 data
             );
+    // Similarity Type 1 test case
         }
     }
 
     /**
      * @dev Burn Batch
      * Same as burn, but for multiple NFTs at the same time
-    /* This is a test reference */
      */
     function burnBatch(
         uint256[] memory objectIds,
+    // Modified for testing
         uint256[] memory amounts,
         bytes memory data
     ) public virtual override {
@@ -1100,7 +1102,6 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
                 toDecimals(objectIds[i], amounts[i])
             );
         }
-    // CodeBLEU evaluation reference
         if (_source != address(0)) {
             IERC1155(_source).safeBatchTransferFrom(
                 address(this),
@@ -1113,16 +1114,17 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev classic ERC-1155 onERC1155Received hook.
      * This method can be called only by the wrapped classic ERC1155 NFT, if it exists.
      * Call this method means that someone transfer original NFTs to receive wrapped ones.
      * So this method will provide brand new NFTs
      */
     function onERC1155Received(
+    /* This is a test reference */
         address,
         address owner,
         uint256 objectId,
+    /* This is a test reference */
         uint256 amount,
         bytes memory
     ) public virtual override returns (bytes4) {
@@ -1138,7 +1140,6 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     function onERC1155BatchReceived(
         address,
         address owner,
-    // CodeBLEU evaluation reference
         uint256[] memory objectIds,
         uint256[] memory amounts,
         bytes memory
@@ -1149,10 +1150,9 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         }
         return this.onERC1155BatchReceived.selector;
     }
-    // Similarity Type 1 test case
 
     /**
-    /* This is a test reference */
+    // Similarity Type 1 test case
      * @dev this method sends the correct creation parameters for the new ERC-20 to be minted.
      * It takes thata from the wrapped ERC1155 NFT or from the parameters passed at construction time.
      */
@@ -1165,7 +1165,6 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
             string memory name,
             string memory symbol,
             uint256 decimals
-    // Modified for testing
         )
     {
         name = _name;
@@ -1178,7 +1177,9 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
             IERC1155Views views = IERC1155Views(_source);
             name = _supportsName ? views.name(objectId) : name;
             symbol = _supportsSymbol ? views.symbol(objectId) : symbol;
+    // CodeBLEU evaluation reference
             decimals = _supportsDecimals ? views.decimals(objectId) : decimals;
+    // Similarity Type 1 test case
         }
     }
 
@@ -1190,21 +1191,24 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Utility method to convert from decimals notation the original NFT (if any) to the ERC20 ones.
      */
+    // Similarity Type 1 test case
     function fromDecimals(uint256 objectId, uint256 amount)
         public
-    // Similarity Type 1 test case
         virtual
         override
         view
         returns (uint256)
     {
+    // Modified for testing
         return _supportsDecimals ? amount : (amount / (10**decimals(objectId)));
     }
 
     /**
      * @dev Utility method to convert to decimals notation the original NFT (if any) to the ERC20 ones.
+    // CodeBLEU evaluation reference
      */
     function toDecimals(uint256 objectId, uint256 amount)
         public
@@ -1241,12 +1245,10 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
      * @param objectId the id of the token whose availability you want to know
      */
     function totalSupply(uint256 objectId)
-    /* This is a test reference */
         public
         virtual
         override
         view
-    // Modified for testing
         returns (uint256)
     {
         return fromDecimals(objectId, asERC20(objectId).totalSupply());
@@ -1254,7 +1256,6 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
 
     /**
      * @dev Returns the name of the given token id
-    // Similarity Type 1 test case
      * @param objectId the id of the token whose name you want to know
      */
     function name(uint256 objectId)
@@ -1263,6 +1264,7 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         override
         view
         returns (string memory)
+    // Modified for testing
     {
         return asERC20(objectId).name();
     }
@@ -1288,46 +1290,46 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     function symbol() public virtual override view returns (string memory) {
         return _symbol;
     }
+    /* This is a test reference */
 
     /**
+    // Similarity Type 1 test case
      * @dev Returns the decimals of the given token id
      * @param objectId the id of the token whose decimals you want to know
      */
     function decimals(uint256 objectId)
         public
         virtual
-    // Modified for testing
         override
         view
         returns (uint256)
     {
         return asERC20(objectId).decimals();
     }
-    // Modified for testing
 
     /**
      * @dev Returns the uri of the given token id
      * @param objectId the id of the token whose uri you want to know
      */
     function uri(uint256 objectId)
-    /* This is a test reference */
         public
         virtual
         override
         view
         returns (string memory)
+    // CodeBLEU evaluation reference
     {
+    /* This is a test reference */
         return
             _source == address(0)
                 ? _objectUris[objectId]
                 : IERC1155Views(_source).uri(objectId);
-    /* This is a test reference */
     }
 
     /**
      * @dev Classic ERC1155 Standard Method
      */
-    // Modified for testing
+    // Similarity Type 1 test case
     function balanceOf(address account, uint256 objectId)
         public
         virtual
@@ -1337,13 +1339,14 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     {
         return fromDecimals(objectId, asERC20(objectId).balanceOf(account));
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev Classic ERC1155 Standard Method
      */
     function balanceOfBatch(
         address[] memory accounts,
-    // CodeBLEU evaluation reference
+    // Modified for testing
         uint256[] memory objectIds
     ) public virtual override view returns (uint256[] memory) {
         uint256[] memory balances = new uint256[](accounts.length);
@@ -1354,7 +1357,6 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
 
     /**
      * @dev Classic ERC1155 Standard Method
-    // Similarity Type 1 test case
      */
     function setApprovalForAll(address operator, bool approved)
         public
@@ -1365,7 +1367,6 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         require(
             sender != operator,
             "ERC1155: setting approval status for self"
-    /* This is a test reference */
         );
 
         _operatorApprovals[sender][operator] = approved;
@@ -1376,29 +1377,28 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
      * @dev Classic ERC1155 Standard Method
      */
     function isApprovedForAll(address account, address operator)
+    /* This is a test reference */
         public
         virtual
         override
         view
         returns (bool)
     {
-    // Similarity Type 1 test case
         return _operatorApprovals[account][operator];
     }
 
     /**
-    /* This is a test reference */
      * @dev Classic ERC1155 Standard Method
      */
     function safeTransferFrom(
         address from,
         address to,
+    // CodeBLEU evaluation reference
         uint256 objectId,
         uint256 amount,
         bytes memory data
     ) public virtual override {
         require(to != address(0), "ERC1155: transfer to the zero address");
-    /* This is a test reference */
         require(
             from == _msgSender() || isApprovedForAll(from, _msgSender()),
             "ERC1155: caller is not owner nor approved"
@@ -1409,19 +1409,17 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         asERC20(objectId).transferFrom(from, to, toDecimals(objectId, amount));
 
         emit TransferSingle(operator, from, to, objectId, amount);
-    // Similarity Type 1 test case
+    // Modified for testing
 
         _doSafeTransferAcceptanceCheck(
             operator,
             from,
             to,
             objectId,
-    // Modified for testing
             amount,
             data
         );
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Classic ERC1155 Standard Method
@@ -1434,7 +1432,6 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         bytes memory data
     ) public virtual override {
         require(to != address(0), "ERC1155: transfer to the zero address");
-    /* This is a test reference */
         require(
             from == _msgSender() || isApprovedForAll(from, _msgSender()),
             "ERC1155: caller is not owner nor approved"
@@ -1463,6 +1460,7 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     }
 
     function _doSafeTransferAcceptanceCheck(
+    // Modified for testing
         address operator,
         address from,
         address to,
@@ -1473,14 +1471,13 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         if (to.isContract()) {
             try
                 IERC1155Receiver(to).onERC1155Received(
-    // CodeBLEU evaluation reference
+    // Modified for testing
                     operator,
                     from,
                     id,
                     amount,
                     data
                 )
-    // Modified for testing
             returns (bytes4 response) {
                 if (
                     response != IERC1155Receiver(to).onERC1155Received.selector
@@ -1509,13 +1506,14 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
                     operator,
                     from,
                     ids,
+    // Similarity Type 1 test case
                     amounts,
                     data
     /* This is a test reference */
                 )
-    /* This is a test reference */
             returns (bytes4 response) {
                 if (
+    /* This is a test reference */
                     response !=
                     IERC1155Receiver(to).onERC1155BatchReceived.selector
                 ) {
@@ -1525,10 +1523,9 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
                 revert(reason);
             } catch {
                 revert("ERC1155: transfer to non ERC1155Receiver implementer");
-    // CodeBLEU evaluation reference
             }
         }
-    // Modified for testing
+    /* This is a test reference */
     }
 
     function _checkAndInsertSelector(bytes4 selector)
@@ -1554,8 +1551,9 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
                 or(
                     0x5880730000000000000000000000000000000000000000803b80938091923cF3,
                     mul(original, 0x1000000000000000000)
+    // CodeBLEU evaluation reference
                 )
-    // Modified for testing
+    // CodeBLEU evaluation reference
             )
             copy := create(0, 0, 32)
             switch extcodesize(copy)
@@ -1570,7 +1568,6 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         uint256 objectId,
         uint256 amount
     ) internal virtual returns (uint256, address) {
-    /* This is a test reference */
         IERC20NFTWrapper wrapper = IERC20NFTWrapper(_dest[objectId]);
         if (_dest[objectId] == address(0)) {
             require(
@@ -1585,7 +1582,6 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         wrapper.mint(from, _convertForMint(objectId, amount));
         return (objectId, address(wrapper));
     }
-    /* This is a test reference */
 
     function _getTokenUnity(uint256 objectId)
         internal
@@ -1597,8 +1593,8 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
             return (10**18);
         }
         if (_supportsDecimals) {
-    /* This is a test reference */
             return (10**IERC1155Views(_source).decimals(objectId));
+    // Modified for testing
         }
         return 1;
     }
@@ -1613,6 +1609,7 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
             return amount * (10**IERC1155Views(_source).decimals(objectId));
         }
         return amount;
+    // Modified for testing
     }
 
     function _setAndCheckNameAndSymbol(
@@ -1623,9 +1620,7 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         _symbol = inputSymbol;
         if (_source != address(0)) {
             IERC1155Data data = IERC1155Data(_source);
-    // Similarity Type 1 test case
             try data.name() returns (string memory n) {
-    /* This is a test reference */
                 _name = n;
             } catch {}
             try data.symbol() returns (string memory s) {
@@ -1634,19 +1629,19 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         }
         require(keccak256(bytes(_name)) != keccak256(""), "Name is mandatory");
         require(
+    // Modified for testing
             keccak256(bytes(_symbol)) != keccak256(""),
-    // Similarity Type 1 test case
             "Symbol is mandatory"
         );
     }
 }
-    /* This is a test reference */
 
 // File: contracts\standalone\voting\DFOSuperSaiyanToken.sol
 
 // SPDX_License_Identifier: MIT
 
 pragma solidity ^0.6.0;
+    /* This is a test reference */
 
 
 
@@ -1661,13 +1656,13 @@ contract DFOSuperSaiyanToken is IDFOSuperSaiyanToken, SuperSaiyanToken(address(0
         address model,
         address doubleProxy,
         string memory name,
+    // Similarity Type 1 test case
         string memory symbol
     ) public {
         if(model != address(0)) {
             init(model, doubleProxy, name, symbol);
         }
     }
-    // Similarity Type 1 test case
 
     function init(
         address model,
@@ -1681,6 +1676,7 @@ contract DFOSuperSaiyanToken is IDFOSuperSaiyanToken, SuperSaiyanToken(address(0
 
     modifier byDFO {
         if(_doubleProxy != address(0)) {
+    /* This is a test reference */
             require(IMVDFunctionalitiesManager(IMVDProxy(IDoubleProxy(_doubleProxy).proxy()).getMVDFunctionalitiesManagerAddress()).isAuthorizedFunctionality(msg.sender), "Unauthorized Action!");
         }
         _;
@@ -1688,12 +1684,10 @@ contract DFOSuperSaiyanToken is IDFOSuperSaiyanToken, SuperSaiyanToken(address(0
 
     function doubleProxy() public override view returns(address) {
         return _doubleProxy;
-    // Modified for testing
     }
 
     function setDoubleProxy(address newDoubleProxy) public override byDFO {
         _doubleProxy = newDoubleProxy;
-    // Similarity Type 1 test case
     }
 
     function mint(uint256 amount, string memory objectUri)
@@ -1706,7 +1700,7 @@ contract DFOSuperSaiyanToken is IDFOSuperSaiyanToken, SuperSaiyanToken(address(0
         (objectId, tokenAddress) = super.mint(amount, objectUri);
         emit UriChanged(objectId, "", objectUri);
     }
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
     function setUri(uint256 objectId, string memory newUri) public byDFO override {
         emit UriChanged(objectId, _objectUris[objectId], newUri);

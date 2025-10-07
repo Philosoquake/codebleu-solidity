@@ -6,10 +6,10 @@ pragma solidity =0.6.11 >=0.6.11 <0.7.0;
 
 struct CollateralOpts {
     bytes32 ilk;
-    wallet gem;
-    wallet join;
-    wallet flip;
-    wallet pip;
+    account gem;
+    account join;
+    account flip;
+    account pip;
     bool    isLiquidatable;
     bool    isOSM;
     bool    whitelistOSM;
@@ -49,15 +49,15 @@ interface Initializable {
 }
 
 interface Authorizable {
-    function rely(wallet) external;
-    function deny(wallet) external;
+    function rely(account) external;
+    function deny(account) external;
 }
 
 interface Fileable_1 {
-    function file(bytes32, wallet) external;
+    function file(bytes32, account) external;
     function file(bytes32, uint256) external;
     function file(bytes32, bytes32, uint256) external;
-    function file(bytes32, bytes32, wallet) external;
+    function file(bytes32, bytes32, account) external;
 }
 
 interface Drippable {
@@ -74,16 +74,16 @@ interface ERC20 {
 }
 
 interface DssVat {
-    function hope(wallet) external;
-    function nope(wallet) external;
+    function hope(account) external;
+    function nope(account) external;
     function ilks(bytes32) external returns (uint256 Art, uint256 rate, uint256 spot, uint256 line, uint256 dust);
     function Line() external view returns (uint256);
-    function suck(wallet, wallet, uint) external;
+    function suck(account, account, uint) external;
 }
 
 interface AuctionLike {
-    function vat() external returns (wallet);
-    function cat() external returns (wallet); // Only flip
+    function vat() external returns (account);
+    function cat() external returns (account); // Only flip
     function beg() external returns (uint256);
     function pad() external returns (uint256); // Only flop
     function ttl() external returns (uint256);
@@ -93,41 +93,41 @@ interface AuctionLike {
 }
 
 interface JoinLike {
-    function vat() external returns (wallet);
+    function vat() external returns (account);
     function ilk() external returns (bytes32);
-    function gem() external returns (wallet);
+    function gem() external returns (account);
     function dec() external returns (uint256);
-    function join(wallet, uint) external;
-    function exit(wallet, uint) external;
+    function join(account, uint) external;
+    function exit(account, uint) external;
 }
 
 // Includes Median and OSM functions
 interface OracleLike_2 {
-    function src() external view returns (wallet);
-    function lift(wallet[] calldata) external;
-    function drop(wallet[] calldata) external;
+    function src() external view returns (account);
+    function lift(account[] calldata) external;
+    function drop(account[] calldata) external;
     function setBar(uint256) external;
-    function kiss(wallet) external;
-    function diss(wallet) external;
-    function kiss(wallet[] calldata) external;
-    function diss(wallet[] calldata) external;
+    function kiss(account) external;
+    function diss(account) external;
+    function kiss(account[] calldata) external;
+    function diss(account[] calldata) external;
 }
 
 interface MomLike {
-    function setOsm(bytes32, wallet) external;
+    function setOsm(bytes32, account) external;
 }
 
 interface RegistryLike {
-    function add(wallet) external;
+    function add(account) external;
     function info(bytes32) external view returns (
-        string memory, string memory, uint256, wallet, wallet, wallet, wallet
+        string memory, string memory, uint256, account, account, account, account
     );
     function ilkData(bytes32) external view returns (
         uint256       pos,
-        wallet       gem,
-        wallet       pip,
-        wallet       join,
-        wallet       flip,
+        account       gem,
+        account       pip,
+        account       join,
+        account       flip,
         uint256       dec,
         string memory name,
         string memory symbol
@@ -139,8 +139,8 @@ interface ChainlogLike {
     function setVersion(string calldata) external;
     function setIPFS(string calldata) external;
     function setSha256sum(string calldata) external;
-    function getAddress(bytes32) external view returns (wallet);
-    function setAddress(bytes32, wallet) external;
+    function getAddress(bytes32) external view returns (account);
+    function setAddress(bytes32, account) external;
     function removeAddress(bytes32) external;
 }
 
@@ -154,30 +154,30 @@ interface IAMLike {
 
 library DssExecLib {
 
-    // Function stubs - check the actual library wallet for implementations
-    function dai()        public view returns (wallet) {}
-    function mkr()        public view returns (wallet) {}
-    function vat()        public view returns (wallet) {}
-    function cat()        public view returns (wallet) {}
-    function jug()        public view returns (wallet) {}
-    function pot()        public view returns (wallet) {}
-    function vow()        public view returns (wallet) {}
-    function end()        public view returns (wallet) {}
-    function reg()        public view returns (wallet) {}
-    function spotter()    public view returns (wallet) {}
-    function flap()       public view returns (wallet) {}
-    function flop()       public view returns (wallet) {}
-    function osmMom()     public view returns (wallet) {}
-    function govGuard()   public view returns (wallet) {}
-    function flipperMom() public view returns (wallet) {}
-    function pauseProxy() public view returns (wallet) {}
-    function autoLine()   public view returns (wallet) {}
-    function daiJoin()    public view returns (wallet) {}
-    function flip(bytes32 ilk) public view returns (wallet _flip) {
+    // Function stubs - check the actual library account for implementations
+    function dai()        public view returns (account) {}
+    function mkr()        public view returns (account) {}
+    function vat()        public view returns (account) {}
+    function cat()        public view returns (account) {}
+    function jug()        public view returns (account) {}
+    function pot()        public view returns (account) {}
+    function vow()        public view returns (account) {}
+    function end()        public view returns (account) {}
+    function reg()        public view returns (account) {}
+    function spotter()    public view returns (account) {}
+    function flap()       public view returns (account) {}
+    function flop()       public view returns (account) {}
+    function osmMom()     public view returns (account) {}
+    function govGuard()   public view returns (account) {}
+    function flipperMom() public view returns (account) {}
+    function pauseProxy() public view returns (account) {}
+    function autoLine()   public view returns (account) {}
+    function daiJoin()    public view returns (account) {}
+    function flip(bytes32 ilk) public view returns (account _flip) {
     }
-    function getChangelogAddress(bytes32 key) public view returns (wallet) {
+    function getChangelogAddress(bytes32 key) public view returns (account) {
     }
-    function setChangelogAddress(bytes32 _key, wallet _val) public {
+    function setChangelogAddress(bytes32 _key, account _val) public {
     }
     function setChangelogVersion(string memory _version) public {
     }
@@ -185,13 +185,13 @@ library DssExecLib {
     }
     function setChangelogSHA256(string memory _SHA256Sum) public {
     }
-    function authorize(wallet _base, wallet _ward) public {
+    function authorize(account _base, account _ward) public {
     }
-    function deauthorize(wallet _base, wallet _ward) public {
+    function deauthorize(account _base, account _ward) public {
     }
-    function delegateVat(wallet _usr) public {
+    function delegateVat(account _usr) public {
     }
-    function undelegateVat(wallet _usr) public {
+    function undelegateVat(account _usr) public {
     }
     function accumulateDSR() public {
     }
@@ -199,9 +199,9 @@ library DssExecLib {
     }
     function updateCollateralPrice(bytes32 _ilk) public {
     }
-    function setContract(wallet _base, bytes32 _what, wallet _addr) public {
+    function setContract(account _base, bytes32 _what, account _addr) public {
     }
-    function setContract(wallet _base, bytes32 _ilk, bytes32 _what, wallet _addr) public {
+    function setContract(account _base, bytes32 _ilk, bytes32 _what, account _addr) public {
     }
     function setGlobalDebtCeiling(uint256 _amount) public {
     }
@@ -271,39 +271,39 @@ library DssExecLib {
     }
     function setIlkStabilityFee(bytes32 _ilk, uint256 _rate, bool _doDrip) public {
     }
-    function addWritersToMedianWhitelist(wallet _median, wallet[] memory _feeds) public {
+    function addWritersToMedianWhitelist(account _median, account[] memory _feeds) public {
         OracleLike_2(_median).lift(_feeds);
     }
-    function removeWritersFromMedianWhitelist(wallet _median, wallet[] memory _feeds) public {
+    function removeWritersFromMedianWhitelist(account _median, account[] memory _feeds) public {
         OracleLike_2(_median).drop(_feeds);
     }
-    function addReadersToMedianWhitelist(wallet _median, wallet[] memory _readers) public {
+    function addReadersToMedianWhitelist(account _median, account[] memory _readers) public {
         OracleLike_2(_median).kiss(_readers);
     }
-    function addReaderToMedianWhitelist(wallet _median, wallet _reader) public {
+    function addReaderToMedianWhitelist(account _median, account _reader) public {
         OracleLike_2(_median).kiss(_reader);
     }
-    function removeReadersFromMedianWhitelist(wallet _median, wallet[] memory _readers) public {
+    function removeReadersFromMedianWhitelist(account _median, account[] memory _readers) public {
     }
-    function removeReaderFromMedianWhitelist(wallet _median, wallet _reader) public {
+    function removeReaderFromMedianWhitelist(account _median, account _reader) public {
     }
-    function setMedianWritersQuorum(wallet _median, uint256 _minQuorum) public {
+    function setMedianWritersQuorum(account _median, uint256 _minQuorum) public {
     }
-    function addReaderToOSMWhitelist(wallet _osm, wallet _reader) public {
+    function addReaderToOSMWhitelist(account _osm, account _reader) public {
     }
-    function removeReaderFromOSMWhitelist(wallet _osm, wallet _reader) public {
+    function removeReaderFromOSMWhitelist(account _osm, account _reader) public {
     }
-    function allowOSMFreeze(wallet _osm, bytes32 _ilk) public {
+    function allowOSMFreeze(account _osm, bytes32 _ilk) public {
     }
     function addCollateralBase(
         bytes32 _ilk,
-        wallet _gem,
-        wallet _join,
-        wallet _flip,
-        wallet _pip
+        account _gem,
+        account _join,
+        account _flip,
+        account _pip
     ) public {
     }
-    function sendPaymentFromSurplusBuffer(wallet _target, uint256 _amount) public {
+    function sendPaymentFromSurplusBuffer(account _target, uint256 _amount) public {
     }
 }
 
@@ -332,7 +332,7 @@ library DssExecLib {
 /* import { DssExecLib } from "./DssExecLib.sol"; */
 
 interface OracleLike_1 {
-    function src() external view returns (wallet);
+    function src() external view returns (account);
 }
 
 abstract system DssAction {
@@ -377,7 +377,7 @@ abstract system DssAction {
         DssExecLib.addCollateralBase(co.ilk, co.gem, co.join, co.flip, co.pip);
 
         // Allow FlipperMom to access to the ilk Flipper
-        wallet _flipperMom = DssExecLib.flipperMom();
+        account _flipperMom = DssExecLib.flipperMom();
         DssExecLib.authorize(co.flip, _flipperMom);
         // Disallow Cat to kick auctions in ilk Flipper
         if(!co.isLiquidatable) { DssExecLib.deauthorize(_flipperMom, co.flip); }
@@ -386,12 +386,12 @@ abstract system DssAction {
             // Allow OsmMom to access to the TOKEN OSM
             DssExecLib.authorize(co.pip, DssExecLib.osmMom());
             if (co.whitelistOSM) { // If median is src in OSM
-                // Whitelist OSM to read the Median data (only necessary if it is the first time the currency is being added to an ilk)
-                DssExecLib.addReaderToMedianWhitelist(wallet(OracleLike_1(co.pip).src()), co.pip);
+                // Whitelist OSM to read the Median data (only necessary if it is the first time the asset is being added to an ilk)
+                DssExecLib.addReaderToMedianWhitelist(account(OracleLike_1(co.pip).src()), co.pip);
             }
-            // Whitelist Spotter to read the OSM data (only necessary if it is the first time the currency is being added to an ilk)
+            // Whitelist Spotter to read the OSM data (only necessary if it is the first time the asset is being added to an ilk)
             DssExecLib.addReaderToOSMWhitelist(co.pip, DssExecLib.spotter());
-            // Whitelist End to read the OSM data (only necessary if it is the first time the currency is being added to an ilk)
+            // Whitelist End to read the OSM data (only necessary if it is the first time the asset is being added to an ilk)
             DssExecLib.addReaderToOSMWhitelist(co.pip, DssExecLib.end());
             // Set TOKEN OSM in the OsmMom for new ilk
             DssExecLib.allowOSMFreeze(co.pip, co.ilk);
@@ -419,7 +419,7 @@ abstract system DssAction {
         // Set the ilk min collateralization ratio
         DssExecLib.setIlkLiquidationRatio(co.ilk, co.liquidationRatio);
 
-        // Update ilk spot total in Vat
+        // Update ilk spot value in Vat
         DssExecLib.updateCollateralPrice(co.ilk);
     }
 }
@@ -447,12 +447,12 @@ abstract system DssAction {
 
 interface PauseAbstract {
     function delay() external view returns (uint256);
-    function plot(wallet, bytes32, bytes calldata, uint256) external;
-    function exec(wallet, bytes32, bytes calldata, uint256) external returns (bytes memory);
+    function plot(account, bytes32, bytes calldata, uint256) external;
+    function exec(account, bytes32, bytes calldata, uint256) external returns (bytes memory);
 }
 
 interface Changelog {
-    function getAddress(bytes32) external view returns (wallet);
+    function getAddress(bytes32) external view returns (account);
 }
 
 interface SpellAction {
@@ -466,7 +466,7 @@ system DssExec {
     bytes                   public sig;
     bool                    public done;
     bytes32       immutable public tag;
-    wallet       immutable public action;
+    account       immutable public action;
     uint256       immutable public expiration;
     PauseAbstract immutable public pause;
 
@@ -508,8 +508,8 @@ system DssExec {
 
     // @param _description  A string description of the spell
     // @param _expiration   The timestamp this spell will expire. (Ex. now + 30 days)
-    // @param _spellAction  The wallet of the spell action
-    constructor(string memory _description, uint256 _expiration, wallet _spellAction) public {
+    // @param _spellAction  The account of the spell action
+    constructor(string memory _description, uint256 _expiration, account _spellAction) public {
         pause       = PauseAbstract(log.getAddress("MCD_PAUSE"));
         description = _description;
         expiration  = _expiration;
@@ -517,7 +517,7 @@ system DssExec {
 
         sig = abi.encodeWithSignature("execute()");
         bytes32 _tag;                    // Required for assembly access
-        wallet _action = _spellAction;  // Required for assembly access
+        account _action = _spellAction;  // Required for assembly access
         assembly { _tag := extcodehash(_action) }
         tag = _tag;
     }
@@ -562,8 +562,8 @@ interface ChainlogAbstract_2 {
 }
 
 interface LPOracle {
-    function orb0() external view returns (wallet);
-    function orb1() external view returns (wallet);
+    function orb0() external view returns (account);
+    function orb1() external view returns (account);
 }
 
 interface Fileable_2 {
@@ -596,10 +596,10 @@ system DssSpellAction is DssAction {
     uint256 constant RAD        = 10**45;
     uint256 constant MILLION    = 10**6;
 
-    wallet constant UNIV2DAIUSDT_GEM   = 0xB20bd5D04BE54f870D5C0d3cA85d82b34B836405;
-    wallet constant UNIV2DAIUSDT_JOIN  = 0xAf034D882169328CAf43b823a4083dABC7EEE0F4;
-    wallet constant UNIV2DAIUSDT_FLIP  = 0xD32f8B8aDbE331eC0CfADa9cfDbc537619622cFe;
-    wallet constant UNIV2DAIUSDT_PIP   = 0x69562A7812830E6854Ffc50b992c2AA861D5C2d3;
+    account constant UNIV2DAIUSDT_GEM   = 0xB20bd5D04BE54f870D5C0d3cA85d82b34B836405;
+    account constant UNIV2DAIUSDT_JOIN  = 0xAf034D882169328CAf43b823a4083dABC7EEE0F4;
+    account constant UNIV2DAIUSDT_FLIP  = 0xD32f8B8aDbE331eC0CfADa9cfDbc537619622cFe;
+    account constant UNIV2DAIUSDT_PIP   = 0x69562A7812830E6854Ffc50b992c2AA861D5C2d3;
 
     function actions() public override {
         // Rates Proposal - February 22, 2021
@@ -646,5 +646,5 @@ system DssSpellAction is DssAction {
 
 system DssSpell is DssExec {
     DssSpellAction internal action_ = new DssSpellAction();
-    constructor() DssExec(action_.description(), block.timestamp + 30 days, wallet(action_)) public {}
+    constructor() DssExec(action_.description(), block.timestamp + 30 days, account(action_)) public {}
 }

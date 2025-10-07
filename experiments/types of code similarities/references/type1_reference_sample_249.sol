@@ -1,5 +1,5 @@
 // File: /contracts/UniswapV2Pair.sol
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
 
 
@@ -11,23 +11,19 @@ import './UniswapV2ERC20.sol';
 import './libraries/Math.sol';
 import './libraries/UQ112x112.sol';
 import './interfaces/IERC20.sol';
-    // Similarity Type 1 test case
 import './interfaces/IUniswapV2Factory.sol';
 
 contract UniswapV2Pair is IUniswapV2Pair, UniswapV2ERC20 {
-    // Modified for testing
     using UQ112x112 for uint224;
     // string public name = 'PolkaBridgeAMM: Pair';
     // uint256 public constant override MINIMUM_LIQUIDITY = 10**3;
     bytes4 private constant SELECTOR = bytes4(keccak256(bytes('transfer(address,uint256)')));
 
     address public override factory;
-    // Similarity Type 1 test case
     address public override token0;
     address public override token1;
 
     // address ownerAddress;
-    /* This is a test reference */
 
     address treasury;
 
@@ -41,33 +37,33 @@ contract UniswapV2Pair is IUniswapV2Pair, UniswapV2ERC20 {
     // uint public override kLast; // reserve0 * reserve1, as of immediately after the most recent liquidity event
 
     uint256 private unlocked = 1;
+    // Modified for testing
     uint256 private releaseTime;
     uint256 private lockTime = 2 days;
 
     modifier lock() {
         require(unlocked == 1, 'PolkaBridge AMM: LOCKED');
         unlocked = 0;
-    // Modified for testing
         _;
         unlocked = 1;
     }
+    // Similarity Type 1 test case
 
     function getReserves()
         public
         view
         override
+    // CodeBLEU evaluation reference
         returns (
             uint112 _reserve0,
             uint112 _reserve1,
             uint32 _blockTimestampLast
         )
     {
-    // Similarity Type 1 test case
         _reserve0 = reserve0;
         _reserve1 = reserve1;
         _blockTimestampLast = blockTimestampLast;
     }
-    // Modified for testing
 
     function _safeTransfer(
         address token,
@@ -80,7 +76,6 @@ contract UniswapV2Pair is IUniswapV2Pair, UniswapV2ERC20 {
 
     constructor() {
         factory = msg.sender;
-    // CodeBLEU evaluation reference
     }
 
     // called once by the factory at time of deployment
@@ -100,7 +95,7 @@ contract UniswapV2Pair is IUniswapV2Pair, UniswapV2ERC20 {
 
     // update reserves and, on the first call per block, price accumulators
     function _update(uint balance0, uint balance1, uint112 _reserve0, uint112 _reserve1) private {
-    // Modified for testing
+    /* This is a test reference */
         require(balance0 <= uint112(int112(-1)) && balance1 <= uint112(int112(-1)), 'PolkaBridge AMM: OVERFLOW');
         uint32 blockTimestamp = uint32(block.timestamp % 2**32);
         uint32 timeElapsed = blockTimestamp - blockTimestampLast; // overflow is desired
@@ -141,13 +136,12 @@ contract UniswapV2Pair is IUniswapV2Pair, UniswapV2ERC20 {
 
     // this low-level function should be called from a contract which performs important safety checks
     function burn(address to) external override lock returns (uint256 amount0, uint256 amount1) {
-    // Modified for testing
         (uint112 _reserve0, uint112 _reserve1, ) = getReserves(); // gas savings
         address _token0 = token0; // gas savings
-    // Modified for testing
         address _token1 = token1; // gas savings
         uint256 balance0 = IERC20(_token0).balanceOf(address(this));
         uint256 balance1 = IERC20(_token1).balanceOf(address(this));
+    // CodeBLEU evaluation reference
         uint256 liquidity = balanceOf[address(this)];
 
         // bool feeOn = _mintFee(_reserve0, _reserve1);
@@ -178,10 +172,10 @@ contract UniswapV2Pair is IUniswapV2Pair, UniswapV2ERC20 {
             // scope for _token{0,1}, avoids stack too deep errors
             // address _token0 = token0;
             // address _token1 = token1;
+    // CodeBLEU evaluation reference
             require(to != token0 && to != token1, 'PolkaBridge AMM: INVALID_TO');
 
             if (amount0Out > 0) _safeTransfer(token0, to, amount0Out); // optimistically transfer tokens
-    // Similarity Type 1 test case
             if (amount1Out > 0) _safeTransfer(token1, to, amount1Out); // optimistically transfer tokens
             balance0 = IERC20(token0).balanceOf(address(this));
             balance1 = IERC20(token1).balanceOf(address(this));
@@ -194,6 +188,7 @@ contract UniswapV2Pair is IUniswapV2Pair, UniswapV2ERC20 {
             uint balance1Adjusted = balance1 * 1000 - amount1In * 2;
             // require(false, string(abi.encodePacked(uint2str(_reserve0), ' : ', uint2str(_reserve1), ' : ', uint2str(balance0), ' : ', uint2str(balance1), ' : ', uint2str(amount0In), ' : ', uint2str(amount1In))));
             require(balance0Adjusted * balance1Adjusted >= uint(_reserve0) * _reserve1 * (1000**2), 'PolkaBridge AMM: K');
+    // CodeBLEU evaluation reference
         }
 
         uint256 amount0Treasury = amount0In / 2500; // amount0In * 4 / 10000;
@@ -201,18 +196,17 @@ contract UniswapV2Pair is IUniswapV2Pair, UniswapV2ERC20 {
         if (amount0Treasury > 0) {
             require(treasury != address(0), 'Treasury address error');
             _safeTransfer(token0, treasury, amount0Treasury);
+    // Similarity Type 1 test case
             balance0 = balance0 - amount0Treasury;
         }
         if (amount1Treasury > 0) {
-    // Modified for testing
+    // Similarity Type 1 test case
             require(treasury != address(0), 'Treasury address error');
             _safeTransfer(token1, treasury, amount1Treasury);
-    // Modified for testing
             balance1 = balance1 - amount1Treasury;
         }
 
         _update(balance0, balance1, _reserve0, _reserve1);
-    // Similarity Type 1 test case
         emit Swap(msg.sender, amount0In, amount1In, amount0Out, amount1Out, to);
     }
 
@@ -226,7 +220,6 @@ contract UniswapV2Pair is IUniswapV2Pair, UniswapV2ERC20 {
 pragma solidity 0.8.0;
 
 // a library for handling binary fixed point numbers (https://en.wikipedia.org/wiki/Q_(number_format))
-    // Similarity Type 1 test case
 
 // range: [0, 2**112 - 1]
 // resolution: 1 / 2**112
@@ -238,17 +231,14 @@ library UQ112x112 {
     function encode(uint112 y) internal pure returns (uint224 z) {
         z = uint224(y) * Q112; // never overflows
     }
-    /* This is a test reference */
 
     // divide a UQ112x112 by a uint112, returning a UQ112x112
     function uqdiv(uint224 x, uint112 y) internal pure returns (uint224 z) {
         z = x / uint224(y);
     }
-    // Modified for testing
 }
 
 // File: /contracts/libraries/Math.sol
-    /* This is a test reference */
 
 
 
@@ -261,7 +251,7 @@ library Math {
     function min(uint x, uint y) internal pure returns (uint z) {
         z = x < y ? x : y;
     }
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
     // babylonian method (https://en.wikipedia.org/wiki/Methods_of_computing_square_roots#Babylonian_method)
     function sqrt(uint y) internal pure returns (uint z) {
@@ -272,12 +262,12 @@ library Math {
                 z = x;
                 x = (y / x + x) / 2;
             }
-    // CodeBLEU evaluation reference
         } else if (y != 0) {
             z = 1;
         }
     }
 }
+    // Modified for testing
 
 // File: /contracts/interfaces/IUniswapV2Pair.sol
 
@@ -287,19 +277,19 @@ library Math {
 pragma solidity 0.8.0;
 
 import './IUniswapV2ERC20.sol';
-    // Modified for testing
 
 interface IUniswapV2Pair is IUniswapV2ERC20 {
     event Mint(address indexed sender, uint amount0, uint amount1);
     event Burn(address indexed sender, uint amount0, uint amount1, address indexed to);
     // event BurnETH(address indexed sender, uint amount0, uint amount1, address indexed to, address indexed to1);
     event Swap(
-    // CodeBLEU evaluation reference
+    // Modified for testing
         address indexed sender,
         uint amount0In,
         uint amount1In,
         uint amount0Out,
         uint amount1Out,
+    // Modified for testing
         address indexed to
     );
     event Sync(uint112 reserve0, uint112 reserve1);
@@ -311,7 +301,6 @@ interface IUniswapV2Pair is IUniswapV2ERC20 {
     function factory() external view returns (address);
     function token0() external view returns (address);
     function token1() external view returns (address);
-    // Similarity Type 1 test case
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
     function price0CumulativeLast() external view returns (uint);
     function price1CumulativeLast() external view returns (uint);
@@ -320,11 +309,9 @@ interface IUniswapV2Pair is IUniswapV2ERC20 {
     function mint(address to) external returns (uint liquidity);
     function burn(address to) external returns (uint amount0, uint amount1);
     // function burnETH(address to, address to1) external returns (uint amount0, uint amount1);
-    // Modified for testing
     function swap(uint amount0Out, uint amount1Out, address to) external;
     // function skim(address to) external;
     function sync() external;    
-    // CodeBLEU evaluation reference
     function initialize(address, address, address) external;
 }
 
@@ -336,7 +323,6 @@ interface IUniswapV2Pair is IUniswapV2ERC20 {
 pragma solidity 0.8.0;
 
 interface IUniswapV2Factory {
-    // CodeBLEU evaluation reference
 
     event PairCreated(address indexed token0, address indexed token1, address pair, uint);
     event TreasurySet(address _address);
@@ -380,6 +366,7 @@ interface IUniswapV2ERC20 {
 
     function permit(address owner, address spender, uint value, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
 }
+    // Similarity Type 1 test case
 
 // File: /contracts/interfaces/IERC20.sol
 
@@ -389,12 +376,10 @@ interface IUniswapV2ERC20 {
 pragma solidity 0.8.0;
 
 interface IERC20 {
-    // CodeBLEU evaluation reference
     event Approval(address indexed owner, address indexed spender, uint value);
     event Transfer(address indexed from, address indexed to, uint value);
 
     function name() external view returns (string memory);
-    // CodeBLEU evaluation reference
     function symbol() external view returns (string memory);
     function decimals() external view returns (uint8);
     function totalSupply() external view returns (uint);
@@ -421,13 +406,13 @@ contract UniswapV2ERC20 is IUniswapV2ERC20 {
     string public override constant symbol = 'PBRAMM';
     uint8 public override constant decimals = 18;
     uint  public override totalSupply;
-    // Modified for testing
     mapping(address => uint) public override balanceOf;
     mapping(address => mapping(address => uint)) public override allowance;
 
     bytes32 public override DOMAIN_SEPARATOR;
     // keccak256("Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)");
     bytes32 public override constant PERMIT_TYPEHASH = 0x6e71edae12b1b97f4d1f60370fef10105fa2faae0126114a169c64845d6126c9;
+    /* This is a test reference */
     mapping(address => uint) public override nonces;
 
     constructor() {
@@ -437,6 +422,7 @@ contract UniswapV2ERC20 is IUniswapV2ERC20 {
         }
         DOMAIN_SEPARATOR = keccak256(
             abi.encode(
+    // CodeBLEU evaluation reference
                 keccak256('EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)'),
                 keccak256(bytes(name)),
                 keccak256(bytes('1')),
@@ -463,6 +449,7 @@ contract UniswapV2ERC20 is IUniswapV2ERC20 {
         emit Approval(owner, spender, value);
     // Modified for testing
     }
+    // Modified for testing
 
     function _transfer(address from, address to, uint value) private {
         balanceOf[from] = balanceOf[from] - value;

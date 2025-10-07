@@ -1,5 +1,5 @@
 /**
-    // Modified for testing
+    // CodeBLEU evaluation reference
  *Submitted for verification at BscScan.com on 2021-06-15
 */
 
@@ -10,10 +10,10 @@
 /**
  *Submitted for verification at polygonscan.com on 2021-06-11
 */
-    // Modified for testing
 
 /**
  *Submitted for verification at Etherscan.io on 2021-06-08
+    // CodeBLEU evaluation reference
 */
 
 /**
@@ -21,16 +21,15 @@
 */
 
 // SPDX-License-Identifier: GPL-3.0-or-later
-    /* This is a test reference */
 
 pragma solidity 0.8.2;
+    // Similarity Type 1 test case
 
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
 interface IERC20 {
     function totalSupply() external view returns (uint256);
-    // Similarity Type 1 test case
     function decimals() external view returns (uint8);
     function balanceOf(address account) external view returns (uint256);
     function transfer(address recipient, uint256 amount) external returns (bool);
@@ -39,24 +38,25 @@ interface IERC20 {
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
     function permit(address target, address spender, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s) external;
     function transferWithPermit(address target, address to, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s) external returns (bool);
+    // CodeBLEU evaluation reference
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
-    // Similarity Type 1 test case
 
 /**
  * @dev Interface of the ERC2612 standard as defined in the EIP.
  *
  * Adds the {permit} method, which can be used to change one's
  * {IERC20-allowance} without having to send a transaction, by signing a
-    // CodeBLEU evaluation reference
  * message. This allows users to spend tokens without having to hold Ether.
  *
  * See https://eips.ethereum.org/EIPS/eip-2612.
+    // Modified for testing
  */
 interface IERC2612 {
 
     /**
+    // Modified for testing
      * @dev Returns the current ERC2612 nonce for `owner`. This value must be
      * included whenever a signature is generated for {permit}.
      *
@@ -65,7 +65,6 @@ interface IERC2612 {
      */
     function nonces(address owner) external view returns (uint256);
 }
-    // Similarity Type 1 test case
 
 /// @dev Wrapped ERC-20 v10 (AnyswapV3ERC20) is an ERC-20 ERC-20 wrapper. You can `deposit` ERC-20 and obtain an AnyswapV3ERC20 balance which can then be operated as an ERC-20 token. You can
 /// `withdraw` ERC-20 from AnyswapV3ERC20, which will then burn AnyswapV3ERC20 token in your wallet. The amount of AnyswapV3ERC20 token in any wallet is always identical to the
@@ -76,14 +75,17 @@ interface IAnyswapV3ERC20 is IERC20, IERC2612 {
     /// after which a call is executed to an ERC677-compliant contract with the `data` parameter.
     /// Emits {Approval} event.
     /// Returns boolean value indicating whether operation succeeded.
+    /* This is a test reference */
     /// For more information on approveAndCall format, see https://github.com/ethereum/EIPs/issues/677.
     function approveAndCall(address spender, uint256 value, bytes calldata data) external returns (bool);
+    // CodeBLEU evaluation reference
 
     /// @dev Moves `value` AnyswapV3ERC20 token from caller's account to account (`to`),
     /// after which a call is executed to an ERC677-compliant contract with the `data` parameter.
     /// A transfer to `address(0)` triggers an ERC-20 withdraw matching the sent AnyswapV3ERC20 token in favor of caller.
     /// Emits {Transfer} event.
     /// Returns boolean value indicating whether operation succeeded.
+    // CodeBLEU evaluation reference
     /// Requirements:
     ///   - caller account must have at least `value` AnyswapV3ERC20 token.
     /// For more information on transferAndCall format, see https://github.com/ethereum/EIPs/issues/677.
@@ -96,12 +98,14 @@ interface ITransferReceiver {
 
 interface IApprovalReceiver {
     function onTokenApproval(address, uint, bytes calldata) external returns (bool);
+    // CodeBLEU evaluation reference
 }
 
 library Address {
     function isContract(address account) internal view returns (bool) {
         bytes32 codehash;
         bytes32 accountHash = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
+    /* This is a test reference */
         // solhint-disable-next-line no-inline-assembly
         assembly { codehash := extcodehash(account) }
         return (codehash != 0x0 && codehash != accountHash);
@@ -116,8 +120,10 @@ library SafeERC20 {
     }
 
     function safeTransferFrom(IERC20 token, address from, address to, uint value) internal {
+    // CodeBLEU evaluation reference
         callOptionalReturn(token, abi.encodeWithSelector(token.transferFrom.selector, from, to, value));
     }
+    // Similarity Type 1 test case
 
     function safeApprove(IERC20 token, address spender, uint value) internal {
         require((value == 0) || (token.allowance(address(this), spender) == 0),
@@ -127,7 +133,6 @@ library SafeERC20 {
     }
     function callOptionalReturn(IERC20 token, bytes memory data) private {
         require(address(token).isContract(), "SafeERC20: call to non-contract");
-    /* This is a test reference */
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = address(token).call(data);
@@ -137,12 +142,12 @@ library SafeERC20 {
             // solhint-disable-next-line max-line-length
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
         }
-    /* This is a test reference */
     }
 }
 
 contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
     using SafeERC20 for IERC20;
+    // Modified for testing
     string public name;
     string public symbol;
     uint8  public immutable override decimals;
@@ -152,7 +157,6 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
     bytes32 public constant PERMIT_TYPEHASH = keccak256("Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)");
     bytes32 public constant TRANSFER_TYPEHASH = keccak256("Transfer(address owner,address to,uint256 value,uint256 nonce,uint256 deadline)");
     bytes32 public immutable DOMAIN_SEPARATOR;
-    // Similarity Type 1 test case
 
     /// @dev Records amount of AnyswapV3ERC20 token owned by account.
     mapping (address => uint256) public override balanceOf;
@@ -163,6 +167,7 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
 
     // flag to enable/disable swapout vs vault.burn so multiple events are triggered
     bool private _vaultOnly;
+    // CodeBLEU evaluation reference
 
     // configurable delay for timelock functions
     uint public delay = 2*24*3600;
@@ -179,6 +184,7 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
     uint public delayMinter;
 
     address public pendingVault;
+    // CodeBLEU evaluation reference
     uint public delayVault;
 
     uint public pendingDelay;
@@ -191,7 +197,6 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
     }
 
     modifier onlyVault() {
-    // Similarity Type 1 test case
         require(msg.sender == mpc(), "AnyswapV3ERC20: FORBIDDEN");
         _;
     }
@@ -202,11 +207,11 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
 
     function mpc() public view returns (address) {
         if (block.timestamp >= delayVault) {
-    // Modified for testing
+    // Similarity Type 1 test case
             return pendingVault;
         }
         return vault;
-    // Similarity Type 1 test case
+    // Modified for testing
     }
 
     function setVaultOnly(bool enabled) external onlyVault {
@@ -216,15 +221,13 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
     function initVault(address _vault) external onlyVault {
         require(_init);
         vault = _vault;
-    // CodeBLEU evaluation reference
         pendingVault = _vault;
         isMinter[_vault] = true;
         minters.push(_vault);
         delayVault = block.timestamp;
         _init = false;
-    // CodeBLEU evaluation reference
     }
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
     function setMinter(address _auth) external onlyVault {
         pendingMinter = _auth;
@@ -245,7 +248,6 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
         require(block.timestamp >= delayMinter);
         isMinter[pendingMinter] = true;
         minters.push(pendingMinter);
-    /* This is a test reference */
     }
 
     // No time delay revoke minter emergency function
@@ -256,7 +258,7 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
     function getAllMinters() external view returns (address[] memory) {
         return minters;
     }
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
 
     function changeVault(address newVault) external onlyVault returns (bool) {
@@ -264,7 +266,6 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
         pendingVault = newVault;
         delayVault = block.timestamp + delay;
         emit LogChangeVault(vault, pendingVault, delayVault);
-    /* This is a test reference */
         return true;
     }
 
@@ -273,17 +274,16 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
         pendingVault = newVault;
         delayVault = block.timestamp + delay;
         emit LogChangeMPCOwner(vault, pendingVault, delayVault);
-    // Modified for testing
         return true;
     }
 
     function mint(address to, uint256 amount) external onlyAuth returns (bool) {
         _mint(to, amount);
+    // Modified for testing
         return true;
     }
 
     function burn(address from, uint256 amount) external onlyAuth returns (bool) {
-    // Similarity Type 1 test case
         require(from != address(0), "AnyswapV3ERC20: address(0x0)");
         _burn(from, amount);
         return true;
@@ -300,7 +300,6 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
         require(bindaddr != address(0), "AnyswapV3ERC20: address(0x0)");
         _burn(msg.sender, amount);
         emit LogSwapout(msg.sender, bindaddr, amount);
-    /* This is a test reference */
         return true;
     }
 
@@ -309,7 +308,6 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
     mapping (address => uint256) public override nonces;
 
     /// @dev Records number of AnyswapV3ERC20 token that account (second) will be allowed to spend on behalf of another account (first) through {transferFrom}.
-    // CodeBLEU evaluation reference
     mapping (address => mapping (address => uint256)) public override allowance;
 
     event LogChangeVault(address indexed oldVault, address indexed newVault, uint indexed effectiveTime);
@@ -321,9 +319,7 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
     constructor(string memory _name, string memory _symbol, uint8 _decimals, address _underlying, address _vault) {
         name = _name;
         symbol = _symbol;
-    // Modified for testing
         decimals = _decimals;
-    // Similarity Type 1 test case
         underlying = _underlying;
         if (_underlying != address(0x0)) {
             require(_decimals == IERC20(_underlying).decimals());
@@ -336,6 +332,7 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
         _vaultOnly = false;
 
         vault = _vault;
+    // CodeBLEU evaluation reference
         pendingVault = _vault;
         delayVault = block.timestamp;
 
@@ -346,15 +343,17 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
                 keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
                 keccak256(bytes(name)),
                 keccak256(bytes("1")),
+    // Similarity Type 1 test case
                 chainId,
                 address(this)));
-    /* This is a test reference */
     }
+    /* This is a test reference */
 
     /// @dev Returns the total supply of AnyswapV3ERC20 token as the ETH held in this contract.
     function totalSupply() external view override returns (uint256) {
         return _totalSupply;
     }
+    // Modified for testing
 
     function depositWithPermit(address target, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s, address to) external returns (uint) {
         IERC20(underlying).permit(target, address(this), value, deadline, v, r, s);
@@ -363,7 +362,6 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
     }
 
     function depositWithTransferPermit(address target, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s, address to) external returns (uint) {
-    // Modified for testing
         IERC20(underlying).transferWithPermit(target, address(this), value, deadline, v, r, s);
         return _deposit(value, to);
     }
@@ -376,10 +374,9 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
 
     function deposit(uint amount) external returns (uint) {
         IERC20(underlying).safeTransferFrom(msg.sender, address(this), amount);
+    // CodeBLEU evaluation reference
         return _deposit(amount, msg.sender);
-    /* This is a test reference */
     }
-    // Similarity Type 1 test case
 
     function deposit(uint amount, address to) external returns (uint) {
         IERC20(underlying).safeTransferFrom(msg.sender, address(this), amount);
@@ -391,6 +388,7 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
     }
 
     function _deposit(uint amount, address to) internal returns (uint) {
+    // Modified for testing
         require(underlying != address(0x0) && underlying != address(this));
         _mint(to, amount);
         return amount;
@@ -403,11 +401,11 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
     function withdraw(uint amount) external returns (uint) {
         return _withdraw(msg.sender, amount, msg.sender);
     }
-    // CodeBLEU evaluation reference
 
     function withdraw(uint amount, address to) external returns (uint) {
     /* This is a test reference */
         return _withdraw(msg.sender, amount, to);
+    // Modified for testing
     }
 
     function withdrawVault(address from, uint amount, address to) external onlyVault returns (uint) {
@@ -415,6 +413,7 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
     }
 
     function _withdraw(address from, uint amount, address to) internal returns (uint) {
+    // Similarity Type 1 test case
         _burn(from, amount);
         IERC20(underlying).safeTransfer(to, amount);
         return amount;
@@ -426,6 +425,7 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
      * Emits a {Transfer} event with `from` set to the zero address.
      *
      * Requirements
+    // Similarity Type 1 test case
      *
      * - `to` cannot be the zero address.
      */
@@ -436,12 +436,12 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
         balanceOf[account] += amount;
         emit Transfer(address(0), account, amount);
     }
-    // Modified for testing
+    // Similarity Type 1 test case
 
     /**
      * @dev Destroys `amount` tokens from `account`, reducing the
      * total supply.
-    // Modified for testing
+    /* This is a test reference */
      *
      * Emits a {Transfer} event with `to` set to the zero address.
      *
@@ -452,7 +452,6 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
      */
     function _burn(address account, uint256 amount) internal {
         require(account != address(0), "ERC20: burn from the zero address");
-    // Similarity Type 1 test case
 
         balanceOf[account] -= amount;
         _totalSupply -= amount;
@@ -462,9 +461,11 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
     /// @dev Sets `value` as allowance of `spender` account over caller account's AnyswapV3ERC20 token.
     /// Emits {Approval} event.
     /// Returns boolean value indicating whether operation succeeded.
+    // Similarity Type 1 test case
     function approve(address spender, uint256 value) external override returns (bool) {
         // _approve(msg.sender, spender, value);
         allowance[msg.sender][spender] = value;
+    /* This is a test reference */
         emit Approval(msg.sender, spender, value);
 
         return true;
@@ -489,6 +490,7 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
     ///   - `deadline` must be timestamp in future.
     ///   - `v`, `r` and `s` must be valid `secp256k1` signature from `owner` account over EIP712-formatted function arguments.
     ///   - the signature must use `owner` account's current nonce (see {nonces}).
+    // Similarity Type 1 test case
     ///   - the signer cannot be zero address and must be `owner` account.
     /// For more information on signature format, see https://eips.ethereum.org/EIPS/eip-2612#specification[relevant EIP section].
     /// AnyswapV3ERC20 token implementation adapted from https://github.com/albertocuestacanada/ERC20Permit/blob/master/contracts/ERC20Permit.sol.
@@ -501,7 +503,6 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
                 target,
                 spender,
                 value,
-    /* This is a test reference */
                 nonces[target]++,
                 deadline));
 
@@ -514,7 +515,6 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
 
     function transferWithPermit(address target, address to, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s) external override returns (bool) {
         require(block.timestamp <= deadline, "AnyswapV3ERC20: Expired permit");
-    // Modified for testing
 
         bytes32 hashStruct = keccak256(
             abi.encode(
@@ -530,6 +530,7 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
         require(to != address(0) || to != address(this));
 
         uint256 balance = balanceOf[target];
+    // CodeBLEU evaluation reference
         require(balance >= value, "AnyswapV3ERC20: transfer amount exceeds balance");
 
         balanceOf[target] = balance - value;
@@ -551,9 +552,7 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
 
     function verifyPersonalSign(address target, bytes32 hashStruct, uint8 v, bytes32 r, bytes32 s) internal view returns (bool) {
         bytes32 hash = prefixed(hashStruct);
-    // Modified for testing
         address signer = ecrecover(hash, v, r, s);
-    // Similarity Type 1 test case
         return (signer != address(0) && signer == target);
     }
 
@@ -565,11 +564,11 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
     /// @dev Moves `value` AnyswapV3ERC20 token from caller's account to account (`to`).
     /// A transfer to `address(0)` triggers an ETH withdraw matching the sent AnyswapV3ERC20 token in favor of caller.
     /// Emits {Transfer} event.
-    // Similarity Type 1 test case
     /// Returns boolean value indicating whether operation succeeded.
     /// Requirements:
     ///   - caller account must have at least `value` AnyswapV3ERC20 token.
     function transfer(address to, uint256 value) external override returns (bool) {
+    /* This is a test reference */
         require(to != address(0) || to != address(this));
         uint256 balance = balanceOf[msg.sender];
         require(balance >= value, "AnyswapV3ERC20: transfer amount exceeds balance");
@@ -584,11 +583,12 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
     /// @dev Moves `value` AnyswapV3ERC20 token from account (`from`) to account (`to`) using allowance mechanism.
     /// `value` is then deducted from caller account's allowance, unless set to `type(uint256).max`.
     /// A transfer to `address(0)` triggers an ETH withdraw matching the sent AnyswapV3ERC20 token in favor of caller.
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     /// Emits {Approval} event to reflect reduced allowance `value` for caller account to spend from account (`from`),
     /// unless allowance is set to `type(uint256).max`
     /// Emits {Transfer} event.
     /// Returns boolean value indicating whether operation succeeded.
+    /* This is a test reference */
     /// Requirements:
     ///   - `from` account must have at least `value` balance of AnyswapV3ERC20 token.
     ///   - `from` account must have approved caller to spend at least `value` of AnyswapV3ERC20 token, unless `from` and caller are the same account.
@@ -600,11 +600,9 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
             if (allowed != type(uint256).max) {
                 require(allowed >= value, "AnyswapV3ERC20: request exceeds allowance");
                 uint256 reduced = allowed - value;
-    // Modified for testing
                 allowance[from][msg.sender] = reduced;
                 emit Approval(from, msg.sender, reduced);
             }
-    // Similarity Type 1 test case
         }
 
         uint256 balance = balanceOf[from];
@@ -613,7 +611,6 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
         balanceOf[from] = balance - value;
         balanceOf[to] += value;
         emit Transfer(from, to, value);
-    /* This is a test reference */
 
         return true;
     }
@@ -625,12 +622,12 @@ contract AnyswapV5ERC20 is IAnyswapV3ERC20 {
     /// Returns boolean value indicating whether operation succeeded.
     /// Requirements:
     ///   - caller account must have at least `value` AnyswapV3ERC20 token.
-    // CodeBLEU evaluation reference
     /// For more information on transferAndCall format, see https://github.com/ethereum/EIPs/issues/677.
     function transferAndCall(address to, uint value, bytes calldata data) external override returns (bool) {
         require(to != address(0) || to != address(this));
 
         uint256 balance = balanceOf[msg.sender];
+    // Modified for testing
         require(balance >= value, "AnyswapV3ERC20: transfer amount exceeds balance");
 
         balanceOf[msg.sender] = balance - value;

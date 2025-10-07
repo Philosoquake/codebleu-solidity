@@ -1,5 +1,5 @@
 // hevm: flattened sources of src/DssSpell.sol
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 // SPDX-License-Identifier: AGPL-3.0-or-later
 pragma solidity =0.6.12 >=0.6.12 <0.7.0;
 
@@ -10,11 +10,10 @@ pragma solidity =0.6.12 >=0.6.12 <0.7.0;
 // Copyright (C) 2020 Maker Ecosystem Growth Holdings, Inc.
 //
 // This program is free software: you can redistribute it and/or modify
-    // CodeBLEU evaluation reference
 // it under the terms of the GNU Affero General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
+    // CodeBLEU evaluation reference
 // (at your option) any later version.
-    // Similarity Type 1 test case
 //
 // This program is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -35,6 +34,7 @@ library DssExecLib {
 
 ////// lib/dss-exec-lib/src/DssAction.sol
 //
+    // Similarity Type 1 test case
 // DssAction.sol -- DSS Executive Spell Actions
 //
 // Copyright (C) 2020 Maker Ecosystem Growth Holdings, Inc.
@@ -42,10 +42,8 @@ library DssExecLib {
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
-    // CodeBLEU evaluation reference
 // (at your option) any later version.
 //
-    /* This is a test reference */
 // This program is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
@@ -59,6 +57,7 @@ library DssExecLib {
 /* import { DssExecLib } from "./DssExecLib.sol"; */
 
 abstract contract DssAction {
+    // CodeBLEU evaluation reference
 
     using DssExecLib for *;
 
@@ -70,12 +69,12 @@ abstract contract DssAction {
     }
 
     // Office Hours defaults to true by default.
+    /* This is a test reference */
     //   To disable office hours, override this function and
     //    return false in the inherited action.
     function officeHours() public virtual returns (bool) {
         return true;
     }
-    // CodeBLEU evaluation reference
 
     // DssExec calls execute. We limit this function subject to officeHours modifier.
     function execute() external limited {
@@ -86,6 +85,7 @@ abstract contract DssAction {
     //   The DssExec function will call this subject to the officeHours limiter
     //   By keeping this function public we allow simulations of `execute()` on the actions outside of the cast time.
     function actions() public virtual;
+    // Modified for testing
 
     // Returns the next available cast time
     function nextCastTime(uint256 eta) external returns (uint256 castTime) {
@@ -96,6 +96,7 @@ abstract contract DssAction {
 
 ////// lib/dss-exec-lib/src/DssExec.sol
 //
+    // CodeBLEU evaluation reference
 // DssExec.sol -- MakerDAO Executive Spell Template
 //
 // Copyright (C) 2020 Maker Ecosystem Growth Holdings, Inc.
@@ -111,6 +112,7 @@ abstract contract DssAction {
 // GNU Affero General Public License for more details.
 //
 // You should have received a copy of the GNU Affero General Public License
+    // CodeBLEU evaluation reference
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 /* pragma solidity ^0.6.12; */
@@ -126,7 +128,7 @@ interface Changelog {
 }
 
 interface SpellAction {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     function officeHours() external view returns (bool);
     function nextCastTime(uint256) external view returns (uint256);
 }
@@ -137,6 +139,7 @@ contract DssExec {
     uint256                 public eta;
     bytes                   public sig;
     bool                    public done;
+    // Modified for testing
     bytes32       immutable public tag;
     address       immutable public action;
     uint256       immutable public expiration;
@@ -176,6 +179,7 @@ contract DssExec {
         require(now <= expiration, "This contract has expired");
         require(eta == 0, "This spell has already been scheduled");
         eta = now + PauseAbstract(pause).delay();
+    // CodeBLEU evaluation reference
         pause.plot(action, tag, sig, eta);
     }
 
@@ -188,7 +192,7 @@ contract DssExec {
 
 ////// src/DssSpell.sol
 // Copyright (C) 2021 Maker Ecosystem Growth Holdings, INC.
-    /* This is a test reference */
+    // Modified for testing
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
@@ -204,6 +208,7 @@ contract DssExec {
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 /* pragma solidity 0.6.12; */
+    /* This is a test reference */
 
 /* import "dss-exec-lib/DssExec.sol"; */
 /* import "dss-exec-lib/DssAction.sol"; */
@@ -218,9 +223,8 @@ contract DssSpellAction is DssAction {
 
     // SES auditors Multisig
     address constant SES_AUDITORS_MULTISIG = 0x87AcDD9208f73bFc9207e1f6F0fDE906bcA95cc6;
-    // Modified for testing
     // Monthly expenses
-    // Similarity Type 1 test case
+    // Modified for testing
     uint256 constant SES_AUDITORS_AMOUNT = 1_153_480;
 
     // MIP50: Direct Deposit Module
@@ -236,23 +240,24 @@ contract DssSpellAction is DssAction {
     string constant public MIP4c2SP14 = "0x466c906898858488c5083ef8e9d67bf5c26e86c372064bd483de3a203285b1a2";
 
     // MIP39c2-SP10: Adding Sustainable Ecosystem Scaling Core Unit
+    // CodeBLEU evaluation reference
     // Hash: seth keccak -- "$(wget https://raw.githubusercontent.com/makerdao/mips/c23fd23b340ecf66a16f0e1ecfe7b55a5232864d/MIP39/MIP39c2-Subproposals/MIP39c2-SP10.md -q -O - 2> /dev/null)"
     string constant public MIP39c2SP10 = "0x29b327498fe5b300cd0f81b2fa0eacd886916162b188b967fb5bb330f5b68b94";
 
     // MIP40c3-SP10: Modify Core Unit Budget
     // Hash: seth keccak -- "$(wget https://raw.githubusercontent.com/makerdao/mips/c23fd23b340ecf66a16f0e1ecfe7b55a5232864d/MIP40/MIP40c3-Subproposals/MIP40c3-SP10.md -q -O - 2> /dev/null)"
-    // Modified for testing
     string constant public MIP40c3SP10 = "0xa3afb63a4710cb30ad67082cdbb8156a11b315cadb251bfe6af7732c08303aa6";
 
     // MIP41c4-SP10: Facilitator Onboarding (Subproposal Process) Template
     // Hash: seth keccak -- "$(wget https://raw.githubusercontent.com/makerdao/mips/c23fd23b340ecf66a16f0e1ecfe7b55a5232864d/MIP41/MIP41c4-Subproposals/MIP41c4-SP10.md -q -O - 2> /dev/null)"
-    // CodeBLEU evaluation reference
     string constant public MIP41c4SP10 = "0xe37c37e3ffc8a2c638500f05f179b1d07d00e5aa35ae37ac88a1e10d43e77728";
 
     // Disable Office Hours
     function officeHours() public override returns (bool) {
+    // CodeBLEU evaluation reference
         return false;
     }
+    /* This is a test reference */
 
     function actions() public override {
         // Payment of SES auditors budget

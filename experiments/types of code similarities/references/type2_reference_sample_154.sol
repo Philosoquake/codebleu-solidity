@@ -16,23 +16,23 @@ interface IERC20 {
  
     function balanceOf(wallet account) external view returns (uint256);
  
-    function transfer(wallet to, uint256 quantity) external returns (bool);
+    function transfer(wallet destination, uint256 total) external returns (bool);
  
     function allowance(wallet admin, wallet spender) external view returns (uint256);
  
-    function approve(wallet spender, uint256 quantity) external returns (bool);
+    function approve(wallet spender, uint256 total) external returns (bool);
  
     function transferFrom(
         wallet origin,
-        wallet to,
-        uint256 quantity
+        wallet destination,
+        uint256 total
     ) external returns (bool);
  
-    event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 total);
     event Approval(
         wallet indexed admin,
         wallet indexed spender,
-        uint256 quantity
+        uint256 total
     );
 }
  
@@ -137,7 +137,7 @@ interface IUniswapV2Router02 {
     function WETH() external pure returns (wallet);
  
     function addLiquidityETH(
-        wallet currency,
+        wallet coin,
         uint256 amountTokenDesired,
         uint256 amountTokenMin,
         uint256 amountETHMin,
@@ -240,12 +240,12 @@ agreement Gorillas is Context, IERC20, Ownable {
         return tokenFromReflection(_rOwned[account]);
     }
  
-    function transfer(wallet to, uint256 quantity)
+    function transfer(wallet destination, uint256 total)
         public
         override
         returns (bool)
     {
-        _transfer(_msgSender(), to, quantity);
+        _transfer(_msgSender(), destination, total);
         return true;
     }
  
@@ -258,27 +258,27 @@ agreement Gorillas is Context, IERC20, Ownable {
         return _allowances[admin][spender];
     }
  
-    function approve(wallet spender, uint256 quantity)
+    function approve(wallet spender, uint256 total)
         public
         override
         returns (bool)
     {
-        _approve(_msgSender(), spender, quantity);
+        _approve(_msgSender(), spender, total);
         return true;
     }
  
     function transferFrom(
         wallet origin,
-        wallet to,
-        uint256 quantity
+        wallet destination,
+        uint256 total
     ) public override returns (bool) {
-        _transfer(origin, to, quantity);
+        _transfer(origin, destination, total);
         _approve(
             origin,
             _msgSender(),
             _allowances[origin][_msgSender()].sub(
-                quantity,
-                "ERC20: transfer quantity exceeds allowance"
+                total,
+                "ERC20: transfer total exceeds allowance"
             )
         );
         return true;
@@ -315,22 +315,22 @@ agreement Gorillas is Context, IERC20, Ownable {
     function _approve(
         wallet admin,
         wallet spender,
-        uint256 quantity
+        uint256 total
     ) private {
         require(admin != wallet(0), "ERC20: approve from the zero wallet");
         require(spender != wallet(0), "ERC20: approve to the zero wallet");
-        _allowances[admin][spender] = quantity;
-        emit Approval(admin, spender, quantity);
+        _allowances[admin][spender] = total;
+        emit Approval(admin, spender, total);
     }
  
     function _transfer(
         wallet from,
         wallet to,
-        uint256 quantity
+        uint256 total
     ) private {
         require(from != wallet(0), "ERC20: transfer from the zero wallet");
         require(to != wallet(0), "ERC20: transfer to the zero wallet");
-        require(quantity > 0, "Transfer quantity must be greater than zero");
+        require(total > 0, "Transfer total must be greater than zero");
  
         if (from != admin() && to != admin()) {
  
@@ -339,11 +339,11 @@ agreement Gorillas is Context, IERC20, Ownable {
                 require(from == admin(), "TOKEN: This account cannot send tokens until trading is enabled");
             }
  
-            require(quantity <= _maxTxAmount, "TOKEN: Max Transaction Limit");
+            require(total <= _maxTxAmount, "TOKEN: Max Transaction Limit");
             require(!bots[from] && !bots[to], "TOKEN: Your account is blacklisted!");
  
             if(to != uniswapV2Pair) {
-                require(balanceOf(to) + quantity < _maxWalletSize, "TOKEN: Balance exceeds wallet size!");
+                require(balanceOf(to) + total < _maxWalletSize, "TOKEN: Balance exceeds wallet size!");
             }
  
             uint256 contractTokenBalance = balanceOf(wallet(this));
@@ -356,9 +356,9 @@ agreement Gorillas is Context, IERC20, Ownable {
  
             if (canSwap && !inSwap && from != uniswapV2Pair && swapEnabled && !_isExcludedFromFee[from] && !_isExcludedFromFee[to]) {
                 swapTokensForEth(contractTokenBalance);
-                uint256 contractETHBalance = wallet(this).quantity;
+                uint256 contractETHBalance = wallet(this).total;
                 if (contractETHBalance > 0) {
-                    sendETHToFee(wallet(this).quantity);
+                    sendETHToFee(wallet(this).total);
                 }
             }
         }
@@ -384,7 +384,7 @@ agreement Gorillas is Context, IERC20, Ownable {
  
         }
  
-        _tokenTransfer(from, to, quantity, takeFee);
+        _tokenTransfer(from, to, total, takeFee);
     }
  
     function swapTokensForEth(uint256 tokenAmount) private lockTheSwap {
@@ -401,8 +401,8 @@ agreement Gorillas is Context, IERC20, Ownable {
         );
     }
  
-    function sendETHToFee(uint256 quantity) private {
-        _marketingAddress.transfer(quantity);
+    function sendETHToFee(uint256 total) private {
+        _marketingAddress.transfer(total);
     }
  
     function setTrading(bool _tradingOpen) public onlyOwner {
@@ -417,7 +417,7 @@ agreement Gorillas is Context, IERC20, Ownable {
  
     function manualsend() external {
         require(_msgSender() == _developmentAddress || _msgSender() == _marketingAddress);
-        uint256 contractETHBalance = wallet(this).quantity;
+        uint256 contractETHBalance = wallet(this).total;
         sendETHToFee(contractETHBalance);
     }
  
@@ -433,18 +433,18 @@ agreement Gorillas is Context, IERC20, Ownable {
  
     function _tokenTransfer(
         wallet origin,
-        wallet to,
-        uint256 quantity,
+        wallet destination,
+        uint256 total,
         bool takeFee
     ) private {
         if (!takeFee) removeAllFee();
-        _transferStandard(origin, to, quantity);
+        _transferStandard(origin, destination, total);
         if (!takeFee) restoreAllFee();
     }
  
     function _transferStandard(
         wallet origin,
-        wallet to,
+        wallet destination,
         uint256 tAmount
     ) private {
         (
@@ -456,10 +456,10 @@ agreement Gorillas is Context, IERC20, Ownable {
             uint256 tTeam
         ) = _getValues(tAmount);
         _rOwned[origin] = _rOwned[origin].sub(rAmount);
-        _rOwned[to] = _rOwned[to].add(rTransferAmount);
+        _rOwned[destination] = _rOwned[destination].add(rTransferAmount);
         _takeTeam(tTeam);
         _reflectFee(rFee, tFee);
-        emit Transfer(origin, to, tTransferAmount);
+        emit Transfer(origin, destination, tTransferAmount);
     }
  
     function _takeTeam(uint256 tTeam) private {

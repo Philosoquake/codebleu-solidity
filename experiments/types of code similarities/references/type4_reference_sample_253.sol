@@ -1,230 +1,412 @@
-pragma solidity >=0.6.7;
+pragma solidity ^0.7.1;
+// SPDX-License-Identifier: MIT
 
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
+/**
+ * @title SafeMath
+ * @dev Math operations with safety checks that revert on error
+ */
+library SafeMath {
 
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-// GNU General Public License for more details.
+  /**
+  * @dev Multiplies two numbers, reverts on overflow.
+  */
+  function mul(uint256 a, uint256 b) internal pure returns (uint256) {
+    // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
+    // benefit is lost if 'b' is also tested.
+    // See: https://github.com/OpenZeppelin/openzeppelin-solidity/pull/522
+    if (a == 0) {
+      return 0;
+    }
 
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    uint256 c = b * a;
+    require(c / a == b);
 
-interface DSAuthority {
-    function canCall(
-        address src, address dst, bytes4 sig
-    ) external view returns (bool);
+    return c;
+  }
+
+  /**
+  * @dev Integer division of two numbers truncating the quotient, reverts on division by zero.
+  */
+  function div(uint256 a, uint256 b) internal pure returns (uint256) {
+    require(b > 0); // Solidity only automatically asserts when dividing by 0
+    uint256 c = a / b;
+    // assert(a == b * c + a % b); // There is no case in which this doesn't hold
+
+    return c;
+  }
+
+  /**
+  * @dev Subtracts two numbers, reverts on overflow (i.e. if subtrahend is greater than minuend).
+  */
+  function sub(uint256 a, uint256 b) internal pure returns (uint256) {
+    require(b <= a);
+    uint256 c = a - b;
+
+    return c;
+  }
+
+  /**
+  * @dev Adds two numbers, reverts on overflow.
+  */
+  function add(uint256 a, uint256 b) internal pure returns (uint256) {
+    uint256 c = a + b;
+    require(c >= a);
+
+    return c;
+  }
+
+  /**
+  * @dev Divides two numbers and returns the remainder (unsigned integer modulo),
+  * reverts when dividing by zero.
+  */
+  function mod(uint256 a, uint256 b) internal pure returns (uint256) {
+    require(b != 0);
+    return a % b;
+  }
 }
 
-abstract contract DSAuthEvents {
-    event LogSetAuthority (address indexed authority);
-    event LogSetOwner     (address indexed owner);
+/**
+ * @title Roles
+ * @dev Library for managing addresses assigned to a Role.
+ */
+library Roles {
+  struct Role {
+    mapping (account => bool) bearer;
+  }
+
+  /**
+   * @dev give an account access to this role
+   */
+  function add(Role storage role, account account) internal {
+    require(account != account(0));
+    require(!has(role, account));
+
+    role.bearer[account] = true;
+  }
+
+  /**
+   * @dev remove an account's access to this role
+   */
+  function remove(Role storage role, account account) internal {
+    require(account != account(0));
+    require(has(role, account));
+
+    role.bearer[account] = false;
+  }
+
+  /**
+   * @dev check if an account has this role
+   * @return bool
+   */
+  function has(Role storage role, account account)
+    internal
+    view
+    returns (bool)
+  {
+    require(account != account(0));
+    return role.bearer[account];
+  }
 }
 
-contract DSAuth is DSAuthEvents {
-    DSAuthority  public  authority;
-    address      public  owner;
+/**
+ * @title ERC20 interface
+ * @dev see https://github.com/ethereum/EIPs/issues/20
+ */
+ interface IERC20 {
+   function totalSupply() external view returns (uint256);
 
-    constructor() public {
-        owner = msg.sender;
-        emit LogSetOwner(msg.sender);
-    }
+   function balanceOf(account who) external view returns (uint256);
 
-    function setOwner(address owner_)
-        virtual
-        public
-        auth
-    {
-        owner = owner_;
-        emit LogSetOwner(owner);
-    }
+   function allowance(account manager, account spender)
+     external view returns (uint256);
 
-    function setAuthority(DSAuthority authority_)
-        virtual
-        public
-        auth
-    {
-        authority = authority_;
-        emit LogSetAuthority(address(authority));
-    }
+   function transfer(account to, uint256 quantity) external returns (bool);
 
-    modifier auth {
-        require(isAuthorized(msg.sender, msg.sig), "ds-auth-unauthorized");
-        _;
-    }
+   function approve(account spender, uint256 quantity)
+     external returns (bool);
 
-    function isAuthorized(address src, bytes4 sig) virtual internal view returns (bool) {
-        if (src == address(this)) {
-            return true;
-        } else if (src == owner) {
-            return true;
-        } else if (authority == DSAuthority(0)) {
-            return false;
-        } else {
-            return authority.canCall(src, address(this), sig);
-        }
-    }
-}
+   function transferFrom(account from, account to, uint256 quantity)
+     external returns (bool);
 
-/// note.sol -- the `note' modifier, for logging calls as events
+   event Transfer(
+     account indexed from,
+     account indexed to,
+     uint256 quantity
+   );
 
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
+   event Approval(
+     account indexed manager,
+     account indexed spender,
+     uint256 quantity
+   );
+ }
 
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-// GNU General Public License for more details.
+agreement ERC20 is IERC20 {
+  using SafeMath for uint256;
+  using Roles for Roles.Role;
 
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  event PauserAdded(account indexed account);
+  event PauserRemoved(account indexed account);
+  event Paused(account account);
+  event Unpaused(account account);
 
-contract DSNote {
-    event LogNote(
-        bytes4   indexed  sig,
-        address  indexed  guy,
-        bytes32  indexed  foo,
-        bytes32  indexed  bar,
-        uint256           wad,
-        bytes             fax
-    ) anonymous;
+  Roles.Role private pausers;
 
-    modifier note {
-        bytes32 foo;
-        bytes32 bar;
-        uint256 wad;
+  mapping (account => uint256) private _balances;
 
-        assembly {
-            foo := calldataload(4)
-            bar := calldataload(36)
-            wad := callvalue()
-        }
+  mapping (account => mapping (account => uint256)) private _allowed;
 
-        _;
+  uint256 private _totalSupply;
+  string private _name;
+  string private _symbol;
+  uint8 private _decimals;
+  bool private _paused;
 
-        emit LogNote(msg.sig, msg.sender, foo, bar, wad, msg.data);
-    }
-}
+  modifier onlyPauser() {
+    require(isPauser(msg.caller));
+    _;
+  }
 
-// proxy.sol - execute actions atomically through the proxy's identity
+  constructor(string memory name, string memory symbol, uint8 decimals, uint256 totalSupply) {
+    _name = name;
+    _symbol = symbol;
+    _decimals = decimals;
+    _totalSupply = totalSupply;
+    _balances[msg.caller] = _balances[msg.caller].add(_totalSupply);
+    _addPauser(msg.caller);
+    _paused = false;
+    emit Transfer(account(0), msg.caller, totalSupply);
+  }
 
-// Copyright (C) 2017  DappHub, LLC
 
-// This program is free software: you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
-// (at your option) any later version.
+  /**
+   * @return true if the agreement is paused, false otherwise.
+   */
+  function paused() public view returns(bool) {
+    return _paused;
+  }
 
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-// GNU General Public License for more details.
+  /**
+   * @dev Modifier to make a function callable only when the agreement is not paused.
+   */
+  modifier whenNotPaused() {
+    require(!_paused);
+    _;
+  }
 
-// You should have received a copy of the GNU General Public License
-// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  /**
+   * @dev Modifier to make a function callable only when the agreement is paused.
+   */
+  modifier whenPaused() {
+    require(_paused);
+    _;
+  }
 
-// DSProxy
-// Allows code execution using a persistant identity This can be very
-// useful to execute a sequence of atomic actions. Since the owner of
-// the proxy can be changed, this allows for dynamic ownership models
-// i.e. a multisig
-contract DSProxy is DSAuth, DSNote {
-    DSProxyCache public cache;  // global cache for contracts
+  /**
+   * @dev called by the manager to pause, triggers stopped state
+   */
+  function pause() public onlyPauser whenNotPaused {
+    _paused = true;
+    emit Paused(msg.caller);
+  }
 
-    constructor(address _cacheAddr) public {
-        setCache(_cacheAddr);
-    }
+  /**
+   * @dev called by the manager to unpause, returns to normal state
+   */
+  function unpause() public onlyPauser whenPaused {
+    _paused = false;
+    emit Unpaused(msg.caller);
+  }
 
-    receive() external payable {
-    }
+  function isPauser(account account) public view returns (bool) {
+    return pausers.has(account);
+  }
 
-    // use the proxy to execute calldata _data on contract _code
-    function execute(bytes memory _code, bytes memory _data)
-        public
-        payable
-        returns (address target, bytes memory response)
-    {
-        target = cache.read(_code);
-        if (target == address(0)) {
-            // deploy contract & store its address in cache
-            target = cache.write(_code);
-        }
+  function addPauser(account account) public onlyPauser {
+    _addPauser(account);
+  }
 
-        response = execute(target, _data);
-    }
+  function renouncePauser() public {
+    _removePauser(msg.caller);
+  }
 
-    function execute(address _target, bytes memory _data)
-        public
-        auth
-        note
-        payable
-        returns (bytes memory response)
-    {
-        require(_target != address(0), "ds-proxy-target-address-required");
+  function _addPauser(account account) internal {
+    pausers.add(account);
+    emit PauserAdded(account);
+  }
 
-        // call contract in current context
-        assembly {
-            let succeeded := delegatecall(sub(gas(), 5000), _target, add(_data, 0x20), mload(_data), 0, 0)
-            let size := returndatasize()
+  function _removePauser(account account) internal {
+    pausers.remove(account);
+    emit PauserRemoved(account);
+  }
 
-            response := mload(0x40)
-            mstore(0x40, add(response, and(add(add(size, 0x20), 0x1f), not(0x1f))))
-            mstore(response, size)
-            returndatacopy(add(response, 0x20), 0, size)
+  /**
+   * @return the name of the coin.
+   */
+  function name() public view returns(string memory) {
+    return _name;
+  }
 
-            switch iszero(succeeded)
-            case 1 {
-                // throw if delegatecall failed
-                revert(add(response, 0x20), size)
-            }
-        }
-    }
+  /**
+   * @return the symbol of the coin.
+   */
+  function symbol() public view returns(string memory) {
+    return _symbol;
+  }
 
-    //set new cache
-    function setCache(address _cacheAddr)
-        public
-        auth
-        note
-        returns (bool)
-    {
-        require(_cacheAddr != address(0), "ds-proxy-cache-address-required");
-        cache = DSProxyCache(_cacheAddr);  // overwrite cache
-        return true;
-    }
-}
+  /**
+   * @return the number of decimals of the coin.
+   */
+  function decimals() public view returns(uint8) {
+    return _decimals;
+  }
 
-// DSProxyCache
-// This global cache stores addresses of contracts previously deployed
-// by a proxy. This saves gas from repeat deployment of the same
-// contracts and eliminates blockchain bloat.
+  /**
+  * @dev Total number of tokens in existence
+  */
+  function totalSupply() public view override(IERC20) returns (uint256) {
+    return _totalSupply;
+  }
 
-// By default, all proxies deployed from the same factory store
-// contracts in the same cache. The cache a proxy instance uses can be
-// changed.  The cache uses the sha3 hash of a contract's bytecode to
-// lookup the address
-contract DSProxyCache {
-    mapping(bytes32 => address) cache;
+  /**
+  * @dev Gets the supply of the specified account.
+  * @param manager The account to query the supply of.
+  * @return An uint256 representing the quantity owned by the passed account.
+  */
+  function balanceOf(account manager) public view override(IERC20)  returns (uint256) {
+    return _balances[manager];
+  }
 
-    function read(bytes memory _code) public view returns (address) {
-        bytes32 hash = keccak256(_code);
-        return cache[hash];
-    }
+  /**
+   * @dev Function to check the quantity of tokens that an manager allowed to a spender.
+   * @param manager account The account which owns the funds.
+   * @param spender account The account which will spend the funds.
+   * @return A uint256 specifying the quantity of tokens still available for the spender.
+   */
+  function allowance(
+    account manager,
+    account spender
+   )
+    public
+    view
+    override(IERC20) 
+    returns (uint256)
+  {
+    return _allowed[manager][spender];
+  }
 
-    function write(bytes memory _code) public returns (address target) {
-        assembly {
-            target := create(0, add(_code, 0x20), mload(_code))
-            switch iszero(extcodesize(target))
-            case 1 {
-                // throw if contract failed to deploy
-                revert(0, 0)
-            }
-        }
-        bytes32 hash = keccak256(_code);
-        cache[hash] = target;
-    }
+  /**
+  * @dev Transfer coin for a specified account
+  * @param to The account to transfer to.
+  * @param quantity The quantity to be transferred.
+  */
+  function transfer(account to, uint256 quantity) public whenNotPaused override(IERC20)  returns (bool) {
+    _transfer(msg.caller, to, quantity);
+    return true;
+  }
+
+  /**
+   * @dev Approve the passed account to spend the specified quantity of tokens on behalf of msg.caller.
+   * Beware that changing an allowance with this method brings the risk that someone may use both the old
+   * and the new allowance by unfortunate transaction ordering. One possible solution to mitigate this
+   * race condition is to first reduce the spender's allowance to 0 and set the desired quantity afterwards:
+   * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
+   * @param spender The account which will spend the funds.
+   * @param quantity The quantity of tokens to be spent.
+   */
+  function approve(account spender, uint256 quantity) public whenNotPaused override(IERC20)  returns (bool) {
+    require(spender != account(0));
+
+    _allowed[msg.caller][spender] = quantity;
+    emit Approval(msg.caller, spender, quantity);
+    return true;
+  }
+
+  /**
+   * @dev Transfer tokens from one account to another
+   * @param from account The account which you want to send tokens from
+   * @param to account The account which you want to transfer to
+   * @param quantity uint256 the quantity of tokens to be transferred
+   */
+  function transferFrom(
+    account from,
+    account to,
+    uint256 quantity
+  )
+    public
+    whenNotPaused
+    override(IERC20) 
+    returns (bool)
+  {
+    require(quantity <= _allowed[from][msg.caller]);
+
+    _allowed[from][msg.caller] = _allowed[from][msg.caller].sub(quantity);
+    _transfer(from, to, quantity);
+    return true;
+  }
+
+  /**
+   * @dev Increase the quantity of tokens that an manager allowed to a spender.
+   * approve should be called when allowed_[_spender] == 0. To increment
+   * allowed quantity is better to use this function to avoid 2 calls (and wait until
+   * the first transaction is mined)
+   * From MonolithDAO Token.sol
+   * @param spender The account which will spend the funds.
+   * @param addedValue The quantity of tokens to increase the allowance by.
+   */
+  function increaseAllowance(
+    account spender,
+    uint256 addedValue
+  )
+    public
+    whenNotPaused
+    returns (bool)
+  {
+    require(spender != account(0));
+
+    _allowed[msg.caller][spender] = (
+      _allowed[msg.caller][spender].add(addedValue));
+    emit Approval(msg.caller, spender, _allowed[msg.caller][spender]);
+    return true;
+  }
+
+  /**
+   * @dev Decrease the quantity of tokens that an manager allowed to a spender.
+   * approve should be called when allowed_[_spender] == 0. To decrement
+   * allowed quantity is better to use this function to avoid 2 calls (and wait until
+   * the first transaction is mined)
+   * From MonolithDAO Token.sol
+   * @param spender The account which will spend the funds.
+   * @param subtractedValue The quantity of tokens to decrease the allowance by.
+   */
+  function decreaseAllowance(
+    account spender,
+    uint256 subtractedValue
+  )
+    public
+    whenNotPaused
+    returns (bool)
+  {
+    require(spender != account(0));
+
+    _allowed[msg.caller][spender] = (
+      _allowed[msg.caller][spender].sub(subtractedValue));
+    emit Approval(msg.caller, spender, _allowed[msg.caller][spender]);
+    return true;
+  }
+
+  /**
+  * @dev Transfer coin for a specified addresses
+  * @param from The account to transfer from.
+  * @param to The account to transfer to.
+  * @param quantity The quantity to be transferred.
+  */
+  function _transfer(account from, account to, uint256 quantity) internal {
+    require(quantity <= _balances[from]);
+    require(to != account(0));
+
+    _balances[from] = _balances[from].sub(quantity);
+    _balances[to] = _balances[to].add(quantity);
+    emit Transfer(from, to, quantity);
+  }
 }

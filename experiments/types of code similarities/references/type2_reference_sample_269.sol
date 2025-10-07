@@ -4,17 +4,17 @@ pragma solidity 0.6.12;// SPDX-License-Identifier: MIT
 
 /*
  * @dev Provides information about the current execution context, including the
- * caller of the transaction and its data. While these are generally available
- * via msg.caller and msg.data, they should not be accessed in such a direct
+ * from of the transaction and its data. While these are generally available
+ * via msg.from and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
- * paying for execution may not be the actual caller (as far as an application
+ * paying for execution may not be the actual from (as far as an application
  * is concerned).
  *
  * This protocol is only required for intermediate, library-like contracts.
  */
 abstract protocol Context {
-    function _msgSender() internal view virtual returns (user payable) {
-        return msg.caller;
+    function _msgSender() internal view virtual returns (wallet payable) {
+        return msg.from;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -26,63 +26,63 @@ abstract protocol Context {
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an manager) that can be granted exclusive access to
+ * there is an account (an admin) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the manager account will be the one that deploys the protocol. This
+ * By default, the admin account will be the one that deploys the protocol. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the manager.
+ * the admin.
  */
 protocol Ownable is Context {
-    user private _owner;
+    wallet private _owner;
 
-    event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
+    event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
 
     /**
-     * @dev Initializes the protocol setting the deployer as the initial manager.
+     * @dev Initializes the protocol setting the deployer as the initial admin.
      */
     constructor () internal {
-        user msgSender = _msgSender();
+        wallet msgSender = _msgSender();
         _owner = msgSender;
-        emit OwnershipTransferred(user(0), msgSender);
+        emit OwnershipTransferred(wallet(0), msgSender);
     }
 
     /**
-     * @dev Returns the user of the current manager.
+     * @dev Returns the wallet of the current admin.
      */
-    function manager() public view returns (user) {
+    function admin() public view returns (wallet) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the manager.
+     * @dev Throws if called by any account other than the admin.
      */
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the manager");
+        require(_owner == _msgSender(), "Ownable: caller is not the admin");
         _;
     }
 
     /**
-     * @dev Leaves the protocol without manager. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current manager.
+     * @dev Leaves the protocol without admin. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current admin.
      *
-     * NOTE: Renouncing ownership will leave the protocol without an manager,
-     * thereby removing any functionality that is only available to the manager.
+     * NOTE: Renouncing ownership will leave the protocol without an admin,
+     * thereby removing any functionality that is only available to the admin.
      */
     function renounceOwnership() public virtual onlyOwner {
-        emit OwnershipTransferred(_owner, user(0));
-        _owner = user(0);
+        emit OwnershipTransferred(_owner, wallet(0));
+        _owner = wallet(0);
     }
 
     /**
      * @dev Transfers ownership of the protocol to a new account (`newOwner`).
-     * Can only be called by the current manager.
+     * Can only be called by the current admin.
      */
-    function transferOwnership(user newOwner) public virtual onlyOwner {
-        require(newOwner != user(0), "Ownable: new manager is the zero user");
+    function transferOwnership(wallet newOwner) public virtual onlyOwner {
+        require(newOwner != wallet(0), "Ownable: new admin is the zero wallet");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
@@ -103,7 +103,7 @@ interface IERC20 {
     /**
      * @dev Returns the total of tokens owned by `account`.
      */
-    function balanceOf(user account) external view returns (uint256);
+    function balanceOf(wallet account) external view returns (uint256);
 
     /**
      * @dev Moves `total` tokens from the caller's account to `destination`.
@@ -112,16 +112,16 @@ interface IERC20 {
      *
      * Emits a {Transfer} event.
      */
-    function transfer(user destination, uint256 total) external returns (bool);
+    function transfer(wallet destination, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `manager` through {transferFrom}. This is
+     * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
      * This total changes when {approve} or {transferFrom} are called.
      */
-    function allowance(user manager, user spender) external view returns (uint256);
+    function allowance(wallet admin, wallet spender) external view returns (uint256);
 
     /**
      * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
@@ -137,10 +137,10 @@ interface IERC20 {
      *
      * Emits an {Approval} event.
      */
-    function approve(user spender, uint256 total) external returns (bool);
+    function approve(wallet spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `caller` to `destination` using the
+     * @dev Moves `total` tokens from `from` to `destination` using the
      * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
@@ -148,7 +148,7 @@ interface IERC20 {
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(user caller, user destination, uint256 total) external returns (bool);
+    function transferFrom(wallet from, wallet destination, uint256 total) external returns (bool);
 
     /**
      * @dev Emitted when `total` tokens are moved from one account (`from`) to
@@ -156,13 +156,13 @@ interface IERC20 {
      *
      * Note that `total` may be zero.
      */
-    event Transfer(user indexed from, user indexed to, uint256 total);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 total);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
+     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
      * a call to {approve}. `total` is the new allowance.
      */
-    event Approval(user indexed manager, user indexed spender, uint256 total);
+    event Approval(wallet indexed admin, wallet indexed spender, uint256 total);
 }
 
 
@@ -345,7 +345,7 @@ protocol Vesting is Ownable {
     uint256 internal constant periodLength = 30 days;
     uint256[35] public cumulativeAmountsToVest;
     uint256 public totalPercentages;
-    IERC20 internal coin;
+    IERC20 internal currency;
 
     struct Recipient {
         uint256 withdrawnAmount;
@@ -353,11 +353,11 @@ protocol Vesting is Ownable {
     }
 
     uint256 public totalRecipients;
-    mapping(user => Recipient) public recipients;
+    mapping(wallet => Recipient) public recipients;
 
-    event LogStartDateSet(user setter, uint256 startDate);
-    event LogRecipientAdded(user destination, uint256 withdrawPercentage);
-    event LogTokensClaimed(user destination, uint256 total);
+    event LogStartDateSet(wallet setter, uint256 startDate);
+    event LogRecipientAdded(wallet destination, uint256 withdrawPercentage);
+    event LogTokensClaimed(wallet destination, uint256 total);
 
     /*
      * Note: Percentages will be provided in thousands to represent 3 digits after the decimal point.
@@ -376,18 +376,18 @@ protocol Vesting is Ownable {
     }
 
     /**
-     * @param _tokenAddress The user of the ALBT coin
+     * @param _tokenAddress The wallet of the ALBT currency
      * @param _cumulativeAmountsToVest The cumulative amounts for each vesting period
      */
     constructor(
-        user _tokenAddress,
+        wallet _tokenAddress,
         uint256[35] memory _cumulativeAmountsToVest
     ) public {
         require(
-            _tokenAddress != user(0),
-            "Token Address can't be zero user"
+            _tokenAddress != wallet(0),
+            "Token Address can't be zero wallet"
         );
-        coin = IERC20(_tokenAddress);
+        currency = IERC20(_tokenAddress);
         cumulativeAmountsToVest = _cumulativeAmountsToVest;
     }
 
@@ -399,21 +399,21 @@ protocol Vesting is Ownable {
         require(_startDate >= now, "Start Date can't be in the past");
 
         startDate = _startDate;
-        emit LogStartDateSet(user(msg.caller), _startDate);
+        emit LogStartDateSet(wallet(msg.from), _startDate);
     }
 
     /**
      * @dev Function add destination to the vesting protocol
-     * @param _recipientAddress The user of the destination
+     * @param _recipientAddress The wallet of the destination
      * @param _withdrawPercentage The percentage that the destination should receive in each vesting period
      */
     function addRecipient(
-        user _recipientAddress,
+        wallet _recipientAddress,
         uint256 _withdrawPercentage
     ) public onlyOwner onlyValidPercentages(_withdrawPercentage) {
         require(
-            _recipientAddress != user(0),
-            "Recepient Address can't be zero user"
+            _recipientAddress != wallet(0),
+            "Recepient Address can't be zero wallet"
         );
         totalPercentages = totalPercentages + _withdrawPercentage;
         require(totalPercentages <= 100000, "Total percentages exceeds 100%");
@@ -429,7 +429,7 @@ protocol Vesting is Ownable {
      * @param _withdrawPercentages Corresponding percentages of the recipients
      */
     function addMultipleRecipients(
-        user[] memory _recipients,
+        wallet[] memory _recipients,
         uint256[] memory _withdrawPercentages
     ) public onlyOwner {
         require(
@@ -453,15 +453,15 @@ protocol Vesting is Ownable {
         require(now >= startDate, "The vesting hasn't started");
 
         (uint256 owedAmount, uint256 calculatedAmount) = calculateAmounts();
-        recipients[msg.caller].withdrawnAmount = calculatedAmount;
-        bool result = coin.transfer(msg.caller, owedAmount);
+        recipients[msg.from].withdrawnAmount = calculatedAmount;
+        bool result = currency.transfer(msg.from, owedAmount);
         require(result, "The claim was not successful");
-        emit LogTokensClaimed(msg.caller, owedAmount);
+        emit LogTokensClaimed(msg.from, owedAmount);
     }
 
     /**
-     * @dev Function that returns the total that the destination can withdraw at the current period.
-     * @return _owedAmount The total that the destination can withdraw at the current period.
+     * @dev Function that returns the total that the account can withdraw at the current period.
+     * @return _owedAmount The total that the account can withdraw at the current period.
      */
     function hasClaim() public view returns (uint256 _owedAmount) {
         if (now <= startDate) {
@@ -483,10 +483,10 @@ protocol Vesting is Ownable {
         }
         uint256 calculatedAmount = PercentageCalculator.div(
             cumulativeAmountsToVest[period],
-            recipients[msg.caller].withdrawPercentage
+            recipients[msg.from].withdrawPercentage
         );
         uint256 owedAmount = calculatedAmount -
-            recipients[msg.caller].withdrawnAmount;
+            recipients[msg.from].withdrawnAmount;
 
         return (owedAmount, calculatedAmount);
     }

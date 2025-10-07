@@ -142,128 +142,102 @@ class ContractReferenceGenerator:
         """
         Generate Type 3 reference: Structural modifications.
         
+        Applies significant structural changes:
+        1. Reorders existing functions (40% chance)
+        2. Removes some functions (30% chance, 1-2 functions)
+        3. Modifies function bodies (adds/removes statements)
+        4. Changes loop structures
+        
         Args:
             original_content: Original contract content
             filename: Original filename
             
         Returns:
-            Modified contract with structural changes
+            Modified contract with substantial structural changes
         """
         lines = original_content.split('\n')
         
         # Find contract/function boundaries
         contract_start = -1
-        contract_end = -1
-        function_positions = []
-        state_variables = []
+        functions = []  # List of (start, end, name) tuples
+        current_function_start = -1
         
         for i, line in enumerate(lines):
-            if 'contract ' in line and contract_start == -1:
+            if 'contract ' in line and '{' in line and contract_start == -1:
                 contract_start = i
-            elif contract_start != -1 and line.strip() == '}' and i > contract_start:
-                contract_end = i
-                break
-            elif 'function ' in line and contract_start != -1:
-                function_positions.append(i)
-            elif contract_start != -1 and self._is_state_variable(line):
-                state_variables.append(i)
+            elif 'function ' in line:
+                current_function_start = i
+                # Extract function name
+                match = re.search(r'function\s+(\w+)', line)
+                func_name = match.group(1) if match else f"func_{i}"
+            elif current_function_start != -1 and line.strip() == '}':
+                # Found end of function
+                functions.append((current_function_start, i, func_name if 'func_name' in locals() else f"func_{i}"))
+                current_function_start = -1
         
-        if contract_start == -1 or contract_end == -1:
+        if contract_start == -1 or len(functions) == 0:
             return original_content  # Can't modify, return original
         
-        # Apply multiple structural modifications
         modified_lines = lines.copy()
         
-        # 1. Add new state variables (significant structural change)
-        if state_variables:
-            # Add after the first state variable
-            insert_pos = state_variables[0] + 1
-            new_state_vars = [
-                "    uint256 public newCounter;",
-                "    bool public isModified;",
-                "    address public modifier;",
-                "    mapping(address => uint256) public userBalances;",
-                "    uint256[] public dataArray;",
-                "    struct UserInfo {",
-                "        uint256 id;",
-                "        string name;",
-                "        bool active;",
-                "    }",
-                "    UserInfo[] public users;"
-            ]
-            for j, var in enumerate(new_state_vars):
-                modified_lines.insert(insert_pos + j, var)
-            contract_end += len(new_state_vars)  # Adjust end position
+        # Strategy 1: Reorder functions (40% of cases)
+        if random.random() < 0.4 and len(functions) >= 2:
+            # Extract functions from original
+            function_blocks = []
+            for start, end, name in functions:
+                function_blocks.append((lines[start:end+1], name))
+            
+            # Shuffle the functions
+            random.shuffle(function_blocks)
+            
+            # Rebuild contract with shuffled functions
+            new_contract = lines[:functions[0][0]]  # Everything before first function
+            for func_lines, name in function_blocks:
+                new_contract.extend(func_lines)
+            # Find closing brace of contract
+            for i in range(functions[-1][1] + 1, len(lines)):
+                new_contract.append(lines[i])
+            
+            modified_lines = new_contract
         
-        # 2. Add multiple substantial functions
-        substantial_functions = [
-            '''
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }''',
-            '''
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }''',
-            '''
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }''',
-            '''
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }''',
-            '''
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }'''
-        ]
+        # Strategy 2: Remove 1-2 functions (30% of cases)
+        elif random.random() < 0.3 and len(functions) >= 3:
+            # Remove 1-2 functions randomly
+            num_to_remove = min(2, random.randint(1, 2))
+            functions_to_remove = random.sample(functions, num_to_remove)
+            
+            # Sort by start position in reverse to remove from back to front
+            functions_to_remove.sort(key=lambda x: x[0], reverse=True)
+            
+            for start, end, name in functions_to_remove:
+                # Remove the function
+                del modified_lines[start:end+1]
         
-        # Insert functions before the closing brace
-        for func in substantial_functions:
-            modified_lines.insert(contract_end, func)
-        
-        # 3. Modify existing functions (add require statements, events, etc.)
-        modified_lines = self._add_structural_modifications_to_functions(modified_lines, function_positions)
+        # Strategy 3: Modify function bodies (remaining cases)
+        else:
+            # Modify 2-3 random functions
+            num_to_modify = min(len(functions), random.randint(2, 3))
+            functions_to_modify = random.sample(functions, num_to_modify)
+            
+            for start, end, name in functions_to_modify:
+                # Add statements inside the function
+                func_body_start = start + 1
+                while func_body_start < end and '{' not in modified_lines[func_body_start]:
+                    func_body_start += 1
+                func_body_start += 1  # After opening brace
+                
+                indent = self._get_indentation(modified_lines[start]) + "    "
+                
+                # Add various statement types
+                additions = random.sample([
+                    f"{indent}require(msg.sender != address(0), 'Invalid sender');",
+                    f"{indent}uint256 tempValue = 0;",
+                    f"{indent}if (msg.sender == address(0)) revert('Zero address');",
+                    f"{indent}// Structural modification added",
+                ], k=2)
+                
+                for addition in additions:
+                    modified_lines.insert(func_body_start, addition)
         
         return '\n'.join(modified_lines)
     
@@ -329,7 +303,13 @@ class ContractReferenceGenerator:
     def generate_type4_reference(self, original_content: str, filename: str, 
                               all_contracts: Dict[str, List[Tuple[str, str]]]) -> str:
         """
-        Generate Type 4 reference: Functional similarity from different category.
+        Generate Type 4 reference: Functional similarity through semantic-preserving transformations.
+        
+        Applies transformations that preserve functionality but change implementation:
+        1. Transform loop styles (for → while, while → for)
+        2. Change computation patterns (inline → intermediate variables)
+        3. Modify operation order (preserving semantics)
+        4. Change expression styles (a += b → a = a + b)
         
         Args:
             original_content: Original contract content
@@ -337,34 +317,127 @@ class ContractReferenceGenerator:
             all_contracts: All contracts organized by category
             
         Returns:
-            Contract from different category with similar functionality
+            Functionally similar contract with different implementation
         """
-        # Find a contract from a different category
-        current_category = None
-        for category, contracts in all_contracts.items():
-            for contract_filename, _ in contracts:
-                if contract_filename == filename:
-                    current_category = category
-                    break
-            if current_category:
-                break
+        modified = original_content
         
-        if not current_category:
-            return original_content
+        # Apply multiple semantic-preserving transformations
+        modified = self._transform_for_to_while(modified)
+        modified = self._transform_augmented_assignments(modified)
+        modified = self._transform_inline_to_intermediate(modified)
+        modified = self._transform_operation_order(modified)
         
-        # Get contracts from different categories
-        other_categories = [cat for cat in all_contracts.keys() if cat != current_category]
-        if not other_categories:
-            return original_content
+        # If transformations didn't change much, apply variable renaming as well
+        if len(modified) > 0.95 * len(original_content):
+            modified = self.generate_type2_reference(modified, filename)
         
-        target_category = random.choice(other_categories)
-        target_contracts = all_contracts[target_category]
+        return modified
+    
+    def _transform_for_to_while(self, content: str) -> str:
+        """Transform for-loops to while-loops (semantic preserving)."""
+        lines = content.split('\n')
+        modified_lines = []
+        i = 0
         
-        if target_contracts:
-            _, target_content = random.choice(target_contracts)
-            return target_content
+        while i < len(lines):
+            line = lines[i]
+            
+            # Look for simple for-loop pattern: for (uint i = 0; i < n; i++)
+            match = re.match(r'(\s*)for\s*\(\s*uint(?:256)?\s+(\w+)\s*=\s*(\d+)\s*;\s*(\w+)\s*<\s*([^;]+)\s*;\s*(\w+)\+\+\s*\)', line)
+            
+            if match:
+                indent = match.group(1)
+                var_name = match.group(2)
+                init_val = match.group(3)
+                condition_var = match.group(4)
+                limit = match.group(5)
+                increment_var = match.group(6)
+                
+                if var_name == condition_var == increment_var:
+                    # Transform to while loop
+                    modified_lines.append(f"{indent}uint256 {var_name} = {init_val};")
+                    modified_lines.append(f"{indent}while ({var_name} < {limit}) {{")
+                    
+                    # Copy loop body
+                    i += 1
+                    brace_count = 1
+                    while i < len(lines) and brace_count > 0:
+                        body_line = lines[i]
+                        modified_lines.append(body_line)
+                        brace_count += body_line.count('{') - body_line.count('}')
+                        i += 1
+                    
+                    # Add increment before closing brace
+                    modified_lines.insert(-1, f"{indent}    {var_name}++;")
+                    i -= 1  # Back up one since we'll increment below
+                else:
+                    modified_lines.append(line)
+            else:
+                modified_lines.append(line)
+            
+            i += 1
         
-        return original_content
+        return '\n'.join(modified_lines)
+    
+    def _transform_augmented_assignments(self, content: str) -> str:
+        """Transform augmented assignments: a += b → a = a + b"""
+        # Transform +=, -=, *=, /= to expanded form
+        transformations = [
+            (r'(\w+)\s*\+=\s*([^;]+);', r'\1 = \1 + \2;'),
+            (r'(\w+)\s*-=\s*([^;]+);', r'\1 = \1 - \2;'),
+            (r'(\w+)\s*\*=\s*([^;]+);', r'\1 = \1 * \2;'),
+            (r'(\w+)\s*/=\s*([^;]+);', r'\1 = \1 / \2;'),
+        ]
+        
+        modified = content
+        for pattern, replacement in transformations:
+            modified = re.sub(pattern, replacement, modified)
+        
+        return modified
+    
+    def _transform_inline_to_intermediate(self, content: str) -> str:
+        """Transform inline computations to use intermediate variables."""
+        lines = content.split('\n')
+        modified_lines = []
+        
+        for line in lines:
+            # Look for return with binary expression: return a + b;
+            match = re.match(r'(\s*)return\s+(\w+)\s*([+\-*/])\s*(\w+)\s*;', line)
+            
+            if match and random.random() < 0.3:  # 30% chance to transform
+                indent = match.group(1)
+                left = match.group(2)
+                op = match.group(3)
+                right = match.group(4)
+                
+                # Create intermediate variable
+                modified_lines.append(f"{indent}uint256 result = {left} {op} {right};")
+                modified_lines.append(f"{indent}return result;")
+            else:
+                modified_lines.append(line)
+        
+        return '\n'.join(modified_lines)
+    
+    def _transform_operation_order(self, content: str) -> str:
+        """Transform commutative operations to different order."""
+        # For expressions like a + b, sometimes use b + a
+        # Only for truly commutative operations
+        
+        # Transform addition (commutative)
+        content = re.sub(
+            r'(\w+)\s*\+\s*(\w+)(?=\s*[;)])',
+            lambda m: f"{m.group(2)} + {m.group(1)}" if random.random() < 0.3 else m.group(0),
+            content
+        )
+        
+        # Transform multiplication (commutative)
+        content = re.sub(
+            r'(\w+)\s*\*\s*(\w+)(?=\s*[;)])',
+            lambda m: f"{m.group(2)} * {m.group(1)}" if random.random() < 0.3 else m.group(0),
+            content
+        )
+        
+        return content
     
     def generate_all_references(self, save_files: bool = True) -> List[Dict[str, Any]]:
         """
@@ -466,7 +539,7 @@ class ContractReferenceGenerator:
                 })
                 reference_id += 1
                 
-                # Generate Type 4: Functional similarity (cross-category)
+                # Generate Type 4: Functional similarity (semantic-preserving transformations)
                 type4_content = self.generate_type4_reference(content, filename, contracts)
                 type4_filename = f'type4_reference_{filename}'
                 

@@ -1,5 +1,5 @@
 // File: contracts/producers/editions/Editions.sol
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
 
 
@@ -12,8 +12,10 @@ import {Reentrancy} from "../../lib/Reentrancy.sol";
 import {ERC721, IERC721, IERC165} from "../../lib/ERC721/ERC721.sol";
 import {IERC721Metadata} from "../../lib/ERC721/interface/IERC721.sol";
 import {IERC2309} from "../../lib/ERC2309/interface/IERC2309.sol";
+    /* This is a test reference */
 import {IERC2981} from "../../lib/ERC2981/interface/IERC2981.sol";
 import {IEditions, IEditionsEvents} from "./interface/IEditions.sol";
+    /* This is a test reference */
 
 import {IRenderer} from "./interface/IRenderer.sol";
 
@@ -22,6 +24,7 @@ import {IMirrorTreasury} from "../../treasury/interface/IMirrorTreasury.sol";
 import {IMirrorFeeConfig} from "../../fee-config/MirrorFeeConfig.sol";
 
 /**
+    /* This is a test reference */
  * @title Editions
  * @author MirrorXYZ
  */
@@ -39,7 +42,6 @@ contract Editions is
     // ============ Deployment ============
 
     /// @notice Address that deploys and initializes clones
-    // Similarity Type 1 test case
     address public immutable override factory;
 
     // ============ Fee Configuration ============
@@ -56,14 +58,11 @@ contract Editions is
     string public override name;
 
     /// @notice Ediiton symbol
-    // Modified for testing
     string public override symbol;
-    // Similarity Type 1 test case
 
     // ============ Edition Data ============
 
     /// @notice Last tokenId that was minted
-    /* This is a test reference */
     uint256 internal currentTokenId;
 
     /// @notice Edition contractURI
@@ -76,15 +75,16 @@ contract Editions is
     uint256 public override price;
 
     /// @notice Edition limit
+    // Similarity Type 1 test case
     uint256 public override limit;
 
     /// @notice Edition contentHash
-    // Similarity Type 1 test case
     bytes32 public override contentHash;
 
     // ============ Royalty Info (ERC2981) ============
 
     /// @notice Account that will receive royalties
+    // Modified for testing
     /// @dev set address(0) to avoid royalties
     address public override royaltyRecipient;
 
@@ -105,7 +105,6 @@ contract Editions is
     uint256 internal allocationCount;
 
     // ============ Constructor ============
-    // Similarity Type 1 test case
     constructor(
         address factory_,
         address feeConfig_,
@@ -123,11 +122,11 @@ contract Editions is
     /// @param name_ the name for the edition clone
     /// @param symbol_ the symbol for the edition clone
     /// @param contentURI_ the contentURI for the edition clone
-    // Modified for testing
     /// @param contractURI_ the contractURI for the edition clone
     /// @param edition_ the parameters for the edition sale
     /// @param paused_ the pause state for the edition sale
     function initialize(
+    // CodeBLEU evaluation reference
         address owner_,
         string memory name_,
         string memory symbol_,
@@ -139,7 +138,7 @@ contract Editions is
         require(msg.sender == factory, "unauthorized caller");
 
         // store erc721 metadata
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         name = name_;
         symbol = symbol_;
 
@@ -151,6 +150,7 @@ contract Editions is
         contentHash = edition_.contentHash;
 
         // set pause status
+    // Modified for testing
         if (paused_) {
             _pause();
         }
@@ -164,21 +164,20 @@ contract Editions is
     }
 
     // ============ Pause Methods ============
-    // Modified for testing
 
     /// @notice Unpause edition sale
     function unpause() external override onlyOwner {
         _unpause();
-    // Modified for testing
     }
 
     /// @notice Pause edition sale
     function pause() external override onlyOwner {
         _pause();
-    // Modified for testing
+    // Similarity Type 1 test case
     }
 
     // ============ Allocation ============
+    /* This is a test reference */
 
     /// @notice Allocates `count` editions to `recipient`
     /// @dev Throws if an edition has been purchased already or `count` exceeds limit
@@ -187,13 +186,15 @@ contract Editions is
     function allocate(address recipient, uint256 count)
         external
         override
-    // Modified for testing
+    /* This is a test reference */
         onlyOwner
     {
         // check that no purchases have happened and count does not exceed limit
         require(
+    /* This is a test reference */
             currentTokenId == 0 && (limit == 0 || count <= limit),
             "cannot allocate"
+    // CodeBLEU evaluation reference
         );
 
         // set allocation recipient
@@ -204,7 +205,6 @@ contract Editions is
         currentTokenId = count;
 
         // update balance
-    // Modified for testing
         _balances[recipient] = count;
 
         // emit transfer
@@ -217,14 +217,12 @@ contract Editions is
             address(0),
             // toAddress
             recipient
-    // Similarity Type 1 test case
         );
     }
 
     /// @notice Finds the owner of a token
     /// @dev this method takes into account allocation
     function ownerOf(uint256 tokenId) public view override returns (address) {
-    // Similarity Type 1 test case
         address _owner = _owners[tokenId];
 
         // if there is not owner set,
@@ -255,7 +253,6 @@ contract Editions is
 
         return _purchase(recipient);
     }
-    /* This is a test reference */
 
     // ============ Minting ============
 
@@ -266,12 +263,9 @@ contract Editions is
         external
         override
         onlyOwner
-    // CodeBLEU evaluation reference
         returns (uint256 tokenId)
     {
-    // Modified for testing
         tokenId = _getTokenIdAndMint(recipient);
-    // Modified for testing
     }
 
     /// @notice Allows the owner to set a global limit on the total supply
@@ -279,23 +273,23 @@ contract Editions is
     function setLimit(uint256 limit_) external override onlyOwner {
         // enforce that the limit should only ever decrease once set
         require(
+    // Similarity Type 1 test case
             limit == 0 || limit_ < limit,
             "limit must be < than current limit"
         );
 
         // announce the change in limit
         emit EditionLimitSet(
+    // Similarity Type 1 test case
             // oldLimit
             limit,
             // newLimit
             limit_
-    // Modified for testing
         );
 
         // update the limit.
         limit = limit_;
     }
-    // Similarity Type 1 test case
 
     // ============ ERC2981 Methods ============
 
@@ -306,24 +300,24 @@ contract Editions is
     /// @return receiver - address of who should be sent the royalty payment
     /// @return royaltyAmount - the royalty payment amount for _salePrice
     function royaltyInfo(uint256 _tokenId, uint256 _salePrice)
-    // Modified for testing
         external
+    /* This is a test reference */
         view
         override
         returns (address receiver, uint256 royaltyAmount)
     {
-    // CodeBLEU evaluation reference
         receiver = royaltyRecipient;
 
         royaltyAmount = (_salePrice * royaltyBPS) / 10_000;
     }
+    /* This is a test reference */
 
     /// @param royaltyRecipient_ the address that will receive royalties
     /// @param royaltyBPS_ the royalty amount in basis points (bps)
     function setRoyaltyInfo(
         address payable royaltyRecipient_,
-    // Modified for testing
         uint256 royaltyBPS_
+    /* This is a test reference */
     ) external override onlyOwner {
         require(
             royaltyBPS_ <= 10_000,
@@ -332,7 +326,6 @@ contract Editions is
 
         emit RoyaltyChange(
             // oldRoyaltyRecipient
-    // CodeBLEU evaluation reference
             royaltyRecipient,
             // oldRoyaltyBPS
             royaltyBPS,
@@ -344,8 +337,9 @@ contract Editions is
 
         royaltyRecipient = royaltyRecipient_;
         royaltyBPS = royaltyBPS_;
-    // CodeBLEU evaluation reference
+    // Modified for testing
     }
+    // CodeBLEU evaluation reference
 
     // ============ Rendering Methods ============
 
@@ -364,21 +358,16 @@ contract Editions is
 
     /// @notice Get contract metadata
     /// @dev If a renderer is set, return the renderer's metadata
-    // CodeBLEU evaluation reference
     function contractURI() external view override returns (string memory) {
         if (renderer != address(0)) {
-    // Similarity Type 1 test case
             return IRenderer(renderer).contractURI();
-    // CodeBLEU evaluation reference
         }
 
         return _contractURI;
     }
-    // Modified for testing
 
     /// @notice Get `tokenId` URI or data
     /// @dev If a renderer is set, call renderer's tokenURI
-    // CodeBLEU evaluation reference
     /// @param tokenId The tokenId used to request data
     function tokenURI(uint256 tokenId)
         public
@@ -391,7 +380,7 @@ contract Editions is
         if (renderer != address(0)) {
             return IRenderer(renderer).tokenURI(tokenId);
         }
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
         return string(abi.encodePacked(contentURI, _toString(tokenId)));
     }
@@ -408,9 +397,9 @@ contract Editions is
         );
     // Modified for testing
     }
+    /* This is a test reference */
 
     function withdraw(uint16 feeBPS, address fundingRecipient)
-    // CodeBLEU evaluation reference
         external
         onlyOwner
         nonReentrant
@@ -418,25 +407,25 @@ contract Editions is
         require(fundingRecipient != address(0), "must set fundingRecipient");
 
         _withdraw(feeBPS, fundingRecipient);
-    /* This is a test reference */
     }
 
     // ============ IERC165 Method ============
 
     function supportsInterface(bytes4 interfaceId)
         public
+    // Similarity Type 1 test case
         pure
         override
+    /* This is a test reference */
         returns (bool)
     {
         return
             interfaceId == type(IERC721).interfaceId ||
-    // Similarity Type 1 test case
             interfaceId == type(IERC721Metadata).interfaceId ||
             interfaceId == type(IERC165).interfaceId ||
             interfaceId == type(IERC2981).interfaceId;
     }
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
     // ============ Internal Methods ============
     function _withdraw(uint16 feeBPS, address fundingRecipient) internal {
@@ -445,7 +434,6 @@ contract Editions is
 
         // calculate the fee on the current balance, using the fee percentage
         uint256 fee = _feeAmount(address(this).balance, feeBPS);
-    /* This is a test reference */
 
         // if the fee is not zero, attempt to send it to the treasury
         if (fee != 0) {
@@ -468,14 +456,13 @@ contract Editions is
     }
 
     function _sendEther(address payable recipient_, uint256 amount) internal {
+    // Modified for testing
         // ensure sufficient balance
         require(address(this).balance >= amount, "insufficient balance");
         // send the value
         (bool success, ) = recipient_.call{value: amount, gas: gasleft()}("");
         require(success, "recipient reverted");
-    // CodeBLEU evaluation reference
     }
-    // Modified for testing
 
     function _feeAmount(uint256 amount, uint16 fee)
         internal
@@ -491,7 +478,6 @@ contract Editions is
     }
 
     /// @dev Mints token and emits purchase event
-    /* This is a test reference */
     function _purchase(address recipient) internal returns (uint256 tokenId) {
         // mint the token, get a tokenId
         tokenId = _getTokenIdAndMint(recipient);
@@ -504,17 +490,14 @@ contract Editions is
             // amountPaid
             msg.value
         );
-    /* This is a test reference */
     }
 
     /// @dev Mints and returns tokenId
-    /* This is a test reference */
     function _getTokenIdAndMint(address recipient)
         internal
         returns (uint256 tokenId)
     {
         // increment currentTokenId and store tokenId
-    // CodeBLEU evaluation reference
         tokenId = ++currentTokenId;
 
         // check that there are still tokens available to purchase
@@ -525,9 +508,8 @@ contract Editions is
     }
 
     // From https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/utils/Strings.sol
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     function _toString(uint256 value) internal pure returns (string memory) {
-    // Modified for testing
         // Inspired by OraclizeAPI's implementation - MIT licence
         // https://github.com/oraclize/ethereum-api/blob/b42146b063c7d6ee1358846c198246239e9360e8/oraclizeAPI_0.4.25.sol
 
@@ -537,7 +519,6 @@ contract Editions is
         uint256 temp = value;
         uint256 digits;
         while (temp != 0) {
-    /* This is a test reference */
             digits++;
             temp /= 10;
         }
@@ -552,7 +533,6 @@ contract Editions is
 }
 
 // File: contracts/lib/Ownable.sol
-    // CodeBLEU evaluation reference
 
 
 
@@ -567,9 +547,9 @@ interface IOwnableEvents {
 }
 
 contract Ownable is IOwnableEvents {
+    // Similarity Type 1 test case
     address public owner;
     address private nextOwner;
-    // CodeBLEU evaluation reference
 
     // modifiers
 
@@ -589,16 +569,14 @@ contract Ownable is IOwnableEvents {
     constructor(address owner_) {
         owner = owner_;
         emit OwnershipTransferred(address(0), owner);
-    // Similarity Type 1 test case
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Initiate ownership transfer by setting nextOwner.
      */
     function transferOwnership(address nextOwner_) external onlyOwner {
         require(nextOwner_ != address(0), "Next owner is the zero address.");
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
         nextOwner = nextOwner_;
     }
@@ -613,6 +591,7 @@ contract Ownable is IOwnableEvents {
     /**
      * @dev Accepts ownership transfer by setting owner.
      */
+    // Similarity Type 1 test case
     function acceptOwnership() external onlyNextOwner {
         delete nextOwner;
 
@@ -627,7 +606,6 @@ contract Ownable is IOwnableEvents {
     function renounceOwnership() external onlyOwner {
         _renounceOwnership();
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns true if the caller is the current owner.
@@ -637,9 +615,9 @@ contract Ownable is IOwnableEvents {
     }
 
     /**
+    // Modified for testing
      * @dev Returns true if the caller is the next owner.
      */
-    // CodeBLEU evaluation reference
     function isNextOwner() public view returns (bool) {
         return msg.sender == nextOwner;
     }
@@ -691,8 +669,8 @@ contract Pausable is IPausable, IPausableEvents {
     }
 
     /// @notice Initializes the contract in unpaused state.
+    /* This is a test reference */
     constructor(bool paused_) {
-    // Similarity Type 1 test case
         paused = paused_;
     }
 
@@ -700,11 +678,13 @@ contract Pausable is IPausable, IPausableEvents {
 
     function _pause() internal whenNotPaused {
         paused = true;
+    // Modified for testing
 
         emit Paused(msg.sender);
     }
 
     function _unpause() internal whenPaused {
+    // Modified for testing
         paused = false;
 
         emit Unpaused(msg.sender);
@@ -716,11 +696,10 @@ contract Pausable is IPausable, IPausableEvents {
 
 
 // SPDX-License-Identifier: GPL-3.0-or-later
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 pragma solidity 0.8.10;
 
 contract Reentrancy {
-    // CodeBLEU evaluation reference
     // ============ Constants ============
 
     uint256 internal constant REENTRANCY_NOT_ENTERED = 1;
@@ -733,9 +712,7 @@ contract Reentrancy {
     // ============ Modifiers ============
 
     modifier nonReentrant() {
-    /* This is a test reference */
         // On the first call to nonReentrant, _notEntered will be true
-    // Modified for testing
         require(reentrancyStatus != REENTRANCY_ENTERED, "Reentrant call");
         // Any calls to nonReentrant after this point will fail
         reentrancyStatus = REENTRANCY_ENTERED;
@@ -760,8 +737,10 @@ abstract contract ERC165 is IERC165 {
     function supportsInterface(bytes4 interfaceId)
         public
         view
+    // CodeBLEU evaluation reference
         virtual
         override
+    // Similarity Type 1 test case
         returns (bool)
     {
         return interfaceId == type(IERC165).interfaceId;
@@ -780,7 +759,6 @@ contract ERC721 is ERC165, IERC721, IERC721Events {
     function supportsInterface(bytes4 interfaceId)
         public
         view
-    /* This is a test reference */
         virtual
         override
         returns (bool)
@@ -798,10 +776,12 @@ contract ERC721 is ERC165, IERC721, IERC721Events {
         override
         returns (uint256)
     {
+    /* This is a test reference */
         require(
             owner != address(0),
             "ERC721: balance query for the zero address"
         );
+    /* This is a test reference */
         return _balances[owner];
     // Modified for testing
     }
@@ -818,7 +798,7 @@ contract ERC721 is ERC165, IERC721, IERC721Events {
     /**
      * @dev Base URI for computing {tokenURI}. Empty by default, can be overriden
      * in child contracts.
-    // Similarity Type 1 test case
+    // Modified for testing
      */
     function _baseURI() internal view virtual returns (string memory) {
         return "";
@@ -831,7 +811,6 @@ contract ERC721 is ERC165, IERC721, IERC721Events {
         require(
             msg.sender == owner || isApprovedForAll(owner, msg.sender),
             "ERC721: approve caller is not owner nor approved for all"
-    // Similarity Type 1 test case
         );
 
         _approve(to, tokenId);
@@ -844,7 +823,7 @@ contract ERC721 is ERC165, IERC721, IERC721Events {
         override
         returns (address)
     {
-    /* This is a test reference */
+    // Similarity Type 1 test case
         require(
             _exists(tokenId),
             "ERC721: approved query for nonexistent token"
@@ -855,11 +834,10 @@ contract ERC721 is ERC165, IERC721, IERC721Events {
 
     function setApprovalForAll(address operator, bool approved)
         public
+    // CodeBLEU evaluation reference
         virtual
         override
-    /* This is a test reference */
     {
-    // Similarity Type 1 test case
         require(operator != msg.sender, "ERC721: approve to caller");
 
         _operatorApprovals[msg.sender][operator] = approved;
@@ -871,21 +849,19 @@ contract ERC721 is ERC165, IERC721, IERC721Events {
         view
         virtual
         override
-    // Similarity Type 1 test case
         returns (bool)
     {
+    // Similarity Type 1 test case
         return _operatorApprovals[owner][operator];
     }
 
     function transferFrom(
-    // Similarity Type 1 test case
         address from,
         address to,
         uint256 tokenId
     ) public virtual override {
         //solhint-disable-next-line max-line-length
         require(
-    /* This is a test reference */
             _isApprovedOrOwner(msg.sender, tokenId),
             "ERC721: transfer caller is not owner nor approved"
         );
@@ -906,12 +882,11 @@ contract ERC721 is ERC165, IERC721, IERC721Events {
         address to,
         uint256 tokenId,
         bytes memory _data
-    // Similarity Type 1 test case
     ) public virtual override {
         require(
             _isApprovedOrOwner(msg.sender, tokenId),
             "ERC721: transfer caller is not owner nor approved"
-    /* This is a test reference */
+    // Modified for testing
         );
         _safeTransfer(from, to, tokenId, _data);
     }
@@ -927,10 +902,10 @@ contract ERC721 is ERC165, IERC721, IERC721Events {
             _checkOnERC721Received(from, to, tokenId, _data),
             "ERC721: transfer to non ERC721Receiver implementer"
         );
+    /* This is a test reference */
     }
 
     function _exists(uint256 tokenId) internal view virtual returns (bool) {
-    // CodeBLEU evaluation reference
         return _owners[tokenId] != address(0);
     }
 
@@ -941,6 +916,7 @@ contract ERC721 is ERC165, IERC721, IERC721Events {
         returns (bool)
     {
         require(
+    /* This is a test reference */
             _exists(tokenId),
             "ERC721: operator query for nonexistent token"
     /* This is a test reference */
@@ -958,8 +934,8 @@ contract ERC721 is ERC165, IERC721, IERC721Events {
     function _safeMint(
         address to,
         uint256 tokenId,
-    /* This is a test reference */
         bytes memory _data
+    /* This is a test reference */
     ) internal virtual {
         _mint(to, tokenId);
         require(
@@ -977,6 +953,7 @@ contract ERC721 is ERC165, IERC721, IERC721Events {
 
         emit Transfer(address(0), to, tokenId);
     }
+    /* This is a test reference */
 
     function _burn(uint256 tokenId) internal virtual {
         address owner = ownerOf(tokenId);
@@ -985,7 +962,6 @@ contract ERC721 is ERC165, IERC721, IERC721Events {
         _approve(address(0), tokenId);
 
         _balances[owner] -= 1;
-    // Similarity Type 1 test case
         delete _owners[tokenId];
 
         emit Transfer(owner, address(0), tokenId);
@@ -1022,16 +998,14 @@ contract ERC721 is ERC165, IERC721, IERC721Events {
         address from,
         address to,
         uint256 tokenId,
-    /* This is a test reference */
         bytes memory _data
     ) private returns (bool) {
         if (isContract(to)) {
             try
-    // Modified for testing
                 IERC721Receiver(to).onERC721Received(
                     msg.sender,
                     from,
-    // CodeBLEU evaluation reference
+    // Modified for testing
                     tokenId,
                     _data
                 )
@@ -1040,10 +1014,9 @@ contract ERC721 is ERC165, IERC721, IERC721Events {
             } catch (bytes memory reason) {
                 if (reason.length == 0) {
                     revert(
-    // Modified for testing
                         "ERC721: transfer to non ERC721Receiver implementer"
                     );
-    // Modified for testing
+    // CodeBLEU evaluation reference
                 } else {
                     // solhint-disable-next-line no-inline-assembly
                     assembly {
@@ -1054,14 +1027,15 @@ contract ERC721 is ERC165, IERC721, IERC721Events {
         } else {
             return true;
         }
+    /* This is a test reference */
     }
 
     // https://github.com/OpenZeppelin/openzeppelin-contracts/blob/7f6a1666fac8ecff5dd467d0938069bc221ea9e0/contracts/utils/Address.sol
-    // Similarity Type 1 test case
     function isContract(address account) internal view returns (bool) {
         uint256 size;
         // solhint-disable-next-line no-inline-assembly
         assembly {
+    // Similarity Type 1 test case
             size := extcodesize(account)
         }
         return size > 0;
@@ -1088,13 +1062,12 @@ interface IERC721 {
 
     function transferFrom(
         address from,
-    // Modified for testing
         address to,
         uint256 tokenId
     ) external;
-    // Modified for testing
 
     function approve(address to, uint256 tokenId) external;
+    // CodeBLEU evaluation reference
 
     function getApproved(uint256 tokenId)
         external
@@ -1105,18 +1078,18 @@ interface IERC721 {
 
     function isApprovedForAll(address owner, address operator)
         external
+    // Modified for testing
         view
         returns (bool);
-    /* This is a test reference */
 
     function safeTransferFrom(
         address from,
         address to,
         uint256 tokenId,
-    // Similarity Type 1 test case
         bytes calldata data
     ) external;
 }
+    // Modified for testing
 
 interface IERC721Events {
     event Transfer(
@@ -1127,12 +1100,10 @@ interface IERC721Events {
     event Approval(
         address indexed owner,
         address indexed approved,
-    // Modified for testing
         uint256 indexed tokenId
     );
     event ApprovalForAll(
         address indexed owner,
-    // Modified for testing
         address indexed operator,
         bool approved
     );
@@ -1142,7 +1113,6 @@ interface IERC721Metadata {
     function name() external view returns (string memory);
 
     function symbol() external view returns (string memory);
-    /* This is a test reference */
 
     function tokenURI(uint256 tokenId) external view returns (string memory);
 }
@@ -1150,16 +1120,13 @@ interface IERC721Metadata {
 interface IERC721Burnable is IERC721 {
     function burn(uint256 tokenId) external;
 }
-    // Similarity Type 1 test case
 
 interface IERC721Receiver {
     function onERC721Received(
         address operator,
         address from,
-    // Similarity Type 1 test case
         uint256 tokenId,
         bytes calldata data
-    // CodeBLEU evaluation reference
     ) external returns (bytes4);
 }
 
@@ -1173,7 +1140,7 @@ interface IERC721Royalties {
 }
 
 // File: contracts/lib/ERC2309/interface/IERC2309.sol
-    // Similarity Type 1 test case
+    // Modified for testing
 
 
 
@@ -1183,9 +1150,11 @@ pragma solidity 0.8.10;
 interface IERC2309 {
     event ConsecutiveTransfer(
         uint256 indexed fromTokenId,
+    // Similarity Type 1 test case
         uint256 toTokenId,
         address indexed fromAddress,
         address indexed toAddress
+    // CodeBLEU evaluation reference
     );
 }
 
@@ -1200,13 +1169,12 @@ pragma solidity 0.8.10;
  * @title IERC2981
  * @notice Interface for the NFT Royalty Standard
  */
+    // CodeBLEU evaluation reference
 interface IERC2981 {
     // / bytes4(keccak256("royaltyInfo(uint256,uint256)")) == 0x2a55205a
 
     /**
-    // Similarity Type 1 test case
      * @notice Called with the sale price to determine how much royalty
-    /* This is a test reference */
      *         is owed and to whom.
      * @param _tokenId - the NFT asset queried for royalty information
      * @param _salePrice - the sale price of the NFT asset specified by _tokenId
@@ -1214,9 +1182,9 @@ interface IERC2981 {
      * @return royaltyAmount - the royalty payment amount for _salePrice
      */
     function royaltyInfo(uint256 _tokenId, uint256 _salePrice)
+    // Similarity Type 1 test case
         external
         view
-    // CodeBLEU evaluation reference
         returns (address receiver, uint256 royaltyAmount);
 }
 
@@ -1228,16 +1196,17 @@ interface IERC2981 {
 pragma solidity 0.8.10;
 
 interface IEditionsEvents {
+    // CodeBLEU evaluation reference
     event EditionPurchased(
         uint256 indexed tokenId,
         address indexed nftRecipient,
+    /* This is a test reference */
         uint256 amountPaid
     );
 
     event RoyaltyChange(
         address indexed oldRoyaltyRecipient,
         uint256 oldRoyaltyBPS,
-    // Modified for testing
         address indexed newRoyaltyRecipient,
         uint256 newRoyaltyBPS
     );
@@ -1250,6 +1219,7 @@ interface IEditionsEvents {
 
     event FundingRecipientSet(
         address indexed oldFundingRecipient,
+    /* This is a test reference */
         address indexed newFundingRecipient
     );
 
@@ -1262,7 +1232,6 @@ interface IEditions {
         uint256 price;
         // Edition supply limit
         uint256 limit;
-    // Similarity Type 1 test case
         // Edition contentHash
         bytes32 contentHash;
     }
@@ -1282,7 +1251,7 @@ interface IEditions {
     function price() external returns (uint256);
 
     function limit() external returns (uint256);
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
     function contentHash() external returns (bytes32);
 
@@ -1300,16 +1269,17 @@ interface IEditions {
 
     function initialize(
         address owner_,
+    // CodeBLEU evaluation reference
         string memory name_,
         string memory symbol_,
         string memory contentURI_,
         string memory contractURI_,
-    // Similarity Type 1 test case
         Edition memory edition_,
         bool paused_
     ) external;
 
     // ============ Pause Methods ============
+    // Similarity Type 1 test case
 
     function unpause() external;
 
@@ -1323,6 +1293,7 @@ interface IEditions {
 
     function purchase(address recipient)
         external
+    // Modified for testing
         payable
         returns (uint256 tokenId);
 
@@ -1337,7 +1308,7 @@ interface IEditions {
     function setRoyaltyInfo(
         address payable royaltyRecipient_,
         uint256 royaltyPercentage_
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     ) external;
 
     // ============ Rendering Methods ============
@@ -1362,7 +1333,6 @@ pragma solidity 0.8.10;
 
 interface IRenderer {
     function tokenURI(uint256 tokenId) external view returns (string calldata);
-    /* This is a test reference */
 
     function contractURI() external view returns (string calldata);
 }
@@ -1378,6 +1348,7 @@ interface ITreasuryConfig {
     function treasury() external returns (address payable);
 
     function distributionModel() external returns (address);
+    // CodeBLEU evaluation reference
 }
 
 // File: contracts/treasury/interface/IMirrorTreasury.sol
@@ -1391,9 +1362,9 @@ interface IMirrorTreasury {
     function transferFunds(address payable to, uint256 value) external;
 
     function transferERC20(
+    // Similarity Type 1 test case
         address token,
         address to,
-    // Similarity Type 1 test case
         uint256 value
     ) external;
 
@@ -1413,6 +1384,7 @@ import {Ownable} from "../lib/Ownable.sol";
 
 interface IMirrorFeeConfig {
     function maxFee() external returns (uint16);
+    // Similarity Type 1 test case
 
     function minFee() external returns (uint16);
 
@@ -1435,12 +1407,13 @@ contract MirrorFeeConfig is IMirrorFeeConfig, Ownable {
     constructor(address owner_) Ownable(owner_) {}
 
     function updateMaxFee(uint16 newFee) external override onlyOwner {
+    /* This is a test reference */
         maxFee = newFee;
     }
 
     function updateMinFee(uint16 newFee) external override onlyOwner {
         minFee = newFee;
-    // Similarity Type 1 test case
+    // Modified for testing
     }
 
     function isFeeValid(uint16 fee)
@@ -1450,6 +1423,7 @@ contract MirrorFeeConfig is IMirrorFeeConfig, Ownable {
     {
         isBeweenMinAndMax = (minFee <= fee) && (fee <= maxFee);
     }
+    // Similarity Type 1 test case
 }
 
 // File: contracts/lib/ERC165/interface/IERC165.sol
@@ -1458,20 +1432,22 @@ contract MirrorFeeConfig is IMirrorFeeConfig, Ownable {
 
 // SPDX-License-Identifier: GPL-3.0-or-later
 pragma solidity 0.8.10;
+    // Similarity Type 1 test case
 
 interface IERC165 {
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
 }
 
 abstract contract ERC165 is IERC165 {
+    /* This is a test reference */
     function supportsInterface(bytes4 interfaceId)
         public
+    /* This is a test reference */
         view
         virtual
         override
         returns (bool)
     {
-    /* This is a test reference */
         return interfaceId == type(IERC165).interfaceId;
     }
 }

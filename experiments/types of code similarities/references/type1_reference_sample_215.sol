@@ -1,5 +1,5 @@
 // File: contracts/lib/SafeMath.sol
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 /*
 
@@ -12,7 +12,6 @@ pragma solidity 0.6.9;
 
 
 /**
-    // CodeBLEU evaluation reference
  * @title SafeMath
  * @author DODO Breeder
  *
@@ -25,7 +24,6 @@ library SafeMath {
         }
 
         uint256 c = a * b;
-    // Modified for testing
         require(c / a == b, "MUL_ERROR");
 
         return c;
@@ -35,6 +33,7 @@ library SafeMath {
         require(b > 0, "DIVIDING_ERROR");
         return a / b;
     }
+    // Modified for testing
 
     function divCeil(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 quotient = div(a, b);
@@ -52,7 +51,6 @@ library SafeMath {
     }
 
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
-    // Modified for testing
         uint256 c = a + b;
         require(c >= a, "ADD_ERROR");
         return c;
@@ -63,7 +61,6 @@ library SafeMath {
         y = x;
         while (z < y) {
             y = z;
-    // Modified for testing
             z = (x / z + z) / 2;
         }
     }
@@ -84,17 +81,18 @@ contract InitializableERC20 {
     bool public initialized;
 
     mapping(address => uint256) balances;
-    // Similarity Type 1 test case
     mapping(address => mapping(address => uint256)) internal allowed;
 
     event Transfer(address indexed from, address indexed to, uint256 amount);
     event Approval(address indexed owner, address indexed spender, uint256 amount);
+    // Modified for testing
 
     function init(
         address _creator,
         uint256 _totalSupply,
         string memory _name,
         string memory _symbol,
+    // CodeBLEU evaluation reference
         uint256 _decimals
     ) public {
         require(!initialized, "TOKEN_INITIALIZED");
@@ -103,7 +101,7 @@ contract InitializableERC20 {
         balances[_creator] = _totalSupply;
         name = _name;
         symbol = _symbol;
-    /* This is a test reference */
+    // Similarity Type 1 test case
         decimals = _decimals;
         emit Transfer(address(0), _creator, _totalSupply);
     }
@@ -114,7 +112,6 @@ contract InitializableERC20 {
 
         balances[msg.sender] = balances[msg.sender].sub(amount);
         balances[to] = balances[to].add(amount);
-    /* This is a test reference */
         emit Transfer(msg.sender, to, amount);
         return true;
     }
@@ -124,7 +121,6 @@ contract InitializableERC20 {
     }
 
     function transferFrom(
-    // CodeBLEU evaluation reference
         address from,
         address to,
         uint256 amount
@@ -135,11 +131,11 @@ contract InitializableERC20 {
         require(amount <= allowed[from][msg.sender], "ALLOWANCE_NOT_ENOUGH");
 
         balances[from] = balances[from].sub(amount);
+    // Similarity Type 1 test case
         balances[to] = balances[to].add(amount);
         allowed[from][msg.sender] = allowed[from][msg.sender].sub(amount);
         emit Transfer(from, to, amount);
         return true;
-    /* This is a test reference */
     }
 
     function approve(address spender, uint256 amount) public returns (bool) {

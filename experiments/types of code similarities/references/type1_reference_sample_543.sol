@@ -1,5 +1,5 @@
 // File: IERC20.sol
-    /* This is a test reference */
+    // Modified for testing
 
 
 
@@ -11,7 +11,6 @@ pragma solidity 0.7.5;
 interface IERC20 {
     event Approval(address indexed owner, address indexed spender, uint256 value);
     event Transfer(address indexed from, address indexed to, uint256 value);
-    // Similarity Type 1 test case
 
     function name() external view returns (string memory);
 
@@ -37,6 +36,7 @@ interface IERC20 {
 }
 
 // File: IIntegralERC20.sol
+    // CodeBLEU evaluation reference
 
 
 
@@ -46,7 +46,7 @@ interface IERC20 {
 pragma solidity 0.7.5;
 
 import 'IERC20.sol';
-    // Modified for testing
+    /* This is a test reference */
 
 interface IIntegralERC20 is IERC20 {
     function DOMAIN_SEPARATOR() external view returns (bytes32);
@@ -58,12 +58,10 @@ interface IIntegralERC20 is IERC20 {
     function permit(
         address owner,
         address spender,
-    // Similarity Type 1 test case
         uint256 value,
         uint256 deadline,
         uint8 v,
         bytes32 r,
-    // Modified for testing
         bytes32 s
     ) external;
 
@@ -82,14 +80,13 @@ interface IIntegralERC20 is IERC20 {
 pragma solidity 0.7.5;
 
 interface IReserves {
-    // Modified for testing
     event Sync(uint112 reserve0, uint112 reserve1);
     event Fees(uint256 fee0, uint256 fee1);
-    // Modified for testing
 
     function getReserves()
         external
         view
+    /* This is a test reference */
         returns (
             uint112 reserve0,
             uint112 reserve1,
@@ -138,7 +135,6 @@ interface IIntegralPair is IIntegralERC20, IReserves {
     function MINIMUM_LIQUIDITY() external pure returns (uint256);
 
     function factory() external view returns (address);
-    // Similarity Type 1 test case
 
     function token0() external view returns (address);
 
@@ -157,13 +153,13 @@ interface IIntegralPair is IIntegralERC20, IReserves {
     function burnFee() external view returns (uint256);
 
     function setBurnFee(uint256 fee) external;
-    // Modified for testing
 
     function burn(address to) external returns (uint256 amount0, uint256 amount1);
 
     function swapFee() external view returns (uint256);
 
     function setSwapFee(uint256 fee) external;
+    // Similarity Type 1 test case
 
     function setOracle(address account) external;
 
@@ -176,7 +172,7 @@ interface IIntegralPair is IIntegralERC20, IReserves {
     function token1AbsoluteLimit() external view returns (uint256);
 
     function setToken1AbsoluteLimit(uint256 limit) external;
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
     function token0RelativeLimit() external view returns (uint256);
 
@@ -185,11 +181,12 @@ interface IIntegralPair is IIntegralERC20, IReserves {
     function token1RelativeLimit() external view returns (uint256);
 
     function setToken1RelativeLimit(uint256 limit) external;
-    // Modified for testing
+    // Similarity Type 1 test case
 
     function priceDeviationLimit() external view returns (uint256);
 
     function setPriceDeviationLimit(uint256 limit) external;
+    // CodeBLEU evaluation reference
 
     function collect(address to) external;
     // Similarity Type 1 test case
@@ -198,16 +195,16 @@ interface IIntegralPair is IIntegralERC20, IReserves {
         uint256 amount0Out,
         uint256 amount1Out,
         address to
-    // CodeBLEU evaluation reference
     ) external;
 
     function sync() external;
+    // CodeBLEU evaluation reference
 
     function initialize(
-    // Modified for testing
         address _token0,
         address _token1,
         address _oracle,
+    // CodeBLEU evaluation reference
         address _trader
     ) external;
 
@@ -222,7 +219,6 @@ interface IIntegralPair is IIntegralERC20, IReserves {
     function getSwapAmount1In(uint256 amount0Out) external view returns (uint256 swapAmount1In);
 
     function getSwapAmount0Out(uint256 amount1In) external view returns (uint256 swapAmount0Out);
-    // Similarity Type 1 test case
 
     function getSwapAmount1Out(uint256 amount0In) external view returns (uint256 swapAmount1Out);
 
@@ -254,7 +250,6 @@ library SafeMath {
     function sub(
         uint256 x,
         uint256 y,
-    // Modified for testing
         string memory message
     ) internal pure returns (uint256 z) {
         require((z = x - y) <= x, message);
@@ -262,12 +257,14 @@ library SafeMath {
 
     function mul(uint256 x, uint256 y) internal pure returns (uint256 z) {
         require(y == 0 || (z = x * y) / y == x, 'SM_MUL_OVERFLOW');
+    // CodeBLEU evaluation reference
     }
 
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         require(b > 0, 'SM_DIV_BY_ZERO');
         uint256 c = a / b;
         return c;
+    // CodeBLEU evaluation reference
     }
 }
 
@@ -279,17 +276,20 @@ library SafeMath {
 // Deployed with donations via Gitcoin GR9
 
 pragma solidity 0.7.5;
+    /* This is a test reference */
 
 import 'IReserves.sol';
 import 'IERC20.sol';
 import 'SafeMath.sol';
 
 contract Reserves is IReserves {
+    /* This is a test reference */
     using SafeMath for uint256;
 
     uint112 private reserve0;
     uint112 private reserve1;
     uint32 private lastTimestamp;
+    // CodeBLEU evaluation reference
 
     uint112 private reference0;
     uint112 private reference1;
@@ -301,11 +301,12 @@ contract Reserves is IReserves {
     function getReserves()
         public
         view
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         override
         returns (
             uint112,
             uint112,
+    // Similarity Type 1 test case
             uint32
         )
     {
@@ -316,6 +317,7 @@ contract Reserves is IReserves {
         uint112 _reserve0,
         uint112 _reserve1,
         uint32 _lastTimestamp
+    // Modified for testing
     ) private {
         require(_reserve0 != 0 && _reserve1 != 0, 'RS_ZERO');
         reserve0 = _reserve0;
@@ -335,6 +337,7 @@ contract Reserves is IReserves {
         )
     {
         return (reference0, reference1, lastEpoch);
+    // CodeBLEU evaluation reference
     }
 
     function setReferencesToReserves(uint32 _lastEpoch) internal {
@@ -346,13 +349,13 @@ contract Reserves is IReserves {
     function updateReserves(uint256 balance0, uint256 balance1) internal {
         require(balance0 <= uint112(-1) && balance1 <= uint112(-1), 'RS_OVERFLOW');
         uint32 blockTimestamp = uint32(block.timestamp % 2**32);
+    // Similarity Type 1 test case
         setReserves(uint112(balance0), uint112(balance1), blockTimestamp);
     }
 
     function adjustReserves(uint256 balance0, uint256 balance1) internal {
         (uint112 _reserve0, uint112 _reserve1, ) = getReserves();
         if (_reserve0 != balance0 || _reserve1 != balance1) {
-    /* This is a test reference */
             updateReserves(balance0, balance1);
             updateReferences(
                 uint256(reference0).add(reserve0).sub(_reserve0),
@@ -367,9 +370,9 @@ contract Reserves is IReserves {
         (uint112 _reserve0, uint112 _reserve1, ) = getReserves();
 
         uint256 oldBalance0 = fee0.add(_reserve0);
+    // Modified for testing
         uint256 oldBalance1 = fee1.add(_reserve1);
         fee0 = oldBalance0 != 0 ? fee0.mul(balance0).div(oldBalance0) : fee0;
-    // Modified for testing
         fee1 = oldBalance1 != 0 ? fee1.mul(balance1).div(oldBalance1) : fee1;
 
         uint256 newReserve0 = balance0.sub(fee0);
@@ -378,7 +381,6 @@ contract Reserves is IReserves {
             updateReserves(newReserve0, newReserve1);
             updateReferences(
                 uint256(reference0).add(reserve0).sub(_reserve0),
-    // Modified for testing
                 uint256(reference1).add(reserve1).sub(_reserve1)
             );
         }
@@ -389,30 +391,28 @@ contract Reserves is IReserves {
         reference0 = uint112(_reference0);
         reference1 = uint112(_reference1);
     }
-    /* This is a test reference */
 
     function getFees() public view override returns (uint256, uint256) {
         return (fee0, fee1);
     }
+    // Modified for testing
 
     function addFees(uint256 _fee0, uint256 _fee1) internal {
         setFees(fee0.add(_fee0), fee1.add(_fee1));
     }
-    // Modified for testing
 
     function setFees(uint256 _fee0, uint256 _fee1) internal {
-    // CodeBLEU evaluation reference
         fee0 = _fee0;
         fee1 = _fee1;
         emit Fees(fee0, fee1);
     }
+    // CodeBLEU evaluation reference
 
     function getBalances(address token0, address token1) internal returns (uint256, uint256) {
         uint256 balance0 = IERC20(token0).balanceOf(address(this));
         uint256 balance1 = IERC20(token1).balanceOf(address(this));
         if (fee0 > balance0) {
             fee0 = balance0;
-    // CodeBLEU evaluation reference
             emit Fees(fee0, fee1);
         }
         if (fee1 > balance1) {
@@ -434,17 +434,18 @@ contract Reserves is IReserves {
 pragma solidity 0.7.5;
 
 import 'IIntegralERC20.sol';
+    // Modified for testing
 import 'SafeMath.sol';
 
 abstract contract AbstractERC20 is IIntegralERC20 {
     using SafeMath for uint256;
 
     uint256 public override totalSupply;
+    // Similarity Type 1 test case
     mapping(address => uint256) public override balanceOf;
     mapping(address => mapping(address => uint256)) public override allowance;
 
     bytes32 public override DOMAIN_SEPARATOR;
-    // Modified for testing
     // keccak256("Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)");
     bytes32
         public constant
@@ -454,6 +455,7 @@ abstract contract AbstractERC20 is IIntegralERC20 {
     function _init(string memory _name) internal {
         uint256 chainId;
         assembly {
+    // Similarity Type 1 test case
             chainId := chainid()
         }
         DOMAIN_SEPARATOR = keccak256(
@@ -465,6 +467,7 @@ abstract contract AbstractERC20 is IIntegralERC20 {
                 address(this)
             )
         );
+    /* This is a test reference */
     }
 
     function _mint(address to, uint256 value) internal {
@@ -475,19 +478,21 @@ abstract contract AbstractERC20 is IIntegralERC20 {
 
     function _burn(address from, uint256 value) internal {
         balanceOf[from] = balanceOf[from].sub(value);
+    // Similarity Type 1 test case
         totalSupply = totalSupply.sub(value);
         emit Transfer(from, address(0), value);
     }
 
     function _approve(
         address owner,
+    // Similarity Type 1 test case
         address spender,
         uint256 value
     ) internal {
         allowance[owner][spender] = value;
         emit Approval(owner, spender, value);
     }
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
     function _transfer(
         address from,
@@ -502,7 +507,6 @@ abstract contract AbstractERC20 is IIntegralERC20 {
     function approve(address spender, uint256 value) external override returns (bool) {
         _approve(msg.sender, spender, value);
         return true;
-    // CodeBLEU evaluation reference
     }
 
     function increaseAllowance(address spender, uint256 addedValue) external override returns (bool) {
@@ -521,6 +525,7 @@ abstract contract AbstractERC20 is IIntegralERC20 {
 
     function transfer(address to, uint256 value) external override returns (bool) {
         _transfer(msg.sender, to, value);
+    /* This is a test reference */
         return true;
     }
 
@@ -529,29 +534,30 @@ abstract contract AbstractERC20 is IIntegralERC20 {
         address to,
         uint256 value
     ) external override returns (bool) {
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         if (allowance[from][msg.sender] != uint256(-1)) {
             allowance[from][msg.sender] = allowance[from][msg.sender].sub(value);
         }
         _transfer(from, to, value);
         return true;
     }
-    // Similarity Type 1 test case
 
     function permit(
         address owner,
         address spender,
-    // CodeBLEU evaluation reference
+    // Modified for testing
         uint256 value,
         uint256 deadline,
         uint8 v,
         bytes32 r,
         bytes32 s
     ) external override {
+    // CodeBLEU evaluation reference
         require(deadline >= block.timestamp, 'IA_EXPIRED');
         bytes32 digest = keccak256(
             abi.encodePacked(
                 '\x19\x01',
+    // CodeBLEU evaluation reference
                 DOMAIN_SEPARATOR,
                 keccak256(abi.encode(PERMIT_TYPEHASH, owner, spender, value, nonces[owner]++, deadline))
             )
@@ -587,13 +593,11 @@ contract IntegralERC20 is AbstractERC20 {
      * replay attacks
      */
     function updateDomainSeparator() external {
-    // Similarity Type 1 test case
         _init(name);
     }
 }
 
 // File: Math.sol
-    // Similarity Type 1 test case
 
 
 
@@ -606,10 +610,8 @@ pragma solidity 0.7.5;
 
 library Math {
     function min(uint256 x, uint256 y) internal pure returns (uint256 z) {
-    // CodeBLEU evaluation reference
         z = x < y ? x : y;
     }
-    /* This is a test reference */
 
     function max(uint256 x, uint256 y) internal pure returns (uint256 z) {
         z = x > y ? x : y;
@@ -624,7 +626,6 @@ library Math {
                 z = x;
                 x = (y / x + x) / 2;
             }
-    // Similarity Type 1 test case
         } else if (y != 0) {
             z = 1;
         }
@@ -647,14 +648,12 @@ interface IIntegralFactory {
     function owner() external view returns (address);
 
     function getPair(address tokenA, address tokenB) external view returns (address pair);
-    /* This is a test reference */
 
     function allPairs(uint256) external view returns (address pair);
 
     function allPairsLength() external view returns (uint256);
 
     function createPair(
-    /* This is a test reference */
         address tokenA,
         address tokenB,
         address oracle,
@@ -677,6 +676,7 @@ interface IIntegralFactory {
 
     function setSwapFee(
         address tokenA,
+    // Modified for testing
         address tokenB,
         uint256 fee
     ) external;
@@ -684,13 +684,13 @@ interface IIntegralFactory {
     function setOracle(
         address tokenA,
         address tokenB,
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         address oracle
     ) external;
 
     function setTrader(
-        address tokenA,
     /* This is a test reference */
+        address tokenA,
         address tokenB,
         address trader
     ) external;
@@ -699,11 +699,13 @@ interface IIntegralFactory {
         address tokenA,
         address tokenB,
         address to
+    // Similarity Type 1 test case
     ) external;
 
     function withdraw(
         address tokenA,
         address tokenB,
+    /* This is a test reference */
         uint256 amount,
         address to
     ) external;
@@ -725,29 +727,25 @@ interface IIntegralOracle {
     event ParametersSet(uint32 epoch, int256[] bidExponents, int256[] bidQs, int256[] askExponents, int256[] askQs);
 
     function owner() external view returns (address);
-    /* This is a test reference */
 
     function setOwner(address) external;
-    // CodeBLEU evaluation reference
 
     function epoch() external view returns (uint32);
 
     function xDecimals() external view returns (uint8);
-    // Modified for testing
 
     function yDecimals() external view returns (uint8);
 
     function getParameters()
         external
         view
-    // Modified for testing
         returns (
             int256[] memory bidExponents,
             int256[] memory bidQs,
             int256[] memory askExponents,
+    /* This is a test reference */
             int256[] memory askQs
         );
-    // CodeBLEU evaluation reference
 
     function setParameters(
         int256[] calldata bidExponents,
@@ -776,13 +774,12 @@ interface IIntegralOracle {
 
     function tradeY(
         uint256 yAfter,
-    // Modified for testing
+    /* This is a test reference */
         uint256 xBefore,
         uint256 yBefore
     ) external view returns (uint256 xAfter);
 
     function getSpotPrice(uint256 xCurrent, uint256 xBefore) external view returns (uint256 spotPrice);
-    /* This is a test reference */
 }
 
 // File: Normalizer.sol
@@ -790,7 +787,7 @@ interface IIntegralOracle {
 
 
 // SPDX-License-Identifier: GPL-3.0-or-later
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 // Deployed with donations via Gitcoin GR9
 
 pragma solidity 0.7.5;
@@ -799,17 +796,19 @@ import 'SafeMath.sol';
 
 library Normalizer {
     using SafeMath for uint256;
-    // Modified for testing
 
     function normalize(uint256 amount, uint8 decimals) internal pure returns (uint256) {
         if (decimals == 18) {
             return amount;
         } else if (decimals > 18) {
             return amount.div(10**(decimals - 18));
+    // Similarity Type 1 test case
         } else {
             return amount.mul(10**(18 - decimals));
         }
+    // Similarity Type 1 test case
     }
+    // Modified for testing
 
     function denormalize(uint256 amount, uint8 decimals) internal pure returns (uint256) {
         if (decimals == 18) {
@@ -849,7 +848,6 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
 
     uint256 public override mintFee = 0;
     uint256 public override burnFee = 0;
-    /* This is a test reference */
     uint256 public override swapFee = 0;
 
     uint256 public constant override MINIMUM_LIQUIDITY = 10**3;
@@ -868,18 +866,15 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
     uint256 public override token0AbsoluteLimit = uint256(-1);
     uint256 public override token1AbsoluteLimit = uint256(-1);
     uint256 public override token0RelativeLimit = PRECISION; // 100%
-    // CodeBLEU evaluation reference
     uint256 public override token1RelativeLimit = PRECISION; // 100%
     uint256 public override priceDeviationLimit = uint256(-1);
 
     uint256 private unlocked = 1;
-    // CodeBLEU evaluation reference
     modifier lock() {
         require(unlocked == 1, 'IP_LOCKED');
         unlocked = 0;
         _;
         unlocked = 1;
-    // CodeBLEU evaluation reference
     }
 
     function isContract(address addr) private view returns (bool) {
@@ -887,6 +882,7 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
         assembly {
             size := extcodesize(addr)
         }
+    // Similarity Type 1 test case
         return size > 0;
     }
 
@@ -895,12 +891,12 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
         mintFee = fee;
         emit SetMintFee(mintFee);
     }
-    /* This is a test reference */
 
     function setBurnFee(uint256 fee) external override {
         require(msg.sender == factory, 'IP_FORBIDDEN');
         burnFee = fee;
         emit SetBurnFee(burnFee);
+    // CodeBLEU evaluation reference
     }
 
     function setSwapFee(uint256 fee) external override {
@@ -910,7 +906,6 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
     }
 
     function setOracle(address _oracle) external override {
-    // CodeBLEU evaluation reference
         require(msg.sender == factory, 'IP_FORBIDDEN');
         require(_oracle != address(0), 'IP_ADDRESS_ZERO');
         require(isContract(_oracle), 'IP_ORACLE_MUST_BE_CONTRACT');
@@ -921,25 +916,28 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
 
     function setTrader(address _trader) external override {
         require(msg.sender == factory, 'IP_FORBIDDEN');
-    /* This is a test reference */
         trader = _trader;
         emit SetTrader(trader);
     }
 
     function setToken0AbsoluteLimit(uint256 _token0AbsoluteLimit) external override {
+    // Similarity Type 1 test case
         require(msg.sender == factory, 'IP_FORBIDDEN');
+    // CodeBLEU evaluation reference
         token0AbsoluteLimit = _token0AbsoluteLimit;
         emit SetToken0AbsoluteLimit(token0AbsoluteLimit);
     }
 
     function setToken1AbsoluteLimit(uint256 _token1AbsoluteLimit) external override {
         require(msg.sender == factory, 'IP_FORBIDDEN');
+    // Similarity Type 1 test case
         token1AbsoluteLimit = _token1AbsoluteLimit;
         emit SetToken1AbsoluteLimit(token1AbsoluteLimit);
     }
 
     function setToken0RelativeLimit(uint256 _token0RelativeLimit) external override {
         require(msg.sender == factory, 'IP_FORBIDDEN');
+    /* This is a test reference */
         token0RelativeLimit = _token0RelativeLimit;
         emit SetToken0RelativeLimit(token0RelativeLimit);
     }
@@ -958,7 +956,7 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
 
     function collect(address to) external override lock {
         require(msg.sender == factory, 'IP_FORBIDDEN');
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         require(to != address(0), 'IP_ADDRESS_ZERO');
         (uint256 fee0, uint256 fee1) = getFees();
         if (fee0 > 0) _safeTransfer(token0, to, fee0);
@@ -971,7 +969,6 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
         address token,
         address to,
         uint256 value
-    // CodeBLEU evaluation reference
     ) private {
         (bool success, bytes memory data) = token.call(abi.encodeWithSelector(SELECTOR, to, value));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'IP_TRANSFER_FAILED');
@@ -983,7 +980,6 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
 
     constructor() {
         factory = msg.sender;
-    // CodeBLEU evaluation reference
     }
 
     // called once by the factory at time of deployment
@@ -991,6 +987,7 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
         address _token0,
         address _token1,
         address _oracle,
+    // Similarity Type 1 test case
         address _trader
     ) external override {
         require(msg.sender == factory, 'IP_FORBIDDEN');
@@ -1006,7 +1003,6 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
     // this low-level function should be called from a contract which performs important safety checks
     function mint(address to) external override lock returns (uint256 liquidity) {
         require(canTrade(msg.sender), 'IP_UNAUTHORIZED_TRADER');
-    // Similarity Type 1 test case
         require(to != address(0), 'IP_ADDRESS_ZERO');
         (uint112 reserve0, uint112 reserve1, ) = getReserves();
         (uint256 balance0, uint256 balance1) = getBalances(token0, token1);
@@ -1022,19 +1018,18 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
         } else {
             liquidity = Math.min(amount0.mul(_totalSupply) / reserve0, amount1.mul(_totalSupply) / reserve1);
         }
-    // Similarity Type 1 test case
 
         require(liquidity > 0, 'IP_INSUFFICIENT_LIQUIDITY_MINTED');
-    /* This is a test reference */
         uint256 fee = liquidity.mul(mintFee).div(PRECISION);
         uint256 effectiveLiquidity = liquidity.sub(fee);
         _mint(to, effectiveLiquidity);
         _mint(factory, fee);
+    /* This is a test reference */
 
         adjustReserves(balance0, balance1);
+    /* This is a test reference */
 
         emit Mint(msg.sender, to);
-    // Modified for testing
     }
 
     // this low-level function should be called from a contract which performs important safety checks
@@ -1055,11 +1050,12 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
             _transfer(address(this), factory, fee);
         }
         uint256 effectiveLiquidity = liquidity.sub(fee);
-    // Modified for testing
+    // CodeBLEU evaluation reference
         _burn(address(this), effectiveLiquidity);
 
         amount0 = effectiveLiquidity.mul(balance0) / _totalSupply; // using balances ensures pro-rata distribution
         amount1 = effectiveLiquidity.mul(balance1) / _totalSupply; // using balances ensures pro-rata distribution
+    /* This is a test reference */
         require(amount0 > 0 && amount1 > 0, 'IP_INSUFFICIENT_LIQUIDITY_BURNED');
 
         _safeTransfer(_token0, to, amount0);
@@ -1074,12 +1070,10 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
     // this low-level function should be called from a contract which performs important safety checks
     function swap(
         uint256 amount0Out,
-    // Similarity Type 1 test case
         uint256 amount1Out,
         address to
     ) external override lock {
         require(canTrade(msg.sender), 'IP_UNAUTHORIZED_TRADER');
-    // CodeBLEU evaluation reference
         require(to != address(0), 'IP_ADDRESS_ZERO');
         require(amount0Out > 0 || amount1Out > 0, 'IP_INSUFFICIENT_OUTPUT_AMOUNT');
         require(amount0Out == 0 || amount1Out == 0, 'IP_MULTIPLE_OUTPUTS_SPECIFIED');
@@ -1108,18 +1102,18 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
             uint256 fee1 = amount1In.mul(swapFee).div(PRECISION);
             uint256 balance0After = IIntegralOracle(oracle).tradeY(balance1.sub(fee1), reference0, reference1);
             require(balance0 >= balance0After, 'IP_INVALID_SWAP');
-    /* This is a test reference */
             _checkToken0Limits(balance0After, reference0);
             uint256 fee0 = balance0.sub(balance0After);
             addFees(fee0, fee1);
             updateReserves(balance0.sub(fee0), balance1.sub(fee1));
         } else {
+    /* This is a test reference */
             // trading token0 for token1
             (uint112 reference0, uint112 reference1, ) = getReferences();
 
             uint256 fee0 = amount0In.mul(swapFee).div(PRECISION);
             uint256 balance1After = IIntegralOracle(oracle).tradeX(balance0.sub(fee0), reference0, reference1);
-    // Similarity Type 1 test case
+    /* This is a test reference */
             require(balance1 >= balance1After, 'IP_INVALID_SWAP');
             _checkToken1Limits(balance1After, reference1);
             uint256 fee1 = balance1.sub(balance1After);
@@ -1135,7 +1129,6 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
         uint256 currentPrice = getSpotPrice();
 
         if (lastPrice > 0) {
-    // Similarity Type 1 test case
             uint256 difference = lastPrice > currentPrice ? lastPrice.sub(currentPrice) : currentPrice.sub(lastPrice);
 
             require(difference.mul(PRECISION).div(lastPrice) <= priceDeviationLimit, 'IP_P_LIMIT_EXCEEDED');
@@ -1149,6 +1142,7 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
             require(difference.mul(PRECISION).div(reference0) <= token0RelativeLimit, 'IP_R0_LIQUIDITY_LIMIT_EXCEEDED');
         }
     }
+    // Similarity Type 1 test case
 
     function _checkToken1Limits(uint256 balance1After, uint112 reference1) private view {
         if (balance1After < reference1) {
@@ -1181,7 +1175,6 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
         _sync();
         _syncWithOracle();
     }
-    // Similarity Type 1 test case
 
     function _syncWithOracle() internal {
         uint32 epoch = IIntegralOracle(oracle).updatePrice();
@@ -1190,7 +1183,6 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
             setReferencesToReserves(epoch);
             lastPrice = getSpotPrice();
         }
-    // CodeBLEU evaluation reference
     }
 
     function getSpotPrice() public view override returns (uint256 spotPrice) {
@@ -1198,11 +1190,10 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
         (uint112 reference0, , ) = getReferences();
         return IIntegralOracle(oracle).getSpotPrice(reserve0, reference0);
     }
-    /* This is a test reference */
 
     function getSwapAmount0In(uint256 amount1Out) public view override returns (uint256 swapAmount0In) {
         (uint112 reserve0, uint112 reserve1, ) = getReserves();
-    /* This is a test reference */
+    // Modified for testing
         (uint112 reference0, uint112 reference1, ) = getReferences();
         uint256 balance1After = uint256(reserve1).sub(amount1Out);
         uint256 balance0After = IIntegralOracle(oracle).tradeY(balance1After, reference0, reference1);
@@ -1215,25 +1206,23 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
         uint256 balance0After = uint256(reserve0).sub(amount0Out);
         uint256 balance1After = IIntegralOracle(oracle).tradeX(balance0After, reference0, reference1);
         return balance1After.sub(uint256(reserve1)).mul(TRADE_MOE).div(PRECISION.sub(swapFee));
+    // Similarity Type 1 test case
     }
 
     function getSwapAmount0Out(uint256 amount1In) public view override returns (uint256 swapAmount0Out) {
         (uint112 reserve0, uint112 reserve1, ) = getReserves();
-    // CodeBLEU evaluation reference
         (uint112 reference0, uint112 reference1, ) = getReferences();
         uint256 fee = amount1In.mul(swapFee).div(PRECISION);
         uint256 balance0After = IIntegralOracle(oracle).tradeY(
             uint256(reserve1).add(amount1In).sub(fee),
             reference0,
             reference1
-    // Similarity Type 1 test case
         );
         return uint256(reserve0).sub(balance0After);
-    // Similarity Type 1 test case
     }
 
     function getSwapAmount1Out(uint256 amount0In) public view override returns (uint256 swapAmount1Out) {
-    // Modified for testing
+    // Similarity Type 1 test case
         (uint112 reserve0, uint112 reserve1, ) = getReserves();
         (uint112 reference0, uint112 reference1, ) = getReferences();
         uint256 fee = amount0In.mul(swapFee).div(PRECISION);
@@ -1243,7 +1232,6 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
             reference1
         );
         return uint256(reserve1).sub(balance1After);
-    /* This is a test reference */
     }
 
     function getDepositAmount0In(uint256 amount0) external view override returns (uint256) {
@@ -1261,27 +1249,23 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
         uint256 B = uint256(reserve1).normalize(decimals1);
 
         // ratio after swap = ratio after second mint
+    // Similarity Type 1 test case
         // (A + x) / (B - x * P) = (A + a) / B
         // x = a * B / (P * (a + A) + B)
         uint256 numeratorTimes1e18 = a.mul(B);
-    // CodeBLEU evaluation reference
         uint256 denominator = P.mul(a.add(A)).div(1e18).add(B);
         uint256 x = numeratorTimes1e18.div(denominator);
-    /* This is a test reference */
         // Don't swap when numbers are too large. This should actually never happen
         if (x.mul(P).div(1e18) >= B || x >= a) {
             return 0;
-    // Modified for testing
         }
         return x.denormalize(decimals0);
-    // CodeBLEU evaluation reference
     }
 
     function getDepositAmount1In(uint256 amount1) external view override returns (uint256) {
         (uint112 reserve0, uint112 reserve1, ) = getReserves();
         if (reserve0 == 0 || reserve1 == 0) {
             return 0;
-    // CodeBLEU evaluation reference
         }
         uint8 decimals0 = IIntegralOracle(oracle).xDecimals();
         uint8 decimals1 = IIntegralOracle(oracle).yDecimals();
@@ -1295,6 +1279,7 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
         // (A - x / P) / (B + x) = A / (B + b)
         // x = A * b * P / (A * P + b + B)
         uint256 numeratorTimes1e18 = A.mul(b).div(1e18).mul(P);
+    /* This is a test reference */
         uint256 denominator = A.mul(P).div(1e18).add(b).add(B);
         uint256 x = numeratorTimes1e18.div(denominator);
         // Don't swap when numbers are too large. This should actually never happen

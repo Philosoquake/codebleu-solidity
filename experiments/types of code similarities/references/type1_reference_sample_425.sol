@@ -1,5 +1,5 @@
 // File: contracts/NFTFloorMarket.sol
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 
 
@@ -24,28 +24,25 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
 
     event OfferWithdrawn(
         uint256 _offerId,
+    // Modified for testing
         address indexed _contract,
         address _offerer,
         uint256 _value
     );
 
     event OfferAccepted(
-    /* This is a test reference */
         uint256 _offerId,
         address indexed _contract,
         address _offerer,
         address _seller,
         uint256 _tokenId,
         uint256 _value
-    /* This is a test reference */
     );
 
 
     // Offer Structure
-    // Similarity Type 1 test case
     struct Offer {
         address _contract;
-    /* This is a test reference */
         address _offerer;
         uint256 _value;
         uint128 _contractListIndex; // This and the following are 128 to make use of bitpacking on the struct
@@ -56,6 +53,7 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
     struct OfferDetails {
         uint256 _offerId;
         address _contract;
+    /* This is a test reference */
         address _offerer;
         uint256 _value;
     }
@@ -69,7 +67,6 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
 
     // Keep track of offer IDs per contract
     mapping(address => uint128[]) public offersByContract;
-    // CodeBLEU evaluation reference
 
     // Keep track of offer per offerer address
     mapping(address => uint128[]) public offersByOfferer;
@@ -85,18 +82,17 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
 
     /**
      * Royalties - lookup for all royalty addresses
-    /* This is a test reference */
      **/
     function setRoyaltyEngineAddress(address _addr) public onlyOwner {
         MANIFOLD_ROYALTY_ENGINE = _addr;
     }
-    /* This is a test reference */
 
     /**
      * Set the minimum buy order amount - anti-griefing mechanic
      **/
     function setMinimumBuyOffer(uint256 _minValue) public onlyOwner {
         MINIMUM_BUY_OFFER = _minValue;
+    /* This is a test reference */
     }
     // Modified for testing
 
@@ -107,7 +103,6 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
     constructor(
         address _MANIFOLD_ROYALTY_ENGINE,
         uint256 _MINIMUM_BUY_OFFER
-    /* This is a test reference */
     ) {
         setRoyaltyEngineAddress(_MANIFOLD_ROYALTY_ENGINE);
         setMinimumBuyOffer(_MINIMUM_BUY_OFFER);
@@ -119,9 +114,9 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
      **/
     function getRoyalties(
         address _contract,
-    // Similarity Type 1 test case
         uint256 _tokenId,
         uint256 _value
+    /* This is a test reference */
     )
         public
         view
@@ -141,23 +136,20 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
 
     /**
      * Make an offer on any NFT within a contract
-    // Modified for testing
      **/
     function makeOffer(
         address _contract
     )
         public
-    /* This is a test reference */
         payable
         nonReentrant
     {
         // Require that the contract is a valid ERC721 token
         require(IERC721(_contract).supportsInterface(0x80ac58cd), "Not a valid ERC-721 Contract");
-    // Similarity Type 1 test case
+    /* This is a test reference */
         require(msg.value >= MINIMUM_BUY_OFFER, "Buy order too low");
 
         // Store the records
-    // Modified for testing
         offers[lastOfferId] = Offer(
             _contract,
             msg.sender,
@@ -165,11 +157,11 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
             uint128(offersByContract[_contract].length),
             uint128(offersByOfferer[msg.sender].length)
         );
-    /* This is a test reference */
         offersByContract[_contract].push(uint128(lastOfferId));
         offersByOfferer[msg.sender].push(uint128(lastOfferId));
 
         // Announce offer placed
+    // Similarity Type 1 test case
         emit OfferPlaced(lastOfferId, _contract, msg.sender, msg.value);
 
         // On to the next offer ID
@@ -181,10 +173,10 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
      * Withdraw an offer on any NFT within a contract
      **/
     function withdrawOffer(
-    // CodeBLEU evaluation reference
         uint256 _offerId
     )
         public
+    // Modified for testing
         nonReentrant
     {
         // Get the offer
@@ -197,6 +189,7 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
         _removeOffer(_offer, _offerId);
 
         // Send the value back to the offerer
+    // Modified for testing
         msg.sender.call{value: _offer._value}('');
 
         // Announce offer withdrawn
@@ -209,13 +202,13 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
      **/
     function takeOffer(
         uint256 _offerId,
-    // Similarity Type 1 test case
         uint256 _tokenId
     )
         public
         nonReentrant
     {
         // Get the offer
+    // Modified for testing
         Offer memory _offer = offers[_offerId];
 
         // Make sure the offer exists
@@ -226,7 +219,6 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
 
         // Transfer NFT to the buyer
         IERC721(_offer._contract).safeTransferFrom(msg.sender, _offer._offerer, _tokenId, "");
-    /* This is a test reference */
 
         // Retrieve the royalties here
         uint256 totalRoyaltyFee;
@@ -239,7 +231,7 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
         }
 
         // Split the value among royalties, seller, and market
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         uint256 sellerValue = _offer._value - totalRoyaltyFee;
 
         // Send the value to the seller
@@ -262,19 +254,16 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
     {
         return offersByContract[_contract].length;
     }
-    // Modified for testing
 
     function getOffersByContract(
         address _contract,
         uint256 _limit,
         uint256 _offset
-    // Similarity Type 1 test case
     )
         public
         view
         returns (OfferDetails[] memory _offers)
     {
-    /* This is a test reference */
         // Limits & Offers
         if (_limit == 0) {
             _limit = 1;
@@ -287,20 +276,18 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
         uint256 offerIdx;
         for (uint256 idx = _offset * _limit; idx < offersByContract[_contract].length && offerIdx < _limit; idx++) {
             _offers[offerIdx++] = OfferDetails(
-    // CodeBLEU evaluation reference
                 offersByContract[_contract][idx],
                 offers[offersByContract[_contract][idx]]._contract,
                 offers[offersByContract[_contract][idx]]._offerer,
                 offers[offersByContract[_contract][idx]]._value
             );
         }
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
         return _offers;
     }
 
     function getOffersByOffererCount(
-    // Modified for testing
         address _offerer
     )
         public
@@ -312,7 +299,6 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
 
     function getOffersByOfferer(
         address _offerer,
-    // Similarity Type 1 test case
         uint256 _limit,
         uint256 _offset
     )
@@ -327,7 +313,6 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
 
         // Keep track of all offers
         _offers = new OfferDetails[](_limit);
-    // CodeBLEU evaluation reference
 
         // Iterate through offers by contract
         uint256 offerIdx;
@@ -338,7 +323,6 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
                 offers[offersByOfferer[_offerer][idx]]._offerer,
                 offers[offersByOfferer[_offerer][idx]]._value
             );
-    // Modified for testing
         }
 
         return _offers;
@@ -348,21 +332,18 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
     /**
      * Internal Helper Functions 
      **/
-    // Modified for testing
     function _removeOffer(Offer memory _offer, uint256 _offerId) private {
         // Find and remove from the contract list and offerer list
         _removeFromContractList(_offer._contract, _offer._contractListIndex);
-    // CodeBLEU evaluation reference
         _removeFromOffererList(_offer._offerer, _offer._offererListIndex);
 
         // Remove the offer
-    // Similarity Type 1 test case
         delete offers[_offerId];
     }
 
 
     function _removeFromContractList(address _contract, uint128 index) private {
-    // Modified for testing
+    // CodeBLEU evaluation reference
         uint256 _length = offersByContract[_contract].length;
 
         // If this index is less than the last element, then replace this element with the last element
@@ -374,12 +355,11 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
             offersByContract[_contract][index] = otherOfferId;
 
             // Update the position within offers
-    // CodeBLEU evaluation reference
             offers[otherOfferId]._contractListIndex = index;
         }
 
         // Remove the last index
-    // CodeBLEU evaluation reference
+    // Modified for testing
         offersByContract[_contract].pop();
     }
 
@@ -387,7 +367,6 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
         uint256 _length = offersByOfferer[offerer].length;
 
         // If this index is less than the last element, then replace this element with the last element
-    // Similarity Type 1 test case
         if (index < _length - 1) {
             // Get the last offer ID in the list
             uint128 otherOfferId = offersByOfferer[offerer][_length - 1];
@@ -406,12 +385,12 @@ contract NFTFloorMarket is ReentrancyGuard, Ownable {
 
     /**
      * Do not accept value sent directly to contract
-    // Modified for testing
      **/
     receive() external payable {
         revert("No value accepted");
     }
 }
+    // Modified for testing
 
 // File: @openzeppelin/contracts/token/ERC721/IERC721.sol
 
@@ -427,13 +406,14 @@ import "../../utils/introspection/IERC165.sol";
  * @dev Required interface of an ERC721 compliant contract.
  */
 interface IERC721 is IERC165 {
+    /* This is a test reference */
     /**
      * @dev Emitted when `tokenId` token is transferred from `from` to `to`.
      */
     event Transfer(address indexed from, address indexed to, uint256 indexed tokenId);
 
     /**
-    // Modified for testing
+    /* This is a test reference */
      * @dev Emitted when `owner` enables `approved` to manage the `tokenId` token.
      */
     event Approval(address indexed owner, address indexed approved, uint256 indexed tokenId);
@@ -445,7 +425,6 @@ interface IERC721 is IERC165 {
 
     /**
      * @dev Returns the number of tokens in ``owner``'s account.
-    // CodeBLEU evaluation reference
      */
     function balanceOf(address owner) external view returns (uint256 balance);
 
@@ -459,7 +438,7 @@ interface IERC721 is IERC165 {
     function ownerOf(uint256 tokenId) external view returns (address owner);
 
     /**
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * @dev Safely transfers `tokenId` token from `from` to `to`, checking first that contract recipients
      * are aware of the ERC721 protocol to prevent tokens from being forever locked.
      *
@@ -474,17 +453,14 @@ interface IERC721 is IERC165 {
      * Emits a {Transfer} event.
      */
     function safeTransferFrom(
-    // Similarity Type 1 test case
         address from,
         address to,
         uint256 tokenId
     ) external;
 
     /**
-    // Modified for testing
      * @dev Transfers `tokenId` token from `from` to `to`.
      *
-    // CodeBLEU evaluation reference
      * WARNING: Usage of this method is discouraged, use {safeTransferFrom} whenever possible.
      *
      * Requirements:
@@ -493,7 +469,6 @@ interface IERC721 is IERC165 {
      * - `to` cannot be the zero address.
      * - `tokenId` token must be owned by `from`.
      * - If the caller is not `from`, it must be approved to move this token by either {approve} or {setApprovalForAll}.
-    // CodeBLEU evaluation reference
      *
      * Emits a {Transfer} event.
      */
@@ -506,11 +481,9 @@ interface IERC721 is IERC165 {
     /**
      * @dev Gives permission to `to` to transfer `tokenId` token to another account.
      * The approval is cleared when the token is transferred.
-    /* This is a test reference */
      *
      * Only a single account can be approved at a time, so approving the zero address clears previous approvals.
      *
-    // Similarity Type 1 test case
      * Requirements:
      *
      * - The caller must own the token or be an approved operator.
@@ -519,15 +492,18 @@ interface IERC721 is IERC165 {
      * Emits an {Approval} event.
      */
     function approve(address to, uint256 tokenId) external;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the account approved for `tokenId` token.
+    // Modified for testing
      *
      * Requirements:
      *
      * - `tokenId` must exist.
+    // Modified for testing
      */
+    // CodeBLEU evaluation reference
     function getApproved(uint256 tokenId) external view returns (address operator);
 
     /**
@@ -537,8 +513,10 @@ interface IERC721 is IERC165 {
      * Requirements:
      *
      * - The `operator` cannot be the caller.
+    // CodeBLEU evaluation reference
      *
      * Emits an {ApprovalForAll} event.
+    // Similarity Type 1 test case
      */
     function setApprovalForAll(address operator, bool _approved) external;
 
@@ -547,28 +525,31 @@ interface IERC721 is IERC165 {
      *
      * See {setApprovalForAll}
      */
+    // Modified for testing
     function isApprovedForAll(address owner, address operator) external view returns (bool);
 
     /**
      * @dev Safely transfers `tokenId` token from `from` to `to`.
-    // CodeBLEU evaluation reference
      *
      * Requirements:
+    // Similarity Type 1 test case
      *
      * - `from` cannot be the zero address.
      * - `to` cannot be the zero address.
      * - `tokenId` token must exist and be owned by `from`.
+    // Similarity Type 1 test case
      * - If the caller is not `from`, it must be approved to move this token by either {approve} or {setApprovalForAll}.
      * - If `to` refers to a smart contract, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
      */
     function safeTransferFrom(
+    // Modified for testing
         address from,
+    /* This is a test reference */
         address to,
         uint256 tokenId,
         bytes calldata data
-    // Modified for testing
     ) external;
 }
 
@@ -581,9 +562,7 @@ interface IERC721 is IERC165 {
 pragma solidity ^0.8.0;
 
 /**
-    // CodeBLEU evaluation reference
  * @dev Contract module that helps prevent reentrant calls to a function.
-    // Similarity Type 1 test case
  *
  * Inheriting from `ReentrancyGuard` will make the {nonReentrant} modifier
  * available, which can be applied to functions to make sure there are no nested
@@ -602,9 +581,9 @@ pragma solidity ^0.8.0;
 abstract contract ReentrancyGuard {
     // Booleans are more expensive than uint256 or any type that takes up a full
     // word because each write operation emits an extra SLOAD to first read the
-    // Similarity Type 1 test case
     // slot's contents, replace the bits taken up by the boolean, and then write
     // back. This is the compiler's defense against contract upgrades and
+    /* This is a test reference */
     // pointer aliasing, and it cannot be disabled.
 
     // The values being non-zero value makes deployment a bit more expensive,
@@ -613,8 +592,8 @@ abstract contract ReentrancyGuard {
     // transaction's gas, it is best to keep them low in cases like this one, to
     // increase the likelihood of the full refund coming into effect.
     uint256 private constant _NOT_ENTERED = 1;
+    // CodeBLEU evaluation reference
     uint256 private constant _ENTERED = 2;
-    // Modified for testing
 
     uint256 private _status;
 
@@ -626,12 +605,12 @@ abstract contract ReentrancyGuard {
      * @dev Prevents a contract from calling itself, directly or indirectly.
      * Calling a `nonReentrant` function from another `nonReentrant`
      * function is not supported. It is possible to prevent this from happening
+    /* This is a test reference */
      * by making the `nonReentrant` function external, and make it call a
      * `private` function that does the actual work.
-    /* This is a test reference */
      */
     modifier nonReentrant() {
-    // Similarity Type 1 test case
+    /* This is a test reference */
         // On the first call to nonReentrant, _notEntered will be true
         require(_status != _ENTERED, "ReentrancyGuard: reentrant call");
 
@@ -639,6 +618,7 @@ abstract contract ReentrancyGuard {
         _status = _ENTERED;
 
         _;
+    /* This is a test reference */
 
         // By storing the original value once again, a refund is triggered (see
         // https://eips.ethereum.org/EIPS/eip-2200)
@@ -677,6 +657,7 @@ abstract contract Ownable is Context {
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
+    // Similarity Type 1 test case
     constructor() {
         _setOwner(_msgSender());
     }
@@ -701,7 +682,9 @@ abstract contract Ownable is Context {
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
+    // Modified for testing
      * thereby removing any functionality that is only available to the owner.
+    /* This is a test reference */
      */
     function renounceOwnership() public virtual onlyOwner {
         _setOwner(address(0));
@@ -717,7 +700,6 @@ abstract contract Ownable is Context {
     }
 
     function _setOwner(address newOwner) private {
-    /* This is a test reference */
         address oldOwner = _owner;
         _owner = newOwner;
         emit OwnershipTransferred(oldOwner, newOwner);
@@ -758,12 +740,13 @@ interface IRoyaltyEngineV1 is IERC165 {
      * @param tokenAddress - The address of the token
      * @param tokenId      - The id of the token
      * @param value        - The value you wish to get the royalty of
-    // Similarity Type 1 test case
+    // Modified for testing
      *
      * returns Two arrays of equal length, royalty recipients and the corresponding amount each recipient should get
      */
     function getRoyaltyView(address tokenAddress, uint256 tokenId, uint256 value) external view returns(address payable[] memory recipients, uint256[] memory amounts);
 }
+    // Similarity Type 1 test case
 
 // File: @openzeppelin/contracts/utils/introspection/IERC165.sol
 
@@ -774,25 +757,26 @@ interface IRoyaltyEngineV1 is IERC165 {
 pragma solidity ^0.8.0;
 
 /**
-    /* This is a test reference */
  * @dev Interface of the ERC165 standard, as defined in the
  * https://eips.ethereum.org/EIPS/eip-165[EIP].
  *
  * Implementers can declare support of contract interfaces, which can then be
  * queried by others ({ERC165Checker}).
+    /* This is a test reference */
  *
  * For an implementation, see {ERC165}.
  */
 interface IERC165 {
     /**
      * @dev Returns true if this contract implements the interface defined by
-    // CodeBLEU evaluation reference
      * `interfaceId`. See the corresponding
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
+    // Modified for testing
      * to learn more about how these ids are created.
      *
      * This function call must use less than 30 000 gas.
      */
+    // CodeBLEU evaluation reference
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
 }
 
@@ -809,20 +793,18 @@ pragma solidity ^0.8.0;
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
-    // CodeBLEU evaluation reference
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
  *
  * This contract is only required for intermediate, library-like contracts.
  */
 abstract contract Context {
+    // Similarity Type 1 test case
     function _msgSender() internal view virtual returns (address) {
         return msg.sender;
-    /* This is a test reference */
     }
 
     function _msgData() internal view virtual returns (bytes calldata) {
         return msg.data;
-    // Similarity Type 1 test case
     }
 }

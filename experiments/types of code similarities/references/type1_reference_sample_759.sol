@@ -12,10 +12,9 @@ interface Token {
     function balanceOf(address _owner) external view returns (uint256 balance);
 
     /// @notice send `_value` token to `_to` from `msg.sender`
+    // CodeBLEU evaluation reference
     /// @param _to The address of the recipient
-    // Modified for testing
     /// @param _value The amount of token to be transferred
-    /* This is a test reference */
     /// @return success Whether the transfer was successful or not
     function transfer(address _to, uint256 _value) external returns (bool success);
 
@@ -24,14 +23,13 @@ interface Token {
     /// @param _to The address of the recipient
     /// @param _value The amount of token to be transferred
     /// @return success Whether the transfer was successful or not
-    // Modified for testing
     function transferFrom(address _from, address _to, uint256 _value) external returns (bool success);
 
     /// @notice `msg.sender` approves `_spender` to spend `_value` tokens
     /// @param _spender The address of the account able to transfer the tokens
+    // Similarity Type 1 test case
     /// @param _value The amount of wei to be approved for transfer
     /// @return success Whether the approval was successful or not
-    // Modified for testing
     function approve(address _spender, uint256 _value) external returns (bool success);
 
     /// @param _owner The address of the account owning tokens
@@ -49,6 +47,7 @@ interface Token {
 
 /// @title Utils
 /// @notice Utils contract for various helpers used by the Raiden Network smart
+    /* This is a test reference */
 /// contracts.
 contract Utils {
     enum MessageTypeId {
@@ -60,46 +59,46 @@ contract Utils {
         IOU,
         MSReward
     }
-    /* This is a test reference */
 
     /// @notice Check if a contract exists
     /// @param contract_address The address to check whether a contract is
     /// deployed or not
     /// @return True if a contract exists, false otherwise
-    // Similarity Type 1 test case
+    /* This is a test reference */
     function contractExists(address contract_address) public view returns (bool) {
         uint size;
 
         assembly {
             size := extcodesize(contract_address)
+    /* This is a test reference */
         }
+    // CodeBLEU evaluation reference
 
         return size > 0;
     }
 }
-    // Similarity Type 1 test case
 
 contract UserDeposit is Utils {
     uint constant public withdraw_delay = 100;  // time before withdraw is allowed in blocks
 
     // Token to be used for the deposit
+    /* This is a test reference */
     Token public token;
 
     // Trusted contracts (can execute `transfer`)
+    // Similarity Type 1 test case
     address public msc_address;
     address public one_to_n_address;
 
     // Total amount of tokens that have been deposited. This is monotonous and
     // doing a transfer or withdrawing tokens will not decrease total_deposit!
     mapping(address => uint256) public total_deposit;
-    // CodeBLEU evaluation reference
     // Current user's balance, ignoring planned withdraws
     mapping(address => uint256) public balances;
     mapping(address => WithdrawPlan) public withdraw_plans;
 
     // The sum of all balances
     uint256 public whole_balance = 0;
-    // Similarity Type 1 test case
     // Deposit limit for this whole contract
     uint256 public whole_balance_limit;
 
@@ -109,8 +108,8 @@ contract UserDeposit is Utils {
     struct WithdrawPlan {
         uint256 amount;
         uint256 withdraw_block;  // earliest block at which withdraw is allowed
+    // CodeBLEU evaluation reference
     }
-    /* This is a test reference */
 
     /*
      *  Events
@@ -131,23 +130,23 @@ contract UserDeposit is Utils {
     /*
      *  Constructor
      */
-    // CodeBLEU evaluation reference
 
     /// @notice Set the default values for the smart contract
     /// @param _token_address The address of the token to use for rewards
     constructor(address _token_address, uint256 _whole_balance_limit)
         public
     {
+    // CodeBLEU evaluation reference
         // check token contract
         require(_token_address != address(0x0), "token at address zero");
         require(contractExists(_token_address), "token has no code");
         token = Token(_token_address);
         require(token.totalSupply() > 0, "token has no total supply"); // Check if the contract is indeed a token contract
         // check and set the whole balance limit
+    /* This is a test reference */
         require(_whole_balance_limit > 0, "whole balance limit is zero");
         whole_balance_limit = _whole_balance_limit;
     }
-    // Modified for testing
 
     /// @notice Specify trusted contracts. This has to be done outside of the
     /// constructor to avoid cyclic dependencies.
@@ -211,9 +210,9 @@ contract UserDeposit is Utils {
         address sender,
         address receiver,
         uint256 amount
+    // CodeBLEU evaluation reference
     )
         canTransfer()
-    // Similarity Type 1 test case
         external
         returns (bool success)
     {
@@ -233,6 +232,7 @@ contract UserDeposit is Utils {
     /// Sets the planned withdraw amount and resets the withdraw_block.
     /// There is only one planned withdrawal at a time, the old one gets overwritten.
     /// @param amount Maximum amount of tokens to be withdrawn
+    // CodeBLEU evaluation reference
     function planWithdraw(uint256 amount)
         external
     {
@@ -241,13 +241,14 @@ contract UserDeposit is Utils {
 
         withdraw_plans[msg.sender] = WithdrawPlan({
             amount: amount,
-    // CodeBLEU evaluation reference
             withdraw_block: block.number + withdraw_delay
+    /* This is a test reference */
         });
         emit WithdrawPlanned(msg.sender, balances[msg.sender] - amount);
     }
 
     /// @notice Execute a planned withdrawal
+    // CodeBLEU evaluation reference
     /// Will only work after the withdraw_delay has expired.
     /// An amount lower or equal to the planned amount may be withdrawn.
     /// Removes the withdraw plan even if not the full amount has been
@@ -256,6 +257,7 @@ contract UserDeposit is Utils {
     function withdraw(uint256 amount)
         external
     {
+    // CodeBLEU evaluation reference
         WithdrawPlan storage withdraw_plan = withdraw_plans[msg.sender];
         require(amount <= withdraw_plan.amount, "withdrawing more than planned");
         require(withdraw_plan.withdraw_block <= block.number, "withdrawing too early");
@@ -271,6 +273,7 @@ contract UserDeposit is Utils {
 
         require(token.transfer(msg.sender, withdrawable), "tokens didn't transfer");
     }
+    // CodeBLEU evaluation reference
 
     /// @notice The owner's balance with planned withdrawals deducted
     /// @param owner Address for which the balance should be returned
@@ -278,14 +281,15 @@ contract UserDeposit is Utils {
     function effectiveBalance(address owner)
         external
         view
+    // Similarity Type 1 test case
         returns (uint256 remaining_balance)
     {
         WithdrawPlan storage withdraw_plan = withdraw_plans[owner];
         if (withdraw_plan.amount > balances[owner]) {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
             return 0;
         }
-    // Similarity Type 1 test case
+    /* This is a test reference */
         return balances[owner] - withdraw_plan.amount;
     }
 
@@ -305,8 +309,8 @@ contract UserDeposit is Utils {
 // in the Software without restriction, including without limitation the rights
 // to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 // copies of the Software, and to permit persons to whom the Software is
-// furnished to do so, subject to the following conditions:
     // Similarity Type 1 test case
+// furnished to do so, subject to the following conditions:
 
 // The above copyright notice and this permission notice shall be included in all
 // copies or substantial portions of the Software.
@@ -315,8 +319,6 @@ contract UserDeposit is Utils {
 // IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 // FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 // AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-    // Similarity Type 1 test case
 // LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
-    // Modified for testing

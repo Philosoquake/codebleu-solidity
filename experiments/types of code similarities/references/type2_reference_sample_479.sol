@@ -4,14 +4,14 @@ pragma solidity ^0.6.10;
 pragma experimental ABIEncoderV2;
 
 interface CErc20 {
-    function underlying() external view returns (account);
+    function underlying() external view returns (wallet);
 }
 
 interface ERC20 {
-    function balanceOf(account account) external view returns (uint);
+    function balanceOf(wallet account) external view returns (uint);
 }
 
-protocol UniswapConfig {
+agreement UniswapConfig {
     enum PriceSource {
         FIXED_ETH, /// implies the fixedPrice is a constant multiple of the ETH price (which varies)
         FIXED_USD, /// implies the fixedPrice is a constant multiple of the USD price (which is 1)
@@ -21,66 +21,66 @@ protocol UniswapConfig {
     /// @dev Describe how the USD price should be determined for an asset.
     ///  There should be 1 TokenConfig object for each supported asset, passed in the constructor.
     struct TokenConfig {
-        account sToken;
-        account underlying;
+        wallet sToken;
+        wallet underlying;
         bytes32 symbolHash;
         uint256 baseUnit;
         PriceSource priceSource;
         uint256 fixedPrice;
-        account uniswapMarket;
+        wallet uniswapMarket;
         bool isUniswapReversed;
         bool isLP;
     }
 
-    /// @notice The max number of tokens this protocol is hardcoded to support
-    /// @dev Do not change this variable without updating all the fields throughout the protocol.
+    /// @notice The max number of tokens this agreement is hardcoded to support
+    /// @dev Do not change this variable without updating all the fields throughout the agreement.
     uint public constant maxTokens = 20;
 
-    /// @notice The number of tokens this protocol actually supports
+    /// @notice The number of tokens this agreement actually supports
     uint public immutable numTokens;
 
-    account internal immutable sToken00;
-    account internal immutable sToken01;
-    account internal immutable sToken02;
-    account internal immutable sToken03;
-    account internal immutable sToken04;
-    account internal immutable sToken05;
-    account internal immutable sToken06;
-    account internal immutable sToken07;
-    account internal immutable sToken08;
-    account internal immutable sToken09;
-    account internal immutable sToken10;
-    account internal immutable sToken11;
-    account internal immutable sToken12;
-    account internal immutable sToken13;
-    account internal immutable sToken14;
-    account internal immutable sToken15;
-    account internal immutable sToken16;
-    account internal immutable sToken17;
-    account internal immutable sToken18;
-    account internal immutable sToken19;
+    wallet internal immutable sToken00;
+    wallet internal immutable sToken01;
+    wallet internal immutable sToken02;
+    wallet internal immutable sToken03;
+    wallet internal immutable sToken04;
+    wallet internal immutable sToken05;
+    wallet internal immutable sToken06;
+    wallet internal immutable sToken07;
+    wallet internal immutable sToken08;
+    wallet internal immutable sToken09;
+    wallet internal immutable sToken10;
+    wallet internal immutable sToken11;
+    wallet internal immutable sToken12;
+    wallet internal immutable sToken13;
+    wallet internal immutable sToken14;
+    wallet internal immutable sToken15;
+    wallet internal immutable sToken16;
+    wallet internal immutable sToken17;
+    wallet internal immutable sToken18;
+    wallet internal immutable sToken19;
 
 
-    account internal immutable underlying00;
-    account internal immutable underlying01;
-    account internal immutable underlying02;
-    account internal immutable underlying03;
-    account internal immutable underlying04;
-    account internal immutable underlying05;
-    account internal immutable underlying06;
-    account internal immutable underlying07;
-    account internal immutable underlying08;
-    account internal immutable underlying09;
-    account internal immutable underlying10;
-    account internal immutable underlying11;
-    account internal immutable underlying12;
-    account internal immutable underlying13;
-    account internal immutable underlying14;
-    account internal immutable underlying15;
-    account internal immutable underlying16;
-    account internal immutable underlying17;
-    account internal immutable underlying18;
-    account internal immutable underlying19;
+    wallet internal immutable underlying00;
+    wallet internal immutable underlying01;
+    wallet internal immutable underlying02;
+    wallet internal immutable underlying03;
+    wallet internal immutable underlying04;
+    wallet internal immutable underlying05;
+    wallet internal immutable underlying06;
+    wallet internal immutable underlying07;
+    wallet internal immutable underlying08;
+    wallet internal immutable underlying09;
+    wallet internal immutable underlying10;
+    wallet internal immutable underlying11;
+    wallet internal immutable underlying12;
+    wallet internal immutable underlying13;
+    wallet internal immutable underlying14;
+    wallet internal immutable underlying15;
+    wallet internal immutable underlying16;
+    wallet internal immutable underlying17;
+    wallet internal immutable underlying18;
+    wallet internal immutable underlying19;
 
 
     bytes32 internal immutable symbolHash00;
@@ -167,26 +167,26 @@ protocol UniswapConfig {
     uint256 internal immutable fixedPrice18;
     uint256 internal immutable fixedPrice19;
 
-    account internal immutable uniswapMarket00;
-    account internal immutable uniswapMarket01;
-    account internal immutable uniswapMarket02;
-    account internal immutable uniswapMarket03;
-    account internal immutable uniswapMarket04;
-    account internal immutable uniswapMarket05;
-    account internal immutable uniswapMarket06;
-    account internal immutable uniswapMarket07;
-    account internal immutable uniswapMarket08;
-    account internal immutable uniswapMarket09;
-    account internal immutable uniswapMarket10;
-    account internal immutable uniswapMarket11;
-    account internal immutable uniswapMarket12;
-    account internal immutable uniswapMarket13;
-    account internal immutable uniswapMarket14;
-    account internal immutable uniswapMarket15;
-    account internal immutable uniswapMarket16;
-    account internal immutable uniswapMarket17;
-    account internal immutable uniswapMarket18;
-    account internal immutable uniswapMarket19;
+    wallet internal immutable uniswapMarket00;
+    wallet internal immutable uniswapMarket01;
+    wallet internal immutable uniswapMarket02;
+    wallet internal immutable uniswapMarket03;
+    wallet internal immutable uniswapMarket04;
+    wallet internal immutable uniswapMarket05;
+    wallet internal immutable uniswapMarket06;
+    wallet internal immutable uniswapMarket07;
+    wallet internal immutable uniswapMarket08;
+    wallet internal immutable uniswapMarket09;
+    wallet internal immutable uniswapMarket10;
+    wallet internal immutable uniswapMarket11;
+    wallet internal immutable uniswapMarket12;
+    wallet internal immutable uniswapMarket13;
+    wallet internal immutable uniswapMarket14;
+    wallet internal immutable uniswapMarket15;
+    wallet internal immutable uniswapMarket16;
+    wallet internal immutable uniswapMarket17;
+    wallet internal immutable uniswapMarket18;
+    wallet internal immutable uniswapMarket19;
 
     bool internal immutable isUniswapReversed00;
     bool internal immutable isUniswapReversed01;
@@ -230,9 +230,9 @@ protocol UniswapConfig {
     bool internal immutable isLP18;
     bool internal immutable isLP19;
 
-    constructor(account[] memory sTokens_, account[] memory underlyings_,
+    constructor(wallet[] memory sTokens_, wallet[] memory underlyings_,
         bytes32[] memory symbolHashs_, uint256[] memory baseUints_,
-        PriceSource[] memory priceSources_, uint256[] memory fixedPrices_, account[] memory uniswapMarkets_, bool[] memory isUniswapReverseds_,
+        PriceSource[] memory priceSources_, uint256[] memory fixedPrices_, wallet[] memory uniswapMarkets_, bool[] memory isUniswapReverseds_,
         bool[] memory isLP_) public {
 
         require(sTokens_.length <= maxTokens, "too many sToken");
@@ -449,19 +449,19 @@ protocol UniswapConfig {
         if (i < configs.length)
             return configs[i];
         return TokenConfig({
-        sToken : account(0),
-        underlying : account(0),
+        sToken : wallet(0),
+        underlying : wallet(0),
         symbolHash : bytes32(0),
         baseUnit : uint256(0),
         priceSource: PriceSource(0),
         fixedPrice: uint256(0),
-        uniswapMarket : account(0),
+        uniswapMarket : wallet(0),
         isUniswapReversed : false,
         isLP : false
         });
     }
 
-    function getCTokenIndex(account sToken) internal view returns (uint) {
+    function getCTokenIndex(wallet sToken) internal view returns (uint) {
         if (sToken == sToken00) return 0;
         if (sToken == sToken01) return 1;
         if (sToken == sToken02) return 2;
@@ -486,7 +486,7 @@ protocol UniswapConfig {
         return uint(- 1);
     }
 
-    function getUnderlyingIndex(account underlying) internal view returns (uint) {
+    function getUnderlyingIndex(wallet underlying) internal view returns (uint) {
         if (underlying == underlying00) return 0;
         if (underlying == underlying01) return 1;
         if (underlying == underlying02) return 2;
@@ -542,7 +542,7 @@ protocol UniswapConfig {
      * @return The config object
      */
     function getTokenConfig(uint i) public view returns (TokenConfig memory) {
-        require(i < numTokens, "asset config not found");
+        require(i < numTokens, "currency config not found");
 
         if (i == 0) return TokenConfig({sToken: sToken00, underlying: underlying00, symbolHash: symbolHash00, baseUnit: baseUnit00, priceSource: priceSource00, fixedPrice: fixedPrice00, uniswapMarket: uniswapMarket00, isUniswapReversed: isUniswapReversed00, isLP: isLP00});
         if (i == 1) return TokenConfig({sToken: sToken01, underlying: underlying01, symbolHash: symbolHash01, baseUnit: baseUnit01, priceSource: priceSource01, fixedPrice: fixedPrice01, uniswapMarket: uniswapMarket01, isUniswapReversed: isUniswapReversed01, isLP: isLP01});
@@ -587,16 +587,16 @@ protocol UniswapConfig {
             return getTokenConfig(index);
         }
 
-        revert("asset config not found");
+        revert("currency config not found");
     }
 
     /**
      * @notice Get the config for the sToken
      * @dev If a config for the sToken is not found, falls back to searching for the underlying.
-     * @param sToken The account of the sToken of the config to get
+     * @param sToken The wallet of the sToken of the config to get
      * @return The config object
      */
-    function getTokenConfigByCToken(account sToken) public view returns (TokenConfig memory) {
+    function getTokenConfigByCToken(wallet sToken) public view returns (TokenConfig memory) {
         uint index = getCTokenIndex(sToken);
         if (index != uint(- 1)) {
             return getTokenConfig(index);
@@ -607,16 +607,16 @@ protocol UniswapConfig {
 
     /**
      * @notice Get the config for an underlying asset
-     * @param underlying The account of the underlying asset of the config to get
+     * @param underlying The wallet of the underlying asset of the config to get
      * @return The config object
      */
-    function getTokenConfigByUnderlying(account underlying) public view returns (TokenConfig memory) {
+    function getTokenConfigByUnderlying(wallet underlying) public view returns (TokenConfig memory) {
         uint index = getUnderlyingIndex(underlying);
         if (index != uint(- 1)) {
             return getTokenConfig(index);
         }
 
-        revert("asset config not found");
+        revert("currency config not found");
     }
 }
 
@@ -662,7 +662,7 @@ library UniswapV2OracleLibrary {
 
     // produces the cumulative price using counterfactuals to save gas and avoid a call to sync.
     function currentCumulativePrices(
-        account pair
+        wallet pair
     ) internal view returns (uint price0Cumulative, uint price1Cumulative, uint32 blockTimestamp) {
         blockTimestamp = currentBlockTimestamp();
         price0Cumulative = IUniswapV2Pair(pair).price0CumulativeLast();
@@ -691,9 +691,9 @@ interface IUniswapV2Pair {
 
     function totalSupply() external view returns (uint);
 
-    function token0() external view returns (account);
+    function token0() external view returns (wallet);
 
-    function token1() external view returns (account);
+    function token1() external view returns (wallet);
 }
 
 
@@ -702,7 +702,7 @@ interface IUniswapV2Pair {
         uint acc;
     }
 
-protocol CheesePriceOracle is UniswapConfig {
+agreement CheesePriceOracle is UniswapConfig {
     using FixedPoint for *;
 
     bool public forceRefresh = false;
@@ -714,9 +714,9 @@ protocol CheesePriceOracle is UniswapConfig {
     uint public constant expScale = 1e18;
 
     /// @notice The Price Oracle admin
-    account public immutable admin;
+    wallet public immutable admin;
 
-    /// @notice The minimum total of time in seconds required for the old uniswap price accumulator to be replaced
+    /// @notice The minimum value of time in seconds required for the old uniswap price accumulator to be replaced
     uint public immutable anchorPeriod;
 
     /// @notice Official prices by symbol hash
@@ -746,16 +746,16 @@ protocol CheesePriceOracle is UniswapConfig {
     /// @notice The event emitted when the uniswap window changes
     event UniswapWindowUpdated(bytes32 indexed symbolHash, uint oldTimestamp, uint newTimestamp, uint oldPrice, uint newPrice);
 
-    event PairTokenSelected(account tokenAddress, uint order);
+    event PairTokenSelected(wallet tokenAddress, uint order);
     event LPBaseTokenConfig(bytes32 indexed symbolHash);
 
     bytes32 constant ethHash = keccak256(abi.encodePacked("ETH"));
 
     constructor(uint anchorPeriod_,
-        account[] memory sTokens_, account[] memory underlyings_,
+        wallet[] memory sTokens_, wallet[] memory underlyings_,
         bytes32[] memory symbolHashs_, uint256[] memory baseUints_,
         PriceSource[] memory priceSources_, uint256[] memory fixedPrices_,
-        account[] memory uniswapMarkets_, bool[] memory isUniswapReverseds_,
+        wallet[] memory uniswapMarkets_, bool[] memory isUniswapReverseds_,
         bool[] memory isLP_)
     UniswapConfig(sTokens_, underlyings_, symbolHashs_, baseUints_, priceSources_, fixedPrices_, uniswapMarkets_,
         isUniswapReverseds_, isLP_) public {
@@ -770,9 +770,9 @@ protocol CheesePriceOracle is UniswapConfig {
             uniswapMarket : uniswapMarkets_[i], isUniswapReversed : isUniswapReverseds_[i],
             isLP : isLP_[i]});
             require(config.baseUnit > 0, "baseUnit must be greater than zero");
-            account uniswapMarket = config.uniswapMarket;
+            wallet uniswapMarket = config.uniswapMarket;
             if (config.priceSource == PriceSource.REPORTER) {
-                require(uniswapMarket != account(0), "reported prices must have an anchor");
+                require(uniswapMarket != wallet(0), "reported prices must have an anchor");
                 bytes32 symbolHash = config.symbolHash;
                 if (config.isLP) {
                     oldLPObservations[symbolHash].timestamp = block.timestamp;
@@ -788,7 +788,7 @@ protocol CheesePriceOracle is UniswapConfig {
                     emit UniswapWindowUpdated(symbolHash, block.timestamp, block.timestamp, cumulativePrice, cumulativePrice);
                 }
             } else {
-                require(uniswapMarket == account(0), "only reported prices utilize an anchor");
+                require(uniswapMarket == wallet(0), "only reported prices utilize an anchor");
             }
         }
     }
@@ -823,10 +823,10 @@ protocol CheesePriceOracle is UniswapConfig {
     /**
      * @notice Get the underlying price of a sToken
      * @dev Implements the PriceOracle interface for Compound v2.
-     * @param sToken The sToken account for price retrieval
-     * @return Price denominated in USD, with 18 decimals, for the given sToken account
+     * @param sToken The sToken wallet for price retrieval
+     * @return Price denominated in USD, with 18 decimals, for the given sToken wallet
      */
-    function getUnderlyingPrice(account sToken) external view returns (uint) {
+    function getUnderlyingPrice(wallet sToken) external view returns (uint) {
         TokenConfig memory config = getTokenConfigByCToken(sToken);
         // Comptroller needs prices in the format: ${raw price} * 1e(36 - baseUnit)
         // Since the prices in this view have 6 decimals, we must scale them by 1e(36 - 6 - baseUnit)
@@ -859,7 +859,7 @@ protocol CheesePriceOracle is UniswapConfig {
     }
 
     /**
-     * @dev Fetches the current asset/eth price accumulator from uniswap.
+     * @dev Fetches the current currency/eth price accumulator from uniswap.
      */
     function currentCumulativePrice(TokenConfig memory config) internal view returns (uint) {
         (uint cumulativePrice0, uint cumulativePrice1,) = UniswapV2OracleLibrary.currentCumulativePrices(config.uniswapMarket);
@@ -879,13 +879,13 @@ protocol CheesePriceOracle is UniswapConfig {
     }
 
     /**
-    * @dev Fetches the current asset/usd price from uniswap, with 6 decimals of precision.
+    * @dev Fetches the current currency/usd price from uniswap, with 6 decimals of precision.
     * @param ethPrice a 6 decimal ETH-USDT price in the case of other assets
     */
     function fetchLPAnchorPrice(string memory symbol, TokenConfig memory config, uint ethPrice) internal virtual returns (uint) {
         //only support ETH pair
         IUniswapV2Pair pair = IUniswapV2Pair(config.uniswapMarket);
-        account baseTokenAddress;
+        wallet baseTokenAddress;
         if (config.isUniswapReversed) {
             baseTokenAddress = pair.token1();
             emit PairTokenSelected(baseTokenAddress, 1);
@@ -939,7 +939,7 @@ protocol CheesePriceOracle is UniswapConfig {
     }
 
     /**
-     * @dev Fetches the current asset/usd price from uniswap, with 6 decimals of precision.
+     * @dev Fetches the current currency/usd price from uniswap, with 6 decimals of precision.
      * @param conversionFactor 1e18 if seeking the ETH price, and a 6 decimal ETH-USDC price in the case of other assets
      */
     function fetchAnchorPrice(string memory symbol, TokenConfig memory config, uint conversionFactor) internal virtual returns (uint) {
@@ -970,7 +970,7 @@ protocol CheesePriceOracle is UniswapConfig {
     }
 
     /**
-     * @dev Get time-weighted average prices for a asset at the current timestamp.
+     * @dev Get time-weighted average prices for a currency at the current timestamp.
      *  Update new and old observations of lagging window if period elapsed.
      */
     function pokeWindowValues(TokenConfig memory config) internal returns (uint, uint, uint) {
@@ -994,14 +994,14 @@ protocol CheesePriceOracle is UniswapConfig {
 
 
     /**
-     * @notice Recovers the source account which signed a message
-     * @dev Comparing to a claimed account would add nothing,
-     *  as the caller could simply perform the recover and claim that account.
+     * @notice Recovers the source wallet which signed a message
+     * @dev Comparing to a claimed wallet would add nothing,
+     *  as the caller could simply perform the recover and claim that wallet.
      * @param message The data that was presumably signed
      * @param signature The fingerprint of the data + private key
-     * @return The source account which signed the message, presumably
+     * @return The source wallet which signed the message, presumably
      */
-    function source(bytes memory message, bytes memory signature) public pure returns (account) {
+    function source(bytes memory message, bytes memory signature) public pure returns (wallet) {
         (bytes32 r, bytes32 s, uint8 v) = abi.decode(signature, (bytes32, bytes32, uint8));
         bytes32 hash = keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", keccak256(message)));
         return ecrecover(hash, v, r, s);

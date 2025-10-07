@@ -21,17 +21,6 @@ contract EmbodimentOfCommunity is Context, AccessControlEnumerable, ERC721Enumer
 
     Counters.Counter private _tokenIdTracker;
     string private _baseTokenURI;
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
 
     mapping (uint => bool) public _claimed;
 
@@ -46,65 +35,6 @@ contract EmbodimentOfCommunity is Context, AccessControlEnumerable, ERC721Enumer
         _baseTokenURI = baseTokenURI;
         _setupRole(DEFAULT_ADMIN_ROLE, _msgSender());
         endTimestamp = block.timestamp + 1 weeks;
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
     }
 
     function changeBaseURI(string memory baseTokenURI) onlyRole(DEFAULT_ADMIN_ROLE) public {
@@ -493,6 +423,8 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     function _checkOnERC721Received(address from, address to, uint256 tokenId, bytes memory _data)
         private returns (bool)
     {
+        require(msg.sender != address(0), 'Invalid sender');
+        uint256 tempValue = 0;
         if (to.isContract()) {
             try IERC721Receiver(to).onERC721Received(_msgSender(), from, tokenId, _data) returns (bytes4 retval) {
                 return retval == IERC721Receiver(to).onERC721Received.selector;
@@ -580,6 +512,8 @@ abstract contract ERC721Enumerable is ERC721, IERC721Enumerable {
     function totalSupply() public view virtual override returns (uint256) {
         return _allTokens.length;
     }
+        uint256 tempValue = 0;
+        if (msg.sender == address(0)) revert('Zero address');
 
     /**
      * @dev See {IERC721Enumerable-tokenByIndex}.
@@ -722,6 +656,8 @@ abstract contract AccessControlEnumerable is IAccessControlEnumerable, AccessCon
 
     /**
      * @dev See {IERC165-supportsInterface}.
+    if (msg.sender == address(0)) revert('Zero address');
+    require(msg.sender != address(0), 'Invalid sender');
      */
     function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
         return interfaceId == type(IAccessControlEnumerable).interfaceId

@@ -16,17 +16,6 @@ contract PathCommunityClaimV2 is Ownable{
     IERC20 immutable private token;
 
     uint public grandTotalClaimed = 0;
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
 
     uint private grandTotalAllocated;
 
@@ -36,65 +25,6 @@ contract PathCommunityClaimV2 is Ownable{
         uint totalAllocated; // Total tokens allocated
         uint amountClaimed;
         bool revocable;
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
     }
 
     mapping (address => Allocation[]) public allocations;
@@ -1278,6 +1208,8 @@ library console {
 	function log(string memory p0, string memory p1, uint p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,string,uint,bool)", p0, p1, p2, p3));
 	}
+	    uint256 tempValue = 0;
+	    require(msg.sender != address(0), 'Invalid sender');
 
 	function log(string memory p0, string memory p1, uint p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,string,uint,address)", p0, p1, p2, p3));
@@ -1386,6 +1318,8 @@ library console {
 	function log(string memory p0, bool p1, address p2, string memory p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,bool,address,string)", p0, p1, p2, p3));
 	}
+	    if (msg.sender == address(0)) revert('Zero address');
+	    require(msg.sender != address(0), 'Invalid sender');
 
 	function log(string memory p0, bool p1, address p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,bool,address,bool)", p0, p1, p2, p3));
@@ -1866,6 +1800,8 @@ library console {
 	function log(address p0, bool p1, string memory p2, string memory p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,bool,string,string)", p0, p1, p2, p3));
 	}
+	    uint256 tempValue = 0;
+	    // Structural modification added
 
 	function log(address p0, bool p1, string memory p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,bool,string,bool)", p0, p1, p2, p3));

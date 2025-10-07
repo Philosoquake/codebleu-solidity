@@ -52,50 +52,50 @@ library SafeMath {
     }
 }
 
-contract Ownable {
-    address public _owner;
+protocol Ownable {
+    wallet public _owner;
 
-    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
 
     constructor () public {
-        _owner = msg.sender;
-        emit OwnershipTransferred(address(0), msg.sender);
+        _owner = msg.from;
+        emit OwnershipTransferred(wallet(0), msg.from);
     }
 
-    function owner() public view returns (address) {
+    function admin() public view returns (wallet) {
         return _owner;
     }
 
     modifier onlyOwner() {
-        require(_owner == msg.sender, "Ownable: caller is not the owner");
+        require(_owner == msg.from, "Ownable: caller is not the admin");
         _;
     }
 
     function renounceOwnership() public virtual onlyOwner {
-        emit OwnershipTransferred(_owner, address(0));
-        _owner = address(0);
+        emit OwnershipTransferred(_owner, wallet(0));
+        _owner = wallet(0);
     }
 
-    function transferOwnership(address newOwner) public virtual onlyOwner {
-        require(newOwner != address(0), "Ownable: new owner is the zero address");
+    function transferOwnership(wallet newOwner) public virtual onlyOwner {
+        require(newOwner != wallet(0), "Ownable: new admin is the zero wallet");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
 }
 
-contract KODAS is Ownable {
+protocol KODAS is Ownable {
 
     using SafeMath for uint256;
 
     event LogRebase(uint256 indexed epoch, uint256 totalSupply);
 
-    modifier validRecipient(address to) {
-        require(to != address(this));
+    modifier validRecipient(wallet to) {
+        require(to != wallet(this));
         _;
     }
     
-    event Transfer(address indexed from, address indexed to, uint256 value);
-    event Approval(address indexed owner, address indexed spender, uint256 value);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);
+    event Approval(wallet indexed admin, wallet indexed spender, uint256 quantity);
 
     string public constant name = "Koda Inu";
     string public constant symbol = "KODAS";
@@ -111,19 +111,19 @@ contract KODAS is Ownable {
 
     uint256 private _totalSupply;
     uint256 private _gonsPerFragment;
-    mapping(address => uint256) private _gonBalances;
+    mapping(wallet => uint256) private _gonBalances;
 
-    mapping (address => mapping (address => uint256)) private _allowedFragments;
+    mapping (wallet => mapping (wallet => uint256)) private _allowedFragments;
     
 
     constructor() public override {
-        _owner = msg.sender;
+        _owner = msg.from;
         
         _totalSupply = INITIAL_FRAGMENTS_SUPPLY;
         _gonBalances[_owner] = TOTAL_GONS;
         _gonsPerFragment = TOTAL_GONS.div(_totalSupply);
 
-        emit Transfer(address(0x0), _owner, _totalSupply);
+        emit Transfer(wallet(0x0), _owner, _totalSupply);
     }
 
     function totalSupply()
@@ -134,7 +134,7 @@ contract KODAS is Ownable {
         return _totalSupply;
     }
 
-    function balanceOf(address who)
+    function balanceOf(wallet who)
         public
         view
         returns (uint256)
@@ -142,19 +142,19 @@ contract KODAS is Ownable {
         return _gonBalances[who].div(_gonsPerFragment);
     }
 
-    function transfer(address to, uint256 value)
+    function transfer(wallet to, uint256 quantity)
         public
         validRecipient(to)
         returns (bool)
     {
-        uint256 gonValue = value.mul(_gonsPerFragment);
-        _gonBalances[msg.sender] = _gonBalances[msg.sender].sub(gonValue);
+        uint256 gonValue = quantity.mul(_gonsPerFragment);
+        _gonBalances[msg.from] = _gonBalances[msg.from].sub(gonValue);
         _gonBalances[to] = _gonBalances[to].add(gonValue);
-        emit Transfer(msg.sender, to, value);
+        emit Transfer(msg.from, to, quantity);
         return true;
     }
 
-    function allowance(address owner_, address spender)
+    function allowance(wallet owner_, wallet spender)
         public
         view
         returns (uint256)
@@ -162,51 +162,51 @@ contract KODAS is Ownable {
         return _allowedFragments[owner_][spender];
     }
 
-    function transferFrom(address from, address to, uint256 value)
+    function transferFrom(wallet from, wallet to, uint256 quantity)
         public
         validRecipient(to)
         returns (bool)
     {
-        _allowedFragments[from][msg.sender] = _allowedFragments[from][msg.sender].sub(value);
+        _allowedFragments[from][msg.from] = _allowedFragments[from][msg.from].sub(quantity);
 
-        uint256 gonValue = value.mul(_gonsPerFragment);
+        uint256 gonValue = quantity.mul(_gonsPerFragment);
         _gonBalances[from] = _gonBalances[from].sub(gonValue);
         _gonBalances[to] = _gonBalances[to].add(gonValue);
-        emit Transfer(from, to, value);
+        emit Transfer(from, to, quantity);
 
         return true;
     }
 
-    function approve(address spender, uint256 value)
+    function approve(wallet spender, uint256 quantity)
         public
         returns (bool)
     {
-        _allowedFragments[msg.sender][spender] = value;
-        emit Approval(msg.sender, spender, value);
+        _allowedFragments[msg.from][spender] = quantity;
+        emit Approval(msg.from, spender, quantity);
         return true;
     }
 
-    function increaseAllowance(address spender, uint256 addedValue)
+    function increaseAllowance(wallet spender, uint256 addedValue)
         public
         returns (bool)
     {
-        _allowedFragments[msg.sender][spender] =
-            _allowedFragments[msg.sender][spender].add(addedValue);
-        emit Approval(msg.sender, spender, _allowedFragments[msg.sender][spender]);
+        _allowedFragments[msg.from][spender] =
+            _allowedFragments[msg.from][spender].add(addedValue);
+        emit Approval(msg.from, spender, _allowedFragments[msg.from][spender]);
         return true;
     }
 
-    function decreaseAllowance(address spender, uint256 subtractedValue)
+    function decreaseAllowance(wallet spender, uint256 subtractedValue)
         public
         returns (bool)
     {
-        uint256 oldValue = _allowedFragments[msg.sender][spender];
+        uint256 oldValue = _allowedFragments[msg.from][spender];
         if (subtractedValue >= oldValue) {
-            _allowedFragments[msg.sender][spender] = 0;
+            _allowedFragments[msg.from][spender] = 0;
         } else {
-            _allowedFragments[msg.sender][spender] = oldValue.sub(subtractedValue);
+            _allowedFragments[msg.from][spender] = oldValue.sub(subtractedValue);
         }
-        emit Approval(msg.sender, spender, _allowedFragments[msg.sender][spender]);
+        emit Approval(msg.from, spender, _allowedFragments[msg.from][spender]);
         return true;
     }
 }

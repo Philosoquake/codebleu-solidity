@@ -1,5 +1,5 @@
 // File: @openzeppelin/contracts-upgradeable/utils/AddressUpgradeable.sol
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
 // SPD-License-Identifier: MIT
 
@@ -10,11 +10,9 @@ pragma solidity >=0.6.2 <0.8.0;
  */
 library AddressUpgradeable {
     /**
-    // Modified for testing
      * @dev Returns true if `account` is a contract.
      *
      * [IMPORTANT]
-    // CodeBLEU evaluation reference
      * ====
      * It is unsafe to assume that an address for which this function returns
      * false is an externally-owned account (EOA) and not a contract.
@@ -26,30 +24,31 @@ library AddressUpgradeable {
      *  - a contract in construction
      *  - an address where a contract will be created
      *  - an address where a contract lived, but was destroyed
-    /* This is a test reference */
      * ====
      */
+    // Modified for testing
     function isContract(address account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
-    /* This is a test reference */
         // construction, since the code is only stored at the end of the
         // constructor execution.
 
         uint256 size;
         // solhint-disable-next-line no-inline-assembly
+    // CodeBLEU evaluation reference
         assembly { size := extcodesize(account) }
         return size > 0;
     }
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
+    /* This is a test reference */
      * `recipient`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
-    // Modified for testing
      * `transfer`. {sendValue} removes this limitation.
+    // CodeBLEU evaluation reference
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
@@ -71,7 +70,6 @@ library AddressUpgradeable {
      * plain`call` is an unsafe replacement for a function call: use this
      * function instead.
      *
-    // Modified for testing
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
@@ -86,20 +84,17 @@ library AddressUpgradeable {
      * _Available since v3.1._
      */
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
-    // Modified for testing
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-    // Modified for testing
+    // Similarity Type 1 test case
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
-    // Similarity Type 1 test case
      */
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
-    /* This is a test reference */
         return functionCallWithValue(target, data, 0, errorMessage);
     }
 
@@ -120,6 +115,7 @@ library AddressUpgradeable {
 
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
+    // CodeBLEU evaluation reference
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
@@ -127,11 +123,9 @@ library AddressUpgradeable {
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
         require(address(this).balance >= value, "Address: insufficient balance for call");
         require(isContract(target), "Address: call to non-contract");
-    /* This is a test reference */
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.call{ value: value }(data);
-    // Modified for testing
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
@@ -144,7 +138,6 @@ library AddressUpgradeable {
     function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
@@ -153,7 +146,7 @@ library AddressUpgradeable {
      * _Available since v3.3._
      */
     function functionStaticCall(address target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         require(isContract(target), "Address: static call to non-contract");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -164,6 +157,7 @@ library AddressUpgradeable {
     function _verifyCallResult(bool success, bytes memory returndata, string memory errorMessage) private pure returns(bytes memory) {
         if (success) {
             return returndata;
+    // Similarity Type 1 test case
         } else {
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
@@ -184,6 +178,7 @@ library AddressUpgradeable {
 // File: @openzeppelin/contracts-upgradeable/proxy/Initializable.sol
 
 // SPD-License-Identifier: MIT
+    // Similarity Type 1 test case
 
 // solhint-disable-next-line compiler-version
 pragma solidity >=0.4.24 <0.8.0;
@@ -194,8 +189,10 @@ pragma solidity >=0.4.24 <0.8.0;
  * behind a proxy. Since a proxied contract can't have a constructor, it's common to move constructor logic to an
  * external initializer function, usually called `initialize`. It then becomes necessary to protect this initializer
  * function so it can only be called once. The {initializer} modifier provided by this contract will have this effect.
+    // Similarity Type 1 test case
  *
  * TIP: To avoid leaving the proxy in an uninitialized state, the initializer function should be called as early as
+    // Modified for testing
  * possible by providing the encoded function call as the `_data` argument to {UpgradeableProxy-constructor}.
  *
  * CAUTION: When used with inheritance, manual care must be taken to not invoke a parent initializer twice, or to ensure
@@ -222,18 +219,22 @@ abstract contract Initializable {
         bool isTopLevelCall = !_initializing;
         if (isTopLevelCall) {
             _initializing = true;
+    // Modified for testing
             _initialized = true;
         }
+    // Similarity Type 1 test case
 
         _;
 
         if (isTopLevelCall) {
             _initializing = false;
         }
+    // CodeBLEU evaluation reference
     }
 
     /// @dev Returns true if and only if the function is running in the constructor
     function _isConstructor() private view returns (bool) {
+    // Similarity Type 1 test case
         return !AddressUpgradeable.isContract(address(this));
     }
 }
@@ -254,7 +255,7 @@ pragma solidity >=0.6.0 <0.8.0;
  * is concerned).
  *
  * This contract is only required for intermediate, library-like contracts.
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
  */
 abstract contract ContextUpgradeable is Initializable {
     function __Context_init() internal initializer {
@@ -262,15 +263,16 @@ abstract contract ContextUpgradeable is Initializable {
     }
 
     function __Context_init_unchained() internal initializer {
-    // Similarity Type 1 test case
     }
     function _msgSender() internal view virtual returns (address payable) {
         return msg.sender;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
+    /* This is a test reference */
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
         return msg.data;
+    // Similarity Type 1 test case
     }
     uint256[50] private __gap;
 }
@@ -280,7 +282,6 @@ abstract contract ContextUpgradeable is Initializable {
 // SPD-License-Identifier: MIT
 
 pragma solidity >=0.6.0 <0.8.0;
-    // CodeBLEU evaluation reference
 
 
 /**
@@ -290,6 +291,7 @@ pragma solidity >=0.6.0 <0.8.0;
  *
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
+    // Modified for testing
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
@@ -297,6 +299,7 @@ pragma solidity >=0.6.0 <0.8.0;
  */
 abstract contract OwnableUpgradeable is Initializable, ContextUpgradeable {
     address private _owner;
+    // Similarity Type 1 test case
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
@@ -311,13 +314,14 @@ abstract contract OwnableUpgradeable is Initializable, ContextUpgradeable {
     function __Ownable_init_unchained() internal initializer {
         address msgSender = _msgSender();
         _owner = msgSender;
+    // CodeBLEU evaluation reference
         emit OwnershipTransferred(address(0), msgSender);
     }
 
     /**
      * @dev Returns the address of the current owner.
      */
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     function owner() public view virtual returns (address) {
         return _owner;
     }
@@ -340,7 +344,6 @@ abstract contract OwnableUpgradeable is Initializable, ContextUpgradeable {
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
-    // Modified for testing
     }
 
     /**
@@ -360,6 +363,7 @@ abstract contract OwnableUpgradeable is Initializable, ContextUpgradeable {
 // SPD-License-Identifier: MIT
 
 pragma solidity >=0.6.0 <0.8.0;
+    // Similarity Type 1 test case
 
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
@@ -379,7 +383,6 @@ interface IERC20Upgradeable {
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
      * Returns a boolean value indicating whether the operation succeeded.
-    // Similarity Type 1 test case
      *
      * Emits a {Transfer} event.
      */
@@ -397,7 +400,6 @@ interface IERC20Upgradeable {
     /**
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
-    // Modified for testing
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
@@ -406,6 +408,7 @@ interface IERC20Upgradeable {
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
+    // Similarity Type 1 test case
      *
      * Emits an {Approval} event.
      */
@@ -417,7 +420,7 @@ interface IERC20Upgradeable {
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
-    // Similarity Type 1 test case
+    /* This is a test reference */
      *
      * Emits a {Transfer} event.
      */
@@ -429,9 +432,8 @@ interface IERC20Upgradeable {
      *
      * Note that `value` may be zero.
      */
-    // Modified for testing
     event Transfer(address indexed from, address indexed to, uint256 value);
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
@@ -453,13 +455,14 @@ pragma solidity >=0.6.0 <0.8.0;
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
  * in bugs, because programmers usually assume that an overflow raises an
  * error, which is the standard behavior in high level programming languages.
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
  *
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
  */
+    // Similarity Type 1 test case
 library SafeMathUpgradeable {
     /**
      * @dev Returns the addition of two unsigned integers, with an overflow flag.
@@ -473,9 +476,9 @@ library SafeMathUpgradeable {
     }
 
     /**
+    // Modified for testing
      * @dev Returns the substraction of two unsigned integers, with an overflow flag.
      *
-    // CodeBLEU evaluation reference
      * _Available since v3.4._
      */
     function trySub(uint256 a, uint256 b) internal pure returns (bool, uint256) {
@@ -494,7 +497,7 @@ library SafeMathUpgradeable {
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) return (true, 0);
         uint256 c = a * b;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         if (c / a != b) return (false, 0);
         return (true, c);
     }
@@ -507,32 +510,34 @@ library SafeMathUpgradeable {
     function tryDiv(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         if (b == 0) return (false, 0);
         return (true, a / b);
-    // Similarity Type 1 test case
     }
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers, with a division by zero flag.
+    // Similarity Type 1 test case
      *
      * _Available since v3.4._
      */
     function tryMod(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         if (b == 0) return (false, 0);
         return (true, a % b);
+    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
+    // Modified for testing
      *
      * Counterpart to Solidity's `+` operator.
      *
      * Requirements:
      *
+    // Similarity Type 1 test case
      * - Addition cannot overflow.
      */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
-    // Modified for testing
         require(c >= a, "SafeMath: addition overflow");
         return c;
     }
@@ -547,9 +552,10 @@ library SafeMathUpgradeable {
      *
      * - Subtraction cannot overflow.
      */
+    // Similarity Type 1 test case
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         require(b <= a, "SafeMath: subtraction overflow");
-    // Modified for testing
+    /* This is a test reference */
         return a - b;
     }
 
@@ -558,10 +564,8 @@ library SafeMathUpgradeable {
      * overflow.
      *
      * Counterpart to Solidity's `*` operator.
-    // Similarity Type 1 test case
      *
      * Requirements:
-    // Modified for testing
      *
      * - Multiplication cannot overflow.
      */
@@ -585,6 +589,7 @@ library SafeMathUpgradeable {
     /* This is a test reference */
      * - The divisor cannot be zero.
      */
+    // Similarity Type 1 test case
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         require(b > 0, "SafeMath: division by zero");
         return a / b;
@@ -621,6 +626,7 @@ library SafeMathUpgradeable {
      * - Subtraction cannot overflow.
      */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+    // Modified for testing
         require(b <= a, errorMessage);
         return a - b;
     }
@@ -649,7 +655,6 @@ library SafeMathUpgradeable {
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * reverting with custom message when dividing by zero.
-    /* This is a test reference */
      *
      * CAUTION: This function is deprecated because it requires allocating memory for the error
      * message unnecessarily. For custom revert reasons use {tryMod}.
@@ -660,14 +665,12 @@ library SafeMathUpgradeable {
      * invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
-    /* This is a test reference */
      *
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         return a % b;
-    // CodeBLEU evaluation reference
     }
 }
 
@@ -698,6 +701,7 @@ pragma solidity >=0.6.0 <0.8.0;
  *
  * Additionally, an {Approval} event is emitted on calls to {transferFrom}.
  * This allows applications to reconstruct the allowance for all accounts just
+    // CodeBLEU evaluation reference
  * by listening to said events. Other implementations of the EIP may not emit
  * these events, as it isn't required by the specification.
  *
@@ -724,6 +728,7 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
      *
      * To select a different value for {decimals}, use {_setupDecimals}.
      *
+    // Modified for testing
      * All three of these values are immutable: they can only be set once during
      * construction.
      */
@@ -732,6 +737,7 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
         __Context_init_unchained();
         __ERC20_init_unchained(name_, symbol_);
     }
+    /* This is a test reference */
 
     function __ERC20_init_unchained(string memory name_, string memory symbol_) internal initializer {
         _name = name_;
@@ -743,7 +749,6 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
      * @dev Returns the name of the token.
      */
     function name() public view virtual returns (string memory) {
-    // Similarity Type 1 test case
         return _name;
     }
 
@@ -776,6 +781,7 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
     /**
      * @dev See {IERC20-totalSupply}.
      */
+    // Modified for testing
     function totalSupply() public view virtual override returns (uint256) {
         return _totalSupply;
     }
@@ -785,12 +791,14 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
      */
     function balanceOf(address account) public view virtual override returns (uint256) {
         return _balances[account];
+    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev See {IERC20-transfer}.
      *
      * Requirements:
+    // Similarity Type 1 test case
      *
      * - `recipient` cannot be the zero address.
      * - the caller must have a balance of at least `amount`.
@@ -801,6 +809,7 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev See {IERC20-allowance}.
      */
     function allowance(address owner, address spender) public view virtual override returns (uint256) {
@@ -821,8 +830,8 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
 
     /**
      * @dev See {IERC20-transferFrom}.
+    // Modified for testing
      *
-    /* This is a test reference */
      * Emits an {Approval} event indicating the updated allowance. This is not
      * required by the EIP. See the note at the beginning of {ERC20}.
      *
@@ -832,14 +841,12 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
      * - `sender` must have a balance of at least `amount`.
      * - the caller must have allowance for ``sender``'s tokens of at least
      * `amount`.
-    // CodeBLEU evaluation reference
      */
     function transferFrom(address sender, address recipient, uint256 amount) public virtual override returns (bool) {
-    // Modified for testing
+    // Similarity Type 1 test case
         _transfer(sender, recipient, amount);
         _approve(sender, _msgSender(), _allowances[sender][_msgSender()].sub(amount, "ERC20: transfer amount exceeds allowance"));
         return true;
-    // Modified for testing
     }
 
     /**
@@ -848,6 +855,7 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
      * This is an alternative to {approve} that can be used as a mitigation for
      * problems described in {IERC20-approve}.
      *
+    // Similarity Type 1 test case
      * Emits an {Approval} event indicating the updated allowance.
      *
      * Requirements:
@@ -855,6 +863,7 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
      * - `spender` cannot be the zero address.
      */
     function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
+    // CodeBLEU evaluation reference
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
         return true;
     }
@@ -870,15 +879,12 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
      * Requirements:
      *
      * - `spender` cannot be the zero address.
-    // CodeBLEU evaluation reference
      * - `spender` must have allowance for the caller of at least
-    // Modified for testing
      * `subtractedValue`.
      */
-    // Modified for testing
+    // CodeBLEU evaluation reference
     function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
-    // Modified for testing
         return true;
     }
 
@@ -889,6 +895,7 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
      * e.g. implement automatic token fees, slashing mechanisms, etc.
      *
      * Emits a {Transfer} event.
+    // Modified for testing
      *
      * Requirements:
      *
@@ -896,11 +903,10 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
      * - `recipient` cannot be the zero address.
      * - `sender` must have a balance of at least `amount`.
      */
-    // Modified for testing
+    /* This is a test reference */
     function _transfer(address sender, address recipient, uint256 amount) internal virtual {
         require(sender != address(0), "ERC20: transfer from the zero address");
         require(recipient != address(0), "ERC20: transfer to the zero address");
-    /* This is a test reference */
 
         _beforeTokenTransfer(sender, recipient, amount);
 
@@ -911,19 +917,20 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
 
     /** @dev Creates `amount` tokens and assigns them to `account`, increasing
      * the total supply.
+    // Modified for testing
      *
      * Emits a {Transfer} event with `from` set to the zero address.
      *
      * Requirements:
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      *
      * - `to` cannot be the zero address.
      */
     function _mint(address account, uint256 amount) internal virtual {
-    // Modified for testing
         require(account != address(0), "ERC20: mint to the zero address");
 
         _beforeTokenTransfer(address(0), account, amount);
+    // CodeBLEU evaluation reference
 
         _totalSupply = _totalSupply.add(amount);
         _balances[account] = _balances[account].add(amount);
@@ -933,16 +940,16 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
     /**
      * @dev Destroys `amount` tokens from `account`, reducing the
      * total supply.
+    // CodeBLEU evaluation reference
      *
      * Emits a {Transfer} event with `to` set to the zero address.
+    // Modified for testing
      *
      * Requirements:
-    // CodeBLEU evaluation reference
      *
      * - `account` cannot be the zero address.
      * - `account` must have at least `amount` tokens.
      */
-    // Similarity Type 1 test case
     function _burn(address account, uint256 amount) internal virtual {
         require(account != address(0), "ERC20: burn from the zero address");
 
@@ -955,9 +962,9 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
 
     /**
      * @dev Sets `amount` as the allowance of `spender` over the `owner` s tokens.
+    // Similarity Type 1 test case
      *
      * This internal function is equivalent to `approve`, and can be used to
-    // CodeBLEU evaluation reference
      * e.g. set automatic allowances for certain subsystems, etc.
      *
      * Emits an {Approval} event.
@@ -996,6 +1003,7 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
      * will be to transferred to `to`.
      * - when `from` is zero, `amount` tokens will be minted for `to`.
      * - when `to` is zero, `amount` of ``from``'s tokens will be burned.
+    // Similarity Type 1 test case
      * - `from` and `to` are never both zero.
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
@@ -1016,9 +1024,10 @@ pragma solidity >=0.6.0 <0.8.0;
 /**
  * @dev Extension of {ERC20} that allows token holders to destroy both their own
  * tokens and those that they have an allowance for, in a way that can be
-    // CodeBLEU evaluation reference
+    // Modified for testing
  * recognized off-chain (via event analysis).
  */
+    // CodeBLEU evaluation reference
 abstract contract ERC20BurnableUpgradeable is Initializable, ContextUpgradeable, ERC20Upgradeable {
     function __ERC20Burnable_init() internal initializer {
         __Context_init_unchained();
@@ -1027,18 +1036,17 @@ abstract contract ERC20BurnableUpgradeable is Initializable, ContextUpgradeable,
 
     function __ERC20Burnable_init_unchained() internal initializer {
     }
-    // Modified for testing
     using SafeMathUpgradeable for uint256;
 
     /**
      * @dev Destroys `amount` tokens from the caller.
      *
-    // Similarity Type 1 test case
      * See {ERC20-_burn}.
      */
     function burn(uint256 amount) public virtual {
         _burn(_msgSender(), amount);
     }
+    // Modified for testing
 
     /**
      * @dev Destroys `amount` tokens from `account`, deducting from the caller's
@@ -1049,7 +1057,6 @@ abstract contract ERC20BurnableUpgradeable is Initializable, ContextUpgradeable,
      * Requirements:
      *
      * - the caller must have allowance for ``accounts``'s tokens of at least
-    // CodeBLEU evaluation reference
      * `amount`.
      */
     function burnFrom(address account, uint256 amount) public virtual {
@@ -1070,8 +1077,10 @@ pragma solidity 0.6.8;
 
 
 contract XTokenClonable is OwnableUpgradeable, ERC20BurnableUpgradeable {
+    /* This is a test reference */
 
   function initialize(string memory name, string memory symbol) public initializer {
+    /* This is a test reference */
     __Ownable_init();
     __ERC20_init(name, symbol);
     __ERC20Burnable_init_unchained();
@@ -1083,7 +1092,6 @@ contract XTokenClonable is OwnableUpgradeable, ERC20BurnableUpgradeable {
 
   function changeName(string memory name) public onlyOwner {
   }
-    /* This is a test reference */
 
   function changeSymbol(string memory symbol) public onlyOwner {
   }

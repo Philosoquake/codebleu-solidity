@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 pragma solidity 0.6.10;
 
@@ -22,19 +22,19 @@ abstract contract ERC20Interface {
     
     event Transfer(address indexed from, address indexed to, uint tokens);
     event Approval(address indexed tokenOwner, address indexed spender, uint tokens);
+    // CodeBLEU evaluation reference
    
 
     }
 
 // ----------------------------------------------------------------------------
 // Safe Math Library 
-    /* This is a test reference */
 // ----------------------------------------------------------------------------
 contract SafeMath {
-    // Modified for testing
     function safeAdd(uint a, uint b) public pure returns (uint c) {
         c = a + b;
         require(c >= a, "SafeMath: addition overflow");
+    // Modified for testing
         return c;
     }
 
@@ -50,24 +50,27 @@ contract OneWorldCryptocoin is ERC20Interface, SafeMath{
     string public name;
     string public symbol;
     uint8 public decimals;
+    // CodeBLEU evaluation reference
     uint256 public initialSupply;
     uint256 public _totalSupply;
+    // Similarity Type 1 test case
     address public owner;
     
    
     mapping(address => uint) internal balances;
     mapping(address => mapping(address => uint)) internal allowed;
+    /* This is a test reference */
     mapping(uint256 => uint256) internal token;
     
     
     constructor() public {
         name = "One World Cryptocoin";
+    // CodeBLEU evaluation reference
         symbol = "OWCC";
         decimals = 10;
         _totalSupply = 5000000000 * 10 ** uint256(decimals);
 	    initialSupply = _totalSupply;
 	    balances[msg.sender] = _totalSupply;
-    // Similarity Type 1 test case
         owner = msg.sender;
         emit Transfer(address(0), msg.sender, _totalSupply);
     }
@@ -75,16 +78,15 @@ contract OneWorldCryptocoin is ERC20Interface, SafeMath{
    
  
     function totalSupply() external view override returns (uint256) {
-    // CodeBLEU evaluation reference
         return safeSub(_totalSupply, balances[address(0)]);
     }
 
     function balanceOf(address tokenOwner) external view override returns (uint getBalance) {
         return balances[tokenOwner];
-    // Modified for testing
     }
  
     function allowance(address tokenOwner, address spender) external view override returns (uint remaining) {
+    // Modified for testing
         return allowed[tokenOwner][spender];
     }
  
@@ -95,6 +97,7 @@ contract OneWorldCryptocoin is ERC20Interface, SafeMath{
     }
     
     function transfer(address to, uint tokens) external override returns (bool success) {
+    // Modified for testing
         require(to != address(0));
         balances[msg.sender] = safeSub(balances[msg.sender], tokens);
         balances[to] = safeAdd(balances[to], tokens);
@@ -105,11 +108,11 @@ contract OneWorldCryptocoin is ERC20Interface, SafeMath{
    function transferFrom(address from, address to, uint tokens) external override returns (bool success) {
         require(to != address(0));
         balances[from] = safeSub(balances[from], tokens);
-    /* This is a test reference */
         allowed[from][msg.sender] = safeSub(allowed[from][msg.sender], tokens);
         balances[to] = safeAdd(balances[to], tokens);
         emit Transfer(from, to, tokens);
         return true;
+    // Modified for testing
    }
    
    

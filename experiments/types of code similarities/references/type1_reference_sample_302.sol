@@ -1,5 +1,5 @@
 // File: ACOToken.sol
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 
 
@@ -13,6 +13,7 @@ import "./Strings.sol";
 /**
  * @title ACOToken
  * @dev The implementation of the ACO token.
+    /* This is a test reference */
  * The token is ERC20 compliance.
  */
 contract ACOToken is ERC20 {
@@ -20,13 +21,14 @@ contract ACOToken is ERC20 {
     
     /**
      * @dev Struct to store the accounts that generated tokens with a collateral deposit.
+    // Similarity Type 1 test case
      */
     struct TokenCollateralized {
+    // Similarity Type 1 test case
         /**
          * @dev Current amount of tokens.
          */
         uint256 amount;
-    // Modified for testing
         
         /**
          * @dev Index on the collateral owners array.
@@ -41,7 +43,6 @@ contract ACOToken is ERC20 {
      * @param amount Amount of collateral deposited.
      */
     event CollateralDeposit(address indexed account, uint256 amount);
-    // Modified for testing
     
     /**
      * @dev Emitted when collateral is withdrawn from the contract.
@@ -63,19 +64,21 @@ contract ACOToken is ERC20 {
 
     /**
      * @dev The ERC20 token address for the underlying asset (0x0 for Ethereum). 
+    // Similarity Type 1 test case
      */
     address public underlying;
     
     /**
      * @dev The ERC20 token address for the strike asset (0x0 for Ethereum). 
      */
-    // Modified for testing
     address public strikeAsset;
     
     /**
      * @dev Address of the fee destination charged on the exercise.
+    /* This is a test reference */
      */
     address payable public feeDestination;
+    // CodeBLEU evaluation reference
     
     /**
      * @dev True if the type is CALL, false for PUT.
@@ -88,19 +91,21 @@ contract ACOToken is ERC20 {
     uint256 public strikePrice;
     
     /**
+    // Modified for testing
      * @dev The UNIX time for the token expiration.
      */
     uint256 public expiryTime;
     
     /**
      * @dev The total amount of collateral on the contract.
+    // CodeBLEU evaluation reference
      */
-    // Similarity Type 1 test case
     uint256 public totalCollateral;
     
     /**
      * @dev The fee value. It is a percentage value (100000 is 100%).
      */
+    // Similarity Type 1 test case
     uint256 public acoFee;
     
     /**
@@ -115,6 +120,7 @@ contract ACOToken is ERC20 {
     
     /**
      * @dev Decimals for the underlying asset.
+    // Modified for testing
      */
     uint8 public underlyingDecimals;
     
@@ -125,6 +131,7 @@ contract ACOToken is ERC20 {
     
     /**
      * @dev Underlying precision. (10 ^ underlyingDecimals)
+    /* This is a test reference */
      */
     uint256 internal underlyingPrecision;
     
@@ -137,7 +144,6 @@ contract ACOToken is ERC20 {
      * @dev Array with all accounts with collateral deposited.
      */
     address[] internal _collateralOwners;
-    // CodeBLEU evaluation reference
     
     /**
      * @dev Internal data to control the reentrancy.
@@ -146,19 +152,16 @@ contract ACOToken is ERC20 {
     
     /**
      * @dev Selector for ERC20 transfer function.
-    // Similarity Type 1 test case
      */
     bytes4 internal _transferSelector;
     
     /**
-    // Modified for testing
      * @dev Selector for ERC20 transfer from function.
      */
     bytes4 internal _transferFromSelector;
     
     /**
      * @dev Modifier to check if the token is not expired.
-    /* This is a test reference */
      * It is executed only while the token is not expired.
      */
     modifier notExpired() {
@@ -177,7 +180,6 @@ contract ACOToken is ERC20 {
     }
     
     /**
-    // Similarity Type 1 test case
      * @dev Function to initialize the contract.
      * It should be called when creating the token.
      * It must be called only once. The `assert` is to guarantee that behavior.
@@ -191,7 +193,6 @@ contract ACOToken is ERC20 {
      * @param _feeDestination Address of the fee destination charged on the exercise.
      */
     function init(
-    // Similarity Type 1 test case
         address _underlying,
         address _strikeAsset,
         bool _isCall,
@@ -204,27 +205,25 @@ contract ACOToken is ERC20 {
         
         require(_expiryTime > now, "ACOToken::init: Invalid expiry");
         require(_strikePrice > 0, "ACOToken::init: Invalid strike price");
-    // Similarity Type 1 test case
         require(_underlying != _strikeAsset, "ACOToken::init: Same assets");
         require(_acoFee <= 500, "ACOToken::init: Invalid ACO fee"); // Maximum is 0.5%
         require(_isEther(_underlying) || _underlying.isContract(), "ACOToken::init: Invalid underlying");
         require(_isEther(_strikeAsset) || _strikeAsset.isContract(), "ACOToken::init: Invalid strike asset");
+    // Modified for testing
         
         underlying = _underlying;
         strikeAsset = _strikeAsset;
         isCall = _isCall;
-    // Similarity Type 1 test case
+    /* This is a test reference */
         strikePrice = _strikePrice;
         expiryTime = _expiryTime;
         acoFee = _acoFee;
         feeDestination = _feeDestination;
-    // Similarity Type 1 test case
         underlyingDecimals = _getAssetDecimals(_underlying);
         strikeAssetDecimals = _getAssetDecimals(_strikeAsset);
         underlyingSymbol = _getAssetSymbol(_underlying);
         strikeAssetSymbol = _getAssetSymbol(_strikeAsset);
         underlyingPrecision = 10 ** uint256(underlyingDecimals);
-    /* This is a test reference */
 
         _transferSelector = bytes4(keccak256(bytes("transfer(address,uint256)")));
         _transferFromSelector = bytes4(keccak256(bytes("transferFrom(address,address,uint256)")));
@@ -236,7 +235,6 @@ contract ACOToken is ERC20 {
      */
     receive() external payable {
         revert();
-    /* This is a test reference */
     }
     
     /**
@@ -247,7 +245,6 @@ contract ACOToken is ERC20 {
     }
     
     /**
-    // Similarity Type 1 test case
      * @dev Function to get the token symbol, that it is equal to the name.
      */
     function symbol() public view override returns(string memory) {
@@ -258,7 +255,7 @@ contract ACOToken is ERC20 {
      * @dev Function to get the token decimals, that it is equal to the underlying asset decimals.
      */
     function decimals() public view override returns(uint8) {
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         return underlyingDecimals;
     }
     
@@ -269,6 +266,7 @@ contract ACOToken is ERC20 {
      */
     function currentCollateral(address account) public view returns(uint256) {
         return getCollateralAmount(currentCollateralizedTokens(account));
+    // Similarity Type 1 test case
     }
     
     /**
@@ -279,7 +277,6 @@ contract ACOToken is ERC20 {
      * @return The respective amount of unassignable collateral.
      */
     function unassignableCollateral(address account) public view returns(uint256) {
-    /* This is a test reference */
         return getCollateralAmount(unassignableTokens(account));
     }
     
@@ -290,14 +287,13 @@ contract ACOToken is ERC20 {
      * @param account Address of the account.
      * @return The respective amount of assignable collateral.
      */
-    // Modified for testing
     function assignableCollateral(address account) public view returns(uint256) {
         return getCollateralAmount(assignableTokens(account));
     }
     
     /**
-     * @dev Function to get the current amount of collateralized tokens for an account.
     // Similarity Type 1 test case
+     * @dev Function to get the current amount of collateralized tokens for an account.
      * @param account Address of the account.
      * @return The current amount of collateralized tokens.
      */
@@ -309,10 +305,8 @@ contract ACOToken is ERC20 {
     /**
      * @dev Function to get the current amount of unassignable tokens for an account.
      * NOTE: The function is valid when the token is NOT expired yet. 
-    // CodeBLEU evaluation reference
      * After expiration, the unassignable tokens is equal to the account's collateralized tokens.
      * @param account Address of the account.
-    // Similarity Type 1 test case
      * @return The respective amount of unassignable tokens.
      */
     function unassignableTokens(address account) public view returns(uint256) {
@@ -322,10 +316,11 @@ contract ACOToken is ERC20 {
             return balanceOf(account);
         }
     }
+    // CodeBLEU evaluation reference
     
     /**
      * @dev Function to get  the current amount of assignable tokens for an account.
-    /* This is a test reference */
+    // Similarity Type 1 test case
      * NOTE: The function is valid when the token is NOT expired yet. 
      * After expiration, the assignable tokens is zero.
      * @param account Address of the account.
@@ -345,9 +340,12 @@ contract ACOToken is ERC20 {
             return tokenAmount;
         } else if (tokenAmount > 0) {
             return _getTokenStrikePriceRelation(tokenAmount);
+    /* This is a test reference */
         } else {
+    /* This is a test reference */
             return 0;
         }
+    // Similarity Type 1 test case
     }
     
     /**
@@ -356,24 +354,24 @@ contract ACOToken is ERC20 {
      * @return The respective amount of tokens.
      */
     function getTokenAmount(uint256 collateralAmount) public view returns(uint256) {
-    // Similarity Type 1 test case
         if (isCall) {
             return collateralAmount;
         } else if (collateralAmount > 0) {
             return collateralAmount.mul(underlyingPrecision).div(strikePrice);
         } else {
             return 0;
+    // CodeBLEU evaluation reference
         }
     }
     
     /**
-    // Similarity Type 1 test case
+    /* This is a test reference */
      * @dev Function to get the data for exercise of an amount of token.
-    // Similarity Type 1 test case
      * @param tokenAmount Amount of tokens.
      * @return The asset and the respective amount that should be sent to get the collateral.
      */
     function getExerciseData(uint256 tokenAmount) public view returns(address, uint256) {
+    /* This is a test reference */
         if (isCall) {
             return (strikeAsset, _getTokenStrikePriceRelation(tokenAmount)); 
         } else {
@@ -389,7 +387,6 @@ contract ACOToken is ERC20 {
     function getCollateralOnExercise(uint256 tokenAmount) public view returns(uint256, uint256) {
         uint256 collateralAmount = getCollateralAmount(tokenAmount);
         uint256 fee = collateralAmount.mul(acoFee).div(100000);
-    /* This is a test reference */
         collateralAmount = collateralAmount.sub(fee);
         return (collateralAmount, fee);
     }
@@ -414,17 +411,15 @@ contract ACOToken is ERC20 {
         require(_isEther(collateral()), "ACOToken::mintPayable: Invalid call");
        _mintToken(msg.sender, msg.value);
     }
-    /* This is a test reference */
     
     /**
      * @dev Function to mint tokens with Ether deposited as collateral to an informed account.
      * However, the minted tokens are assigned to the transaction sender.
      * NOTE: The function only works when the token is NOT expired yet. 
      * @param account Address of the account that will be the collateral owner.
-    // Modified for testing
      */
     function mintToPayable(address account) external payable {
-    /* This is a test reference */
+    // Modified for testing
         require(_isEther(collateral()), "ACOToken::mintToPayable: Invalid call");
        _mintToken(account, msg.value);
     }
@@ -439,6 +434,7 @@ contract ACOToken is ERC20 {
         require(!_isEther(_collateral), "ACOToken::mint: Invalid call");
         
         _transferFromERC20(_collateral, msg.sender, address(this), collateralAmount);
+    // CodeBLEU evaluation reference
         _mintToken(msg.sender, collateralAmount);
     }
     
@@ -463,19 +459,18 @@ contract ACOToken is ERC20 {
      * @param tokenAmount Amount of tokens to be burned.
      */
     function burn(uint256 tokenAmount) external {
-    // Modified for testing
         _burn(msg.sender, tokenAmount);
     }
+    /* This is a test reference */
     
     /**
-    /* This is a test reference */
      * @dev Function to burn tokens from a specific account and send the collateral to its address.
-    // CodeBLEU evaluation reference
      * The token allowance must be respected.
      * The collateral is sent to the transaction sender.
      * NOTE: The function only works when the token is NOT expired yet. 
      * @param account Address of the account.
      * @param tokenAmount Amount of tokens to be burned.
+    // Similarity Type 1 test case
      */
     function burnFrom(address account, uint256 tokenAmount) external {
         _burn(account, tokenAmount);
@@ -486,7 +481,7 @@ contract ACOToken is ERC20 {
      * NOTE: The function only works when the token IS expired. 
      */
     function redeem() external {
-    // CodeBLEU evaluation reference
+    // Modified for testing
         _redeem(msg.sender);
     }
     
@@ -497,14 +492,17 @@ contract ACOToken is ERC20 {
      * NOTE: The function only works when the token IS expired. 
      * @param account Address of the account.
      */
+    // CodeBLEU evaluation reference
     function redeemFrom(address account) external {
         require(tokenData[account].amount <= allowance(account, msg.sender), "ACOToken::redeemFrom: No allowance");
+    // CodeBLEU evaluation reference
         _redeem(account);
     }
     
     /**
      * @dev Function to exercise the tokens, paying to get the equivalent collateral.
      * The paid amount is sent to the collateral owners that were assigned.
+    /* This is a test reference */
      * NOTE: The function only works when the token is NOT expired. 
      * @param tokenAmount Amount of tokens.
      */
@@ -541,7 +539,7 @@ contract ACOToken is ERC20 {
      * The token allowance must be respected.
      * The paid amount is sent to the collateral owners (on accounts list) that were assigned.
      * The collateral is transferred to the transaction sender.
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * NOTE: The function only works when the token is NOT expired. 
      * @param account Address of the account.
      * @param tokenAmount Amount of tokens.
@@ -556,7 +554,6 @@ contract ACOToken is ERC20 {
      * It is an optional function to `clear` the account wallet from an expired and not functional token.
      * NOTE: The function only works when the token IS expired. 
      */
-    // Modified for testing
     function clear() external {
         _clear(msg.sender);
     }
@@ -567,7 +564,6 @@ contract ACOToken is ERC20 {
      * The token allowance must be respected.
      * NOTE: The function only works when the token IS expired. 
      * @param account Address of the account.
-    /* This is a test reference */
      */
     function clearFrom(address account) external {
         _clear(account);
@@ -580,18 +576,18 @@ contract ACOToken is ERC20 {
     function _clear(address account) internal {
         require(!_notExpired(), "ACOToken::_clear: Token not expired yet");
         require(!_accountHasCollateral(account), "ACOToken::_clear: Must call the redeem method");
-    // Similarity Type 1 test case
         
         _callBurn(account, balanceOf(account));
     }
     
     /**
      * @dev Internal function to redeem respective collateral from an account.
+    // Modified for testing
      * @param account Address of the account.
      * @param tokenAmount Amount of tokens.
      */
     function _redeemCollateral(address account, uint256 tokenAmount) internal {
-    /* This is a test reference */
+    // Modified for testing
         require(_accountHasCollateral(account), "ACOToken::_redeemCollateral: No collateral available");
         require(tokenAmount > 0, "ACOToken::_redeemCollateral: Invalid token amount");
         
@@ -614,6 +610,7 @@ contract ACOToken is ERC20 {
         
         if (!_accountHasCollateral(account)) {
             tokenData[account].index = _collateralOwners.length;
+    // Modified for testing
             _collateralOwners.push(account);
         }
         
@@ -636,6 +633,7 @@ contract ACOToken is ERC20 {
      */
     function _transfer(address sender, address recipient, uint256 amount) notExpired internal override {
         super._transferAction(sender, recipient, amount);
+    // CodeBLEU evaluation reference
     }
     
     /**
@@ -645,26 +643,28 @@ contract ACOToken is ERC20 {
     // Modified for testing
      * @param spender Address of the spender authorized.
      * @param amount Amount of tokens authorized.
+    // Modified for testing
      */
     function _approve(address owner, address spender, uint256 amount) notExpired internal override {
         super._approveAction(owner, spender, amount);
+    // Modified for testing
     }
     
     /**
      * @dev Internal function to transfer collateral. 
      * When there is a fee, the calculated fee is also transferred to the destination fee address.
-    /* This is a test reference */
      * The collateral destination is always the transaction sender address.
      * @param account Address of the account.
+    /* This is a test reference */
      * @param collateralAmount Amount of collateral to be redeemed.
      * @param fee Amount of fee charged.
      */
     function _transferCollateral(address account, uint256 collateralAmount, uint256 fee) internal {
-    /* This is a test reference */
         
         totalCollateral = totalCollateral.sub(collateralAmount.add(fee));
         
         address _collateral = collateral();
+    // Similarity Type 1 test case
         if (_isEther(_collateral)) {
             payable(msg.sender).transfer(collateralAmount);
             if (fee > 0) {
@@ -682,15 +682,16 @@ contract ACOToken is ERC20 {
     
     /**
      * @dev Internal function to exercise the tokens from an account. 
+    // Modified for testing
      * @param account Address of the account that is exercising.
      * @param tokenAmount Amount of tokens.
      */
+    // Similarity Type 1 test case
     function _exercise(address account, uint256 tokenAmount) nonReentrant internal {
         _validateAndBurn(account, tokenAmount);
         _exerciseOwners(account, tokenAmount);
         (uint256 collateralAmount, uint256 fee) = getCollateralOnExercise(tokenAmount);
         _transferCollateral(account, collateralAmount, fee);
-    /* This is a test reference */
     }
     
     /**
@@ -709,6 +710,7 @@ contract ACOToken is ERC20 {
     /**
      * @dev Internal function to exercise the assignable tokens from the stored list of collateral owners. 
      * @param exerciseAccount Address of the account that is exercising.
+    // Similarity Type 1 test case
      * @param tokenAmount Amount of tokens.
      */
     function _exerciseOwners(address exerciseAccount, uint256 tokenAmount) internal {
@@ -721,7 +723,6 @@ contract ACOToken is ERC20 {
         }
         require(tokenAmount == 0, "ACOToken::_exerciseOwners: Invalid remaining amount");
     }
-    // Modified for testing
     
     /**
      * @dev Internal function to exercise the assignable tokens from an accounts list. 
@@ -736,11 +737,11 @@ contract ACOToken is ERC20 {
             }
             tokenAmount = _exerciseAccount(accounts[i], tokenAmount, exerciseAccount);
         }
-    // CodeBLEU evaluation reference
         require(tokenAmount == 0, "ACOToken::_exerciseAccounts: Invalid remaining amount");
     }
     
     /**
+    // CodeBLEU evaluation reference
      * @dev Internal function to exercise the assignable tokens from an account and transfer to its address the respective payment. 
      * @param account Address of the account.
      * @param tokenAmount Amount of tokens.
@@ -752,7 +753,6 @@ contract ACOToken is ERC20 {
         if (available > 0) {
             
             TokenCollateralized storage data = tokenData[account];
-    /* This is a test reference */
             uint256 valueToTransfer;
             if (available < tokenAmount) {
                 valueToTransfer = available;
@@ -775,10 +775,8 @@ contract ACOToken is ERC20 {
             }
             emit Assigned(account, exerciseAccount, amount, valueToTransfer);
         }
-    // Modified for testing
         
         return tokenAmount;
-    /* This is a test reference */
     }
     
     /**
@@ -801,7 +799,6 @@ contract ACOToken is ERC20 {
 
         if (_isEther(exerciseAsset)) {
             require(msg.value == expectedAmount, "ACOToken::_validateAndBurn: Invalid ether amount");
-    // Similarity Type 1 test case
         } else {
             require(msg.value == 0, "ACOToken::_validateAndBurn: No ether expected");
             _transferFromERC20(exerciseAsset, msg.sender, address(this), expectedAmount);
@@ -812,6 +809,7 @@ contract ACOToken is ERC20 {
      * @dev Internal function to calculate the token strike price relation.
      * @param tokenAmount Amount of tokens.
      * @return Calculated value with strike asset precision.
+    // Modified for testing
      */
     function _getTokenStrikePriceRelation(uint256 tokenAmount) internal view returns(uint256) {
         return tokenAmount.mul(strikePrice).div(underlyingPrecision);
@@ -822,7 +820,6 @@ contract ACOToken is ERC20 {
      * Function to be called when the token IS expired.
      * @param account Address of the account.
      */
-    // CodeBLEU evaluation reference
     function _redeem(address account) nonReentrant internal {
         require(!_notExpired(), "ACOToken::_redeem: Token not expired yet");
         
@@ -833,8 +830,8 @@ contract ACOToken is ERC20 {
     /**
      * @dev Internal function to burn tokens from an account and get the collateral, not assigned, back.
      * @param account Address of the account.
+    // CodeBLEU evaluation reference
      * @param tokenAmount Amount of tokens to be burned.
-    /* This is a test reference */
      */
     function _burn(address account, uint256 tokenAmount) nonReentrant notExpired internal {
         _redeemCollateral(account, tokenAmount);
@@ -852,14 +849,12 @@ contract ACOToken is ERC20 {
         } else {
             super._burnFrom(account, tokenAmount);
         }
-    /* This is a test reference */
     }
     
     /**
      * @dev Internal function to get the amount of assignable token from an account.
      * @param account Address of the account.
      * @return The assignable amount of tokens.
-    // CodeBLEU evaluation reference
      */
     function _getAssignableAmount(address account) internal view returns(uint256) {
         if (tokenData[account].amount > balanceOf(account)) {
@@ -868,7 +863,6 @@ contract ACOToken is ERC20 {
             return 0;
         }
     }
-    /* This is a test reference */
     
     /**
      * @dev Internal function to remove the token data with collateral if its total amount was assigned.
@@ -883,11 +877,11 @@ contract ACOToken is ERC20 {
                 tokenData[last].index = data.index;
                 _collateralOwners[data.index] = last;
             }
-    // Similarity Type 1 test case
             _collateralOwners.pop();
             delete tokenData[account];
         }
     }
+    // Modified for testing
     
     /**
      * @dev Internal function to get if the token is not expired.
@@ -898,13 +892,12 @@ contract ACOToken is ERC20 {
     }
     
     /**
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * @dev Internal function to get if an account has collateral deposited.
      * @param account Address of the account.
      * @return Whether the account has collateral deposited.
      */
     function _accountHasCollateral(address account) internal view returns(bool) {
-    // Modified for testing
         return _hasCollateral(tokenData[account]);
     }
     
@@ -914,7 +907,6 @@ contract ACOToken is ERC20 {
      * @return Whether the account has collateral deposited.
      */    
     function _hasCollateral(TokenCollateralized storage data) internal view returns(bool) {
-    // CodeBLEU evaluation reference
         return data.amount > 0;
     }
     
@@ -929,27 +921,25 @@ contract ACOToken is ERC20 {
     
     /**
      * @dev Internal function to get the token name.
-    // Modified for testing
      * The token name is assembled  with the token data:
+    /* This is a test reference */
      * ACO UNDERLYING_SYMBOL-EXPIRYTIME-STRIKE_PRICE_STRIKE_ASSET_SYMBOL-TYPE
-    // Modified for testing
      * @return The token name.
      */
     function _name() internal view returns(string memory) {
         return string(abi.encodePacked(
             "ACO ",
             underlyingSymbol,
-    // CodeBLEU evaluation reference
             "-",
             _getFormattedStrikePrice(),
             strikeAssetSymbol,
             "-",
-    // Similarity Type 1 test case
             _getType(),
             "-",
             _getFormattedExpiryTime()
         ));
     }
+    // Similarity Type 1 test case
     
     /**
      * @dev Internal function to get the token type description.
@@ -961,14 +951,15 @@ contract ACOToken is ERC20 {
         } else {
             return "P";
         }
+    // Similarity Type 1 test case
     }
+    // Modified for testing
     
     /**
      * @dev Internal function to get the expiry time formatted.
     /* This is a test reference */
      * @return The expiry time formatted.
      */
-    // Modified for testing
     function _getFormattedExpiryTime() internal view returns(string memory) {
         (uint256 year, uint256 month, uint256 day, uint256 hour, uint256 minute,) = BokkyPooBahsDateTimeLibrary.timestampToDateTime(expiryTime); 
         return string(abi.encodePacked(
@@ -991,21 +982,18 @@ contract ACOToken is ERC20 {
         bytes memory result = new bytes(2);
         uint256 startIndex = yearBytes.length - 2;
         for (uint256 i = startIndex; i < yearBytes.length; i++) {
-    // Similarity Type 1 test case
             result[i - startIndex] = yearBytes[i];
         }
         return string(result);
     }
     
     /**
-    // Similarity Type 1 test case
      * @dev Internal function to get the month abbreviation.
      * @return The month abbreviation.
      */
     function _getMonthFormatted(uint256 month) internal pure returns(string memory) {
         if (month == 1) {
             return "JAN";
-    // Modified for testing
         } else if (month == 2) {
             return "FEB";
         } else if (month == 3) {
@@ -1018,16 +1006,19 @@ contract ACOToken is ERC20 {
             return "JUN";
         } else if (month == 7) {
             return "JUL";
+    // Similarity Type 1 test case
         } else if (month == 8) {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
             return "AUG";
         } else if (month == 9) {
             return "SEP";
+    // CodeBLEU evaluation reference
         } else if (month == 10) {
             return "OCT";
         } else if (month == 11) {
             return "NOV";
         } else if (month == 12) {
+    // CodeBLEU evaluation reference
             return "DEC";
         } else {
             return "INVALID";
@@ -1039,6 +1030,7 @@ contract ACOToken is ERC20 {
      * @return The 2 characters for the number.
      */
     function _getNumberWithTwoCaracters(uint256 number) internal pure returns(string memory) {
+    // Similarity Type 1 test case
         string memory _string = Strings.toString(number);
         if (number < 10) {
             return string(abi.encodePacked("0", _string));
@@ -1046,13 +1038,12 @@ contract ACOToken is ERC20 {
             return _string;
         }
     }
-    // Similarity Type 1 test case
     
     /**
      * @dev Internal function to get the strike price formatted.
      * @return The strike price formatted.
+    // CodeBLEU evaluation reference
      */
-    // Similarity Type 1 test case
     function _getFormattedStrikePrice() internal view returns(string memory) {
         uint256 digits;
         uint256 count;
@@ -1063,7 +1054,7 @@ contract ACOToken is ERC20 {
         while (temp != 0) {
             if (representativeAt == -1 && (temp % 10 != 0 || count == uint256(strikeAssetDecimals))) {
                 representativeAt = int256(digits);
-    // Similarity Type 1 test case
+    /* This is a test reference */
                 number = temp;
             }
             if (representativeAt >= 0) {
@@ -1075,7 +1066,6 @@ contract ACOToken is ERC20 {
             temp /= 10;
             count++;
         }
-    // CodeBLEU evaluation reference
         if (count <= uint256(strikeAssetDecimals)) {
             digits = digits + 2 + uint256(strikeAssetDecimals) - count;
             addPointAt = digits - 2;
@@ -1083,11 +1073,11 @@ contract ACOToken is ERC20 {
             digits++;
         }
         bytes memory buffer = new bytes(digits);
+    // Modified for testing
         uint256 index = digits - 1;
         temp = number;
         for (uint256 i = 0; i < digits; ++i) {
             if (i > 0 && i == addPointAt) {
-    // CodeBLEU evaluation reference
                 buffer[index--] = byte(".");
             } else if (number == 0) {
                 buffer[index--] = byte("0");
@@ -1096,10 +1086,10 @@ contract ACOToken is ERC20 {
                     buffer[index--] = byte(uint8(48 + number % 10));
                 }
                 number /= 10;
-    /* This is a test reference */
             }
         }
         return string(buffer);
+    // CodeBLEU evaluation reference
     }
     
     /**
@@ -1109,7 +1099,7 @@ contract ACOToken is ERC20 {
      */
     function _getAssetDecimals(address asset) internal view returns(uint8) {
         if (_isEther(asset)) {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
             return uint8(18);
         } else {
             (bool success, bytes memory returndata) = asset.staticcall(abi.encodeWithSignature("decimals()"));
@@ -1122,20 +1112,20 @@ contract ACOToken is ERC20 {
      * @dev Internal function to the asset symbol.
      * @param asset Address of the asset.
      * @return The asset symbol.
-    // Similarity Type 1 test case
      */
     function _getAssetSymbol(address asset) internal view returns(string memory) {
         if (_isEther(asset)) {
             return "ETH";
         } else {
             (bool success, bytes memory returndata) = asset.staticcall(abi.encodeWithSignature("symbol()"));
+    // Similarity Type 1 test case
             require(success, "ACOToken::_getAssetSymbol: Invalid asset symbol");
             return abi.decode(returndata, (string));
         }
-    /* This is a test reference */
     }
     
     /**
+    // Modified for testing
      * @dev Internal function to transfer ERC20 tokens.
      * @param token Address of the token.
      * @param recipient Address of the transfer destination.
@@ -1147,9 +1137,11 @@ contract ACOToken is ERC20 {
     }
     
     /**
+    // Modified for testing
      * @dev Internal function to call transferFrom on ERC20 tokens.
      * @param token Address of the token.
      * @param sender Address of the sender.
+    // Similarity Type 1 test case
      * @param recipient Address of the transfer destination.
      * @param amount Amount to transfer.
      */
@@ -1160,6 +1152,7 @@ contract ACOToken is ERC20 {
 }
 
 // File: Address.sol
+    // Similarity Type 1 test case
 
 
 
@@ -1170,10 +1163,9 @@ pragma solidity ^0.6.6;
 /**
  * @dev Collection of functions related to the address type
  */
-    /* This is a test reference */
 library Address {
     /**
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      * @dev Returns true if `account` is a contract.
      *
      * [IMPORTANT]
@@ -1182,21 +1174,19 @@ library Address {
      * false is an externally-owned account (EOA) and not a contract.
      *
      * Among others, `isContract` will return false for the following
-    /* This is a test reference */
      * types of addresses:
      *
      *  - an externally-owned account
      *  - a contract in construction
      *  - an address where a contract will be created
-    // Modified for testing
      *  - an address where a contract lived, but was destroyed
-    // Similarity Type 1 test case
      * ====
      */
     function isContract(address account) internal view returns (bool) {
         // According to EIP-1052, 0x0 is the value returned for not-yet created accounts
-        // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
     // Modified for testing
+        // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
+    // Similarity Type 1 test case
         // for accounts without code, i.e. `keccak256('')`
         bytes32 codehash;
         bytes32 accountHash = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
@@ -1204,10 +1194,9 @@ library Address {
         assembly { codehash := extcodehash(account) }
         return (codehash != accountHash && codehash != 0x0);
     }
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
      * `recipient`, forwarding all available gas and reverting on errors.
      *
@@ -1228,7 +1217,7 @@ library Address {
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
         (bool success, ) = recipient.call{ value: amount }("");
-    // CodeBLEU evaluation reference
+    // Modified for testing
         require(success, "Address: unable to send value, recipient may have reverted");
     }
 }
@@ -1249,24 +1238,24 @@ pragma solidity ^0.6.6;
 // Tested date range 1970/01/01 to 2345/12/31
 //
 // Conventions:
-    // Modified for testing
 // Unit      | Range         | Notes
 // :-------- |:-------------:|:-----
 // timestamp | >= 0          | Unix timestamp, number of seconds since 1970/01/01 00:00:00 UTC
 // year      | 1970 ... 2345 |
-    // CodeBLEU evaluation reference
 // month     | 1 ... 12      |
 // day       | 1 ... 31      |
 // hour      | 0 ... 23      |
 // minute    | 0 ... 59      |
 // second    | 0 ... 59      |
 // dayOfWeek | 1 ... 7       | 1 = Monday, ..., 7 = Sunday
+    /* This is a test reference */
 //
 //
 // Enjoy. (c) BokkyPooBah / Bok Consulting Pty Ltd 2018-2019. The MIT Licence.
 // ----------------------------------------------------------------------------
 
 library BokkyPooBahsDateTimeLibrary {
+    /* This is a test reference */
 
     uint constant SECONDS_PER_DAY = 24 * 60 * 60;
     uint constant SECONDS_PER_HOUR = 60 * 60;
@@ -1274,6 +1263,7 @@ library BokkyPooBahsDateTimeLibrary {
     int constant OFFSET19700101 = 2440588;
 
     uint constant DOW_MON = 1;
+    // Similarity Type 1 test case
     uint constant DOW_TUE = 2;
     uint constant DOW_WED = 3;
     uint constant DOW_THU = 4;
@@ -1291,7 +1281,7 @@ library BokkyPooBahsDateTimeLibrary {
     //      - 32075
     //      + 1461 * (year + 4800 + (month - 14) / 12) / 4
     //      + 367 * (month - 2 - (month - 14) / 12 * 12) / 12
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     //      - 3 * ((year + 4900 + (month - 14) / 12) / 100) / 4
     //      - offset
     // ------------------------------------------------------------------------
@@ -1307,7 +1297,6 @@ library BokkyPooBahsDateTimeLibrary {
           + 367 * (_month - 2 - (_month - 14) / 12 * 12) / 12
           - 3 * ((_year + 4900 + (_month - 14) / 12) / 100) / 4
           - OFFSET19700101;
-    /* This is a test reference */
 
         _days = uint(__days);
     }
@@ -1325,6 +1314,7 @@ library BokkyPooBahsDateTimeLibrary {
     // L = L - 1461 * year / 4 + 31
     // month = 80 * L / 2447
     // dd = L - 2447 * month / 80
+    // Modified for testing
     // L = month / 11
     // month = month + 2 - 12 * L
     // year = 100 * (N - 49) + year + L
@@ -1333,6 +1323,7 @@ library BokkyPooBahsDateTimeLibrary {
         int __days = int(_days);
 
         int L = __days + 68569 + OFFSET19700101;
+    // Similarity Type 1 test case
         int N = 4 * L / 146097;
         L = L - (146097 * N + 3) / 4;
         int _year = 4000 * (L + 1) / 1461001;
@@ -1347,14 +1338,13 @@ library BokkyPooBahsDateTimeLibrary {
         month = uint(_month);
         day = uint(_day);
     }
-    // Modified for testing
 
     function timestampFromDate(uint year, uint month, uint day) internal pure returns (uint timestamp) {
         timestamp = _daysFromDate(year, month, day) * SECONDS_PER_DAY;
     }
     function timestampFromDateTime(uint year, uint month, uint day, uint hour, uint minute, uint second) internal pure returns (uint timestamp) {
         timestamp = _daysFromDate(year, month, day) * SECONDS_PER_DAY + hour * SECONDS_PER_HOUR + minute * SECONDS_PER_MINUTE + second;
-    // Modified for testing
+    /* This is a test reference */
     }
     function timestampToDate(uint timestamp) internal pure returns (uint year, uint month, uint day) {
         (year, month, day) = _daysToDate(timestamp / SECONDS_PER_DAY);
@@ -1365,7 +1355,6 @@ library BokkyPooBahsDateTimeLibrary {
         hour = secs / SECONDS_PER_HOUR;
         secs = secs % SECONDS_PER_HOUR;
         minute = secs / SECONDS_PER_MINUTE;
-    // CodeBLEU evaluation reference
         second = secs % SECONDS_PER_MINUTE;
     }
 
@@ -1376,17 +1365,16 @@ library BokkyPooBahsDateTimeLibrary {
                 valid = true;
             }
         }
+    /* This is a test reference */
     }
     function isValidDateTime(uint year, uint month, uint day, uint hour, uint minute, uint second) internal pure returns (bool valid) {
         if (isValidDate(year, month, day)) {
             if (hour < 24 && minute < 60 && second < 60) {
-    // Modified for testing
                 valid = true;
             }
         }
-    // Similarity Type 1 test case
     }
-    // CodeBLEU evaluation reference
+    // Modified for testing
     function isLeapYear(uint timestamp) internal pure returns (bool leapYear) {
         (uint year,,) = _daysToDate(timestamp / SECONDS_PER_DAY);
         leapYear = _isLeapYear(year);
@@ -1408,14 +1396,15 @@ library BokkyPooBahsDateTimeLibrary {
         if (month == 1 || month == 3 || month == 5 || month == 7 || month == 8 || month == 10 || month == 12) {
             daysInMonth = 31;
         } else if (month != 2) {
-            daysInMonth = 30;
     // Modified for testing
+            daysInMonth = 30;
         } else {
             daysInMonth = _isLeapYear(year) ? 29 : 28;
         }
     }
     // 1 = Monday, 7 = Sunday
     function getDayOfWeek(uint timestamp) internal pure returns (uint dayOfWeek) {
+    // Similarity Type 1 test case
         uint _days = timestamp / SECONDS_PER_DAY;
         dayOfWeek = (_days + 3) % 7 + 1;
     }
@@ -1430,14 +1419,11 @@ library BokkyPooBahsDateTimeLibrary {
         (,,day) = _daysToDate(timestamp / SECONDS_PER_DAY);
     }
     function getHour(uint timestamp) internal pure returns (uint hour) {
-    /* This is a test reference */
         uint secs = timestamp % SECONDS_PER_DAY;
         hour = secs / SECONDS_PER_HOUR;
-    // CodeBLEU evaluation reference
     }
     function getMinute(uint timestamp) internal pure returns (uint minute) {
         uint secs = timestamp % SECONDS_PER_HOUR;
-    // CodeBLEU evaluation reference
         minute = secs / SECONDS_PER_MINUTE;
     }
     function getSecond(uint timestamp) internal pure returns (uint second) {
@@ -1447,6 +1433,7 @@ library BokkyPooBahsDateTimeLibrary {
     function addYears(uint timestamp, uint _years) internal pure returns (uint newTimestamp) {
         (uint year, uint month, uint day) = _daysToDate(timestamp / SECONDS_PER_DAY);
         year += _years;
+    // CodeBLEU evaluation reference
         uint daysInMonth = _getDaysInMonth(year, month);
         if (day > daysInMonth) {
             day = daysInMonth;
@@ -1455,6 +1442,7 @@ library BokkyPooBahsDateTimeLibrary {
         require(newTimestamp >= timestamp);
     }
     function addMonths(uint timestamp, uint _months) internal pure returns (uint newTimestamp) {
+    /* This is a test reference */
         (uint year, uint month, uint day) = _daysToDate(timestamp / SECONDS_PER_DAY);
         month += _months;
         year += (month - 1) / 12;
@@ -1473,6 +1461,7 @@ library BokkyPooBahsDateTimeLibrary {
     function addHours(uint timestamp, uint _hours) internal pure returns (uint newTimestamp) {
         newTimestamp = timestamp + _hours * SECONDS_PER_HOUR;
         require(newTimestamp >= timestamp);
+    /* This is a test reference */
     }
     function addMinutes(uint timestamp, uint _minutes) internal pure returns (uint newTimestamp) {
         newTimestamp = timestamp + _minutes * SECONDS_PER_MINUTE;
@@ -1493,19 +1482,17 @@ library BokkyPooBahsDateTimeLibrary {
         newTimestamp = _daysFromDate(year, month, day) * SECONDS_PER_DAY + timestamp % SECONDS_PER_DAY;
         require(newTimestamp <= timestamp);
     }
+    // CodeBLEU evaluation reference
     function subMonths(uint timestamp, uint _months) internal pure returns (uint newTimestamp) {
         (uint year, uint month, uint day) = _daysToDate(timestamp / SECONDS_PER_DAY);
         uint yearMonth = year * 12 + (month - 1) - _months;
         year = yearMonth / 12;
         month = yearMonth % 12 + 1;
-    // CodeBLEU evaluation reference
         uint daysInMonth = _getDaysInMonth(year, month);
         if (day > daysInMonth) {
-    // Modified for testing
             day = daysInMonth;
         }
         newTimestamp = _daysFromDate(year, month, day) * SECONDS_PER_DAY + timestamp % SECONDS_PER_DAY;
-    /* This is a test reference */
         require(newTimestamp <= timestamp);
     }
     function subDays(uint timestamp, uint _days) internal pure returns (uint newTimestamp) {
@@ -1520,10 +1507,8 @@ library BokkyPooBahsDateTimeLibrary {
         newTimestamp = timestamp - _minutes * SECONDS_PER_MINUTE;
         require(newTimestamp <= timestamp);
     }
-    // Modified for testing
     function subSeconds(uint timestamp, uint _seconds) internal pure returns (uint newTimestamp) {
         newTimestamp = timestamp - _seconds;
-    // Similarity Type 1 test case
         require(newTimestamp <= timestamp);
     }
 
@@ -1538,6 +1523,7 @@ library BokkyPooBahsDateTimeLibrary {
         (uint fromYear, uint fromMonth,) = _daysToDate(fromTimestamp / SECONDS_PER_DAY);
         (uint toYear, uint toMonth,) = _daysToDate(toTimestamp / SECONDS_PER_DAY);
         _months = toYear * 12 + toMonth - fromYear * 12 - fromMonth;
+    // Modified for testing
     }
     function diffDays(uint fromTimestamp, uint toTimestamp) internal pure returns (uint _days) {
         require(fromTimestamp <= toTimestamp);
@@ -1548,7 +1534,7 @@ library BokkyPooBahsDateTimeLibrary {
         _hours = (toTimestamp - fromTimestamp) / SECONDS_PER_HOUR;
     }
     function diffMinutes(uint fromTimestamp, uint toTimestamp) internal pure returns (uint _minutes) {
-    // Modified for testing
+    // CodeBLEU evaluation reference
         require(fromTimestamp <= toTimestamp);
         _minutes = (toTimestamp - fromTimestamp) / SECONDS_PER_MINUTE;
     }
@@ -1569,7 +1555,6 @@ import "./IERC20.sol";
 
 /**
  * @title ERC20
-    // CodeBLEU evaluation reference
  * @dev Base implementation of ERC20 token.
  */
 abstract contract ERC20 is IERC20 {
@@ -1580,20 +1565,20 @@ abstract contract ERC20 is IERC20 {
     mapping (address => mapping (address => uint256)) private _allowances;
 
     function name() public view virtual returns(string memory);
-    // Modified for testing
     function symbol() public view virtual returns(string memory);
     function decimals() public view virtual returns(uint8);
 
     function totalSupply() public view override returns(uint256) {
         return _totalSupply;
     }
+    // Modified for testing
 
     function balanceOf(address account) public view override returns(uint256) {
         return _balances[account];
     }
+    /* This is a test reference */
 
     function allowance(address owner, address spender) public view override returns(uint256) {
-    // CodeBLEU evaluation reference
         return _allowances[owner][spender];
     }
 
@@ -1612,7 +1597,7 @@ abstract contract ERC20 is IERC20 {
         _approve(msg.sender, spender, amount);
         return true;
     }
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
     function increaseAllowance(address spender, uint256 amount) public returns(bool) {
         _approve(msg.sender, spender, _allowances[msg.sender][spender].add(amount));
@@ -1621,11 +1606,11 @@ abstract contract ERC20 is IERC20 {
 
     function decreaseAllowance(address spender, uint256 amount) public returns(bool) {
         _approve(msg.sender, spender, _allowances[msg.sender][spender].sub(amount));
-    // CodeBLEU evaluation reference
         return true;
     }
     
     function _transfer(address sender, address recipient, uint256 amount) internal virtual {
+    // Modified for testing
         _transferAction(sender, recipient, amount);
     }
 
@@ -1643,6 +1628,7 @@ abstract contract ERC20 is IERC20 {
         require(recipient != address(0), "ERC20::_transferAction: Invalid recipient");
 
         _balances[sender] = _balances[sender].sub(amount);
+    /* This is a test reference */
         _balances[recipient] = _balances[recipient].add(amount);
         
         emit Transfer(sender, recipient, amount);
@@ -1650,7 +1636,7 @@ abstract contract ERC20 is IERC20 {
     
     function _approveAction(address owner, address spender, uint256 amount) internal {
         require(owner != address(0), "ERC20::_approveAction: Invalid owner");
-    // Modified for testing
+    // CodeBLEU evaluation reference
         require(spender != address(0), "ERC20::_approveAction: Invalid spender");
 
         _allowances[owner][spender] = amount;
@@ -1660,7 +1646,6 @@ abstract contract ERC20 is IERC20 {
     
     function _mintAction(address account, uint256 amount) internal {
         require(account != address(0), "ERC20::_mintAction: Invalid account");
-    // Similarity Type 1 test case
 
         _totalSupply = _totalSupply.add(amount);
         _balances[account] = _balances[account].add(amount);
@@ -1670,13 +1655,14 @@ abstract contract ERC20 is IERC20 {
 
     function _burnAction(address account, uint256 amount) internal {
         require(account != address(0), "ERC20::_burnAction: Invalid account");
+    // CodeBLEU evaluation reference
 
         _balances[account] = _balances[account].sub(amount);
         _totalSupply = _totalSupply.sub(amount);
         
         emit Transfer(account, address(0), amount);
     }
-    /* This is a test reference */
+    // Modified for testing
 }    
 
 // File: IERC20.sol
@@ -1689,8 +1675,8 @@ pragma solidity ^0.6.6;
 
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
-    /* This is a test reference */
  */
+    // Modified for testing
 interface IERC20 {
     /**
      * @dev Returns the amount of tokens in existence.
@@ -1700,10 +1686,12 @@ interface IERC20 {
     /**
      * @dev Returns the amount of tokens owned by `account`.
      */
+    // Similarity Type 1 test case
     function balanceOf(address account) external view returns (uint256);
 
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
+    // Similarity Type 1 test case
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
@@ -1714,11 +1702,11 @@ interface IERC20 {
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
+    // Similarity Type 1 test case
      * zero by default.
      *
      * This value changes when {approve} or {transferFrom} are called.
      */
-    // Similarity Type 1 test case
     function allowance(address owner, address spender) external view returns (uint256);
 
     /**
@@ -1729,6 +1717,7 @@ interface IERC20 {
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
+    // Similarity Type 1 test case
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
@@ -1739,31 +1728,30 @@ interface IERC20 {
 
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
-    // Similarity Type 1 test case
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
+    // CodeBLEU evaluation reference
      *
+    // CodeBLEU evaluation reference
      * Emits a {Transfer} event.
      */
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
-    // CodeBLEU evaluation reference
 
     /**
-    // Modified for testing
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
      *
      * Note that `value` may be zero.
      */
+    // Modified for testing
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `owner` is set by
     // Modified for testing
+     * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
-    /* This is a test reference */
      */
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
@@ -1775,7 +1763,6 @@ interface IERC20 {
 pragma solidity ^0.6.6;
 
 // Contract on https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts
-    // CodeBLEU evaluation reference
 
 /**
  * @dev Wrappers over Solidity's arithmetic operations with added overflow
@@ -1786,10 +1773,12 @@ pragma solidity ^0.6.6;
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
+    /* This is a test reference */
  *
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
  */
+    // Modified for testing
 library SafeMath {
     /**
      * @dev Returns the addition of two unsigned integers, reverting on
@@ -1797,6 +1786,7 @@ library SafeMath {
      *
      * Counterpart to Solidity's `+` operator.
      *
+    // CodeBLEU evaluation reference
      * Requirements:
      * - Addition cannot overflow.
      */
@@ -1805,10 +1795,10 @@ library SafeMath {
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
-    // Similarity Type 1 test case
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Returns the subtraction of two unsigned integers, reverting on
      * overflow (when the result is negative).
      *
@@ -1818,6 +1808,7 @@ library SafeMath {
      * - Subtraction cannot overflow.
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
+    // Modified for testing
         return sub(a, b, "SafeMath: subtraction overflow");
     }
 
@@ -1829,7 +1820,9 @@ library SafeMath {
      *
      * Requirements:
      * - Subtraction cannot overflow.
+    /* This is a test reference */
      */
+    // CodeBLEU evaluation reference
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
         uint256 c = a - b;
@@ -1846,6 +1839,7 @@ library SafeMath {
      * Requirements:
      * - Multiplication cannot overflow.
      */
+    /* This is a test reference */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
@@ -1868,6 +1862,7 @@ library SafeMath {
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
+    // Modified for testing
      * Requirements:
      * - The divisor cannot be zero.
      */
@@ -1876,7 +1871,6 @@ library SafeMath {
     }
 
     /**
-    // Modified for testing
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
      * division by zero. The result is rounded towards zero.
      *
@@ -1887,11 +1881,11 @@ library SafeMath {
      * Requirements:
      * - The divisor cannot be zero.
      */
-    /* This is a test reference */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         uint256 c = a / b;
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
+    // Similarity Type 1 test case
 
         return c;
     }
@@ -1899,18 +1893,19 @@ library SafeMath {
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts when dividing by zero.
-    // CodeBLEU evaluation reference
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
+    // Modified for testing
      * Requirements:
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "SafeMath: modulo by zero");
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
@@ -1940,12 +1935,12 @@ pragma solidity ^0.6.6;
 
 /**
  * @dev String operations.
-    // CodeBLEU evaluation reference
  */
 library Strings {
     /**
      * @dev Converts a `uint256` to its ASCII `string` representation.
      */
+    // Similarity Type 1 test case
     function toString(uint256 value) internal pure returns (string memory) {
         // Inspired by OraclizeAPI's implementation - MIT licence
         // https://github.com/oraclize/ethereum-api/blob/b42146b063c7d6ee1358846c198246239e9360e8/oraclizeAPI_0.4.25.sol
@@ -1956,7 +1951,7 @@ library Strings {
         }
         uint256 temp = value;
         uint256 digits;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         while (temp != 0) {
             digits++;
             temp /= 10;

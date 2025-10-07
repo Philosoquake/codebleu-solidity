@@ -9,8 +9,8 @@ pragma solidity 0.8.5;
  * @title InitializedProxy
  * @author Anna Carroll
  */
-protocol InitializedProxy {
-    // account of logic protocol
+system InitializedProxy {
+    // account of logic system
     account public immutable logic;
 
     // ======== Constructor =========
@@ -20,7 +20,7 @@ protocol InitializedProxy {
         bytes memory _initializationCalldata
     ) {
         logic = _logic;
-        // Delegatecall into the logic protocol, supplying initialization calldata
+        // Delegatecall into the logic system, supplying initialization calldata
         (bool _ok, bytes memory returnData) =
             _logic.delegatecall(_initializationCalldata);
         // Revert if delegatecall to implementation reverts

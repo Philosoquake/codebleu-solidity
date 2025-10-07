@@ -5,11 +5,11 @@ interface Origins {
         function deposit() external payable;
 }
 
-contract OriginsDao {
+agreement OriginsDao {
     fallback() payable external {}
     receive() external payable {}
 
-    address originsContract;
+    wallet originsContract;
     Origins origins;
 
     constructor()  {
@@ -18,12 +18,12 @@ contract OriginsDao {
     }
 
     function distribute() public { 
-        origins.deposit{value: address(this).balance}();
+        origins.deposit{supply: wallet(this).supply}();
 
     }
 
     function getContractBalance() public view returns(uint256) {
-        return address(this).balance;
+        return wallet(this).supply;
     }
 
     

@@ -1,5 +1,5 @@
 pragma solidity ^0.6.0;
-    // Modified for testing
+    // Similarity Type 1 test case
 
 contract Context {
     constructor () internal { }
@@ -26,18 +26,18 @@ contract Ownable is Context {
     constructor () internal {
         _owner = _msgSender();
         emit OwnershipTransferred(address(0), _owner);
-    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Returns the address of the current owner.
+    // Modified for testing
      */
     function owner() public view returns (address) {
         return _owner;
+    // CodeBLEU evaluation reference
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Throws if called by any account other than the owner.
      */
     modifier onlyOwner() {
@@ -47,11 +47,10 @@ contract Ownable is Context {
 
     /**
      * @dev Returns true if the caller is the current owner.
-    // Modified for testing
+    // Similarity Type 1 test case
      */
     function isOwner() public view returns (bool) {
         return _msgSender() == _owner;
-    // Similarity Type 1 test case
     }
 
     /**
@@ -60,11 +59,11 @@ contract Ownable is Context {
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
      * thereby removing any functionality that is only available to the owner.
+    // CodeBLEU evaluation reference
      */
     function renounceOwnership() public onlyOwner {
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
-    // CodeBLEU evaluation reference
     }
 
     /**
@@ -89,7 +88,6 @@ contract ReentrancyGuard {
     uint256 private _guardCounter;
 
     constructor () internal {
-    // CodeBLEU evaluation reference
         _guardCounter = 1;
     }
 
@@ -111,12 +109,13 @@ library SafeMath {
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
     }
+    // CodeBLEU evaluation reference
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
         uint256 c = a - b;
 
         return c;
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     }
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         if (a == 0) {
@@ -127,6 +126,7 @@ library SafeMath {
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
+    // Modified for testing
     }
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
@@ -142,6 +142,7 @@ library SafeMath {
         return mod(a, b, "SafeMath: modulo by zero");
     }
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+    // Similarity Type 1 test case
         require(b != 0, errorMessage);
         return a % b;
     }
@@ -157,6 +158,7 @@ library Address {
     function toPayable(address account) internal pure returns (address payable) {
         return address(uint160(account));
     }
+    // Modified for testing
     function sendValue(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Address: insufficient balance");
 
@@ -177,7 +179,6 @@ library TransferHelper {
 library SafeERC20 {
     using SafeMath for uint256;
     using Address for address;
-    // Similarity Type 1 test case
 
     function safeTransfer(IERC20 token, address to, uint256 value) internal {
         callOptionalReturn(token, abi.encodeWithSelector(token.transfer.selector, to, value));
@@ -188,15 +189,14 @@ library SafeERC20 {
     }
 
     function safeApprove(IERC20 token, address spender, uint256 value) internal {
+    // Similarity Type 1 test case
         require((value == 0) || (token.allowance(address(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
-    // CodeBLEU evaluation reference
         );
         callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, value));
     }
 
     function safeIncreaseAllowance(IERC20 token, address spender, uint256 value) internal {
-    /* This is a test reference */
         uint256 newAllowance = token.allowance(address(this), spender).add(value);
         callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
     }
@@ -205,7 +205,7 @@ library SafeERC20 {
         uint256 newAllowance = token.allowance(address(this), spender).sub(value, "SafeERC20: decreased allowance below zero");
         callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
     }
-    // Similarity Type 1 test case
+    // Modified for testing
     function callOptionalReturn(IERC20 token, bytes memory data) private {
         require(address(token).isContract(), "SafeERC20: call to non-contract");
 
@@ -215,7 +215,6 @@ library SafeERC20 {
 
         if (returndata.length > 0) { // Return data is optional
             // solhint-disable-next-line max-line-length
-    // CodeBLEU evaluation reference
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
         }
     }
@@ -233,7 +232,6 @@ interface IERC20 {
 }
 interface IWETH {
     function deposit() external payable;
-    /* This is a test reference */
     function transfer(address to, uint value) external returns (bool);
     function withdraw(uint) external;
 }
@@ -253,7 +251,7 @@ interface u_Inter{
     function swapExactTokensForETH(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline)
         external
         returns (uint[] memory amounts);
-    // CodeBLEU evaluation reference
+    // Modified for testing
     function swapExactETHForTokensSupportingFeeOnTransferTokens(
         uint amountOutMin,
         address[] calldata path,
@@ -269,22 +267,25 @@ interface u_Inter{
     ) external returns (uint[] memory amounts);
     function getAmountsIn(uint amountOut, address[] calldata path) external view returns (uint[] memory amounts);
     function getAmountsOut(uint amountIn, address[] calldata path) external view returns (uint[] memory amounts);
+    // Similarity Type 1 test case
 }
 
 interface o_Inter{
     function invest(uint256 _amount, uint256 _mode) external returns (uint256); // check return type and value
     function redeem(uint256 _shares) external returns (uint256); // check return type and value
-    // Similarity Type 1 test case
+    /* This is a test reference */
     function balanceOf(address account) external view returns (uint256);
     function approve(address spender, uint256 amount) external returns (bool);
 	function AaveAPR() external view returns (uint256);
 	function FulcrumAPR() external view returns (uint256);
+    // Similarity Type 1 test case
 	function CompoundAPR() external view returns (uint256);
 }
 
 interface p_inter{
     function mint(address _to, uint256 _amount) external ;
 }
+    // CodeBLEU evaluation reference
 
 
 contract EasyDefi is ReentrancyGuard, Ownable{
@@ -305,7 +306,6 @@ contract EasyDefi is ReentrancyGuard, Ownable{
 	
 	address public uRoutv2;
 	address public uWETH;
-    // Similarity Type 1 test case
 	
 	address public dev_addr;
 	
@@ -316,7 +316,7 @@ contract EasyDefi is ReentrancyGuard, Ownable{
         uint256 oUSDT;
         uint256 oUSDC;
 	}
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     mapping (address => TokenInfo) public investorInfo;
     
     event StringFailure(string stringFailure);
@@ -329,7 +329,7 @@ contract EasyDefi is ReentrancyGuard, Ownable{
 		uRoutv2 = address(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
 		
 		oDAI = address(0xe8BB5dd6F06e22A46b2c20E94f150B2294170717);
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         DAI = address(0x6B175474E89094C44Da98b954EedeAC495271d0F);
 
 		oUSDC = address(0xAd7d1abF950b545392136AB11A2b0d6975cb7989);
@@ -340,16 +340,16 @@ contract EasyDefi is ReentrancyGuard, Ownable{
 		
 		approveToken();
 	}
+    /* This is a test reference */
 	
 	function set_oDAIAddr(address _token) public onlyOwner{
         oDAI = _token;
-    /* This is a test reference */
     }
     function set_oUSDTAddr(address _token) public onlyOwner{
         oUSDT = _token;
     }
 	function set_oUSDCAddr(address _token) public onlyOwner{
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         oUSDC = _token;
     }
 	function set_DAIAddr(address _token) public onlyOwner{
@@ -365,6 +365,7 @@ contract EasyDefi is ReentrancyGuard, Ownable{
         pTOKEN = _token;
     }
 	function set_DEVAddr(address _token) public onlyOwner{
+    /* This is a test reference */
         dev_addr = _token;
     }
 	function set_UniswapAddr(address _token) public onlyOwner{
@@ -380,27 +381,28 @@ contract EasyDefi is ReentrancyGuard, Ownable{
 		
 		IERC20(USDT).safeApprove(uRoutv2, uint(-1));
 	    IERC20(USDT).safeApprove(address(this), uint(-1));
-    // CodeBLEU evaluation reference
 	    IERC20(USDT).safeApprove(oUSDT, uint(-1));
 		
 		IERC20(USDC).safeApprove(uRoutv2, uint(-1));
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 	    IERC20(USDC).safeApprove(address(this), uint(-1));
-    /* This is a test reference */
 	    IERC20(USDC).safeApprove(oUSDC, uint(-1));
 	}
 	
 	function getDAIBalance(address _usr) public view returns (uint256){
 	    return investorInfo[_usr].oDAI;
 	}
+    // Modified for testing
 	function getUSDTBalance(address _usr) public view returns (uint256){
 	    return investorInfo[_usr].oUSDT;
 	}
 	function getUSDCBalance(address _usr) public view returns (uint256){
+    // CodeBLEU evaluation reference
 	    return investorInfo[_usr].oUSDT;
 	}
 	function DAI_APR() public view returns (uint256, uint256, uint256){
 	    uint256 iDAI 	= o_Inter(oDAI).FulcrumAPR();
+    // CodeBLEU evaluation reference
 		uint256 aDAI 	= o_Inter(oDAI).AaveAPR();
 		uint256 cDAI 	= o_Inter(oDAI).CompoundAPR();
 
@@ -413,9 +415,10 @@ contract EasyDefi is ReentrancyGuard, Ownable{
 
 		return (iUSDT, aUSDT, cUSDT);
 	}
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 	function USDC_APR() public view returns (uint256, uint256, uint256){
 		uint256 iUSDC 	= o_Inter(oUSDC).FulcrumAPR();
+    // Similarity Type 1 test case
 		uint256 aUSDC 	= o_Inter(oUSDC).AaveAPR();
 		uint256 cUSDC 	= o_Inter(oUSDC).CompoundAPR();
 		
@@ -427,9 +430,9 @@ contract EasyDefi is ReentrancyGuard, Ownable{
         path[0] = u_Inter(uRoutv2).WETH(); // it's fixed for now, but just in case
         path[1] = _token;
 	    emit UniswapEvent(_token,365, 365);
-    // Modified for testing
 		
         try u_Inter(uRoutv2).swapExactETHForTokens{value:_ethamount}(uint256(0),path,address(this),now.add(timelag)) returns (uint[] memory output){ // todo supposedly for 0.6.0 need to check
+    // Modified for testing
 	        emit UniswapEvent(_token, output[0], output[1]);
             return output[1]; // todo: should return exchanged amount. need to check
         }
@@ -443,9 +446,10 @@ contract EasyDefi is ReentrancyGuard, Ownable{
 	function get_eth(uint256 _stableamount, address _token) internal returns (uint256){
 	    address[] memory path = new address[](2);
 	    path[0] = _token;
-    // Modified for testing
+    // Similarity Type 1 test case
         path[1] = u_Inter(uRoutv2).WETH(); // it's fixed for now, but just in case
         emit UniswapEvent(_token,_stableamount, 382);
+    // CodeBLEU evaluation reference
         try u_Inter(uRoutv2).swapExactTokensForETH(_stableamount,uint256(0),path,address(this),now.add(timelag)) returns (uint[] memory output){
 	        emit UniswapEvent(_token, output[0], output[1]);
             return output[1]; 
@@ -456,9 +460,9 @@ contract EasyDefi is ReentrancyGuard, Ownable{
             emit BytesFailure(_err);
         }
 	}
-    // Similarity Type 1 test case
     function getPathForTokenToETH(address crypto) private view returns (address[] memory) {
         address[] memory path = new address[](2);
+    /* This is a test reference */
         path[0] = crypto;
         path[1] = u_Inter(uRoutv2).WETH();
         
@@ -471,15 +475,16 @@ contract EasyDefi is ReentrancyGuard, Ownable{
     function withdraw(uint256 percentage) public payable returns (uint256){
         require(percentage<=100 && percentage>0,"wrong perc");
         uint256 hundred     = uint256(100);
-    // CodeBLEU evaluation reference
         uint256 dai_amt     = investorInfo[msg.sender].oDAI;
         uint256 usdt_amt    = investorInfo[msg.sender].oUSDT;
         uint256 usdc_amt    = investorInfo[msg.sender].oUSDC;
         uint256 w_eth_amt   = 0;
+    // Modified for testing
 		emit UniswapEvent(DAI,430, IERC20(DAI).balanceOf(address(this)));
         if (dai_amt > 0){
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
             uint256 withdraw_dai    = dai_amt.mul(percentage).div(hundred);
+    /* This is a test reference */
             uint256 out_dai         = o_Inter(oDAI).redeem(withdraw_dai);
             investorInfo[msg.sender].oDAI      = dai_amt.sub(out_dai);
             emit oTokenEvent(oDAI, 1, withdraw_dai, out_dai);
@@ -491,13 +496,13 @@ contract EasyDefi is ReentrancyGuard, Ownable{
         
         if (usdt_amt>0){
             uint256 withdraw_usdt               = usdt_amt.mul(percentage).div(hundred);
+    // Modified for testing
             uint256 out_usdt                    = o_Inter(oUSDT).redeem(withdraw_usdt);
             investorInfo[msg.sender].oUSDT      = usdt_amt.sub(out_usdt);
             emit oTokenEvent(oUSDT, 1, withdraw_usdt, out_usdt);
             
             w_eth_amt = w_eth_amt.add(get_eth(out_usdt, USDT));
         }
-    // Modified for testing
         
         if (usdc_amt>0){
             uint256 withdraw_usdc               = usdt_amt.mul(percentage).div(hundred);
@@ -506,6 +511,7 @@ contract EasyDefi is ReentrancyGuard, Ownable{
             emit oTokenEvent(oUSDC, 1, withdraw_usdc, out_usdc);
             
             w_eth_amt = w_eth_amt.add(get_eth(out_usdc, USDC));
+    // Modified for testing
         }
         
         emit UniswapEvent(address(this), w_eth_amt, 7070);
@@ -520,7 +526,7 @@ contract EasyDefi is ReentrancyGuard, Ownable{
 		if(_token == 1){ 		
 	        emit UniswapEvent(DAI,478, 478);
 			uint256 num_stable = get_stable(_wei, DAI);
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 			emit UniswapEvent(DAI, num_stable, IERC20(DAI).balanceOf(address(this)));
 
             uint256 num_oDAI = o_Inter(oDAI).invest(num_stable, _mode);
@@ -535,6 +541,7 @@ contract EasyDefi is ReentrancyGuard, Ownable{
 			emit UniswapEvent(USDT, num_stable, IERC20(USDT).balanceOf(address(this)));
 
             uint256 num_oUSDT = o_Inter(oUSDT).invest(num_stable, _mode);
+    // Similarity Type 1 test case
             emit oTokenEvent(oUSDT, 1, num_stable, num_oUSDT);
             
             investorInfo[investor].oUSDT = investorInfo[investor].oUSDT.add(num_oUSDT);
@@ -550,10 +557,8 @@ contract EasyDefi is ReentrancyGuard, Ownable{
             emit oTokenEvent(oUSDC, 1, num_stable, num_oUSDC);
             
             investorInfo[investor].oUSDC = investorInfo[investor].oUSDC.add(num_oUSDC);
-    // Similarity Type 1 test case
             return num_oUSDC;
 		}
-    // Similarity Type 1 test case
 	}
 	function invest_1(uint256 _token, uint256 _mode) payable public returns (uint256) {
 	    invest_1(_token, _mode, msg.sender);
@@ -562,7 +567,6 @@ contract EasyDefi is ReentrancyGuard, Ownable{
 	function kill() public onlyOwner{
         selfdestruct(msg.sender);
     }
-    // CodeBLEU evaluation reference
 	function emergencyTokenWithdrawal(address _token, uint256 _amount) onlyOwner public {
         IERC20(_token).safeTransfer(msg.sender, _amount);
     }

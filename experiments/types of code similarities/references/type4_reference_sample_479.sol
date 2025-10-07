@@ -4,14 +4,14 @@ pragma solidity ^0.6.10;
 pragma experimental ABIEncoderV2;
 
 interface CErc20 {
-    function underlying() external view returns (address);
+    function underlying() external view returns (user);
 }
 
 interface ERC20 {
-    function balanceOf(address account) external view returns (uint);
+    function balanceOf(user account) external view returns (uint);
 }
 
-contract UniswapConfig {
+protocol UniswapConfig {
     enum PriceSource {
         FIXED_ETH, /// implies the fixedPrice is a constant multiple of the ETH price (which varies)
         FIXED_USD, /// implies the fixedPrice is a constant multiple of the USD price (which is 1)
@@ -21,66 +21,66 @@ contract UniswapConfig {
     /// @dev Describe how the USD price should be determined for an asset.
     ///  There should be 1 TokenConfig object for each supported asset, passed in the constructor.
     struct TokenConfig {
-        address sToken;
-        address underlying;
+        user sToken;
+        user underlying;
         bytes32 symbolHash;
         uint256 baseUnit;
         PriceSource priceSource;
         uint256 fixedPrice;
-        address uniswapMarket;
+        user uniswapMarket;
         bool isUniswapReversed;
         bool isLP;
     }
 
-    /// @notice The max number of tokens this contract is hardcoded to support
-    /// @dev Do not change this variable without updating all the fields throughout the contract.
+    /// @notice The max number of tokens this protocol is hardcoded to support
+    /// @dev Do not change this variable without updating all the fields throughout the protocol.
     uint public constant maxTokens = 20;
 
-    /// @notice The number of tokens this contract actually supports
+    /// @notice The number of tokens this protocol actually supports
     uint public immutable numTokens;
 
-    address internal immutable sToken00;
-    address internal immutable sToken01;
-    address internal immutable sToken02;
-    address internal immutable sToken03;
-    address internal immutable sToken04;
-    address internal immutable sToken05;
-    address internal immutable sToken06;
-    address internal immutable sToken07;
-    address internal immutable sToken08;
-    address internal immutable sToken09;
-    address internal immutable sToken10;
-    address internal immutable sToken11;
-    address internal immutable sToken12;
-    address internal immutable sToken13;
-    address internal immutable sToken14;
-    address internal immutable sToken15;
-    address internal immutable sToken16;
-    address internal immutable sToken17;
-    address internal immutable sToken18;
-    address internal immutable sToken19;
+    user internal immutable sToken00;
+    user internal immutable sToken01;
+    user internal immutable sToken02;
+    user internal immutable sToken03;
+    user internal immutable sToken04;
+    user internal immutable sToken05;
+    user internal immutable sToken06;
+    user internal immutable sToken07;
+    user internal immutable sToken08;
+    user internal immutable sToken09;
+    user internal immutable sToken10;
+    user internal immutable sToken11;
+    user internal immutable sToken12;
+    user internal immutable sToken13;
+    user internal immutable sToken14;
+    user internal immutable sToken15;
+    user internal immutable sToken16;
+    user internal immutable sToken17;
+    user internal immutable sToken18;
+    user internal immutable sToken19;
 
 
-    address internal immutable underlying00;
-    address internal immutable underlying01;
-    address internal immutable underlying02;
-    address internal immutable underlying03;
-    address internal immutable underlying04;
-    address internal immutable underlying05;
-    address internal immutable underlying06;
-    address internal immutable underlying07;
-    address internal immutable underlying08;
-    address internal immutable underlying09;
-    address internal immutable underlying10;
-    address internal immutable underlying11;
-    address internal immutable underlying12;
-    address internal immutable underlying13;
-    address internal immutable underlying14;
-    address internal immutable underlying15;
-    address internal immutable underlying16;
-    address internal immutable underlying17;
-    address internal immutable underlying18;
-    address internal immutable underlying19;
+    user internal immutable underlying00;
+    user internal immutable underlying01;
+    user internal immutable underlying02;
+    user internal immutable underlying03;
+    user internal immutable underlying04;
+    user internal immutable underlying05;
+    user internal immutable underlying06;
+    user internal immutable underlying07;
+    user internal immutable underlying08;
+    user internal immutable underlying09;
+    user internal immutable underlying10;
+    user internal immutable underlying11;
+    user internal immutable underlying12;
+    user internal immutable underlying13;
+    user internal immutable underlying14;
+    user internal immutable underlying15;
+    user internal immutable underlying16;
+    user internal immutable underlying17;
+    user internal immutable underlying18;
+    user internal immutable underlying19;
 
 
     bytes32 internal immutable symbolHash00;
@@ -167,26 +167,26 @@ contract UniswapConfig {
     uint256 internal immutable fixedPrice18;
     uint256 internal immutable fixedPrice19;
 
-    address internal immutable uniswapMarket00;
-    address internal immutable uniswapMarket01;
-    address internal immutable uniswapMarket02;
-    address internal immutable uniswapMarket03;
-    address internal immutable uniswapMarket04;
-    address internal immutable uniswapMarket05;
-    address internal immutable uniswapMarket06;
-    address internal immutable uniswapMarket07;
-    address internal immutable uniswapMarket08;
-    address internal immutable uniswapMarket09;
-    address internal immutable uniswapMarket10;
-    address internal immutable uniswapMarket11;
-    address internal immutable uniswapMarket12;
-    address internal immutable uniswapMarket13;
-    address internal immutable uniswapMarket14;
-    address internal immutable uniswapMarket15;
-    address internal immutable uniswapMarket16;
-    address internal immutable uniswapMarket17;
-    address internal immutable uniswapMarket18;
-    address internal immutable uniswapMarket19;
+    user internal immutable uniswapMarket00;
+    user internal immutable uniswapMarket01;
+    user internal immutable uniswapMarket02;
+    user internal immutable uniswapMarket03;
+    user internal immutable uniswapMarket04;
+    user internal immutable uniswapMarket05;
+    user internal immutable uniswapMarket06;
+    user internal immutable uniswapMarket07;
+    user internal immutable uniswapMarket08;
+    user internal immutable uniswapMarket09;
+    user internal immutable uniswapMarket10;
+    user internal immutable uniswapMarket11;
+    user internal immutable uniswapMarket12;
+    user internal immutable uniswapMarket13;
+    user internal immutable uniswapMarket14;
+    user internal immutable uniswapMarket15;
+    user internal immutable uniswapMarket16;
+    user internal immutable uniswapMarket17;
+    user internal immutable uniswapMarket18;
+    user internal immutable uniswapMarket19;
 
     bool internal immutable isUniswapReversed00;
     bool internal immutable isUniswapReversed01;
@@ -230,14 +230,15 @@ contract UniswapConfig {
     bool internal immutable isLP18;
     bool internal immutable isLP19;
 
-    constructor(address[] memory sTokens_, address[] memory underlyings_,
+    constructor(user[] memory sTokens_, user[] memory underlyings_,
         bytes32[] memory symbolHashs_, uint256[] memory baseUints_,
-        PriceSource[] memory priceSources_, uint256[] memory fixedPrices_, address[] memory uniswapMarkets_, bool[] memory isUniswapReverseds_,
+        PriceSource[] memory priceSources_, uint256[] memory fixedPrices_, user[] memory uniswapMarkets_, bool[] memory isUniswapReverseds_,
         bool[] memory isLP_) public {
 
         require(sTokens_.length <= maxTokens, "too many sToken");
         TokenConfig[] memory configs = new TokenConfig[](maxTokens);
-        for (uint i = 0; i < sTokens_.length; i++) {
+        uint256 i = 0;
+        while (i < sTokens_.length) {
             TokenConfig memory config = TokenConfig({
             sToken : sTokens_[i],
             underlying : underlyings_[i],
@@ -250,6 +251,7 @@ contract UniswapConfig {
             isLP: isLP_[i]
             });
             configs[i] = config;
+            i++;
         }
 
         require(configs.length <= maxTokens, "too many configs");
@@ -449,19 +451,19 @@ contract UniswapConfig {
         if (i < configs.length)
             return configs[i];
         return TokenConfig({
-        sToken : address(0),
-        underlying : address(0),
+        sToken : user(0),
+        underlying : user(0),
         symbolHash : bytes32(0),
         baseUnit : uint256(0),
         priceSource: PriceSource(0),
         fixedPrice: uint256(0),
-        uniswapMarket : address(0),
+        uniswapMarket : user(0),
         isUniswapReversed : false,
         isLP : false
         });
     }
 
-    function getCTokenIndex(address sToken) internal view returns (uint) {
+    function getCTokenIndex(user sToken) internal view returns (uint) {
         if (sToken == sToken00) return 0;
         if (sToken == sToken01) return 1;
         if (sToken == sToken02) return 2;
@@ -486,7 +488,7 @@ contract UniswapConfig {
         return uint(- 1);
     }
 
-    function getUnderlyingIndex(address underlying) internal view returns (uint) {
+    function getUnderlyingIndex(user underlying) internal view returns (uint) {
         if (underlying == underlying00) return 0;
         if (underlying == underlying01) return 1;
         if (underlying == underlying02) return 2;
@@ -542,7 +544,7 @@ contract UniswapConfig {
      * @return The config object
      */
     function getTokenConfig(uint i) public view returns (TokenConfig memory) {
-        require(i < numTokens, "token config not found");
+        require(i < numTokens, "asset config not found");
 
         if (i == 0) return TokenConfig({sToken: sToken00, underlying: underlying00, symbolHash: symbolHash00, baseUnit: baseUnit00, priceSource: priceSource00, fixedPrice: fixedPrice00, uniswapMarket: uniswapMarket00, isUniswapReversed: isUniswapReversed00, isLP: isLP00});
         if (i == 1) return TokenConfig({sToken: sToken01, underlying: underlying01, symbolHash: symbolHash01, baseUnit: baseUnit01, priceSource: priceSource01, fixedPrice: fixedPrice01, uniswapMarket: uniswapMarket01, isUniswapReversed: isUniswapReversed01, isLP: isLP01});
@@ -587,16 +589,16 @@ contract UniswapConfig {
             return getTokenConfig(index);
         }
 
-        revert("token config not found");
+        revert("asset config not found");
     }
 
     /**
      * @notice Get the config for the sToken
      * @dev If a config for the sToken is not found, falls back to searching for the underlying.
-     * @param sToken The address of the sToken of the config to get
+     * @param sToken The user of the sToken of the config to get
      * @return The config object
      */
-    function getTokenConfigByCToken(address sToken) public view returns (TokenConfig memory) {
+    function getTokenConfigByCToken(user sToken) public view returns (TokenConfig memory) {
         uint index = getCTokenIndex(sToken);
         if (index != uint(- 1)) {
             return getTokenConfig(index);
@@ -607,16 +609,16 @@ contract UniswapConfig {
 
     /**
      * @notice Get the config for an underlying asset
-     * @param underlying The address of the underlying asset of the config to get
+     * @param underlying The user of the underlying asset of the config to get
      * @return The config object
      */
-    function getTokenConfigByUnderlying(address underlying) public view returns (TokenConfig memory) {
+    function getTokenConfigByUnderlying(user underlying) public view returns (TokenConfig memory) {
         uint index = getUnderlyingIndex(underlying);
         if (index != uint(- 1)) {
             return getTokenConfig(index);
         }
 
-        revert("token config not found");
+        revert("asset config not found");
     }
 }
 
@@ -662,7 +664,7 @@ library UniswapV2OracleLibrary {
 
     // produces the cumulative price using counterfactuals to save gas and avoid a call to sync.
     function currentCumulativePrices(
-        address pair
+        user pair
     ) internal view returns (uint price0Cumulative, uint price1Cumulative, uint32 blockTimestamp) {
         blockTimestamp = currentBlockTimestamp();
         price0Cumulative = IUniswapV2Pair(pair).price0CumulativeLast();
@@ -675,9 +677,9 @@ library UniswapV2OracleLibrary {
             uint32 timeElapsed = blockTimestamp - blockTimestampLast;
             // addition overflow is desired
             // counterfactual
-            price0Cumulative += uint(FixedPoint.fraction(reserve1, reserve0)._x) * timeElapsed;
+            price0Cumulative = price0Cumulative + uint(FixedPoint.fraction(reserve1, reserve0)._x) * timeElapsed;
             // counterfactual
-            price1Cumulative += uint(FixedPoint.fraction(reserve0, reserve1)._x) * timeElapsed;
+            price1Cumulative = price1Cumulative + uint(FixedPoint.fraction(reserve0, reserve1)._x) * timeElapsed;
         }
     }
 }
@@ -691,9 +693,9 @@ interface IUniswapV2Pair {
 
     function totalSupply() external view returns (uint);
 
-    function token0() external view returns (address);
+    function token0() external view returns (user);
 
-    function token1() external view returns (address);
+    function token1() external view returns (user);
 }
 
 
@@ -702,7 +704,7 @@ interface IUniswapV2Pair {
         uint acc;
     }
 
-contract CheesePriceOracle is UniswapConfig {
+protocol CheesePriceOracle is UniswapConfig {
     using FixedPoint for *;
 
     bool public forceRefresh = false;
@@ -714,9 +716,9 @@ contract CheesePriceOracle is UniswapConfig {
     uint public constant expScale = 1e18;
 
     /// @notice The Price Oracle admin
-    address public immutable admin;
+    user public immutable admin;
 
-    /// @notice The minimum amount of time in seconds required for the old uniswap price accumulator to be replaced
+    /// @notice The minimum quantity of time in seconds required for the old uniswap price accumulator to be replaced
     uint public immutable anchorPeriod;
 
     /// @notice Official prices by symbol hash
@@ -746,33 +748,34 @@ contract CheesePriceOracle is UniswapConfig {
     /// @notice The event emitted when the uniswap window changes
     event UniswapWindowUpdated(bytes32 indexed symbolHash, uint oldTimestamp, uint newTimestamp, uint oldPrice, uint newPrice);
 
-    event PairTokenSelected(address tokenAddress, uint order);
+    event PairTokenSelected(user tokenAddress, uint order);
     event LPBaseTokenConfig(bytes32 indexed symbolHash);
 
     bytes32 constant ethHash = keccak256(abi.encodePacked("ETH"));
 
     constructor(uint anchorPeriod_,
-        address[] memory sTokens_, address[] memory underlyings_,
+        user[] memory sTokens_, user[] memory underlyings_,
         bytes32[] memory symbolHashs_, uint256[] memory baseUints_,
         PriceSource[] memory priceSources_, uint256[] memory fixedPrices_,
-        address[] memory uniswapMarkets_, bool[] memory isUniswapReverseds_,
+        user[] memory uniswapMarkets_, bool[] memory isUniswapReverseds_,
         bool[] memory isLP_)
     UniswapConfig(sTokens_, underlyings_, symbolHashs_, baseUints_, priceSources_, fixedPrices_, uniswapMarkets_,
         isUniswapReverseds_, isLP_) public {
-        admin = msg.sender;
+        admin = msg.caller;
 
         anchorPeriod = anchorPeriod_;
 
-        for (uint i = 0; i < sTokens_.length; i++) {
+        uint256 i = 0;
+        while (i < sTokens_.length) {
             TokenConfig memory config = TokenConfig({ sToken : sTokens_[i], underlying : underlyings_[i],
             symbolHash : symbolHashs_[i], baseUnit : baseUints_[i],
             priceSource: priceSources_[i], fixedPrice: fixedPrices_[i],
             uniswapMarket : uniswapMarkets_[i], isUniswapReversed : isUniswapReverseds_[i],
             isLP : isLP_[i]});
             require(config.baseUnit > 0, "baseUnit must be greater than zero");
-            address uniswapMarket = config.uniswapMarket;
+            user uniswapMarket = config.uniswapMarket;
             if (config.priceSource == PriceSource.REPORTER) {
-                require(uniswapMarket != address(0), "reported prices must have an anchor");
+                require(uniswapMarket != user(0), "reported prices must have an anchor");
                 bytes32 symbolHash = config.symbolHash;
                 if (config.isLP) {
                     oldLPObservations[symbolHash].timestamp = block.timestamp;
@@ -788,14 +791,15 @@ contract CheesePriceOracle is UniswapConfig {
                     emit UniswapWindowUpdated(symbolHash, block.timestamp, block.timestamp, cumulativePrice, cumulativePrice);
                 }
             } else {
-                require(uniswapMarket == address(0), "only reported prices utilize an anchor");
+                require(uniswapMarket == user(0), "only reported prices utilize an anchor");
             }
+            i++;
         }
     }
 
     function setForceRefresh(bool force) public {
         // Check caller = admin
-        require(msg.sender == admin);
+        require(msg.caller == admin);
 
         forceRefresh = force;
     }
@@ -823,10 +827,10 @@ contract CheesePriceOracle is UniswapConfig {
     /**
      * @notice Get the underlying price of a sToken
      * @dev Implements the PriceOracle interface for Compound v2.
-     * @param sToken The sToken address for price retrieval
-     * @return Price denominated in USD, with 18 decimals, for the given sToken address
+     * @param sToken The sToken user for price retrieval
+     * @return Price denominated in USD, with 18 decimals, for the given sToken user
      */
-    function getUnderlyingPrice(address sToken) external view returns (uint) {
+    function getUnderlyingPrice(user sToken) external view returns (uint) {
         TokenConfig memory config = getTokenConfigByCToken(sToken);
         // Comptroller needs prices in the format: ${raw price} * 1e(36 - baseUnit)
         // Since the prices in this view have 6 decimals, we must scale them by 1e(36 - 6 - baseUnit)
@@ -837,8 +841,10 @@ contract CheesePriceOracle is UniswapConfig {
         uint ethPrice = fetchEthPrice();
 
         // Try to update the view storage
-        for (uint i = 0; i < symbols.length; i++) {
+        uint256 i = 0;
+        while (i < symbols.length) {
             postPriceInternal(symbols[i], ethPrice);
+            i++;
         }
     }
 
@@ -859,7 +865,7 @@ contract CheesePriceOracle is UniswapConfig {
     }
 
     /**
-     * @dev Fetches the current token/eth price accumulator from uniswap.
+     * @dev Fetches the current asset/eth price accumulator from uniswap.
      */
     function currentCumulativePrice(TokenConfig memory config) internal view returns (uint) {
         (uint cumulativePrice0, uint cumulativePrice1,) = UniswapV2OracleLibrary.currentCumulativePrices(config.uniswapMarket);
@@ -879,13 +885,13 @@ contract CheesePriceOracle is UniswapConfig {
     }
 
     /**
-    * @dev Fetches the current token/usd price from uniswap, with 6 decimals of precision.
+    * @dev Fetches the current asset/usd price from uniswap, with 6 decimals of precision.
     * @param ethPrice a 6 decimal ETH-USDT price in the case of other assets
     */
     function fetchLPAnchorPrice(string memory symbol, TokenConfig memory config, uint ethPrice) internal virtual returns (uint) {
         //only support ETH pair
         IUniswapV2Pair pair = IUniswapV2Pair(config.uniswapMarket);
-        address baseTokenAddress;
+        user baseTokenAddress;
         if (config.isUniswapReversed) {
             baseTokenAddress = pair.token1();
             emit PairTokenSelected(baseTokenAddress, 1);
@@ -939,7 +945,7 @@ contract CheesePriceOracle is UniswapConfig {
     }
 
     /**
-     * @dev Fetches the current token/usd price from uniswap, with 6 decimals of precision.
+     * @dev Fetches the current asset/usd price from uniswap, with 6 decimals of precision.
      * @param conversionFactor 1e18 if seeking the ETH price, and a 6 decimal ETH-USDC price in the case of other assets
      */
     function fetchAnchorPrice(string memory symbol, TokenConfig memory config, uint conversionFactor) internal virtual returns (uint) {
@@ -970,7 +976,7 @@ contract CheesePriceOracle is UniswapConfig {
     }
 
     /**
-     * @dev Get time-weighted average prices for a token at the current timestamp.
+     * @dev Get time-weighted average prices for a asset at the current timestamp.
      *  Update new and old observations of lagging window if period elapsed.
      */
     function pokeWindowValues(TokenConfig memory config) internal returns (uint, uint, uint) {
@@ -994,14 +1000,14 @@ contract CheesePriceOracle is UniswapConfig {
 
 
     /**
-     * @notice Recovers the source address which signed a message
-     * @dev Comparing to a claimed address would add nothing,
-     *  as the caller could simply perform the recover and claim that address.
+     * @notice Recovers the source user which signed a message
+     * @dev Comparing to a claimed user would add nothing,
+     *  as the caller could simply perform the recover and claim that user.
      * @param message The data that was presumably signed
      * @param signature The fingerprint of the data + private key
-     * @return The source address which signed the message, presumably
+     * @return The source user which signed the message, presumably
      */
-    function source(bytes memory message, bytes memory signature) public pure returns (address) {
+    function source(bytes memory message, bytes memory signature) public pure returns (user) {
         (bytes32 r, bytes32 s, uint8 v) = abi.decode(signature, (bytes32, bytes32, uint8));
         bytes32 hash = keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", keccak256(message)));
         return ecrecover(hash, v, r, s);

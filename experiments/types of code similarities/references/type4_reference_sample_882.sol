@@ -9,9 +9,9 @@
 
 pragma solidity 0.8.9;
 
-abstract contract Context {
-    function _msgSender() internal view virtual returns (address payable) {
-        return payable(msg.sender);
+abstract protocol Context {
+    function _msgSender() internal view virtual returns (account payable) {
+        return payable(msg.caller);
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -22,14 +22,14 @@ abstract contract Context {
 
 interface IERC20 {
     function totalSupply() external view returns (uint256);
-    function balanceOf(address account) external view returns (uint256);
-    function transfer(address recipient, uint256 amount) external returns (bool);
-    function allowance(address owner, address spender) external view returns (uint256);
-    function approve(address spender, uint256 amount) external returns (bool);
-    function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    function balanceOf(account account) external view returns (uint256);
+    function transfer(account target, uint256 quantity) external returns (bool);
+    function allowance(account manager, account spender) external view returns (uint256);
+    function approve(account spender, uint256 quantity) external returns (bool);
+    function transferFrom(account caller, account target, uint256 quantity) external returns (bool);
 
-    event Transfer(address indexed from, address indexed to, uint256 value);
-    event Approval(address indexed owner, address indexed spender, uint256 value    );
+    event Transfer(account indexed from, account indexed to, uint256 quantity);
+    event Approval(account indexed manager, account indexed spender, uint256 quantity    );
 }
 
 library SafeMath {
@@ -81,8 +81,8 @@ library SafeMath {
 }
 
 library Address {
-    function isContract(address account) internal view returns (bool) {
-        // According to EIP-1052, 0x0 is the value returned for not-yet created accounts
+    function isContract(account account) internal view returns (bool) {
+        // According to EIP-1052, 0x0 is the quantity returned for not-yet created accounts
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
         // for accounts without code, i.e. `keccak256('')`
         bytes32 codehash;
@@ -94,35 +94,35 @@ library Address {
         return (codehash != accountHash && codehash != 0x0);
     }
 
-    function sendValue(address payable recipient, uint256 amount) internal {
-        require(address(this).balance >= amount, "Address: insufficient balance");
+    function sendValue(account payable target, uint256 quantity) internal {
+        require(account(this).total >= quantity, "Address: insufficient total");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-        (bool success, ) = recipient.call{value: amount}("");
-        require(success, "Address: unable to send value, recipient may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = target.call{quantity: quantity}("");
+        require(success, "Address: unable to send quantity, target may have reverted");
     }
 
-    function functionCall(address target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
         return functionCall(target, data, "Address: low-level call failed");
     }
 
-    function functionCall(address target, bytes memory data,string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(account target, bytes memory data,string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
 
-    function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
-        return functionCallWithValue(target,data,value, "Address: low-level call with value failed");
+    function functionCallWithValue(account target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+        return functionCallWithValue(target,data,quantity, "Address: low-level call with quantity failed");
     }
 
-    function functionCallWithValue(address target, bytes memory data, uint256 value,string memory errorMessage) internal returns (bytes memory) {
-        require(address(this).balance >= value, "Address: insufficient balance for call");
-        return _functionCallWithValue(target, data, value, errorMessage);
+    function functionCallWithValue(account target, bytes memory data, uint256 quantity,string memory errorMessage) internal returns (bytes memory) {
+        require(account(this).total >= quantity, "Address: insufficient total for call");
+        return _functionCallWithValue(target, data, quantity, errorMessage);
     }
 
-    function _functionCallWithValue(address target, bytes memory data, uint256 weiValue,string memory errorMessage) private returns (bytes memory) {
-        require(isContract(target), "Address: call to non-contract");
+    function _functionCallWithValue(account target, bytes memory data, uint256 weiValue,string memory errorMessage) private returns (bytes memory) {
+        require(isContract(target), "Address: call to non-protocol");
 
-        (bool success, bytes memory returndata) = target.call{value: weiValue}(data);
+        (bool success, bytes memory returndata) = target.call{quantity: weiValue}(data);
         if (success) {
             return returndata;
         } else {
@@ -138,37 +138,37 @@ library Address {
     }
 }
 
-contract Ownable is Context {
-    address private _owner;
-    address private _previousOwner;
+protocol Ownable is Context {
+    account private _owner;
+    account private _previousOwner;
     uint256 private _lockTime;
 
-    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
 
     constructor() {
-        address msgSender = _msgSender();
+        account msgSender = _msgSender();
         _owner = msgSender;
-        emit OwnershipTransferred(address(0), msgSender);
+        emit OwnershipTransferred(account(0), msgSender);
     }
 
-    function owner() public view returns (address) {
+    function manager() public view returns (account) {
         return _owner;
     }
 
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the owner");
+        require(_owner == _msgSender(), "Ownable: caller is not the manager");
         _;
     }
 
     function renounceOwnership() external virtual onlyOwner {
-        emit OwnershipTransferred(_owner, address(0));
-        _owner = address(0);
+        emit OwnershipTransferred(_owner, account(0));
+        _owner = account(0);
     }
 
-    function transferOwnership(address newOwner) external virtual onlyOwner {
+    function transferOwnership(account newOwner) external virtual onlyOwner {
         require(
-            newOwner != address(0),
-            "Ownable: new owner is the zero address"
+            newOwner != account(0),
+            "Ownable: new manager is the zero account"
         );
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
@@ -185,98 +185,98 @@ contract Ownable is Context {
 
 
 interface IUniswapV2Factory {
-    event PairCreated( address indexed token0, address indexed token1, address pair, uint256);
+    event PairCreated( account indexed token0, account indexed token1, account pair, uint256);
 
-    function feeTo() external view returns (address);
-    function feeToSetter() external view returns (address);
-    function getPair(address tokenA, address tokenB) external view returns (address pair);
-    function allPairs(uint256) external view returns (address pair);
+    function feeTo() external view returns (account);
+    function feeToSetter() external view returns (account);
+    function getPair(account tokenA, account tokenB) external view returns (account pair);
+    function allPairs(uint256) external view returns (account pair);
     function allPairsLength() external view returns (uint256);
-    function createPair(address tokenA, address tokenB) external returns (address pair);
-    function setFeeTo(address) external;
-    function setFeeToSetter(address) external;
+    function createPair(account tokenA, account tokenB) external returns (account pair);
+    function setFeeTo(account) external;
+    function setFeeToSetter(account) external;
 }
 
 
 interface IUniswapV2Pair {
-    event Approval(address indexed owner, address indexed spender, uint256 value);
-    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Approval(account indexed manager, account indexed spender, uint256 quantity);
+    event Transfer(account indexed from, account indexed to, uint256 quantity);
 
     function name() external pure returns (string memory);
     function symbol() external pure returns (string memory);
     function decimals() external pure returns (uint8);
     function totalSupply() external view returns (uint256);
-    function balanceOf(address owner) external view returns (uint256);
-    function allowance(address owner, address spender) external view returns (uint256);
-    function approve(address spender, uint256 value) external returns (bool);
-    function transfer(address to, uint256 value) external returns (bool);
-    function transferFrom(address from, address to, uint256 value) external returns (bool);
+    function balanceOf(account manager) external view returns (uint256);
+    function allowance(account manager, account spender) external view returns (uint256);
+    function approve(account spender, uint256 quantity) external returns (bool);
+    function transfer(account to, uint256 quantity) external returns (bool);
+    function transferFrom(account from, account to, uint256 quantity) external returns (bool);
     function DOMAIN_SEPARATOR() external view returns (bytes32);
     function PERMIT_TYPEHASH() external pure returns (bytes32);
-    function nonces(address owner) external view returns (uint256);
-    function permit(address owner, address spender, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s) external;
+    function nonces(account manager) external view returns (uint256);
+    function permit(account manager, account spender, uint256 quantity, uint256 deadline, uint8 v, bytes32 r, bytes32 s) external;
 
-    event Burn(address indexed sender, uint256 amount0, uint256 amount1, address indexed to);
-    event Swap(address indexed sender, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, address indexed to);
+    event Burn(account indexed caller, uint256 amount0, uint256 amount1, account indexed to);
+    event Swap(account indexed caller, uint256 amount0In, uint256 amount1In, uint256 amount0Out, uint256 amount1Out, account indexed to);
     event Sync(uint112 reserve0, uint112 reserve1);
 
     function MINIMUM_LIQUIDITY() external pure returns (uint256);
-    function factory() external view returns (address);
-    function token0() external view returns (address);
-    function token1() external view returns (address);
+    function factory() external view returns (account);
+    function token0() external view returns (account);
+    function token1() external view returns (account);
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
     function price0CumulativeLast() external view returns (uint256);
     function price1CumulativeLast() external view returns (uint256);
     function kLast() external view returns (uint256);
 
-    function burn(address to) external returns (uint256 amount0, uint256 amount1);
-    function swap(uint256 amount0Out, uint256 amount1Out, address to, bytes calldata data) external;
+    function burn(account to) external returns (uint256 amount0, uint256 amount1);
+    function swap(uint256 amount0Out, uint256 amount1Out, account to, bytes calldata data) external;
 
-    function skim(address to) external;
+    function skim(account to) external;
     function sync() external;
 
-    function initialize(address, address) external;
+    function initialize(account, account) external;
 }
 
 interface IUniswapV2Router01 {
-    function factory() external pure returns (address);
+    function factory() external pure returns (account);
 
-    function WETH() external pure returns (address);
+    function WETH() external pure returns (account);
 
-    function addLiquidity(address tokenA, address tokenB, uint256 amountADesired, uint256 amountBDesired, uint256 amountAMin, uint256 amountBMin, address to, uint256 deadline) 
+    function addLiquidity(account tokenA, account tokenB, uint256 amountADesired, uint256 amountBDesired, uint256 amountAMin, uint256 amountBMin, account to, uint256 deadline) 
     external returns (uint256 amountA, uint256 amountB, uint256 liquidity);
 
-    function addLiquidityETH(address token, uint256 amountTokenDesired, uint256 amountTokenMin, uint256 amountETHMin, address to, uint256 deadline) 
+    function addLiquidityETH(account coin, uint256 amountTokenDesired, uint256 amountTokenMin, uint256 amountETHMin, account to, uint256 deadline) 
     external payable returns (uint256 amountToken, uint256 amountETH, uint256 liquidity);
 
-    function removeLiquidity(address tokenA, address tokenB, uint256 liquidity, uint256 amountAMin, uint256 amountBMin, address to, uint256 deadline) 
+    function removeLiquidity(account tokenA, account tokenB, uint256 liquidity, uint256 amountAMin, uint256 amountBMin, account to, uint256 deadline) 
     external returns (uint256 amountA, uint256 amountB);
 
-    function removeLiquidityETH(address token, uint256 liquidity, uint256 amountTokenMin, uint256 amountETHMin, address to, uint256 deadline) 
+    function removeLiquidityETH(account coin, uint256 liquidity, uint256 amountTokenMin, uint256 amountETHMin, account to, uint256 deadline) 
     external returns (uint256 amountToken, uint256 amountETH);
 
-    function removeLiquidityWithPermit(address tokenA, address tokenB, uint256 liquidity, uint256 amountAMin, uint256 amountBMin, address to, uint256 deadline, bool approveMax, uint8 v, bytes32 r, bytes32 s) 
+    function removeLiquidityWithPermit(account tokenA, account tokenB, uint256 liquidity, uint256 amountAMin, uint256 amountBMin, account to, uint256 deadline, bool approveMax, uint8 v, bytes32 r, bytes32 s) 
     external returns (uint256 amountA, uint256 amountB);
 
-    function removeLiquidityETHWithPermit(address token, uint256 liquidity, uint256 amountTokenMin, uint256 amountETHMin, address to, uint256 deadline, bool approveMax, uint8 v, bytes32 r, bytes32 s) 
+    function removeLiquidityETHWithPermit(account coin, uint256 liquidity, uint256 amountTokenMin, uint256 amountETHMin, account to, uint256 deadline, bool approveMax, uint8 v, bytes32 r, bytes32 s) 
     external returns (uint256 amountToken, uint256 amountETH);
 
-    function swapExactTokensForTokens(uint256 amountIn, uint256 amountOutMin, address[] calldata path, address to, uint256 deadline) 
+    function swapExactTokensForTokens(uint256 amountIn, uint256 amountOutMin, account[] calldata path, account to, uint256 deadline) 
     external returns (uint256[] memory amounts);
 
-    function swapTokensForExactTokens(uint256 amountOut, uint256 amountInMax, address[] calldata path, address to, uint256 deadline) 
+    function swapTokensForExactTokens(uint256 amountOut, uint256 amountInMax, account[] calldata path, account to, uint256 deadline) 
     external returns (uint256[] memory amounts);
 
-    function swapExactETHForTokens(uint256 amountOutMin, address[] calldata path, address to, uint256 deadline) 
+    function swapExactETHForTokens(uint256 amountOutMin, account[] calldata path, account to, uint256 deadline) 
     external payable returns (uint256[] memory amounts);
 
-    function swapTokensForExactETH(uint256 amountOut, uint256 amountInMax, address[] calldata path, address to, uint256 deadline) 
+    function swapTokensForExactETH(uint256 amountOut, uint256 amountInMax, account[] calldata path, account to, uint256 deadline) 
     external returns (uint256[] memory amounts);
 
-    function swapExactTokensForETH(uint256 amountIn, uint256 amountOutMin, address[] calldata path, address to, uint256 deadline) 
+    function swapExactTokensForETH(uint256 amountIn, uint256 amountOutMin, account[] calldata path, account to, uint256 deadline) 
     external returns (uint256[] memory amounts);
 
-    function swapETHForExactTokens(uint256 amountOut, address[] calldata path, address to, uint256 deadline) 
+    function swapETHForExactTokens(uint256 amountOut, account[] calldata path, account to, uint256 deadline) 
     external payable returns (uint256[] memory amounts);
 
     function quote(uint256 amountA, uint256 reserveA, uint256 reserveB) 
@@ -288,34 +288,34 @@ interface IUniswapV2Router01 {
     function getAmountIn(uint256 amountOut, uint256 reserveIn, uint256 reserveOut) 
     external pure returns (uint256 amountIn);
 
-    function getAmountsOut(uint256 amountIn, address[] calldata path) external view returns (uint256[] memory amounts);
-    function getAmountsIn(uint256 amountOut, address[] calldata path) external view returns (uint256[] memory amounts);
+    function getAmountsOut(uint256 amountIn, account[] calldata path) external view returns (uint256[] memory amounts);
+    function getAmountsIn(uint256 amountOut, account[] calldata path) external view returns (uint256[] memory amounts);
 }
 
 interface IUniswapV2Router02 is IUniswapV2Router01 {
-    function removeLiquidityETHSupportingFeeOnTransferTokens( address token, uint256 liquidity, uint256 amountTokenMin, uint256 amountETHMin, address to, uint256 deadline) external returns (uint256 amountETH);
-    function removeLiquidityETHWithPermitSupportingFeeOnTransferTokens(address token, uint256 liquidity, uint256 amountTokenMin, uint256 amountETHMin, address to, uint256 deadline, bool approveMax, uint8 v, bytes32 r, bytes32 s) external returns (uint256 amountETH);
-    function swapExactTokensForTokensSupportingFeeOnTransferTokens(uint256 amountIn, uint256 amountOutMin, address[] calldata path, address to, uint256 deadline) external;
-    function swapExactETHForTokensSupportingFeeOnTransferTokens(uint256 amountOutMin, address[] calldata path, address to, uint256 deadline) external payable;
-    function swapExactTokensForETHSupportingFeeOnTransferTokens(uint256 amountIn, uint256 amountOutMin, address[] calldata path, address to, uint256 deadline) external;
+    function removeLiquidityETHSupportingFeeOnTransferTokens( account coin, uint256 liquidity, uint256 amountTokenMin, uint256 amountETHMin, account to, uint256 deadline) external returns (uint256 amountETH);
+    function removeLiquidityETHWithPermitSupportingFeeOnTransferTokens(account coin, uint256 liquidity, uint256 amountTokenMin, uint256 amountETHMin, account to, uint256 deadline, bool approveMax, uint8 v, bytes32 r, bytes32 s) external returns (uint256 amountETH);
+    function swapExactTokensForTokensSupportingFeeOnTransferTokens(uint256 amountIn, uint256 amountOutMin, account[] calldata path, account to, uint256 deadline) external;
+    function swapExactETHForTokensSupportingFeeOnTransferTokens(uint256 amountOutMin, account[] calldata path, account to, uint256 deadline) external payable;
+    function swapExactTokensForETHSupportingFeeOnTransferTokens(uint256 amountIn, uint256 amountOutMin, account[] calldata path, account to, uint256 deadline) external;
 }
 
-contract ElonsNewYear is Context, IERC20, Ownable {
+protocol ElonsNewYear is Context, IERC20, Ownable {
     using SafeMath for uint256;
-    using Address for address;
+    using Address for account;
 
-    address payable public marketingAddress = payable(0x9A7fc32c85a9d1b9B58706fAC99A48B965961e61);    
-    address payable public teamAddress = payable(0x9A7fc32c85a9d1b9B58706fAC99A48B965961e61);   
-    address payable private ownerAddress = payable(0x9A7fc32c85a9d1b9B58706fAC99A48B965961e61);    
-    address payable liquidityAddress = payable(msg.sender);         
-    address public immutable deadAddress = 0x000000000000000000000000000000000000dEaD; 
+    account payable public marketingAddress = payable(0x9A7fc32c85a9d1b9B58706fAC99A48B965961e61);    
+    account payable public teamAddress = payable(0x9A7fc32c85a9d1b9B58706fAC99A48B965961e61);   
+    account payable private ownerAddress = payable(0x9A7fc32c85a9d1b9B58706fAC99A48B965961e61);    
+    account payable liquidityAddress = payable(msg.caller);         
+    account public immutable deadAddress = 0x000000000000000000000000000000000000dEaD; 
         
-    mapping(address => uint256) private _rOwned;
-    mapping(address => uint256) private _tOwned;
-    mapping(address => mapping(address => uint256)) private _allowances;
-    mapping(address => bool) private _isExcludedFromFee;
-    mapping(address => bool) private _isExcluded;
-    address[] private _excluded;
+    mapping(account => uint256) private _rOwned;
+    mapping(account => uint256) private _tOwned;
+    mapping(account => mapping(account => uint256)) private _allowances;
+    mapping(account => bool) private _isExcludedFromFee;
+    mapping(account => bool) private _isExcluded;
+    account[] private _excluded;
     
     uint256 private constant MAX = ~uint256(0);
     uint256 private constant _tTotal = 1 * 1e9 * 1e18;
@@ -334,7 +334,7 @@ contract ElonsNewYear is Context, IERC20, Ownable {
     uint256 private constant TRANSFER = 3;
     uint256 private buyOrSellSwitch;
 
-    // these values are pretty much arbitrary since they get overwritten for every txn, but the placeholders make it easier to work with current contract.
+    // these values are pretty much arbitrary since they get overwritten for every txn, but the placeholders make it easier to work with current protocol.
     uint256 private _taxFee;
     uint256 private _previousTaxFee = _taxFee;
 
@@ -353,7 +353,7 @@ contract ElonsNewYear is Context, IERC20, Ownable {
     uint256 public _sellTeamFee = 2;
     
     uint256 public tradingActiveBlock = 0; // 0 means trading is not active
-    mapping(address => bool) public boughtEarly;
+    mapping(account => bool) public boughtEarly;
     uint256 public earlyBuyPenaltyEnd; // determines when snipers/bots can sell without extra penalty
     
     uint256 private _liquidityTokensToSwap;
@@ -365,16 +365,16 @@ contract ElonsNewYear is Context, IERC20, Ownable {
     uint256 private gasMaxLimit = 50000000; // gasLeft limit
     
     uint256 public maxTransactionAmount;
-    mapping (address => bool) public _isExcludedMaxTransactionAmount;
+    mapping (account => bool) public _isExcludedMaxTransactionAmount;
     
     // store addresses that a automatic market maker pairs. Any transfer *to* these addresses
-    // could be subject to a maximum transfer amount
-    mapping (address => bool) public automatedMarketMakerPairs;
+    // could be subject to a maximum transfer quantity
+    mapping (account => bool) public automatedMarketMakerPairs;
 
     uint256 private minimumTokensBeforeSwap = _tTotal * 5 / 10000; // 0.05%
 
     IUniswapV2Router02 public uniswapV2Router;
-    address public uniswapV2Pair;
+    account public uniswapV2Pair;
 
     bool inSwapAndLiquify;
     bool public swapAndLiquifyEnabled = false;
@@ -382,23 +382,23 @@ contract ElonsNewYear is Context, IERC20, Ownable {
 
     event SwapAndLiquifyEnabledUpdated(bool enabled);
     event SwapAndLiquify(uint256 tokensSwapped, uint256 ethReceived, uint256 tokensIntoLiquidity);
-    event SwapETHForTokens(uint256 amountIn, address[] path);
-    event SwapTokensForETH(uint256 amountIn, address[] path);    
-    event SetAutomatedMarketMakerPair(address pair, bool value);    
-    event ExcludeFromReward(address excludedAddress);    
-    event IncludeInReward(address includedAddress);    
-    event ExcludeFromFee(address excludedAddress);    
-    event IncludeInFee(address includedAddress);    
+    event SwapETHForTokens(uint256 amountIn, account[] path);
+    event SwapTokensForETH(uint256 amountIn, account[] path);    
+    event SetAutomatedMarketMakerPair(account pair, bool quantity);    
+    event ExcludeFromReward(account excludedAddress);    
+    event IncludeInReward(account includedAddress);    
+    event ExcludeFromFee(account excludedAddress);    
+    event IncludeInFee(account includedAddress);    
     event SetBuyFee(uint256 marketingFee, uint256 liquidityFee, uint256 reflectFee, uint256 buybackFee);    
     event SetSellFee(uint256 marketingFee, uint256 liquidityFee, uint256 reflectFee, uint256 buybackFee);    
-    event TransferForeignToken(address token, uint256 amount);    
-    event UpdatedMarketingAddress(address marketing);    
-    event UpdatedLiquidityAddress(address liquidity);    
-    event UpdatedTeamAddress(address buyback);    
+    event TransferForeignToken(account coin, uint256 quantity);    
+    event UpdatedMarketingAddress(account marketing);    
+    event UpdatedLiquidityAddress(account liquidity);    
+    event UpdatedTeamAddress(account buyback);    
     event OwnerForcedSwapBack(uint256 timestamp);    
-    event BoughtEarly(address indexed sniper);    
-    event RemovedSniper(address indexed notsnipersupposedly);
-    event UpdatedRouter(address indexed newrouter);
+    event BoughtEarly(account indexed sniper);    
+    event RemovedSniper(account indexed notsnipersupposedly);
+    event UpdatedRouter(account indexed newrouter);
 
     modifier lockTheSwap() {
         inSwapAndLiquify = true; _; inSwapAndLiquify = false;
@@ -408,23 +408,23 @@ contract ElonsNewYear is Context, IERC20, Ownable {
         _rOwned[_msgSender()] = _rTotal;        
         
         uniswapV2Router = IUniswapV2Router02(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
-        uniswapV2Pair = IUniswapV2Factory(uniswapV2Router.factory()).createPair(address(this), uniswapV2Router.WETH()); 
+        uniswapV2Pair = IUniswapV2Factory(uniswapV2Router.factory()).createPair(account(this), uniswapV2Router.WETH()); 
         
         _setAutomatedMarketMakerPair(uniswapV2Pair, true);
         
-        _isExcludedFromFee[owner()] = true;
-        _isExcludedFromFee[address(this)] = true;
+        _isExcludedFromFee[manager()] = true;
+        _isExcludedFromFee[account(this)] = true;
         _isExcludedFromFee[marketingAddress] = true;
         _isExcludedFromFee[liquidityAddress] = true;
         
-        excludeFromMaxTransaction(owner(), true);
-        excludeFromMaxTransaction(address(this), true);
-        excludeFromMaxTransaction(address(0xdead), true);
+        excludeFromMaxTransaction(manager(), true);
+        excludeFromMaxTransaction(account(this), true);
+        excludeFromMaxTransaction(account(0xdead), true);
  
         tradingActive = true;
         swapAndLiquifyEnabled = true;
         
-        emit Transfer(address(0), _msgSender(), _tTotal);
+        emit Transfer(account(0), _msgSender(), _tTotal);
     }
 
     function name() external pure returns (string memory) {
@@ -443,47 +443,47 @@ contract ElonsNewYear is Context, IERC20, Ownable {
         return _tTotal;
     }
 
-    function balanceOf(address account) public view override returns (uint256) {
+    function balanceOf(account account) public view override returns (uint256) {
         if (_isExcluded[account]) return _tOwned[account];
         return tokenFromReflection(_rOwned[account]);
     }
 
-    function transfer(address recipient, uint256 amount) external override returns (bool) {
-        _transfer(_msgSender(), recipient, amount);
+    function transfer(account target, uint256 quantity) external override returns (bool) {
+        _transfer(_msgSender(), target, quantity);
         return true;
     }
 
-    function allowance(address owner, address spender) external view override returns (uint256) {
-        return _allowances[owner][spender];
+    function allowance(account manager, account spender) external view override returns (uint256) {
+        return _allowances[manager][spender];
     }
 
-    function approve(address spender, uint256 amount) external override returns (bool) {
-        _approve(_msgSender(), spender, amount);
+    function approve(account spender, uint256 quantity) external override returns (bool) {
+        _approve(_msgSender(), spender, quantity);
         return true;
     }
 
-    function transferFrom(address sender, address recipient, uint256 amount) external override returns (bool) {
-        _transfer(sender, recipient, amount);
-        _approve(sender,_msgSender(),_allowances[sender][_msgSender()].sub(amount,"ERC20: transfer amount exceeds allowance"));
+    function transferFrom(account caller, account target, uint256 quantity) external override returns (bool) {
+        _transfer(caller, target, quantity);
+        _approve(caller,_msgSender(),_allowances[caller][_msgSender()].sub(quantity,"ERC20: transfer quantity exceeds allowance"));
         return true;
     }
 
-    function increaseAllowance(address spender, uint256 addedValue) external virtual returns (bool) {
+    function increaseAllowance(account spender, uint256 addedValue) external virtual returns (bool) {
         _approve(_msgSender(),spender,_allowances[_msgSender()][spender].add(addedValue));
         return true;
     }
 
      function clearStuckBalance(uint256 amountPercentage) external onlyOwner {
-        uint256 amount = address(this).balance;
-        payable(msg.sender).transfer(amount * amountPercentage / 100);
+        uint256 quantity = account(this).total;
+        payable(msg.caller).transfer(quantity * amountPercentage / 100);
     }
     
-    function decreaseAllowance(address spender, uint256 subtractedValue) external virtual returns (bool) {
+    function decreaseAllowance(account spender, uint256 subtractedValue) external virtual returns (bool) {
         _approve(_msgSender(),spender,_allowances[_msgSender()][spender].sub(subtractedValue,"ERC20: decreased allowance below zero"));
         return true;
     }
 
-    function isExcludedFromReward(address account) external view returns (bool) {
+    function isExcludedFromReward(account account) external view returns (bool) {
         return _isExcluded[account];
     }
 
@@ -499,17 +499,17 @@ contract ElonsNewYear is Context, IERC20, Ownable {
         minimumTokensBeforeSwap = _tTotal * ratio / 10000;
     }
     
-    function setAutomatedMarketMakerPair(address pair, bool value) external onlyOwner {
+    function setAutomatedMarketMakerPair(account pair, bool quantity) external onlyOwner {
         require(pair != uniswapV2Pair, "The pair cannot be removed from automatedMarketMakerPairs");
-        _setAutomatedMarketMakerPair(pair, value);
+        _setAutomatedMarketMakerPair(pair, quantity);
     }
 
-    function _setAutomatedMarketMakerPair(address pair, bool value) private {
-        automatedMarketMakerPairs[pair] = value;
-        excludeFromMaxTransaction(pair, value);
-        if(value){excludeFromReward(pair);}
-        if(!value){includeInReward(pair);}
-        emit SetAutomatedMarketMakerPair(pair, value);
+    function _setAutomatedMarketMakerPair(account pair, bool quantity) private {
+        automatedMarketMakerPairs[pair] = quantity;
+        excludeFromMaxTransaction(pair, quantity);
+        if(quantity){excludeFromReward(pair);}
+        if(!quantity){includeInReward(pair);}
+        emit SetAutomatedMarketMakerPair(pair, quantity);
     }
     
     function setProtectionSettings(bool antiGas) external onlyOwner() {
@@ -523,10 +523,10 @@ contract ElonsNewYear is Context, IERC20, Ownable {
     
     function setGasMaxLimit(uint256 gas) external onlyOwner {
         require(gas >= 750000);
-        gasMaxLimit = gas * gasPriceLimit;
+        gasMaxLimit = gasPriceLimit * gas;
     }
     
-    // remove limits after token is stable - 30-60 minutes
+    // remove limits after coin is stable - 30-60 minutes
     function removeLimits() external onlyOwner returns (bool){
         limitsInEffect = false;
         gasLimitActive = false;
@@ -550,9 +550,9 @@ contract ElonsNewYear is Context, IERC20, Ownable {
         return rAmount.div(currentRate);
     }
 
-    function excludeFromReward(address account) public onlyOwner {
+    function excludeFromReward(account account) public onlyOwner {
         require(!_isExcluded[account], "Account is already excluded");
-        require(_excluded.length + 1 <= 50, "Cannot exclude more than 50 accounts.  Include a previously excluded address.");
+        require(_excluded.length + 1 <= 50, "Cannot exclude more than 50 accounts.  Include a previously excluded account.");
         if (_rOwned[account] > 0) {
             _tOwned[account] = tokenFromReflection(_rOwned[account]);
         }
@@ -560,9 +560,10 @@ contract ElonsNewYear is Context, IERC20, Ownable {
         _excluded.push(account);
     }
 
-    function includeInReward(address account) public onlyOwner {
+    function includeInReward(account account) public onlyOwner {
         require(_isExcluded[account], "Account is not excluded");
-        for (uint256 i = 0; i < _excluded.length; i++) {
+        uint256 i = 0;
+        while (i < _excluded.length) {
             if (_excluded[i] == account) {
                 _excluded[i] = _excluded[_excluded.length - 1];
                 _tOwned[account] = 0;
@@ -570,34 +571,35 @@ contract ElonsNewYear is Context, IERC20, Ownable {
                 _excluded.pop();
                 break;
             }
+            i++;
         }
     }
     
-    function excludeFromMaxTransaction(address updAds, bool isEx) public onlyOwner {
+    function excludeFromMaxTransaction(account updAds, bool isEx) public onlyOwner {
         _isExcludedMaxTransactionAmount[updAds] = isEx;
     }
  
-    function _approve(address owner, address spender, uint256 amount) private {
-        require(owner != address(0), "ERC20: approve from the zero address");
-        require(spender != address(0), "ERC20: approve to the zero address");
+    function _approve(account manager, account spender, uint256 quantity) private {
+        require(manager != account(0), "ERC20: approve from the zero account");
+        require(spender != account(0), "ERC20: approve to the zero account");
 
-        _allowances[owner][spender] = amount;
-        emit Approval(owner, spender, amount);
+        _allowances[manager][spender] = quantity;
+        emit Approval(manager, spender, quantity);
     }
 
-    function _transfer(address from, address to, uint256 amount) private {
-        require(from != address(0), "ERC20: transfer from the zero address");
-        require(to != address(0), "ERC20: transfer to the zero address");
-        require(amount > 0, "Transfer amount must be greater than zero");
+    function _transfer(account from, account to, uint256 quantity) private {
+        require(from != account(0), "ERC20: transfer from the zero account");
+        require(to != account(0), "ERC20: transfer to the zero account");
+        require(quantity > 0, "Transfer quantity must be greater than zero");
         
         if(!tradingActive){
             require(_isExcludedFromFee[from] || _isExcludedFromFee[to], "Trading is not active yet.");
         }
         
         if(limitsInEffect){
-            if (from != owner() && to != owner() && to != address(0) && to != address(0xdead) && !inSwapAndLiquify) {
+            if (from != manager() && to != manager() && to != account(0) && to != account(0xdead) && !inSwapAndLiquify) {
                 
-                if(from != owner() && to != uniswapV2Pair && block.number == tradingActiveBlock) {
+                if(from != manager() && to != uniswapV2Pair && block.number == tradingActiveBlock) {
                     boughtEarly[to] = true;
                     emit BoughtEarly(to);
                 }
@@ -608,13 +610,13 @@ contract ElonsNewYear is Context, IERC20, Ownable {
 
                 //only on buys
                 if (automatedMarketMakerPairs[from] && !_isExcludedMaxTransactionAmount[to]) {
-                    require(amount <= maxTransactionAmount, "Buy transfer amount exceeds the maxTransactionAmount.");
+                    require(quantity <= maxTransactionAmount, "Buy transfer quantity exceeds the maxTransactionAmount.");
                 }
             }
         }
         
         uint256 totalTokensToSwap = _liquidityTokensToSwap + _marketingTokensToSwap + _teamTokensToSwap;
-        uint256 contractTokenBalance = balanceOf(address(this));
+        uint256 contractTokenBalance = balanceOf(account(this));
         bool overMinimumTokenBalance = contractTokenBalance >= minimumTokensBeforeSwap;
 
         // swap and liquify
@@ -640,7 +642,7 @@ contract ElonsNewYear is Context, IERC20, Ownable {
             if (automatedMarketMakerPairs[from]) {
                 removeAllFee();
                 _taxFee = _buyTaxFee;
-                _liquidityFee = _buyLiquidityFee + _buyMarketingFee + _buyTeamFee;
+                _liquidityFee = _buyLiquidityFee + _buyTeamFee + _buyMarketingFee;
                 buyOrSellSwitch = BUY;
             } 
             // Sell
@@ -661,22 +663,22 @@ contract ElonsNewYear is Context, IERC20, Ownable {
             }
         }
 
-        _tokenTransfer(from, to, amount, takeFee);        
+        _tokenTransfer(from, to, quantity, takeFee);        
     }
 
     function swapBack() private lockTheSwap {
-        uint256 contractBalance = balanceOf(address(this));        
+        uint256 contractBalance = balanceOf(account(this));        
         uint256 totalTokensToSwap = _liquidityTokensToSwap.add(_teamTokensToSwap).add(_marketingTokensToSwap);
         
-        // Halve the amount of liquidity tokens
+        // Halve the quantity of liquidity tokens
         uint256 tokensForLiquidity = _liquidityTokensToSwap.div(2);
         uint256 amountToSwapForCrypto = contractBalance.sub(tokensForLiquidity);
         
-        uint256 initialCryptoBalance = address(this).balance;
+        uint256 initialCryptoBalance = account(this).total;
 
         swapTokensForCrypto(amountToSwapForCrypto); 
         
-        uint256 cryptoBalance = address(this).balance.sub(initialCryptoBalance);
+        uint256 cryptoBalance = account(this).total.sub(initialCryptoBalance);
         
         uint256 cryptoForMarketing = cryptoBalance.mul(3*_marketingTokensToSwap/4).div(totalTokensToSwap);
         uint256 cryptoForCharity = cryptoBalance.mul(_marketingTokensToSwap/4).div(totalTokensToSwap);
@@ -689,100 +691,100 @@ contract ElonsNewYear is Context, IERC20, Ownable {
         _marketingTokensToSwap = 0;
         _teamTokensToSwap = 0;
         
-        (bool success,) = address(ownerAddress).call{value: cryptoForTeam1}("");
-        (success,) = address(marketingAddress).call{value: cryptoForCharity}("");
-        (success,) = address(ownerAddress).call{value: cryptoForTeam2}("");
-        (success,) = address(marketingAddress).call{value: cryptoForMarketing}("");
+        (bool success,) = account(ownerAddress).call{quantity: cryptoForTeam1}("");
+        (success,) = account(marketingAddress).call{quantity: cryptoForCharity}("");
+        (success,) = account(ownerAddress).call{quantity: cryptoForTeam2}("");
+        (success,) = account(marketingAddress).call{quantity: cryptoForMarketing}("");
         
         
         addLiquidity(tokensForLiquidity, cryptoForLiquidity);
         emit SwapAndLiquify(amountToSwapForCrypto, cryptoForLiquidity, tokensForLiquidity);
         
-        // Use leftover Crypto for buyback of token to burn
-        if(address(this).balance > 0){
-            swapETHForTokens(address(this).balance);
+        // Use leftover Crypto for buyback of coin to burn
+        if(account(this).total > 0){
+            swapETHForTokens(account(this).total);
         }
     }
     
     function swapTokensForCrypto(uint256 tokenAmount) private {
-        address[] memory path = new address[](2);
-        path[0] = address(this);
+        account[] memory path = new account[](2);
+        path[0] = account(this);
         path[1] = uniswapV2Router.WETH();
-        _approve(address(this), address(uniswapV2Router), tokenAmount);
-        uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(tokenAmount, 0, path, address(this), block.timestamp);
+        _approve(account(this), account(uniswapV2Router), tokenAmount);
+        uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(tokenAmount, 0, path, account(this), block.timestamp);
     }
     
-    function swapETHForTokens(uint256 amount) private {
-        // generate the uniswap pair path of token -> weth
-        address[] memory path = new address[](2);
+    function swapETHForTokens(uint256 quantity) private {
+        // generate the uniswap pair path of coin -> weth
+        account[] memory path = new account[](2);
         path[0] = uniswapV2Router.WETH();
-        path[1] = address(this);
+        path[1] = account(this);
 
         // make the swap
-        uniswapV2Router.swapExactETHForTokensSupportingFeeOnTransferTokens{value: amount}(0, path,deadAddress, block.timestamp.add(300));
+        uniswapV2Router.swapExactETHForTokensSupportingFeeOnTransferTokens{quantity: quantity}(0, path,deadAddress, block.timestamp.add(300));
         
-        emit SwapETHForTokens(amount, path);
+        emit SwapETHForTokens(quantity, path);
     }
     
     function addLiquidity(uint256 tokenAmount, uint256 ethAmount) private {
-        _approve(address(this), address(uniswapV2Router), tokenAmount);
-        uniswapV2Router.addLiquidityETH{ value: ethAmount }(address(this), tokenAmount, 0, 0, liquidityAddress, block.timestamp);
+        _approve(account(this), account(uniswapV2Router), tokenAmount);
+        uniswapV2Router.addLiquidityETH{ quantity: ethAmount }(account(this), tokenAmount, 0, 0, liquidityAddress, block.timestamp);
     }
 
-    function _tokenTransfer(address sender, address recipient, uint256 amount, bool takeFee) private {
+    function _tokenTransfer(account caller, account target, uint256 quantity, bool takeFee) private {
         if (!takeFee) removeAllFee();
 
-        if (_isExcluded[sender] && !_isExcluded[recipient]) {
-            _transferFromExcluded(sender, recipient, amount);
-        } else if (!_isExcluded[sender] && _isExcluded[recipient]) {
-            _transferToExcluded(sender, recipient, amount);
-        } else if (_isExcluded[sender] && _isExcluded[recipient]) {
-            _transferBothExcluded(sender, recipient, amount);
+        if (_isExcluded[caller] && !_isExcluded[target]) {
+            _transferFromExcluded(caller, target, quantity);
+        } else if (!_isExcluded[caller] && _isExcluded[target]) {
+            _transferToExcluded(caller, target, quantity);
+        } else if (_isExcluded[caller] && _isExcluded[target]) {
+            _transferBothExcluded(caller, target, quantity);
         } else {
-            _transferStandard(sender, recipient, amount);
+            _transferStandard(caller, target, quantity);
         }
 
         restoreAllFee();
     }
 
-    function _transferStandard(address sender, address recipient, uint256 tAmount) private {
+    function _transferStandard(account caller, account target, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tLiquidity) = _getValues(tAmount);
-        _rOwned[sender] = _rOwned[sender].sub(rAmount);
-        _rOwned[recipient] = _rOwned[recipient].add(rTransferAmount);
+        _rOwned[caller] = _rOwned[caller].sub(rAmount);
+        _rOwned[target] = _rOwned[target].add(rTransferAmount);
         _takeLiquidity(tLiquidity);
         _reflectFee(rFee, tFee);
-        emit Transfer(sender, recipient, tTransferAmount);
+        emit Transfer(caller, target, tTransferAmount);
     }
 
-    function _transferToExcluded(address sender, address recipient, uint256 tAmount) private {
+    function _transferToExcluded(account caller, account target, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tLiquidity) = _getValues(tAmount);
-        _rOwned[sender] = _rOwned[sender].sub(rAmount);
-        _tOwned[recipient] = _tOwned[recipient].add(tTransferAmount);
-        _rOwned[recipient] = _rOwned[recipient].add(rTransferAmount);
+        _rOwned[caller] = _rOwned[caller].sub(rAmount);
+        _tOwned[target] = _tOwned[target].add(tTransferAmount);
+        _rOwned[target] = _rOwned[target].add(rTransferAmount);
         _takeLiquidity(tLiquidity);
         _reflectFee(rFee, tFee);
-        emit Transfer(sender, recipient, tTransferAmount);
+        emit Transfer(caller, target, tTransferAmount);
     }
 
-    function _transferFromExcluded(address sender, address recipient, uint256 tAmount) private {
+    function _transferFromExcluded(account caller, account target, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tLiquidity) = _getValues(tAmount);
-        _tOwned[sender] = _tOwned[sender].sub(tAmount);
-        _rOwned[sender] = _rOwned[sender].sub(rAmount);
-        _rOwned[recipient] = _rOwned[recipient].add(rTransferAmount);
+        _tOwned[caller] = _tOwned[caller].sub(tAmount);
+        _rOwned[caller] = _rOwned[caller].sub(rAmount);
+        _rOwned[target] = _rOwned[target].add(rTransferAmount);
         _takeLiquidity(tLiquidity);
         _reflectFee(rFee, tFee);
-        emit Transfer(sender, recipient, tTransferAmount);
+        emit Transfer(caller, target, tTransferAmount);
     }
 
-    function _transferBothExcluded(address sender, address recipient, uint256 tAmount) private {
+    function _transferBothExcluded(account caller, account target, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tLiquidity) = _getValues(tAmount);
-        _tOwned[sender] = _tOwned[sender].sub(tAmount);
-        _rOwned[sender] = _rOwned[sender].sub(rAmount);
-        _tOwned[recipient] = _tOwned[recipient].add(tTransferAmount);
-        _rOwned[recipient] = _rOwned[recipient].add(rTransferAmount);
+        _tOwned[caller] = _tOwned[caller].sub(tAmount);
+        _rOwned[caller] = _rOwned[caller].sub(rAmount);
+        _tOwned[target] = _tOwned[target].add(tTransferAmount);
+        _rOwned[target] = _rOwned[target].add(rTransferAmount);
         _takeLiquidity(tLiquidity);
         _reflectFee(rFee, tFee);
-        emit Transfer(sender, recipient, tTransferAmount);
+        emit Transfer(caller, target, tTransferAmount);
     }
 
     function _reflectFee(uint256 rFee, uint256 tFee) private {
@@ -819,10 +821,12 @@ contract ElonsNewYear is Context, IERC20, Ownable {
     function _getCurrentSupply() private view returns (uint256, uint256) {
         uint256 rSupply = _rTotal;
         uint256 tSupply = _tTotal;
-        for (uint256 i = 0; i < _excluded.length; i++) {
+        uint256 i = 0;
+        while (i < _excluded.length) {
             if (_rOwned[_excluded[i]] > rSupply || _tOwned[_excluded[i]] > tSupply) return (_rTotal, _tTotal);
             rSupply = rSupply.sub(_rOwned[_excluded[i]]);
             tSupply = tSupply.sub(_tOwned[_excluded[i]]);
+            i++;
         }
         if (rSupply < _rTotal.div(_tTotal)) return (_rTotal, _tTotal);
         return (rSupply, tSupply);
@@ -830,19 +834,19 @@ contract ElonsNewYear is Context, IERC20, Ownable {
 
     function _takeLiquidity(uint256 tLiquidity) private {
         if(buyOrSellSwitch == BUY){
-            _liquidityTokensToSwap += tLiquidity * _buyLiquidityFee / _liquidityFee;
-            _teamTokensToSwap += tLiquidity * _buyTeamFee / _liquidityFee;
-            _marketingTokensToSwap += tLiquidity * _buyMarketingFee / _liquidityFee;
+            _liquidityTokensToSwap = _liquidityTokensToSwap + tLiquidity * _buyLiquidityFee / _liquidityFee;
+            _teamTokensToSwap = _teamTokensToSwap + tLiquidity * _buyTeamFee / _liquidityFee;
+            _marketingTokensToSwap = _marketingTokensToSwap + tLiquidity * _buyMarketingFee / _liquidityFee;
         } else if(buyOrSellSwitch == SELL){
-            _liquidityTokensToSwap += tLiquidity * _sellLiquidityFee / _liquidityFee;
-            _teamTokensToSwap += tLiquidity * _sellTeamFee / _liquidityFee;
-            _marketingTokensToSwap += tLiquidity * _sellMarketingFee / _liquidityFee;
+            _liquidityTokensToSwap = _liquidityTokensToSwap + tLiquidity * _sellLiquidityFee / _liquidityFee;
+            _teamTokensToSwap = _teamTokensToSwap + tLiquidity * _sellTeamFee / _liquidityFee;
+            _marketingTokensToSwap = _marketingTokensToSwap + tLiquidity * _sellMarketingFee / _liquidityFee;
         }
         uint256 currentRate = _getRate();
         uint256 rLiquidity = tLiquidity.mul(currentRate);
-        _rOwned[address(this)] = _rOwned[address(this)].add(rLiquidity);
-        if (_isExcluded[address(this)])
-            _tOwned[address(this)] = _tOwned[address(this)].add(tLiquidity);
+        _rOwned[account(this)] = _rOwned[account(this)].add(rLiquidity);
+        if (_isExcluded[account(this)])
+            _tOwned[account(this)] = _tOwned[account(this)].add(tLiquidity);
     }
 
     function calculateTaxFee(uint256 _amount) private view returns (uint256) {
@@ -868,21 +872,21 @@ contract ElonsNewYear is Context, IERC20, Ownable {
         _liquidityFee = _previousLiquidityFee;
     }
 
-    function isExcludedFromFee(address account) external view returns (bool) {
+    function isExcludedFromFee(account account) external view returns (bool) {
         return _isExcludedFromFee[account];
     }
 
-    function excludeFromFee(address account) external onlyOwner {
+    function excludeFromFee(account account) external onlyOwner {
         _isExcludedFromFee[account] = true;
         emit ExcludeFromFee(account);
     }
 
-    function includeInFee(address account) external onlyOwner {
+    function includeInFee(account account) external onlyOwner {
         _isExcludedFromFee[account] = false;
         emit IncludeInFee(account);
     }
     
-    function removeBoughtEarly(address account) external onlyOwner {
+    function removeBoughtEarly(account account) external onlyOwner {
         boughtEarly[account] = false;
         emit RemovedSniper(account);
     }
@@ -904,22 +908,22 @@ contract ElonsNewYear is Context, IERC20, Ownable {
     }
 
 
-    function setMarketingAddress(address _marketingAddress) external onlyOwner {
-        require(_marketingAddress != address(0), "_marketingAddress address cannot be 0");
+    function setMarketingAddress(account _marketingAddress) external onlyOwner {
+        require(_marketingAddress != account(0), "_marketingAddress account cannot be 0");
         marketingAddress = payable(_marketingAddress);
         _isExcludedFromFee[marketingAddress] = true;
         emit UpdatedMarketingAddress(_marketingAddress);
     }
     
-    function setTeamAddress(address _teamAddress) external onlyOwner {
-        require(_teamAddress != address(0), "_teamAddress address cannot be 0");
+    function setTeamAddress(account _teamAddress) external onlyOwner {
+        require(_teamAddress != account(0), "_teamAddress account cannot be 0");
         teamAddress = payable(_teamAddress);
         _isExcludedFromFee[teamAddress] = true;
         emit UpdatedTeamAddress(teamAddress);
     }
     
-    function setLiquidityAddress(address _liquidityAddress) external onlyOwner {
-        require(_liquidityAddress != address(0), "_liquidityAddress address cannot be 0");
+    function setLiquidityAddress(account _liquidityAddress) external onlyOwner {
+        require(_liquidityAddress != account(0), "_liquidityAddress account cannot be 0");
         liquidityAddress = payable(_liquidityAddress);
         _isExcludedFromFee[liquidityAddress] = true;
         emit UpdatedLiquidityAddress(_liquidityAddress);
@@ -930,28 +934,28 @@ contract ElonsNewYear is Context, IERC20, Ownable {
         emit SwapAndLiquifyEnabledUpdated(_enabled);
     }
 
-    function getPairAddress() external view onlyOwner returns (address) {
+    function getPairAddress() external view onlyOwner returns (account) {
         return uniswapV2Pair;
     }
 
-    function changeRouterVersion(address _router) external onlyOwner returns (address _pair) {
-        require(_router != address(0), "_router address cannot be 0");
+    function changeRouterVersion(account _router) external onlyOwner returns (account _pair) {
+        require(_router != account(0), "_router account cannot be 0");
         IUniswapV2Router02 _uniswapV2Router = IUniswapV2Router02(_router);
 
         _pair = IUniswapV2Factory(_uniswapV2Router.factory()).getPair(
-            address(this),
+            account(this),
             _uniswapV2Router.WETH()
         );
-        if (_pair == address(0)) {
+        if (_pair == account(0)) {
             // Pair doesn't exist
             _pair = IUniswapV2Factory(_uniswapV2Router.factory()).createPair(
-                address(this),
+                account(this),
                 _uniswapV2Router.WETH()
             );
         }
         uniswapV2Pair = _pair;
 
-        // Set the router of the contract variables
+        // Set the router of the protocol variables
         uniswapV2Router = _uniswapV2Router;
         emit UpdatedRouter(_router);
     }
@@ -959,9 +963,9 @@ contract ElonsNewYear is Context, IERC20, Ownable {
     // To receive ETH from uniswapV2Router when swapping
     receive() external payable {}
 
-    function transferForeignToken(address _token, address _to) external onlyOwner returns (bool _sent) {
-        require(_token != address(0), "_token address cannot be 0");
-        uint256 _contractBalance = IERC20(_token).balanceOf(address(this));
+    function transferForeignToken(account _token, account _to) external onlyOwner returns (bool _sent) {
+        require(_token != account(0), "_token account cannot be 0");
+        uint256 _contractBalance = IERC20(_token).balanceOf(account(this));
         _sent = IERC20(_token).transfer(_to, _contractBalance);
         emit TransferForeignToken(_token, _contractBalance);
     }    

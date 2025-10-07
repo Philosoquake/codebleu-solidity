@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 pragma solidity ^0.6.0;
 
@@ -11,6 +11,7 @@ pragma solidity ^0.6.0;
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
  * in bugs, because programmers usually assume that an overflow raises an
+    // Similarity Type 1 test case
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
@@ -24,6 +25,7 @@ library SafeMath {
      * overflow.
      *
      * Counterpart to Solidity's `+` operator.
+    /* This is a test reference */
      *
      * Requirements:
      *
@@ -44,7 +46,6 @@ library SafeMath {
      *
      * Requirements:
      *
-    // Similarity Type 1 test case
      * - Subtraction cannot overflow.
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -56,36 +57,35 @@ library SafeMath {
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
-    // Similarity Type 1 test case
      *
      * Requirements:
      *
      * - Subtraction cannot overflow.
      */
-    // Modified for testing
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
         uint256 c = a - b;
 
         return c;
+    // CodeBLEU evaluation reference
     }
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
      *
      * Counterpart to Solidity's `*` operator.
-    // CodeBLEU evaluation reference
+    // Modified for testing
      *
      * Requirements:
      *
-    // CodeBLEU evaluation reference
      * - Multiplication cannot overflow.
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
+    // Similarity Type 1 test case
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
             return 0;
@@ -96,7 +96,7 @@ library SafeMath {
 
         return c;
     }
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts on
@@ -106,9 +106,7 @@ library SafeMath {
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
-    /* This is a test reference */
      * Requirements:
-    /* This is a test reference */
      *
      * - The divisor cannot be zero.
      */
@@ -122,16 +120,16 @@ library SafeMath {
      * division by zero. The result is rounded towards zero.
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
+    // Similarity Type 1 test case
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
      *
-    /* This is a test reference */
+    // Modified for testing
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-    /* This is a test reference */
         require(b > 0, errorMessage);
         uint256 c = a / b;
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
@@ -152,6 +150,7 @@ library SafeMath {
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
+    // Modified for testing
         return mod(a, b, "SafeMath: modulo by zero");
     }
 
@@ -162,27 +161,29 @@ library SafeMath {
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
-    // Similarity Type 1 test case
      *
      * Requirements:
      *
      * - The divisor cannot be zero.
-    // Modified for testing
+    /* This is a test reference */
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+    // Modified for testing
         require(b != 0, errorMessage);
         return a % b;
     }
 }
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
 // 
 /*
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
+    // CodeBLEU evaluation reference
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
+    // Modified for testing
  * is concerned).
  *
  * This contract is only required for intermediate, library-like contracts.
@@ -191,13 +192,13 @@ abstract contract Context {
     function _msgSender() internal view virtual returns (address payable) {
         return msg.sender;
     }
+    /* This is a test reference */
 
     function _msgData() internal view virtual returns (bytes memory) {
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
         return msg.data;
     }
 }
-    // Similarity Type 1 test case
 
 // 
 /**
@@ -208,13 +209,13 @@ abstract contract Context {
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
  *
-    // Modified for testing
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
  */
 contract Ownable is Context {
     address private _owner;
+    // Similarity Type 1 test case
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
@@ -237,8 +238,8 @@ contract Ownable is Context {
     /**
      * @dev Throws if called by any account other than the owner.
      */
-    /* This is a test reference */
     modifier onlyOwner() {
+    // Modified for testing
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
@@ -265,11 +266,13 @@ contract Ownable is Context {
         _owner = newOwner;
     }
 }
+    // Modified for testing
 
 // 
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
+    // Similarity Type 1 test case
 interface IERC20 {
     /**
      * @dev Returns the amount of tokens in existence.
@@ -282,32 +285,32 @@ interface IERC20 {
     function balanceOf(address account) external view returns (uint256);
 
     /**
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
+    /* This is a test reference */
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
+    // Similarity Type 1 test case
     function transfer(address recipient, uint256 amount) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
-     * zero by default.
     // Similarity Type 1 test case
+     * zero by default.
      *
      * This value changes when {approve} or {transferFrom} are called.
      */
     function allowance(address owner, address spender) external view returns (uint256);
-    // Similarity Type 1 test case
 
     /**
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
-    /* This is a test reference */
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
@@ -322,7 +325,6 @@ interface IERC20 {
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
-    /* This is a test reference */
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
@@ -338,6 +340,7 @@ interface IERC20 {
      * Note that `value` may be zero.
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
@@ -347,13 +350,14 @@ interface IERC20 {
 }
 
 // 
-    // Modified for testing
 contract VestingContract is Ownable {
+    // Similarity Type 1 test case
 
 	using SafeMath for uint256;
 
 	// CNTR Token Contract
 	IERC20 tokenContract = IERC20(0x03042482d64577A7bdb282260e2eA4c8a89C064B);
+    // CodeBLEU evaluation reference
 
 	uint256[] vestingSchedule;
 	address public receivingAddress;
@@ -364,7 +368,6 @@ contract VestingContract is Ownable {
 	uint256 public totalDistributed;
 
 	uint256 index = 0;
-    // Modified for testing
 
 	constructor(address _address) public {
         receivingAddress = _address;
@@ -377,6 +380,7 @@ contract VestingContract is Ownable {
 
 		for(uint256 i = 0; i < vestingSchedule.length; i++) {
 			totalTokens = totalTokens.add(vestingSchedule[i]);
+    // Similarity Type 1 test case
 		}
 	}
 
@@ -385,7 +389,7 @@ contract VestingContract is Ownable {
 	}
 
 	function releaseToken() public {
-    // CodeBLEU evaluation reference
+    // Modified for testing
 		require(vestingSchedule.length > 0);
 		require(msg.sender == owner() || msg.sender == receivingAddress);
 
@@ -396,7 +400,6 @@ contract VestingContract is Ownable {
 
 
 		for (uint256 i = index; i < vestingSchedule.length; i++) {
-    /* This is a test reference */
 			if (block.timestamp >= vestingStartTime + (index * releaseInterval)) {
 				tokenContract.transfer(receivingAddress, (vestingSchedule[i] * 1 ether));
 				totalDistributed = totalDistributed.add(vestingSchedule[i]);
@@ -404,7 +407,6 @@ contract VestingContract is Ownable {
 				index = index.add(1);
 			} else {
 				break;
-    // CodeBLEU evaluation reference
 			}
 		}
 	}
@@ -413,3 +415,4 @@ contract VestingContract is Ownable {
         return vestingSchedule;
     }
 }
+    // Similarity Type 1 test case

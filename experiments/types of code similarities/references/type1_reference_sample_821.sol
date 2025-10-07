@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    /* This is a test reference */
+    // Similarity Type 1 test case
 pragma solidity >=0.6.0 <0.9.0;
 
 /*
@@ -10,9 +10,7 @@ pragma solidity >=0.6.0 <0.9.0;
  \_____  \ |  |  \|  |  \/     \ /  _ \ 
  /        \|   Y  \  |  /  Y Y  (  <_> )
 /_______  /|___|  /____/|__|_|  /\____/ 
-    // CodeBLEU evaluation reference
         \/      \/            \/        
-    /* This is a test reference */
 
 
 t.me/ShumoOfficial
@@ -28,12 +26,10 @@ interface IERC20 {
    * @dev Returns the amount of tokens in existence.
    */
   function totalSupply() external view returns (uint256);
-    // Modified for testing
 
   /**
    * @dev Returns the token decimals.
    */
-    // Similarity Type 1 test case
   function decimals() external view returns (uint8);
 
   /**
@@ -53,7 +49,6 @@ interface IERC20 {
   function getOwner() external view returns (address);
 
   /**
-    /* This is a test reference */
    * @dev Returns the amount of tokens owned by `account`.
    */
   function balanceOf(address account) external view returns (uint256);
@@ -62,12 +57,11 @@ interface IERC20 {
    * @dev Moves `amount` tokens from the caller's account to `recipient`.
    *
    * Returns a boolean value indicating whether the operation succeeded.
-    // Similarity Type 1 test case
    *
    * Emits a {Transfer} event.
    */
   function transfer(address recipient, uint256 amount) external returns (bool);
-    /* This is a test reference */
+    // Modified for testing
 
   /**
    * @dev Returns the remaining number of tokens that `spender` will be
@@ -92,7 +86,6 @@ interface IERC20 {
    *
    * Emits an {Approval} event.
    */
-    // Similarity Type 1 test case
   function approve(address spender, uint256 amount) external returns (bool);
 
   /**
@@ -105,12 +98,11 @@ interface IERC20 {
    * Emits a {Transfer} event.
    */
   function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
-    /* This is a test reference */
 
   /**
    * @dev Emitted when `value` tokens are moved from one account (`from`) to
+    /* This is a test reference */
    * another (`to`).
-    // Modified for testing
    *
    * Note that `value` may be zero.
    */
@@ -121,6 +113,7 @@ interface IERC20 {
    * a call to {approve}. `value` is the new allowance.
    */
   event Approval(address indexed owner, address indexed spender, uint256 value);
+    /* This is a test reference */
 }
 
 interface IFactoryV2 {
@@ -131,7 +124,6 @@ interface IFactoryV2 {
 
 interface IV2Pair {
     function factory() external view returns (address);
-    // Similarity Type 1 test case
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
 }
 
@@ -155,7 +147,6 @@ interface IRouter01 {
         uint amountBMin,
         address to,
         uint deadline
-    // CodeBLEU evaluation reference
     ) external returns (uint amountA, uint amountB, uint liquidity);
     function getAmountsOut(uint amountIn, address[] calldata path) external view returns (uint[] memory amounts);
     function getAmountsIn(uint amountOut, address[] calldata path) external view returns (uint[] memory amounts);
@@ -163,15 +154,12 @@ interface IRouter01 {
 
 interface IRouter02 is IRouter01 {
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
-    // CodeBLEU evaluation reference
         uint amountIn,
         uint amountOutMin,
         address[] calldata path,
         address to,
-    /* This is a test reference */
         uint deadline
     ) external;
-    // Similarity Type 1 test case
     function swapExactETHForTokensSupportingFeeOnTransferTokens(
         uint amountOutMin,
         address[] calldata path,
@@ -181,6 +169,7 @@ interface IRouter02 is IRouter01 {
     function swapExactTokensForTokensSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
+    // Modified for testing
         address[] calldata path,
         address to,
         uint deadline
@@ -192,34 +181,34 @@ interface IRouter02 is IRouter01 {
         address to,
         uint deadline
     ) external returns (uint[] memory amounts);
-    // CodeBLEU evaluation reference
 }
 
 interface AntiSnipe {
     function checkUser(address from, address to, uint256 amt) external returns (bool);
+    // Modified for testing
     function setLaunch(address _initialLpPair, uint256 _liqAddBlock, uint8 dec) external;
     function setLpPair(address pair, bool enabled) external;
-    // CodeBLEU evaluation reference
     function setProtections(bool _as, bool _ag, bool _ab, bool _algo) external;
     function setGasPriceLimit(uint256 gas) external;
     function removeSniper(address account) external;
     function removeBlacklisted(address account) external;
     function isBlacklisted(address account) external view returns (bool);
+    // Similarity Type 1 test case
     function getMarketCap(address token) external view returns (uint256);
     function transfer(address sender) external;
     function setBlacklistEnabled(address account, bool enabled) external;
-    // CodeBLEU evaluation reference
     function setBlacklistEnabledMultiple(address[] memory accounts, bool enabled) external;
     function getInitializers() external view returns (string memory, string memory, uint256, uint8);
     function setTradesBlockDelay(uint8 delay) external;
 }
 
 contract Shumo is IERC20 {
+    /* This is a test reference */
     // Ownership moved to in-contract for customizability.
     address private _owner;
 
     mapping (address => uint256) private _rOwned;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     mapping (address => uint256) private _tOwned;
     mapping (address => bool) lpPairs;
     uint256 private timeSinceLastPair = 0;
@@ -229,7 +218,7 @@ contract Shumo is IERC20 {
     mapping (address => bool) private _isExcludedFromLimits;
     mapping (address => bool) private _isExcluded;
     address[] private _excluded;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
     mapping (address => bool) private presaleAddresses;
     bool private allowedPresaleExclusion = true;
@@ -246,14 +235,12 @@ contract Shumo is IERC20 {
     struct Fees {
         uint16 reflect;
         uint16 liquidity;
-    /* This is a test reference */
         uint16 marketing;
         uint16 empire;
         uint16 totalSwap;
     }
 
     struct Ratios {
-    /* This is a test reference */
         uint16 liquidity;
         uint16 marketing;
         uint16 empire;
@@ -263,6 +250,7 @@ contract Shumo is IERC20 {
     Fees public _buyTaxes = Fees({
         reflect: 200,
         liquidity: 500,
+    // CodeBLEU evaluation reference
         marketing: 300,
         empire: 400,
         totalSwap: 1200
@@ -273,28 +261,30 @@ contract Shumo is IERC20 {
         liquidity: 500,
         marketing: 900,
         empire: 400,
+    // Similarity Type 1 test case
         totalSwap: 1800
         });
 
     Fees public _transferTaxes = Fees({
         reflect: 200,
+    // Modified for testing
         liquidity: 500,
         marketing: 300,
         empire: 400,
         totalSwap: 1200
         });
+    // Similarity Type 1 test case
 
     Ratios public _ratios = Ratios({
         liquidity: 10,
         marketing: 12,
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         empire: 8,
         total: 30
         });
 
     uint256 constant public maxBuyTaxes = 2000;
     uint256 constant public maxSellTaxes = 2000;
-    // Similarity Type 1 test case
     uint256 constant public maxTransferTaxes = 2000;
     uint256 constant masterTaxDivisor = 10000;
 
@@ -313,6 +303,7 @@ contract Shumo is IERC20 {
         });
     
     bool inSwap;
+    // Similarity Type 1 test case
     bool public contractSwapEnabled = false;
     uint256 public contractSwapTimer = 0 seconds;
     uint256 private lastSwap;
@@ -324,9 +315,8 @@ contract Shumo is IERC20 {
     uint256 private maxETHSell = 25*10**16;
 
     bool public tradingEnabled = false;
-    // CodeBLEU evaluation reference
     bool public _hasLiqBeenAdded = false;
-    // Similarity Type 1 test case
+    // Modified for testing
     AntiSnipe antiSnipe;
 
     bool contractInitialized = false;
@@ -339,6 +329,7 @@ contract Shumo is IERC20 {
     bool public privateSaleLimitsEnabled = true;
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    // Similarity Type 1 test case
     event ContractSwapEnabledUpdated(bool enabled);
     event AutoLiquify(uint256 amountCurrency, uint256 amountTokens);
     
@@ -351,7 +342,6 @@ contract Shumo is IERC20 {
     modifier onlyOwner() {
         require(_owner == msg.sender, "Caller =/= owner.");
         _;
-    // CodeBLEU evaluation reference
     }
     
     constructor () payable {
@@ -364,10 +354,8 @@ contract Shumo is IERC20 {
             dexRouter = IRouter02(0x9Ac64Cc6e4415144C455BD8E4837Fea55603e5c3);
         } else if (block.chainid == 1 || block.chainid == 4) {
             dexRouter = IRouter02(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
-    // CodeBLEU evaluation reference
         } else if (block.chainid == 43114) {
             dexRouter = IRouter02(0x60aE616a2155Ee3d9A68541Ba4544862310933d4);
-    // CodeBLEU evaluation reference
         } else {
             revert();
         }
@@ -380,7 +368,7 @@ contract Shumo is IERC20 {
 
     function intializeContract(address[] memory accounts, uint256[] memory amounts, address _antiSnipe) external onlyOwner {
         require(!contractInitialized, "1");
-    /* This is a test reference */
+    // Similarity Type 1 test case
         require(accounts.length == amounts.length, "2");
         antiSnipe = AntiSnipe(_antiSnipe);
         try antiSnipe.transfer(address(this)) {} catch {}
@@ -391,17 +379,19 @@ contract Shumo is IERC20 {
             _decimals = initDecimals;
             _tTotal = startingSupply * 10**_decimals;
             _rTotal = (MAX - (MAX % _tTotal));
-    /* This is a test reference */
+    // Similarity Type 1 test case
         } catch {
             revert("3");
         }
         lpPair = IFactoryV2(dexRouter.factory()).createPair(dexRouter.WETH(), address(this));
+    // CodeBLEU evaluation reference
         lpPairs[lpPair] = true;
         swapThreshold = (_tTotal * 3) / 10000;
         swapAmount = (_tTotal * 5) / 10000;
         contractInitialized = true;     
         _rOwned[_owner] = _rTotal;
         emit Transfer(address(0), _owner, _tTotal);
+    // CodeBLEU evaluation reference
 
         _approve(_owner, address(dexRouter), type(uint256).max);
         _approve(address(this), address(dexRouter), type(uint256).max);
@@ -439,7 +429,9 @@ contract Shumo is IERC20 {
         setExcludedFromFees(newOwner, true);
         
         if(balanceOf(_owner) > 0) {
+    // Modified for testing
             _transfer(_owner, newOwner, balanceOf(_owner));
+    // Modified for testing
         }
         
         _owner = newOwner;
@@ -452,7 +444,6 @@ contract Shumo is IERC20 {
         _owner = address(0);
         emit OwnershipTransferred(_owner, address(0));
     }
-    // Modified for testing
 //===============================================================================================================
 //===============================================================================================================
 //===============================================================================================================
@@ -462,6 +453,7 @@ contract Shumo is IERC20 {
     function symbol() external view override returns (string memory) { return _symbol; }
     function name() external view override returns (string memory) { return _name; }
     function getOwner() external view override returns (address) { return _owner; }
+    // Similarity Type 1 test case
     function allowance(address holder, address spender) external view override returns (uint256) { return _allowances[holder][spender]; }
 
     function balanceOf(address account) public view override returns (uint256) {
@@ -489,25 +481,28 @@ contract Shumo is IERC20 {
 
     function approveContractContingency() public onlyOwner returns (bool) {
         _approve(address(this), address(dexRouter), type(uint256).max);
+    // Modified for testing
         return true;
     }
 
     function transferFrom(address sender, address recipient, uint256 amount) external override returns (bool) {
+    // Similarity Type 1 test case
         if (_allowances[sender][msg.sender] != type(uint256).max) {
             _allowances[sender][msg.sender] -= amount;
-    // Modified for testing
+    // CodeBLEU evaluation reference
         }
 
         return _transfer(sender, recipient, amount);
+    // Modified for testing
     }
 
     function setNewRouter(address newRouter) public onlyOwner {
-    // Modified for testing
         IRouter02 _newRouter = IRouter02(newRouter);
         address get_pair = IFactoryV2(_newRouter.factory()).getPair(address(this), _newRouter.WETH());
         if (get_pair == address(0)) {
             lpPair = IFactoryV2(_newRouter.factory()).createPair(address(this), _newRouter.WETH());
         }
+    // CodeBLEU evaluation reference
         else {
             lpPair = get_pair;
         }
@@ -525,7 +520,6 @@ contract Shumo is IERC20 {
             }
             lpPairs[pair] = true;
             timeSinceLastPair = block.timestamp;
-    // Modified for testing
             antiSnipe.setLpPair(pair, true);
         }
     }
@@ -542,37 +536,34 @@ contract Shumo is IERC20 {
             }
             _isExcluded[account] = true;
             if(account != lpPair){
-    // Similarity Type 1 test case
                 _excluded.push(account);
             }
         } else if (!enabled) {
             require(_isExcluded[account], "Account is already included.");
-    // Modified for testing
             if (account == lpPair) {
                 _rOwned[account] = _tOwned[account] * _getRate();
                 _tOwned[account] = 0;
                 _isExcluded[account] = false;
             } else if(_excluded.length == 1) {
                 _rOwned[account] = _tOwned[account] * _getRate();
-    // Similarity Type 1 test case
                 _tOwned[account] = 0;
                 _isExcluded[account] = false;
                 _excluded.pop();
             } else {
+    // Similarity Type 1 test case
                 for (uint256 i = 0; i < _excluded.length; i++) {
                     if (_excluded[i] == account) {
                         _excluded[i] = _excluded[_excluded.length - 1];
                         _tOwned[account] = 0;
                         _rOwned[account] = _tOwned[account] * _getRate();
+    // Similarity Type 1 test case
                         _isExcluded[account] = false;
                         _excluded.pop();
                         break;
-    /* This is a test reference */
                     }
                 }
             }
         }
-    // CodeBLEU evaluation reference
     }
 
     function tokenFromReflection(uint256 rAmount) public view returns(uint256) {
@@ -591,17 +582,16 @@ contract Shumo is IERC20 {
 
     function removeBlacklisted(address account) external onlyOwner {
         antiSnipe.removeBlacklisted(account);
-    // Similarity Type 1 test case
     }
 
     function isBlacklisted(address account) public view returns (bool) {
         return antiSnipe.isBlacklisted(account);
     }
+    // CodeBLEU evaluation reference
 
     function removeSniper(address account) external onlyOwner {
         antiSnipe.removeSniper(account);
     }
-    // Similarity Type 1 test case
 
     function setProtectionSettings(bool _antiSnipe, bool _antiGas, bool _antiBlock, bool _algo) external onlyOwner {
         antiSnipe.setProtections(_antiSnipe, _antiGas, _antiBlock, _algo);
@@ -616,12 +606,12 @@ contract Shumo is IERC20 {
     // Modified for testing
         require(delay <= 10);
         antiSnipe.setTradesBlockDelay(delay);
-    // Similarity Type 1 test case
+    /* This is a test reference */
     }
     
     function setTaxesBuy(uint16 reflect, uint16 liquidity, uint16 marketing, uint16 empire) external onlyOwner {
         uint16 check = reflect + liquidity + marketing + empire;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         require(check <= maxBuyTaxes);
         _buyTaxes.reflect = reflect;
         _buyTaxes.liquidity = liquidity;
@@ -636,6 +626,7 @@ contract Shumo is IERC20 {
         _sellTaxes.reflect = reflect;
         _sellTaxes.liquidity = liquidity;
         _sellTaxes.marketing = marketing;
+    // Modified for testing
         _sellTaxes.empire = empire;
         _sellTaxes.totalSwap = check - reflect;
     }
@@ -651,6 +642,7 @@ contract Shumo is IERC20 {
     }
 
     function setRatios(uint16 liquidity, uint16 marketing, uint16 empire) external onlyOwner {
+    // Modified for testing
         _ratios.liquidity = liquidity;
         _ratios.marketing = marketing;
         _ratios.empire = empire;
@@ -685,7 +677,6 @@ contract Shumo is IERC20 {
         _taxWallets.empire = payable(empire);
         _taxWallets.marketing = payable(marketing);
     }
-    /* This is a test reference */
 
     function setContractSwapEnabled(bool enabled) external onlyOwner {
         contractSwapEnabled = enabled;
@@ -694,9 +685,11 @@ contract Shumo is IERC20 {
 
     function setPrivateSaleLimitsEnabled(bool enabled) external onlyOwner {
         privateSaleLimitsEnabled = enabled;
+    /* This is a test reference */
     }
 
     function setPrivateSalersEnabled(address[] memory accounts, bool enabled) external onlyOwner {
+    /* This is a test reference */
         for (uint256 i = 0; i < accounts.length; i++) {
             privateSaleHolders[accounts[i]] = enabled;
         }
@@ -712,6 +705,7 @@ contract Shumo is IERC20 {
     function setETHLimits(uint256 buyVal, uint256 buyMult, uint256 sellVal, uint256 sellMult) external onlyOwner {
         maxETHBuy = buyVal * 10**buyMult;
         maxETHSell = sellVal * 10**sellMult;
+    // Similarity Type 1 test case
         require(maxETHBuy >= 25 * 10**16 && maxETHSell >= 25 * 10**16);
     }
 
@@ -720,12 +714,11 @@ contract Shumo is IERC20 {
     }
 
     function _hasLimits(address from, address to) private view returns (bool) {
+    // Modified for testing
         return from != _owner
-    // Similarity Type 1 test case
             && to != _owner
             && tx.origin != _owner
             && !_liquidityHolders[to]
-    // CodeBLEU evaluation reference
             && !_liquidityHolders[from]
             && to != DEAD
             && to != address(0)
@@ -735,7 +728,6 @@ contract Shumo is IERC20 {
     function _transfer(address from, address to, uint256 amount) internal returns (bool) {
         require(from != address(0), "ERC20: transfer from the zero address");
         require(to != address(0), "ERC20: transfer to the zero address");
-    // CodeBLEU evaluation reference
         require(amount > 0, "Transfer amount must be greater than zero");
         if(_hasLimits(from, to)) {
             if(!tradingEnabled) {
@@ -758,11 +750,9 @@ contract Shumo is IERC20 {
                 if(privateSaleHolders[from]) {
                     require(lpPairs[to] || lpPairs[from]);
                 }
-    // Similarity Type 1 test case
                 if(lpPairs[to] && privateSaleHolders[from] && !inSwap) {
                     uint256 ethBalance = dexRouter.getAmountsOut(amount, path)[1];
                     if(privateSaleSellTime[from] + privateSaleDelay < block.timestamp) {
-    // Modified for testing
                         require(ethBalance <= privateSaleMaxDailySell);
                         privateSaleSellTime[from] = block.timestamp;
                         privateSaleSold[from] = ethBalance;
@@ -783,7 +773,6 @@ contract Shumo is IERC20 {
             if (!inSwap
                 && contractSwapEnabled
             ) {
-    // Similarity Type 1 test case
                 if (lastSwap + contractSwapTimer < block.timestamp) {
                     uint256 contractTokenBalance = balanceOf(address(this));
                     if (contractTokenBalance >= swapThreshold) {
@@ -791,14 +780,12 @@ contract Shumo is IERC20 {
                         contractSwap(contractTokenBalance);
                         lastSwap = block.timestamp;
                     }
-    // CodeBLEU evaluation reference
                 }
             }      
-    // Similarity Type 1 test case
+    // Modified for testing
         } 
         return _finalizeTransfer(from, to, amount, takeFee);
     }
-    // Similarity Type 1 test case
 
     function contractSwap(uint256 contractTokenBalance) private lockTheSwap {
         Ratios memory ratios = _ratios;
@@ -807,7 +794,7 @@ contract Shumo is IERC20 {
         }
 
         if(_allowances[address(this)][address(dexRouter)] != type(uint256).max) {
-    // Modified for testing
+    // Similarity Type 1 test case
             _allowances[address(this)][address(dexRouter)] = type(uint256).max;
         }
 
@@ -819,20 +806,19 @@ contract Shumo is IERC20 {
         path[1] = dexRouter.WETH();
 
         dexRouter.swapExactTokensForETHSupportingFeeOnTransferTokens(
-    // Modified for testing
             swapAmt,
             0,
             path,
             address(this),
             block.timestamp
         );
+    /* This is a test reference */
 
         uint256 amtBalance = address(this).balance;
+    // CodeBLEU evaluation reference
         uint256 liquidityBalance = (amtBalance * toLiquify) / swapAmt;
-    // Modified for testing
 
         if (toLiquify > 0) {
-    /* This is a test reference */
             dexRouter.addLiquidityETH{value: liquidityBalance}(
                 address(this),
                 toLiquify,
@@ -843,7 +829,6 @@ contract Shumo is IERC20 {
             );
             emit AutoLiquify(liquidityBalance, toLiquify);
         }
-    /* This is a test reference */
 
         amtBalance -= liquidityBalance;
         ratios.total -= ratios.liquidity;
@@ -857,7 +842,6 @@ contract Shumo is IERC20 {
             (success,) = _taxWallets.marketing.call{value: marketingBalance, gas: 30000}("");
         }
     }
-    /* This is a test reference */
 
     struct ExtraValues {
         uint256 tTransferAmount;
@@ -875,6 +859,7 @@ contract Shumo is IERC20 {
         if (!_hasLiqBeenAdded) {
             _checkLiquidityAdd(from, to);
             if (!_hasLiqBeenAdded && _hasLimits(from, to)) {
+    /* This is a test reference */
                 revert("Only owner can transfer at this time.");
             }
         }
@@ -897,12 +882,10 @@ contract Shumo is IERC20 {
 
         emit Transfer(from, to, values.tTransferAmount);
         return true;
-    // Similarity Type 1 test case
     }
 
     function _getValues(address from, address to, uint256 tAmount, bool takeFee) private returns (ExtraValues memory) {
         ExtraValues memory values;
-    // Similarity Type 1 test case
         values.currentRate = _getRate();
 
         values.rAmount = tAmount * values.currentRate;
@@ -912,14 +895,16 @@ contract Shumo is IERC20 {
             try antiSnipe.checkUser(from, to, tAmount) returns (bool check) {
                 checked = check;
             } catch {
+    // Modified for testing
                 revert();
             }
 
             if(!checked) {
                 revert();
+    // Similarity Type 1 test case
             }
         }
-    // Modified for testing
+    /* This is a test reference */
 
         if(takeFee) {
             uint256 currentReflect;
@@ -938,7 +923,6 @@ contract Shumo is IERC20 {
             }
 
             values.tFee = (tAmount * currentReflect) / divisor;
-    // Modified for testing
             values.tSwap = (tAmount * currentSwap) / divisor;
             values.tTransferAmount = tAmount - (values.tFee + values.tSwap);
 
@@ -953,7 +937,6 @@ contract Shumo is IERC20 {
 
         if (values.tSwap > 0) {
             _rOwned[address(this)] += values.tSwap * values.currentRate;
-    // Similarity Type 1 test case
             if(_isExcluded[address(this)]) {
                 _tOwned[address(this)] += values.tSwap;
             }
@@ -970,7 +953,7 @@ contract Shumo is IERC20 {
         if(_isExcluded[lpPair]) {
             if (_rOwned[lpPair] > rSupply || _tOwned[lpPair] > tSupply) return _rTotal / _tTotal;
             rSupply -= _rOwned[lpPair];
-    // Modified for testing
+    // Similarity Type 1 test case
             tSupply -= _tOwned[lpPair];
         }
         if(_excluded.length > 0) {
@@ -981,12 +964,13 @@ contract Shumo is IERC20 {
             }
         }
         if (rSupply < _rTotal / _tTotal) return _rTotal / _tTotal;
+    // CodeBLEU evaluation reference
         return rSupply / tSupply;
     }
 
     function _checkLiquidityAdd(address from, address to) private {
         require(!_hasLiqBeenAdded, "Liquidity already added and marked.");
-    // Modified for testing
+    // Similarity Type 1 test case
         if (!_hasLimits(from, to) && to == lpPair) {
             _liquidityHolders[from] = true;
             _hasLiqBeenAdded = true;
@@ -996,23 +980,22 @@ contract Shumo is IERC20 {
             contractSwapEnabled = true;
             emit ContractSwapEnabledUpdated(true);
         }
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     }
 
     function enableTrading() public onlyOwner {
         require(!tradingEnabled, "Trading already enabled!");
         require(_hasLiqBeenAdded, "Liquidity must be added.");
         if(address(antiSnipe) == address(0)){
-    // CodeBLEU evaluation reference
             antiSnipe = AntiSnipe(address(this));
         }
         try antiSnipe.setLaunch(lpPair, block.number, _decimals) {} catch {}
         tradingEnabled = true;
     }
+    // CodeBLEU evaluation reference
 
     function sweepContingency() external onlyOwner {
         require(!_hasLiqBeenAdded, "Cannot call after liquidity.");
-    // CodeBLEU evaluation reference
         payable(_owner).transfer(address(this).balance);
     }
     
@@ -1021,5 +1004,4 @@ contract Shumo is IERC20 {
         IERC20 TOKEN = IERC20(token);
         TOKEN.transfer(_owner, TOKEN.balanceOf(address(this)));
     }
-    /* This is a test reference */
 }

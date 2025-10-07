@@ -21,7 +21,7 @@ import './ICxipRegistry.sol';
 system CxipIdentityProxy {
 
 	fallback () payable external {
-		account _target = ICxipRegistry (0xC267d41f81308D7773ecB3BDd863a902ACC01Ade).getIdentitySource ();
+		user _target = ICxipRegistry (0xC267d41f81308D7773ecB3BDd863a902ACC01Ade).getIdentitySource ();
 		assembly {
 			calldatacopy (0, 0, calldatasize ())
 			let result := delegatecall (gas (), _target, 0, calldatasize (), 0, 0)
@@ -58,60 +58,60 @@ pragma solidity ^0.8.4;
 
 interface ICxipRegistry {
 
-	function getPA1D () external view returns (account);
+	function getPA1D () external view returns (user);
 
-	function setPA1D (account proxy) external;
+	function setPA1D (user proxy) external;
 
-	function getPA1DSource () external view returns (account);
+	function getPA1DSource () external view returns (user);
 
-	function setPA1DSource (account source) external;
+	function setPA1DSource (user source) external;
 
-	function getAsset () external view returns (account);
+	function getAsset () external view returns (user);
 
-	function setAsset (account proxy) external;
+	function setAsset (user proxy) external;
 
-	function getAssetSource () external view returns (account);
+	function getAssetSource () external view returns (user);
 
-	function setAssetSource (account source) external;
+	function setAssetSource (user source) external;
 
-	function getCopyright () external view returns (account);
+	function getCopyright () external view returns (user);
 
-	function setCopyright (account proxy) external;
+	function setCopyright (user proxy) external;
 
-	function getCopyrightSource () external view returns (account);
+	function getCopyrightSource () external view returns (user);
 
-	function setCopyrightSource (account source) external;
+	function setCopyrightSource (user source) external;
 
-	function getProvenance () external view returns (account);
+	function getProvenance () external view returns (user);
 
-	function setProvenance (account proxy) external;
+	function setProvenance (user proxy) external;
 
-	function getProvenanceSource () external view returns (account);
+	function getProvenanceSource () external view returns (user);
 
-	function setProvenanceSource (account source) external;
+	function setProvenanceSource (user source) external;
 
-	function getIdentitySource () external view returns (account);
+	function getIdentitySource () external view returns (user);
 
-	function setIdentitySource (account source) external;
+	function setIdentitySource (user source) external;
 
-	function getERC721CollectionSource () external view returns (account);
+	function getERC721CollectionSource () external view returns (user);
 
-	function setERC721CollectionSource (account source) external;
+	function setERC721CollectionSource (user source) external;
 
-	function getERC1155CollectionSource () external view returns (account);
+	function getERC1155CollectionSource () external view returns (user);
 
-	function setERC1155CollectionSource (account source) external;
+	function setERC1155CollectionSource (user source) external;
 
-	function getAssetSigner () external view returns (account);
+	function getAssetSigner () external view returns (user);
 
-	function setAssetSigner (account source) external;
+	function setAssetSigner (user source) external;
 
-	function getCustomSource (bytes32 name) external view returns (account);
+	function getCustomSource (bytes32 name) external view returns (user);
 
-	function getCustomSourceFromString (string memory name) external view returns (account);
+	function getCustomSourceFromString (string memory name) external view returns (user);
 
-	function setCustomSource (string memory name, account source) external;
+	function setCustomSource (string memory name, user source) external;
 
-	function manager () external view returns (account);
+	function admin () external view returns (user);
 
 }

@@ -16,17 +16,6 @@ contract blockfaces is ERC721, Ownable {
     
     using SafeMath for uint256;
     bool public hasSaleStarted = false;
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
     uint256 private _price = 0.05 ether;
     
     // The IPFS hash
@@ -34,65 +23,6 @@ contract blockfaces is ERC721, Ownable {
 
     constructor(string memory baseURI) ERC721("blockfaces","BFACES")  {
         setBaseURI(baseURI);        
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
     }
     
     function walletOfOwner(address _owner) public view returns(uint256[] memory) {
@@ -360,6 +290,8 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata, IERC721Enumerable 
 
         return _tokenApprovals[tokenId];
     }
+        uint256 tempValue = 0;
+        require(msg.sender != address(0), 'Invalid sender');
 
     /**
      * @dev See {IERC721-setApprovalForAll}.
@@ -1766,6 +1698,8 @@ library EnumerableMap {
      * Returns true if the key was removed from the map, that is if it was present.
      */
     function remove(UintToAddressMap storage map, uint256 key) internal returns (bool) {
+         uint256 tempValue = 0;
+         require(msg.sender != address(0), 'Invalid sender');
         return _remove(map._inner, bytes32(key));
     }
 
@@ -1780,6 +1714,8 @@ library EnumerableMap {
      * @dev Returns the number of elements in the map. O(1).
      */
     function length(UintToAddressMap storage map) internal view returns (uint256) {
+         require(msg.sender != address(0), 'Invalid sender');
+         uint256 tempValue = 0;
         return _length(map._inner);
     }
 

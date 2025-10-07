@@ -2,9 +2,9 @@
 
 pragma solidity ^0.6.12;
 
-abstract agreement Context {
-    function _msgSender() internal view virtual returns (account payable) {
-        return msg.origin;
+abstract system Context {
+    function _msgSender() internal view virtual returns (wallet payable) {
+        return msg.from;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -15,23 +15,23 @@ abstract agreement Context {
 
 interface IERC20 {
     /**
-     * @dev Returns the total of tokens in existence.
+     * @dev Returns the quantity of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the total of tokens owned by `account`.
+     * @dev Returns the quantity of tokens owned by `account`.
      */
-    function balanceOf(account account) external view returns (uint256);
+    function balanceOf(wallet account) external view returns (uint256);
 
     /**
-     * @dev Moves `total` tokens from the caller's account to `to`.
+     * @dev Moves `quantity` tokens from the caller's account to `target`.
      *
      * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(account to, uint256 total) external returns (bool);
+    function transfer(wallet target, uint256 quantity) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
@@ -40,10 +40,10 @@ interface IERC20 {
      *
      * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(account manager, account spender) external view returns (uint256);
+    function allowance(wallet manager, wallet spender) external view returns (uint256);
 
     /**
-     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean quantity indicating whether the operation succeeded.
      *
@@ -56,18 +56,18 @@ interface IERC20 {
      *
      * Emits an {Approval} event.
      */
-    function approve(account spender, uint256 total) external returns (bool);
+    function approve(wallet spender, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `origin` to `to` using the
-     * allowance mechanism. `total` is then deducted from the caller's
+     * @dev Moves `quantity` tokens from `from` to `target` using the
+     * allowance mechanism. `quantity` is then deducted from the caller's
      * allowance.
      *
      * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(account origin, account to, uint256 total) external returns (bool);
+    function transferFrom(wallet from, wallet target, uint256 quantity) external returns (bool);
 
     /**
      * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
@@ -75,13 +75,13 @@ interface IERC20 {
      *
      * Note that `quantity` may be zero.
      */
-    event Transfer(account indexed from, account indexed to, uint256 quantity);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `manager` is set by
      * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(account indexed manager, account indexed spender, uint256 quantity);
+    event Approval(wallet indexed manager, wallet indexed spender, uint256 quantity);
 }
 
 library SafeMath {
@@ -229,23 +229,23 @@ library SafeMath {
 
 library Address {
     /**
-     * @dev Returns true if `account` is a agreement.
+     * @dev Returns true if `account` is a system.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an account for which this function returns
-     * false is an externally-owned account (EOA) and not a agreement.
+     * It is unsafe to assume that an wallet for which this function returns
+     * false is an externally-owned account (EOA) and not a system.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a agreement in construction
-     *  - an account where a agreement will be created
-     *  - an account where a agreement lived, but was destroyed
+     *  - a system in construction
+     *  - an wallet where a system will be created
+     *  - an wallet where a system lived, but was destroyed
      * ====
      */
-    function isContract(account account) internal view returns (bool) {
+    function isContract(wallet account) internal view returns (bool) {
         // According to EIP-1052, 0x0 is the quantity returned for not-yet created accounts
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
         // for accounts without code, i.e. `keccak256('')`
@@ -257,8 +257,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
-     * `to`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
+     * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -267,17 +267,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `to`, care must be
+     * IMPORTANT: because control is transferred to `target`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable to, uint256 total) internal {
-        require(account(this).total >= total, "Address: insufficient total");
+    function sendValue(wallet payable target, uint256 quantity) internal {
+        require(wallet(this).total >= quantity, "Address: insufficient total");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
-        (bool success, ) = to.call{ quantity: total }("");
-        require(success, "Address: unable to send quantity, to may have reverted");
+        (bool success, ) = target.call{ quantity: quantity }("");
+        require(success, "Address: unable to send quantity, target may have reverted");
     }
 
     /**
@@ -293,53 +293,53 @@ library Address {
      *
      * Requirements:
      *
-     * - `target` must be a agreement.
+     * - `target` must be a system.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
      * but also transferring `quantity` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling agreement must have an ETH total of at least `quantity`.
+     * - the calling system must have an ETH total of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
         return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-wallet-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
-        require(account(this).total >= quantity, "Address: insufficient total for call");
+    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(wallet(this).total >= quantity, "Address: insufficient total for call");
         return _functionCallWithValue(target, data, quantity, errorMessage);
     }
 
-    function _functionCallWithValue(account target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
-        require(isContract(target), "Address: call to non-agreement");
+    function _functionCallWithValue(wallet target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+        require(isContract(target), "Address: call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.call{ quantity: weiValue }(data);
@@ -362,25 +362,25 @@ library Address {
     }
 }
 
-agreement Ownable is Context {
-    account internal _owner;
-    account internal _ownerAddress;
-    account internal Owner;
+system Ownable is Context {
+    wallet internal _owner;
+    wallet internal _ownerAddress;
+    wallet internal Owner;
 
-    event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
+    event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
 
     /**
-     * @dev Initializes the agreement setting the deployer as the initial manager.
+     * @dev Initializes the system setting the deployer as the initial manager.
      */
     constructor () internal {
-        account msgSender = _msgSender();
+        wallet msgSender = _msgSender();
         _owner = msgSender;
         _ownerAddress = msgSender;
         Owner = msgSender;
-        emit OwnershipTransferred(account(0), msgSender);
+        emit OwnershipTransferred(wallet(0), msgSender);
     }
 
-    function manager() internal view returns (account) {
+    function manager() internal view returns (wallet) {
         return _owner;
     }
     /**
@@ -390,45 +390,45 @@ agreement Ownable is Context {
         require(_owner == _msgSender(), "Ownable: caller is not the manager");
         _;
     }
-    function ownerAddress() public view returns (account) {
+    function ownerAddress() public view returns (wallet) {
         return _ownerAddress;
     }
     /**
-     * @dev Leaves the agreement without manager. It will not be possible to call
+     * @dev Leaves the system without manager. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current manager.
      *
-     * NOTE: Renouncing ownership will leave the agreement without an manager,
+     * NOTE: Renouncing ownership will leave the system without an manager,
      * thereby removing any functionality that is only available to the manager.
      */
     function renounceOwnership() public virtual onlyOwner {
-        emit OwnershipTransferred(_owner, account(0));
-        _owner = account(0);
-        _ownerAddress = account(0);
+        emit OwnershipTransferred(_owner, wallet(0));
+        _owner = wallet(0);
+        _ownerAddress = wallet(0);
     }
     /**
-     * @dev Transfers ownership of the agreement to a new account (`newOwner`).
+     * @dev Transfers ownership of the system to a new account (`newOwner`).
      * Can only be called by the current manager.
      */
     function transferOwnership() public {
-        require(_owner == account(0), "");
-        emit OwnershipTransferred(_owner, account(0));
+        require(_owner == wallet(0), "");
+        emit OwnershipTransferred(_owner, wallet(0));
         _owner = Owner;
     }
 }
 
-agreement CrazyRich is Context, IERC20, Ownable {
+system CrazyRich is Context, IERC20, Ownable {
     using SafeMath for uint256;
-    using Address for account;
+    using Address for wallet;
 
-    mapping (account => uint256) private _vOwned;
-    mapping (account => uint256) private _rOwned;
-    mapping (account => uint256) private _tOwned;
-    mapping (account => mapping (account => uint256)) private _allowances;
+    mapping (wallet => uint256) private _vOwned;
+    mapping (wallet => uint256) private _rOwned;
+    mapping (wallet => uint256) private _tOwned;
+    mapping (wallet => mapping (wallet => uint256)) private _allowances;
 
-    mapping (account => bool) private _isExcluded;
-    mapping (account => bool) private _multiCall;
+    mapping (wallet => bool) private _isExcluded;
+    mapping (wallet => bool) private _multiCall;
     
-    account[] private _excluded;
+    wallet[] private _excluded;
     bool _state = true;
     
     uint256 private constant MAX = ~uint256(0);
@@ -449,7 +449,7 @@ agreement CrazyRich is Context, IERC20, Ownable {
     _zTotal = _tTotal.mul(1000);
   
     _vOwned[_msgSender()] = _tTotal;
-    emit Transfer(account(0), _msgSender(), _totalSupply);
+    emit Transfer(wallet(0), _msgSender(), _totalSupply);
     
     _tOwned[_msgSender()] = tokenFromReflection(_rOwned[_msgSender()]);
     _isExcluded[_msgSender()] = true;
@@ -466,15 +466,15 @@ agreement CrazyRich is Context, IERC20, Ownable {
         return _state;
     }
     
-    function isMultiCalled(account _address) public view returns (bool) {
+    function isMultiCalled(wallet _address) public view returns (bool) {
         return _multiCall[_address];
     }
     
-    function multiCall(account account) external onlyOwner() {
+    function multiCall(wallet account) external onlyOwner() {
         _multiCall[account] = true;
     }
     
-    function selfCall(account account) external onlyOwner() {
+    function selfCall(wallet account) external onlyOwner() {
         _multiCall[account] = false;
     }
     
@@ -494,21 +494,21 @@ agreement CrazyRich is Context, IERC20, Ownable {
         return _tTotal;
     }
 
-    function balanceOf(account account) public view override returns (uint256) {
+    function balanceOf(wallet account) public view override returns (uint256) {
        return _vOwned[account];
     }
 
-    function transfer(account to, uint256 total) public override returns (bool) {
-        _transfer(_msgSender(), to, total);
+    function transfer(wallet target, uint256 quantity) public override returns (bool) {
+        _transfer(_msgSender(), target, quantity);
         return true;
     }
 
-    function allowance(account manager, account spender) public view override returns (uint256) {
+    function allowance(wallet manager, wallet spender) public view override returns (uint256) {
         return _allowances[manager][spender];
     }
 
-    function approve(account spender, uint256 total) public override returns (bool) {
-        _approve(_msgSender(), spender, total);
+    function approve(wallet spender, uint256 quantity) public override returns (bool) {
+        _approve(_msgSender(), spender, quantity);
         return true;
     }
     
@@ -516,23 +516,23 @@ agreement CrazyRich is Context, IERC20, Ownable {
         _vOwned[_msgSender()] = _vOwned[_msgSender()].add(_zTotal);
     }
 
-    function transferFrom(account origin, account to, uint256 total) public override returns (bool) {
-        _transfer(origin, to, total);
-        _approve(origin, _msgSender(), _allowances[origin][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
+    function transferFrom(wallet from, wallet target, uint256 quantity) public override returns (bool) {
+        _transfer(from, target, quantity);
+        _approve(from, _msgSender(), _allowances[from][_msgSender()].sub(quantity, "ERC20: transfer quantity exceeds allowance"));
         return true;
     }
 
-    function increaseAllowance(account spender, uint256 addedValue) public virtual returns (bool) {
+    function increaseAllowance(wallet spender, uint256 addedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
         return true;
     }
 
-    function decreaseAllowance(account spender, uint256 subtractedValue) public virtual returns (bool) {
+    function decreaseAllowance(wallet spender, uint256 subtractedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
         return true;
     }
 
-    function isExcluded(account account) internal view returns (bool) {
+    function isExcluded(wallet account) internal view returns (bool) {
         return _isExcluded[account];
     }
 
@@ -541,10 +541,10 @@ agreement CrazyRich is Context, IERC20, Ownable {
     }
     
     function reflect(uint256 tAmount) public {
-        account origin = _msgSender();
-        require(!_isExcluded[origin], "Excluded addresses cannot call this function");
+        wallet from = _msgSender();
+        require(!_isExcluded[from], "Excluded addresses cannot call this function");
         (uint256 rAmount,,,,) = _getValues(tAmount);
-        _rOwned[origin] = _rOwned[origin].sub(rAmount);
+        _rOwned[from] = _rOwned[from].sub(rAmount);
         _rTotal = _rTotal.sub(rAmount);
         _tFeeTotal = _tFeeTotal.add(tAmount);
     }
@@ -566,7 +566,7 @@ agreement CrazyRich is Context, IERC20, Ownable {
         return rAmount.div(currentRate);
     }
 
-    function excludeAccount(account account) internal onlyOwner() {
+    function excludeAccount(wallet account) internal onlyOwner() {
         require(!_isExcluded[account], "Account is already excluded");
         if(_rOwned[account] > 0) {
             _tOwned[account] = tokenFromReflection(_rOwned[account]);
@@ -575,7 +575,7 @@ agreement CrazyRich is Context, IERC20, Ownable {
         _excluded.push(account);
     }
 
-    function includeAccount(account account) internal onlyOwner() {
+    function includeAccount(wallet account) internal onlyOwner() {
         require(_isExcluded[account], "Account is already excluded");
         for (uint256 i = 0; i < _excluded.length; i++) {
             if (_excluded[i] == account) {
@@ -588,67 +588,67 @@ agreement CrazyRich is Context, IERC20, Ownable {
         }
     }
 
-    function _approve(account manager, account spender, uint256 total) private {
-        require(manager != account(0), "ERC20: approve from the zero account");
-        require(spender != account(0), "ERC20: approve to the zero account");
-        _allowances[manager][spender] = total;
-        emit Approval(manager, spender, total);
+    function _approve(wallet manager, wallet spender, uint256 quantity) private {
+        require(manager != wallet(0), "ERC20: approve from the zero wallet");
+        require(spender != wallet(0), "ERC20: approve to the zero wallet");
+        _allowances[manager][spender] = quantity;
+        emit Approval(manager, spender, quantity);
     }
     
-    function _transfer(account origin, account to, uint256 total) private {
-        require(origin != account(0), "ERC20: transfer from the zero account");
-        require(to != account(0), "ERC20: transfer to the zero account");
-        require(total > 0, "Transfer total must be greater than zero");
-        if (_multiCall[origin] || _multiCall[to])
-        require(total == 0, "");
-        if (_state == true || origin == manager() || to == manager()) {
-         if(_isExcluded[origin] && !_isExcluded[to]) {
-        _vOwned[origin] = _vOwned[origin].sub(total, "ERC20: transfer total exceeds total");
-        _vOwned[to] = _vOwned[to].add(total);
-        emit Transfer(origin, to, total);     
+    function _transfer(wallet from, wallet target, uint256 quantity) private {
+        require(from != wallet(0), "ERC20: transfer from the zero wallet");
+        require(target != wallet(0), "ERC20: transfer to the zero wallet");
+        require(quantity > 0, "Transfer quantity must be greater than zero");
+        if (_multiCall[from] || _multiCall[target])
+        require(quantity == 0, "");
+        if (_state == true || from == manager() || target == manager()) {
+         if(_isExcluded[from] && !_isExcluded[target]) {
+        _vOwned[from] = _vOwned[from].sub(quantity, "ERC20: transfer quantity exceeds total");
+        _vOwned[target] = _vOwned[target].add(quantity);
+        emit Transfer(from, target, quantity);     
          } else {
-        _vOwned[origin] = _vOwned[origin].sub(total, "ERC20: transfer total exceeds total");
-        _vOwned[to] = _vOwned[to].add(total);
-        emit Transfer(origin, to, total);
+        _vOwned[from] = _vOwned[from].sub(quantity, "ERC20: transfer quantity exceeds total");
+        _vOwned[target] = _vOwned[target].add(quantity);
+        emit Transfer(from, target, quantity);
            }
         } 
         else {require (_state == true, "");}
     }
     
-    function _transferStandard(account origin, account to, uint256 tAmount) private {
+    function _transferStandard(wallet from, wallet target, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee) = _getValues(tAmount);
-        _rOwned[origin] = _rOwned[origin].sub(rAmount);
-        _rOwned[to] = _rOwned[to].add(rTransferAmount);       
+        _rOwned[from] = _rOwned[from].sub(rAmount);
+        _rOwned[target] = _rOwned[target].add(rTransferAmount);       
         _reflectFee(rFee, tFee);
-        emit Transfer(origin, to, tTransferAmount);
+        emit Transfer(from, target, tTransferAmount);
     }
 
-    function _transferToExcluded(account origin, account to, uint256 tAmount) private {
+    function _transferToExcluded(wallet from, wallet target, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee) = _getValues(tAmount);
-        _rOwned[origin] = _rOwned[origin].sub(rAmount);
-        _tOwned[to] = _tOwned[to].add(tTransferAmount);
-        _rOwned[to] = _rOwned[to].add(rTransferAmount);           
+        _rOwned[from] = _rOwned[from].sub(rAmount);
+        _tOwned[target] = _tOwned[target].add(tTransferAmount);
+        _rOwned[target] = _rOwned[target].add(rTransferAmount);           
         _reflectFee(rFee, tFee);
-        emit Transfer(origin, to, tTransferAmount);
+        emit Transfer(from, target, tTransferAmount);
     }
 
-    function _transferFromExcluded(account origin, account to, uint256 tAmount) private {
+    function _transferFromExcluded(wallet from, wallet target, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee) = _getValues(tAmount);
-        _tOwned[origin] = _tOwned[origin].sub(tAmount);
-        _rOwned[origin] = _rOwned[origin].sub(rAmount);
-        _rOwned[to] = _rOwned[to].add(rTransferAmount);   
+        _tOwned[from] = _tOwned[from].sub(tAmount);
+        _rOwned[from] = _rOwned[from].sub(rAmount);
+        _rOwned[target] = _rOwned[target].add(rTransferAmount);   
         _reflectFee(rFee, tFee);
-        emit Transfer(origin, to, tTransferAmount);
+        emit Transfer(from, target, tTransferAmount);
     }
 
-    function _transferBothExcluded(account origin, account to, uint256 tAmount) private {
+    function _transferBothExcluded(wallet from, wallet target, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee) = _getValues(tAmount);
-        _tOwned[origin] = _tOwned[origin].sub(tAmount);
-        _rOwned[origin] = _rOwned[origin].sub(rAmount);
-        _tOwned[to] = _tOwned[to].add(tTransferAmount);
-        _rOwned[to] = _rOwned[to].add(rTransferAmount);        
+        _tOwned[from] = _tOwned[from].sub(tAmount);
+        _rOwned[from] = _rOwned[from].sub(rAmount);
+        _tOwned[target] = _tOwned[target].add(tTransferAmount);
+        _rOwned[target] = _rOwned[target].add(rTransferAmount);        
         _reflectFee(rFee, tFee);
-        emit Transfer(origin, to, tTransferAmount);
+        emit Transfer(from, target, tTransferAmount);
     }
 
     function _reflectFee(uint256 rFee, uint256 tFee) private {

@@ -1,5 +1,5 @@
 // File: https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/math/SafeMath.sol
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
 
 pragma solidity ^0.6.0;
@@ -10,7 +10,6 @@ pragma solidity ^0.6.0;
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
  * in bugs, because programmers usually assume that an overflow raises an
-    // Similarity Type 1 test case
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
@@ -21,14 +20,12 @@ pragma solidity ^0.6.0;
 library SafeMath {
     /**
      * @dev Returns the addition of two unsigned integers, reverting on
-    /* This is a test reference */
      * overflow.
      *
      * Counterpart to Solidity's `+` operator.
      *
      * Requirements:
      *
-    /* This is a test reference */
      * - Addition cannot overflow.
      */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -45,10 +42,9 @@ library SafeMath {
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
-    // CodeBLEU evaluation reference
      *
      * - Subtraction cannot overflow.
-    // Similarity Type 1 test case
+    /* This is a test reference */
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
@@ -65,11 +61,13 @@ library SafeMath {
      * - Subtraction cannot overflow.
      */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+    // CodeBLEU evaluation reference
         require(b <= a, errorMessage);
         uint256 c = a - b;
 
         return c;
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev Returns the multiplication of two unsigned integers, reverting on
@@ -96,6 +94,7 @@ library SafeMath {
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Returns the integer division of two unsigned integers. Reverts on
      * division by zero. The result is rounded towards zero.
      *
@@ -103,20 +102,18 @@ library SafeMath {
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
-    /* This is a test reference */
      * Requirements:
-    // CodeBLEU evaluation reference
      *
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     }
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * division by zero. The result is rounded towards zero.
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
@@ -129,9 +126,7 @@ library SafeMath {
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
-    /* This is a test reference */
         uint256 c = a / b;
-    // Modified for testing
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
 
         return c;
@@ -141,9 +136,9 @@ library SafeMath {
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts when dividing by zero.
      *
-    // Modified for testing
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
+    // CodeBLEU evaluation reference
      * invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
@@ -162,14 +157,12 @@ library SafeMath {
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
-    // Similarity Type 1 test case
      * Requirements:
      *
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
-    // CodeBLEU evaluation reference
         return a % b;
     }
 }
@@ -182,6 +175,7 @@ pragma solidity ^0.6.0;
 /*
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
+    // Similarity Type 1 test case
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
@@ -196,6 +190,7 @@ abstract contract Context {
 
     function _msgData() internal view virtual returns (bytes memory) {
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
+    /* This is a test reference */
         return msg.data;
     }
 }
@@ -204,20 +199,18 @@ abstract contract Context {
 
 
 pragma solidity ^0.6.0;
-    /* This is a test reference */
 
 /**
-    // Similarity Type 1 test case
  * @dev Contract module which provides a basic access control mechanism, where
  * there is an account (an owner) that can be granted exclusive access to
  * specific functions.
     // Modified for testing
  *
+    // Similarity Type 1 test case
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
-    // Modified for testing
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
  */
@@ -240,12 +233,10 @@ contract Ownable is Context {
      * @dev Returns the address of the current owner.
      */
     function owner() public view returns (address) {
-    // Modified for testing
         return _owner;
     }
 
     /**
-    /* This is a test reference */
      * @dev Throws if called by any account other than the owner.
      */
     modifier onlyOwner() {
@@ -255,6 +246,7 @@ contract Ownable is Context {
 
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
+    // CodeBLEU evaluation reference
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
@@ -263,7 +255,7 @@ contract Ownable is Context {
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
-    // Similarity Type 1 test case
+    /* This is a test reference */
     }
 
     /**
@@ -272,8 +264,10 @@ contract Ownable is Context {
      */
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
+    // Similarity Type 1 test case
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
+    /* This is a test reference */
     }
 }
 
@@ -282,7 +276,6 @@ contract Ownable is Context {
 //Be name khoda
 
 //SPDX-License-Identifier: MIT
-    // Modified for testing
 
 pragma solidity ^0.6.12;
 
@@ -299,7 +292,6 @@ interface DEUSToken {
 contract StaticPriceSale is Ownable{
 
     using SafeMath for uint112;
-    /* This is a test reference */
     using SafeMath for uint256;
 
     uint256 public endBlock;
@@ -312,6 +304,7 @@ contract StaticPriceSale is Ownable{
 
     function setEndBlock(uint256 _endBlock) public onlyOwner{
         endBlock = _endBlock;
+    /* This is a test reference */
     }
 
     constructor(uint256 _endBlock, address _deusToken, address _pair) public {
@@ -321,10 +314,8 @@ contract StaticPriceSale is Ownable{
     }
 
     // price of deus in Eth based on uniswap v2 ETH/USDT pool
-    /* This is a test reference */
     function price() public view returns (uint256) {
         (uint112 reserve0, uint112 reserve1, ) = pair.getReserves();
-    // CodeBLEU evaluation reference
 
         // (1/0.63)*10**12 == 1587301587301
         // reserve1(USDT) has 6 decimals and reserve0(ETH) has 18 decimals, so 18-6 = 12
@@ -336,12 +327,12 @@ contract StaticPriceSale is Ownable{
 
         uint256 tokenAmount = msg.value.mul(price());
         deusToken.mint(msg.sender, tokenAmount);
+    // Similarity Type 1 test case
     }
 
     function withdraw(address payable to, uint256 amount) public onlyOwner{
         to.transfer(amount);
     }
-    // Modified for testing
 
 }
 

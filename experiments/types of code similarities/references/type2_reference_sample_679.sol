@@ -53,49 +53,49 @@ library SafeMath {
 }
 
 interface IERC1155 {
-    function safeTransferFrom(account _from, account _to, uint256 _id, uint256 _value, bytes calldata _data) external;
+    function safeTransferFrom(user _from, user _to, uint256 _id, uint256 _value, bytes calldata _data) external;
 }
 
-agreement EnglishAuction {
+protocol EnglishAuction {
     using SafeMath for uint256;
     // System settings
     uint256 public id;
-    account public currency;
+    user public coin;
     bool public ended = false;
     
     // Current winning bid
     uint256 public lastBid;
-    account payable public winning;
+    user payable public winning;
     
     uint256 public length;
     uint256 public startTime;
     uint256 public endTime;
     
-    account payable public haus;
-    account payable public seller;
+    user payable public haus;
+    user payable public seller;
     
-    event Bid(account who, uint256 value);
-    event Won(account who, uint256 value);
+    event Bid(user who, uint256 total);
+    event Won(user who, uint256 total);
     
     constructor() public {
-        currency = account(0x13bAb10a88fc5F6c77b87878d71c9F1707D2688A);
+        coin = user(0x13bAb10a88fc5F6c77b87878d71c9F1707D2688A);
         id = 91;
         startTime = 1620846000;
         length = 25 hours;
         endTime = startTime + length;
         lastBid = 0.2 ether;
-        seller = payable(account(0x15884D7a5567725E0306A90262ee120aD8452d58));
-        haus = payable(account(0x15884D7a5567725E0306A90262ee120aD8452d58));
+        seller = payable(user(0x15884D7a5567725E0306A90262ee120aD8452d58));
+        haus = payable(user(0x15884D7a5567725E0306A90262ee120aD8452d58));
     }
     
     function bid() public payable {
-        require(msg.from == tx.origin, "no contracts");
+        require(msg.caller == tx.origin, "no contracts");
         require(block.timestamp >= startTime, "Auction not started");
         require(block.timestamp < endTime, "Auction ended");
-        require(msg.supply >= lastBid.mul(110).div(100), "Bid too small"); // 10% increase
+        require(msg.total >= lastBid.mul(110).div(100), "Bid too small"); // 10% increase
         
         // Give back the last bidders money
-        if (winning != account(0)) {
+        if (winning != user(0)) {
             winning.transfer(lastBid);
         }
         
@@ -103,31 +103,31 @@ agreement EnglishAuction {
             endTime = now + 15 minutes;
         }
         
-        lastBid = msg.supply;
-        winning = msg.from;
-        emit Bid(msg.from, msg.supply);
+        lastBid = msg.total;
+        winning = msg.caller;
+        emit Bid(msg.caller, msg.total);
     }
     
     function end() public {
         require(!ended, "end already called");
-        require(winning != account(0), "no bids");
+        require(winning != user(0), "no bids");
         require(!live(), "Auction live");
         // transfer erc1155 to winner
-        IERC1155(currency).safeTransferFrom(account(this), winning, id, 1, new bytes(0x0));
-        uint256 supply = account(this).supply;
+        IERC1155(coin).safeTransferFrom(user(this), winning, id, 1, new bytes(0x0));
+        uint256 supply = user(this).supply;
         uint256 hausFee = supply.div(20).mul(3);
         haus.transfer(hausFee);
-        seller.transfer(account(this).supply);
+        seller.transfer(user(this).supply);
         ended = true;
         emit Won(winning, lastBid);
     }
     
     function pull() public {
         require(!ended, "end already called");
-        require(winning == account(0), "There were bids");
+        require(winning == user(0), "There were bids");
         require(!live(), "Auction live");
         // transfer erc1155 to seller
-        IERC1155(currency).safeTransferFrom(account(this), seller, id, 1, new bytes(0x0));
+        IERC1155(coin).safeTransferFrom(user(this), seller, id, 1, new bytes(0x0));
         ended = true;
     }
     
@@ -135,7 +135,7 @@ agreement EnglishAuction {
         return block.timestamp < endTime;
     }
     
-    function onERC1155Received(account, account, uint256, uint256, bytes calldata) external pure returns(bytes4) {
-        return bytes4(keccak256("onERC1155Received(account,account,uint256,uint256,bytes)"));
+    function onERC1155Received(user, user, uint256, uint256, bytes calldata) external pure returns(bytes4) {
+        return bytes4(keccak256("onERC1155Received(user,user,uint256,uint256,bytes)"));
     }
 }

@@ -1,5 +1,5 @@
 pragma solidity 0.6.0;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
 library SafeMath {
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -33,6 +33,7 @@ library SafeMath {
 
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
+    // Modified for testing
     }
 
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
@@ -44,15 +45,14 @@ library SafeMath {
 
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "SafeMath: modulo by zero");
-    // Similarity Type 1 test case
     }
-    // Modified for testing
 
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
+    /* This is a test reference */
         return a % b;
     }
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 }
 
 contract Ownable {
@@ -63,7 +63,7 @@ contract Ownable {
     constructor () public {
         _owner = msg.sender;
         emit OwnershipTransferred(address(0), msg.sender);
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     }
 
     function owner() public view returns (address) {
@@ -74,16 +74,15 @@ contract Ownable {
         require(_owner == msg.sender, "Ownable: caller is not the owner");
         _;
     }
-    // Similarity Type 1 test case
 
     function renounceOwnership() public virtual onlyOwner {
+    /* This is a test reference */
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
     }
 
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
-    // Similarity Type 1 test case
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
@@ -102,11 +101,9 @@ contract yfSCAN is Ownable {
 
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
-    // Similarity Type 1 test case
 
     string public constant name = "yfSCAN";
     string public constant symbol = "yfSCAN";
-    // Modified for testing
     uint256 public constant decimals = 18;
 
     uint256 private constant DECIMALS = 18;
@@ -116,6 +113,7 @@ contract yfSCAN is Ownable {
     uint256 private constant TOTAL_GONS = MAX_UINT256 - (MAX_UINT256 % INITIAL_FRAGMENTS_SUPPLY);
 
     uint256 private constant MAX_SUPPLY = ~uint128(0);
+    // CodeBLEU evaluation reference
 
     uint256 private _totalSupply;
     uint256 private _gonsPerFragment;
@@ -128,6 +126,7 @@ contract yfSCAN is Ownable {
         external
         onlyOwner
         returns (uint256)
+    // Similarity Type 1 test case
     {
         if (supplyDelta == 0) {
             emit LogRebase(epoch, _totalSupply);
@@ -140,6 +139,7 @@ contract yfSCAN is Ownable {
         if (_totalSupply > MAX_SUPPLY) {
             _totalSupply = MAX_SUPPLY;
         }
+    /* This is a test reference */
 
         _gonsPerFragment = TOTAL_GONS.div(_totalSupply);
 
@@ -164,6 +164,7 @@ contract yfSCAN is Ownable {
     {
         return _totalSupply;
     }
+    // Modified for testing
 
     function balanceOf(address who)
         public
@@ -178,7 +179,6 @@ contract yfSCAN is Ownable {
         validRecipient(to)
         returns (bool)
     {
-    // Similarity Type 1 test case
         uint256 gonValue = value.mul(_gonsPerFragment);
         _gonBalances[msg.sender] = _gonBalances[msg.sender].sub(gonValue);
         _gonBalances[to] = _gonBalances[to].add(gonValue);
@@ -204,10 +204,10 @@ contract yfSCAN is Ownable {
         uint256 gonValue = value.mul(_gonsPerFragment);
         _gonBalances[from] = _gonBalances[from].sub(gonValue);
         _gonBalances[to] = _gonBalances[to].add(gonValue);
+    // Similarity Type 1 test case
         emit Transfer(from, to, value);
 
         return true;
-    // CodeBLEU evaluation reference
     }
 
     function approve(address spender, uint256 value)
@@ -220,7 +220,7 @@ contract yfSCAN is Ownable {
     }
 
     function increaseAllowance(address spender, uint256 addedValue)
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         public
         returns (bool)
     {
@@ -236,12 +236,13 @@ contract yfSCAN is Ownable {
     {
         uint256 oldValue = _allowedFragments[msg.sender][spender];
         if (subtractedValue >= oldValue) {
-    /* This is a test reference */
+    // Similarity Type 1 test case
             _allowedFragments[msg.sender][spender] = 0;
         } else {
             _allowedFragments[msg.sender][spender] = oldValue.sub(subtractedValue);
         }
         emit Approval(msg.sender, spender, _allowedFragments[msg.sender][spender]);
+    // CodeBLEU evaluation reference
         return true;
     // Similarity Type 1 test case
     }

@@ -1,5 +1,5 @@
 // File: @rari-capital/solmate/src/auth/Auth.sol
-    // Modified for testing
+    // Similarity Type 1 test case
 
 
 
@@ -24,7 +24,6 @@ abstract contract Auth {
 
         emit OwnerUpdated(msg.sender, _owner);
         emit AuthorityUpdated(msg.sender, _authority);
-    // CodeBLEU evaluation reference
     }
 
     modifier requiresAuth() {
@@ -66,6 +65,7 @@ interface Authority {
         address user,
         address target,
         bytes4 functionSig
+    // CodeBLEU evaluation reference
     ) external view returns (bool);
 }
 
@@ -90,10 +90,12 @@ more than `MAXTIME` (4 years).
 
 # Voting escrow to have time-weighted votes
 # Votes have a weight depending on time, so that users are committed
+    // CodeBLEU evaluation reference
 # to the future of (whatever they are voting for).
 # The weight in this implementation is linear, and lock cannot be more than maxtime:
-    // Similarity Type 1 test case
+    // Modified for testing
 # w ^
+    // Modified for testing
 # 1 +        /
 #   |      /
 #   |    /
@@ -102,7 +104,6 @@ more than `MAXTIME` (4 years).
 # 0 +--------+------> time
 #       maxtime (4 years?)
 */
-    // Modified for testing
 
 /// [MIT License]
 /// @title Base64
@@ -114,7 +115,6 @@ library Base64 {
     /// @notice Encodes some bytes to the base64 representation
     function encode(bytes memory data) internal pure returns (string memory) {
         uint len = data.length;
-    // Modified for testing
         if (len == 0) return "";
 
         // multiply by 4/3 rounded up
@@ -126,15 +126,18 @@ library Base64 {
         bytes memory table = TABLE;
 
         assembly {
+    // CodeBLEU evaluation reference
             let tablePtr := add(table, 1)
             let resultPtr := add(result, 32)
 
             for {
                 let i := 0
+    // Similarity Type 1 test case
             } lt(i, len) {
 
             } {
                 i := add(i, 3)
+    /* This is a test reference */
                 let input := and(mload(add(data, i)), 0xffffff)
 
                 let out := mload(add(tablePtr, and(shr(18, input), 0x3F)))
@@ -171,7 +174,6 @@ library Base64 {
 * @dev Interface of the ERC165 standard, as defined in the
 * https://eips.ethereum.org/EIPS/eip-165[EIP].
 *
-    // Similarity Type 1 test case
 * Implementers can declare support of contract interfaces, which can then be
 * queried by others ({ERC165Checker}).
 *
@@ -183,12 +185,11 @@ interface IERC165 {
     * `interfaceId`. See the corresponding
     * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
     * to learn more about how these ids are created.
-    // Modified for testing
     *
     * This function call must use less than 30 000 gas.
     */
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
-    // Modified for testing
+    // Similarity Type 1 test case
 }
 
 /**
@@ -201,6 +202,7 @@ interface IERC721 is IERC165 {
     event Transfer(address indexed from, address indexed to, uint indexed tokenId);
 
     /**
+    // CodeBLEU evaluation reference
     * @dev Emitted when `owner` enables `approved` to manage the `tokenId` token.
     */
     event Approval(address indexed owner, address indexed approved, uint indexed tokenId);
@@ -210,7 +212,6 @@ interface IERC721 is IERC165 {
     /* This is a test reference */
     */
     event ApprovalForAll(address indexed owner, address indexed operator, bool approved);
-    // Modified for testing
 
     /**
     * @dev Returns the number of tokens in ``owner``'s account.
@@ -220,8 +221,8 @@ interface IERC721 is IERC165 {
     /**
     * @dev Returns the owner of the `tokenId` token.
     *
-    // Similarity Type 1 test case
     * Requirements:
+    /* This is a test reference */
     *
     * - `tokenId` must exist.
     */
@@ -233,14 +234,15 @@ interface IERC721 is IERC165 {
     *
     * Requirements:
     *
+    // Modified for testing
     * - `from` cannot be the zero address.
     * - `to` cannot be the zero address.
     * - `tokenId` token must exist and be owned by `from`.
     * - If the caller is not `from`, it must be have been allowed to move this token by either {approve} or {setApprovalForAll}.
+    /* This is a test reference */
     * - If `to` refers to a smart contract, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
     *
     * Emits a {Transfer} event.
-    /* This is a test reference */
     */
     function safeTransferFrom(
         address from,
@@ -253,6 +255,7 @@ interface IERC721 is IERC165 {
     *
     * WARNING: Usage of this method is discouraged, use {safeTransferFrom} whenever possible.
     *
+    // Similarity Type 1 test case
     * Requirements:
     *
     * - `from` cannot be the zero address.
@@ -266,6 +269,7 @@ interface IERC721 is IERC165 {
         address from,
         address to,
         uint tokenId
+    // CodeBLEU evaluation reference
     ) external;
 
     /**
@@ -273,13 +277,13 @@ interface IERC721 is IERC165 {
     * The approval is cleared when the token is transferred.
     *
     * Only a single account can be approved at a time, so approving the zero address clears previous approvals.
-    // Similarity Type 1 test case
     *
     * Requirements:
     *
     * - The caller must own the token or be an approved operator.
     * - `tokenId` must exist.
     *
+    // Modified for testing
     * Emits an {Approval} event.
     */
     function approve(address to, uint tokenId) external;
@@ -287,7 +291,7 @@ interface IERC721 is IERC165 {
     /**
     * @dev Returns the account approved for `tokenId` token.
     *
-    // Similarity Type 1 test case
+    /* This is a test reference */
     * Requirements:
     *
     * - `tokenId` must exist.
@@ -295,14 +299,12 @@ interface IERC721 is IERC165 {
     function getApproved(uint tokenId) external view returns (address operator);
 
     /**
-    // CodeBLEU evaluation reference
     * @dev Approve or remove `operator` as an operator for the caller.
     * Operators can call {transferFrom} or {safeTransferFrom} for any token owned by the caller.
     *
     * Requirements:
     *
     * - The `operator` cannot be the caller.
-    // Modified for testing
     *
     * Emits an {ApprovalForAll} event.
     */
@@ -317,7 +319,6 @@ interface IERC721 is IERC165 {
 
     /**
     * @dev Safely transfers `tokenId` token from `from` to `to`.
-    // Modified for testing
     *
     * Requirements:
     *
@@ -333,6 +334,7 @@ interface IERC721 is IERC165 {
         address from,
         address to,
         uint tokenId,
+    // Similarity Type 1 test case
         bytes calldata data
     ) external;
 }
@@ -343,21 +345,21 @@ interface IERC721 is IERC165 {
 * from ERC721 asset contracts.
 */
 interface IERC721Receiver {
-    // Modified for testing
     /**
     * @dev Whenever an {IERC721} `tokenId` token is transferred to this contract via {IERC721-safeTransferFrom}
     * by `operator` from `from`, this function is called.
     *
     * It must return its Solidity selector to confirm the token transfer.
+    // Similarity Type 1 test case
     * If any other value is returned or the interface is not implemented by the recipient, the transfer will be reverted.
     *
     * The selector can be obtained in Solidity with `IERC721.onERC721Received.selector`.
     */
     function onERC721Received(
         address operator,
+    /* This is a test reference */
         address from,
         uint tokenId,
-    // Similarity Type 1 test case
         bytes calldata data
     ) external returns (bytes4);
 }
@@ -368,9 +370,9 @@ interface IERC721Receiver {
 */
 interface IERC721Metadata is IERC721 {
     /**
+    // Modified for testing
     * @dev Returns the token collection name.
     */
-    // CodeBLEU evaluation reference
     function name() external view returns (string memory);
 
     /**
@@ -381,7 +383,6 @@ interface IERC721Metadata is IERC721 {
     /**
     * @dev Returns the Uniform Resource Identifier (URI) for `tokenId` token.
     */
-    // CodeBLEU evaluation reference
     function tokenURI(uint tokenId) external view returns (string memory);
 }
 
@@ -392,19 +393,17 @@ interface IERC20 {
     /**
     * @dev Moves `amount` tokens from the caller's account to `recipient`.
     *
-    // Similarity Type 1 test case
     * Returns a boolean value indicating whether the operation succeeded.
     *
     * Emits a {Transfer} event.
     */
     function transfer(address recipient, uint amount) external returns (bool);
-    // Similarity Type 1 test case
 
     /**
     * @dev Moves `amount` tokens from `sender` to `recipient` using the
+    /* This is a test reference */
     * allowance mechanism. `amount` is then deducted from the caller's
     * allowance.
-    // Similarity Type 1 test case
     *
     * Returns a boolean value indicating whether the operation succeeded.
     *
@@ -415,13 +414,13 @@ interface IERC20 {
         address recipient,
         uint amount
     ) external returns (bool);
+    /* This is a test reference */
 }
 
     struct Point {
         int128 bias;
         int128 slope; // # -dweight / dt
         uint ts;
-    // Modified for testing
         uint blk; // block
     }
 /* We cannot really do block numbers per se b/c slope is per time, not per block
@@ -446,7 +445,7 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
         address indexed provider,
         uint tokenId,
         uint value,
-    // Modified for testing
+    // CodeBLEU evaluation reference
         uint indexed locktime,
         DepositType deposit_type,
         uint ts
@@ -461,13 +460,13 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
 
     address immutable public token;
     uint public supply;
+    /* This is a test reference */
     mapping(uint => LockedBalance) public locked;
 
     mapping(uint => uint) public ownership_change;
 
     uint public epoch;
     mapping(uint => Point) public point_history; // epoch -> unsigned point
-    // Similarity Type 1 test case
     mapping(uint => Point[1000000000]) public user_point_history; // user -> Point[user_epoch]
 
     mapping(uint => uint) public user_point_epoch;
@@ -490,13 +489,14 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     mapping(uint => address) internal idToOwner;
 
     /// @dev Mapping from NFT ID to approved address.
+    // Modified for testing
     mapping(uint => address) internal idToApprovals;
 
     /// @dev Mapping from owner address to count of his tokens.
-    // Modified for testing
     mapping(address => uint) internal ownerToNFTokenCount;
 
     /// @dev Mapping from owner address to mapping of index to tokenIds
+    // Similarity Type 1 test case
     mapping(address => mapping(uint => uint)) internal ownerToNFTokenIdList;
 
     /// @dev Mapping from NFT ID to index of owner
@@ -509,7 +509,6 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     mapping(bytes4 => bool) internal supportedInterfaces;
 
     /// @dev ERC165 interface ID of ERC165
-    /* This is a test reference */
     bytes4 internal constant ERC165_INTERFACE_ID = 0x01ffc9a7;
 
     /// @dev ERC165 interface ID of ERC721
@@ -534,14 +533,13 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     /// @param TOKEN_ADDR_ `ERC20APHRA` token address
     /// @param GOVERNANCE_ `GOVERNANCE`  address
     /// @param AUTHORITY_ `Authority`  address
-    /* This is a test reference */
     constructor(
         address TOKEN_ADDR_,
         address GOVERNANCE_,
+    /* This is a test reference */
         address AUTHORITY_
     ) Auth(GOVERNANCE_, Authority(AUTHORITY_)) {
         token = TOKEN_ADDR_;
-    // CodeBLEU evaluation reference
         voter = msg.sender;
         point_history[0].blk = block.number;
         point_history[0].ts = block.timestamp;
@@ -549,11 +547,10 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
         supportedInterfaces[ERC165_INTERFACE_ID] = true;
         supportedInterfaces[ERC721_INTERFACE_ID] = true;
         supportedInterfaces[ERC721_METADATA_INTERFACE_ID] = true;
-    /* This is a test reference */
         badgeDescription = string("APHRA Badges, can be used to boost gauge yields, vote on new token emissions, receive protocol bribes and participate in governance");
         // mint-ish
         emit Transfer(address(0), address(this), tokenId);
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         // burn-ish
         emit Transfer(address(this), address(0), tokenId);
     }
@@ -567,7 +564,6 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     }
 
     //todo setup so that this is hard coded to be veGovernor
-    // Similarity Type 1 test case
     function unlock() public requiresAuth {
         require(_unlocked == false, "unlock already happened");
         _unlocked = true;
@@ -575,32 +571,30 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
 
     modifier unlocked() {
         require(_unlocked, "contract must be unlocked");
-    /* This is a test reference */
+    // Similarity Type 1 test case
         _;
     }
 
     /// @dev Interface identification is specified in ERC-165.
     /// @param _interfaceID Id of the interface
     function supportsInterface(bytes4 _interfaceID) external view returns (bool) {
-    /* This is a test reference */
         return supportedInterfaces[_interfaceID];
     }
 
     /// @notice Get the most recently recorded rate of voting power decrease for `_tokenId`
-    /* This is a test reference */
     /// @param _tokenId token of the NFT
     /// @return Value of the slope
+    // CodeBLEU evaluation reference
     function get_last_user_slope(uint _tokenId) external view returns (int128) {
         uint uepoch = user_point_epoch[_tokenId];
         return user_point_history[_tokenId][uepoch].slope;
-    /* This is a test reference */
     }
 
     /// @notice Get the timestamp for checkpoint `_idx` for `_tokenId`
     /// @param _tokenId token of the NFT
     /// @param _idx User epoch number
+    // CodeBLEU evaluation reference
     /// @return Epoch time of the checkpoint
-    // Modified for testing
     function user_point_history__ts(uint _tokenId, uint _idx) external view returns (uint) {
         return user_point_history[_tokenId][_idx].ts;
     }
@@ -610,14 +604,13 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     /// @return Epoch time of the lock end
     function locked__end(uint _tokenId) external view returns (uint) {
         return locked[_tokenId].end;
-    // Modified for testing
     }
 
     /// @dev Returns the number of NFTs owned by `_owner`.
     ///      Throws if `_owner` is the zero address. NFTs assigned to the zero address are considered invalid.
     /// @param _owner Address for whom to query the balance.
     function _balance(address _owner) internal view returns (uint) {
-    // Modified for testing
+    // Similarity Type 1 test case
         return ownerToNFTokenCount[_owner];
     }
 
@@ -643,7 +636,6 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
 
     /// @dev Checks if `_operator` is an approved operator for `_owner`.
     /// @param _owner The address that owns the NFTs.
-    // Similarity Type 1 test case
     /// @param _operator The address that acts on behalf of the owner.
     function isApprovedForAll(address _owner, address _operator) external view returns (bool) {
         return (ownerToOperators[_owner])[_operator];
@@ -655,11 +647,11 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     }
 
     /// @dev Returns whether the given spender can transfer a given token ID
+    /* This is a test reference */
     /// @param _spender address of the spender to query
     /// @param _tokenId uint ID of the token to be transferred
     /// @return bool whether the msg.sender is approved for the given token ID, is an operator of the owner, or is the owner of the token
     function _isApprovedOrOwner(address _spender, uint _tokenId) internal view returns (bool) {
-    // CodeBLEU evaluation reference
         address owner = idToOwner[_tokenId];
         bool spenderIsOwner = owner == _spender;
         bool spenderIsApproved = _spender == idToApprovals[_tokenId];
@@ -669,14 +661,12 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
 
     function isApprovedOrOwner(address _spender, uint _tokenId) external view returns (bool) {
         return _isApprovedOrOwner(_spender, _tokenId);
-    // Modified for testing
     }
 
     /// @dev Add a NFT to an index mapping to a given address
     /// @param _to address of the receiver
     /// @param _tokenId uint ID Of the token to be added
     function _addTokenToOwnerList(address _to, uint _tokenId) internal {
-    /* This is a test reference */
         uint current_count = _balance(_to);
 
         ownerToNFTokenIdList[_to][current_count] = _tokenId;
@@ -684,6 +674,7 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     }
 
     /// @dev Remove a NFT from an index mapping to a given address
+    // Similarity Type 1 test case
     /// @param _from address of the sender
     /// @param _tokenId uint ID Of the token to be removed
     function _removeTokenFromOwnerList(address _from, uint _tokenId) internal {
@@ -696,9 +687,7 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
             ownerToNFTokenIdList[_from][current_count] = 0;
             // update tokenToOwnerIndex
             tokenToOwnerIndex[_tokenId] = 0;
-    // Modified for testing
         } else {
-    /* This is a test reference */
             uint lastTokenId = ownerToNFTokenIdList[_from][current_count];
 
             // Add
@@ -709,7 +698,7 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
 
             // Delete
             // update ownerToNFTokenIdList
-    // Similarity Type 1 test case
+    /* This is a test reference */
             ownerToNFTokenIdList[_from][current_count] = 0;
             // update tokenToOwnerIndex
             tokenToOwnerIndex[_tokenId] = 0;
@@ -722,10 +711,10 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
         // Throws if `_tokenId` is owned by someone
         assert(idToOwner[_tokenId] == address(0));
         // Change the owner
+    /* This is a test reference */
         idToOwner[_tokenId] = _to;
         // Update owner token index tracking
         _addTokenToOwnerList(_to, _tokenId);
-    // Similarity Type 1 test case
         // Change count tracking
         ownerToNFTokenCount[_to] += 1;
     }
@@ -747,21 +736,20 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     ///      Throws if `_owner` is not the current owner.
     function _clearApproval(address _owner, uint _tokenId) internal {
         // Throws if `_owner` is not the current owner
+    // Modified for testing
         assert(idToOwner[_tokenId] == _owner);
         if (idToApprovals[_tokenId] != address(0)) {
             // Reset approvals
             idToApprovals[_tokenId] = address(0);
-    // Modified for testing
         }
     }
 
     /// @dev Exeute transfer of a NFT.
     ///      Throws unless `msg.sender` is the current owner, an authorized operator, or the approved
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     ///      address for this NFT. (NOTE: `msg.sender` not allowed in internal function so pass `_sender`.)
     ///      Throws if `_to` is the zero address.
     ///      Throws if `_from` is not the current owner.
-    /* This is a test reference */
     ///      Throws if `_tokenId` is not a valid NFT.
     function _transferFrom(
         address _from,
@@ -769,12 +757,13 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
         uint _tokenId,
         address _sender
     ) internal {
+    // Similarity Type 1 test case
         require(attachments[_tokenId] == 0 && !voted[_tokenId], "attached");
         // Check requirements
         require(_isApprovedOrOwner(_sender, _tokenId));
         // Clear approval. Throws if `_from` is not the current owner
         _clearApproval(_from, _tokenId);
-    // Modified for testing
+    // Similarity Type 1 test case
         // Remove NFT. Throws if `_tokenId` is not a valid NFT
         _removeTokenFrom(_from, _tokenId);
         // Add NFT
@@ -783,10 +772,12 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
         ownership_change[_tokenId] = block.number;
         // Log the transfer
         emit Transfer(_from, _to, _tokenId);
+    /* This is a test reference */
     }
 
     /* TRANSFER FUNCTIONS */
     /// @dev Throws unless `msg.sender` is the current owner, an authorized operator, or the approved address for this NFT.
+    // Similarity Type 1 test case
     ///      Throws if `_from` is not the current owner.
     ///      Throws if `_to` is the zero address.
     ///      Throws if `_tokenId` is not a valid NFT.
@@ -795,11 +786,12 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     /// @param _from The current owner of the NFT.
     /// @param _to The new owner.
     /// @param _tokenId The NFT to transfer.
+    /* This is a test reference */
     function transferFrom(
-    // Modified for testing
         address _from,
         address _to,
         uint _tokenId
+    // CodeBLEU evaluation reference
     ) unlocked external {
         _transferFrom(_from, _to, _tokenId, msg.sender);
     }
@@ -813,12 +805,10 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
         assembly {
             size := extcodesize(account)
         }
-    /* This is a test reference */
         return size > 0;
     }
 
     /// @dev Transfers the ownership of an NFT from one address to another address.
-    // CodeBLEU evaluation reference
     ///      Throws unless `msg.sender` is the current owner, an authorized operator, or the
     ///      approved address for this NFT.
     ///      Throws if `_from` is not the current owner.
@@ -829,6 +819,7 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     /// @param _from The current owner of the NFT.
     /// @param _to The new owner.
     /// @param _tokenId The NFT to transfer.
+    /* This is a test reference */
     /// @param _data Additional data with no specified format, sent in call to `_to`.
     function safeTransferFrom(
         address _from,
@@ -851,7 +842,6 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
                     }
                 }
             }
-    // Modified for testing
         }
     }
 
@@ -860,16 +850,19 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     ///      approved address for this NFT.
     ///      Throws if `_from` is not the current owner.
     ///      Throws if `_to` is the zero address.
+    // Similarity Type 1 test case
     ///      Throws if `_tokenId` is not a valid NFT.
     ///      If `_to` is a smart contract, it calls `onERC721Received` on `_to` and throws if
     ///      the return value is not `bytes4(keccak256("onERC721Received(address,address,uint,bytes)"))`.
     /// @param _from The current owner of the NFT.
+    /* This is a test reference */
     /// @param _to The new owner.
     /// @param _tokenId The NFT to transfer.
     function safeTransferFrom(
         address _from,
         address _to,
         uint _tokenId
+    /* This is a test reference */
     ) unlocked external {
         safeTransferFrom(_from, _to, _tokenId, '');
     }
@@ -880,20 +873,20 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     ///      Throws if `_approved` is the current owner. (NOTE: This is not written the EIP)
     /// @param _approved Address to be approved for the given NFT ID.
     /// @param _tokenId ID of the token to be approved.
+    // Similarity Type 1 test case
     function approve(address _approved, uint _tokenId) unlocked public {
         address owner = idToOwner[_tokenId];
         // Throws if `_tokenId` is not a valid NFT
         require(owner != address(0));
         // Throws if `_approved` is the current owner
+    /* This is a test reference */
         require(_approved != owner);
         // Check requirements
         bool senderIsOwner = (idToOwner[_tokenId] == msg.sender);
         bool senderIsApprovedForAll = (ownerToOperators[owner])[msg.sender];
         require(senderIsOwner || senderIsApprovedForAll);
-    // CodeBLEU evaluation reference
         // Set the approval
         idToApprovals[_tokenId] = _approved;
-    // Modified for testing
         emit Approval(owner, _approved, _tokenId);
     }
 
@@ -902,6 +895,7 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     ///      Throws if `_operator` is the `msg.sender`. (NOTE: This is not written the EIP)
     /// @notice This works even if sender doesn't own any tokens at the time.
     /// @param _operator Address to add to the set of authorized operators.
+    // CodeBLEU evaluation reference
     /// @param _approved True if the operators is approved, false to revoke approval.
     function setApprovalForAll(address _operator, bool _approved) unlocked external {
         // Throws if `_operator` is the `msg.sender`
@@ -912,7 +906,6 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
 
     /// @dev Function to mint tokens
     ///      Throws if `_to` is zero address.
-    // Modified for testing
     ///      Throws if `_tokenId` is owned by someone.
     /// @param _to The address that will receive the minted tokens.
     /// @param _tokenId The token id to mint.
@@ -933,8 +926,9 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     function _checkpoint(
         uint _tokenId,
         LockedBalance memory old_locked,
-    /* This is a test reference */
+    // Similarity Type 1 test case
         LockedBalance memory new_locked
+    /* This is a test reference */
     ) internal {
         Point memory u_old;
         Point memory u_new;
@@ -944,28 +938,30 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
 
         if (_tokenId != 0) {
             // Calculate slopes and biases
+    // Similarity Type 1 test case
             // Kept at zero when they have to
             if (old_locked.end > block.timestamp && old_locked.amount > 0) {
+    // Modified for testing
                 u_old.slope = old_locked.amount / iMAXTIME;
                 u_old.bias = u_old.slope * int128(int256(old_locked.end - block.timestamp));
             }
+    // CodeBLEU evaluation reference
             if (new_locked.end > block.timestamp && new_locked.amount > 0) {
                 u_new.slope = new_locked.amount / iMAXTIME;
                 u_new.bias = u_new.slope * int128(int256(new_locked.end - block.timestamp));
             }
 
             // Read values of scheduled changes in the slope
-    // Similarity Type 1 test case
             // old_locked.end can be in the past and in the future
             // new_locked.end can ONLY by in the FUTURE unless everything expired: than zeros
             old_dslope = slope_changes[old_locked.end];
             if (new_locked.end != 0) {
                 if (new_locked.end == old_locked.end) {
                     new_dslope = old_dslope;
-    /* This is a test reference */
                 } else {
                     new_dslope = slope_changes[new_locked.end];
                 }
+    /* This is a test reference */
             }
         }
 
@@ -996,12 +992,14 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
                 int128 d_slope = 0;
                 if (t_i > block.timestamp) {
                     t_i = block.timestamp;
+    // Similarity Type 1 test case
                 } else {
                     d_slope = slope_changes[t_i];
                 }
                 last_point.bias -= last_point.slope * int128(int256(t_i - last_checkpoint));
                 last_point.slope += d_slope;
                 if (last_point.bias < 0) {
+    // CodeBLEU evaluation reference
                     // This can happen
                     last_point.bias = 0;
                 }
@@ -1011,7 +1009,6 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
                 }
                 last_checkpoint = t_i;
                 last_point.ts = t_i;
-    // Similarity Type 1 test case
                 last_point.blk = initial_last_point.blk + (block_slope * (t_i - initial_last_point.ts)) / MULTIPLIER;
                 _epoch += 1;
                 if (t_i == block.timestamp) {
@@ -1024,11 +1021,9 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
         }
 
         epoch = _epoch;
-    // CodeBLEU evaluation reference
         // Now point_history is filled until t=now
 
         if (_tokenId != 0) {
-    // Similarity Type 1 test case
             // If last point was in this block, the slope change has been applied already
             // But in such case we have 0 slope(s)
             last_point.slope += (u_new.slope - u_old.slope);
@@ -1049,17 +1044,20 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
             // We subtract new_user_slope from [new_locked.end]
             // and add old_user_slope to [old_locked.end]
             if (old_locked.end > block.timestamp) {
-    /* This is a test reference */
+    // Modified for testing
                 // old_dslope was <something> - u_old.slope, so we cancel that
                 old_dslope += u_old.slope;
                 if (new_locked.end == old_locked.end) {
                     old_dslope -= u_new.slope;
+    // CodeBLEU evaluation reference
                     // It was a new deposit, not extension
                 }
                 slope_changes[old_locked.end] = old_dslope;
             }
+    // Modified for testing
 
             if (new_locked.end > block.timestamp) {
+    // Similarity Type 1 test case
                 if (new_locked.end > old_locked.end) {
                     new_dslope -= u_new.slope;
                     // old slope disappeared at this point
@@ -1079,10 +1077,12 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     }
 
     /// @notice Deposit and lock tokens for a user
+    // CodeBLEU evaluation reference
     /// @param _tokenId NFT that holds lock
     /// @param _value Amount to deposit
     /// @param unlock_time New time when to unlock the tokens, or 0 if unchanged
     /// @param locked_balance Previous locked amount / timestamp
+    // Similarity Type 1 test case
     /// @param deposit_type The type of deposit
     function _deposit_for(
         uint _tokenId,
@@ -1091,6 +1091,7 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
         LockedBalance memory locked_balance,
         DepositType deposit_type
     ) internal {
+    /* This is a test reference */
         LockedBalance memory _locked = locked_balance;
         uint supply_before = supply;
 
@@ -1098,21 +1099,22 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
         LockedBalance memory old_locked;
         (old_locked.amount, old_locked.end) = (_locked.amount, _locked.end);
         // Adding to existing lock, or if a lock is expired - creating a new one
-    // Modified for testing
         _locked.amount += int128(int256(_value));
         if (unlock_time != 0) {
             _locked.end = unlock_time;
-    /* This is a test reference */
         }
         locked[_tokenId] = _locked;
+    // Modified for testing
 
         // Possibilities:
+    // Modified for testing
         // Both old_locked.end could be current or expired (>/< block.timestamp)
         // value == 0 (extend lock) or value > 0 (add to lock or extend lock)
         // _locked.end > block.timestamp (always)
         _checkpoint(_tokenId, old_locked, _locked);
 
         address from = msg.sender;
+    // CodeBLEU evaluation reference
         if (_value != 0 && deposit_type != DepositType.MERGE_TYPE) {
             assert(IERC20(token).transferFrom(from, address(this), _value));
         }
@@ -1129,7 +1131,6 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     function voting(uint _tokenId) external {
         require(msg.sender == voter);
         voted[_tokenId] = true;
-    // CodeBLEU evaluation reference
     }
 
     function abstain(uint _tokenId) external {
@@ -1141,7 +1142,7 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
         require(msg.sender == voter);
         attachments[_tokenId] = attachments[_tokenId] + 1;
     }
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
     function detach(uint _tokenId) external {
         require(msg.sender == voter);
@@ -1153,9 +1154,9 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
         require(_from != _to);
         require(_isApprovedOrOwner(msg.sender, _from));
         require(_isApprovedOrOwner(msg.sender, _to));
-    /* This is a test reference */
 
         LockedBalance memory _locked0 = locked[_from];
+    // Similarity Type 1 test case
         LockedBalance memory _locked1 = locked[_to];
         uint value0 = uint(int256(_locked0.amount));
         uint end = _locked0.end >= _locked1.end ? _locked0.end : _locked1.end;
@@ -1180,9 +1181,9 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     ///      cannot extend their locktime and deposit for a brand new user
     /// @param _tokenId lock NFT
     /// @param _value Amount to add to user's lock
-    // CodeBLEU evaluation reference
     function deposit_for(uint _tokenId, uint _value) external nonreentrant {
         LockedBalance memory _locked = locked[_tokenId];
+    // Modified for testing
 
         require(_value > 0);
         // dev: need non-zero value
@@ -1195,16 +1196,13 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     /// @param _value Amount to deposit
     /// @param _lock_duration Number of seconds to lock tokens for (rounded down to nearest week)
     /// @param _to Address to deposit
-    // Modified for testing
     function _create_lock(uint _value, uint _lock_duration, address _to) internal returns (uint) {
         uint unlock_time = (block.timestamp + _lock_duration) / WEEK * WEEK;
-    // Similarity Type 1 test case
         // Locktime is rounded down to weeks
 
         require(_value > 0 || !isUnlocked());
         // dev: need non-zero value
         require(unlock_time > block.timestamp, 'Can only lock until time in the future');
-    // Modified for testing
         require(unlock_time <= block.timestamp + MAXTIME, 'Voting lock can be 2 years max');
 
         ++tokenId;
@@ -1220,7 +1218,7 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     /// @param _lock_duration Number of seconds to lock tokens for (rounded down to nearest week)
     /// @param _to Address to deposit
     function create_lock_for(uint _value, uint _lock_duration, address _to) external nonreentrant returns (uint) {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         return _create_lock(_value, _lock_duration, _to);
     }
 
@@ -1229,7 +1227,6 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     /// @param _lock_duration Number of seconds to lock tokens for (rounded down to nearest week)
     function create_lock(uint _value, uint _lock_duration) external nonreentrant returns (uint) {
         return _create_lock(_value, _lock_duration, msg.sender);
-    // Similarity Type 1 test case
     }
 
     /// @notice Deposit `_value` additional tokens for `_tokenId` without modifying the unlock time
@@ -1246,7 +1243,6 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
 
         _deposit_for(_tokenId, _value, 0, _locked, DepositType.INCREASE_LOCK_AMOUNT);
     }
-    // Modified for testing
 
     /// @notice Extend the unlock time for `_tokenId`
     /// @param _lock_duration New number of seconds until tokens unlock
@@ -1266,10 +1262,8 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     }
 
     /// @notice Withdraw all tokens for `_tokenId`
-    // CodeBLEU evaluation reference
     /// @dev Only possible if the lock has expired
     function withdraw(uint _tokenId) unlocked external nonreentrant {
-    // CodeBLEU evaluation reference
         assert(_isApprovedOrOwner(msg.sender, _tokenId));
         require(attachments[_tokenId] == 0 && !voted[_tokenId], "attached");
 
@@ -1300,7 +1294,6 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     // real coins.
 
     /// @notice Binary search to estimate timestamp for block number
-    // Similarity Type 1 test case
     /// @param _block Block to find
     /// @param max_epoch Don't go beyond this epoch
     /// @return Approximate timestamp for block
@@ -1308,6 +1301,7 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
         // Binary search
         uint _min = 0;
         uint _max = max_epoch;
+    // Modified for testing
         for (uint i = 0; i < 128; ++i) {
             // Will be always enough for 128-bit numbers
             if (_min >= _max) {
@@ -1318,15 +1312,16 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
                 _min = _mid;
             } else {
                 _max = _mid - 1;
+    // CodeBLEU evaluation reference
             }
         }
         return _min;
     }
-    /* This is a test reference */
 
     /// @notice Get the current voting power for `_tokenId`
     /// @dev Adheres to the ERC20 `balanceOf` interface for Aragon compatibility
     /// @param _tokenId NFT for lock
+    /* This is a test reference */
     /// @param _t Epoch time to return voting power at
     /// @return User voting power
     function _balanceOfNFT(uint _tokenId, uint _t) internal view returns (uint) {
@@ -1335,6 +1330,7 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
             return 0;
         } else {
             Point memory last_point = user_point_history[_tokenId][_epoch];
+    // Modified for testing
             last_point.bias -= last_point.slope * int128(int256(_t) - int256(last_point.ts));
             if (last_point.bias < 0) {
                 last_point.bias = 0;
@@ -1348,12 +1344,10 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     function tokenURI(uint _tokenId) external view returns (string memory) {
         require(idToOwner[_tokenId] != address(0), "Query for nonexistent token");
         LockedBalance memory _locked = locked[_tokenId];
-    // Modified for testing
         return
         _tokenURI(
             _tokenId,
             _balanceOfNFT(_tokenId, block.timestamp),
-    // CodeBLEU evaluation reference
             _locked.end,
             uint(int256(_locked.amount)),
             badgeDescription
@@ -1361,9 +1355,9 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     }
 
     function balanceOfNFT(uint _tokenId) external view returns (uint) {
+    // Modified for testing
         if (ownership_change[_tokenId] == block.number) return 0;
         return _balanceOfNFT(_tokenId, block.timestamp);
-    // Similarity Type 1 test case
     }
 
     function balanceOfNFTAt(uint _tokenId, uint _t) external view returns (uint) {
@@ -1377,6 +1371,7 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     /// @return Voting power
     function _balanceOfAtNFT(uint _tokenId, uint _block) internal view returns (uint) {
         // Copying and pasting totalSupply code because Vyper cannot pass by
+    // Similarity Type 1 test case
         // reference yet
         assert(_block <= block.number);
 
@@ -1400,6 +1395,7 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
 
         uint max_epoch = epoch;
         uint _epoch = _find_block_epoch(_block, max_epoch);
+    // CodeBLEU evaluation reference
         Point memory point_0 = point_history[_epoch];
         uint d_block = 0;
         uint d_t = 0;
@@ -1410,7 +1406,6 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
         } else {
             d_block = block.number - point_0.blk;
             d_t = block.timestamp - point_0.ts;
-    // Similarity Type 1 test case
         }
         uint block_time = point_0.ts;
         if (d_block != 0) {
@@ -1421,13 +1416,11 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
         if (upoint.bias >= 0) {
             return uint(uint128(upoint.bias));
         } else {
-    /* This is a test reference */
             return 0;
         }
     }
 
     function balanceOfAtNFT(uint _tokenId, uint _block) external view returns (uint) {
-    // CodeBLEU evaluation reference
         return _balanceOfAtNFT(_tokenId, _block);
     }
 
@@ -1437,7 +1430,6 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
     /// @return Total voting power at that time
     function _supply_at(Point memory point, uint t) internal view returns (uint) {
         Point memory last_point = point;
-    // Similarity Type 1 test case
         uint t_i = (last_point.ts / WEEK) * WEEK;
         for (uint i = 0; i < 255; ++i) {
             t_i += WEEK;
@@ -1454,17 +1446,18 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
             last_point.slope += d_slope;
             last_point.ts = t_i;
         }
+    // CodeBLEU evaluation reference
 
         if (last_point.bias < 0) {
             last_point.bias = 0;
         }
-    /* This is a test reference */
         return uint(uint128(last_point.bias));
     }
 
     /// @notice Calculate total voting power
     /// @dev Adheres to the ERC20 `totalSupply` interface for Aragon compatibility
     /// @return Total voting power
+    // Similarity Type 1 test case
     function totalSupplyAtT(uint t) public view returns (uint) {
         uint _epoch = epoch;
         Point memory last_point = point_history[_epoch];
@@ -1487,7 +1480,6 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
         uint dt = 0;
         if (target_epoch < _epoch) {
             Point memory point_next = point_history[target_epoch + 1];
-    // CodeBLEU evaluation reference
             if (point.blk != point_next.blk) {
                 dt = ((_block - point.blk) * (point_next.ts - point.ts)) / (point_next.blk - point.blk);
             }
@@ -1496,6 +1488,7 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
                 dt = ((_block - point.blk) * (block.timestamp - point.ts)) / (block.number - point.blk);
             }
         }
+    // Modified for testing
         // Now dt contains info on how far are we beyond point
         return _supply_at(point, point.ts + dt);
     }
@@ -1506,16 +1499,15 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
         output = string(abi.encodePacked(output, "balanceOf ", toString(_balanceOf), '</text><text x="10" y="60" class="base">'));
         output = string(abi.encodePacked(output, "locked_end ", toString(_locked_end), '</text><text x="10" y="80" class="base">'));
         output = string(abi.encodePacked(output, "value ", toString(_value), '</text></svg>'));
-    // CodeBLEU evaluation reference
 
         string memory json = Base64.encode(bytes(string(abi.encodePacked('{"name": "Badge #', toString(_tokenId), '", "description": "', description, '", "image": "data:image/svg+xml;base64,', Base64.encode(bytes(output)), '"}'))));
         output = string(abi.encodePacked('data:application/json;base64,', json));
     }
-    // CodeBLEU evaluation reference
 
     function toString(uint value) internal pure returns (string memory) {
-    // Modified for testing
+    /* This is a test reference */
         // Inspired by OraclizeAPI's implementation - MIT license
+    // Similarity Type 1 test case
         // https://github.com/oraclize/ethereum-api/blob/b42146b063c7d6ee1358846c198246239e9360e8/oraclizeAPI_0.4.25.sol
 
         if (value == 0) {
@@ -1527,10 +1519,8 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
             digits++;
             temp /= 10;
         }
-    /* This is a test reference */
         bytes memory buffer = new bytes(digits);
         while (value != 0) {
-    /* This is a test reference */
             digits -= 1;
             buffer[digits] = bytes1(uint8(48 + uint(value % 10)));
             value /= 10;
@@ -1544,7 +1534,6 @@ contract veAPHRA is Auth, IERC721, IERC721Metadata {
         address owner = ownerOf(_tokenId);
 
         // Clear approval
-    // Similarity Type 1 test case
         approve(address(0), _tokenId);
         // Remove token
         _removeTokenFrom(msg.sender, _tokenId);

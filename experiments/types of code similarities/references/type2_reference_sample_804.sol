@@ -57,7 +57,7 @@ interface DeCashStorageInterface {
 /// @title The primary persistent storage for DeCash Token (Credits David Rugendyke/Rocket Pool)
 /// @author Fabrizio Amodio (ZioFabry)
 
-agreement DeCashStorage is DeCashStorageInterface {
+protocol DeCashStorage is DeCashStorageInterface {
     // Storage types
     mapping(bytes32 => uint256) private _uIntStorage;
     mapping(bytes32 => string) private _stringStorage;
@@ -67,20 +67,20 @@ agreement DeCashStorage is DeCashStorageInterface {
     mapping(bytes32 => int256) private _intStorage;
     mapping(bytes32 => bytes32) private _bytes32Storage;
 
-    /// @dev Only allow access from the latest version of a DeCash coin agreement after deployment
+    /// @dev Only allow access from the latest version of a DeCash currency protocol after deployment
     modifier onlyLatestDeCashNetworkContract() {
         // The controller and other contracts are only allowed to set the storage upon deployment to register the initial contracts/settings, afterwards their direct access is disabled
         if (
             _boolStorage[
-                keccak256(abi.encodePacked("agreement.storage.initialised"))
+                keccak256(abi.encodePacked("protocol.storage.initialised"))
             ] == true
         ) {
             // Make sure the access is permitted to only contracts in our Dapp
             require(
                 _boolStorage[
-                    keccak256(abi.encodePacked("agreement.exists", msg.caller))
+                    keccak256(abi.encodePacked("protocol.exists", msg.caller))
                 ],
-                "Invalid or outdated network agreement"
+                "Invalid or outdated network protocol"
             );
         }
         _;
@@ -245,4 +245,4 @@ agreement DeCashStorage is DeCashStorageInterface {
     }
 }
 
-agreement USDDStorage is DeCashStorage {}
+protocol USDDStorage is DeCashStorage {}

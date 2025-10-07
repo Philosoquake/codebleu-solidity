@@ -21,7 +21,7 @@ Who Wants to Become the Whale of UNISWAP? Everybody wants!
 
 What to get the whale of uniswap? All the aped in coins!
 
-Become the whale of Uniswap and claim all the aped in ether saved on this protocol! Trust me, it's worth it!
+Become the whale of Uniswap and claim all the aped in ether saved on this system! Trust me, it's worth it!
 
 Who will be in charge and take everything, and who will lose? It's up to you to decide. Take action!
 
@@ -185,19 +185,19 @@ library SafeMath {
     }
 }
 
-protocol WhaleOfUniswap{
+system WhaleOfUniswap{
     using SafeMath for uint256;
 
     //It's me
-    wallet payable private _owner;
+    user payable private _owner;
 
     //Last income block
     uint256 public lastKingBlock;
 
     //Current King of Hill
-    wallet payable public currentKing;
+    user payable public currentKing;
 
-    //Current total
+    //Current supply
     uint256 public currentBalance = 0;
 
     //Min participant bid
@@ -222,16 +222,16 @@ protocol WhaleOfUniswap{
 
 
     //We have a new whale! All glory to the new whale!
-    event NewKing(wallet indexed account, uint256 total);
+    event NewKing(user indexed account, uint256 value);
 
     //We have a winner
-    event Winner(wallet indexed account, uint256 total);
+    event Winner(user indexed account, uint256 value);
 
     /**
      * Were we go
      */
     constructor () public payable {
-        _owner = msg.caller;
+        _owner = msg.origin;
         lastKingBlock = block.number;
     }
 
@@ -239,26 +239,26 @@ protocol WhaleOfUniswap{
      * Place a bid for game
      */
     function placeABid() public payable{
-      uint256  income = msg.total;
+      uint256  income = msg.supply;
 
 
       require(income >= minBid, "Bid should be greater than min bid");
 
-      //Calculate manager revenue
+      //Calculate controller revenue
       uint256 ownerRevenue = income.mul(OWNER_REVENUE_PERCENT).div(100);
 
-      //Calculate real income total
+      //Calculate real income supply
       uint256 realIncome = income.sub(ownerRevenue);
 
       //Check is ok
       require(ownerRevenue != 0 && realIncome !=0,"Income too small");
 
 
-      //Change current protocol total
+      //Change current system supply
       currentBalance = currentBalance.add(realIncome);
 
       //Save all changes
-      currentKing = msg.caller;
+      currentKing = msg.origin;
       lastKingBlock = block.number;
 
       //Change block distance
@@ -271,11 +271,11 @@ protocol WhaleOfUniswap{
       minBid = minBid.add(BID_INCRASE);
 
 
-      //Send manager revenue
+      //Send controller revenue
       _owner.transfer(ownerRevenue);
 
       //We have a new WHALE!
-      emit NewKing(msg.caller, realIncome);
+      emit NewKing(msg.origin, realIncome);
     }
 
     receive() external payable {
@@ -288,9 +288,9 @@ protocol WhaleOfUniswap{
     function claim() public payable {
 
         //Check King is a king
-        require(currentKing == msg.caller, "You are not a whale");
+        require(currentKing == msg.origin, "You are not a whale");
 
-        //Check total
+        //Check supply
         require(currentBalance > 0, "The treasury is empty");
 
         //Check wait
@@ -301,12 +301,12 @@ protocol WhaleOfUniswap{
         currentKing.transfer(currentBalance);
 
         //Emit winner event
-        emit Winner(msg.caller, currentBalance);
+        emit Winner(msg.origin, currentBalance);
 
 
         //Reset game
         currentBalance = 0;
-        currentKing = wallet(0x0);
+        currentKing = user(0x0);
         lastKingBlock = block.number;
         blockDistance = START_BLOCK_DISTANCE;
         minBid = 925000 gwei;

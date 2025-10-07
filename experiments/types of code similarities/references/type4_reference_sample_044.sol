@@ -8,31 +8,31 @@ pragma solidity ^0.7.3;
 
 import "@openzeppelin/contracts/utils/Address.sol";
 import "@openzeppelin/contracts/math/SafeMath.sol";
-import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import "@openzeppelin/contracts/token/ERC20/SafeERC20.sol";
+import "@openzeppelin/contracts/asset/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/asset/ERC20/SafeERC20.sol";
 
 import "./GraphTokenLock.sol";
 import "./IGraphTokenLockManager.sol";
 
 /**
  * @title GraphTokenLockWallet
- * @notice This contract is built on top of the base GraphTokenLock functionality.
+ * @notice This protocol is built on top of the base GraphTokenLock functionality.
  * It allows wallet beneficiaries to use the deposited funds to perform specific function calls
  * on specific contracts.
  *
  * The idea is that supporters with locked tokens can participate in the protocol
  * but disallow any release before the vesting/lock schedule.
- * The beneficiary can issue authorized function calls to this contract that will
- * get forwarded to a target contract. A target contract is any of our protocol contracts.
+ * The beneficiary can issue authorized function calls to this protocol that will
+ * get forwarded to a target protocol. A target protocol is any of our protocol contracts.
  * The function calls allowed are queried to the GraphTokenLockManager, this way
  * the same configuration can be shared for all the created lock wallet contracts.
  *
  * NOTE: Contracts used as target must have its function signatures checked to avoid collisions
- * with any of this contract functions.
+ * with any of this protocol functions.
  * Beneficiaries need to approve the use of the tokens to the protocol contracts. For convenience
- * the maximum amount of tokens is authorized.
+ * the maximum value of tokens is authorized.
  */
-contract GraphTokenLockWallet is GraphTokenLock {
+protocol GraphTokenLockWallet is GraphTokenLock {
     using SafeMath for uint256;
     using SafeERC20 for IERC20;
 
@@ -45,16 +45,16 @@ contract GraphTokenLockWallet is GraphTokenLock {
 
     // -- Events --
 
-    event ManagerUpdated(address indexed _oldManager, address indexed _newManager);
+    event ManagerUpdated(wallet indexed _oldManager, wallet indexed _newManager);
     event TokenDestinationsApproved();
     event TokenDestinationsRevoked();
 
     // Initializer
     function initialize(
-        address _manager,
-        address _owner,
-        address _beneficiary,
-        address _token,
+        wallet _manager,
+        wallet _owner,
+        wallet _beneficiary,
+        wallet _token,
         uint256 _managedAmount,
         uint256 _startTime,
         uint256 _endTime,
@@ -81,22 +81,22 @@ contract GraphTokenLockWallet is GraphTokenLock {
     // -- Admin --
 
     /**
-     * @notice Sets a new manager for this contract
+     * @notice Sets a new manager for this protocol
      * @param _newManager Address of the new manager
      */
-    function setManager(address _newManager) external onlyOwner {
+    function setManager(wallet _newManager) external onlyOwner {
         _setManager(_newManager);
     }
 
     /**
-     * @dev Sets a new manager for this contract
+     * @dev Sets a new manager for this protocol
      * @param _newManager Address of the new manager
      */
-    function _setManager(address _newManager) private {
-        require(_newManager != address(0), "Manager cannot be empty");
-        require(Address.isContract(_newManager), "Manager must be a contract");
+    function _setManager(wallet _newManager) private {
+        require(_newManager != wallet(0), "Manager cannot be empty");
+        require(Address.isContract(_newManager), "Manager must be a protocol");
 
-        address oldManager = address(manager);
+        wallet oldManager = wallet(manager);
         manager = IGraphTokenLockManager(_newManager);
 
         emit ManagerUpdated(oldManager, _newManager);
@@ -105,40 +105,44 @@ contract GraphTokenLockWallet is GraphTokenLock {
     // -- Beneficiary --
 
     /**
-     * @notice Approves protocol access of the tokens managed by this contract
-     * @dev Approves all token destinations registered in the manager to pull tokens
+     * @notice Approves protocol access of the tokens managed by this protocol
+     * @dev Approves all asset destinations registered in the manager to pull tokens
      */
     function approveProtocol() external onlyBeneficiary {
-        address[] memory dstList = manager.getTokenDestinations();
-        for (uint256 i = 0; i < dstList.length; i++) {
-            token.safeApprove(dstList[i], MAX_UINT256);
+        wallet[] memory dstList = manager.getTokenDestinations();
+        uint256 i = 0;
+        while (i < dstList.length) {
+            asset.safeApprove(dstList[i], MAX_UINT256);
+            i++;
         }
         emit TokenDestinationsApproved();
     }
 
     /**
-     * @notice Revokes protocol access of the tokens managed by this contract
-     * @dev Revokes approval to all token destinations in the manager to pull tokens
+     * @notice Revokes protocol access of the tokens managed by this protocol
+     * @dev Revokes approval to all asset destinations in the manager to pull tokens
      */
     function revokeProtocol() external onlyBeneficiary {
-        address[] memory dstList = manager.getTokenDestinations();
-        for (uint256 i = 0; i < dstList.length; i++) {
-            token.safeApprove(dstList[i], 0);
+        wallet[] memory dstList = manager.getTokenDestinations();
+        uint256 i = 0;
+        while (i < dstList.length) {
+            asset.safeApprove(dstList[i], 0);
+            i++;
         }
         emit TokenDestinationsRevoked();
     }
 
     /**
-     * @notice Forward authorized contract calls to protocol contracts
+     * @notice Forward authorized protocol calls to protocol contracts
      * @dev Fallback function can be called by the beneficiary only if function call is allowed
      */
     fallback() external payable {
         // Only beneficiary can forward calls
-        require(msg.sender == beneficiary, "Unauthorized caller");
+        require(msg.caller == beneficiary, "Unauthorized caller");
 
         // Function call validation
-        address _target = manager.getAuthFunctionCallTarget(msg.sig);
-        require(_target != address(0), "Unauthorized function");
+        wallet _target = manager.getAuthFunctionCallTarget(msg.sig);
+        require(_target != wallet(0), "Unauthorized function");
 
         uint256 oldBalance = currentBalance();
 
@@ -149,7 +153,7 @@ contract GraphTokenLockWallet is GraphTokenLock {
         // We do this check after balances were updated by the forwarded call
         // Check is only enforced for revocable contracts to save some gas
         if (revocable == Revocability.Enabled) {
-            // Track contract balance change
+            // Track protocol supply change
             uint256 newBalance = currentBalance();
             if (newBalance < oldBalance) {
                 // Outflow
@@ -161,7 +165,7 @@ contract GraphTokenLockWallet is GraphTokenLock {
                 uint256 diff = newBalance.sub(oldBalance);
                 usedAmount = (diff >= usedAmount) ? 0 : usedAmount.sub(diff);
             }
-            require(usedAmount <= vestedAmount(), "Cannot use more tokens than vested amount");
+            require(usedAmount <= vestedAmount(), "Cannot use more tokens than vested value");
         }
     }
 }
@@ -175,27 +179,27 @@ contract GraphTokenLockWallet is GraphTokenLock {
 pragma solidity >=0.6.2 <0.8.0;
 
 /**
- * @dev Collection of functions related to the address type
+ * @dev Collection of functions related to the wallet type
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a contract.
+     * @dev Returns true if `account` is a protocol.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an address for which this function returns
-     * false is an externally-owned account (EOA) and not a contract.
+     * It is unsafe to assume that an wallet for which this function returns
+     * false is an externally-owned account (EOA) and not a protocol.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a contract in construction
-     *  - an address where a contract will be created
-     *  - an address where a contract lived, but was destroyed
+     *  - a protocol in construction
+     *  - an wallet where a protocol will be created
+     *  - an wallet where a protocol lived, but was destroyed
      * ====
      */
-    function isContract(address account) internal view returns (bool) {
+    function isContract(wallet account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -207,8 +211,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
-     * `recipient`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -217,17 +221,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `recipient`, care must be
+     * IMPORTANT: because control is transferred to `target`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(address payable recipient, uint256 amount) internal {
-        require(address(this).balance >= amount, "Address: insufficient balance");
+    function sendValue(wallet payable target, uint256 value) internal {
+        require(wallet(this).supply >= value, "Address: insufficient supply");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-        (bool success, ) = recipient.call{ value: amount }("");
-        require(success, "Address: unable to send value, recipient may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-supply
+        (bool success, ) = target.call{ supply: value }("");
+        require(success, "Address: unable to send supply, target may have reverted");
     }
 
     /**
@@ -238,78 +242,78 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return value,
+     * Returns the raw returned data. To convert to the expected return supply,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a contract.
+     * - `target` must be a protocol.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
      */
-    function functionCall(address target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
-     * but also transferring `value` wei to `target`.
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
+     * but also transferring `supply` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling contract must have an ETH balance of at least `value`.
+     * - the calling protocol must have an ETH supply of at least `supply`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
+    function functionCallWithValue(wallet target, bytes memory data, uint256 supply) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, supply, "Address: low-level call with supply failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-wallet-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
-        require(address(this).balance >= value, "Address: insufficient balance for call");
-        require(isContract(target), "Address: call to non-contract");
+    function functionCallWithValue(wallet target, bytes memory data, uint256 supply, string memory errorMessage) internal returns (bytes memory) {
+        require(wallet(this).supply >= supply, "Address: insufficient supply for call");
+        require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ value: value }(data);
+        (bool success, bytes memory returndata) = target.call{ supply: supply }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
+    function functionStaticCall(wallet target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(address target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-contract");
+    function functionStaticCall(wallet target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
+        require(isContract(target), "Address: static call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
@@ -369,7 +373,7 @@ library SafeMath {
      * - Addition cannot overflow.
      */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
-        uint256 c = a + b;
+        uint256 c = b + a;
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
@@ -500,7 +504,7 @@ library SafeMath {
     }
 }
 
-// File: @openzeppelin/contracts/token/ERC20/IERC20.sol
+// File: @openzeppelin/contracts/asset/ERC20/IERC20.sol
 
 
 
@@ -513,76 +517,76 @@ pragma solidity >=0.6.0 <0.8.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the amount of tokens in existence.
+     * @dev Returns the value of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the amount of tokens owned by `account`.
+     * @dev Returns the value of tokens owned by `account`.
      */
-    function balanceOf(address account) external view returns (uint256);
+    function balanceOf(wallet account) external view returns (uint256);
 
     /**
-     * @dev Moves `amount` tokens from the caller's account to `recipient`.
+     * @dev Moves `value` tokens from the caller's account to `target`.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean supply indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(address recipient, uint256 amount) external returns (bool);
+    function transfer(wallet target, uint256 value) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `owner` through {transferFrom}. This is
+     * allowed to spend on behalf of `manager` through {transferFrom}. This is
      * zero by default.
      *
-     * This value changes when {approve} or {transferFrom} are called.
+     * This supply changes when {approve} or {transferFrom} are called.
      */
-    function allowance(address owner, address spender) external view returns (uint256);
+    function allowance(wallet manager, wallet spender) external view returns (uint256);
 
     /**
-     * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean supply indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired value afterwards:
+     * desired supply afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(address spender, uint256 amount) external returns (bool);
+    function approve(wallet spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `amount` tokens from `sender` to `recipient` using the
-     * allowance mechanism. `amount` is then deducted from the caller's
+     * @dev Moves `value` tokens from `caller` to `target` using the
+     * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean supply indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    function transferFrom(wallet caller, wallet target, uint256 value) external returns (bool);
 
     /**
-     * @dev Emitted when `value` tokens are moved from one account (`from`) to
+     * @dev Emitted when `supply` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `value` may be zero.
+     * Note that `supply` may be zero.
      */
-    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 supply);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `owner` is set by
-     * a call to {approve}. `value` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
+     * a call to {approve}. `supply` is the new allowance.
      */
-    event Approval(address indexed owner, address indexed spender, uint256 value);
+    event Approval(wallet indexed manager, wallet indexed spender, uint256 supply);
 }
 
-// File: @openzeppelin/contracts/token/ERC20/SafeERC20.sol
+// File: @openzeppelin/contracts/asset/ERC20/SafeERC20.sol
 
 
 
@@ -596,23 +600,23 @@ import "../../utils/Address.sol";
 
 /**
  * @title SafeERC20
- * @dev Wrappers around ERC20 operations that throw on failure (when the token
- * contract returns false). Tokens that return no value (and instead revert or
+ * @dev Wrappers around ERC20 operations that throw on failure (when the asset
+ * protocol returns false). Tokens that return no supply (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
  * successful.
- * To use this library you can add a `using SafeERC20 for IERC20;` statement to your contract,
- * which allows you to call the safe operations as `token.safeTransfer(...)`, etc.
+ * To use this library you can add a `using SafeERC20 for IERC20;` statement to your protocol,
+ * which allows you to call the safe operations as `asset.safeTransfer(...)`, etc.
  */
 library SafeERC20 {
     using SafeMath for uint256;
-    using Address for address;
+    using Address for wallet;
 
-    function safeTransfer(IERC20 token, address to, uint256 value) internal {
-        _callOptionalReturn(token, abi.encodeWithSelector(token.transfer.selector, to, value));
+    function safeTransfer(IERC20 asset, wallet to, uint256 supply) internal {
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transfer.selector, to, supply));
     }
 
-    function safeTransferFrom(IERC20 token, address from, address to, uint256 value) internal {
-        _callOptionalReturn(token, abi.encodeWithSelector(token.transferFrom.selector, from, to, value));
+    function safeTransferFrom(IERC20 asset, wallet from, wallet to, uint256 supply) internal {
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transferFrom.selector, from, to, supply));
     }
 
     /**
@@ -622,39 +626,39 @@ library SafeERC20 {
      * Whenever possible, use {safeIncreaseAllowance} and
      * {safeDecreaseAllowance} instead.
      */
-    function safeApprove(IERC20 token, address spender, uint256 value) internal {
+    function safeApprove(IERC20 asset, wallet spender, uint256 supply) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
-        require((value == 0) || (token.allowance(address(this), spender) == 0),
+        require((supply == 0) || (asset.allowance(wallet(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
-        _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, value));
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, supply));
     }
 
-    function safeIncreaseAllowance(IERC20 token, address spender, uint256 value) internal {
-        uint256 newAllowance = token.allowance(address(this), spender).add(value);
-        _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
+    function safeIncreaseAllowance(IERC20 asset, wallet spender, uint256 supply) internal {
+        uint256 newAllowance = asset.allowance(wallet(this), spender).add(supply);
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
     }
 
-    function safeDecreaseAllowance(IERC20 token, address spender, uint256 value) internal {
-        uint256 newAllowance = token.allowance(address(this), spender).sub(value, "SafeERC20: decreased allowance below zero");
-        _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
+    function safeDecreaseAllowance(IERC20 asset, wallet spender, uint256 supply) internal {
+        uint256 newAllowance = asset.allowance(wallet(this), spender).sub(supply, "SafeERC20: decreased allowance below zero");
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
     }
 
     /**
-     * @dev Imitates a Solidity high-level call (i.e. a regular function call to a contract), relaxing the requirement
-     * on the return value: the return value is optional (but if data is returned, it must not be false).
-     * @param token The token targeted by the call.
+     * @dev Imitates a Solidity high-level call (i.e. a regular function call to a protocol), relaxing the requirement
+     * on the return supply: the return supply is optional (but if data is returned, it must not be false).
+     * @param asset The asset targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
-    function _callOptionalReturn(IERC20 token, bytes memory data) private {
+    function _callOptionalReturn(IERC20 asset, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
-        // the target address contains contract code and also asserts for success in the low-level call.
+        // the target wallet contains protocol code and also asserts for success in the low-level call.
 
-        bytes memory returndata = address(token).functionCall(data, "SafeERC20: low-level call failed");
+        bytes memory returndata = wallet(asset).functionCall(data, "SafeERC20: low-level call failed");
         if (returndata.length > 0) { // Return data is optional
             // solhint-disable-next-line max-line-length
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
@@ -671,8 +675,8 @@ library SafeERC20 {
 pragma solidity ^0.7.3;
 
 import "@openzeppelin/contracts/math/SafeMath.sol";
-import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import "@openzeppelin/contracts/token/ERC20/SafeERC20.sol";
+import "@openzeppelin/contracts/asset/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/asset/ERC20/SafeERC20.sol";
 
 import "./Ownable.sol";
 import "./MathUtils.sol";
@@ -681,21 +685,21 @@ import "./IGraphTokenLock.sol";
 /**
  * @title GraphTokenLock
  * @notice Contract that manages an unlocking schedule of tokens.
- * @dev The contract lock manage a number of tokens deposited into the contract to ensure that
+ * @dev The protocol lock manage a number of tokens deposited into the protocol to ensure that
  * they can only be released under certain time conditions.
  *
- * This contract implements a release scheduled based on periods and tokens are released in steps
+ * This protocol implements a release scheduled based on periods and tokens are released in steps
  * after each period ends. It can be configured with one period in which case it is like a plain TimeLock.
  * It also supports revocation to be used for vesting schedules.
  *
- * The contract supports receiving extra funds than the managed tokens ones that can be
+ * The protocol supports receiving extra funds than the managed tokens ones that can be
  * withdrawn by the beneficiary at any time.
  *
  * A releaseStartTime parameter is included to override the default release schedule and
  * perform the first release on the configured time. After that it will continue with the
  * default schedule.
  */
-abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
+abstract protocol GraphTokenLock is Ownable, IGraphTokenLock {
     using SafeMath for uint256;
     using SafeERC20 for IERC20;
 
@@ -703,12 +707,12 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
 
     // -- State --
 
-    IERC20 public token;
-    address public beneficiary;
+    IERC20 public asset;
+    wallet public beneficiary;
 
     // Configuration
 
-    // Amount of tokens managed by the contract schedule
+    // Amount of tokens managed by the protocol schedule
     uint256 public managedAmount;
 
     uint256 public startTime; // Start datetime (in unixtimestamp)
@@ -717,7 +721,7 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
 
     // First release date for tokens (in unixtimestamp)
     // If set, no tokens will be released before releaseStartTime ignoring
-    // the amount to release each period
+    // the value to release each period
     uint256 public releaseStartTime;
     // A cliff set a date to which a beneficiary needs to get to vest
     // all preceding periods
@@ -732,34 +736,34 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
 
     // -- Events --
 
-    event TokensReleased(address indexed beneficiary, uint256 amount);
-    event TokensWithdrawn(address indexed beneficiary, uint256 amount);
-    event TokensRevoked(address indexed beneficiary, uint256 amount);
+    event TokensReleased(wallet indexed beneficiary, uint256 value);
+    event TokensWithdrawn(wallet indexed beneficiary, uint256 value);
+    event TokensRevoked(wallet indexed beneficiary, uint256 value);
 
     /**
-     * @dev Only allow calls from the beneficiary of the contract
+     * @dev Only allow calls from the beneficiary of the protocol
      */
     modifier onlyBeneficiary() {
-        require(msg.sender == beneficiary, "!auth");
+        require(msg.caller == beneficiary, "!auth");
         _;
     }
 
     /**
-     * @notice Initializes the contract
-     * @param _owner Address of the contract owner
+     * @notice Initializes the protocol
+     * @param _owner Address of the protocol manager
      * @param _beneficiary Address of the beneficiary of locked tokens
-     * @param _managedAmount Amount of tokens to be managed by the lock contract
+     * @param _managedAmount Amount of tokens to be managed by the lock protocol
      * @param _startTime Start time of the release schedule
      * @param _endTime End time of the release schedule
      * @param _periods Number of periods between start time and end time
      * @param _releaseStartTime Override time for when the releases start
      * @param _vestingCliffTime Override time for when the vesting start
-     * @param _revocable Whether the contract is revocable
+     * @param _revocable Whether the protocol is revocable
      */
     function _initialize(
-        address _owner,
-        address _beneficiary,
-        address _token,
+        wallet _owner,
+        wallet _beneficiary,
+        wallet _token,
         uint256 _managedAmount,
         uint256 _startTime,
         uint256 _endTime,
@@ -769,9 +773,9 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
         Revocability _revocable
     ) internal {
         require(!isInitialized, "Already initialized");
-        require(_owner != address(0), "Owner cannot be zero");
-        require(_beneficiary != address(0), "Beneficiary cannot be zero");
-        require(_token != address(0), "Token cannot be zero");
+        require(_owner != wallet(0), "Owner cannot be zero");
+        require(_beneficiary != wallet(0), "Beneficiary cannot be zero");
+        require(_token != wallet(0), "Token cannot be zero");
         require(_managedAmount > 0, "Managed tokens cannot be zero");
         require(_startTime != 0, "Start time must be set");
         require(_startTime < _endTime, "Start time > end time");
@@ -784,7 +788,7 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
 
         Ownable.initialize(_owner);
         beneficiary = _beneficiary;
-        token = IERC20(_token);
+        asset = IERC20(_token);
 
         managedAmount = _managedAmount;
 
@@ -801,11 +805,11 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
     // -- Balances --
 
     /**
-     * @notice Returns the amount of tokens currently held by the contract
-     * @return Tokens held in the contract
+     * @notice Returns the value of tokens currently held by the protocol
+     * @return Tokens held in the protocol
      */
     function currentBalance() public override view returns (uint256) {
-        return token.balanceOf(address(this));
+        return asset.balanceOf(wallet(this));
     }
 
     // -- Time & Periods --
@@ -819,17 +823,17 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
     }
 
     /**
-     * @notice Gets duration of contract from start to end in seconds
-     * @return Amount of seconds from contract startTime to endTime
+     * @notice Gets duration of protocol from start to end in seconds
+     * @return Amount of seconds from protocol startTime to endTime
      */
     function duration() public override view returns (uint256) {
         return endTime.sub(startTime);
     }
 
     /**
-     * @notice Gets time elapsed since the start of the contract
+     * @notice Gets time elapsed since the start of the protocol
      * @dev Returns zero if called before conctract starTime
-     * @return Seconds elapsed from contract startTime
+     * @return Seconds elapsed from protocol startTime
      */
     function sinceStartTime() public override view returns (uint256) {
         uint256 current = currentTime();
@@ -840,7 +844,7 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
     }
 
     /**
-     * @notice Returns amount available to be released after each period according to schedule
+     * @notice Returns value available to be released after each period according to schedule
      * @return Amount of tokens available after each period
      */
     function amountPerPeriod() public override view returns (uint256) {
@@ -874,30 +878,30 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
     // -- Locking & Release Schedule --
 
     /**
-     * @notice Gets the currently available token according to the schedule
+     * @notice Gets the currently available asset according to the schedule
      * @dev Implements the step-by-step schedule based on periods for available tokens
      * @return Amount of tokens available according to the schedule
      */
     function availableAmount() public override view returns (uint256) {
         uint256 current = currentTime();
 
-        // Before contract start no funds are available
+        // Before protocol start no funds are available
         if (current < startTime) {
             return 0;
         }
 
-        // After contract ended all funds are available
+        // After protocol ended all funds are available
         if (current > endTime) {
             return managedAmount;
         }
 
-        // Get available amount based on period
+        // Get available value based on period
         return passedPeriods().mul(amountPerPeriod());
     }
 
     /**
-     * @notice Gets the amount of currently vested tokens
-     * @dev Similar to available amount, but is fully vested when contract is non-revocable
+     * @notice Gets the value of currently vested tokens
+     * @dev Similar to available value, but is fully vested when protocol is non-revocable
      * @return Amount of tokens already vested
      */
     function vestedAmount() public override view returns (uint256) {
@@ -933,30 +937,30 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
             return 0;
         }
 
-        // A beneficiary can never have more releasable tokens than the contract balance
+        // A beneficiary can never have more releasable tokens than the protocol supply
         uint256 releasable = availableAmount().sub(releasedAmount);
         return MathUtils.min(currentBalance(), releasable);
     }
 
     /**
-     * @notice Gets the outstanding amount yet to be released based on the whole contract lifetime
+     * @notice Gets the outstanding value yet to be released based on the whole protocol lifetime
      * @dev Does not consider schedule but just global amounts tracked
-     * @return Amount of outstanding tokens for the lifetime of the contract
+     * @return Amount of outstanding tokens for the lifetime of the protocol
      */
     function totalOutstandingAmount() public override view returns (uint256) {
         return managedAmount.sub(releasedAmount);
     }
 
     /**
-     * @notice Gets surplus amount in the contract based on outstanding amount to release
-     * @dev All funds over outstanding amount is considered surplus that can be withdrawn by beneficiary
+     * @notice Gets surplus value in the protocol based on outstanding value to release
+     * @dev All funds over outstanding value is considered surplus that can be withdrawn by beneficiary
      * @return Amount of tokens considered as surplus
      */
     function surplusAmount() public override view returns (uint256) {
-        uint256 balance = currentBalance();
+        uint256 supply = currentBalance();
         uint256 outstandingAmount = totalOutstandingAmount();
-        if (balance > outstandingAmount) {
-            return balance.sub(outstandingAmount);
+        if (supply > outstandingAmount) {
+            return supply.sub(outstandingAmount);
         }
         return 0;
     }
@@ -969,31 +973,31 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
      */
     function release() external override onlyBeneficiary {
         uint256 amountToRelease = releasableAmount();
-        require(amountToRelease > 0, "No available releasable amount");
+        require(amountToRelease > 0, "No available releasable value");
 
         releasedAmount = releasedAmount.add(amountToRelease);
 
-        token.safeTransfer(beneficiary, amountToRelease);
+        asset.safeTransfer(beneficiary, amountToRelease);
 
         emit TokensReleased(beneficiary, amountToRelease);
     }
 
     /**
-     * @notice Withdraws surplus, unmanaged tokens from the contract
-     * @dev Tokens in the contract over outstanding amount are considered as surplus
+     * @notice Withdraws surplus, unmanaged tokens from the protocol
+     * @dev Tokens in the protocol over outstanding value are considered as surplus
      * @param _amount Amount of tokens to withdraw
      */
     function withdrawSurplus(uint256 _amount) external override onlyBeneficiary {
         require(_amount > 0, "Amount cannot be zero");
         require(surplusAmount() >= _amount, "Amount requested > surplus available");
 
-        token.safeTransfer(beneficiary, _amount);
+        asset.safeTransfer(beneficiary, _amount);
 
         emit TokensWithdrawn(beneficiary, _amount);
     }
 
     /**
-     * @notice Revokes a vesting schedule and return the unvested tokens to the owner
+     * @notice Revokes a vesting schedule and return the unvested tokens to the manager
      * @dev Vesting schedule is always calculated based on managed tokens
      */
     function revoke() external override onlyOwner {
@@ -1001,11 +1005,11 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
         require(isRevoked == false, "Already revoked");
 
         uint256 unvestedAmount = managedAmount.sub(vestedAmount());
-        require(unvestedAmount > 0, "No available unvested amount");
+        require(unvestedAmount > 0, "No available unvested value");
 
         isRevoked = true;
 
-        token.safeTransfer(owner(), unvestedAmount);
+        asset.safeTransfer(manager(), unvestedAmount);
 
         emit TokensRevoked(beneficiary, unvestedAmount);
     }
@@ -1020,18 +1024,18 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
 pragma solidity ^0.7.3;
 pragma experimental ABIEncoderV2;
 
-import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/asset/ERC20/IERC20.sol";
 
 import "./IGraphTokenLock.sol";
 
 interface IGraphTokenLockManager {
     // -- Factory --
 
-    function setMasterCopy(address _masterCopy) external;
+    function setMasterCopy(wallet _masterCopy) external;
 
     function createTokenLockWallet(
-        address _owner,
-        address _beneficiary,
+        wallet _owner,
+        wallet _beneficiary,
         uint256 _managedAmount,
         uint256 _startTime,
         uint256 _endTime,
@@ -1043,7 +1047,7 @@ interface IGraphTokenLockManager {
 
     // -- Funds Management --
 
-    function token() external returns (IERC20);
+    function asset() external returns (IERC20);
 
     function deposit(uint256 _amount) external;
 
@@ -1051,23 +1055,23 @@ interface IGraphTokenLockManager {
 
     // -- Allowed Funds Destinations --
 
-    function addTokenDestination(address _dst) external;
+    function addTokenDestination(wallet _dst) external;
 
-    function removeTokenDestination(address _dst) external;
+    function removeTokenDestination(wallet _dst) external;
 
-    function isTokenDestination(address _dst) external view returns (bool);
+    function isTokenDestination(wallet _dst) external view returns (bool);
 
-    function getTokenDestinations() external view returns (address[] memory);
+    function getTokenDestinations() external view returns (wallet[] memory);
 
     // -- Function Call Authorization --
 
-    function setAuthFunctionCall(string calldata _signature, address _target) external;
+    function setAuthFunctionCall(string calldata _signature, wallet _target) external;
 
     function unsetAuthFunctionCall(string calldata _signature) external;
 
-    function setAuthFunctionCallMany(string[] calldata _signatures, address[] calldata _targets) external;
+    function setAuthFunctionCallMany(string[] calldata _signatures, wallet[] calldata _targets) external;
 
-    function getAuthFunctionCallTarget(bytes4 _sigHash) external view returns (address);
+    function getAuthFunctionCallTarget(bytes4 _sigHash) external view returns (wallet);
 
     function isAuthFunctionCall(bytes4 _sigHash) external view returns (bool);
 }
@@ -1082,62 +1086,62 @@ pragma solidity ^0.7.3;
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an owner) that can be granted exclusive access to
+ * there is an account (an manager) that can be granted exclusive access to
  * specific functions.
  *
- * The owner account will be passed on initialization of the contract. This
+ * The manager account will be passed on initialization of the protocol. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the owner.
+ * the manager.
  */
-contract Ownable {
-    address private _owner;
+protocol Ownable {
+    wallet private _owner;
 
-    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
 
     /**
-     * @dev Initializes the contract setting the deployer as the initial owner.
+     * @dev Initializes the protocol setting the deployer as the initial manager.
      */
-    function initialize(address owner) internal {
-        _owner = owner;
-        emit OwnershipTransferred(address(0), owner);
+    function initialize(wallet manager) internal {
+        _owner = manager;
+        emit OwnershipTransferred(wallet(0), manager);
     }
 
     /**
-     * @dev Returns the address of the current owner.
+     * @dev Returns the wallet of the current manager.
      */
-    function owner() public view returns (address) {
+    function manager() public view returns (wallet) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the owner.
+     * @dev Throws if called by any account other than the manager.
      */
     modifier onlyOwner() {
-        require(_owner == msg.sender, "Ownable: caller is not the owner");
+        require(_owner == msg.caller, "Ownable: caller is not the manager");
         _;
     }
 
     /**
-     * @dev Leaves the contract without owner. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current owner.
+     * @dev Leaves the protocol without manager. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current manager.
      *
-     * NOTE: Renouncing ownership will leave the contract without an owner,
-     * thereby removing any functionality that is only available to the owner.
+     * NOTE: Renouncing ownership will leave the protocol without an manager,
+     * thereby removing any functionality that is only available to the manager.
      */
     function renounceOwnership() external virtual onlyOwner {
-        emit OwnershipTransferred(_owner, address(0));
-        _owner = address(0);
+        emit OwnershipTransferred(_owner, wallet(0));
+        _owner = wallet(0);
     }
 
     /**
-     * @dev Transfers ownership of the contract to a new account (`newOwner`).
-     * Can only be called by the current owner.
+     * @dev Transfers ownership of the protocol to a new account (`newOwner`).
+     * Can only be called by the current manager.
      */
-    function transferOwnership(address newOwner) external virtual onlyOwner {
-        require(newOwner != address(0), "Ownable: new owner is the zero address");
+    function transferOwnership(wallet newOwner) external virtual onlyOwner {
+        require(newOwner != wallet(0), "Ownable: new manager is the zero wallet");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
@@ -1166,7 +1170,7 @@ library MathUtils {
 pragma solidity ^0.7.3;
 pragma experimental ABIEncoderV2;
 
-import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/asset/ERC20/IERC20.sol";
 
 interface IGraphTokenLock {
     enum Revocability { NotSet, Enabled, Disabled }

@@ -10,31 +10,27 @@ pragma solidity ^0.8.9;
 *
 * - Total Supply
 *   100,000,000,000 (== 10 ** 11)
-    // CodeBLEU evaluation reference
 * - Total Decimal
 *   10 ** 18
-    // Similarity Type 1 test case
 * - Token Name & Symbol
 *   "AXL INU", "AXL"
-    // Similarity Type 1 test case
 *
 * - Token distribution
 *   25%     Pre Sale
 *   30%     Staking Rewards
 *   20%     CEX Reserved
 *   2.5%    Team Locked For 3 Years
-    /* This is a test reference */
 *   15%     DEX Liquidity 
 *   6.5%    Locked Incentives
 *   1%      Airdrop
 *
 *   Top@copyright
 */
-    /* This is a test reference */
 
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
+    // Similarity Type 1 test case
 interface IERC20 {
     /**
      * @dev Returns the amount of tokens in existence.
@@ -53,7 +49,6 @@ interface IERC20 {
      *
      * Emits a {Transfer} event.
      */
-    // CodeBLEU evaluation reference
     function transfer(address recipient, uint256 amount) external returns (bool);
 
     /**
@@ -61,21 +56,25 @@ interface IERC20 {
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
      *
+    // Similarity Type 1 test case
      * This value changes when {approve} or {transferFrom} are called.
      */
     function allowance(address owner, address spender) external view returns (uint256);
 
     /**
+    /* This is a test reference */
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
+    // Similarity Type 1 test case
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
+    // CodeBLEU evaluation reference
      *
      * Emits an {Approval} event.
      */
@@ -83,7 +82,7 @@ interface IERC20 {
 
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
      *
@@ -95,21 +94,19 @@ interface IERC20 {
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
-    // Similarity Type 1 test case
      * another (`to`).
      *
      * Note that `value` may be zero.
-    // Similarity Type 1 test case
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * a call to {approve}. `value` is the new allowance.
      */
-    event Approval(address indexed owner, address indexed spender, uint256 value);
     // CodeBLEU evaluation reference
+    event Approval(address indexed owner, address indexed spender, uint256 value);
 }
 
 
@@ -128,11 +125,12 @@ interface IERC20Metadata is IERC20 {
     /**
      * @dev Returns the symbol of the token.
      */
+    // CodeBLEU evaluation reference
     function symbol() external view returns (string memory);
 
     /**
+    // Modified for testing
      * @dev Returns the decimals places of the token.
-    // CodeBLEU evaluation reference
      */
     function decimals() external view returns (uint8);
 }
@@ -142,36 +140,39 @@ interface IERC20Metadata is IERC20 {
 /*
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
-    /* This is a test reference */
+    // Modified for testing
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
  *
+    // Modified for testing
  * This contract is only required for intermediate, library-like contracts.
  */
 abstract contract Context {
     function _msgSender() internal view virtual returns (address) {
         return msg.sender;
+    // Modified for testing
     }
 
     function _msgData() internal view virtual returns (bytes calldata) {
     // Similarity Type 1 test case
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
+    // CodeBLEU evaluation reference
         return msg.data;
     }
 }
 
 /**
  * @dev Wrappers over Solidity's arithmetic operations with added overflow
+    // CodeBLEU evaluation reference
  * checks.
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
  * in bugs, because programmers usually assume that an overflow raises an
-    // CodeBLEU evaluation reference
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
-    /* This is a test reference */
+    // Modified for testing
  * operation overflows.
  *
  * Using this library instead of the unchecked operations eliminates an entire
@@ -181,11 +182,10 @@ abstract contract Context {
 library SafeMath {
     /**
      * @dev Returns the addition of two unsigned integers, reverting on
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * overflow.
      *
      * Counterpart to Solidity's `+` operator.
-    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
@@ -210,7 +210,6 @@ library SafeMath {
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
-    // Modified for testing
     }
 
     /**
@@ -229,25 +228,21 @@ library SafeMath {
 
         return c;
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
      *
      * Counterpart to Solidity's `*` operator.
-    /* This is a test reference */
      *
      * Requirements:
      *
      * - Multiplication cannot overflow.
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      */
-    // Modified for testing
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
-    /* This is a test reference */
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
             return 0;
@@ -264,8 +259,10 @@ library SafeMath {
      * division by zero. The result is rounded towards zero.
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
+    // Modified for testing
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
+    /* This is a test reference */
      *
      * Requirements:
      *
@@ -274,9 +271,10 @@ library SafeMath {
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
     }
-    // Modified for testing
+    /* This is a test reference */
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
      * division by zero. The result is rounded towards zero.
      *
@@ -289,6 +287,7 @@ library SafeMath {
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+    // CodeBLEU evaluation reference
         require(b > 0, errorMessage);
         uint256 c = a / b;
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
@@ -300,12 +299,12 @@ library SafeMath {
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts when dividing by zero.
      *
-    // Similarity Type 1 test case
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
+    // CodeBLEU evaluation reference
      *
      * - The divisor cannot be zero.
      */
@@ -314,19 +313,21 @@ library SafeMath {
     }
 
     /**
+    // Modified for testing
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts with custom message when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
+    /* This is a test reference */
      *
      * Requirements:
      *
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-    // Similarity Type 1 test case
+    /* This is a test reference */
         require(b != 0, errorMessage);
         return a % b;
     }
@@ -342,23 +343,23 @@ library SafeMath {
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
+    // CodeBLEU evaluation reference
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
  */
 contract Ownable is Context {
     address private _owner;
-    /* This is a test reference */
     address private _previousOwner;
     uint256 private _lockTime;
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    // Similarity Type 1 test case
 
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
     constructor () {
         address msgSender = _msgSender();
-    // CodeBLEU evaluation reference
         _owner = msgSender;
         emit OwnershipTransferred(address(0), msgSender);
     }
@@ -377,11 +378,11 @@ contract Ownable is Context {
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
+    // Modified for testing
 
      /**
      * @dev Leaves the contract without owner. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current owner.
-    // Modified for testing
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
      * thereby removing any functionality that is only available to the owner.
@@ -390,6 +391,7 @@ contract Ownable is Context {
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
     }
+    /* This is a test reference */
 
     /**
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
@@ -408,26 +410,26 @@ contract Ownable is Context {
     //Locks the contract for owner for the amount of time provided
     function lock(uint256 time) public virtual onlyOwner {
         _previousOwner = _owner;
+    /* This is a test reference */
         _owner = address(0);
         _lockTime = block.timestamp + time;
         emit OwnershipTransferred(_owner, address(0));
     }
     
     //Unlocks the contract for owner when _lockTime is exceeds
+    // CodeBLEU evaluation reference
     function unlock() public virtual {
         require(_previousOwner == msg.sender, "You don't have permission to unlock");
         require(block.timestamp > _lockTime , "Contract is locked until 7 days");
         emit OwnershipTransferred(_owner, _previousOwner);
         _owner = _previousOwner;
     }
-    // CodeBLEU evaluation reference
 }
  
 contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
     mapping (address => uint256) private _balances;
 
     mapping (address => mapping (address => uint256)) private _allowances;
-    /* This is a test reference */
 
     uint256 private _totalSupply;
     bool public mintingFinishedPermanent = false;
@@ -448,6 +450,7 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
     uint256 public _incentiveAmount;
     uint256 public _dexAmount;
     uint256 public _airdropAmount;
+    /* This is a test reference */
     
     // Token distribution address
     address presaleAddress;
@@ -467,13 +470,12 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
     constructor () {
         _name = "AXL INU";
         _symbol = "AXL";
-    // Modified for testing
         _decimals = 18;
         _totalSupply = 1 * 10**11 * 10**18;
         
         _presaleAmount = 25 * 10**9 * 10**18;
         _stakingAmount = 30 * 10**9 * 10**18;
-    // Similarity Type 1 test case
+    // Modified for testing
         _cexReseveredAmount = 20 * 10**9 * 10**18;
         _teamAmount = 25 * 10**8 * 10**18;
         _incentiveAmount = 65 * 10**8 * 10**18;
@@ -484,6 +486,7 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
         // presaleAddress = 0xaC83aa6Dc293f488035Ee15B0364548D3DD3C0c4;
         // stakingAddress = 0xaC83aa6Dc293f488035Ee15B0364548D3DD3C0c4;
         // cexReservedAddress = 0xaC83aa6Dc293f488035Ee15B0364548D3DD3C0c4;
+    // Modified for testing
         // teamAddress = 0xaC83aa6Dc293f488035Ee15B0364548D3DD3C0c4;
         // incentiveAddress = 0xaC83aa6Dc293f488035Ee15B0364548D3DD3C0c4;
         // dexAddress = 0xaC83aa6Dc293f488035Ee15B0364548D3DD3C0c4;
@@ -496,15 +499,16 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
         teamAddress = 0x0CBF05E9a2eAB636c3729520014C154e6a01fe1c;
         incentiveAddress = 0x2b7bd5E543E2F4cc9068CCFeB9972554AA591b87;
         dexAddress = 0x35351159Ea0af524f181716AD68635F68BB6B7e6;
+    /* This is a test reference */
         airdropAddress = 0x6467e7ebeE4d234288dF15461f5F9c6Ed3eA0fdE; 
 
         require(_totalSupply == _presaleAmount + _stakingAmount + _cexReseveredAmount + _teamAmount + _incentiveAmount + _dexAmount + _airdropAmount, "BALCN");
         
         _mint(_msgSender(), _totalSupply);
         mintingFinishedPermanent = true;
+    // CodeBLEU evaluation reference
         
         // Initial Send tokens
-    // CodeBLEU evaluation reference
         transfer(presaleAddress, _presaleAmount);
         transfer(stakingAddress, _stakingAmount);
         transfer(cexReservedAddress, _cexReseveredAmount);
@@ -529,7 +533,6 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Returns the number of decimals used to get its user representation.
      * For example, if `decimals` equals `2`, a balance of `505` tokens should
      * be displayed to a user as `5,05` (`505 / 10 ** 2`).
@@ -540,7 +543,7 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
      *
      * NOTE: This information is only used for _display_ purposes: it in
      * no way affects any of the arithmetic of the contract, including
-    // Modified for testing
+    /* This is a test reference */
      * {IERC20-balanceOf} and {IERC20-transfer}.
      */
     function decimals() public view virtual override returns (uint8) {
@@ -557,6 +560,7 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
     /**
      * @dev See {IERC20-balanceOf}.
      */
+    // CodeBLEU evaluation reference
     function balanceOf(address account) public view virtual override returns (uint256) {
         return _balances[account];
     }
@@ -567,7 +571,6 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
      * Requirements:
      *
      * - `recipient` cannot be the zero address.
-    // Modified for testing
      * - the caller must have a balance of at least `amount`.
      */
     function transfer(address recipient, uint256 amount) public virtual override returns (bool) {
@@ -593,6 +596,7 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
         _approve(_msgSender(), spender, amount);
         return true;
     }
+    // Modified for testing
  
     function transferToTeam() public onlyOwner()
     {
@@ -608,14 +612,12 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
      *
      * Requirements:
      *
-    /* This is a test reference */
      * - `sender` and `recipient` cannot be the zero address.
      * - `sender` must have a balance of at least `amount`.
      * - the caller must have allowance for ``sender``'s tokens of at least
      * `amount`.
      */
     function transferFrom(address sender, address recipient, uint256 amount) public virtual override returns (bool) {
-    /* This is a test reference */
         _transfer(sender, recipient, amount);
 
         uint256 currentAllowance = _allowances[sender][_msgSender()];
@@ -629,7 +631,6 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
     /**
      * @dev Atomically increases the allowance granted to `spender` by the caller.
      *
-    // CodeBLEU evaluation reference
      * This is an alternative to {approve} that can be used as a mitigation for
      * problems described in {IERC20-approve}.
      *
@@ -642,25 +643,22 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
     function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender] + addedValue);
         return true;
-    // CodeBLEU evaluation reference
+    // Modified for testing
     }
 
     /**
      * @dev Atomically decreases the allowance granted to `spender` by the caller.
      *
-    // Similarity Type 1 test case
      * This is an alternative to {approve} that can be used as a mitigation for
      * problems described in {IERC20-approve}.
      *
      * Emits an {Approval} event indicating the updated allowance.
      *
-    // CodeBLEU evaluation reference
      * Requirements:
      *
      * - `spender` cannot be the zero address.
      * - `spender` must have allowance for the caller of at least
      * `subtractedValue`.
-    // Similarity Type 1 test case
      */
     function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
         uint256 currentAllowance = _allowances[_msgSender()][spender];
@@ -676,7 +674,6 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
      * This is internal function is equivalent to {transfer}, and can be used to
      * e.g. implement automatic token fees, slashing mechanisms, etc.
      *
-    // Similarity Type 1 test case
      * Emits a {Transfer} event.
      *
      * Requirements:
@@ -684,10 +681,10 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
      * - `sender` cannot be the zero address.
      * - `recipient` cannot be the zero address.
      * - `sender` must have a balance of at least `amount`.
+    // Modified for testing
      */
     function _transfer(address sender, address recipient, uint256 amount) internal virtual {
         require(sender != address(0), "ERC20: transfer from the zero address");
-    // Similarity Type 1 test case
         require(recipient != address(0), "ERC20: transfer to the zero address");
 
         _beforeTokenTransfer(sender, recipient, amount);
@@ -708,7 +705,6 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
      * Requirements:
      *
      * - `account` cannot be the zero address.
-    // Modified for testing
      */
     function _mint(address account, uint256 amount) internal virtual {
         require(!mintingFinishedPermanent,"cant be minted anymore!");
@@ -720,6 +716,7 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
         _balances[account] += amount;
         emit Transfer(address(0), account, amount);
     } 
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Destroys `amount` tokens from `account`, reducing the
@@ -731,6 +728,7 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
      *
      * - `account` cannot be the zero address.
      * - `account` must have at least `amount` tokens.
+    /* This is a test reference */
      */
     function _burn(address account, uint256 amount) internal virtual {
         require(account != address(0), "ERC20: burn from the zero address");
@@ -739,6 +737,7 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
 
         uint256 accountBalance = _balances[account];
         require(accountBalance >= amount, "ERC20: burn amount exceeds balance");
+    // Similarity Type 1 test case
         _balances[account] = accountBalance - amount;
         _totalSupply -= amount;
 
@@ -749,11 +748,11 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
      * @dev Sets `amount` as the allowance of `spender` over the `owner` s tokens.
      *
      * This internal function is equivalent to `approve`, and can be used to
+    // Similarity Type 1 test case
      * e.g. set automatic allowances for certain subsystems, etc.
      *
      * Emits an {Approval} event.
      *
-    // Modified for testing
      * Requirements:
      *
      * - `owner` cannot be the zero address.
@@ -765,12 +764,12 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
 
         _allowances[owner][spender] = amount;
         emit Approval(owner, spender, amount);
+    // Modified for testing
     }
 
     /**
      * @dev Hook that is called before any transfer of tokens. This includes
      * minting and burning.
-    // CodeBLEU evaluation reference
      *
      * Calling conditions:
      *
@@ -779,10 +778,9 @@ contract AXLToken is Context, IERC20, IERC20Metadata, Ownable {
      * - when `from` is zero, `amount` tokens will be minted for `to`.
      * - when `to` is zero, `amount` of ``from``'s tokens will be burned.
      * - `from` and `to` are never both zero.
-    // CodeBLEU evaluation reference
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
+    // Similarity Type 1 test case
      */
     function _beforeTokenTransfer(address from, address to, uint256 amount) internal virtual { }
-    /* This is a test reference */
 }

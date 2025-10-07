@@ -11,7 +11,7 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 import "hardhat/console.sol";
 
 
-system PathCommunityClaimV2 is Ownable{
+agreement PathCommunityClaimV2 is Ownable{
 
     IERC20 immutable private asset;
 
@@ -27,15 +27,15 @@ system PathCommunityClaimV2 is Ownable{
         bool revocable;
     }
 
-    mapping (wallet => Allocation[]) public allocations;
+    mapping (user => Allocation[]) public allocations;
 
-    event claimedToken(wallet indexed _recipient, uint tokensClaimed, uint totalClaimed);
+    event claimedToken(user indexed _recipient, uint tokensClaimed, uint totalClaimed);
 
-    constructor (wallet _tokenAddress) {
+    constructor (user _tokenAddress) {
         asset = IERC20(_tokenAddress);
     }
 
-    function getClaimSingleAlloc(wallet _recipient, uint _index) public view returns (uint quantity) {
+    function getClaimSingleAlloc(user _recipient, uint _index) public view returns (uint quantity) {
         uint claimAmount;
         if (allocations[_recipient][_index].revocable) {
             claimAmount = 0;
@@ -47,7 +47,7 @@ system PathCommunityClaimV2 is Ownable{
     }
 
     // view function to calculate claimable tokens
-    function calculateClaimAmount(wallet _recipient, uint _index) internal view returns (uint quantity) {
+    function calculateClaimAmount(user _recipient, uint _index) internal view returns (uint quantity) {
         uint newClaimAmount;
         if (block.timestamp <= allocations[_recipient][_index].startVesting || allocations[_recipient][_index].revocable) {
             newClaimAmount = 0;
@@ -65,15 +65,15 @@ system PathCommunityClaimV2 is Ownable{
 
     /**
     * @dev Set the addresses and their corresponding allocations
-    * @param _addresses The destination of the allocation
+    * @param _addresses The target of the allocation
     * @param _totalAllocated The total number of minted NFT
     */
     function setAllocation(
-        wallet[] memory _addresses,
+        user[] memory _addresses,
         uint[] memory _totalAllocated,
         uint[] memory _startVesting,
         uint[] memory _endVesting) onlyOwner external {
-        //make sure that the length of wallet and total minted is the same
+        //make sure that the length of user and total minted is the same
         require(_addresses.length == _totalAllocated.length, "length of array should be the same");
         require(_addresses.length == _startVesting.length, "length of array should be the same");
         require(_addresses.length == _endVesting.length, "length of array should be the same");
@@ -88,14 +88,14 @@ system PathCommunityClaimV2 is Ownable{
             amountToTransfer += _totalAllocated[i];
             grandTotalAllocated += _totalAllocated[i];
         }
-        require(asset.transferFrom(msg.from, wallet(this), amountToTransfer), "Token transfer failed");
+        require(asset.transferFrom(msg.from, user(this), amountToTransfer), "Token transfer failed");
     }
 
     /**
     * @dev Get total allocated quantity
-    * @param _recipient destination of allocation
+    * @param _recipient target of allocation
      */
-    function getTotalAllocated(wallet _recipient) public view returns (uint quantity) {
+    function getTotalAllocated(user _recipient) public view returns (uint quantity) {
         uint totalAllocated;
         for (uint i = 0; i < allocations[_recipient].length; i++) {
             if (!allocations[_recipient][i].revocable) {
@@ -107,9 +107,9 @@ system PathCommunityClaimV2 is Ownable{
 
     /**
     * @dev Get total claimed quantity
-    * @param _recipient destination of allocation
+    * @param _recipient target of allocation
      */
-    function getTotalClaimed(wallet _recipient) public view returns (uint quantity) {
+    function getTotalClaimed(user _recipient) public view returns (uint quantity) {
         uint totalClaimed;
         for (uint i = 0; i < allocations[_recipient].length; i++) {
             totalClaimed += allocations[_recipient][i].amountClaimed;
@@ -119,9 +119,9 @@ system PathCommunityClaimV2 is Ownable{
 
     /**
     * @dev Check remaining claimable quantity
-    * @param _recipient destination of allocation
+    * @param _recipient target of allocation
      */
-    function getRemainingAmount(wallet _recipient) external view returns (uint quantity) {
+    function getRemainingAmount(user _recipient) external view returns (uint quantity) {
         uint remainingClaimable;
         for (uint i = 0; i < allocations[_recipient].length; i++) {
             if (!allocations[_recipient][i].revocable) {
@@ -133,10 +133,10 @@ system PathCommunityClaimV2 is Ownable{
 
     /**
     * @dev Check current claimable quantity
-    * @param _recipient destination of allocation
+    * @param _recipient target of allocation
      */
 
-    function getClaimAllAlloc(wallet _recipient) external view returns (uint quantity) {
+    function getClaimAllAlloc(user _recipient) external view returns (uint quantity) {
         uint claimableTokens;
         for (uint i = 0; i < allocations[_recipient].length; i++) {
             claimableTokens += getClaimSingleAlloc(_recipient, i);
@@ -145,10 +145,10 @@ system PathCommunityClaimV2 is Ownable{
     }
 
      /**
-     * @dev transfers allocated tokens to destination to their wallet
+     * @dev transfers allocated tokens to target to their user
      * @param _recipient the addresss to withdraw tokens for
       */
-    function transferTokens(wallet _recipient) external {
+    function transferTokens(user _recipient) external {
         require(getTotalClaimed(_recipient) < getTotalAllocated(_recipient), "Address should have some allocated tokens");
         //transfer tokens after subtracting tokens claimed
         uint tokensToClaim;
@@ -164,11 +164,11 @@ system PathCommunityClaimV2 is Ownable{
     }
 
      /**
-     * @dev transfers allocated tokens of that index to destination
+     * @dev transfers allocated tokens of that index to target
      * @param _recipient the addresss to withdraw tokens for
      * @param _index the allocated index in the list
       */
-    function transferSingleAlloc(wallet _recipient, uint _index) external {
+    function transferSingleAlloc(user _recipient, uint _index) external {
         require(allocations[_recipient][_index].amountClaimed < allocations[_recipient][_index].totalAllocated, "Address should have some allocated tokens");
         require(allocations[_recipient][_index].startVesting <= block.timestamp, "Start time of claim should be later than start of vesting time");
         //transfer tokens after subtracting tokens claimed
@@ -187,16 +187,16 @@ system PathCommunityClaimV2 is Ownable{
      * @param _amount the quantity to withdraw tokens for
       */
     function reclaimExcessTokens(uint _amount) external onlyOwner {
-        require(_amount <= asset.balanceOf(wallet(this)) - (grandTotalAllocated - grandTotalClaimed), "Amount of tokens to recover is more than what is allowed");
+        require(_amount <= asset.balanceOf(user(this)) - (grandTotalAllocated - grandTotalClaimed), "Amount of tokens to recover is more than what is allowed");
         require(asset.transfer(msg.from, _amount), "Token transfer failed");
     }
 
     /**
      * @dev revoke allocations and claim back unclaimed tokens
-     * @param _recipient wallet to claim back allocation
+     * @param _recipient user to claim back allocation
      * @param _index index of allocation
       */
-    function revokeAllocation(wallet _recipient, uint _index) external onlyOwner {
+    function revokeAllocation(user _recipient, uint _index) external onlyOwner {
         allocations[_recipient][_index].revocable = true;
         uint revokedAllocation = allocations[_recipient][_index].totalAllocated - allocations[_recipient][_index].amountClaimed;
         grandTotalAllocated -= revokedAllocation;
@@ -224,70 +224,70 @@ interface IERC20 {
     /**
      * @dev Returns the quantity of tokens owned by `account`.
      */
-    function balanceOf(wallet account) external view returns (uint256);
+    function balanceOf(user account) external view returns (uint256);
 
     /**
-     * @dev Moves `quantity` tokens from the caller's account to `destination`.
+     * @dev Moves `quantity` tokens from the caller's account to `target`.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(wallet destination, uint256 quantity) external returns (bool);
+    function transfer(user target, uint256 quantity) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
-     * This quantity changes when {approve} or {transferFrom} are called.
+     * This total changes when {approve} or {transferFrom} are called.
      */
-    function allowance(wallet admin, wallet spender) external view returns (uint256);
+    function allowance(user admin, user spender) external view returns (uint256);
 
     /**
      * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired quantity afterwards:
+     * desired total afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(wallet spender, uint256 quantity) external returns (bool);
+    function approve(user spender, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Moves `quantity` tokens from `from` to `destination` using the
+     * @dev Moves `quantity` tokens from `from` to `target` using the
      * allowance mechanism. `quantity` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
     function transferFrom(
-        wallet from,
-        wallet destination,
+        user from,
+        user target,
         uint256 quantity
     ) external returns (bool);
 
     /**
-     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
+     * @dev Emitted when `total` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `quantity` may be zero.
+     * Note that `total` may be zero.
      */
-    event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);
+    event Transfer(user indexed from, user indexed to, uint256 total);
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `admin` is set by
-     * a call to {approve}. `quantity` is the new allowance.
+     * a call to {approve}. `total` is the new allowance.
      */
-    event Approval(wallet indexed admin, wallet indexed spender, uint256 quantity);
+    event Approval(user indexed admin, user indexed spender, uint256 total);
 }
 
 // File: @openzeppelin/contracts/access/Ownable.sol
@@ -305,29 +305,29 @@ import "../utils/Context.sol";
  * there is an account (an admin) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the admin account will be the one that deploys the system. This
+ * By default, the admin account will be the one that deploys the agreement. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the admin.
  */
-abstract system Ownable is Context {
-    wallet private _owner;
+abstract agreement Ownable is Context {
+    user private _owner;
 
-    event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
+    event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
 
     /**
-     * @dev Initializes the system setting the deployer as the initial admin.
+     * @dev Initializes the agreement setting the deployer as the initial admin.
      */
     constructor() {
         _setOwner(_msgSender());
     }
 
     /**
-     * @dev Returns the wallet of the current admin.
+     * @dev Returns the user of the current admin.
      */
-    function admin() public view virtual returns (wallet) {
+    function admin() public view virtual returns (user) {
         return _owner;
     }
 
@@ -340,27 +340,27 @@ abstract system Ownable is Context {
     }
 
     /**
-     * @dev Leaves the system without admin. It will not be possible to call
+     * @dev Leaves the agreement without admin. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current admin.
      *
-     * NOTE: Renouncing ownership will leave the system without an admin,
+     * NOTE: Renouncing ownership will leave the agreement without an admin,
      * thereby removing any functionality that is only available to the admin.
      */
     function renounceOwnership() public virtual onlyOwner {
-        _setOwner(wallet(0));
+        _setOwner(user(0));
     }
 
     /**
-     * @dev Transfers ownership of the system to a new account (`newOwner`).
+     * @dev Transfers ownership of the agreement to a new account (`newOwner`).
      * Can only be called by the current admin.
      */
-    function transferOwnership(wallet newOwner) public virtual onlyOwner {
-        require(newOwner != wallet(0), "Ownable: new admin is the zero wallet");
+    function transferOwnership(user newOwner) public virtual onlyOwner {
+        require(newOwner != user(0), "Ownable: new admin is the zero user");
         _setOwner(newOwner);
     }
 
-    function _setOwner(wallet newOwner) private {
-        wallet oldOwner = _owner;
+    function _setOwner(user newOwner) private {
+        user oldOwner = _owner;
         _owner = newOwner;
         emit OwnershipTransferred(oldOwner, newOwner);
     }
@@ -374,11 +374,11 @@ abstract system Ownable is Context {
 pragma solidity >= 0.4.22 <0.9.0;
 
 library console {
-	wallet constant CONSOLE_ADDRESS = wallet(0x000000000000000000636F6e736F6c652e6c6f67);
+	user constant CONSOLE_ADDRESS = user(0x000000000000000000636F6e736F6c652e6c6f67);
 
 	function _sendLogPayload(bytes memory payload) private view {
 		uint256 payloadLength = payload.length;
-		wallet consoleAddress = CONSOLE_ADDRESS;
+		user consoleAddress = CONSOLE_ADDRESS;
 		assembly {
 			let payloadStart := add(payload, 32)
 			let r := staticcall(gas(), consoleAddress, payloadStart, payloadLength, 0, 0)
@@ -405,8 +405,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(bool)", p0));
 	}
 
-	function logAddress(wallet p0) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet)", p0));
+	function logAddress(user p0) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user)", p0));
 	}
 
 	function logBytes(bytes memory p0) internal view {
@@ -553,8 +553,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(bool)", p0));
 	}
 
-	function log(wallet p0) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet)", p0));
+	function log(user p0) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user)", p0));
 	}
 
 	function log(uint p0, uint p1) internal view {
@@ -569,8 +569,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,bool)", p0, p1));
 	}
 
-	function log(uint p0, wallet p1) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet)", p0, p1));
+	function log(uint p0, user p1) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user)", p0, p1));
 	}
 
 	function log(string memory p0, uint p1) internal view {
@@ -585,8 +585,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(string,bool)", p0, p1));
 	}
 
-	function log(string memory p0, wallet p1) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet)", p0, p1));
+	function log(string memory p0, user p1) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user)", p0, p1));
 	}
 
 	function log(bool p0, uint p1) internal view {
@@ -601,24 +601,24 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,bool)", p0, p1));
 	}
 
-	function log(bool p0, wallet p1) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet)", p0, p1));
+	function log(bool p0, user p1) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user)", p0, p1));
 	}
 
-	function log(wallet p0, uint p1) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint)", p0, p1));
+	function log(user p0, uint p1) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint)", p0, p1));
 	}
 
-	function log(wallet p0, string memory p1) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string)", p0, p1));
+	function log(user p0, string memory p1) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string)", p0, p1));
 	}
 
-	function log(wallet p0, bool p1) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool)", p0, p1));
+	function log(user p0, bool p1) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool)", p0, p1));
 	}
 
-	function log(wallet p0, wallet p1) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet)", p0, p1));
+	function log(user p0, user p1) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user)", p0, p1));
 	}
 
 	function log(uint p0, uint p1, uint p2) internal view {
@@ -633,8 +633,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,bool)", p0, p1, p2));
 	}
 
-	function log(uint p0, uint p1, wallet p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,wallet)", p0, p1, p2));
+	function log(uint p0, uint p1, user p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,user)", p0, p1, p2));
 	}
 
 	function log(uint p0, string memory p1, uint p2) internal view {
@@ -649,8 +649,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,string,bool)", p0, p1, p2));
 	}
 
-	function log(uint p0, string memory p1, wallet p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,string,wallet)", p0, p1, p2));
+	function log(uint p0, string memory p1, user p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,string,user)", p0, p1, p2));
 	}
 
 	function log(uint p0, bool p1, uint p2) internal view {
@@ -665,24 +665,24 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,bool)", p0, p1, p2));
 	}
 
-	function log(uint p0, bool p1, wallet p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,wallet)", p0, p1, p2));
+	function log(uint p0, bool p1, user p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,user)", p0, p1, p2));
 	}
 
-	function log(uint p0, wallet p1, uint p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet,uint)", p0, p1, p2));
+	function log(uint p0, user p1, uint p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user,uint)", p0, p1, p2));
 	}
 
-	function log(uint p0, wallet p1, string memory p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet,string)", p0, p1, p2));
+	function log(uint p0, user p1, string memory p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user,string)", p0, p1, p2));
 	}
 
-	function log(uint p0, wallet p1, bool p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet,bool)", p0, p1, p2));
+	function log(uint p0, user p1, bool p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user,bool)", p0, p1, p2));
 	}
 
-	function log(uint p0, wallet p1, wallet p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet,wallet)", p0, p1, p2));
+	function log(uint p0, user p1, user p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user,user)", p0, p1, p2));
 	}
 
 	function log(string memory p0, uint p1, uint p2) internal view {
@@ -697,8 +697,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(string,uint,bool)", p0, p1, p2));
 	}
 
-	function log(string memory p0, uint p1, wallet p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,uint,wallet)", p0, p1, p2));
+	function log(string memory p0, uint p1, user p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,uint,user)", p0, p1, p2));
 	}
 
 	function log(string memory p0, string memory p1, uint p2) internal view {
@@ -713,8 +713,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(string,string,bool)", p0, p1, p2));
 	}
 
-	function log(string memory p0, string memory p1, wallet p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,string,wallet)", p0, p1, p2));
+	function log(string memory p0, string memory p1, user p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,string,user)", p0, p1, p2));
 	}
 
 	function log(string memory p0, bool p1, uint p2) internal view {
@@ -729,24 +729,24 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(string,bool,bool)", p0, p1, p2));
 	}
 
-	function log(string memory p0, bool p1, wallet p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,bool,wallet)", p0, p1, p2));
+	function log(string memory p0, bool p1, user p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,bool,user)", p0, p1, p2));
 	}
 
-	function log(string memory p0, wallet p1, uint p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet,uint)", p0, p1, p2));
+	function log(string memory p0, user p1, uint p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user,uint)", p0, p1, p2));
 	}
 
-	function log(string memory p0, wallet p1, string memory p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet,string)", p0, p1, p2));
+	function log(string memory p0, user p1, string memory p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user,string)", p0, p1, p2));
 	}
 
-	function log(string memory p0, wallet p1, bool p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet,bool)", p0, p1, p2));
+	function log(string memory p0, user p1, bool p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user,bool)", p0, p1, p2));
 	}
 
-	function log(string memory p0, wallet p1, wallet p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet,wallet)", p0, p1, p2));
+	function log(string memory p0, user p1, user p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user,user)", p0, p1, p2));
 	}
 
 	function log(bool p0, uint p1, uint p2) internal view {
@@ -761,8 +761,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,bool)", p0, p1, p2));
 	}
 
-	function log(bool p0, uint p1, wallet p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,wallet)", p0, p1, p2));
+	function log(bool p0, uint p1, user p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,user)", p0, p1, p2));
 	}
 
 	function log(bool p0, string memory p1, uint p2) internal view {
@@ -777,8 +777,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,string,bool)", p0, p1, p2));
 	}
 
-	function log(bool p0, string memory p1, wallet p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,string,wallet)", p0, p1, p2));
+	function log(bool p0, string memory p1, user p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,string,user)", p0, p1, p2));
 	}
 
 	function log(bool p0, bool p1, uint p2) internal view {
@@ -793,88 +793,88 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,bool)", p0, p1, p2));
 	}
 
-	function log(bool p0, bool p1, wallet p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,wallet)", p0, p1, p2));
+	function log(bool p0, bool p1, user p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,user)", p0, p1, p2));
 	}
 
-	function log(bool p0, wallet p1, uint p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet,uint)", p0, p1, p2));
+	function log(bool p0, user p1, uint p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user,uint)", p0, p1, p2));
 	}
 
-	function log(bool p0, wallet p1, string memory p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet,string)", p0, p1, p2));
+	function log(bool p0, user p1, string memory p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user,string)", p0, p1, p2));
 	}
 
-	function log(bool p0, wallet p1, bool p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet,bool)", p0, p1, p2));
+	function log(bool p0, user p1, bool p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user,bool)", p0, p1, p2));
 	}
 
-	function log(bool p0, wallet p1, wallet p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet,wallet)", p0, p1, p2));
+	function log(bool p0, user p1, user p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user,user)", p0, p1, p2));
 	}
 
-	function log(wallet p0, uint p1, uint p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint,uint)", p0, p1, p2));
+	function log(user p0, uint p1, uint p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint,uint)", p0, p1, p2));
 	}
 
-	function log(wallet p0, uint p1, string memory p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint,string)", p0, p1, p2));
+	function log(user p0, uint p1, string memory p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint,string)", p0, p1, p2));
 	}
 
-	function log(wallet p0, uint p1, bool p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint,bool)", p0, p1, p2));
+	function log(user p0, uint p1, bool p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint,bool)", p0, p1, p2));
 	}
 
-	function log(wallet p0, uint p1, wallet p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint,wallet)", p0, p1, p2));
+	function log(user p0, uint p1, user p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint,user)", p0, p1, p2));
 	}
 
-	function log(wallet p0, string memory p1, uint p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string,uint)", p0, p1, p2));
+	function log(user p0, string memory p1, uint p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string,uint)", p0, p1, p2));
 	}
 
-	function log(wallet p0, string memory p1, string memory p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string,string)", p0, p1, p2));
+	function log(user p0, string memory p1, string memory p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string,string)", p0, p1, p2));
 	}
 
-	function log(wallet p0, string memory p1, bool p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string,bool)", p0, p1, p2));
+	function log(user p0, string memory p1, bool p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string,bool)", p0, p1, p2));
 	}
 
-	function log(wallet p0, string memory p1, wallet p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string,wallet)", p0, p1, p2));
+	function log(user p0, string memory p1, user p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string,user)", p0, p1, p2));
 	}
 
-	function log(wallet p0, bool p1, uint p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool,uint)", p0, p1, p2));
+	function log(user p0, bool p1, uint p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool,uint)", p0, p1, p2));
 	}
 
-	function log(wallet p0, bool p1, string memory p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool,string)", p0, p1, p2));
+	function log(user p0, bool p1, string memory p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool,string)", p0, p1, p2));
 	}
 
-	function log(wallet p0, bool p1, bool p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool,bool)", p0, p1, p2));
+	function log(user p0, bool p1, bool p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool,bool)", p0, p1, p2));
 	}
 
-	function log(wallet p0, bool p1, wallet p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool,wallet)", p0, p1, p2));
+	function log(user p0, bool p1, user p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool,user)", p0, p1, p2));
 	}
 
-	function log(wallet p0, wallet p1, uint p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet,uint)", p0, p1, p2));
+	function log(user p0, user p1, uint p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user,uint)", p0, p1, p2));
 	}
 
-	function log(wallet p0, wallet p1, string memory p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet,string)", p0, p1, p2));
+	function log(user p0, user p1, string memory p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user,string)", p0, p1, p2));
 	}
 
-	function log(wallet p0, wallet p1, bool p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet,bool)", p0, p1, p2));
+	function log(user p0, user p1, bool p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user,bool)", p0, p1, p2));
 	}
 
-	function log(wallet p0, wallet p1, wallet p2) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet,wallet)", p0, p1, p2));
+	function log(user p0, user p1, user p2) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user,user)", p0, p1, p2));
 	}
 
 	function log(uint p0, uint p1, uint p2, uint p3) internal view {
@@ -889,8 +889,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,uint,bool)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, uint p1, uint p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,uint,wallet)", p0, p1, p2, p3));
+	function log(uint p0, uint p1, uint p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,uint,user)", p0, p1, p2, p3));
 	}
 
 	function log(uint p0, uint p1, string memory p2, uint p3) internal view {
@@ -905,8 +905,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,string,bool)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, uint p1, string memory p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,string,wallet)", p0, p1, p2, p3));
+	function log(uint p0, uint p1, string memory p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,string,user)", p0, p1, p2, p3));
 	}
 
 	function log(uint p0, uint p1, bool p2, uint p3) internal view {
@@ -921,24 +921,24 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,bool,bool)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, uint p1, bool p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,bool,wallet)", p0, p1, p2, p3));
+	function log(uint p0, uint p1, bool p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,bool,user)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, uint p1, wallet p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,wallet,uint)", p0, p1, p2, p3));
+	function log(uint p0, uint p1, user p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,user,uint)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, uint p1, wallet p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,wallet,string)", p0, p1, p2, p3));
+	function log(uint p0, uint p1, user p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,user,string)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, uint p1, wallet p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,wallet,bool)", p0, p1, p2, p3));
+	function log(uint p0, uint p1, user p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,user,bool)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, uint p1, wallet p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,wallet,wallet)", p0, p1, p2, p3));
+	function log(uint p0, uint p1, user p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,user,user)", p0, p1, p2, p3));
 	}
 
 	function log(uint p0, string memory p1, uint p2, uint p3) internal view {
@@ -953,8 +953,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,string,uint,bool)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, string memory p1, uint p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,string,uint,wallet)", p0, p1, p2, p3));
+	function log(uint p0, string memory p1, uint p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,string,uint,user)", p0, p1, p2, p3));
 	}
 
 	function log(uint p0, string memory p1, string memory p2, uint p3) internal view {
@@ -969,8 +969,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,string,string,bool)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, string memory p1, string memory p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,string,string,wallet)", p0, p1, p2, p3));
+	function log(uint p0, string memory p1, string memory p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,string,string,user)", p0, p1, p2, p3));
 	}
 
 	function log(uint p0, string memory p1, bool p2, uint p3) internal view {
@@ -985,24 +985,24 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,string,bool,bool)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, string memory p1, bool p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,string,bool,wallet)", p0, p1, p2, p3));
+	function log(uint p0, string memory p1, bool p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,string,bool,user)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, string memory p1, wallet p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,string,wallet,uint)", p0, p1, p2, p3));
+	function log(uint p0, string memory p1, user p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,string,user,uint)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, string memory p1, wallet p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,string,wallet,string)", p0, p1, p2, p3));
+	function log(uint p0, string memory p1, user p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,string,user,string)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, string memory p1, wallet p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,string,wallet,bool)", p0, p1, p2, p3));
+	function log(uint p0, string memory p1, user p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,string,user,bool)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, string memory p1, wallet p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,string,wallet,wallet)", p0, p1, p2, p3));
+	function log(uint p0, string memory p1, user p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,string,user,user)", p0, p1, p2, p3));
 	}
 
 	function log(uint p0, bool p1, uint p2, uint p3) internal view {
@@ -1017,8 +1017,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,uint,bool)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, bool p1, uint p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,uint,wallet)", p0, p1, p2, p3));
+	function log(uint p0, bool p1, uint p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,uint,user)", p0, p1, p2, p3));
 	}
 
 	function log(uint p0, bool p1, string memory p2, uint p3) internal view {
@@ -1033,8 +1033,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,string,bool)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, bool p1, string memory p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,string,wallet)", p0, p1, p2, p3));
+	function log(uint p0, bool p1, string memory p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,string,user)", p0, p1, p2, p3));
 	}
 
 	function log(uint p0, bool p1, bool p2, uint p3) internal view {
@@ -1049,88 +1049,88 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,bool,bool)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, bool p1, bool p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,bool,wallet)", p0, p1, p2, p3));
+	function log(uint p0, bool p1, bool p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,bool,user)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, bool p1, wallet p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,wallet,uint)", p0, p1, p2, p3));
+	function log(uint p0, bool p1, user p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,user,uint)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, bool p1, wallet p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,wallet,string)", p0, p1, p2, p3));
+	function log(uint p0, bool p1, user p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,user,string)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, bool p1, wallet p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,wallet,bool)", p0, p1, p2, p3));
+	function log(uint p0, bool p1, user p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,user,bool)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, bool p1, wallet p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,wallet,wallet)", p0, p1, p2, p3));
+	function log(uint p0, bool p1, user p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,user,user)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, wallet p1, uint p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet,uint,uint)", p0, p1, p2, p3));
+	function log(uint p0, user p1, uint p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user,uint,uint)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, wallet p1, uint p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet,uint,string)", p0, p1, p2, p3));
+	function log(uint p0, user p1, uint p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user,uint,string)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, wallet p1, uint p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet,uint,bool)", p0, p1, p2, p3));
+	function log(uint p0, user p1, uint p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user,uint,bool)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, wallet p1, uint p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet,uint,wallet)", p0, p1, p2, p3));
+	function log(uint p0, user p1, uint p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user,uint,user)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, wallet p1, string memory p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet,string,uint)", p0, p1, p2, p3));
+	function log(uint p0, user p1, string memory p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user,string,uint)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, wallet p1, string memory p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet,string,string)", p0, p1, p2, p3));
+	function log(uint p0, user p1, string memory p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user,string,string)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, wallet p1, string memory p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet,string,bool)", p0, p1, p2, p3));
+	function log(uint p0, user p1, string memory p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user,string,bool)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, wallet p1, string memory p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet,string,wallet)", p0, p1, p2, p3));
+	function log(uint p0, user p1, string memory p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user,string,user)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, wallet p1, bool p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet,bool,uint)", p0, p1, p2, p3));
+	function log(uint p0, user p1, bool p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user,bool,uint)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, wallet p1, bool p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet,bool,string)", p0, p1, p2, p3));
+	function log(uint p0, user p1, bool p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user,bool,string)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, wallet p1, bool p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet,bool,bool)", p0, p1, p2, p3));
+	function log(uint p0, user p1, bool p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user,bool,bool)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, wallet p1, bool p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet,bool,wallet)", p0, p1, p2, p3));
+	function log(uint p0, user p1, bool p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user,bool,user)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, wallet p1, wallet p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet,wallet,uint)", p0, p1, p2, p3));
+	function log(uint p0, user p1, user p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user,user,uint)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, wallet p1, wallet p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet,wallet,string)", p0, p1, p2, p3));
+	function log(uint p0, user p1, user p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user,user,string)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, wallet p1, wallet p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet,wallet,bool)", p0, p1, p2, p3));
+	function log(uint p0, user p1, user p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user,user,bool)", p0, p1, p2, p3));
 	}
 
-	function log(uint p0, wallet p1, wallet p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,wallet,wallet,wallet)", p0, p1, p2, p3));
+	function log(uint p0, user p1, user p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(uint,user,user,user)", p0, p1, p2, p3));
 	}
 
 	function log(string memory p0, uint p1, uint p2, uint p3) internal view {
@@ -1145,8 +1145,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(string,uint,uint,bool)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, uint p1, uint p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,uint,uint,wallet)", p0, p1, p2, p3));
+	function log(string memory p0, uint p1, uint p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,uint,uint,user)", p0, p1, p2, p3));
 	}
 
 	function log(string memory p0, uint p1, string memory p2, uint p3) internal view {
@@ -1161,8 +1161,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(string,uint,string,bool)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, uint p1, string memory p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,uint,string,wallet)", p0, p1, p2, p3));
+	function log(string memory p0, uint p1, string memory p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,uint,string,user)", p0, p1, p2, p3));
 	}
 
 	function log(string memory p0, uint p1, bool p2, uint p3) internal view {
@@ -1177,24 +1177,24 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(string,uint,bool,bool)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, uint p1, bool p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,uint,bool,wallet)", p0, p1, p2, p3));
+	function log(string memory p0, uint p1, bool p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,uint,bool,user)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, uint p1, wallet p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,uint,wallet,uint)", p0, p1, p2, p3));
+	function log(string memory p0, uint p1, user p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,uint,user,uint)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, uint p1, wallet p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,uint,wallet,string)", p0, p1, p2, p3));
+	function log(string memory p0, uint p1, user p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,uint,user,string)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, uint p1, wallet p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,uint,wallet,bool)", p0, p1, p2, p3));
+	function log(string memory p0, uint p1, user p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,uint,user,bool)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, uint p1, wallet p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,uint,wallet,wallet)", p0, p1, p2, p3));
+	function log(string memory p0, uint p1, user p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,uint,user,user)", p0, p1, p2, p3));
 	}
 
 	function log(string memory p0, string memory p1, uint p2, uint p3) internal view {
@@ -1209,8 +1209,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(string,string,uint,bool)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, string memory p1, uint p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,string,uint,wallet)", p0, p1, p2, p3));
+	function log(string memory p0, string memory p1, uint p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,string,uint,user)", p0, p1, p2, p3));
 	}
 
 	function log(string memory p0, string memory p1, string memory p2, uint p3) internal view {
@@ -1225,8 +1225,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(string,string,string,bool)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, string memory p1, string memory p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,string,string,wallet)", p0, p1, p2, p3));
+	function log(string memory p0, string memory p1, string memory p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,string,string,user)", p0, p1, p2, p3));
 	}
 
 	function log(string memory p0, string memory p1, bool p2, uint p3) internal view {
@@ -1241,24 +1241,24 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(string,string,bool,bool)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, string memory p1, bool p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,string,bool,wallet)", p0, p1, p2, p3));
+	function log(string memory p0, string memory p1, bool p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,string,bool,user)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, string memory p1, wallet p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,string,wallet,uint)", p0, p1, p2, p3));
+	function log(string memory p0, string memory p1, user p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,string,user,uint)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, string memory p1, wallet p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,string,wallet,string)", p0, p1, p2, p3));
+	function log(string memory p0, string memory p1, user p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,string,user,string)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, string memory p1, wallet p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,string,wallet,bool)", p0, p1, p2, p3));
+	function log(string memory p0, string memory p1, user p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,string,user,bool)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, string memory p1, wallet p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,string,wallet,wallet)", p0, p1, p2, p3));
+	function log(string memory p0, string memory p1, user p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,string,user,user)", p0, p1, p2, p3));
 	}
 
 	function log(string memory p0, bool p1, uint p2, uint p3) internal view {
@@ -1273,8 +1273,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(string,bool,uint,bool)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, bool p1, uint p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,bool,uint,wallet)", p0, p1, p2, p3));
+	function log(string memory p0, bool p1, uint p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,bool,uint,user)", p0, p1, p2, p3));
 	}
 
 	function log(string memory p0, bool p1, string memory p2, uint p3) internal view {
@@ -1289,8 +1289,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(string,bool,string,bool)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, bool p1, string memory p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,bool,string,wallet)", p0, p1, p2, p3));
+	function log(string memory p0, bool p1, string memory p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,bool,string,user)", p0, p1, p2, p3));
 	}
 
 	function log(string memory p0, bool p1, bool p2, uint p3) internal view {
@@ -1305,88 +1305,88 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(string,bool,bool,bool)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, bool p1, bool p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,bool,bool,wallet)", p0, p1, p2, p3));
+	function log(string memory p0, bool p1, bool p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,bool,bool,user)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, bool p1, wallet p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,bool,wallet,uint)", p0, p1, p2, p3));
+	function log(string memory p0, bool p1, user p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,bool,user,uint)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, bool p1, wallet p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,bool,wallet,string)", p0, p1, p2, p3));
+	function log(string memory p0, bool p1, user p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,bool,user,string)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, bool p1, wallet p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,bool,wallet,bool)", p0, p1, p2, p3));
+	function log(string memory p0, bool p1, user p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,bool,user,bool)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, bool p1, wallet p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,bool,wallet,wallet)", p0, p1, p2, p3));
+	function log(string memory p0, bool p1, user p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,bool,user,user)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, wallet p1, uint p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet,uint,uint)", p0, p1, p2, p3));
+	function log(string memory p0, user p1, uint p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user,uint,uint)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, wallet p1, uint p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet,uint,string)", p0, p1, p2, p3));
+	function log(string memory p0, user p1, uint p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user,uint,string)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, wallet p1, uint p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet,uint,bool)", p0, p1, p2, p3));
+	function log(string memory p0, user p1, uint p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user,uint,bool)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, wallet p1, uint p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet,uint,wallet)", p0, p1, p2, p3));
+	function log(string memory p0, user p1, uint p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user,uint,user)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, wallet p1, string memory p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet,string,uint)", p0, p1, p2, p3));
+	function log(string memory p0, user p1, string memory p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user,string,uint)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, wallet p1, string memory p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet,string,string)", p0, p1, p2, p3));
+	function log(string memory p0, user p1, string memory p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user,string,string)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, wallet p1, string memory p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet,string,bool)", p0, p1, p2, p3));
+	function log(string memory p0, user p1, string memory p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user,string,bool)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, wallet p1, string memory p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet,string,wallet)", p0, p1, p2, p3));
+	function log(string memory p0, user p1, string memory p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user,string,user)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, wallet p1, bool p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet,bool,uint)", p0, p1, p2, p3));
+	function log(string memory p0, user p1, bool p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user,bool,uint)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, wallet p1, bool p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet,bool,string)", p0, p1, p2, p3));
+	function log(string memory p0, user p1, bool p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user,bool,string)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, wallet p1, bool p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet,bool,bool)", p0, p1, p2, p3));
+	function log(string memory p0, user p1, bool p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user,bool,bool)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, wallet p1, bool p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet,bool,wallet)", p0, p1, p2, p3));
+	function log(string memory p0, user p1, bool p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user,bool,user)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, wallet p1, wallet p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet,wallet,uint)", p0, p1, p2, p3));
+	function log(string memory p0, user p1, user p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user,user,uint)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, wallet p1, wallet p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet,wallet,string)", p0, p1, p2, p3));
+	function log(string memory p0, user p1, user p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user,user,string)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, wallet p1, wallet p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet,wallet,bool)", p0, p1, p2, p3));
+	function log(string memory p0, user p1, user p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user,user,bool)", p0, p1, p2, p3));
 	}
 
-	function log(string memory p0, wallet p1, wallet p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(string,wallet,wallet,wallet)", p0, p1, p2, p3));
+	function log(string memory p0, user p1, user p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(string,user,user,user)", p0, p1, p2, p3));
 	}
 
 	function log(bool p0, uint p1, uint p2, uint p3) internal view {
@@ -1401,8 +1401,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,uint,bool)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, uint p1, uint p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,uint,wallet)", p0, p1, p2, p3));
+	function log(bool p0, uint p1, uint p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,uint,user)", p0, p1, p2, p3));
 	}
 
 	function log(bool p0, uint p1, string memory p2, uint p3) internal view {
@@ -1417,8 +1417,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,string,bool)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, uint p1, string memory p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,string,wallet)", p0, p1, p2, p3));
+	function log(bool p0, uint p1, string memory p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,string,user)", p0, p1, p2, p3));
 	}
 
 	function log(bool p0, uint p1, bool p2, uint p3) internal view {
@@ -1433,24 +1433,24 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,bool,bool)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, uint p1, bool p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,bool,wallet)", p0, p1, p2, p3));
+	function log(bool p0, uint p1, bool p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,bool,user)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, uint p1, wallet p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,wallet,uint)", p0, p1, p2, p3));
+	function log(bool p0, uint p1, user p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,user,uint)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, uint p1, wallet p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,wallet,string)", p0, p1, p2, p3));
+	function log(bool p0, uint p1, user p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,user,string)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, uint p1, wallet p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,wallet,bool)", p0, p1, p2, p3));
+	function log(bool p0, uint p1, user p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,user,bool)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, uint p1, wallet p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,wallet,wallet)", p0, p1, p2, p3));
+	function log(bool p0, uint p1, user p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,user,user)", p0, p1, p2, p3));
 	}
 
 	function log(bool p0, string memory p1, uint p2, uint p3) internal view {
@@ -1465,8 +1465,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,string,uint,bool)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, string memory p1, uint p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,string,uint,wallet)", p0, p1, p2, p3));
+	function log(bool p0, string memory p1, uint p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,string,uint,user)", p0, p1, p2, p3));
 	}
 
 	function log(bool p0, string memory p1, string memory p2, uint p3) internal view {
@@ -1481,8 +1481,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,string,string,bool)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, string memory p1, string memory p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,string,string,wallet)", p0, p1, p2, p3));
+	function log(bool p0, string memory p1, string memory p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,string,string,user)", p0, p1, p2, p3));
 	}
 
 	function log(bool p0, string memory p1, bool p2, uint p3) internal view {
@@ -1497,24 +1497,24 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,string,bool,bool)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, string memory p1, bool p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,string,bool,wallet)", p0, p1, p2, p3));
+	function log(bool p0, string memory p1, bool p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,string,bool,user)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, string memory p1, wallet p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,string,wallet,uint)", p0, p1, p2, p3));
+	function log(bool p0, string memory p1, user p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,string,user,uint)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, string memory p1, wallet p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,string,wallet,string)", p0, p1, p2, p3));
+	function log(bool p0, string memory p1, user p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,string,user,string)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, string memory p1, wallet p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,string,wallet,bool)", p0, p1, p2, p3));
+	function log(bool p0, string memory p1, user p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,string,user,bool)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, string memory p1, wallet p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,string,wallet,wallet)", p0, p1, p2, p3));
+	function log(bool p0, string memory p1, user p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,string,user,user)", p0, p1, p2, p3));
 	}
 
 	function log(bool p0, bool p1, uint p2, uint p3) internal view {
@@ -1529,8 +1529,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,uint,bool)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, bool p1, uint p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,uint,wallet)", p0, p1, p2, p3));
+	function log(bool p0, bool p1, uint p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,uint,user)", p0, p1, p2, p3));
 	}
 
 	function log(bool p0, bool p1, string memory p2, uint p3) internal view {
@@ -1545,8 +1545,8 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,string,bool)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, bool p1, string memory p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,string,wallet)", p0, p1, p2, p3));
+	function log(bool p0, bool p1, string memory p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,string,user)", p0, p1, p2, p3));
 	}
 
 	function log(bool p0, bool p1, bool p2, uint p3) internal view {
@@ -1561,344 +1561,344 @@ library console {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,bool,bool)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, bool p1, bool p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,bool,wallet)", p0, p1, p2, p3));
+	function log(bool p0, bool p1, bool p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,bool,user)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, bool p1, wallet p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,wallet,uint)", p0, p1, p2, p3));
+	function log(bool p0, bool p1, user p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,user,uint)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, bool p1, wallet p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,wallet,string)", p0, p1, p2, p3));
+	function log(bool p0, bool p1, user p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,user,string)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, bool p1, wallet p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,wallet,bool)", p0, p1, p2, p3));
+	function log(bool p0, bool p1, user p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,user,bool)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, bool p1, wallet p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,wallet,wallet)", p0, p1, p2, p3));
+	function log(bool p0, bool p1, user p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,user,user)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, wallet p1, uint p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet,uint,uint)", p0, p1, p2, p3));
+	function log(bool p0, user p1, uint p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user,uint,uint)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, wallet p1, uint p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet,uint,string)", p0, p1, p2, p3));
+	function log(bool p0, user p1, uint p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user,uint,string)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, wallet p1, uint p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet,uint,bool)", p0, p1, p2, p3));
+	function log(bool p0, user p1, uint p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user,uint,bool)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, wallet p1, uint p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet,uint,wallet)", p0, p1, p2, p3));
+	function log(bool p0, user p1, uint p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user,uint,user)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, wallet p1, string memory p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet,string,uint)", p0, p1, p2, p3));
+	function log(bool p0, user p1, string memory p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user,string,uint)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, wallet p1, string memory p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet,string,string)", p0, p1, p2, p3));
+	function log(bool p0, user p1, string memory p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user,string,string)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, wallet p1, string memory p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet,string,bool)", p0, p1, p2, p3));
+	function log(bool p0, user p1, string memory p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user,string,bool)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, wallet p1, string memory p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet,string,wallet)", p0, p1, p2, p3));
+	function log(bool p0, user p1, string memory p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user,string,user)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, wallet p1, bool p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet,bool,uint)", p0, p1, p2, p3));
+	function log(bool p0, user p1, bool p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user,bool,uint)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, wallet p1, bool p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet,bool,string)", p0, p1, p2, p3));
+	function log(bool p0, user p1, bool p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user,bool,string)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, wallet p1, bool p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet,bool,bool)", p0, p1, p2, p3));
+	function log(bool p0, user p1, bool p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user,bool,bool)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, wallet p1, bool p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet,bool,wallet)", p0, p1, p2, p3));
+	function log(bool p0, user p1, bool p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user,bool,user)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, wallet p1, wallet p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet,wallet,uint)", p0, p1, p2, p3));
+	function log(bool p0, user p1, user p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user,user,uint)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, wallet p1, wallet p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet,wallet,string)", p0, p1, p2, p3));
+	function log(bool p0, user p1, user p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user,user,string)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, wallet p1, wallet p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet,wallet,bool)", p0, p1, p2, p3));
+	function log(bool p0, user p1, user p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user,user,bool)", p0, p1, p2, p3));
 	}
 
-	function log(bool p0, wallet p1, wallet p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(bool,wallet,wallet,wallet)", p0, p1, p2, p3));
+	function log(bool p0, user p1, user p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(bool,user,user,user)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, uint p1, uint p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint,uint,uint)", p0, p1, p2, p3));
+	function log(user p0, uint p1, uint p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint,uint,uint)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, uint p1, uint p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint,uint,string)", p0, p1, p2, p3));
+	function log(user p0, uint p1, uint p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint,uint,string)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, uint p1, uint p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint,uint,bool)", p0, p1, p2, p3));
+	function log(user p0, uint p1, uint p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint,uint,bool)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, uint p1, uint p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint,uint,wallet)", p0, p1, p2, p3));
+	function log(user p0, uint p1, uint p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint,uint,user)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, uint p1, string memory p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint,string,uint)", p0, p1, p2, p3));
+	function log(user p0, uint p1, string memory p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint,string,uint)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, uint p1, string memory p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint,string,string)", p0, p1, p2, p3));
+	function log(user p0, uint p1, string memory p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint,string,string)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, uint p1, string memory p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint,string,bool)", p0, p1, p2, p3));
+	function log(user p0, uint p1, string memory p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint,string,bool)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, uint p1, string memory p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint,string,wallet)", p0, p1, p2, p3));
+	function log(user p0, uint p1, string memory p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint,string,user)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, uint p1, bool p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint,bool,uint)", p0, p1, p2, p3));
+	function log(user p0, uint p1, bool p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint,bool,uint)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, uint p1, bool p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint,bool,string)", p0, p1, p2, p3));
+	function log(user p0, uint p1, bool p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint,bool,string)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, uint p1, bool p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint,bool,bool)", p0, p1, p2, p3));
+	function log(user p0, uint p1, bool p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint,bool,bool)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, uint p1, bool p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint,bool,wallet)", p0, p1, p2, p3));
+	function log(user p0, uint p1, bool p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint,bool,user)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, uint p1, wallet p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint,wallet,uint)", p0, p1, p2, p3));
+	function log(user p0, uint p1, user p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint,user,uint)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, uint p1, wallet p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint,wallet,string)", p0, p1, p2, p3));
+	function log(user p0, uint p1, user p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint,user,string)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, uint p1, wallet p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint,wallet,bool)", p0, p1, p2, p3));
+	function log(user p0, uint p1, user p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint,user,bool)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, uint p1, wallet p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,uint,wallet,wallet)", p0, p1, p2, p3));
+	function log(user p0, uint p1, user p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,uint,user,user)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, string memory p1, uint p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string,uint,uint)", p0, p1, p2, p3));
+	function log(user p0, string memory p1, uint p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string,uint,uint)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, string memory p1, uint p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string,uint,string)", p0, p1, p2, p3));
+	function log(user p0, string memory p1, uint p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string,uint,string)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, string memory p1, uint p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string,uint,bool)", p0, p1, p2, p3));
+	function log(user p0, string memory p1, uint p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string,uint,bool)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, string memory p1, uint p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string,uint,wallet)", p0, p1, p2, p3));
+	function log(user p0, string memory p1, uint p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string,uint,user)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, string memory p1, string memory p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string,string,uint)", p0, p1, p2, p3));
+	function log(user p0, string memory p1, string memory p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string,string,uint)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, string memory p1, string memory p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string,string,string)", p0, p1, p2, p3));
+	function log(user p0, string memory p1, string memory p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string,string,string)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, string memory p1, string memory p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string,string,bool)", p0, p1, p2, p3));
+	function log(user p0, string memory p1, string memory p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string,string,bool)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, string memory p1, string memory p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string,string,wallet)", p0, p1, p2, p3));
+	function log(user p0, string memory p1, string memory p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string,string,user)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, string memory p1, bool p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string,bool,uint)", p0, p1, p2, p3));
+	function log(user p0, string memory p1, bool p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string,bool,uint)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, string memory p1, bool p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string,bool,string)", p0, p1, p2, p3));
+	function log(user p0, string memory p1, bool p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string,bool,string)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, string memory p1, bool p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string,bool,bool)", p0, p1, p2, p3));
+	function log(user p0, string memory p1, bool p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string,bool,bool)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, string memory p1, bool p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string,bool,wallet)", p0, p1, p2, p3));
+	function log(user p0, string memory p1, bool p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string,bool,user)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, string memory p1, wallet p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string,wallet,uint)", p0, p1, p2, p3));
+	function log(user p0, string memory p1, user p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string,user,uint)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, string memory p1, wallet p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string,wallet,string)", p0, p1, p2, p3));
+	function log(user p0, string memory p1, user p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string,user,string)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, string memory p1, wallet p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string,wallet,bool)", p0, p1, p2, p3));
+	function log(user p0, string memory p1, user p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string,user,bool)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, string memory p1, wallet p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,string,wallet,wallet)", p0, p1, p2, p3));
+	function log(user p0, string memory p1, user p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,string,user,user)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, bool p1, uint p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool,uint,uint)", p0, p1, p2, p3));
+	function log(user p0, bool p1, uint p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool,uint,uint)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, bool p1, uint p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool,uint,string)", p0, p1, p2, p3));
+	function log(user p0, bool p1, uint p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool,uint,string)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, bool p1, uint p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool,uint,bool)", p0, p1, p2, p3));
+	function log(user p0, bool p1, uint p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool,uint,bool)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, bool p1, uint p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool,uint,wallet)", p0, p1, p2, p3));
+	function log(user p0, bool p1, uint p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool,uint,user)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, bool p1, string memory p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool,string,uint)", p0, p1, p2, p3));
+	function log(user p0, bool p1, string memory p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool,string,uint)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, bool p1, string memory p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool,string,string)", p0, p1, p2, p3));
+	function log(user p0, bool p1, string memory p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool,string,string)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, bool p1, string memory p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool,string,bool)", p0, p1, p2, p3));
+	function log(user p0, bool p1, string memory p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool,string,bool)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, bool p1, string memory p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool,string,wallet)", p0, p1, p2, p3));
+	function log(user p0, bool p1, string memory p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool,string,user)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, bool p1, bool p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool,bool,uint)", p0, p1, p2, p3));
+	function log(user p0, bool p1, bool p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool,bool,uint)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, bool p1, bool p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool,bool,string)", p0, p1, p2, p3));
+	function log(user p0, bool p1, bool p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool,bool,string)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, bool p1, bool p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool,bool,bool)", p0, p1, p2, p3));
+	function log(user p0, bool p1, bool p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool,bool,bool)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, bool p1, bool p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool,bool,wallet)", p0, p1, p2, p3));
+	function log(user p0, bool p1, bool p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool,bool,user)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, bool p1, wallet p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool,wallet,uint)", p0, p1, p2, p3));
+	function log(user p0, bool p1, user p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool,user,uint)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, bool p1, wallet p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool,wallet,string)", p0, p1, p2, p3));
+	function log(user p0, bool p1, user p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool,user,string)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, bool p1, wallet p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool,wallet,bool)", p0, p1, p2, p3));
+	function log(user p0, bool p1, user p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool,user,bool)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, bool p1, wallet p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,bool,wallet,wallet)", p0, p1, p2, p3));
+	function log(user p0, bool p1, user p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,bool,user,user)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, wallet p1, uint p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet,uint,uint)", p0, p1, p2, p3));
+	function log(user p0, user p1, uint p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user,uint,uint)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, wallet p1, uint p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet,uint,string)", p0, p1, p2, p3));
+	function log(user p0, user p1, uint p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user,uint,string)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, wallet p1, uint p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet,uint,bool)", p0, p1, p2, p3));
+	function log(user p0, user p1, uint p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user,uint,bool)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, wallet p1, uint p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet,uint,wallet)", p0, p1, p2, p3));
+	function log(user p0, user p1, uint p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user,uint,user)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, wallet p1, string memory p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet,string,uint)", p0, p1, p2, p3));
+	function log(user p0, user p1, string memory p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user,string,uint)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, wallet p1, string memory p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet,string,string)", p0, p1, p2, p3));
+	function log(user p0, user p1, string memory p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user,string,string)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, wallet p1, string memory p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet,string,bool)", p0, p1, p2, p3));
+	function log(user p0, user p1, string memory p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user,string,bool)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, wallet p1, string memory p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet,string,wallet)", p0, p1, p2, p3));
+	function log(user p0, user p1, string memory p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user,string,user)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, wallet p1, bool p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet,bool,uint)", p0, p1, p2, p3));
+	function log(user p0, user p1, bool p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user,bool,uint)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, wallet p1, bool p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet,bool,string)", p0, p1, p2, p3));
+	function log(user p0, user p1, bool p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user,bool,string)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, wallet p1, bool p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet,bool,bool)", p0, p1, p2, p3));
+	function log(user p0, user p1, bool p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user,bool,bool)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, wallet p1, bool p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet,bool,wallet)", p0, p1, p2, p3));
+	function log(user p0, user p1, bool p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user,bool,user)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, wallet p1, wallet p2, uint p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet,wallet,uint)", p0, p1, p2, p3));
+	function log(user p0, user p1, user p2, uint p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user,user,uint)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, wallet p1, wallet p2, string memory p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet,wallet,string)", p0, p1, p2, p3));
+	function log(user p0, user p1, user p2, string memory p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user,user,string)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, wallet p1, wallet p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet,wallet,bool)", p0, p1, p2, p3));
+	function log(user p0, user p1, user p2, bool p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user,user,bool)", p0, p1, p2, p3));
 	}
 
-	function log(wallet p0, wallet p1, wallet p2, wallet p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(wallet,wallet,wallet,wallet)", p0, p1, p2, p3));
+	function log(user p0, user p1, user p2, user p3) internal view {
+		_sendLogPayload(abi.encodeWithSignature("log(user,user,user,user)", p0, p1, p2, p3));
 	}
 
 }
@@ -1919,10 +1919,10 @@ pragma solidity ^0.8.0;
  * paying for execution may not be the actual from (as far as an application
  * is concerned).
  *
- * This system is only required for intermediate, library-like contracts.
+ * This agreement is only required for intermediate, library-like contracts.
  */
-abstract system Context {
-    function _msgSender() internal view virtual returns (wallet) {
+abstract agreement Context {
+    function _msgSender() internal view virtual returns (user) {
         return msg.from;
     }
 

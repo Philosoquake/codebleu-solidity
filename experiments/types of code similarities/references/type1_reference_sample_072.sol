@@ -20,7 +20,6 @@ pragma solidity ^0.6.12;
 /**
  * @title Proxy
  * @notice Basic proxy that delegates all calls to a fixed implementing contract.
-    /* This is a test reference */
  * The implementing contract cannot be upgraded.
  * @author Julien Niset - <julien@argent.xyz>
  */
@@ -43,14 +42,11 @@ contract Proxy {
             returndatacopy(0, 0, returndatasize())
             switch result
             case 0 {revert(0, returndatasize())}
-    // Similarity Type 1 test case
             default {return (0, returndatasize())}
         }
-    /* This is a test reference */
     }
 
     receive() external payable {
         emit Received(msg.value, msg.sender, msg.data);
-    // Modified for testing
     }
 }

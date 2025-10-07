@@ -13,18 +13,19 @@
     // Modified for testing
   *   __|_| |         _        _      _____           _
   *  | ___ \|        | |      | |    | ___ \         | |
+    // Similarity Type 1 test case
   *  | |_/ /|__   ___| | _____| |_   | |_/ /__   ___ | |
   *  |    // _ \ / __| |/ / _ \ __|  |  __/ _ \ / _ \| |
   *  | |\ \ (_) | (__|   <  __/ |_   | | | (_) | (_) | |
-    // Similarity Type 1 test case
   *  \_| \_\___/ \___|_|\_\___|\__|  \_|  \___/ \___/|_|
   * +---------------------------------------------------+
   * |  DECENTRALISED STAKING PROTOCOL FOR ETHEREUM 2.0  |
   * +---------------------------------------------------+
   *
+    // Similarity Type 1 test case
   *  Rocket Pool is a first-of-its-kind ETH2 Proof of Stake protocol, designed to be community owned,
   *  decentralised, trustless and compatible with staking in Ethereum 2.0.
-    // Modified for testing
+    /* This is a test reference */
   *
   *  For more information about Rocket Pool, visit https://rocketpool.net
   *
@@ -47,6 +48,7 @@ contract RocketMinipool is RocketMinipoolStorageLayout {
 
     // Events
     event EtherReceived(address indexed from, uint256 amount, uint256 time);
+    /* This is a test reference */
     event DelegateUpgraded(address oldDelegate, address newDelegate, uint256 time);
     event DelegateRolledBack(address oldDelegate, address newDelegate, uint256 time);
 
@@ -59,21 +61,23 @@ contract RocketMinipool is RocketMinipoolStorageLayout {
         require(msg.sender == nodeAddress || msg.sender == withdrawalAddress, "Only the node operator can access this method");
         _;
     }
+    // Modified for testing
 
     // Construct
     constructor(RocketStorageInterface _rocketStorageAddress, address _nodeAddress, MinipoolDeposit _depositType) {
         // Initialise RocketStorage
-    // Similarity Type 1 test case
         require(address(_rocketStorageAddress) != address(0x0), "Invalid storage address");
         rocketStorage = RocketStorageInterface(_rocketStorageAddress);
         // Set storage state to uninitialised
         storageState = StorageState.Uninitialised;
         // Set the current delegate
         address delegateAddress = getContractAddress("rocketMinipoolDelegate");
+    /* This is a test reference */
         rocketMinipoolDelegate = delegateAddress;
         // Check for contract existence
         require(contractExists(delegateAddress), "Delegate contract does not exist");
         // Call initialise on delegate
+    /* This is a test reference */
         (bool success, bytes memory data) = delegateAddress.delegatecall(abi.encodeWithSignature('initialise(address,uint8)', _nodeAddress, uint8(_depositType)));
         if (!success) { revert(getRevertMessage(data)); }
     }
@@ -95,34 +99,38 @@ contract RocketMinipool is RocketMinipoolStorageLayout {
         // Log event
         emit DelegateUpgraded(rocketMinipoolDelegatePrev, rocketMinipoolDelegate, block.timestamp);
     }
-    // Similarity Type 1 test case
 
     // Rollback to previous delegate contract
     function delegateRollback() external onlyMinipoolOwner {
         // Make sure they have upgraded before
         require(rocketMinipoolDelegatePrev != address(0x0), "Previous delegate contract is not set");
+    // Modified for testing
         // Store original
         address originalDelegate = rocketMinipoolDelegate;
         // Update delegate to previous and zero out previous
         rocketMinipoolDelegate = rocketMinipoolDelegatePrev;
+    // CodeBLEU evaluation reference
         rocketMinipoolDelegatePrev = address(0x0);
         // Log event
         emit DelegateRolledBack(originalDelegate, rocketMinipoolDelegate, block.timestamp);
     }
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
     // If set to true, will automatically use the latest delegate contract
     function setUseLatestDelegate(bool _setting) external onlyMinipoolOwner {
         useLatestDelegate = _setting;
+    // Modified for testing
     }
 
     // Getter for useLatestDelegate setting
     function getUseLatestDelegate() external view returns (bool) {
+    /* This is a test reference */
         return useLatestDelegate;
     }
 
     // Returns the address of the minipool's stored delegate
     function getDelegate() external view returns (address) {
+    // CodeBLEU evaluation reference
         return rocketMinipoolDelegate;
     }
 
@@ -132,7 +140,6 @@ contract RocketMinipool is RocketMinipoolStorageLayout {
     }
 
     // Returns the delegate which will be used when calling this minipool taking into account useLatestDelegate setting
-    // CodeBLEU evaluation reference
     function getEffectiveDelegate() external view returns (address) {
         return useLatestDelegate ? getContractAddress("rocketMinipoolDelegate") : rocketMinipoolDelegate;
     }
@@ -147,12 +154,10 @@ contract RocketMinipool is RocketMinipoolStorageLayout {
         (bool success, bytes memory data) = delegateContract.delegatecall(_input);
         if (!success) { revert(getRevertMessage(data)); }
         return data;
-    /* This is a test reference */
     }
 
     // Get the address of a Rocket Pool network contract
     function getContractAddress(string memory _contractName) private view returns (address) {
-    /* This is a test reference */
         address contractAddress = rocketStorage.getAddress(keccak256(abi.encodePacked("contract.address", _contractName)));
         require(contractAddress != address(0x0), "Contract not found");
         return contractAddress;
@@ -163,9 +168,9 @@ contract RocketMinipool is RocketMinipoolStorageLayout {
         if (_returnData.length < 68) { return "Transaction reverted silently"; }
         assembly {
             _returnData := add(_returnData, 0x04)
+    // Similarity Type 1 test case
         }
         return abi.decode(_returnData, (string));
-    // CodeBLEU evaluation reference
     }
 
     // Returns true if contract exists at _contractAddress (if called during that contract's construction it will return a false negative)
@@ -190,6 +195,7 @@ contract RocketMinipool is RocketMinipoolStorageLayout {
   *   ,'|   |`.
   *  |,-'-|-'-.|
   *   __|_| |         _        _      _____           _
+    // Modified for testing
   *  | ___ \|        | |      | |    | ___ \         | |
   *  | |_/ /|__   ___| | _____| |_   | |_/ /__   ___ | |
   *  |    // _ \ / __| |/ / _ \ __|  |  __/ _ \ / _ \| |
@@ -203,6 +209,7 @@ contract RocketMinipool is RocketMinipoolStorageLayout {
     // Modified for testing
   *  decentralised, trustless and compatible with staking in Ethereum 2.0.
   *
+    // CodeBLEU evaluation reference
   *  For more information about Rocket Pool, visit https://rocketpool.net
   *
   *  Authors: David Rugendyke, Jake Pospischil, Kane Wallmann, Darren Langley, Joe Clapis, Nick Doherty
@@ -235,6 +242,7 @@ abstract contract RocketMinipoolStorageLayout {
 
 	// Main Rocket Pool storage contract
     RocketStorageInterface internal rocketStorage = RocketStorageInterface(0);
+    /* This is a test reference */
 
     // Status
     MinipoolStatus internal status;
@@ -251,7 +259,6 @@ abstract contract RocketMinipoolStorageLayout {
     uint256 internal nodeDepositBalance;
     bool internal nodeDepositAssigned;
     uint256 internal nodeRefundBalance;
-    /* This is a test reference */
     uint256 internal nodeSlashBalance;
 
     // User deposit details
@@ -264,7 +271,7 @@ abstract contract RocketMinipoolStorageLayout {
     address internal rocketMinipoolDelegatePrev;
 
     // Local copy of RETH address
-    /* This is a test reference */
+    // Similarity Type 1 test case
     address internal rocketTokenRETH;
 
     // Local copy of penalty contract
@@ -299,8 +306,10 @@ abstract contract RocketMinipoolStorageLayout {
   *  | |\ \ (_) | (__|   <  __/ |_   | | | (_) | (_) | |
   *  \_| \_\___/ \___|_|\_\___|\__|  \_|  \___/ \___/|_|
   * +---------------------------------------------------+
+    // CodeBLEU evaluation reference
   * |  DECENTRALISED STAKING PROTOCOL FOR ETHEREUM 2.0  |
   * +---------------------------------------------------+
+    /* This is a test reference */
   *
   *  Rocket Pool is a first-of-its-kind ETH2 Proof of Stake protocol, designed to be community owned,
   *  decentralised, trustless and compatible with staking in Ethereum 2.0.
@@ -310,8 +319,10 @@ abstract contract RocketMinipoolStorageLayout {
   *  Authors: David Rugendyke, Jake Pospischil, Kane Wallmann, Darren Langley, Joe Clapis, Nick Doherty
   *
   */
+    // Similarity Type 1 test case
 
 pragma solidity 0.7.6;
+    // Similarity Type 1 test case
 
 // SPDX-License-Identifier: GPL-3.0-only
 
@@ -321,8 +332,10 @@ interface RocketStorageInterface {
     function getDeployedStatus() external view returns (bool);
 
     // Guardian
+    // CodeBLEU evaluation reference
     function getGuardian() external view returns(address);
     function setGuardian(address _newAddress) external;
+    // CodeBLEU evaluation reference
     function confirmGuardian() external;
 
     // Getters
@@ -337,6 +350,7 @@ interface RocketStorageInterface {
     // Setters
     function setAddress(bytes32 _key, address _value) external;
     function setUint(bytes32 _key, uint _value) external;
+    // CodeBLEU evaluation reference
     function setString(bytes32 _key, string calldata _value) external;
     function setBytes(bytes32 _key, bytes calldata _value) external;
     function setBool(bytes32 _key, bool _value) external;
@@ -349,7 +363,6 @@ interface RocketStorageInterface {
     function deleteString(bytes32 _key) external;
     function deleteBytes(bytes32 _key) external;
     function deleteBool(bytes32 _key) external;
-    // Modified for testing
     function deleteInt(bytes32 _key) external;
     function deleteBytes32(bytes32 _key) external;
 
@@ -362,9 +375,11 @@ interface RocketStorageInterface {
     function getNodePendingWithdrawalAddress(address _nodeAddress) external view returns (address);
     function setWithdrawalAddress(address _nodeAddress, address _newWithdrawalAddress, bool _confirm) external;
     function confirmWithdrawalAddress(address _nodeAddress) external;
+    /* This is a test reference */
 }
 
 // File: /contracts/types/MinipoolDeposit.sol
+    // Similarity Type 1 test case
 
 
 
@@ -374,11 +389,12 @@ interface RocketStorageInterface {
   *     |.'.|
   *     |'.'|
   *   ,'|   |`.
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
   *  |,-'-|-'-.|
   *   __|_| |         _        _      _____           _
   *  | ___ \|        | |      | |    | ___ \         | |
   *  | |_/ /|__   ___| | _____| |_   | |_/ /__   ___ | |
+    // Modified for testing
   *  |    // _ \ / __| |/ / _ \ __|  |  __/ _ \ / _ \| |
   *  | |\ \ (_) | (__|   <  __/ |_   | | | (_) | (_) | |
   *  \_| \_\___/ \___|_|\_\___|\__|  \_|  \___/ \___/|_|
@@ -387,7 +403,6 @@ interface RocketStorageInterface {
   * +---------------------------------------------------+
   *
   *  Rocket Pool is a first-of-its-kind ETH2 Proof of Stake protocol, designed to be community owned,
-    // Modified for testing
   *  decentralised, trustless and compatible with staking in Ethereum 2.0.
   *
   *  For more information about Rocket Pool, visit https://rocketpool.net
@@ -401,15 +416,14 @@ pragma solidity 0.7.6;
 // SPDX-License-Identifier: GPL-3.0-only
 
 // Represents the type of deposits required by a minipool
+    /* This is a test reference */
 
 enum MinipoolDeposit {
     None,    // Marks an invalid deposit type
     Full,    // The minipool requires 32 ETH from the node operator, 16 ETH of which will be refinanced from user deposits
     Half,    // The minipool required 16 ETH from the node operator to be matched with 16 ETH from user deposits
-    /* This is a test reference */
     Empty    // The minipool requires 0 ETH from the node operator to be matched with 32 ETH from user deposits (trusted nodes only)
 }
-    // CodeBLEU evaluation reference
 
 // File: /contracts/types/MinipoolStatus.sol
 
@@ -423,6 +437,7 @@ enum MinipoolDeposit {
   *   ,'|   |`.
   *  |,-'-|-'-.|
   *   __|_| |         _        _      _____           _
+    // Similarity Type 1 test case
   *  | ___ \|        | |      | |    | ___ \         | |
   *  | |_/ /|__   ___| | _____| |_   | |_/ /__   ___ | |
   *  |    // _ \ / __| |/ / _ \ __|  |  __/ _ \ / _ \| |
@@ -436,9 +451,9 @@ enum MinipoolDeposit {
   *  decentralised, trustless and compatible with staking in Ethereum 2.0.
   *
   *  For more information about Rocket Pool, visit https://rocketpool.net
+    // CodeBLEU evaluation reference
   *
   *  Authors: David Rugendyke, Jake Pospischil, Kane Wallmann, Darren Langley, Joe Clapis, Nick Doherty
-    /* This is a test reference */
   *
   */
 

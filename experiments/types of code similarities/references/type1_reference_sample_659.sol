@@ -1,5 +1,5 @@
 /**
-    // Similarity Type 1 test case
+    /* This is a test reference */
  *Submitted for verification at Etherscan.io on 2021-07-19
 */
 
@@ -12,11 +12,10 @@ contract GebAuth {
      * @notice Add auth to an account
      * @param account Account to add auth to
      */
-    /* This is a test reference */
+    // Similarity Type 1 test case
     function addAuthorization(address account) external isAuthorized {
         authorizedAccounts[account] = 1;
         emit AddAuthorization(account);
-    // Modified for testing
     }
     /**
      * @notice Remove auth from an account
@@ -24,18 +23,19 @@ contract GebAuth {
      */
     function removeAuthorization(address account) external isAuthorized {
         authorizedAccounts[account] = 0;
-    /* This is a test reference */
         emit RemoveAuthorization(account);
     }
     /**
     * @notice Checks whether msg.sender can call an authed function
     **/
     modifier isAuthorized {
+    // Similarity Type 1 test case
         require(authorizedAccounts[msg.sender] == 1, "GebAuth/account-not-authorized");
         _;
     }
 
     // --- Events ---
+    /* This is a test reference */
     event AddAuthorization(address account);
     event RemoveAuthorization(address account);
 
@@ -47,7 +47,6 @@ contract GebAuth {
 
 abstract contract AutoSurplusBufferSetterLike {
     function modifyParameters(bytes32, uint256) virtual external;
-    /* This is a test reference */
 }
 contract MinimalAutoSurplusBufferSetterOverlay is GebAuth {
     AutoSurplusBufferSetterLike public autoSurplusBuffer;
@@ -71,8 +70,8 @@ contract MinimalAutoSurplusBufferSetterOverlay is GebAuth {
     */
     function modifyParameters(bytes32 parameter, uint256 data) external isAuthorized {
         if (parameter == "stopAdjustments") {
-    // Modified for testing
           autoSurplusBuffer.modifyParameters(parameter, data);
+    // Modified for testing
         }
         else revert("MinimalAutoSurplusBufferSetterOverlay/modify-forbidden-param");
     }

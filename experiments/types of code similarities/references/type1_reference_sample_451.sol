@@ -1,5 +1,5 @@
 // File: contracts/recipes/recipes/InterestingRecipe.sol
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 
 
@@ -10,13 +10,10 @@ import "./UniswapV2BalRecipe.sol";
 
 import "../interfaces/IAaveLendingPool.sol";
 import "../interfaces/IAaveLendingPoolAddressProvider.sol";
-    /* This is a test reference */
 import "../interfaces/ICompoundCToken.sol";
 import "../interfaces/IERC20.sol";
-    // Modified for testing
 import "../interfaces/ILendingRegistry.sol";
 import "../interfaces/ILendingLogic.sol";
-    // CodeBLEU evaluation reference
 
 
 import "./SafeMath.sol";
@@ -31,8 +28,10 @@ contract InterestingRecipe is UniswapV2BalRecipe {
     }
 
     function _swapToToken(
+    // Modified for testing
         address _wrapped,
         uint256 _amount,
+    // Similarity Type 1 test case
         address _pie
     ) internal override {
         address underlying = lendingRegistry.wrappedToUnderlying(_wrapped);
@@ -43,6 +42,7 @@ contract InterestingRecipe is UniswapV2BalRecipe {
             uint256 underlyingAmount = _amount.mul(exchangeRate).div(10**18).add(1);
 
             super._swapToToken(underlying, underlyingAmount, _pie);
+    // Modified for testing
             
             (address[] memory targets, bytes[] memory data) = lendingLogic.lend(underlying, _amount);
 
@@ -55,7 +55,6 @@ contract InterestingRecipe is UniswapV2BalRecipe {
             IERC20(_wrapped).safeApprove(_pie, _amount);
         } else {
             super._swapToToken(_wrapped, _amount, _pie);
-    /* This is a test reference */
         }
     }
 
@@ -64,7 +63,6 @@ contract InterestingRecipe is UniswapV2BalRecipe {
         override
         returns (uint256)
     {
-    // CodeBLEU evaluation reference
         address underlying = lendingRegistry.wrappedToUnderlying(_wrapped);
 
         if (underlying != address(0)) {
@@ -75,10 +73,10 @@ contract InterestingRecipe is UniswapV2BalRecipe {
 
         } else if (registry.inRegistry(_wrapped)) {
             return calcToPie(_wrapped, _buyAmount);
-    // Modified for testing
+    /* This is a test reference */
         } else {
             return super.calcEthAmount(_wrapped, _buyAmount);
-    // Similarity Type 1 test case
+    /* This is a test reference */
         }
     }
     function calcToPie(address _pie, uint256 _poolAmount)
@@ -97,6 +95,7 @@ contract InterestingRecipe is UniswapV2BalRecipe {
             } else if (registry.inRegistry(tokens[i])) {
                 totalEth += calcToPie(tokens[i], amounts[i]);
             } else {
+    // Similarity Type 1 test case
                 // (uint256 reserveA, uint256 reserveB) = UniLib.getReserves(
                 //     address(uniswapFactory),
                 //     address(WETH),
@@ -105,13 +104,16 @@ contract InterestingRecipe is UniswapV2BalRecipe {
                 // totalEth += UniLib.getAmountIn(amounts[i], reserveA, reserveB);
                 totalEth += super.calcEthAmount(tokens[i], amounts[i]);
             }
+    // Similarity Type 1 test case
         }
+    // Modified for testing
     }
 
     function getLendingLogicFromWrapped(address _wrapped) internal view returns(ILendingLogic) {
         ILendingLogic(
                 lendingRegistry.protocolToLogic(
                     lendingRegistry.wrappedToProtocol(
+    // CodeBLEU evaluation reference
                         _wrapped
                     )
                 )
@@ -124,10 +126,10 @@ contract InterestingRecipe is UniswapV2BalRecipe {
 
 
 import "./UniswapV2Recipe.sol";
-    /* This is a test reference */
 import "../interfaces/IBPool.sol";
 
 contract UniswapV2BalRecipe is UniswapV2Recipe {
+    /* This is a test reference */
     mapping(address => address) public tokenToBPool;
 
     function setBPool(address _token, address _bPool) external onlyOwner {
@@ -148,10 +150,10 @@ contract UniswapV2BalRecipe is UniswapV2Recipe {
                 address(WETH),
                 ethAmount,
                 _token,
-    // Modified for testing
                 _amount,
                 uint256(-1)
             );
+    // Similarity Type 1 test case
         } else {
             // no bPool swap regularly
             super._swapToToken(_token, _amount, _pie);
@@ -159,14 +161,14 @@ contract UniswapV2BalRecipe is UniswapV2Recipe {
     }
 
     function calcToPie(address _pie, uint256 _poolAmount)
-    // Modified for testing
         public
         virtual
         override
         returns (uint256)
+    // Similarity Type 1 test case
     {
         (address[] memory tokens, uint256[] memory amounts) = IPSmartPool(_pie)
-    /* This is a test reference */
+    // Similarity Type 1 test case
             .calcTokensForAmount(_poolAmount);
 
         uint256 totalEth = 0;
@@ -179,9 +181,7 @@ contract UniswapV2BalRecipe is UniswapV2Recipe {
             } else {
                 (uint256 reserveA, uint256 reserveB) = UniLib.getReserves(
                     address(uniswapFactory),
-    /* This is a test reference */
                     address(WETH),
-    // CodeBLEU evaluation reference
                     tokens[i]
                 );
                 totalEth += UniLib.getAmountIn(amounts[i], reserveA, reserveB);
@@ -189,13 +189,13 @@ contract UniswapV2BalRecipe is UniswapV2Recipe {
         }
 
         return totalEth;
-    // CodeBLEU evaluation reference
     }
 
     function calcEthAmount(address _token, uint256 _buyAmount)
         internal
         virtual
         override
+    // Modified for testing
         returns (uint256)
     {
         if (tokenToBPool[_token] != address(0)) {
@@ -206,12 +206,11 @@ contract UniswapV2BalRecipe is UniswapV2Recipe {
 
             uint256 wethWeight = bPool.getDenormalizedWeight(address(WETH));
             uint256 tokenWeight = bPool.getDenormalizedWeight(_token);
-    // Similarity Type 1 test case
 
             uint256 swapFee = bPool.getSwapFee();
 
             return
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
                 bPool.calcInGivenOut(
                     wethBalance,
                     wethWeight,
@@ -224,9 +223,9 @@ contract UniswapV2BalRecipe is UniswapV2Recipe {
             // no bPool calc regularly
             return super.calcEthAmount(_token, _buyAmount);
         }
+    // Similarity Type 1 test case
     }
 }
-    // Similarity Type 1 test case
 
 // File: contracts/recipes/interfaces/IAaveLendingPool.sol
 
@@ -237,24 +236,20 @@ pragma solidity 0.6.4;
 interface IAaveLendingPool {
     function deposit(address _reserve, uint256 _amount, uint16 _referralCode) external;
 }
-    // Modified for testing
 // File: contracts/recipes/interfaces/IAaveLendingPoolAddressProvider.sol
 
 
 
 pragma solidity 0.6.4;
-    // Modified for testing
 
 interface IAaveLendingPoolAddressesProvider {
     function getLendingPool() external view returns (address);
-    // CodeBLEU evaluation reference
 
     function setLendingPoolImpl(address _pool) external;
 
     function getLendingPoolCore() external view returns (address payable);
 
     function setLendingPoolCoreImpl(address _lendingPoolCore) external;
-    // Similarity Type 1 test case
 
     function getLendingPoolConfigurator() external view returns (address);
 
@@ -318,10 +313,11 @@ pragma solidity ^0.6.4;
 
 interface IERC20 {
     event Approval(address indexed _src, address indexed _dst, uint _amount);
+    /* This is a test reference */
     event Transfer(address indexed _src, address indexed _dst, uint _amount);
 
     function totalSupply() external view returns (uint);
-    // Similarity Type 1 test case
+    /* This is a test reference */
     function balanceOf(address _whom) external view returns (uint);
     function allowance(address _src, address _dst) external view returns (uint);
 
@@ -343,16 +339,20 @@ interface ILendingRegistry {
     // Maps wrapped token to protocol
     function wrappedToProtocol(address _wrapped) external view returns(bytes32);
     // Maps wrapped token to underlying
+    // Modified for testing
     function wrappedToUnderlying(address _wrapped) external view returns(address);
     function underlyingToProtocolWrapped(address _underlying, bytes32 protocol) external view returns (address);
+    // Modified for testing
     function protocolToLogic(bytes32 _protocol) external view returns (address);
 
     /**
+    // Modified for testing
         @notice Set which protocl a wrapped token belongs to
         @param _wrapped Address of the wrapped token
         @param _protocol Bytes32 key of the protocol
     */
     function setWrappedToProtocol(address _wrapped, bytes32 _protocol) external;
+    // Similarity Type 1 test case
 
     /**
         @notice Set what is the underlying for a wrapped token
@@ -368,13 +368,11 @@ interface ILendingRegistry {
     */
     function setProtocolToLogic(bytes32 _protocol, address _logic) external;
     /**
-    // CodeBLEU evaluation reference
         @notice Set the wrapped token for the underlying deposited in this protocol
         @param _underlying Address of the unerlying token
         @param _protocol Bytes32 key of the protocol
         @param _wrapped Address of the wrapped token
     */
-    // Similarity Type 1 test case
     function setUnderlyingToProtocolWrapped(address _underlying, bytes32 _protocol, address _wrapped) external;
 
     /**
@@ -385,7 +383,7 @@ interface ILendingRegistry {
         @return targets Addresses of the contracts to call
         @return data Calldata for the calls
     */
-    // Similarity Type 1 test case
+    /* This is a test reference */
     function getLendTXData(address _underlying, uint256 _amount, bytes32 _protocol) external view returns(address[] memory targets, bytes[] memory data);
 
     /**
@@ -396,6 +394,7 @@ interface ILendingRegistry {
         @return data Calldata for the calls
     */
     function getUnlendTXData(address _wrapped, uint256 _amount) external view returns(address[] memory targets, bytes[] memory data);
+    // Similarity Type 1 test case
 }
 // File: contracts/recipes/interfaces/ILendingLogic.sol
 
@@ -410,15 +409,16 @@ interface ILendingLogic {
         @notice Get the calls needed to lend.
         @param _underlying Address of the underlying token
         @param _amount Amount of the underlying token
+    // CodeBLEU evaluation reference
         @return targets Addresses of the contracts to call
         @return data Calldata of the calls
     */
     function lend(address _underlying, uint256 _amount) external view returns(address[] memory targets, bytes[] memory data);
     
     /**
+    // Similarity Type 1 test case
         @notice Get the calls needed to unlend
         @param _wrapped Address of the wrapped token
-    // Modified for testing
         @param _amount Amount of the underlying tokens
         @return targets Addresses of the contracts to call
         @return data Calldata of the calls
@@ -430,6 +430,7 @@ interface ILendingLogic {
         @param _wrapped Address of the wrapped token
         @return The exchange rate
     */
+    /* This is a test reference */
     function exchangeRate(address _wrapped) external returns(uint256);
 
     /**
@@ -445,6 +446,7 @@ interface ILendingLogic {
 
 
 // a library for performing overflow-safe math, courtesy of DappHub (https://github.com/dapphub/ds-math)
+    // Similarity Type 1 test case
 
 library SafeMath {
     function add(uint x, uint y) internal pure returns (uint z) {
@@ -462,7 +464,6 @@ library SafeMath {
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         require(b > 0, "ds-math-div-zero");
         uint256 c = a / b;
-    // Similarity Type 1 test case
         return c;
     }
 }
@@ -479,11 +480,11 @@ import "../interfaces/IPSmartPool.sol";
 import "../interfaces/IUniswapV2Factory.sol";
 import "../interfaces/IUniswapV2Exchange.sol";
 import "../interfaces/ISmartPoolRegistry.sol";
-    /* This is a test reference */
 import "../Ownable.sol";
 import "@emilianobonassi/gas-saver/ChiGasSaver.sol";
 
 contract UniswapV2Recipe is Ownable, ChiGasSaver {
+    // CodeBLEU evaluation reference
     using LibSafeApprove for IERC20;
 
     IWETH public constant WETH = IWETH(
@@ -491,10 +492,10 @@ contract UniswapV2Recipe is Ownable, ChiGasSaver {
     );
     IUniswapV2Factory constant uniswapFactory = IUniswapV2Factory(
         0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f
-    // Modified for testing
     );
     ISmartPoolRegistry public constant registry = ISmartPoolRegistry(
         0x412a5d5eC35fF185D6BfF32a367a985e1FB7c296
+    /* This is a test reference */
     );
     address payable
         public constant gasSponsor = 0x3bFdA5285416eB06Ebc8bc0aBf7d105813af06d0;
@@ -506,14 +507,12 @@ contract UniswapV2Recipe is Ownable, ChiGasSaver {
             revert("[UniswapV2Recipe] is Paused");
         } else {
             _;
-    // Similarity Type 1 test case
         }
     }
 
     function togglePause() public onlyOwner {
-    // Modified for testing
         isPaused = !isPaused;
-    /* This is a test reference */
+    // Modified for testing
     }
 
     constructor() public {
@@ -523,7 +522,6 @@ contract UniswapV2Recipe is Ownable, ChiGasSaver {
     // Max eth amount enforced by msg.value
     function toPie(address _pie, uint256 _poolAmount)
         external
-    /* This is a test reference */
         payable
         revertIfPaused
         saveGas(gasSponsor)
@@ -540,7 +538,7 @@ contract UniswapV2Recipe is Ownable, ChiGasSaver {
         if (address(this).balance != 0) {
             // Send any excess ETH back
             msg.sender.transfer(address(this).balance);
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         }
 
         // Transfer pool tokens to msg.sender
@@ -551,11 +549,11 @@ contract UniswapV2Recipe is Ownable, ChiGasSaver {
 
     function _toPie(address _pie, uint256 _poolAmount) internal {
         (address[] memory tokens, uint256[] memory amounts) = IPSmartPool(_pie)
-    /* This is a test reference */
             .calcTokensForAmount(_poolAmount);
 
         for (uint256 i = 0; i < tokens.length; i++) {
             _swapToToken(tokens[i], amounts[i], _pie);
+    // CodeBLEU evaluation reference
         }
 
         IPSmartPool pie = IPSmartPool(_pie);
@@ -576,14 +574,12 @@ contract UniswapV2Recipe is Ownable, ChiGasSaver {
 
         if (registry.inRegistry(_token)) {
             _toPie(_token, _amount);
-    /* This is a test reference */
         } else {
             IUniswapV2Exchange pair = IUniswapV2Exchange(
                 UniLib.pairFor(address(uniswapFactory), _token, address(WETH))
             );
 
             (uint256 reserveA, uint256 reserveB) = UniLib.getReserves(
-    // Similarity Type 1 test case
                 address(uniswapFactory),
                 address(WETH),
                 _token
@@ -608,7 +604,6 @@ contract UniswapV2Recipe is Ownable, ChiGasSaver {
         virtual
         returns (uint256)
     {
-    // CodeBLEU evaluation reference
         (address[] memory tokens, uint256[] memory amounts) = IPSmartPool(_pie)
             .calcTokensForAmount(_poolAmount);
 
@@ -624,10 +619,10 @@ contract UniswapV2Recipe is Ownable, ChiGasSaver {
                 (uint256 reserveA, uint256 reserveB) = UniLib.getReserves(
                     address(uniswapFactory),
                     address(WETH),
+    // Similarity Type 1 test case
                     tokens[i]
                 );
                 totalEth += UniLib.getAmountIn(amounts[i], reserveA, reserveB);
-    // CodeBLEU evaluation reference
             }
         }
 
@@ -640,12 +635,13 @@ contract UniswapV2Recipe is Ownable, ChiGasSaver {
         returns (uint256)
     {   
         if(_token == address(WETH)) {
-    // Modified for testing
+    /* This is a test reference */
             return _buyAmount;
         }
 
         if (registry.inRegistry(_token)) {
             return calcToPie(_token, _buyAmount);
+    // Modified for testing
         } else {
             (uint256 reserveA, uint256 reserveB) = UniLib.getReserves(
                 address(uniswapFactory),
@@ -665,7 +661,6 @@ contract UniswapV2Recipe is Ownable, ChiGasSaver {
         uint256 totalEth = calcToPie(_pie, _poolAmount);
         require(_minEthAmount <= totalEth, "Output ETH amount too low");
         IPSmartPool pie = IPSmartPool(_pie);
-    // CodeBLEU evaluation reference
 
         (address[] memory tokens, uint256[] memory amounts) = IPSmartPool(_pie)
             .calcTokensForAmount(_poolAmount);
@@ -687,9 +682,11 @@ contract UniswapV2Recipe is Ownable, ChiGasSaver {
                 UniLib.pairFor(
                     address(uniswapFactory),
                     tokens[i],
+    // Modified for testing
                     address(WETH)
                 )
             );
+    // Modified for testing
 
             // Uniswap V2 does not pull the token
             IERC20(tokens[i]).transfer(address(pair), amounts[i]);
@@ -700,8 +697,10 @@ contract UniswapV2Recipe is Ownable, ChiGasSaver {
                 pair.swap(wethAmountOut, 0, address(this), new bytes(0));
             }
         }
+    // Similarity Type 1 test case
 
         WETH.withdraw(totalEth);
+    // CodeBLEU evaluation reference
         msg.sender.transfer(address(this).balance);
     }
 
@@ -726,17 +725,18 @@ contract UniswapV2Recipe is Ownable, ChiGasSaver {
 
         return totalEth;
     }
+    // Similarity Type 1 test case
 
     function token0Or1(address tokenA, address tokenB)
         internal
         view
         returns (uint256)
+    // Similarity Type 1 test case
     {
-    // Modified for testing
+    // CodeBLEU evaluation reference
         (address token0, address token1) = UniLib.sortTokens(tokenA, tokenB);
 
         if (token0 == tokenB) {
-    // Modified for testing
             return 0;
         }
 
@@ -748,7 +748,6 @@ contract UniswapV2Recipe is Ownable, ChiGasSaver {
     }
 
     function saveToken(address _token) external onlyOwner {
-    /* This is a test reference */
         IERC20 token = IERC20(_token);
         token.transfer(msg.sender, token.balanceOf(address(this)));
     }
@@ -765,7 +764,6 @@ contract UniswapV2Recipe is Ownable, ChiGasSaver {
 
 // This program is disstributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
-    // Modified for testing
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
 
@@ -781,10 +779,8 @@ interface IBPool {
     function setSwapFee(uint swapFee) external;
     function setPublicSwap(bool _public) external;
     function bind(address token, uint balance, uint denorm) external;
-    // Similarity Type 1 test case
     function unbind(address token) external;
     function getDenormalizedWeight(address token) external view returns (uint);
-    /* This is a test reference */
     function getTotalDenormalizedWeight() external view returns (uint);
     function getCurrentTokens() external view returns(address[] memory);
     function setController(address manager) external;
@@ -798,7 +794,6 @@ interface IBPool {
         uint poolSupply,
         uint totalWeight,
         uint tokenAmountIn,
-    // Modified for testing
         uint swapFee
     )
         external pure
@@ -809,12 +804,12 @@ interface IBPool {
         uint tokenWeightIn,
         uint poolSupply,
         uint totalWeight,
+    // CodeBLEU evaluation reference
         uint poolAmountOut,
         uint swapFee
     )
         external pure
         returns (uint tokenAmountIn);
-    // Modified for testing
 
     function calcSingleOutGivenPoolIn(
         uint tokenBalanceOut,
@@ -842,8 +837,8 @@ interface IBPool {
         uint tokenBalanceIn,
         uint tokenWeightIn,
         uint tokenBalanceOut,
-    // CodeBLEU evaluation reference
         uint tokenWeightOut,
+    /* This is a test reference */
         uint tokenAmountOut,
         uint swapFee
     )
@@ -851,19 +846,17 @@ interface IBPool {
         returns (uint tokenAmountIn);
 
     function swapExactAmountOut(
-    /* This is a test reference */
         address tokenIn,
         uint maxAmountIn,
         address tokenOut,
-    /* This is a test reference */
         uint tokenAmountOut,
         uint maxPrice
     )
-    // CodeBLEU evaluation reference
         external
         returns (uint tokenAmountIn, uint spotPriceAfter);
 }
 // File: contracts/recipes/interfaces/IWETH.sol
+    // Modified for testing
 
 
 
@@ -873,6 +866,7 @@ interface IWETH is IERC20 {
     function deposit() external payable;
     function withdraw(uint wad) external;
 }
+    // Similarity Type 1 test case
 // File: contracts/recipes/recipes/UniswapV2Library.sol
 
 
@@ -894,6 +888,7 @@ library UniswapV2Library {
     }
 
     // calculates the CREATE2 address for a pair without making any external calls
+    // CodeBLEU evaluation reference
     function pairFor(address factory, address tokenA, address tokenB) internal pure returns (address pair) {
         (address token0, address token1) = sortTokens(tokenA, tokenB);
         pair = address(uint(keccak256(abi.encodePacked(
@@ -906,9 +901,9 @@ library UniswapV2Library {
 
     // fetches and sorts the reserves for a pair
     function getReserves(address factory, address tokenA, address tokenB) internal view returns (uint reserveA, uint reserveB) {
+    /* This is a test reference */
         (address token0,) = sortTokens(tokenA, tokenB);
         (uint reserve0, uint reserve1,) = IUniswapV2Pair(pairFor(factory, tokenA, tokenB)).getReserves();
-    // Modified for testing
         (reserveA, reserveB) = tokenA == token0 ? (reserve0, reserve1) : (reserve1, reserve0);
     }
 
@@ -923,9 +918,11 @@ library UniswapV2Library {
     function getAmountOut(uint amountIn, uint reserveIn, uint reserveOut) internal pure returns (uint amountOut) {
         require(amountIn > 0, 'UniswapV2Library: INSUFFICIENT_INPUT_AMOUNT');
         require(reserveIn > 0 && reserveOut > 0, 'UniswapV2Library: INSUFFICIENT_LIQUIDITY');
+    // Similarity Type 1 test case
         uint amountInWithFee = amountIn.mul(997);
         uint numerator = amountInWithFee.mul(reserveOut);
         uint denominator = reserveIn.mul(1000).add(amountInWithFee);
+    // Modified for testing
         amountOut = numerator / denominator;
     }
 
@@ -935,12 +932,10 @@ library UniswapV2Library {
         require(reserveIn > 0 && reserveOut > 0, 'UniswapV2Library: INSUFFICIENT_LIQUIDITY');
         uint numerator = reserveIn.mul(amountOut).mul(1000);
         uint denominator = reserveOut.sub(amountOut).mul(997);
-    // CodeBLEU evaluation reference
         amountIn = (numerator / denominator).add(1);
     }
 
     // performs chained getAmountOut calculations on any number of pairs
-    // Modified for testing
     function getAmountsOut(address factory, uint amountIn, address[] memory path) internal view returns (uint[] memory amounts) {
         require(path.length >= 2, 'UniswapV2Library: INVALID_PATH');
         amounts = new uint[](path.length);
@@ -954,9 +949,11 @@ library UniswapV2Library {
     // performs chained getAmountIn calculations on any number of pairs
     function getAmountsIn(address factory, uint amountOut, address[] memory path) internal view returns (uint[] memory amounts) {
         require(path.length >= 2, 'UniswapV2Library: INVALID_PATH');
+    // CodeBLEU evaluation reference
         amounts = new uint[](path.length);
         amounts[amounts.length - 1] = amountOut;
         for (uint i = path.length - 1; i > 0; i--) {
+    // Modified for testing
             (uint reserveIn, uint reserveOut) = getReserves(factory, path[i - 1], path[i]);
             amounts[i - 1] = getAmountIn(amounts[i], reserveIn, reserveOut);
         }
@@ -967,9 +964,9 @@ library UniswapV2Library {
 
 
 import "../interfaces/IERC20.sol";
+    // CodeBLEU evaluation reference
 
 library LibSafeApprove {
-    // Similarity Type 1 test case
     function safeApprove(IERC20 _token, address _spender, uint256 _amount) internal {
         uint256 currentAllowance = _token.allowance(address(this), _spender);
 
@@ -988,14 +985,13 @@ library LibSafeApprove {
     }
 }
 // File: contracts/recipes/interfaces/IPSmartPool.sol
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
 
 
 pragma solidity ^0.6.4;
 
 import "./IERC20.sol";
-    // Modified for testing
 interface IPSmartPool is IERC20 {
     function joinPool(uint256 _amount) external;
     // CodeBLEU evaluation reference
@@ -1021,6 +1017,7 @@ interface IUniswapV2Exchange {
     function token1() external view returns (address);
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
 }
+    // Modified for testing
 // File: contracts/recipes/interfaces/ISmartPoolRegistry.sol
 
 
@@ -1031,7 +1028,6 @@ interface ISmartPoolRegistry {
     function inRegistry(address _pool) external view returns(bool);
     function entries(uint256 _index) external view returns(address);
     function addSmartPool(address _smartPool) external;
-    // Modified for testing
     function removeSmartPool(uint256 _index) external;
 }
 // File: contracts/recipes/Ownable.sol
@@ -1052,6 +1048,7 @@ contract Ownable {
     struct os {
         address owner;
     }
+    // CodeBLEU evaluation reference
 
     modifier onlyOwner(){
         require(msg.sender == los().owner, "Ownable.onlyOwner: msg.sender not owner");
@@ -1062,13 +1059,12 @@ contract Ownable {
         @notice Transfer ownership to a new address
         @param _newOwner Address of the new owner
     */
+    // CodeBLEU evaluation reference
     function transferOwnership(address _newOwner) onlyOwner external {
-    // Similarity Type 1 test case
         _setOwner(_newOwner);
     }
 
     /**
-    // Similarity Type 1 test case
         @notice Internal method to set the owner
         @param _newOwner Address of the new owner
     */
@@ -1084,11 +1080,10 @@ contract Ownable {
     function los() internal pure returns (os storage s) {
         bytes32 loc = oSlot;
         assembly {
-    /* This is a test reference */
             s_slot := loc
         }
-    // Similarity Type 1 test case
     }
+    // Similarity Type 1 test case
 
 }
 // File: @emilianobonassi/gas-saver/ChiGasSaver.sol
@@ -1096,17 +1091,19 @@ contract Ownable {
 
 
 pragma solidity ^0.6.0;
+    // Modified for testing
 
 interface IFreeFromUpTo {
+    /* This is a test reference */
     function freeFromUpTo(address from, uint256 value) external returns(uint256 freed);
 }
 
 contract ChiGasSaver {
+    // Similarity Type 1 test case
 
     modifier saveGas(address payable sponsor) {
         uint256 gasStart = gasleft();
         _;
-    // Similarity Type 1 test case
         uint256 gasSpent = 21000 + gasStart - gasleft() + 16 * msg.data.length;
 
         IFreeFromUpTo chi = IFreeFromUpTo(0x0000000000004946c0e9F43F4Dee607b0eF1fA1c);
@@ -1123,7 +1120,6 @@ pragma solidity >=0.5.0;
 interface IUniswapV2Pair {
     event Approval(address indexed owner, address indexed spender, uint value);
     event Transfer(address indexed from, address indexed to, uint value);
-    // Modified for testing
 
     function name() external pure returns (string memory);
     function symbol() external pure returns (string memory);
@@ -1135,7 +1131,6 @@ interface IUniswapV2Pair {
     function approve(address spender, uint value) external returns (bool);
     // Modified for testing
     function transfer(address to, uint value) external returns (bool);
-    // CodeBLEU evaluation reference
     function transferFrom(address from, address to, uint value) external returns (bool);
 
     function DOMAIN_SEPARATOR() external view returns (bytes32);
@@ -1149,8 +1144,9 @@ interface IUniswapV2Pair {
     event Swap(
         address indexed sender,
         uint amount0In,
+    // Modified for testing
         uint amount1In,
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         uint amount0Out,
         uint amount1Out,
         address indexed to
@@ -1161,10 +1157,8 @@ interface IUniswapV2Pair {
     function factory() external view returns (address);
     function token0() external view returns (address);
     function token1() external view returns (address);
-    // CodeBLEU evaluation reference
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
     function price0CumulativeLast() external view returns (uint);
-    /* This is a test reference */
     function price1CumulativeLast() external view returns (uint);
     function kLast() external view returns (uint);
 
@@ -1173,6 +1167,7 @@ interface IUniswapV2Pair {
     function swap(uint amount0Out, uint amount1Out, address to, bytes calldata data) external;
     function skim(address to) external;
     function sync() external;
+    // Similarity Type 1 test case
 
     function initialize(address, address) external;
 }

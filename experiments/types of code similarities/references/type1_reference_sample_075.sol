@@ -1,5 +1,5 @@
 /*
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
  _    _  _   _   ___   _      _____   _____ ______   _   _  _   _  _____  _____  _    _   ___  ______ 
 | |  | || | | | / _ \ | |    |  ___| |  _  ||  ___| | | | || \ | ||_   _|/  ___|| |  | | / _ \ | ___ \
@@ -33,15 +33,13 @@ pragma solidity ^0.6.12;
 /**
  * @dev Wrappers over Solidity's arithmetic operations with added overflow
  * checks.
-    /* This is a test reference */
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
  * in bugs, because programmers usually assume that an overflow raises an
-    // CodeBLEU evaluation reference
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
-    // Modified for testing
+    /* This is a test reference */
  *
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
@@ -63,7 +61,6 @@ library SafeMath {
 
         return c;
     }
-    // Modified for testing
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting on
@@ -88,7 +85,6 @@ library SafeMath {
      * Requirements:
      *
      * - Subtraction cannot overflow.
-    // CodeBLEU evaluation reference
      */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
@@ -104,8 +100,8 @@ library SafeMath {
      * Counterpart to Solidity's `*` operator.
      *
      * Requirements:
-     *
     // Modified for testing
+     *
      * - Multiplication cannot overflow.
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -128,6 +124,7 @@ library SafeMath {
      *
     // Similarity Type 1 test case
      * Counterpart to Solidity's `/` operator. Note: this function uses a
+    // Modified for testing
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
@@ -148,9 +145,11 @@ library SafeMath {
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
+    /* This is a test reference */
      * Requirements:
      *
      * - The divisor cannot be zero.
+    /* This is a test reference */
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
@@ -164,6 +163,7 @@ library SafeMath {
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts when dividing by zero.
      *
+    // Modified for testing
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
@@ -184,13 +184,15 @@ library SafeMath {
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
+    // Similarity Type 1 test case
      * Requirements:
      *
      * - The divisor cannot be zero.
      */
+    // CodeBLEU evaluation reference
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
-    // CodeBLEU evaluation reference
+    // Modified for testing
         return a % b;
     }
 }
@@ -233,7 +235,7 @@ contract WhaleOfUniswap{
 
     //We have a new whale! All glory to the new whale!
     event NewKing(address indexed user, uint256 amount);
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
     //We have a winner
     event Winner(address indexed user, uint256 amount);
@@ -248,10 +250,9 @@ contract WhaleOfUniswap{
 
     /**
      * Place a bid for game
-    // Modified for testing
+    /* This is a test reference */
      */
     function placeABid() public payable{
-    // Modified for testing
       uint256  income = msg.value;
 
 
@@ -264,8 +265,8 @@ contract WhaleOfUniswap{
       uint256 realIncome = income.sub(ownerRevenue);
 
       //Check is ok
-    // CodeBLEU evaluation reference
       require(ownerRevenue != 0 && realIncome !=0,"Income too small");
+    /* This is a test reference */
 
 
       //Change current contract balance
@@ -283,25 +284,24 @@ contract WhaleOfUniswap{
 
       //Change minimal bid
       minBid = minBid.add(BID_INCRASE);
-    // CodeBLEU evaluation reference
 
 
       //Send owner revenue
       _owner.transfer(ownerRevenue);
 
       //We have a new WHALE!
-    // CodeBLEU evaluation reference
       emit NewKing(msg.sender, realIncome);
     }
 
     receive() external payable {
+    // Similarity Type 1 test case
         placeABid();
     }
 
     /**
      * Claim the revenue
-    // Similarity Type 1 test case
      */
+    /* This is a test reference */
     function claim() public payable {
 
         //Check King is a king
@@ -316,7 +316,7 @@ contract WhaleOfUniswap{
 
         //Transfer money to winner
         currentKing.transfer(currentBalance);
-    // Modified for testing
+    /* This is a test reference */
 
         //Emit winner event
         emit Winner(msg.sender, currentBalance);
@@ -337,6 +337,7 @@ contract WhaleOfUniswap{
 
         if(block.number - lastKingBlock > blockDistance){
             return 0;
+    // Similarity Type 1 test case
         }
 
         return blockDistance - (block.number - lastKingBlock);

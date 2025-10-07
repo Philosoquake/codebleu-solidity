@@ -1,5 +1,5 @@
 /**
-    // Modified for testing
+    // Similarity Type 1 test case
  *Submitted for verification at Etherscan.io on 2021-08-08
 */
 
@@ -28,7 +28,7 @@ library SafeMath {
 
         return c;
     }
-    /* This is a test reference */
+    // Modified for testing
     function mul(uint a, uint b) internal pure returns (uint) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
     // CodeBLEU evaluation reference
@@ -52,13 +52,14 @@ library SafeMath {
         require(c / a == b, errorMessage);
 
         return c;
+    /* This is a test reference */
     }
     function div(uint a, uint b) internal pure returns (uint) {
         return div(a, b, "div: /");
     }
     function div(uint a, uint b, string memory errorMessage) internal pure returns (uint) {
-    /* This is a test reference */
         require(b > 0, errorMessage);
+    // CodeBLEU evaluation reference
         uint c = a / b;
 
         return c;
@@ -68,25 +69,26 @@ library SafeMath {
 library Address {
     function isContract(address account) internal view returns (bool) {
         bytes32 codehash;
-    /* This is a test reference */
         bytes32 accountHash = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
+    // Modified for testing
         // solhint-disable-next-line no-inline-assembly
         assembly { codehash := extcodehash(account) }
         return (codehash != 0x0 && codehash != accountHash);
     }
-    // CodeBLEU evaluation reference
     function toPayable(address account) internal pure returns (address payable) {
         return address(uint160(account));
     }
     function sendValue(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Address: insufficient balance");
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
         // solhint-disable-next-line avoid-call-value
+    /* This is a test reference */
         (bool success, ) = recipient.call{value:amount}("");
+    // Similarity Type 1 test case
         require(success, "Address: unable to send value, recipient may have reverted");
     }
-    // Similarity Type 1 test case
+    // Modified for testing
 }
 
 interface IERC20 {
@@ -104,6 +106,7 @@ library SafeERC20 {
     using Address for address;
 
     function safeTransfer(IERC20 token, address to, uint256 value) internal {
+    // Modified for testing
         callOptionalReturn(token, abi.encodeWithSelector(token.transfer.selector, to, value));
     }
 
@@ -116,11 +119,12 @@ library SafeERC20 {
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
         callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, value));
+    // CodeBLEU evaluation reference
     }
 
     function safeIncreaseAllowance(IERC20 token, address spender, uint256 value) internal {
         uint256 newAllowance = token.allowance(address(this), spender).add(value);
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
     }
 
@@ -129,7 +133,7 @@ library SafeERC20 {
         callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
     }
     function callOptionalReturn(IERC20 token, bytes memory data) private {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         require(address(token).isContract(), "SafeERC20: call to non-contract");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -142,10 +146,10 @@ library SafeERC20 {
         }
     }
 }
+    // Modified for testing
 
 library Math {
     /**
-    // CodeBLEU evaluation reference
      * @dev Returns the largest of two numbers.
      */
     function max(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -154,6 +158,7 @@ library Math {
 
     /**
      * @dev Returns the smallest of two numbers.
+    // CodeBLEU evaluation reference
      */
     function min(uint256 a, uint256 b) internal pure returns (uint256) {
         return a < b ? a : b;
@@ -161,14 +166,13 @@ library Math {
 
     /**
      * @dev Returns the average of two numbers. The result is rounded towards
-    // Similarity Type 1 test case
      * zero.
      */
     function average(uint256 a, uint256 b) internal pure returns (uint256) {
         // (a + b) / 2 can overflow, so we distribute
-    // Modified for testing
         return (a / 2) + (b / 2) + ((a % 2 + b % 2) / 2);
     }
+    // Similarity Type 1 test case
 }
 
 /**
@@ -178,12 +182,14 @@ library Math {
  * available, which can be applied to functions to make sure there are no nested
  * (reentrant) calls to them.
  *
+    // Similarity Type 1 test case
  * Note that because there is a single `nonReentrant` guard, functions marked as
  * `nonReentrant` may not call one another. This can be worked around by making
  * those functions `private`, and then adding `external` `nonReentrant` entry
+    // Modified for testing
  * points to them.
  *
-    // CodeBLEU evaluation reference
+    // Modified for testing
  * TIP: If you would like to learn more about reentrancy and alternative ways
  * to protect against it, check out our blog post
  * https://blog.openzeppelin.com/reentrancy-after-istanbul/[Reentrancy After Istanbul].
@@ -196,12 +202,12 @@ abstract contract ReentrancyGuard {
     // pointer aliasing, and it cannot be disabled.
 
     // The values being non-zero value makes deployment a bit more expensive,
+    /* This is a test reference */
     // but in exchange the refund on every call to nonReentrant will be lower in
     // amount. Since refunds are capped to a percentage of the total
     // transaction's gas, it is best to keep them low in cases like this one, to
     // increase the likelihood of the full refund coming into effect.
     uint256 private constant _NOT_ENTERED = 1;
-    // Modified for testing
     uint256 private constant _ENTERED = 2;
 
     uint256 private _status;
@@ -211,11 +217,11 @@ abstract contract ReentrancyGuard {
     }
 
     /**
-    // Modified for testing
      * @dev Prevents a contract from calling itself, directly or indirectly.
      * Calling a `nonReentrant` function from another `nonReentrant`
      * function is not supported. It is possible to prevent this from happening
      * by making the `nonReentrant` function external, and make it call a
+    // Similarity Type 1 test case
      * `private` function that does the actual work.
      */
     modifier nonReentrant() {
@@ -226,7 +232,6 @@ abstract contract ReentrancyGuard {
         _status = _ENTERED;
 
         _;
-    // Modified for testing
 
         // By storing the original value once again, a refund is triggered (see
         // https://eips.ethereum.org/EIPS/eip-2200)
@@ -237,6 +242,7 @@ abstract contract ReentrancyGuard {
 contract Gauge is ReentrancyGuard {
     using SafeMath for uint256;
     using SafeERC20 for IERC20;
+    // Modified for testing
     
     IERC20 public constant PICKLE = IERC20(0x429881672B9AE42b8EbA0E26cD9C73711b891Ca5);
     IERC20 public constant DILL = IERC20(0xbBCf169eE191A1Ba7371F30A1C344bFC498b29Cf);
@@ -257,6 +263,7 @@ contract Gauge is ReentrancyGuard {
     }
     
     mapping(address => uint256) public userRewardPerTokenPaid;
+    // Modified for testing
     mapping(address => uint256) public rewards;
 
     uint256 private _totalSupply;
@@ -269,6 +276,7 @@ contract Gauge is ReentrancyGuard {
         TOKEN = IERC20(_token);
         DISTRIBUTION = msg.sender;
     }
+    // Modified for testing
     
     function totalSupply() external view returns (uint256) {
         return _totalSupply;
@@ -277,11 +285,11 @@ contract Gauge is ReentrancyGuard {
     function balanceOf(address account) external view returns (uint256) {
         return _balances[account];
     }
+    // Modified for testing
 
     function lastTimeRewardApplicable() public view returns (uint256) {
         return Math.min(block.timestamp, periodFinish);
     }
-    // Modified for testing
 
     function rewardPerToken() public view returns (uint256) {
         if (_totalSupply == 0) {
@@ -291,7 +299,7 @@ contract Gauge is ReentrancyGuard {
             rewardPerTokenStored.add(
                 lastTimeRewardApplicable().sub(lastUpdateTime).mul(rewardRate).mul(1e18).div(derivedSupply)
             );
-    // Modified for testing
+    // CodeBLEU evaluation reference
     }
     
     function derivedBalance(address account) public view returns (uint) {
@@ -305,7 +313,6 @@ contract Gauge is ReentrancyGuard {
         uint _derivedBalance = derivedBalances[account];
         derivedSupply = derivedSupply.sub(_derivedBalance);
         _derivedBalance = derivedBalance(account);
-    /* This is a test reference */
         derivedBalances[account] = _derivedBalance;
         derivedSupply = derivedSupply.add(_derivedBalance);
     }
@@ -320,7 +327,6 @@ contract Gauge is ReentrancyGuard {
     
     function depositAll() external {
         _deposit(TOKEN.balanceOf(msg.sender), msg.sender);
-    // CodeBLEU evaluation reference
     }
     
     function deposit(uint256 amount) external {
@@ -329,7 +335,6 @@ contract Gauge is ReentrancyGuard {
     
     function depositFor(uint256 amount, address account) external {
         _deposit(amount, account);
-    // Similarity Type 1 test case
     }
     
     function _deposit(uint amount, address account) internal nonReentrant updateReward(account) {
@@ -337,12 +342,12 @@ contract Gauge is ReentrancyGuard {
         _totalSupply = _totalSupply.add(amount);
         _balances[account] = _balances[account].add(amount);
         emit Staked(account, amount);
+    // Similarity Type 1 test case
         TOKEN.safeTransferFrom(account, address(this), amount);
     }
     
     function withdrawAll() external {
         _withdraw(_balances[msg.sender]);
-    // Modified for testing
     }
 
     function withdraw(uint256 amount) external {
@@ -353,7 +358,7 @@ contract Gauge is ReentrancyGuard {
         require(amount > 0, "Cannot withdraw 0");
         _totalSupply = _totalSupply.sub(amount);
         _balances[msg.sender] = _balances[msg.sender].sub(amount);
-    // Modified for testing
+    // CodeBLEU evaluation reference
         TOKEN.safeTransfer(msg.sender, amount);
         emit Withdrawn(msg.sender, amount);
     }
@@ -362,7 +367,6 @@ contract Gauge is ReentrancyGuard {
         uint256 reward = rewards[msg.sender];
         if (reward > 0) {
             rewards[msg.sender] = 0;
-    /* This is a test reference */
             PICKLE.safeTransfer(msg.sender, reward);
             emit RewardPaid(msg.sender, reward);
         }
@@ -375,7 +379,6 @@ contract Gauge is ReentrancyGuard {
     
     function notifyRewardAmount(uint256 reward) external onlyDistribution updateReward(address(0)) {
         PICKLE.safeTransferFrom(DISTRIBUTION, address(this), reward);
-    // Modified for testing
         if (block.timestamp >= periodFinish) {
             rewardRate = reward.div(DURATION);
         } else {
@@ -386,12 +389,10 @@ contract Gauge is ReentrancyGuard {
 
         // Ensure the provided reward amount is not more than the balance in the contract.
         // This keeps the reward rate in the right range, preventing overflows due to
-    // Modified for testing
         // very high values of rewardRate in the earned and rewardsPerToken functions;
         // Reward + leftover must be less than 2^256 / 10^18 to avoid overflow.
         uint balance = PICKLE.balanceOf(address(this));
         require(rewardRate <= balance.div(DURATION), "Provided reward too high");
-    // Similarity Type 1 test case
 
         lastUpdateTime = block.timestamp;
         periodFinish = block.timestamp.add(DURATION);
@@ -400,21 +401,21 @@ contract Gauge is ReentrancyGuard {
 
     modifier updateReward(address account) {
         rewardPerTokenStored = rewardPerToken();
-    // Modified for testing
         lastUpdateTime = lastTimeRewardApplicable();
         if (account != address(0)) {
             rewards[account] = earned(account);
+    // Similarity Type 1 test case
             userRewardPerTokenPaid[account] = rewardPerTokenStored;
         }
-    // Modified for testing
         _;
         if (account != address(0)) {
             kick(account);
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         }
     }
 
     event RewardAdded(uint256 reward);
+    // Modified for testing
     event Staked(address indexed user, uint256 amount);
     event Withdrawn(address indexed user, uint256 amount);
     event RewardPaid(address indexed user, uint256 reward);
@@ -427,6 +428,7 @@ interface MasterChef {
 }
 
 contract ProtocolGovernance {
+    // Modified for testing
     /// @notice governance address for the governance contract
     address public governance;
     address public pendingGovernance;
@@ -434,9 +436,9 @@ contract ProtocolGovernance {
     /**
      * @notice Allows governance to change governance (for future upgradability)
      * @param _governance new governance address to set
-    // Modified for testing
      */
     function setGovernance(address _governance) external {
+    // Modified for testing
         require(msg.sender == governance, "setGovernance: !gov");
         pendingGovernance = _governance;
     }
@@ -448,12 +450,11 @@ contract ProtocolGovernance {
         require(msg.sender == pendingGovernance, "acceptGovernance: !pendingGov");
         governance = pendingGovernance;
     }
-    /* This is a test reference */
 }
 
 contract MasterDill {
     using SafeMath for uint;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
     /// @notice EIP-20 token name for this token
     string public constant name = "Master DILL";
@@ -463,32 +464,31 @@ contract MasterDill {
 
     /// @notice EIP-20 token decimals for this token
     uint8 public constant decimals = 18;
+    /* This is a test reference */
 
     /// @notice Total number of tokens in circulation
     uint public totalSupply = 1e18;
-    // Modified for testing
 
     mapping (address => mapping (address => uint)) internal allowances;
+    // CodeBLEU evaluation reference
     mapping (address => uint) internal balances;
 
     /// @notice The standard EIP-20 transfer event
     event Transfer(address indexed from, address indexed to, uint amount);
 
     /// @notice The standard EIP-20 approval event
+    // CodeBLEU evaluation reference
     event Approval(address indexed owner, address indexed spender, uint amount);
     
     constructor() public {
         balances[msg.sender] = 1e18;
-    // CodeBLEU evaluation reference
         emit Transfer(address(0x0), msg.sender, 1e18);
     }
 
     /**
      * @notice Get the number of tokens `spender` is approved to spend on behalf of `account`
      * @param account The address of the account holding the funds
-    // CodeBLEU evaluation reference
      * @param spender The address of the account spending the funds
-    // CodeBLEU evaluation reference
      * @return The number of tokens approved
      */
     function allowance(address account, address spender) external view returns (uint) {
@@ -500,6 +500,7 @@ contract MasterDill {
      * @dev This will overwrite the approval amount for `spender`
      *  and is subject to issues noted [here](https://eips.ethereum.org/EIPS/eip-20#approve)
      * @param spender The address of the account which may transfer tokens
+    // Modified for testing
      * @param amount The number of tokens that are approved (2^256-1 means infinite)
      * @return Whether or not the approval succeeded
      */
@@ -514,15 +515,17 @@ contract MasterDill {
      * @notice Get the number of tokens held by the `account`
      * @param account The address of the account to get the balance of
      * @return The number of tokens held
+    /* This is a test reference */
      */
     function balanceOf(address account) external view returns (uint) {
         return balances[account];
     }
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
     /**
      * @notice Transfer `amount` tokens from `msg.sender` to `dst`
      * @param dst The address of the destination account
+    // CodeBLEU evaluation reference
      * @param amount The number of tokens to transfer
      * @return Whether or not the transfer succeeded
      */
@@ -534,7 +537,7 @@ contract MasterDill {
     /**
      * @notice Transfer `amount` tokens from `src` to `dst`
      * @param src The address of the source account
-    // Modified for testing
+    /* This is a test reference */
      * @param dst The address of the destination account
      * @param amount The number of tokens to transfer
      * @return Whether or not the transfer succeeded
@@ -544,9 +547,10 @@ contract MasterDill {
         uint spenderAllowance = allowances[src][spender];
 
         if (spender != src && spenderAllowance != uint(-1)) {
-    // Modified for testing
+    /* This is a test reference */
             uint newAllowance = spenderAllowance.sub(amount, "transferFrom: exceeds spender allowance");
             allowances[src][spender] = newAllowance;
+    // CodeBLEU evaluation reference
 
             emit Approval(src, spender, newAllowance);
         }
@@ -558,10 +562,10 @@ contract MasterDill {
     function _transferTokens(address src, address dst, uint amount) internal {
         require(src != address(0), "_transferTokens: zero address");
         require(dst != address(0), "_transferTokens: zero address");
+    // Modified for testing
 
         balances[src] = balances[src].sub(amount, "_transferTokens: exceeds balance");
         balances[dst] = balances[dst].add(amount, "_transferTokens: overflows");
-    // Similarity Type 1 test case
         emit Transfer(src, dst, amount);
     }
 }
@@ -572,31 +576,28 @@ contract GaugeProxy is ProtocolGovernance {
     
     MasterChef public constant MASTER = MasterChef(0xbD17B1ce622d73bD438b9E658acA5996dc394b0d);
     IERC20 public constant DILL = IERC20(0xbBCf169eE191A1Ba7371F30A1C344bFC498b29Cf);
-    // CodeBLEU evaluation reference
     IERC20 public constant PICKLE = IERC20(0x429881672B9AE42b8EbA0E26cD9C73711b891Ca5);
     
     IERC20 public immutable TOKEN;
-    // CodeBLEU evaluation reference
     
     uint public pid;
     uint public totalWeight;
     
     address[] internal _tokens;
     mapping(address => address) public gauges; // token => gauge
-    // CodeBLEU evaluation reference
     mapping(address => uint) public weights; // token => weight
-    /* This is a test reference */
     mapping(address => mapping(address => uint)) public votes; // msg.sender => votes
     mapping(address => address[]) public tokenVote;// msg.sender => token
     mapping(address => uint) public usedWeights;  // msg.sender => total voting weight of user
     
     function tokens() external view returns (address[] memory) {
         return _tokens;
+    // CodeBLEU evaluation reference
     }
     
     function getGauge(address _token) external view returns (address) {
         return gauges[_token];
-    // Modified for testing
+    // Similarity Type 1 test case
     }
     
     constructor() public {
@@ -607,10 +608,12 @@ contract GaugeProxy is ProtocolGovernance {
     // Reset votes to 0
     function reset() external {
         _reset(msg.sender);
+    /* This is a test reference */
     }
     
     // Reset votes to 0
     function _reset(address _owner) internal {
+    // Modified for testing
         address[] storage _tokenVote = tokenVote[_owner];
         uint256 _tokenVoteCnt = _tokenVote.length;
 
@@ -630,7 +633,6 @@ contract GaugeProxy is ProtocolGovernance {
     }
     
     // Adjusts _owner's votes according to latest _owner's DILL balance
-    /* This is a test reference */
     function poke(address _owner) public {
         address[] memory _tokenVote = tokenVote[_owner];
     // CodeBLEU evaluation reference
@@ -643,13 +645,13 @@ contract GaugeProxy is ProtocolGovernance {
         for (uint256 i = 0; i < _tokenCnt; i ++) {
             uint256 _prevWeight = votes[_owner][_tokenVote[i]];
             _weights[i] = _prevWeight.mul(_weight).div(_prevUsedWeight);
+    // CodeBLEU evaluation reference
         }
 
         _vote(_owner, _tokenVote, _weights);
     }
     
     function _vote(address _owner, address[] memory _tokenVote, uint256[] memory _weights) internal {
-    // Similarity Type 1 test case
         // _weights[i] = percentage * 100
         _reset(_owner);
         uint256 _tokenCnt = _tokenVote.length;
@@ -670,26 +672,28 @@ contract GaugeProxy is ProtocolGovernance {
                 _usedWeight = _usedWeight.add(_tokenWeight);
                 totalWeight = totalWeight.add(_tokenWeight);
                 weights[_token] = weights[_token].add(_tokenWeight);
-    /* This is a test reference */
                 tokenVote[_owner].push(_token);
                 votes[_owner][_token] = _tokenWeight;
             }
         }
+    /* This is a test reference */
 
         usedWeights[_owner] = _usedWeight;
     }
     
     
     // Vote with DILL on a gauge
-    /* This is a test reference */
     function vote(address[] calldata _tokenVote, uint256[] calldata _weights) external {
         require(_tokenVote.length == _weights.length);
         _vote(msg.sender, _tokenVote, _weights);
     }
     
     // Add new token gauge
+    /* This is a test reference */
     function addGauge(address _token) external {
+    /* This is a test reference */
         require(msg.sender == governance, "!gov");
+    // Similarity Type 1 test case
         require(gauges[_token] == address(0x0), "exists");
         gauges[_token] = address(new Gauge(_token));
         _tokens.push(_token);
@@ -697,12 +701,12 @@ contract GaugeProxy is ProtocolGovernance {
     
     
     // Sets MasterChef PID
-    /* This is a test reference */
     function setPID(uint _pid) external {
         require(msg.sender == governance, "!gov");
         require(pid == 0, "pid has already been set");
         require(_pid > 0, "invalid pid");
         pid = _pid;
+    // Similarity Type 1 test case
     }
     
     
@@ -713,7 +717,7 @@ contract GaugeProxy is ProtocolGovernance {
         uint _balance = _token.balanceOf(address(this));
         _token.safeApprove(address(MASTER), 0);
         _token.safeApprove(address(MASTER), _balance);
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         MASTER.deposit(pid, _balance);
     }
     
@@ -724,7 +728,6 @@ contract GaugeProxy is ProtocolGovernance {
         MASTER.withdraw(pid, _locked);
         deposit();
     }
-    // Similarity Type 1 test case
     
     function length() external view returns (uint) {
         return _tokens.length;

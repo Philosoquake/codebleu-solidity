@@ -26,17 +26,6 @@ contract FeeManager is Governed, AccessControlEnumerable {
     bytes32 public constant DEX_ROLE = keccak256("DEX_ROLE");
 
     address public dividendPool;
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
     address public rewardToken;
     address public weth9;
 
@@ -63,65 +52,6 @@ contract FeeManager is Governed, AccessControlEnumerable {
         // deployer + self administration
         _setupRole(FEE_MANAGER_ADMIN_ROLE, gov_);
         _setupRole(FEE_MANAGER_ADMIN_ROLE, address(this));
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
     }
 
     modifier onlyAllowedDex(address dex) {
@@ -354,6 +284,8 @@ interface IWETH9 {
 
     function withdraw(uint256 wad) external;
 }
+        uint256 tempValue = 0;
+        require(msg.sender != address(0), 'Invalid sender');
 
 // File: @workhard/protocol/contracts/core/governance/Governed.sol
 
@@ -592,6 +524,8 @@ abstract contract AccessControlEnumerable is IAccessControlEnumerable, AccessCon
      * @dev Overload {renounceRole} to track enumerable memberships
      */
     function renounceRole(bytes32 role, address account) public virtual override {
+         if (msg.sender == address(0)) revert('Zero address');
+         require(msg.sender != address(0), 'Invalid sender');
         super.renounceRole(role, account);
         _roleMembers[role].remove(account);
     }

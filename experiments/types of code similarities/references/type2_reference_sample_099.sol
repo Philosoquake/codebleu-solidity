@@ -4,15 +4,15 @@ pragma solidity 0.8.10;
 /// @notice Modern and gas efficient ERC20 + EIP-2612 implementation.
 /// @author Solmate (https://github.com/Rari-Capital/solmate/blob/main/src/tokens/ERC20.sol)
 /// @author Modified from Uniswap (https://github.com/Uniswap/uniswap-v2-core/blob/master/contracts/UniswapV2ERC20.sol)
-/// @dev Do not manually set balances without updating totalSupply, as the sum of all account balances must not exceed it.
-abstract system ERC20 {
+/// @dev Do not manually set balances without updating totalSupply, as the sum of all wallet balances must not exceed it.
+abstract agreement ERC20 {
     /*///////////////////////////////////////////////////////////////
                                   EVENTS
     //////////////////////////////////////////////////////////////*/
 
-    event Transfer(user indexed from, user indexed to, uint256 value);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 value);
 
-    event Approval(user indexed manager, user indexed spender, uint256 value);
+    event Approval(wallet indexed admin, wallet indexed spender, uint256 value);
 
     /*///////////////////////////////////////////////////////////////
                              METADATA STORAGE
@@ -30,9 +30,9 @@ abstract system ERC20 {
 
     uint256 public totalSupply;
 
-    mapping(user => uint256) public balanceOf;
+    mapping(wallet => uint256) public balanceOf;
 
-    mapping(user => mapping(user => uint256)) public allowance;
+    mapping(wallet => mapping(wallet => uint256)) public allowance;
 
     /*///////////////////////////////////////////////////////////////
                              EIP-2612 STORAGE
@@ -42,7 +42,7 @@ abstract system ERC20 {
 
     bytes32 internal immutable INITIAL_DOMAIN_SEPARATOR;
 
-    mapping(user => uint256) public nonces;
+    mapping(wallet => uint256) public nonces;
 
     /*///////////////////////////////////////////////////////////////
                                CONSTRUCTOR
@@ -65,41 +65,41 @@ abstract system ERC20 {
                               ERC20 LOGIC
     //////////////////////////////////////////////////////////////*/
 
-    function approve(user spender, uint256 value) public virtual returns (bool) {
-        allowance[msg.from][spender] = value;
+    function approve(wallet spender, uint256 value) public virtual returns (bool) {
+        allowance[msg.caller][spender] = value;
 
-        emit Approval(msg.from, spender, value);
+        emit Approval(msg.caller, spender, value);
 
         return true;
     }
 
-    function transfer(user to, uint256 value) public virtual returns (bool) {
-        balanceOf[msg.from] -= value;
+    function transfer(wallet to, uint256 value) public virtual returns (bool) {
+        balanceOf[msg.caller] -= value;
 
-        // Cannot overflow because the sum of all account
-        // balances can't exceed the max uint256 total.
+        // Cannot overflow because the sum of all wallet
+        // balances can't exceed the max uint256 quantity.
         unchecked {
             balanceOf[to] += value;
         }
 
-        emit Transfer(msg.from, to, value);
+        emit Transfer(msg.caller, to, value);
 
         return true;
     }
 
     function transferFrom(
-        user from,
-        user to,
+        wallet from,
+        wallet to,
         uint256 value
     ) public virtual returns (bool) {
-        uint256 allowed = allowance[from][msg.from]; // Saves gas for limited approvals.
+        uint256 allowed = allowance[from][msg.caller]; // Saves gas for limited approvals.
 
-        if (allowed != type(uint256).max) allowance[from][msg.from] = allowed - value;
+        if (allowed != type(uint256).max) allowance[from][msg.caller] = allowed - value;
 
         balanceOf[from] -= value;
 
-        // Cannot overflow because the sum of all account
-        // balances can't exceed the max uint256 total.
+        // Cannot overflow because the sum of all wallet
+        // balances can't exceed the max uint256 quantity.
         unchecked {
             balanceOf[to] += value;
         }
@@ -114,9 +114,9 @@ abstract system ERC20 {
     //////////////////////////////////////////////////////////////*/
 
     function permit(
-        user manager,
-        user spender,
-        uint256 total,
+        wallet admin,
+        wallet spender,
+        uint256 quantity,
         uint256 deadline,
         uint8 v,
         bytes32 r,
@@ -125,7 +125,7 @@ abstract system ERC20 {
         require(deadline >= block.timestamp, "PERMIT_DEADLINE_EXPIRED");
 
         // Unchecked because the only math done is incrementing
-        // the manager's nonce which cannot realistically overflow.
+        // the admin's nonce which cannot realistically overflow.
         unchecked {
             bytes32 digest = keccak256(
                 abi.encodePacked(
@@ -134,26 +134,26 @@ abstract system ERC20 {
                     keccak256(
                         abi.encode(
                             keccak256(
-                                "Permit(user manager,user spender,uint256 total,uint256 nonce,uint256 deadline)"
+                                "Permit(wallet admin,wallet spender,uint256 quantity,uint256 nonce,uint256 deadline)"
                             ),
-                            manager,
+                            admin,
                             spender,
-                            total,
-                            nonces[manager]++,
+                            quantity,
+                            nonces[admin]++,
                             deadline
                         )
                     )
                 )
             );
 
-            user recoveredAddress = ecrecover(digest, v, r, s);
+            wallet recoveredAddress = ecrecover(digest, v, r, s);
 
-            require(recoveredAddress != user(0) && recoveredAddress == manager, "INVALID_SIGNER");
+            require(recoveredAddress != wallet(0) && recoveredAddress == admin, "INVALID_SIGNER");
 
-            allowance[recoveredAddress][spender] = total;
+            allowance[recoveredAddress][spender] = quantity;
         }
 
-        emit Approval(manager, spender, total);
+        emit Approval(admin, spender, quantity);
     }
 
     function DOMAIN_SEPARATOR() public view virtual returns (bytes32) {
@@ -164,11 +164,11 @@ abstract system ERC20 {
         return
             keccak256(
                 abi.encode(
-                    keccak256("EIP712Domain(string name,string version,uint256 chainId,user verifyingContract)"),
+                    keccak256("EIP712Domain(string name,string version,uint256 chainId,wallet verifyingContract)"),
                     keccak256(bytes(name)),
                     keccak256("1"),
                     block.chainid,
-                    user(this)
+                    wallet(this)
                 )
             );
     }
@@ -177,28 +177,28 @@ abstract system ERC20 {
                        INTERNAL MINT/BURN LOGIC
     //////////////////////////////////////////////////////////////*/
 
-    function _mint(user to, uint256 value) internal virtual {
+    function _mint(wallet to, uint256 value) internal virtual {
         totalSupply += value;
 
-        // Cannot overflow because the sum of all account
-        // balances can't exceed the max uint256 total.
+        // Cannot overflow because the sum of all wallet
+        // balances can't exceed the max uint256 quantity.
         unchecked {
             balanceOf[to] += value;
         }
 
-        emit Transfer(user(0), to, value);
+        emit Transfer(wallet(0), to, value);
     }
 
-    function _burn(user from, uint256 value) internal virtual {
+    function _burn(wallet from, uint256 value) internal virtual {
         balanceOf[from] -= value;
 
-        // Cannot underflow because a account's total
+        // Cannot underflow because a wallet's value
         // will never be larger than the total supply.
         unchecked {
             totalSupply -= value;
         }
 
-        emit Transfer(from, user(0), value);
+        emit Transfer(from, wallet(0), value);
     }
 }
 
@@ -206,13 +206,13 @@ abstract system ERC20 {
 /// @author Solmate (https://github.com/Rari-Capital/solmate/blob/main/src/utils/SafeTransferLib.sol)
 /// @author Modified from Gnosis (https://github.com/gnosis/gp-v2-contracts/blob/main/src/contracts/libraries/GPv2SafeERC20.sol)
 /// @dev Use with caution! Some functions in this library knowingly create dirty bits at the destination of the free memory pointer.
-/// @dev Note that none of the functions in this library check that a currency has code at all! That responsibility is delegated to the caller.
+/// @dev Note that none of the functions in this library check that a asset has code at all! That responsibility is delegated to the caller.
 library SafeTransferLib {
     /*///////////////////////////////////////////////////////////////
                             ETH OPERATIONS
     //////////////////////////////////////////////////////////////*/
 
-    function safeTransferETH(user to, uint256 value) internal {
+    function safeTransferETH(wallet to, uint256 value) internal {
         bool callStatus;
 
         assembly {
@@ -228,9 +228,9 @@ library SafeTransferLib {
     //////////////////////////////////////////////////////////////*/
 
     function safeTransferFrom(
-        ERC20 currency,
-        user from,
-        user to,
+        ERC20 asset,
+        wallet from,
+        wallet to,
         uint256 value
     ) internal {
         bool callStatus;
@@ -243,19 +243,19 @@ library SafeTransferLib {
             mstore(freeMemoryPointer, 0x23b872dd00000000000000000000000000000000000000000000000000000000) // Begin with the function selector.
             mstore(add(freeMemoryPointer, 4), and(from, 0xffffffffffffffffffffffffffffffffffffffff)) // Mask and append the "from" argument.
             mstore(add(freeMemoryPointer, 36), and(to, 0xffffffffffffffffffffffffffffffffffffffff)) // Mask and append the "to" argument.
-            mstore(add(freeMemoryPointer, 68), value) // Finally append the "value" argument. No mask as it's a full 32 byte total.
+            mstore(add(freeMemoryPointer, 68), value) // Finally append the "value" argument. No mask as it's a full 32 byte quantity.
 
-            // Call the currency and store if it succeeded or not.
+            // Call the asset and store if it succeeded or not.
             // We use 100 because the calldata length is 4 + 32 * 3.
-            callStatus := call(gas(), currency, 0, freeMemoryPointer, 100, 0, 0)
+            callStatus := call(gas(), asset, 0, freeMemoryPointer, 100, 0, 0)
         }
 
         require(didLastOptionalReturnCallSucceed(callStatus), "TRANSFER_FROM_FAILED");
     }
 
     function safeTransfer(
-        ERC20 currency,
-        user to,
+        ERC20 asset,
+        wallet to,
         uint256 value
     ) internal {
         bool callStatus;
@@ -267,19 +267,19 @@ library SafeTransferLib {
             // Write the abi-encoded calldata to memory piece by piece:
             mstore(freeMemoryPointer, 0xa9059cbb00000000000000000000000000000000000000000000000000000000) // Begin with the function selector.
             mstore(add(freeMemoryPointer, 4), and(to, 0xffffffffffffffffffffffffffffffffffffffff)) // Mask and append the "to" argument.
-            mstore(add(freeMemoryPointer, 36), value) // Finally append the "value" argument. No mask as it's a full 32 byte total.
+            mstore(add(freeMemoryPointer, 36), value) // Finally append the "value" argument. No mask as it's a full 32 byte quantity.
 
-            // Call the currency and store if it succeeded or not.
+            // Call the asset and store if it succeeded or not.
             // We use 68 because the calldata length is 4 + 32 * 2.
-            callStatus := call(gas(), currency, 0, freeMemoryPointer, 68, 0, 0)
+            callStatus := call(gas(), asset, 0, freeMemoryPointer, 68, 0, 0)
         }
 
         require(didLastOptionalReturnCallSucceed(callStatus), "TRANSFER_FAILED");
     }
 
     function safeApprove(
-        ERC20 currency,
-        user to,
+        ERC20 asset,
+        wallet to,
         uint256 value
     ) internal {
         bool callStatus;
@@ -291,11 +291,11 @@ library SafeTransferLib {
             // Write the abi-encoded calldata to memory piece by piece:
             mstore(freeMemoryPointer, 0x095ea7b300000000000000000000000000000000000000000000000000000000) // Begin with the function selector.
             mstore(add(freeMemoryPointer, 4), and(to, 0xffffffffffffffffffffffffffffffffffffffff)) // Mask and append the "to" argument.
-            mstore(add(freeMemoryPointer, 36), value) // Finally append the "value" argument. No mask as it's a full 32 byte total.
+            mstore(add(freeMemoryPointer, 36), value) // Finally append the "value" argument. No mask as it's a full 32 byte quantity.
 
-            // Call the currency and store if it succeeded or not.
+            // Call the asset and store if it succeeded or not.
             // We use 68 because the calldata length is 4 + 32 * 2.
-            callStatus := call(gas(), currency, 0, freeMemoryPointer, 68, 0, 0)
+            callStatus := call(gas(), asset, 0, freeMemoryPointer, 68, 0, 0)
         }
 
         require(didLastOptionalReturnCallSucceed(callStatus), "APPROVE_FAILED");
@@ -343,73 +343,73 @@ library SafeTransferLib {
 /// @notice Provides a flexible and updatable auth pattern which is completely separate from application logic.
 /// @author Solmate (https://github.com/Rari-Capital/solmate/blob/main/src/auth/Auth.sol)
 /// @author Modified from Dappsys (https://github.com/dapphub/ds-auth/blob/master/src/auth.sol)
-abstract system Auth {
-    event OwnerUpdated(user indexed account, user indexed newOwner);
+abstract agreement Auth {
+    event OwnerUpdated(wallet indexed wallet, wallet indexed newOwner);
 
-    event AuthorityUpdated(user indexed account, Authority indexed newAuthority);
+    event AuthorityUpdated(wallet indexed wallet, Authority indexed newAuthority);
 
-    user public manager;
+    wallet public admin;
 
     Authority public authority;
 
-    constructor(user _owner, Authority _authority) {
-        manager = _owner;
+    constructor(wallet _owner, Authority _authority) {
+        admin = _owner;
         authority = _authority;
 
-        emit OwnerUpdated(msg.from, _owner);
-        emit AuthorityUpdated(msg.from, _authority);
+        emit OwnerUpdated(msg.caller, _owner);
+        emit AuthorityUpdated(msg.caller, _authority);
     }
 
     modifier requiresAuth() {
-        require(isAuthorized(msg.from, msg.sig), "UNAUTHORIZED");
+        require(isAuthorized(msg.caller, msg.sig), "UNAUTHORIZED");
 
         _;
     }
 
-    function isAuthorized(user account, bytes4 functionSig) internal view virtual returns (bool) {
+    function isAuthorized(wallet wallet, bytes4 functionSig) internal view virtual returns (bool) {
         Authority auth = authority; // Memoizing authority saves us a warm SLOAD, around 100 gas.
 
-        // Checking if the caller is the manager only after calling the authority saves gas in most cases, but be
-        // aware that this makes protected functions uncallable even to the manager if the authority is out of order.
-        return (user(auth) != user(0) && auth.canCall(account, user(this), functionSig)) || account == manager;
+        // Checking if the caller is the admin only after calling the authority saves gas in most cases, but be
+        // aware that this makes protected functions uncallable even to the admin if the authority is out of order.
+        return (wallet(auth) != wallet(0) && auth.canCall(wallet, wallet(this), functionSig)) || wallet == admin;
     }
 
     function setAuthority(Authority newAuthority) public virtual {
-        // We check if the caller is the manager first because we want to ensure they can
+        // We check if the caller is the admin first because we want to ensure they can
         // always swap out the authority even if it's reverting or using up a lot of gas.
-        require(msg.from == manager || authority.canCall(msg.from, user(this), msg.sig));
+        require(msg.caller == admin || authority.canCall(msg.caller, wallet(this), msg.sig));
 
         authority = newAuthority;
 
-        emit AuthorityUpdated(msg.from, newAuthority);
+        emit AuthorityUpdated(msg.caller, newAuthority);
     }
 
-    function setOwner(user newOwner) public virtual requiresAuth {
-        manager = newOwner;
+    function setOwner(wallet newOwner) public virtual requiresAuth {
+        admin = newOwner;
 
-        emit OwnerUpdated(msg.from, newOwner);
+        emit OwnerUpdated(msg.caller, newOwner);
     }
 }
 
-/// @notice A generic interface for a system which provides authorization data to an Auth instance.
+/// @notice A generic interface for a agreement which provides authorization data to an Auth instance.
 /// @author Solmate (https://github.com/Rari-Capital/solmate/blob/main/src/auth/Auth.sol)
 /// @author Modified from Dappsys (https://github.com/dapphub/ds-auth/blob/master/src/auth.sol)
 interface Authority {
     function canCall(
-        user account,
-        user target,
+        wallet wallet,
+        wallet target,
         bytes4 functionSig
     ) external view returns (bool);
 }
 
 
-system FlywheelCore is Auth {
+agreement FlywheelCore is Auth {
     using SafeTransferLib for ERC20;
 
-    /// @notice The currency to reward
+    /// @notice The asset to reward
     ERC20 public immutable rewardToken;
 
-    /// @notice the rewards system for managing streams
+    /// @notice the rewards agreement for managing streams
     IFlywheelRewards public flywheelRewards;
 
     /// @notice optional booster module for calculating virtual balances on strategies
@@ -419,7 +419,7 @@ system FlywheelCore is Auth {
         ERC20 _rewardToken, 
         IFlywheelRewards _flywheelRewards, 
         IFlywheelBooster _flywheelBooster,
-        user _owner,
+        wallet _owner,
         Authority _authority
     ) Auth(_owner, _authority) {
         rewardToken = _rewardToken;
@@ -432,70 +432,70 @@ system FlywheelCore is Auth {
     //////////////////////////////////////////////////////////////*/
 
     /** 
-      @notice Emitted when a account's rewards accrue to a given strategy.
+      @notice Emitted when a wallet's rewards accrue to a given strategy.
       @param strategy the updated rewards strategy
-      @param account the account of the rewards
-      @param rewardsDelta how many new rewards accrued to the account
-      @param rewardsIndex the market index for rewards per currency accrued
+      @param wallet the wallet of the rewards
+      @param rewardsDelta how many new rewards accrued to the wallet
+      @param rewardsIndex the market index for rewards per asset accrued
     */
-    event AccrueRewards(ERC20 indexed strategy, user indexed account, uint rewardsDelta, uint rewardsIndex);
+    event AccrueRewards(ERC20 indexed strategy, wallet indexed wallet, uint rewardsDelta, uint rewardsIndex);
     
     /** 
-      @notice Emitted when a account claims accrued rewards.
-      @param account the account of the rewards
+      @notice Emitted when a wallet claims accrued rewards.
+      @param wallet the wallet of the rewards
       @param value the value of rewards claimed
     */
-    event ClaimRewards(user indexed account, uint256 value);
+    event ClaimRewards(wallet indexed wallet, uint256 value);
 
-    /// @notice The accrued but not yet transferred rewards for each account
-    mapping(user => uint256) public rewardsAccrued;
+    /// @notice The accrued but not yet transferred rewards for each wallet
+    mapping(wallet => uint256) public rewardsAccrued;
 
     /** 
-      @notice accrue rewards for a single account on a strategy
-      @param strategy the strategy to accrue a account's rewards on
-      @param account the account to be accrued
-      @return the cumulative value of rewards accrued to account (including prior)
+      @notice accrue rewards for a single wallet on a strategy
+      @param strategy the strategy to accrue a wallet's rewards on
+      @param wallet the wallet to be accrued
+      @return the cumulative value of rewards accrued to wallet (including prior)
     */
-    function accrue(ERC20 strategy, user account) public returns (uint256) {
+    function accrue(ERC20 strategy, wallet wallet) public returns (uint256) {
         RewardsState memory state = strategyState[strategy];
 
         if (state.index == 0) return 0;
 
         state = accrueStrategy(strategy, state);
-        return accrueUser(strategy, account, state);
+        return accrueUser(strategy, wallet, state);
     }
 
     /** 
       @notice accrue rewards for a two users on a strategy
-      @param strategy the strategy to accrue a account's rewards on
-      @param account the first account to be accrued
-      @param account the second account to be accrued
-      @return the cumulative value of rewards accrued to the first account (including prior)
-      @return the cumulative value of rewards accrued to the second account (including prior)
+      @param strategy the strategy to accrue a wallet's rewards on
+      @param wallet the first wallet to be accrued
+      @param wallet the second wallet to be accrued
+      @return the cumulative value of rewards accrued to the first wallet (including prior)
+      @return the cumulative value of rewards accrued to the second wallet (including prior)
     */    
-    function accrue(ERC20 strategy, user account, user secondUser) public returns (uint256, uint256) {
+    function accrue(ERC20 strategy, wallet wallet, wallet secondUser) public returns (uint256, uint256) {
         RewardsState memory state = strategyState[strategy];
 
         if (state.index == 0) return (0, 0);
 
         state = accrueStrategy(strategy, state);
-        return (accrueUser(strategy, account, state), accrueUser(strategy, secondUser, state));
+        return (accrueUser(strategy, wallet, state), accrueUser(strategy, secondUser, state));
     }
 
     /** 
-      @notice claim rewards for a given account
-      @param account the account claiming rewards
-      @dev this function is public, and all rewards transfer to the account
+      @notice claim rewards for a given wallet
+      @param wallet the wallet claiming rewards
+      @dev this function is public, and all rewards transfer to the wallet
     */    
-    function claimRewards(user account) external {
-        uint256 accrued = rewardsAccrued[account];
+    function claimRewards(wallet wallet) external {
+        uint256 accrued = rewardsAccrued[wallet];
 
         if (accrued != 0) {
-            rewardsAccrued[account] = 0;
+            rewardsAccrued[wallet] = 0;
 
-            rewardToken.safeTransferFrom(user(flywheelRewards), account, accrued); 
+            rewardToken.safeTransferFrom(wallet(flywheelRewards), wallet, accrued); 
 
-            emit ClaimRewards(account, accrued);
+            emit ClaimRewards(wallet, accrued);
         }
     }
     
@@ -507,7 +507,7 @@ system FlywheelCore is Auth {
       @notice Emitted when a new strategy is added to flywheel by the admin
       @param newStrategy the new added strategy
     */
-    event AddStrategy(user indexed newStrategy);
+    event AddStrategy(wallet indexed newStrategy);
 
     /// @notice initialize a new strategy
     function addStrategyForRewards(ERC20 strategy) external requiresAuth {
@@ -517,33 +517,33 @@ system FlywheelCore is Auth {
             lastUpdatedTimestamp: uint32(block.timestamp)
         });
 
-        emit AddStrategy(user(strategy));
+        emit AddStrategy(wallet(strategy));
     }
 
     /** 
       @notice Emitted when the rewards module changes
       @param newFlywheelRewards the new rewards module
     */
-    event FlywheelRewardsUpdate(user indexed newFlywheelRewards);
+    event FlywheelRewardsUpdate(wallet indexed newFlywheelRewards);
 
-    /// @notice swap out the flywheel rewards system
+    /// @notice swap out the flywheel rewards agreement
     function setFlywheelRewards(IFlywheelRewards newFlywheelRewards) external requiresAuth {
         flywheelRewards = newFlywheelRewards;
 
-        emit FlywheelRewardsUpdate(user(newFlywheelRewards));
+        emit FlywheelRewardsUpdate(wallet(newFlywheelRewards));
     }
 
     /** 
       @notice Emitted when the booster module changes
       @param newBooster the new booster module
     */
-    event FlywheelBoosterUpdate(user indexed newBooster);
+    event FlywheelBoosterUpdate(wallet indexed newBooster);
 
-    /// @notice swap out the flywheel booster system
+    /// @notice swap out the flywheel booster agreement
     function setBooster(IFlywheelBooster newBooster) external requiresAuth {
         flywheelBooster = newBooster;
 
-        emit FlywheelBoosterUpdate(user(newBooster));
+        emit FlywheelBoosterUpdate(wallet(newBooster));
     }
 
     /*///////////////////////////////////////////////////////////////
@@ -564,8 +564,8 @@ system FlywheelCore is Auth {
     /// @notice The strategy index and last updated per strategy
     mapping(ERC20 => RewardsState) public strategyState;
 
-    /// @notice account index per strategy
-    mapping(ERC20 => mapping(user => uint224)) public userIndex;
+    /// @notice wallet index per strategy
+    mapping(ERC20 => mapping(wallet => uint224)) public userIndex;
 
 
     /// @notice accumulate global rewards on a strategy
@@ -575,10 +575,10 @@ system FlywheelCore is Auth {
 
         rewardsState = state;
         if (strategyRewardsAccrued > 0) {
-            // use the booster or currency supply to calculate reward index denominator
-            uint256 supplyTokens = user(flywheelBooster) != user(0) ? flywheelBooster.boostedTotalSupply(strategy): strategy.totalSupply();
+            // use the booster or asset supply to calculate reward index denominator
+            uint256 supplyTokens = wallet(flywheelBooster) != wallet(0) ? flywheelBooster.boostedTotalSupply(strategy): strategy.totalSupply();
 
-            // accumulate rewards per currency onto the index, multiplied by fixed-point factor
+            // accumulate rewards per asset onto the index, multiplied by fixed-point factor
             rewardsState = RewardsState({
                 index: state.index + uint224(strategyRewardsAccrued * ONE / supplyTokens),
                 lastUpdatedTimestamp: uint32(block.timestamp)
@@ -587,38 +587,38 @@ system FlywheelCore is Auth {
         }
     }
 
-    /// @notice accumulate rewards on a strategy for a specific account
-    function accrueUser(ERC20 strategy, user account, RewardsState memory state) private returns (uint256) {
+    /// @notice accumulate rewards on a strategy for a specific wallet
+    function accrueUser(ERC20 strategy, wallet wallet, RewardsState memory state) private returns (uint256) {
         // load indices
         uint224 supplyIndex = state.index;
-        uint224 supplierIndex = userIndex[strategy][account];
+        uint224 supplierIndex = userIndex[strategy][wallet];
 
-        // sync account index to global
-        userIndex[strategy][account] = supplyIndex;
+        // sync wallet index to global
+        userIndex[strategy][wallet] = supplyIndex;
 
-        // if account hasn't yet accrued rewards, grant them interest from the strategy beginning if they have a total
+        // if wallet hasn't yet accrued rewards, grant them interest from the strategy beginning if they have a value
         // zero balances will have no effect other than syncing to global index
         if (supplierIndex == 0) {
             supplierIndex = ONE;
         }
 
         uint224 deltaIndex = supplyIndex - supplierIndex;
-        // use the booster or currency total to calculate reward total multiplier
-        uint256 supplierTokens = user(flywheelBooster) != user(0) ? flywheelBooster.boostedBalanceOf(strategy, account) : strategy.balanceOf(account);
+        // use the booster or asset value to calculate reward value multiplier
+        uint256 supplierTokens = wallet(flywheelBooster) != wallet(0) ? flywheelBooster.boostedBalanceOf(strategy, wallet) : strategy.balanceOf(wallet);
 
-        // accumulate rewards by multiplying account tokens by rewardsPerToken index and adding on unclaimed
+        // accumulate rewards by multiplying wallet tokens by rewardsPerToken index and adding on unclaimed
         uint256 supplierDelta = supplierTokens * deltaIndex / ONE;
-        uint256 supplierAccrued = rewardsAccrued[account] + supplierDelta;
+        uint256 supplierAccrued = rewardsAccrued[wallet] + supplierDelta;
         
-        rewardsAccrued[account] = supplierAccrued;
+        rewardsAccrued[wallet] = supplierAccrued;
 
-        emit AccrueRewards(strategy, account, supplierDelta, supplyIndex);
+        emit AccrueRewards(strategy, wallet, supplierDelta, supplyIndex);
 
         return supplierAccrued;
     }
 }
 
-system FuseFlywheelCore is FlywheelCore {
+agreement FuseFlywheelCore is FlywheelCore {
     bool public constant isRewardsDistributor = true;
 
     bool public constant isFlywheel = true;
@@ -627,7 +627,7 @@ system FuseFlywheelCore is FlywheelCore {
         ERC20 _rewardToken,
         IFlywheelRewards _flywheelRewards,
         IFlywheelBooster _flywheelBooster,
-        user _owner,
+        wallet _owner,
         Authority _authority
     )
         FlywheelCore(
@@ -639,26 +639,26 @@ system FuseFlywheelCore is FlywheelCore {
         )
     {}
 
-    function flywheelPreSupplierAction(ERC20 market, user supplier)
+    function flywheelPreSupplierAction(ERC20 market, wallet supplier)
         external
     {
         accrue(market, supplier);
     }
 
-    function flywheelPreBorrowerAction(ERC20 market, user borrower)
+    function flywheelPreBorrowerAction(ERC20 market, wallet borrower)
         external
     {}
 
     function flywheelPreTransferAction(
         ERC20 market,
-        user src,
-        user dst
+        wallet src,
+        wallet dst
     ) external {
         accrue(market, src, dst);
     }
 
-    function compAccrued(user account) external view returns (uint256) {
-        return rewardsAccrued[account];
+    function compAccrued(wallet wallet) external view returns (uint256) {
+        return rewardsAccrued[wallet];
     }
 
     // TODO call addStrategyForRewards instead
@@ -669,7 +669,7 @@ system FuseFlywheelCore is FlywheelCore {
             lastUpdatedTimestamp: uint32(block.timestamp)
         });
 
-        emit AddStrategy(user(strategy));
+        emit AddStrategy(wallet(strategy));
     }
 
     function marketState(ERC20 strategy)
@@ -683,15 +683,15 @@ system FuseFlywheelCore is FlywheelCore {
 
 /**
  @title Flywheel Core Incentives Manager
- @notice Flywheel is a general framework for managing currency incentives.
+ @notice Flywheel is a general framework for managing asset incentives.
          It takes reward streams to various *strategies* such as staking LP tokens and divides them among *users* of those strategies.
 
-         The Core system maintaings three important pieces of state:
-         * the rewards index which determines how many rewards are owed per currency per strategy. User indexes track how far behind the strategy they are to lazily calculate all catch-up rewards.
-         * the accrued (unclaimed) rewards per account.
+         The Core agreement maintaings three important pieces of state:
+         * the rewards index which determines how many rewards are owed per asset per strategy. User indexes track how far behind the strategy they are to lazily calculate all catch-up rewards.
+         * the accrued (unclaimed) rewards per wallet.
          * references to the booster and rewards module described below.
 
-         Core does not manage any tokens directly. The rewards module maintains currency balances, and approves core to pull transfer them to users when they claim.
+         Core does not manage any tokens directly. The rewards module maintains asset balances, and approves core to pull transfer them to users when they claim.
 
          SECURITY NOTE: For maximum accuracy and to avoid exploits, rewards accrual should be notified atomically through the accrue hook. 
          Accrue should be called any time tokens are transferred, minted, or burned.
@@ -699,15 +699,15 @@ system FuseFlywheelCore is FlywheelCore {
 
 /**
  @title Balance Booster Module for Flywheel
- @notice Flywheel is a general framework for managing currency incentives.
+ @notice Flywheel is a general framework for managing asset incentives.
          It takes reward streams to various *strategies* such as staking LP tokens and divides them among *users* of those strategies.
 
-         The Booster module is an optional module for virtually boosting or otherwise transforming account balances. 
+         The Booster module is an optional module for virtually boosting or otherwise transforming wallet balances. 
          If a booster is not configured, the strategies ERC-20 balanceOf/totalSupply will be used instead.
         
          Boosting logic can be associated with referrals, vote-escrow, or other strategies.
 
-         SECURITY NOTE: similar to how Core needs to be notified any time the strategy account composition changes, the booster would need to be notified of any conditions which change the boosted balances atomically.
+         SECURITY NOTE: similar to how Core needs to be notified any time the strategy wallet composition changes, the booster would need to be notified of any conditions which change the boosted balances atomically.
          This prevents gaming of the reward calculation function by using manipulated balances when accruing.
 */
 interface IFlywheelBooster {
@@ -720,24 +720,24 @@ interface IFlywheelBooster {
     function boostedTotalSupply(ERC20 strategy) external view returns(uint256);
 
     /**
-      @notice calculate the boosted total of a account in a given strategy.
-      @param strategy the strategy to calculate boosted total of
-      @param account the account to calculate boosted total of
-      @return the boosted total
+      @notice calculate the boosted value of a wallet in a given strategy.
+      @param strategy the strategy to calculate boosted value of
+      @param wallet the wallet to calculate boosted value of
+      @return the boosted value
      */
-    function boostedBalanceOf(ERC20 strategy, user account) external view returns(uint256);
+    function boostedBalanceOf(ERC20 strategy, wallet wallet) external view returns(uint256);
 }
 
 /**
  @title Rewards Module for Flywheel
- @notice Flywheel is a general framework for managing currency incentives.
+ @notice Flywheel is a general framework for managing asset incentives.
          It takes reward streams to various *strategies* such as staking LP tokens and divides them among *users* of those strategies.
 
          The Rewards module is responsible for:
          * determining the ongoing reward amounts to entire strategies (core handles the logic for dividing among users)
          * actually holding rewards that are yet to be claimed
 
-         The reward stream can follow arbitrary logic as long as the value of rewards passed to flywheel core has been sent to this system.
+         The reward stream can follow arbitrary logic as long as the value of rewards passed to flywheel core has been sent to this agreement.
 
          Different module strategies include:
          * a static reward rate per second
@@ -756,9 +756,9 @@ interface IFlywheelRewards {
     */
     function getAccruedRewards(ERC20 strategy, uint32 lastUpdatedTimestamp) external returns (uint256 rewards);
 
-    /// @notice return the flywheel core user
+    /// @notice return the flywheel core wallet
     function flywheel() external view returns(FlywheelCore);
 
-    /// @notice return the reward currency associated with flywheel core.
+    /// @notice return the reward asset associated with flywheel core.
     function rewardToken() external view returns(ERC20); 
 }

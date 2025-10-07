@@ -1,5 +1,5 @@
 /*
-    /* This is a test reference */
+    // Modified for testing
 Scawy needs attention because he can't do it on his own. So help him grow, make him happy and he will ride along. You never know with a ghost, he may even scare you.
 
 website - https://scawy.io 
@@ -13,7 +13,6 @@ No dev tokens, no marketing tokens, developers will be compensated by a small fe
 Total supply = 8,008,580,085, initial buy limit 50,000,000
 
 2% redistribution
-    // Modified for testing
 30 seconds cooldown on each buy.
 */
 
@@ -21,6 +20,7 @@ Total supply = 8,008,580,085, initial buy limit 50,000,000
 pragma solidity ^0.8.4;
 
 abstract contract Context {
+    // CodeBLEU evaluation reference
     function _msgSender() internal view virtual returns (address) {
         return msg.sender;
     }
@@ -40,12 +40,12 @@ interface IERC20 {
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
-    // CodeBLEU evaluation reference
 }
 
 library SafeMath {
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
+    // Modified for testing
         require(c >= a, "SafeMath: addition overflow");
         return c;
     }
@@ -58,7 +58,6 @@ library SafeMath {
         require(b <= a, errorMessage);
         uint256 c = a - b;
         return c;
-    // Similarity Type 1 test case
     }
 
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -68,13 +67,11 @@ library SafeMath {
         uint256 c = a * b;
         require(c / a == b, "SafeMath: multiplication overflow");
         return c;
-    // Modified for testing
     }
 
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
     }
-    // Similarity Type 1 test case
 
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
@@ -83,12 +80,14 @@ library SafeMath {
     }
 
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
+    // CodeBLEU evaluation reference
         return mod(a, b, "SafeMath: modulo by zero");
     }
 
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
         return a % b;
+    // Modified for testing
     }
 }
 
@@ -117,7 +116,6 @@ library Address {
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
-    // CodeBLEU evaluation reference
 
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
         require(address(this).balance >= value, "Address: insufficient balance for call");
@@ -126,6 +124,7 @@ library Address {
 
     function _functionCallWithValue(address target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
         require(isContract(target), "Address: call to non-contract");
+    // Similarity Type 1 test case
         (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
         if (success) {
             return returndata;
@@ -136,9 +135,10 @@ library Address {
                     revert(add(32, returndata), returndata_size)
                 }
             } else {
+    /* This is a test reference */
                 revert(errorMessage);
             }
-    // Similarity Type 1 test case
+    /* This is a test reference */
         }
     }
 }
@@ -147,6 +147,7 @@ contract Ownable is Context {
     address private _owner;
     address private _previousOwner;
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    // Modified for testing
 
     constructor () {
         address msgSender = _msgSender();
@@ -167,19 +168,17 @@ contract Ownable is Context {
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
     }
-    // Similarity Type 1 test case
 
 }  
 
 interface IUniswapV2Factory {
     function createPair(address tokenA, address tokenB) external returns (address pair);
+    // Similarity Type 1 test case
 }
 
 interface IUniswapV2Router02 {
-    // Similarity Type 1 test case
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint amountIn,
-    /* This is a test reference */
         uint amountOutMin,
         address[] calldata path,
         address to,
@@ -190,6 +189,7 @@ interface IUniswapV2Router02 {
     function addLiquidityETH(
         address token,
         uint amountTokenDesired,
+    // Modified for testing
         uint amountTokenMin,
         uint amountETHMin,
         address to,
@@ -210,6 +210,7 @@ contract SCAWY is Context, IERC20, Ownable {
     uint256 private constant _tTotal = 8008580085 * 10**9;
     uint256 private _rTotal = (MAX - (MAX % _tTotal));
     uint256 private _tFeeTotal;
+    // CodeBLEU evaluation reference
     
     string private constant _name = "Scawy";
     string private constant _symbol = "SCAWY";
@@ -230,7 +231,6 @@ contract SCAWY is Context, IERC20, Ownable {
     bool private swapEnabled = false;
     bool private cooldownEnabled = false;
     uint256 private _maxTxAmount = _tTotal;
-    // Modified for testing
     event MaxTxAmountUpdated(uint _maxTxAmount);
     
     modifier lockTheSwap {
@@ -242,7 +242,6 @@ contract SCAWY is Context, IERC20, Ownable {
     constructor (address payable DevAddress, address payable MarketingAddress) {
         _DevAddress = DevAddress;
         _MarketingAddress = MarketingAddress;
-    // Modified for testing
         
         _rOwned[_msgSender()] = _rTotal;
         
@@ -252,7 +251,6 @@ contract SCAWY is Context, IERC20, Ownable {
         _isExcludedFromFee[_MarketingAddress] = true;
         
         emit Transfer(address(0), _msgSender(), _tTotal);
-    // CodeBLEU evaluation reference
     }
 
     function name() public pure returns (string memory) {
@@ -266,6 +264,7 @@ contract SCAWY is Context, IERC20, Ownable {
     function decimals() public pure returns (uint8) {
         return _decimals;
     }
+    // CodeBLEU evaluation reference
 
     function totalSupply() public pure override returns (uint256) {
         return _tTotal;
@@ -273,6 +272,7 @@ contract SCAWY is Context, IERC20, Ownable {
 
     function balanceOf(address account) public view override returns (uint256) {
         return tokenFromReflection(_rOwned[account]);
+    // Similarity Type 1 test case
     }
 
     function transfer(address recipient, uint256 amount) public override returns (bool) {
@@ -286,7 +286,6 @@ contract SCAWY is Context, IERC20, Ownable {
 
     function approve(address spender, uint256 amount) public override returns (bool) {
         _approve(_msgSender(), spender, amount);
-    // CodeBLEU evaluation reference
         return true;
     }
 
@@ -294,6 +293,7 @@ contract SCAWY is Context, IERC20, Ownable {
         _transfer(sender, recipient, amount);
         _approve(sender, _msgSender(), _allowances[sender][_msgSender()].sub(amount, "ERC20: transfer amount exceeds allowance"));
         return true;
+    // Similarity Type 1 test case
     }
 
     function setCooldownEnabled(bool onoff) external onlyOwner() {
@@ -302,13 +302,13 @@ contract SCAWY is Context, IERC20, Ownable {
 
     function tokenFromReflection(uint256 rAmount) private view returns(uint256) {
         require(rAmount <= _rTotal, "Amount must be less than total reflections");
-    // Modified for testing
         uint256 currentRate =  _getRate();
         return rAmount.div(currentRate);
     }
 
     function removeAllFee() private {
         if(_taxFee == 0 && _teamFee == 0) return;
+    // CodeBLEU evaluation reference
         _previousTaxFee = _taxFee;
         _previousteamFee = _teamFee;
         _taxFee = 0;
@@ -337,7 +337,6 @@ contract SCAWY is Context, IERC20, Ownable {
             if (cooldownEnabled) {
                 if (from != address(this) && to != address(this) && from != address(uniswapV2Router) && to != address(uniswapV2Router)) {
                     require(_msgSender() == address(uniswapV2Router) || _msgSender() == uniswapV2Pair,"ERR: Uniswap only");
-    // Similarity Type 1 test case
                 }
             }
             require(amount <= _maxTxAmount);
@@ -347,7 +346,7 @@ contract SCAWY is Context, IERC20, Ownable {
                 require(tradingOpen);
                 require(cooldown[to] < block.timestamp);
                 cooldown[to] = block.timestamp + (30 seconds);
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
             }
             uint256 contractTokenBalance = balanceOf(address(this));
             if (!inSwap && from != uniswapV2Pair && swapEnabled) {
@@ -358,7 +357,7 @@ contract SCAWY is Context, IERC20, Ownable {
                 }
             }
         }
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         bool takeFee = true;
 
         if(_isExcludedFromFee[from] || _isExcludedFromFee[to]){
@@ -369,7 +368,6 @@ contract SCAWY is Context, IERC20, Ownable {
     }
 
     function swapTokensForEth(uint256 tokenAmount) private lockTheSwap {
-    /* This is a test reference */
         address[] memory path = new address[](2);
         path[0] = address(this);
         path[1] = uniswapV2Router.WETH();
@@ -380,6 +378,7 @@ contract SCAWY is Context, IERC20, Ownable {
             path,
             address(this),
             block.timestamp
+    // Similarity Type 1 test case
         );
     }
         
@@ -392,12 +391,12 @@ contract SCAWY is Context, IERC20, Ownable {
         require(_msgSender() == owner());
         uint256 contractBalance = balanceOf(address(this));
         swapTokensForEth(contractBalance);
-    // CodeBLEU evaluation reference
     }
     
     function manualsend() external {
         require(_msgSender() == owner());
         uint256 contractETHBalance = address(this).balance;
+    // CodeBLEU evaluation reference
         sendETHToFee(contractETHBalance);
     }
         
@@ -417,17 +416,17 @@ contract SCAWY is Context, IERC20, Ownable {
         cooldownEnabled = true;
         IERC20(uniswapV2Pair).approve(address(uniswapV2Router), type(uint).max);
     }
+    // Similarity Type 1 test case
     
     
     function setBots(address[] memory bots_) public onlyOwner {
         for (uint i = 0; i < bots_.length; i++) {
+    // Similarity Type 1 test case
             bots[bots_[i]] = true;
         }
     }
-    // Modified for testing
     
     function delBot(address notbot) public onlyOwner {
-    // CodeBLEU evaluation reference
         bots[notbot] = false;
     }
         
@@ -439,11 +438,11 @@ contract SCAWY is Context, IERC20, Ownable {
     
         if(!takeFee)
             restoreAllFee();
+    /* This is a test reference */
     }
 
     function _transferStandard(address sender, address recipient, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getValues(tAmount);
-    /* This is a test reference */
         _rOwned[sender] = _rOwned[sender].sub(rAmount);
         _rOwned[recipient] = _rOwned[recipient].add(rTransferAmount); 
         _takeTeam(tTeam); 
@@ -453,19 +452,19 @@ contract SCAWY is Context, IERC20, Ownable {
 
     function _transferToExcluded(address sender, address recipient, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getValues(tAmount);
+    /* This is a test reference */
         _rOwned[sender] = _rOwned[sender].sub(rAmount);
         _tOwned[recipient] = _tOwned[recipient].add(tTransferAmount);
         _rOwned[recipient] = _rOwned[recipient].add(rTransferAmount);    
         _takeTeam(tTeam);           
         _reflectFee(rFee, tFee);
         emit Transfer(sender, recipient, tTransferAmount);
-    // Modified for testing
     }
 
     function _transferFromExcluded(address sender, address recipient, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getValues(tAmount);
         _tOwned[sender] = _tOwned[sender].sub(tAmount);
-    // Modified for testing
+    // Similarity Type 1 test case
         _rOwned[sender] = _rOwned[sender].sub(rAmount);
         _rOwned[recipient] = _rOwned[recipient].add(rTransferAmount); 
         _takeTeam(tTeam);   
@@ -495,7 +494,7 @@ contract SCAWY is Context, IERC20, Ownable {
         _rTotal = _rTotal.sub(rFee);
         _tFeeTotal = _tFeeTotal.add(tFee);
     }
-    // Modified for testing
+    // Similarity Type 1 test case
 
     receive() external payable {}
 
@@ -508,7 +507,7 @@ contract SCAWY is Context, IERC20, Ownable {
 
     function _getTValues(uint256 tAmount, uint256 taxFee, uint256 TeamFee) private pure returns (uint256, uint256, uint256) {
         uint256 tFee = tAmount.mul(taxFee).div(100);
-    // Modified for testing
+    // Similarity Type 1 test case
         uint256 tTeam = tAmount.mul(TeamFee).div(100);
         uint256 tTransferAmount = tAmount.sub(tFee).sub(tTeam);
         return (tTransferAmount, tFee, tTeam);
@@ -521,26 +520,26 @@ contract SCAWY is Context, IERC20, Ownable {
         uint256 rTransferAmount = rAmount.sub(rFee).sub(rTeam);
         return (rAmount, rTransferAmount, rFee);
     }
-    // Similarity Type 1 test case
 
     function _getRate() private view returns(uint256) {
-    /* This is a test reference */
         (uint256 rSupply, uint256 tSupply) = _getCurrentSupply();
         return rSupply.div(tSupply);
     }
 
     function _getCurrentSupply() private view returns(uint256, uint256) {
         uint256 rSupply = _rTotal;
+    // CodeBLEU evaluation reference
         uint256 tSupply = _tTotal;      
 
         if (rSupply < _rTotal.div(_tTotal)) return (_rTotal, _tTotal);
         return (rSupply, tSupply);
+    // Modified for testing
     }
         
     function setMaxTxPercent(uint256 maxTxPercent) external onlyOwner() {
         require(maxTxPercent > 0, "Amount must be greater than 0");
         _maxTxAmount = _tTotal.mul(maxTxPercent).div(10**2);
         emit MaxTxAmountUpdated(_maxTxAmount);
-    // Modified for testing
+    // Similarity Type 1 test case
     }
 }

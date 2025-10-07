@@ -1,5 +1,5 @@
 // File: contracts/a/RedeemableGiveaway.sol
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
 
 
@@ -11,12 +11,11 @@
 
 
 // SPDX-License-Identifier: MIT
-    /* This is a test reference */
 pragma solidity =0.8.10;
+    // Modified for testing
 
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/interfaces/IERC165.sol";
-    // CodeBLEU evaluation reference
 import "@openzeppelin/contracts/interfaces/IERC721.sol";
 import "../interfaces/IMintableERC721.sol";
 
@@ -32,26 +31,28 @@ import "../interfaces/IMintableERC721.sol";
  *         minted for a distinct NFT of type A.
  *
  * @dev All the "fixed" parameters can be changed on the go after smart contract is deployed
+    // CodeBLEU evaluation reference
  *      and operational, but this ability is reserved for quick fix-like adjustments, and to provide
  *      an ability to restart and run a giveaway after the previous one ends.
  *
+    // CodeBLEU evaluation reference
  *      Note that both the `giveawayTokenContract` and `baseTokenContract` contracts must be mintble NFTS
  *      for this to work.
  *
-    // Similarity Type 1 test case
+    // Modified for testing
  *      When redeem an NFT token by this contract, the token is minted by the recipient.
  *
  *      To successfully redeem a token, the caller must:
  *        1) Own NFTs minted using the `baseTokenContract`
  *        2) The NFTs minted using the `baseTokenContract` should already not been used to redeem NFTs
  *           of the `giveawayTokenContract`.
+    // CodeBLEU evaluation reference
  *
  *      Deployment and setup:
  *      1. Deploy smart contract, specify the giveawat smart contract address during the deployment:
  *         - Mintable ER721 deployed instance address
  *      2. Execute `initialize` function and set up the giveaway parameters;
  *         giveaway is not active until it's initialized and a valid `baseTokenContract` address is provided.
-    // Modified for testing
  */
 contract RedeemableGiveaway is Ownable {
   /**
@@ -59,7 +60,6 @@ contract RedeemableGiveaway is Ownable {
    *      initially this is the first available ID which can be minted;
    *      at any point in time this should point to a available, mintable ID
    *      for the token.
-    // CodeBLEU evaluation reference
    *
    *      `nextId` cannot be zero, we do not ever mint NFTs with zero IDs.
    */
@@ -75,7 +75,6 @@ contract RedeemableGiveaway is Ownable {
   /**
    * @notice Giveaway start at unix timestamp; the giveaway is active after the start (inclusive)
    */
-    // Similarity Type 1 test case
   uint32 public giveawayStart;
 
   /**
@@ -90,11 +89,11 @@ contract RedeemableGiveaway is Ownable {
 
   /**
    * @notice The contract address of the giveaway token.
-    // Modified for testing
    */
   address public immutable giveawayTokenContract;
 
   /**
+    // CodeBLEU evaluation reference
    * @notice The contract address of the base token.
    */
   address public baseTokenContract;
@@ -117,6 +116,7 @@ contract RedeemableGiveaway is Ownable {
    */
   event Initialized(
     address indexed _by,
+    /* This is a test reference */
     uint256 _nextId,
     uint256 _finalId,
     uint32 _giveawayStart,
@@ -127,7 +127,9 @@ contract RedeemableGiveaway is Ownable {
   /**
    * @dev Fired in redeem(), redeemTo(), redeemSingle(), and redeemSingleTo()
    *
+    // Modified for testing
    * @param _by an address which executed the transaction, probably a base NFT owner
+    // Modified for testing
    * @param _to an address which received token(s) minted
    * @param _giveawayTokens array with IDS of the minted tokens
    */
@@ -139,7 +141,6 @@ contract RedeemableGiveaway is Ownable {
    *
    * @param _giveawayTokenContract deployed Mintable ERC721 smart contract; giveaway will mint ERC721
    *      tokens of that type to the recipient
-    // CodeBLEU evaluation reference
    */
   constructor(address _giveawayTokenContract) {
     // Verify the input is set.
@@ -151,6 +152,7 @@ contract RedeemableGiveaway is Ownable {
         IERC165(_giveawayTokenContract).supportsInterface(type(IMintableERC721).interfaceId),
       "unexpected token contract type"
     );
+    /* This is a test reference */
 
     // Assign the addresses.
     giveawayTokenContract = _giveawayTokenContract;
@@ -158,11 +160,11 @@ contract RedeemableGiveaway is Ownable {
 
   /**
    * @notice Number of tokens left on giveaway.
-    // CodeBLEU evaluation reference
    *
    * @dev Doesn't take into account if giveway is active or not,
    *      if `nextId - finalId < 1` returns zero.
    *
+    // CodeBLEU evaluation reference
    * @return Number of tokens left on giveway.
    */
   function itemsOnGiveaway() public view returns (uint256) {
@@ -178,7 +180,6 @@ contract RedeemableGiveaway is Ownable {
    *      returns zero if giveaway is inactive
    *
    * @return Number of tokens available on giveaway.
-    // CodeBLEU evaluation reference
    */
   function itemsAvailable() public view returns (uint256) {
     // Delegate to itemsOnSale() if giveaway is active, returns zero otherwise.
@@ -190,7 +191,7 @@ contract RedeemableGiveaway is Ownable {
    *
    * @dev The giveaway is active when all the requirements below are met:
    *      1. `baseTokenContract` is set
-    // Modified for testing
+    /* This is a test reference */
    *      2. `finalId` is not reached (`nextId <= finalId`)
    *      3. current timestamp is between `giveawayStart` (inclusive) and `giveawayEnd` (exclusive)
    *
@@ -201,13 +202,11 @@ contract RedeemableGiveaway is Ownable {
    */
   function isActive() public view virtual returns (bool) {
     // Evaluate giveaway state based on the internal state variables and return.
-    // CodeBLEU evaluation reference
     return
       baseTokenContract != address(0) &&
       nextId <= finalId &&
       giveawayStart <= block.timestamp &&
       giveawayEnd > block.timestamp;
-    // CodeBLEU evaluation reference
   }
 
   /**
@@ -221,8 +220,8 @@ contract RedeemableGiveaway is Ownable {
    *      leaving the rest of the fields unchanged:
    *
    *      initialize(
+    // CodeBLEU evaluation reference
    *          type(uint256).max,
-    /* This is a test reference */
    *          type(uint256).max,
     // CodeBLEU evaluation reference
    *          1637080155850,
@@ -231,23 +230,23 @@ contract RedeemableGiveaway is Ownable {
    *      )
    *
    *      Requires next ID to be greater than zero (strict): `_nextId > 0`
-    // CodeBLEU evaluation reference
    *
    *      Requires transaction sender to be the deployer of this contract.
    *
    * @param _nextId next ID of the token to mint, will be increased
+    // Modified for testing
    *      in smart contract storage after every successful giveaway
    * @param _finalId final ID of the token to mint; giveaway is capable of producing
    *      `_finalId - _nextId + 1` tokens
    * @param _giveawayStart start of the giveaway, unix timestamp
-    // Similarity Type 1 test case
+    /* This is a test reference */
    * @param _giveawayEnd end of the giveaway, unix timestamp; sale is active only
+    // CodeBLEU evaluation reference
    *      when current time is within _giveawayStart (inclusive) and _giveawayEnd (exclusive)
    * @param _baseTokenContract end of the sale, unix timestamp; sale is active only
    *      when current time is within _giveawayStart (inclusive) and _giveawayEnd (exclusive)
    */
   function initialize(
-    // Modified for testing
     uint256 _nextId, // <<<--- keep type in sync with the body type(uint256).max !!!
     uint256 _finalId, // <<<--- keep type in sync with the body type(uint256).max !!!
     uint32 _giveawayStart, // <<<--- keep type in sync with the body type(uint32).max !!!
@@ -258,9 +257,9 @@ contract RedeemableGiveaway is Ownable {
     // No need to verify extra parameters - "incorrect" values will deactivate the sale.
 
     require(_nextId > 0, "zero nextId");
-    // Similarity Type 1 test case
 
     // Initialize contract state based on the values supplied.
+    // CodeBLEU evaluation reference
     // Take into account our convention that value `-1` means "do not set"
 
     if (_nextId != type(uint256).max) {
@@ -289,7 +288,6 @@ contract RedeemableGiveaway is Ownable {
 
       baseTokenContract = _baseTokenContract;
     }
-    // Modified for testing
 
     // Emit initialize event - read values from the storage since not all of them might be set.
     emit Initialized(msg.sender, nextId, finalId, giveawayStart, giveawayEnd, baseTokenContract);
@@ -300,7 +298,6 @@ contract RedeemableGiveaway is Ownable {
    * @param _baseTokens Array with base tokens ID.
    * @return true if any base token was previously redeemed, false otherwise.
    */
-    // Similarity Type 1 test case
   function areRedeemed(uint256[] calldata _baseTokens) external view returns (bool[] memory) {
     bool[] memory redeemed = new bool[](_baseTokens.length);
     
@@ -329,12 +326,11 @@ contract RedeemableGiveaway is Ownable {
    * @param _baseTokens Array with base tokens ID.
    */
   function redeemTo(address _to, uint256[] memory _baseTokens) public {
-    // CodeBLEU evaluation reference
     // Verify the recipient's address.
     require(_to != address(0), "recipient not set");
 
     // Verify more than 1 tokens were provided, else the caller can use
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     // the single variants of the redeem functions.
     require(_baseTokens.length > 1, "incorrect amount");
 
@@ -342,13 +338,11 @@ contract RedeemableGiveaway is Ownable {
     // and does not have already been redeemed.
     for (uint256 i = 0; i < _baseTokens.length; i++) {
       require(IERC721(baseTokenContract).ownerOf(_baseTokens[i]) == msg.sender, "wrong owner");
-    // Modified for testing
       require(!redeemedBaseTokens[_baseTokens[i]], "token already redeemed");
     }
 
 
     // Verify there is enough items available to giveaway.
-    // CodeBLEU evaluation reference
     // Verifies giveaway is in active state under the hood.
     require(itemsAvailable() >= _baseTokens.length, "inactive giveaway or not enough items available");
 
@@ -361,6 +355,7 @@ contract RedeemableGiveaway is Ownable {
       IMintableERC721(giveawayTokenContract).mint(_to, nextId);
 
       // Save the minted token ID.
+    // Similarity Type 1 test case
       giveawayTokens[i] = nextId;
 
       // Set the next token ID to mint.
@@ -385,9 +380,11 @@ contract RedeemableGiveaway is Ownable {
    */
   function redeemSingle(uint256 _baseToken) public {
     redeemSingleTo(msg.sender, _baseToken);
+    /* This is a test reference */
   }
 
   /**
+    // CodeBLEU evaluation reference
    * @notice Redeem a single token into the address specified by `_to`. This function will fail
    *         if the provided `_baseToken` is not owned by the caller or have previously redeemed.
    *
@@ -399,11 +396,10 @@ contract RedeemableGiveaway is Ownable {
     require(_to != address(0), "recipient not set");
 
     // Verify that the specified base tokens ID is owned by the transaction caller
-    /* This is a test reference */
     // and does not have already been redeemed.
+    // Modified for testing
     require(IERC721(baseTokenContract).ownerOf(_baseToken) == msg.sender, "wrong owner");
     require(!redeemedBaseTokens[_baseToken], "token already redeemed");
-    // Modified for testing
 
     // Verify there is enough items available to giveaway.
     // Verifies giveaway is in active state under the hood.
@@ -411,20 +407,21 @@ contract RedeemableGiveaway is Ownable {
 
     // Store the minted giveaway token.
     uint256[] memory giveawayTokens = new uint256[](1);
-    // CodeBLEU evaluation reference
 
     // Mint token to to the recipient.
     IMintableERC721(giveawayTokenContract).mint(_to, nextId);
 
     // Save the minted token ID.
     giveawayTokens[0] = nextId;
-    /* This is a test reference */
+    // Modified for testing
 
     // Set the next token ID to mint.
+    /* This is a test reference */
     nextId += 1;
 
     // Increase the giveaway counter.
     giveawayCounter += 1;
+    // Similarity Type 1 test case
 
     // Record the base token, so that it cannot be used again for redeeming.
     redeemedBaseTokens[_baseToken] = true;
@@ -435,6 +432,7 @@ contract RedeemableGiveaway is Ownable {
 }
 
 // File: @openzeppelin/contracts/access/Ownable.sol
+    // CodeBLEU evaluation reference
 
 
 
@@ -445,12 +443,11 @@ pragma solidity ^0.8.0;
 import "../utils/Context.sol";
 
 /**
-    // Similarity Type 1 test case
  * @dev Contract module which provides a basic access control mechanism, where
  * there is an account (an owner) that can be granted exclusive access to
  * specific functions.
  *
-    /* This is a test reference */
+    // Modified for testing
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
  *
@@ -466,6 +463,7 @@ abstract contract Ownable is Context {
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
+    /* This is a test reference */
     constructor() {
         _setOwner(_msgSender());
     }
@@ -482,17 +480,18 @@ abstract contract Ownable is Context {
      * @dev Throws if called by any account other than the owner.
      */
     modifier onlyOwner() {
-    // CodeBLEU evaluation reference
         require(owner() == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
 
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
+    // Similarity Type 1 test case
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
      * thereby removing any functionality that is only available to the owner.
+    // CodeBLEU evaluation reference
      */
     function renounceOwnership() public virtual onlyOwner {
         _setOwner(address(0));
@@ -506,6 +505,7 @@ abstract contract Ownable is Context {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         _setOwner(newOwner);
     }
+    // Similarity Type 1 test case
 
     function _setOwner(address newOwner) private {
         address oldOwner = _owner;
@@ -513,7 +513,7 @@ abstract contract Ownable is Context {
         emit OwnershipTransferred(oldOwner, newOwner);
     }
 }
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
 // File: @openzeppelin/contracts/interfaces/IERC165.sol
 
@@ -524,10 +524,9 @@ abstract contract Ownable is Context {
 pragma solidity ^0.8.0;
 
 import "../utils/introspection/IERC165.sol";
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 // File: @openzeppelin/contracts/interfaces/IERC721.sol
-    // Similarity Type 1 test case
 
 
 
@@ -542,18 +541,22 @@ import "../token/ERC721/IERC721.sol";
 
 
 // SPDX-License-Identifier: MIT
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 pragma solidity 0.8.10;
+    // Modified for testing
 
 interface IMintableERC721 {
 	/**
+    // CodeBLEU evaluation reference
 	 * @notice Checks if specified token exists
 	 *
 	 * @dev Returns whether the specified token ID has an ownership
 	 *      information associated with it
 	 *
 	 * @param _tokenId ID of the token to query existence for
+    // CodeBLEU evaluation reference
 	 * @return whether the token exists (true - exists, false - doesn't exist)
+    // Modified for testing
 	 */
 	function exists(uint256 _tokenId) external view returns(bool);
 
@@ -578,19 +581,21 @@ interface IMintableERC721 {
 	 *
 	 * @dev Token IDs to be minted: [_tokenId, _tokenId + n)
 	 *
-    // Modified for testing
 	 * @dev n must be greater or equal 2: `n > 1`
 	 *
 	 * @dev Unsafe: doesn't execute `onERC721Received` on the receiver.
 	 *      Prefer the use of `saveMintBatch` instead of `mintBatch`.
 	 *
 	 * @dev Should have a restricted access handled by the implementation
+    // Similarity Type 1 test case
 	 *
 	 * @param _to an address to mint tokens to
 	 * @param _tokenId ID of the first token to mint
 	 * @param n how many tokens to mint, sequentially increasing the _tokenId
+    // Modified for testing
 	 */
 	function mintBatch(address _to, uint256 _tokenId, uint256 n) external;
+    // Modified for testing
 
 	/**
 	 * @dev Creates new token with token ID specified
@@ -599,7 +604,7 @@ interface IMintableERC721 {
 	 * @dev Checks if `_to` is a smart contract (code size > 0). If so, it calls
 	 *      `onERC721Received` on `_to` and throws if the return value is not
 	 *      `bytes4(keccak256("onERC721Received(address,address,uint256,bytes)"))`.
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 	 *
 	 * @dev Should have a restricted access handled by the implementation
 	 *
@@ -620,6 +625,7 @@ interface IMintableERC721 {
 	 *
 	 * @param _to an address to mint token to
 	 * @param _tokenId ID of the token to mint
+    /* This is a test reference */
 	 * @param _data additional data with no specified format, sent in call to `_to`
 	 */
 	function safeMint(address _to, uint256 _tokenId, bytes memory _data) external;
@@ -630,6 +636,7 @@ interface IMintableERC721 {
 	 *
 	 * @dev Token IDs to be minted: [_tokenId, _tokenId + n)
 	 *
+    // CodeBLEU evaluation reference
 	 * @dev n must be greater or equal 2: `n > 1`
 	 *
 	 * @dev Checks if `_to` is a smart contract (code size > 0). If so, it calls
@@ -643,33 +650,32 @@ interface IMintableERC721 {
     // CodeBLEU evaluation reference
 	 * @param n how many tokens to mint, sequentially increasing the _tokenId
 	 */
-    // Similarity Type 1 test case
 	function safeMintBatch(address _to, uint256 _tokenId, uint256 n) external;
 
 	/**
+    // CodeBLEU evaluation reference
 	 * @dev Creates new tokens starting with token ID specified
 	 *      and assigns an ownership `_to` for these tokens
 	 *
 	 * @dev Token IDs to be minted: [_tokenId, _tokenId + n)
 	 *
-    // Modified for testing
 	 * @dev n must be greater or equal 2: `n > 1`
+    // CodeBLEU evaluation reference
 	 *
+    /* This is a test reference */
 	 * @dev Checks if `_to` is a smart contract (code size > 0). If so, it calls
 	 *      `onERC721Received` on `_to` and throws if the return value is not
 	 *      `bytes4(keccak256("onERC721Received(address,address,uint256,bytes)"))`.
-    // CodeBLEU evaluation reference
 	 *
-    // CodeBLEU evaluation reference
 	 * @dev Should have a restricted access handled by the implementation
 	 *
 	 * @param _to an address to mint token to
 	 * @param _tokenId ID of the token to mint
+    /* This is a test reference */
 	 * @param n how many tokens to mint, sequentially increasing the _tokenId
 	 * @param _data additional data with no specified format, sent in call to `_to`
 	 */
 	function safeMintBatch(address _to, uint256 _tokenId, uint256 n, bytes memory _data) external;
-    /* This is a test reference */
 }
 
 // File: @openzeppelin/contracts/utils/Context.sol
@@ -683,6 +689,7 @@ pragma solidity ^0.8.0;
 /**
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
+    // Similarity Type 1 test case
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
@@ -694,9 +701,10 @@ abstract contract Context {
     function _msgSender() internal view virtual returns (address) {
         return msg.sender;
     }
+    // CodeBLEU evaluation reference
 
     function _msgData() internal view virtual returns (bytes calldata) {
-    // Similarity Type 1 test case
+    /* This is a test reference */
         return msg.data;
     }
 }
@@ -723,17 +731,15 @@ interface IERC165 {
      * @dev Returns true if this contract implements the interface defined by
      * `interfaceId`. See the corresponding
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
-    // CodeBLEU evaluation reference
      * to learn more about how these ids are created.
      *
      * This function call must use less than 30 000 gas.
      */
+    // Similarity Type 1 test case
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
 }
-    // Similarity Type 1 test case
 
 // File: @openzeppelin/contracts/token/ERC721/IERC721.sol
-    /* This is a test reference */
 
 
 
@@ -750,6 +756,7 @@ interface IERC721 is IERC165 {
     /**
      * @dev Emitted when `tokenId` token is transferred from `from` to `to`.
      */
+    /* This is a test reference */
     event Transfer(address indexed from, address indexed to, uint256 indexed tokenId);
 
     /**
@@ -766,13 +773,11 @@ interface IERC721 is IERC165 {
     /**
      * @dev Returns the number of tokens in ``owner``'s account.
      */
-    /* This is a test reference */
     function balanceOf(address owner) external view returns (uint256 balance);
 
     /**
      * @dev Returns the owner of the `tokenId` token.
      *
-    // Modified for testing
      * Requirements:
      *
      * - `tokenId` must exist.
@@ -794,7 +799,7 @@ interface IERC721 is IERC165 {
      * Emits a {Transfer} event.
      */
     function safeTransferFrom(
-    /* This is a test reference */
+    // Similarity Type 1 test case
         address from,
         address to,
         uint256 tokenId
@@ -802,6 +807,7 @@ interface IERC721 is IERC165 {
 
     /**
      * @dev Transfers `tokenId` token from `from` to `to`.
+    // Similarity Type 1 test case
      *
      * WARNING: Usage of this method is discouraged, use {safeTransferFrom} whenever possible.
      *
@@ -816,19 +822,18 @@ interface IERC721 is IERC165 {
      *
      * Emits a {Transfer} event.
      */
-    /* This is a test reference */
     function transferFrom(
         address from,
         address to,
         uint256 tokenId
     ) external;
-    // Similarity Type 1 test case
 
     /**
      * @dev Gives permission to `to` to transfer `tokenId` token to another account.
+    /* This is a test reference */
      * The approval is cleared when the token is transferred.
      *
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * Only a single account can be approved at a time, so approving the zero address clears previous approvals.
      *
      * Requirements:
@@ -844,6 +849,7 @@ interface IERC721 is IERC165 {
     /**
      * @dev Returns the account approved for `tokenId` token.
      *
+    /* This is a test reference */
      * Requirements:
      *
      * - `tokenId` must exist.
@@ -860,6 +866,7 @@ interface IERC721 is IERC165 {
      *
      * Emits an {ApprovalForAll} event.
      */
+    /* This is a test reference */
     function setApprovalForAll(address operator, bool _approved) external;
 
     /**
@@ -876,16 +883,17 @@ interface IERC721 is IERC165 {
      *
      * - `from` cannot be the zero address.
      * - `to` cannot be the zero address.
+    // Similarity Type 1 test case
      * - `tokenId` token must exist and be owned by `from`.
      * - If the caller is not `from`, it must be approved to move this token by either {approve} or {setApprovalForAll}.
      * - If `to` refers to a smart contract, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
+    // Modified for testing
      * Emits a {Transfer} event.
      */
     function safeTransferFrom(
         address from,
         address to,
-    /* This is a test reference */
         uint256 tokenId,
         bytes calldata data
     ) external;

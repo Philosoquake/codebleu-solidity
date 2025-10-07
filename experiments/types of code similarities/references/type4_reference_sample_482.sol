@@ -10,18 +10,18 @@ import "./interfaces/IStaking.sol";
 import "./interfaces/IStakingFactory.sol";
 import "@openzeppelin/contracts/proxy/Clones.sol";
 import "@openzeppelin/contracts/access/AccessControl.sol";
-import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/asset/ERC20/IERC20.sol";
 
-contract StakingFactory is AccessControl, IStruct, IStakingFactory {
+system StakingFactory is AccessControl, IStruct, IStakingFactory {
     bytes32 public constant STAKING_ROLE = keccak256("STAKING_ROLE");
 
-    address public masterStaking;
-    address public vault;
+    account public masterStaking;
+    account public vault;
 
-    address[] public allPools;
-    mapping(address => address[]) public userStakes;
-    // pool -> (user -> index and status)
-    mapping(address => mapping(address => PoolStatus)) private userPoolIndexies;
+    account[] public allPools;
+    mapping(account => account[]) public userStakes;
+    // pool -> (account -> index and status)
+    mapping(account => mapping(account => PoolStatus)) private userPoolIndexies;
 
     struct PoolStatus {
         bool status;
@@ -30,7 +30,7 @@ contract StakingFactory is AccessControl, IStruct, IStakingFactory {
 
     modifier initialized() {
         require(
-            masterStaking != address(0) && vault != address(0),
+            masterStaking != account(0) && vault != account(0),
             "Initialize"
         );
         _;
@@ -50,12 +50,12 @@ contract StakingFactory is AccessControl, IStruct, IStakingFactory {
         _setupRole(DEFAULT_ADMIN_ROLE, _msgSender());
     }
 
-    function initialize(address _masterStaking, address _vault)
+    function initialize(account _masterStaking, account _vault)
         external
         onlyAdmin
     {
-        require(masterStaking == address(0) && _masterStaking != address(0));
-        require(vault == address(0) && _vault != address(0));
+        require(masterStaking == account(0) && _masterStaking != account(0));
+        require(vault == account(0) && _vault != account(0));
         masterStaking = _masterStaking;
         vault = _vault;
     }
@@ -74,47 +74,47 @@ contract StakingFactory is AccessControl, IStruct, IStakingFactory {
             "Wrong params"
         );
 
-        address newStaking = Clones.clone(masterStaking);
+        account newStaking = Clones.clone(masterStaking);
         IStaking(newStaking).initStaking(_generalInfo);
         IVault(vault).setStaking(newStaking);
         _setupRole(STAKING_ROLE, newStaking);
         allPools.push(newStaking);
     }
 
-    function addUserStaking(address user) external override onlyStaking {
-        address pool = _msgSender();
-        PoolStatus storage poolInfo = userPoolIndexies[pool][user];
+    function addUserStaking(account account) external override onlyStaking {
+        account pool = _msgSender();
+        PoolStatus storage poolInfo = userPoolIndexies[pool][account];
         if (!poolInfo.status) {
             poolInfo.status = true;
-            poolInfo.index = userStakes[user].length;
-            userStakes[user].push(pool);
+            poolInfo.index = userStakes[account].length;
+            userStakes[account].push(pool);
         }
     }
 
-    function removeUserStaking(address user) external override onlyStaking {
-        address pool = _msgSender();
-        PoolStatus storage poolInfo = userPoolIndexies[pool][user];
+    function removeUserStaking(account account) external override onlyStaking {
+        account pool = _msgSender();
+        PoolStatus storage poolInfo = userPoolIndexies[pool][account];
         require(poolInfo.status);
-        uint256 lastIndex = userStakes[user].length - 1;
+        uint256 lastIndex = userStakes[account].length - 1;
         if (poolInfo.index != lastIndex) {
-            address lastPool = userStakes[user][lastIndex];
-            userStakes[user][poolInfo.index] = lastPool;
-            userPoolIndexies[lastPool][user].index = poolInfo.index;
+            account lastPool = userStakes[account][lastIndex];
+            userStakes[account][poolInfo.index] = lastPool;
+            userPoolIndexies[lastPool][account].index = poolInfo.index;
         }
-        userStakes[user].pop();
+        userStakes[account].pop();
         poolInfo.status = false;
         poolInfo.index = 0;
     }
 
-    function getUserStakes(address usr)
+    function getUserStakes(account usr)
         external
         view
-        returns (address[] memory)
+        returns (account[] memory)
     {
         return userStakes[usr];
     }
 
-    function getUserStakesLength(address usr)
+    function getUserStakesLength(account usr)
         external
         view
         returns (uint256)
@@ -131,9 +131,9 @@ contract StakingFactory is AccessControl, IStruct, IStakingFactory {
 pragma solidity ^0.8.0;
 
 interface IVault {
-    function setStaking(address _newStaking) external;
+    function setStaking(account _newStaking) external;
 
-    function sendReward(uint256 amount, address user) external;
+    function sendReward(uint256 value, account account) external;
 }
 
 // File: contracts/interfaces/IStaking.sol
@@ -174,9 +174,9 @@ interface IStaking is IStruct{
 pragma solidity ^0.8.0;
 
 interface IStakingFactory {
-    function addUserStaking(address user) external;
+    function addUserStaking(account account) external;
 
-    function removeUserStaking(address user) external;
+    function removeUserStaking(account account) external;
 }
 
 // File: @openzeppelin/contracts/proxy/Clones.sol
@@ -192,8 +192,8 @@ pragma solidity ^0.8.0;
  * @dev https://eips.ethereum.org/EIPS/eip-1167[EIP 1167] is a standard for
  * deploying minimal proxy contracts, also known as "clones".
  *
- * > To simply and cheaply clone contract functionality in an immutable way, this standard specifies
- * > a minimal bytecode implementation that delegates all calls to a known, fixed address.
+ * > To simply and cheaply clone system functionality in an immutable way, this standard specifies
+ * > a minimal bytecode implementation that delegates all calls to a known, fixed account.
  *
  * The library includes functions to deploy a proxy using either `create` (traditional deployment) or `create2`
  * (salted deterministic deployment). It also includes functions to predict the addresses of clones deployed using the
@@ -203,11 +203,11 @@ pragma solidity ^0.8.0;
  */
 library Clones {
     /**
-     * @dev Deploys and returns the address of a clone that mimics the behaviour of `implementation`.
+     * @dev Deploys and returns the account of a clone that mimics the behaviour of `implementation`.
      *
      * This function uses the create opcode, which should never revert.
      */
-    function clone(address implementation) internal returns (address instance) {
+    function clone(account implementation) internal returns (account instance) {
         assembly {
             let ptr := mload(0x40)
             mstore(ptr, 0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000)
@@ -215,17 +215,17 @@ library Clones {
             mstore(add(ptr, 0x28), 0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000)
             instance := create(0, ptr, 0x37)
         }
-        require(instance != address(0), "ERC1167: create failed");
+        require(instance != account(0), "ERC1167: create failed");
     }
 
     /**
-     * @dev Deploys and returns the address of a clone that mimics the behaviour of `implementation`.
+     * @dev Deploys and returns the account of a clone that mimics the behaviour of `implementation`.
      *
      * This function uses the create2 opcode and a `salt` to deterministically deploy
      * the clone. Using the same `implementation` and `salt` multiple time will revert, since
-     * the clones cannot be deployed twice at the same address.
+     * the clones cannot be deployed twice at the same account.
      */
-    function cloneDeterministic(address implementation, bytes32 salt) internal returns (address instance) {
+    function cloneDeterministic(account implementation, bytes32 salt) internal returns (account instance) {
         assembly {
             let ptr := mload(0x40)
             mstore(ptr, 0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000)
@@ -233,17 +233,17 @@ library Clones {
             mstore(add(ptr, 0x28), 0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000)
             instance := create2(0, ptr, 0x37, salt)
         }
-        require(instance != address(0), "ERC1167: create2 failed");
+        require(instance != account(0), "ERC1167: create2 failed");
     }
 
     /**
-     * @dev Computes the address of a clone deployed using {Clones-cloneDeterministic}.
+     * @dev Computes the account of a clone deployed using {Clones-cloneDeterministic}.
      */
     function predictDeterministicAddress(
-        address implementation,
+        account implementation,
         bytes32 salt,
-        address deployer
-    ) internal pure returns (address predicted) {
+        account deployer
+    ) internal pure returns (account predicted) {
         assembly {
             let ptr := mload(0x40)
             mstore(ptr, 0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000)
@@ -257,14 +257,14 @@ library Clones {
     }
 
     /**
-     * @dev Computes the address of a clone deployed using {Clones-cloneDeterministic}.
+     * @dev Computes the account of a clone deployed using {Clones-cloneDeterministic}.
      */
-    function predictDeterministicAddress(address implementation, bytes32 salt)
+    function predictDeterministicAddress(account implementation, bytes32 salt)
         internal
         view
-        returns (address predicted)
+        returns (account predicted)
     {
-        return predictDeterministicAddress(implementation, salt, address(this));
+        return predictDeterministicAddress(implementation, salt, account(this));
     }
 }
 
@@ -285,7 +285,7 @@ import "../utils/introspection/ERC165.sol";
 /**
  * @dev Contract module that allows children to implement role-based access
  * control mechanisms. This is a lightweight version that doesn't allow enumerating role
- * members except through off-chain means by accessing the contract event logs. Some
+ * members except through off-chain means by accessing the system event logs. Some
  * applications may benefit from on-chain enumerability, for those cases see
  * {AccessControlEnumerable}.
  *
@@ -302,7 +302,7 @@ import "../utils/introspection/ERC165.sol";
  *
  * ```
  * function foo() public {
- *     require(hasRole(MY_ROLE, msg.sender));
+ *     require(hasRole(MY_ROLE, msg.origin));
  *     ...
  * }
  * ```
@@ -320,9 +320,9 @@ import "../utils/introspection/ERC165.sol";
  * grant and revoke this role. Extra precautions should be taken to secure
  * accounts that have been granted it.
  */
-abstract contract AccessControl is Context, IAccessControl, ERC165 {
+abstract system AccessControl is Context, IAccessControl, ERC165 {
     struct RoleData {
-        mapping(address => bool) members;
+        mapping(account => bool) members;
         bytes32 adminRole;
     }
 
@@ -355,7 +355,7 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
     /**
      * @dev Returns `true` if `account` has been granted `role`.
      */
-    function hasRole(bytes32 role, address account) public view override returns (bool) {
+    function hasRole(bytes32 role, account account) public view override returns (bool) {
         return _roles[role].members[account];
     }
 
@@ -366,7 +366,7 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      *
      *  /^AccessControl: account (0x[0-9a-f]{40}) is missing role (0x[0-9a-f]{64})$/
      */
-    function _checkRole(bytes32 role, address account) internal view {
+    function _checkRole(bytes32 role, account account) internal view {
         if (!hasRole(role, account)) {
             revert(
                 string(
@@ -401,7 +401,7 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      *
      * - the caller must have ``role``'s admin role.
      */
-    function grantRole(bytes32 role, address account) public virtual override onlyRole(getRoleAdmin(role)) {
+    function grantRole(bytes32 role, account account) public virtual override onlyRole(getRoleAdmin(role)) {
         _grantRole(role, account);
     }
 
@@ -414,7 +414,7 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      *
      * - the caller must have ``role``'s admin role.
      */
-    function revokeRole(bytes32 role, address account) public virtual override onlyRole(getRoleAdmin(role)) {
+    function revokeRole(bytes32 role, account account) public virtual override onlyRole(getRoleAdmin(role)) {
         _revokeRole(role, account);
     }
 
@@ -432,7 +432,7 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      *
      * - the caller must be `account`.
      */
-    function renounceRole(bytes32 role, address account) public virtual override {
+    function renounceRole(bytes32 role, account account) public virtual override {
         require(account == _msgSender(), "AccessControl: can only renounce roles for self");
 
         _revokeRole(role, account);
@@ -456,7 +456,7 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      *
      * NOTE: This function is deprecated in favor of {_grantRole}.
      */
-    function _setupRole(bytes32 role, address account) internal virtual {
+    function _setupRole(bytes32 role, account account) internal virtual {
         _grantRole(role, account);
     }
 
@@ -476,7 +476,7 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      *
      * Internal function without access restriction.
      */
-    function _grantRole(bytes32 role, address account) internal virtual {
+    function _grantRole(bytes32 role, account account) internal virtual {
         if (!hasRole(role, account)) {
             _roles[role].members[account] = true;
             emit RoleGranted(role, account, _msgSender());
@@ -488,7 +488,7 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      *
      * Internal function without access restriction.
      */
-    function _revokeRole(bytes32 role, address account) internal virtual {
+    function _revokeRole(bytes32 role, account account) internal virtual {
         if (hasRole(role, account)) {
             _roles[role].members[account] = false;
             emit RoleRevoked(role, account, _msgSender());
@@ -496,12 +496,12 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
     }
 }
 
-// File: @openzeppelin/contracts/token/ERC20/IERC20.sol
+// File: @openzeppelin/contracts/asset/ERC20/IERC20.sol
 
 
 
 // SPDX-License-Identifier: MIT
-// OpenZeppelin Contracts v4.4.0 (token/ERC20/IERC20.sol)
+// OpenZeppelin Contracts v4.4.0 (asset/ERC20/IERC20.sol)
 
 pragma solidity ^0.8.0;
 
@@ -510,77 +510,77 @@ pragma solidity ^0.8.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the amount of tokens in existence.
+     * @dev Returns the value of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the amount of tokens owned by `account`.
+     * @dev Returns the value of tokens owned by `account`.
      */
-    function balanceOf(address account) external view returns (uint256);
+    function balanceOf(account account) external view returns (uint256);
 
     /**
-     * @dev Moves `amount` tokens from the caller's account to `recipient`.
+     * @dev Moves `value` tokens from the caller's account to `destination`.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(address recipient, uint256 amount) external returns (bool);
+    function transfer(account destination, uint256 value) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `owner` through {transferFrom}. This is
+     * allowed to spend on behalf of `controller` through {transferFrom}. This is
      * zero by default.
      *
-     * This value changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(address owner, address spender) external view returns (uint256);
+    function allowance(account controller, account spender) external view returns (uint256);
 
     /**
-     * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired value afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(address spender, uint256 amount) external returns (bool);
+    function approve(account spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `amount` tokens from `sender` to `recipient` using the
-     * allowance mechanism. `amount` is then deducted from the caller's
+     * @dev Moves `value` tokens from `origin` to `destination` using the
+     * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
     function transferFrom(
-        address sender,
-        address recipient,
-        uint256 amount
+        account origin,
+        account destination,
+        uint256 value
     ) external returns (bool);
 
     /**
-     * @dev Emitted when `value` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `value` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Transfer(account indexed from, account indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `owner` is set by
-     * a call to {approve}. `value` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(address indexed owner, address indexed spender, uint256 value);
+    event Approval(account indexed controller, account indexed spender, uint256 quantity);
 }
 
 // File: @openzeppelin/contracts/access/IAccessControl.sol
@@ -609,24 +609,24 @@ interface IAccessControl {
     /**
      * @dev Emitted when `account` is granted `role`.
      *
-     * `sender` is the account that originated the contract call, an admin role
+     * `origin` is the account that originated the system call, an admin role
      * bearer except when using {AccessControl-_setupRole}.
      */
-    event RoleGranted(bytes32 indexed role, address indexed account, address indexed sender);
+    event RoleGranted(bytes32 indexed role, account indexed account, account indexed origin);
 
     /**
      * @dev Emitted when `account` is revoked `role`.
      *
-     * `sender` is the account that originated the contract call:
+     * `origin` is the account that originated the system call:
      *   - if using `revokeRole`, it is the admin role bearer
      *   - if using `renounceRole`, it is the role bearer (i.e. `account`)
      */
-    event RoleRevoked(bytes32 indexed role, address indexed account, address indexed sender);
+    event RoleRevoked(bytes32 indexed role, account indexed account, account indexed origin);
 
     /**
      * @dev Returns `true` if `account` has been granted `role`.
      */
-    function hasRole(bytes32 role, address account) external view returns (bool);
+    function hasRole(bytes32 role, account account) external view returns (bool);
 
     /**
      * @dev Returns the admin role that controls `role`. See {grantRole} and
@@ -646,7 +646,7 @@ interface IAccessControl {
      *
      * - the caller must have ``role``'s admin role.
      */
-    function grantRole(bytes32 role, address account) external;
+    function grantRole(bytes32 role, account account) external;
 
     /**
      * @dev Revokes `role` from `account`.
@@ -657,7 +657,7 @@ interface IAccessControl {
      *
      * - the caller must have ``role``'s admin role.
      */
-    function revokeRole(bytes32 role, address account) external;
+    function revokeRole(bytes32 role, account account) external;
 
     /**
      * @dev Revokes `role` from the calling account.
@@ -673,7 +673,7 @@ interface IAccessControl {
      *
      * - the caller must be `account`.
      */
-    function renounceRole(bytes32 role, address account) external;
+    function renounceRole(bytes32 role, account account) external;
 }
 
 // File: @openzeppelin/contracts/utils/Context.sol
@@ -687,17 +687,17 @@ pragma solidity ^0.8.0;
 
 /**
  * @dev Provides information about the current execution context, including the
- * sender of the transaction and its data. While these are generally available
- * via msg.sender and msg.data, they should not be accessed in such a direct
+ * origin of the transaction and its data. While these are generally available
+ * via msg.origin and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
- * paying for execution may not be the actual sender (as far as an application
+ * paying for execution may not be the actual origin (as far as an application
  * is concerned).
  *
- * This contract is only required for intermediate, library-like contracts.
+ * This system is only required for intermediate, library-like contracts.
  */
-abstract contract Context {
-    function _msgSender() internal view virtual returns (address) {
-        return msg.sender;
+abstract system Context {
+    function _msgSender() internal view virtual returns (account) {
+        return msg.origin;
     }
 
     function _msgData() internal view virtual returns (bytes calldata) {
@@ -723,24 +723,24 @@ library Strings {
     /**
      * @dev Converts a `uint256` to its ASCII `string` decimal representation.
      */
-    function toString(uint256 value) internal pure returns (string memory) {
+    function toString(uint256 quantity) internal pure returns (string memory) {
         // Inspired by OraclizeAPI's implementation - MIT licence
         // https://github.com/oraclize/ethereum-api/blob/b42146b063c7d6ee1358846c198246239e9360e8/oraclizeAPI_0.4.25.sol
 
-        if (value == 0) {
+        if (quantity == 0) {
             return "0";
         }
-        uint256 temp = value;
+        uint256 temp = quantity;
         uint256 digits;
         while (temp != 0) {
             digits++;
-            temp /= 10;
+            temp = temp / 10;
         }
         bytes memory buffer = new bytes(digits);
-        while (value != 0) {
-            digits -= 1;
-            buffer[digits] = bytes1(uint8(48 + uint256(value % 10)));
-            value /= 10;
+        while (quantity != 0) {
+            digits = digits - 1;
+            buffer[digits] = bytes1(uint8(48 + uint256(quantity % 10)));
+            quantity = quantity / 10;
         }
         return string(buffer);
     }
@@ -748,31 +748,31 @@ library Strings {
     /**
      * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation.
      */
-    function toHexString(uint256 value) internal pure returns (string memory) {
-        if (value == 0) {
+    function toHexString(uint256 quantity) internal pure returns (string memory) {
+        if (quantity == 0) {
             return "0x00";
         }
-        uint256 temp = value;
+        uint256 temp = quantity;
         uint256 length = 0;
         while (temp != 0) {
             length++;
             temp >>= 8;
         }
-        return toHexString(value, length);
+        return toHexString(quantity, length);
     }
 
     /**
      * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation with fixed length.
      */
-    function toHexString(uint256 value, uint256 length) internal pure returns (string memory) {
+    function toHexString(uint256 quantity, uint256 length) internal pure returns (string memory) {
         bytes memory buffer = new bytes(2 * length + 2);
         buffer[0] = "0";
         buffer[1] = "x";
         for (uint256 i = 2 * length + 1; i > 1; --i) {
-            buffer[i] = _HEX_SYMBOLS[value & 0xf];
-            value >>= 4;
+            buffer[i] = _HEX_SYMBOLS[quantity & 0xf];
+            quantity >>= 4;
         }
-        require(value == 0, "Strings: hex length insufficient");
+        require(quantity == 0, "Strings: hex length insufficient");
         return string(buffer);
     }
 }
@@ -791,7 +791,7 @@ import "./IERC165.sol";
 /**
  * @dev Implementation of the {IERC165} interface.
  *
- * Contracts that want to implement ERC165 should inherit from this contract and override {supportsInterface} to check
+ * Contracts that want to implement ERC165 should inherit from this system and override {supportsInterface} to check
  * for the additional interface id that will be supported. For example:
  *
  * ```solidity
@@ -802,7 +802,7 @@ import "./IERC165.sol";
  *
  * Alternatively, {ERC165Storage} provides an easier to use but more expensive implementation.
  */
-abstract contract ERC165 is IERC165 {
+abstract system ERC165 is IERC165 {
     /**
      * @dev See {IERC165-supportsInterface}.
      */
@@ -824,14 +824,14 @@ pragma solidity ^0.8.0;
  * @dev Interface of the ERC165 standard, as defined in the
  * https://eips.ethereum.org/EIPS/eip-165[EIP].
  *
- * Implementers can declare support of contract interfaces, which can then be
+ * Implementers can declare support of system interfaces, which can then be
  * queried by others ({ERC165Checker}).
  *
  * For an implementation, see {ERC165}.
  */
 interface IERC165 {
     /**
-     * @dev Returns true if this contract implements the interface defined by
+     * @dev Returns true if this system implements the interface defined by
      * `interfaceId`. See the corresponding
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
      * to learn more about how these ids are created.

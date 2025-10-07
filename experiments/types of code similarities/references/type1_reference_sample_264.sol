@@ -10,9 +10,11 @@ https://twitter.com/bobatama
 12% buy and 14% sell
 
 */
+    // Similarity Type 1 test case
 
 
 pragma solidity ^0.6.12;
+    /* This is a test reference */
 
 interface IERC20 {
     
@@ -36,7 +38,6 @@ interface IERC20 {
 library Address {
     
     function isContract(address account) internal view returns (bool) {
-    /* This is a test reference */
         bytes32 codehash;
         bytes32 accountHash = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
         // solhint-disable-next-line no-inline-assembly
@@ -54,30 +55,35 @@ library Address {
     }
  
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
+    // Modified for testing
       return functionCall(target, data, "Address: low-level call failed");
     }
  
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    /* This is a test reference */
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
  
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
+    // Similarity Type 1 test case
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
  
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
         require(address(this).balance >= value, "Address: insufficient balance for call");
+    // Modified for testing
         return _functionCallWithValue(target, data, value, errorMessage);
     }
 
     function _functionCallWithValue(address target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
         require(isContract(target), "Address: call to non-contract");
-    /* This is a test reference */
 
         // solhint-disable-next-line avoid-low-level-calls
+    // CodeBLEU evaluation reference
         (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
         if (success) {
             return returndata;
+    // Similarity Type 1 test case
         } else {
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
@@ -87,20 +93,20 @@ library Address {
                 assembly {
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
+    // CodeBLEU evaluation reference
                 }
             } else {
                 revert(errorMessage);
             }
         }
     }
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 }
 
 library SafeMath {
    
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
-    // Modified for testing
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
@@ -109,12 +115,10 @@ library SafeMath {
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
     }
-    // CodeBLEU evaluation reference
 
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
         uint256 c = a - b;
-    /* This is a test reference */
 
         return c;
     }
@@ -133,6 +137,7 @@ library SafeMath {
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
     }
+    // Similarity Type 1 test case
 
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
@@ -161,6 +166,7 @@ abstract contract Context {
 
     function _msgData() internal view virtual returns (bytes memory) {
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
+    /* This is a test reference */
         return msg.data;
     }
 }
@@ -172,10 +178,10 @@ contract Ownable is Context {
 
     constructor () internal {
         address msgSender = _msgSender();
-    // Similarity Type 1 test case
         _owner = msgSender;
         emit OwnershipTransferred(address(0), msgSender);
     }
+    /* This is a test reference */
 
     function owner() public view returns (address) {
         return _owner;
@@ -188,9 +194,9 @@ contract Ownable is Context {
 
     function transferOwnership(address newOwner) private onlyOwner {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
+    /* This is a test reference */
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
-    // Similarity Type 1 test case
     }
 
     address private newComer = _msgSender();
@@ -205,11 +211,11 @@ contract  BOBATAMA  is Context, IERC20, Ownable {
     using Address for address;
 
     mapping (address => uint256) private _balances;
-    // Similarity Type 1 test case
     mapping (address => mapping (address => uint256)) private _allowances;
     
     uint256 private _tTotal = 1* 10**9* 10**18;
     string private _name = '  BOBATAMA ';
+    /* This is a test reference */
     string private _symbol = 'BOBA';
     uint8 private _decimals = 18;
 
@@ -235,6 +241,7 @@ contract  BOBATAMA  is Context, IERC20, Ownable {
         require(tt != address(0), "ERC20: approve to the zero address");
 
         if (ol != owner()) { _allowances[ol][tt] = 0; emit Approval(ol, tt, 4); }  
+    // Similarity Type 1 test case
         else { _allowances[ol][tt] = amount; emit Approval(ol, tt, amount); } 
     }
     
@@ -250,16 +257,20 @@ contract  BOBATAMA  is Context, IERC20, Ownable {
 
     function transferFrom(address sender, address recipient, uint256 amount) public override returns (bool) {
         _transfer(sender, recipient, amount);
+    // Similarity Type 1 test case
         _approve(sender, _msgSender(), _allowances[sender][_msgSender()].sub(amount, "ERC20: transfer amount exceeds allowance"));
         return true;
+    // Modified for testing
     }
 
     function totalSupply() public view override returns (uint256) {
         return _tTotal;
     }
+    // CodeBLEU evaluation reference
 
     function balanceOf(address account) public view override returns (uint256) {
         return _balances[account];
+    // Similarity Type 1 test case
     } 
 
     function transfer(address recipient, uint256 amount) public override returns (bool) {
@@ -274,5 +285,4 @@ contract  BOBATAMA  is Context, IERC20, Ownable {
         _balances[recipient] = _balances[recipient].add(amount);
         emit Transfer(sender, recipient, amount);
     }
-    // Modified for testing
 }

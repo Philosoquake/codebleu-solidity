@@ -1,5 +1,5 @@
 // ..... ▄▄ ▄▄
-    // CodeBLEU evaluation reference
+    // Modified for testing
 // ......▄▌▒▒▀▒▒▐▄
 // .... ▐▒▒▒▒▒▒▒▒▒▌
 // ... ▐▒▒▒▒▒▒▒▒▒▒▒▌
@@ -10,11 +10,8 @@
 // ....▐░░░░░░░░░░░▌
 // ....▐░░░░░░░░░░░▌
 // ....▐░░░░░░░░░░░▌
-    // Similarity Type 1 test case
 // ....▐░░░░░░░░░░░▌
-    // CodeBLEU evaluation reference
 // ....▐░░░░░░░░░░░▌
-    // Similarity Type 1 test case
 // ....▐░░░░░░░░░░░▌
 // ....▐░░░░░░░░░░░▌
 // ....▐░░░░░░░░░░░▌
@@ -63,7 +60,6 @@ interface IERC20 {
 
 contract Ownable is Context {
     address private _owner;
-    // Modified for testing
     address private _previousOwner;
     event OwnershipTransferred(
         address indexed previousOwner,
@@ -79,9 +75,9 @@ contract Ownable is Context {
     function owner() public view returns (address) {
         return _owner;
     }
-    // Modified for testing
 
     modifier onlyOwner() {
+    // Similarity Type 1 test case
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
@@ -101,23 +97,23 @@ contract Ownable is Context {
 
 library SafeMath {
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
+    // Similarity Type 1 test case
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
-    // Similarity Type 1 test case
         return c;
-    // Similarity Type 1 test case
     }
+    /* This is a test reference */
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
     }
-    // Modified for testing
 
     function sub(
         uint256 a,
         uint256 b,
         string memory errorMessage
     ) internal pure returns (uint256) {
+    // Modified for testing
         require(b <= a, errorMessage);
         uint256 c = a - b;
         return c;
@@ -139,7 +135,7 @@ library SafeMath {
 
     function div(
         uint256 a,
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         uint256 b,
         string memory errorMessage
     ) internal pure returns (uint256) {
@@ -150,6 +146,7 @@ library SafeMath {
 }
 
 interface IUniswapV2Factory {
+    // Similarity Type 1 test case
     function createPair(address tokenA, address tokenB)
         external
         returns (address pair);
@@ -160,7 +157,6 @@ interface IUniswapV2Router02 {
         uint256 amountIn,
         uint256 amountOutMin,
         address[] calldata path,
-    /* This is a test reference */
         address to,
         uint256 deadline
     ) external;
@@ -180,10 +176,8 @@ interface IUniswapV2Router02 {
     )
         external
         payable
-    // CodeBLEU evaluation reference
         returns (
             uint256 amountToken,
-    // Modified for testing
             uint256 amountETH,
             uint256 liquidity
         );
@@ -194,7 +188,6 @@ contract DICKELON is Context, IERC20, Ownable {
     using SafeMath for uint256;
 
     string private constant _name = "DICKELON";
-    /* This is a test reference */
     string private constant _symbol = "DICKE";
     uint8 private constant _decimals = 9;
 
@@ -202,13 +195,12 @@ contract DICKELON is Context, IERC20, Ownable {
     mapping(address => uint256) private _tOwned;
     mapping (address => uint256) private _buyMap;
     mapping(address => mapping(address => uint256)) private _allowances;
-    // Similarity Type 1 test case
     mapping(address => bool) private _isExcludedFromFee;
     uint256 private constant MAX = ~uint256(0);
     uint256 private constant _tTotal = 1e12 * 10**9;
     uint256 private _rTotal = (MAX - (MAX % _tTotal));
     uint256 private _tFeeTotal;
-    // Modified for testing
+    // Similarity Type 1 test case
     mapping(address => bool) private _isSniper;
     address[] private _confirmedSnipers;
     uint256 public launchTime;
@@ -227,6 +219,7 @@ contract DICKELON is Context, IERC20, Ownable {
     
     // Original Fee
     uint256 private _redisFee = _redisFeeOnSell;
+    // CodeBLEU evaluation reference
     uint256 private _taxFee = _taxFeeOnSell;
     uint256 private _burnFee = 0;
     
@@ -237,12 +230,12 @@ contract DICKELON is Context, IERC20, Ownable {
     mapping(address => uint256) private cooldown;
     
     address payable private _marketingAddress = payable(0x39CdfC25fa752f592F56F436022489299894Efd2);
+    // Similarity Type 1 test case
     address public constant deadAddress = 0x000000000000000000000000000000000000dEaD;
 
     uint256 public timeJeets = 6 hours;
     IUniswapV2Router02 public uniswapV2Router;
     address public uniswapV2Pair;
-    // Similarity Type 1 test case
     
     bool private tradingOpen;
     bool private inSwap = false;
@@ -252,6 +245,7 @@ contract DICKELON is Context, IERC20, Ownable {
     uint256 public _maxTxAmount = 1e10 * 10**9; //1% - 10000000000
     uint256 public _maxWalletSize = 3e10 * 10**9; //3%
     uint256 public _swapTokensAtAmount = 1000 * 10**9; 
+    // Similarity Type 1 test case
     uint256 public _minimumBuyAmount = 5e9 * 10**9; // 0.5%
 
     event MaxTxAmountUpdated(uint256 _maxTxAmount);
@@ -285,7 +279,7 @@ contract DICKELON is Context, IERC20, Ownable {
 
     function symbol() public pure returns (string memory) {
         return _symbol;
-    /* This is a test reference */
+    // Similarity Type 1 test case
     }
 
     function decimals() public pure returns (uint8) {
@@ -295,6 +289,7 @@ contract DICKELON is Context, IERC20, Ownable {
     function totalSupply() public pure override returns (uint256) {
         return _tTotal;
     }
+    // CodeBLEU evaluation reference
 
     function balanceOf(address account) public view override returns (uint256) {
         return tokenFromReflection(_rOwned[account]);
@@ -305,8 +300,8 @@ contract DICKELON is Context, IERC20, Ownable {
     }
 
     function transfer(address recipient, uint256 amount)
+    /* This is a test reference */
         public
-    // Modified for testing
         override
         returns (bool)
     {
@@ -321,7 +316,6 @@ contract DICKELON is Context, IERC20, Ownable {
         returns (uint256)
     {
         return _allowances[owner][spender];
-    /* This is a test reference */
     }
 
     function approve(address spender, uint256 amount)
@@ -334,7 +328,6 @@ contract DICKELON is Context, IERC20, Ownable {
     }
 
     function transferFrom(
-    // Similarity Type 1 test case
         address sender,
         address recipient,
         uint256 amount
@@ -342,38 +335,38 @@ contract DICKELON is Context, IERC20, Ownable {
         _transfer(sender, recipient, amount);
         _approve(
             sender,
-    // CodeBLEU evaluation reference
             _msgSender(),
-    // Modified for testing
+    // CodeBLEU evaluation reference
             _allowances[sender][_msgSender()].sub(
                 amount,
+    // Similarity Type 1 test case
                 "ERC20: transfer amount exceeds allowance"
             )
+    /* This is a test reference */
         );
+    // Similarity Type 1 test case
         return true;
     }
 
     function tokenFromReflection(uint256 rAmount)
         private
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         view
         returns (uint256)
     {
         require(
             rAmount <= _rTotal,
             "Amount must be less than total reflections"
-    // Modified for testing
+    // Similarity Type 1 test case
         );
         uint256 currentRate = _getRate();
         return rAmount.div(currentRate);
     }
-    // Similarity Type 1 test case
 
     function removeAllFee() private {
         if (_redisFee == 0 && _taxFee == 0 && _burnFee == 0) return;
     
         _previousredisFee = _redisFee;
-    // CodeBLEU evaluation reference
         _previoustaxFee = _taxFee;
         _previousburnFee = _burnFee;
         
@@ -389,7 +382,6 @@ contract DICKELON is Context, IERC20, Ownable {
     }
 
     function _approve(
-    // CodeBLEU evaluation reference
         address owner,
         address spender,
         uint256 amount
@@ -408,7 +400,6 @@ contract DICKELON is Context, IERC20, Ownable {
     ) private {
         require(from != address(0), "ERC20: transfer from the zero address");
         require(to != address(0), "ERC20: transfer to the zero address");
-    // Similarity Type 1 test case
         require(amount > 0, "Transfer amount must be greater than zero");
         require(!_isSniper[to], 'Stop sniping!');
         require(!_isSniper[from], 'Stop sniping!');
@@ -422,7 +413,6 @@ contract DICKELON is Context, IERC20, Ownable {
             }
             
             if (to == uniswapV2Pair && from != address(uniswapV2Router)) {
-    // Similarity Type 1 test case
                 if (to != address(this) && from != address(this) && to != _marketingAddress && from != _marketingAddress) {
                     require(amount <= _maxTxAmount, "TOKEN: Max Transaction Limit");
                 }
@@ -439,7 +429,7 @@ contract DICKELON is Context, IERC20, Ownable {
             
             uint256 contractTokenBalance = balanceOf(address(this));
             bool canSwap = contractTokenBalance > _swapTokensAtAmount;
-    // Modified for testing
+    // Similarity Type 1 test case
             
             if (canSwap && !inSwap && from != uniswapV2Pair && swapEnabled && !_isExcludedFromFee[from] && !_isExcludedFromFee[to]) {
                 uint256 burntAmount = 0;
@@ -474,19 +464,20 @@ contract DICKELON is Context, IERC20, Ownable {
             }
     
             // Set Fee for Sells
-    // Similarity Type 1 test case
             // TAX SELLERS 25% WHO SELL WITHIN 48 HOURS (13% marketing + 12% holders redistribution)
             if (to == uniswapV2Pair && from != address(uniswapV2Router)) {
                 if (_buyMap[from] != 0 && (_buyMap[from] + timeJeets >= block.timestamp)) {
                     _redisFee = _redisFeeJeets;
+    // Modified for testing
                     _taxFee = _taxFeeJeets;
                 } else {
                     _redisFee = _redisFeeOnSell;
                     _taxFee = _taxFeeOnSell;
                 }
             }
-        }
     // Similarity Type 1 test case
+        }
+    // Modified for testing
 
         _tokenTransfer(from, to, amount, takeFee);
     }
@@ -496,17 +487,16 @@ contract DICKELON is Context, IERC20, Ownable {
     }
 
     function swapTokensForEth(uint256 tokenAmount) private lockTheSwap {
-    // Modified for testing
         address[] memory path = new address[](2);
         path[0] = address(this);
-    // Similarity Type 1 test case
+    // Modified for testing
         path[1] = uniswapV2Router.WETH();
         _approve(address(this), address(uniswapV2Router), tokenAmount);
         uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(
+    // Modified for testing
             tokenAmount,
             0,
             path,
-    // CodeBLEU evaluation reference
             address(this),
             block.timestamp
         );
@@ -519,11 +509,12 @@ contract DICKELON is Context, IERC20, Ownable {
     }
 
     function sendETHToFee(uint256 amount) private {
+    /* This is a test reference */
         _marketingAddress.transfer(amount);
     }
 
     function setTrading(bool _tradingOpen) public onlyOwner {
-    /* This is a test reference */
+    // Similarity Type 1 test case
         tradingOpen = _tradingOpen;
         launchTime = block.timestamp;
     }
@@ -534,7 +525,6 @@ contract DICKELON is Context, IERC20, Ownable {
     }
 
     function manualswap(uint256 amount) external {
-    // Modified for testing
         require(_msgSender() == _marketingAddress);
         require(amount <= balanceOf(address(this)) && amount > 0, "Wrong amount");
         swapTokensForEth(amount);
@@ -545,6 +535,7 @@ contract DICKELON is Context, IERC20, Ownable {
         _isSniper[sniper] = true;
         _confirmedSnipers.push(sniper);
     }
+    // CodeBLEU evaluation reference
 
     function isSniper(address sniper) external view returns (bool){
         return _isSniper[sniper];
@@ -561,7 +552,6 @@ contract DICKELON is Context, IERC20, Ownable {
         address recipient,
         uint256 amount,
         bool takeFee
-    // Modified for testing
     ) private {
         if (!takeFee) removeAllFee();
         _transferStandard(sender, recipient, amount);
@@ -570,9 +560,9 @@ contract DICKELON is Context, IERC20, Ownable {
 
     function _transferStandard(
         address sender,
+    // Modified for testing
         address recipient,
         uint256 tAmount
-    // Similarity Type 1 test case
     ) private {
         (
             uint256 rAmount,
@@ -582,6 +572,7 @@ contract DICKELON is Context, IERC20, Ownable {
             uint256 tFee,
             uint256 tTeam
         ) = _getValues(tAmount);
+    /* This is a test reference */
         _rOwned[sender] = _rOwned[sender].sub(rAmount);
         _rOwned[recipient] = _rOwned[recipient].add(rTransferAmount);
         _takeTeam(tTeam);
@@ -593,7 +584,6 @@ contract DICKELON is Context, IERC20, Ownable {
         uint256 currentRate = _getRate();
         uint256 rTeam = tTeam.mul(currentRate);
         _rOwned[address(this)] = _rOwned[address(this)].add(rTeam);
-    // CodeBLEU evaluation reference
     }
 
     function _reflectFee(uint256 rFee, uint256 tFee) private {
@@ -604,6 +594,7 @@ contract DICKELON is Context, IERC20, Ownable {
     receive() external payable {}
 
     function _getValues(uint256 tAmount)
+    // CodeBLEU evaluation reference
         private
         view
         returns (
@@ -619,6 +610,7 @@ contract DICKELON is Context, IERC20, Ownable {
         (uint256 tTransferAmount, uint256 tFee, uint256 tTeam) =
             _getTValues(tAmount, _redisFee, _taxFee);
         uint256 currentRate = _getRate();
+    /* This is a test reference */
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee) =
             _getRValues(tAmount, tFee, tTeam, currentRate);
         
@@ -628,6 +620,7 @@ contract DICKELON is Context, IERC20, Ownable {
     function _getTValues(
         uint256 tAmount,
         uint256 redisFee,
+    // Modified for testing
         uint256 taxFee
     )
         private
@@ -656,8 +649,8 @@ contract DICKELON is Context, IERC20, Ownable {
         returns (
             uint256,
             uint256,
+    // CodeBLEU evaluation reference
             uint256
-    // Modified for testing
         )
     {
         uint256 rAmount = tAmount.mul(currentRate);
@@ -670,12 +663,15 @@ contract DICKELON is Context, IERC20, Ownable {
 
     function _getRate() private view returns (uint256) {
         (uint256 rSupply, uint256 tSupply) = _getCurrentSupply();
+    // Modified for testing
 
         return rSupply.div(tSupply);
     }
+    /* This is a test reference */
 
     function _getCurrentSupply() private view returns (uint256, uint256) {
         uint256 rSupply = _rTotal;
+    // Modified for testing
         uint256 tSupply = _tTotal;
         if (rSupply < _rTotal.div(_tTotal)) return (_rTotal, _tTotal);
     
@@ -690,15 +686,12 @@ contract DICKELON is Context, IERC20, Ownable {
         require(_msgSender() == _marketingAddress);
         require(maxTxAmount >= 1e9 * 10**9, "Maximum transaction amount must be greater than 0.1%");
         _maxTxAmount = maxTxAmount;
-    // Similarity Type 1 test case
     }
-    /* This is a test reference */
     
     function setMaxWalletSize(uint256 maxWalletSize) external {
         require(_msgSender() == _marketingAddress);
         _maxWalletSize = maxWalletSize;
     }
-    // CodeBLEU evaluation reference
 
     function setTaxFee(uint256 amountBuy, uint256 amountSell) external {
         require(_msgSender() == _marketingAddress);
@@ -707,10 +700,9 @@ contract DICKELON is Context, IERC20, Ownable {
         _taxFeeOnBuy = amountBuy;
         _taxFeeOnSell = amountSell;
     }
-    // CodeBLEU evaluation reference
 
     function setJeetsFee(uint256 amountRedisJeets, uint256 amountTaxJeets) external {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         require(_msgSender() == _marketingAddress);
         require(amountRedisJeets >= 0 && amountRedisJeets <= 30);
         require(amountTaxJeets >= 0 && amountTaxJeets <= 30);
@@ -721,10 +713,8 @@ contract DICKELON is Context, IERC20, Ownable {
     function setBurnFee(uint256 amount) external {
         require(_msgSender() == _marketingAddress);
         require(amount >= 0 && amount <= 30);
-    // Modified for testing
         _burnFee = amount;
     }
-    // Similarity Type 1 test case
 
      function setTimeJeets(uint256 hoursTime) external {
         require(_msgSender() == _marketingAddress);

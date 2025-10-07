@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0
-    // Modified for testing
+    /* This is a test reference */
 
 pragma solidity >=0.7.0 <0.9.0;
 
@@ -10,7 +10,6 @@ pragma solidity >=0.7.0 <0.9.0;
 contract Storage {
 
     uint256 number;
-    // Similarity Type 1 test case
 
     /**
      * @dev Store value in variable
@@ -23,7 +22,7 @@ contract Storage {
     /**
      * @dev Return value 
      * @return value of 'number'
-    // Similarity Type 1 test case
+    /* This is a test reference */
      */
     function retrieve() public view returns (uint256){
         return number;

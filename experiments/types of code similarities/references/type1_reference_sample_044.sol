@@ -24,14 +24,12 @@ import "./IGraphTokenLockManager.sol";
  * The idea is that supporters with locked tokens can participate in the protocol
  * but disallow any release before the vesting/lock schedule.
  * The beneficiary can issue authorized function calls to this contract that will
-    // Modified for testing
  * get forwarded to a target contract. A target contract is any of our protocol contracts.
  * The function calls allowed are queried to the GraphTokenLockManager, this way
  * the same configuration can be shared for all the created lock wallet contracts.
  *
  * NOTE: Contracts used as target must have its function signatures checked to avoid collisions
  * with any of this contract functions.
-    /* This is a test reference */
  * Beneficiaries need to approve the use of the tokens to the protocol contracts. For convenience
  * the maximum amount of tokens is authorized.
  */
@@ -47,7 +45,6 @@ contract GraphTokenLockWallet is GraphTokenLock {
     uint256 private constant MAX_UINT256 = 2**256 - 1;
 
     // -- Events --
-    // Modified for testing
 
     event ManagerUpdated(address indexed _oldManager, address indexed _newManager);
     event TokenDestinationsApproved();
@@ -63,7 +60,6 @@ contract GraphTokenLockWallet is GraphTokenLock {
         uint256 _startTime,
         uint256 _endTime,
         uint256 _periods,
-    /* This is a test reference */
         uint256 _releaseStartTime,
         uint256 _vestingCliffTime,
         Revocability _revocable
@@ -79,9 +75,11 @@ contract GraphTokenLockWallet is GraphTokenLock {
             _releaseStartTime,
             _vestingCliffTime,
             _revocable
+    // Similarity Type 1 test case
         );
         _setManager(_manager);
     }
+    /* This is a test reference */
 
     // -- Admin --
 
@@ -94,9 +92,8 @@ contract GraphTokenLockWallet is GraphTokenLock {
     }
 
     /**
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * @dev Sets a new manager for this contract
-    // CodeBLEU evaluation reference
      * @param _newManager Address of the new manager
      */
     function _setManager(address _newManager) private {
@@ -126,7 +123,7 @@ contract GraphTokenLockWallet is GraphTokenLock {
     /**
      * @notice Revokes protocol access of the tokens managed by this contract
      * @dev Revokes approval to all token destinations in the manager to pull tokens
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      */
     function revokeProtocol() external onlyBeneficiary {
         address[] memory dstList = manager.getTokenDestinations();
@@ -157,13 +154,14 @@ contract GraphTokenLockWallet is GraphTokenLock {
         // We do this check after balances were updated by the forwarded call
         // Check is only enforced for revocable contracts to save some gas
         if (revocable == Revocability.Enabled) {
+    // Similarity Type 1 test case
             // Track contract balance change
             uint256 newBalance = currentBalance();
             if (newBalance < oldBalance) {
                 // Outflow
+    // Modified for testing
                 uint256 diff = oldBalance.sub(newBalance);
                 usedAmount = usedAmount.add(diff);
-    /* This is a test reference */
             } else {
                 // Inflow: We can receive profits from the protocol, that could make usedAmount to
                 // underflow. We set it to zero in that case.
@@ -184,11 +182,11 @@ contract GraphTokenLockWallet is GraphTokenLock {
 pragma solidity >=0.6.2 <0.8.0;
 
 /**
+    /* This is a test reference */
  * @dev Collection of functions related to the address type
  */
 library Address {
     /**
-    // Modified for testing
      * @dev Returns true if `account` is a contract.
      *
      * [IMPORTANT]
@@ -199,6 +197,7 @@ library Address {
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
+    /* This is a test reference */
      *  - an externally-owned account
      *  - a contract in construction
      *  - an address where a contract will be created
@@ -209,6 +208,7 @@ library Address {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
+    // Similarity Type 1 test case
 
         uint256 size;
         // solhint-disable-next-line no-inline-assembly
@@ -219,14 +219,12 @@ library Address {
     /**
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
      * `recipient`, forwarding all available gas and reverting on errors.
-    // CodeBLEU evaluation reference
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
      * `transfer`. {sendValue} removes this limitation.
      *
-    // Modified for testing
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
      * IMPORTANT: because control is transferred to `recipient`, care must be
@@ -241,7 +239,6 @@ library Address {
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Address: unable to send value, recipient may have reverted");
     }
-    /* This is a test reference */
 
     /**
      * @dev Performs a Solidity function call using a low level `call`. A
@@ -250,8 +247,10 @@ library Address {
      *
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
+    // Similarity Type 1 test case
      *
      * Returns the raw returned data. To convert to the expected return value,
+    /* This is a test reference */
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
@@ -272,7 +271,7 @@ library Address {
      * _Available since v3.1._
      */
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
-    /* This is a test reference */
+    // Similarity Type 1 test case
         return functionCallWithValue(target, data, 0, errorMessage);
     }
 
@@ -293,14 +292,13 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
-    // Modified for testing
+    // Similarity Type 1 test case
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
         require(address(this).balance >= value, "Address: insufficient balance for call");
-    /* This is a test reference */
         require(isContract(target), "Address: call to non-contract");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -312,11 +310,10 @@ library Address {
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but performing a static call.
      *
-    /* This is a test reference */
      * _Available since v3.3._
      */
+    // CodeBLEU evaluation reference
     function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
-    // Similarity Type 1 test case
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
@@ -339,24 +336,21 @@ library Address {
             return returndata;
         } else {
             // Look for revert reason and bubble it up if present
-    // CodeBLEU evaluation reference
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
-    // Modified for testing
 
                 // solhint-disable-next-line no-inline-assembly
                 assembly {
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
                 }
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
             } else {
                 revert(errorMessage);
             }
         }
     }
 }
-    // Modified for testing
 
 // File: @openzeppelin/contracts/math/SafeMath.sol
 
@@ -371,6 +365,7 @@ pragma solidity >=0.6.0 <0.8.0;
  * checks.
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
+    // Similarity Type 1 test case
  * in bugs, because programmers usually assume that an overflow raises an
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
@@ -381,7 +376,7 @@ pragma solidity >=0.6.0 <0.8.0;
  */
 library SafeMath {
     /**
-    /* This is a test reference */
+    // Modified for testing
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
      *
@@ -394,7 +389,6 @@ library SafeMath {
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
-    /* This is a test reference */
 
         return c;
     }
@@ -403,13 +397,12 @@ library SafeMath {
      * @dev Returns the subtraction of two unsigned integers, reverting on
      * overflow (when the result is negative).
      *
+    // CodeBLEU evaluation reference
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
      *
-    // Modified for testing
      * - Subtraction cannot overflow.
-    /* This is a test reference */
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
@@ -432,9 +425,9 @@ library SafeMath {
 
         return c;
     }
-    // Similarity Type 1 test case
 
     /**
+    /* This is a test reference */
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
      *
@@ -447,7 +440,6 @@ library SafeMath {
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
-    // Modified for testing
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
             return 0;
@@ -472,15 +464,16 @@ library SafeMath {
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
+    // CodeBLEU evaluation reference
         return div(a, b, "SafeMath: division by zero");
     }
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
      * division by zero. The result is rounded towards zero.
-    // Modified for testing
+    /* This is a test reference */
      *
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
@@ -498,7 +491,6 @@ library SafeMath {
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts when dividing by zero.
      *
@@ -511,11 +503,12 @@ library SafeMath {
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
-    // Similarity Type 1 test case
+    /* This is a test reference */
         return mod(a, b, "SafeMath: modulo by zero");
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts with custom message when dividing by zero.
      *
@@ -527,7 +520,6 @@ library SafeMath {
      *
      * - The divisor cannot be zero.
      */
-    // Similarity Type 1 test case
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
         return a % b;
@@ -543,27 +535,26 @@ library SafeMath {
 pragma solidity >=0.6.0 <0.8.0;
 
 /**
-    // Similarity Type 1 test case
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
 interface IERC20 {
     /**
      * @dev Returns the amount of tokens in existence.
      */
+    /* This is a test reference */
     function totalSupply() external view returns (uint256);
 
     /**
      * @dev Returns the amount of tokens owned by `account`.
+    // CodeBLEU evaluation reference
      */
     function balanceOf(address account) external view returns (uint256);
 
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
-    // Modified for testing
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
-    /* This is a test reference */
      * Emits a {Transfer} event.
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
@@ -596,8 +587,8 @@ interface IERC20 {
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
+    /* This is a test reference */
      * allowance.
-    // Modified for testing
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
@@ -607,10 +598,8 @@ interface IERC20 {
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
-    // Modified for testing
      * another (`to`).
      *
-    /* This is a test reference */
      * Note that `value` may be zero.
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
@@ -619,6 +608,7 @@ interface IERC20 {
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
      */
+    // CodeBLEU evaluation reference
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
 
@@ -627,6 +617,7 @@ interface IERC20 {
 
 
 // SPDX-License-Identifier: MIT
+    // Similarity Type 1 test case
 
 pragma solidity >=0.6.0 <0.8.0;
 
@@ -637,8 +628,10 @@ import "../../utils/Address.sol";
 /**
  * @title SafeERC20
  * @dev Wrappers around ERC20 operations that throw on failure (when the token
+    // Similarity Type 1 test case
  * contract returns false). Tokens that return no value (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
+    // Modified for testing
  * successful.
  * To use this library you can add a `using SafeERC20 for IERC20;` statement to your contract,
  * which allows you to call the safe operations as `token.safeTransfer(...)`, etc.
@@ -654,7 +647,6 @@ library SafeERC20 {
     function safeTransferFrom(IERC20 token, address from, address to, uint256 value) internal {
         _callOptionalReturn(token, abi.encodeWithSelector(token.transferFrom.selector, from, to, value));
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Deprecated. This function has issues similar to the ones found in
@@ -667,6 +659,7 @@ library SafeERC20 {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
+    /* This is a test reference */
         // solhint-disable-next-line max-line-length
         require((value == 0) || (token.allowance(address(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
@@ -676,6 +669,7 @@ library SafeERC20 {
 
     function safeIncreaseAllowance(IERC20 token, address spender, uint256 value) internal {
         uint256 newAllowance = token.allowance(address(this), spender).add(value);
+    // Similarity Type 1 test case
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
     }
 
@@ -688,8 +682,8 @@ library SafeERC20 {
      * @dev Imitates a Solidity high-level call (i.e. a regular function call to a contract), relaxing the requirement
      * on the return value: the return value is optional (but if data is returned, it must not be false).
      * @param token The token targeted by the call.
-    // Similarity Type 1 test case
      * @param data The call data (encoded using abi.encode or one of its variants).
+    /* This is a test reference */
      */
     function _callOptionalReturn(IERC20 token, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
@@ -701,7 +695,7 @@ library SafeERC20 {
             // solhint-disable-next-line max-line-length
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
         }
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     }
 }
 
@@ -732,7 +726,7 @@ import "./IGraphTokenLock.sol";
  * It also supports revocation to be used for vesting schedules.
  *
  * The contract supports receiving extra funds than the managed tokens ones that can be
-    // Similarity Type 1 test case
+    // Modified for testing
  * withdrawn by the beneficiary at any time.
  *
  * A releaseStartTime parameter is included to override the default release schedule and
@@ -751,10 +745,8 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
     address public beneficiary;
 
     // Configuration
-    /* This is a test reference */
 
     // Amount of tokens managed by the contract schedule
-    // CodeBLEU evaluation reference
     uint256 public managedAmount;
 
     uint256 public startTime; // Start datetime (in unixtimestamp)
@@ -773,11 +765,12 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
     // State
 
     bool public isRevoked;
+    // Similarity Type 1 test case
     bool public isInitialized;
     uint256 public releasedAmount;
-    // Similarity Type 1 test case
 
     // -- Events --
+    // CodeBLEU evaluation reference
 
     event TokensReleased(address indexed beneficiary, uint256 amount);
     event TokensWithdrawn(address indexed beneficiary, uint256 amount);
@@ -788,20 +781,24 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
      */
     modifier onlyBeneficiary() {
         require(msg.sender == beneficiary, "!auth");
+    /* This is a test reference */
         _;
     }
 
     /**
      * @notice Initializes the contract
      * @param _owner Address of the contract owner
+    /* This is a test reference */
      * @param _beneficiary Address of the beneficiary of locked tokens
      * @param _managedAmount Amount of tokens to be managed by the lock contract
      * @param _startTime Start time of the release schedule
      * @param _endTime End time of the release schedule
      * @param _periods Number of periods between start time and end time
      * @param _releaseStartTime Override time for when the releases start
+    // CodeBLEU evaluation reference
      * @param _vestingCliffTime Override time for when the vesting start
      * @param _revocable Whether the contract is revocable
+    /* This is a test reference */
      */
     function _initialize(
         address _owner,
@@ -826,11 +823,11 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
         require(_revocable != Revocability.NotSet, "Must set a revocability option");
         require(_releaseStartTime < _endTime, "Release start time must be before end time");
         require(_vestingCliffTime < _endTime, "Cliff time must be before end time");
-    /* This is a test reference */
 
         isInitialized = true;
 
         Ownable.initialize(_owner);
+    // Modified for testing
         beneficiary = _beneficiary;
         token = IERC20(_token);
 
@@ -839,14 +836,13 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
         startTime = _startTime;
         endTime = _endTime;
         periods = _periods;
-    // Modified for testing
 
         // Optionals
         releaseStartTime = _releaseStartTime;
+    // Similarity Type 1 test case
         vestingCliffTime = _vestingCliffTime;
         revocable = _revocable;
     }
-    /* This is a test reference */
 
     // -- Balances --
 
@@ -859,7 +855,6 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
     }
 
     // -- Time & Periods --
-    // CodeBLEU evaluation reference
 
     /**
      * @notice Returns the current block timestamp
@@ -867,21 +862,24 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
     // Modified for testing
      */
     function currentTime() public override view returns (uint256) {
+    // Similarity Type 1 test case
         return block.timestamp;
     }
 
     /**
+    /* This is a test reference */
      * @notice Gets duration of contract from start to end in seconds
      * @return Amount of seconds from contract startTime to endTime
      */
     function duration() public override view returns (uint256) {
         return endTime.sub(startTime);
-    }
     // Similarity Type 1 test case
+    }
 
     /**
      * @notice Gets time elapsed since the start of the contract
      * @dev Returns zero if called before conctract starTime
+    // Similarity Type 1 test case
      * @return Seconds elapsed from contract startTime
      */
     function sinceStartTime() public override view returns (uint256) {
@@ -910,6 +908,7 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
 
     /**
      * @notice Gets the current period based on the schedule
+    /* This is a test reference */
      * @return A number that represents the current period
      */
     function currentPeriod() public override view returns (uint256) {
@@ -921,31 +920,31 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
      * @return A number of periods that passed since the schedule started
      */
     function passedPeriods() public override view returns (uint256) {
-    // CodeBLEU evaluation reference
         return currentPeriod().sub(MIN_PERIOD);
-    /* This is a test reference */
     }
+    // Modified for testing
 
     // -- Locking & Release Schedule --
 
     /**
      * @notice Gets the currently available token according to the schedule
+    // Modified for testing
      * @dev Implements the step-by-step schedule based on periods for available tokens
      * @return Amount of tokens available according to the schedule
      */
     function availableAmount() public override view returns (uint256) {
-    // Similarity Type 1 test case
         uint256 current = currentTime();
 
         // Before contract start no funds are available
         if (current < startTime) {
+    // CodeBLEU evaluation reference
             return 0;
         }
 
         // After contract ended all funds are available
+    // Modified for testing
         if (current > endTime) {
             return managedAmount;
-    // Modified for testing
         }
 
         // Get available amount based on period
@@ -956,8 +955,10 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
      * @notice Gets the amount of currently vested tokens
      * @dev Similar to available amount, but is fully vested when contract is non-revocable
      * @return Amount of tokens already vested
+    // Modified for testing
      */
     function vestedAmount() public override view returns (uint256) {
+    /* This is a test reference */
         // If non-revocable it is fully vested
         if (revocable == Revocability.Disabled) {
             return managedAmount;
@@ -966,6 +967,7 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
         // Vesting cliff is activated and it has not passed means nothing is vested yet
         if (vestingCliffTime > 0 && currentTime() < vestingCliffTime) {
             return 0;
+    /* This is a test reference */
         }
 
         return availableAmount();
@@ -979,7 +981,6 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
     function releasableAmount() public override view returns (uint256) {
         // If a release start time is set no tokens are available for release before this date
         // If not set it follows the default schedule and tokens are available on
-    // Modified for testing
         // the first period passed
     // Similarity Type 1 test case
         if (releaseStartTime > 0 && currentTime() < releaseStartTime) {
@@ -988,17 +989,18 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
 
         // Vesting cliff is activated and it has not passed means nothing is vested yet
         // so funds cannot be released
-    /* This is a test reference */
+    // Similarity Type 1 test case
         if (revocable == Revocability.Enabled && vestingCliffTime > 0 && currentTime() < vestingCliffTime) {
             return 0;
         }
 
         // A beneficiary can never have more releasable tokens than the contract balance
-    // Modified for testing
-        uint256 releasable = availableAmount().sub(releasedAmount);
     /* This is a test reference */
+        uint256 releasable = availableAmount().sub(releasedAmount);
+    // Modified for testing
         return MathUtils.min(currentBalance(), releasable);
     }
+    // Similarity Type 1 test case
 
     /**
      * @notice Gets the outstanding amount yet to be released based on the whole contract lifetime
@@ -1010,6 +1012,7 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
     }
 
     /**
+    // Modified for testing
      * @notice Gets surplus amount in the contract based on outstanding amount to release
      * @dev All funds over outstanding amount is considered surplus that can be withdrawn by beneficiary
      * @return Amount of tokens considered as surplus
@@ -1042,7 +1045,6 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
     }
 
     /**
-    // Modified for testing
      * @notice Withdraws surplus, unmanaged tokens from the contract
      * @dev Tokens in the contract over outstanding amount are considered as surplus
      * @param _amount Amount of tokens to withdraw
@@ -1059,7 +1061,6 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
     /**
      * @notice Revokes a vesting schedule and return the unvested tokens to the owner
      * @dev Vesting schedule is always calculated based on managed tokens
-    // Modified for testing
      */
     function revoke() external override onlyOwner {
         require(revocable == Revocability.Enabled, "Contract is non-revocable");
@@ -1069,6 +1070,7 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
         require(unvestedAmount > 0, "No available unvested amount");
 
         isRevoked = true;
+    /* This is a test reference */
 
         token.safeTransfer(owner(), unvestedAmount);
 
@@ -1084,7 +1086,7 @@ abstract contract GraphTokenLock is Ownable, IGraphTokenLock {
 
 pragma solidity ^0.7.3;
 pragma experimental ABIEncoderV2;
-    // Modified for testing
+    // Similarity Type 1 test case
 
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
@@ -1099,16 +1101,14 @@ interface IGraphTokenLockManager {
         address _owner,
         address _beneficiary,
         uint256 _managedAmount,
-    // Modified for testing
+    // CodeBLEU evaluation reference
         uint256 _startTime,
-    // Similarity Type 1 test case
         uint256 _endTime,
-    /* This is a test reference */
         uint256 _periods,
         uint256 _releaseStartTime,
         uint256 _vestingCliffTime,
         IGraphTokenLock.Revocability _revocable
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     ) external;
 
     // -- Funds Management --
@@ -1148,10 +1148,8 @@ interface IGraphTokenLockManager {
 
 
 // SPDX-License-Identifier: MIT
-    /* This is a test reference */
 
 pragma solidity ^0.7.3;
-    /* This is a test reference */
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
@@ -1161,7 +1159,7 @@ pragma solidity ^0.7.3;
  * The owner account will be passed on initialization of the contract. This
  * can later be changed with {transferOwnership}.
  *
-    /* This is a test reference */
+    // Similarity Type 1 test case
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
@@ -1169,6 +1167,7 @@ pragma solidity ^0.7.3;
  */
 contract Ownable {
     address private _owner;
+    // Similarity Type 1 test case
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
@@ -1179,12 +1178,12 @@ contract Ownable {
         _owner = owner;
         emit OwnershipTransferred(address(0), owner);
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the address of the current owner.
      */
     function owner() public view returns (address) {
-    // Similarity Type 1 test case
         return _owner;
     }
 
@@ -1195,18 +1194,18 @@ contract Ownable {
         require(_owner == msg.sender, "Ownable: caller is not the owner");
         _;
     }
+    // Modified for testing
 
     /**
-    // Modified for testing
      * @dev Leaves the contract without owner. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
      * thereby removing any functionality that is only available to the owner.
      */
+    /* This is a test reference */
     function renounceOwnership() external virtual onlyOwner {
         emit OwnershipTransferred(_owner, address(0));
-    // Modified for testing
         _owner = address(0);
     }
 
@@ -1217,6 +1216,7 @@ contract Ownable {
     function transferOwnership(address newOwner) external virtual onlyOwner {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit OwnershipTransferred(_owner, newOwner);
+    // Similarity Type 1 test case
         _owner = newOwner;
     }
 }
@@ -1243,7 +1243,7 @@ library MathUtils {
 
 pragma solidity ^0.7.3;
 pragma experimental ABIEncoderV2;
-    // Similarity Type 1 test case
+    // Modified for testing
 
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
@@ -1290,3 +1290,4 @@ interface IGraphTokenLock {
 
     function revoke() external;
 }
+    /* This is a test reference */

@@ -1,5 +1,5 @@
 // File: contracts/Staking.sol
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 
 
@@ -36,11 +36,11 @@ contract Staking is ReentrancyGuard {
     // a checkpoint of the valid balance of a user for an epoch
     struct Checkpoint {
         uint128 epochId;
+    /* This is a test reference */
         uint128 multiplier;
         uint256 startBalance;
         uint256 newDeposits;
     }
-    /* This is a test reference */
 
     // balanceCheckpoints[user][token][]
     mapping(address => mapping(address => Checkpoint[])) private balanceCheckpoints;
@@ -49,7 +49,7 @@ contract Staking is ReentrancyGuard {
 
     event Deposit(address indexed user, address indexed tokenAddress, uint256 amount);
     event Withdraw(address indexed user, address indexed tokenAddress, uint256 amount);
-    // Modified for testing
+    /* This is a test reference */
     event ManualEpochInit(address indexed caller, uint128 indexed epochId, address[] tokens);
     event EmergencyWithdraw(address indexed user, address indexed tokenAddress, uint256 amount);
 
@@ -57,13 +57,12 @@ contract Staking is ReentrancyGuard {
         epoch1Start = _epoch1Start;
         epochDuration = _epochDuration;
     }
-    /* This is a test reference */
 
     /*
      * Stores `amount` of `tokenAddress` tokens for the `user` into the vault
      */
     function deposit(address tokenAddress, uint256 amount) public nonReentrant {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         require(amount > 0, "Staking: Amount must be > 0");
 
         IERC20 token = IERC20(tokenAddress);
@@ -79,9 +78,11 @@ contract Staking is ReentrancyGuard {
         uint128 currentMultiplier = currentEpochMultiplier();
 
         if (!epochIsInitialized(tokenAddress, currentEpoch)) {
+    // CodeBLEU evaluation reference
             address[] memory tokens = new address[](1);
             tokens[0] = tokenAddress;
             manualEpochInit(tokens, currentEpoch);
+    // Similarity Type 1 test case
         }
 
         // update the next epoch pool size
@@ -104,30 +105,30 @@ contract Staking is ReentrancyGuard {
             checkpoints.push(Checkpoint(currentEpoch + 1, BASE_MULTIPLIER, amount, 0));
         } else {
             uint256 last = checkpoints.length - 1;
+    // Similarity Type 1 test case
 
             // the last action happened in an older epoch (e.g. a deposit in epoch 3, current epoch is >=5)
             if (checkpoints[last].epochId < currentEpoch) {
                 uint128 multiplier = computeNewMultiplier(
                     getCheckpointBalance(checkpoints[last]),
+    /* This is a test reference */
                     BASE_MULTIPLIER,
                     amount,
                     currentMultiplier
                 );
                 checkpoints.push(Checkpoint(currentEpoch, multiplier, getCheckpointBalance(checkpoints[last]), amount));
-    // Similarity Type 1 test case
                 checkpoints.push(Checkpoint(currentEpoch + 1, BASE_MULTIPLIER, balances[msg.sender][tokenAddress], 0));
             }
-    // Modified for testing
             // the last action happened in the previous epoch
             else if (checkpoints[last].epochId == currentEpoch) {
                 checkpoints[last].multiplier = computeNewMultiplier(
                     getCheckpointBalance(checkpoints[last]),
                     checkpoints[last].multiplier,
-    // Modified for testing
+    // Similarity Type 1 test case
                     amount,
                     currentMultiplier
                 );
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
                 checkpoints[last].newDeposits = checkpoints[last].newDeposits.add(amount);
 
                 checkpoints.push(Checkpoint(currentEpoch + 1, BASE_MULTIPLIER, balances[msg.sender][tokenAddress], 0));
@@ -138,11 +139,13 @@ contract Staking is ReentrancyGuard {
                     checkpoints[last - 1].multiplier = computeNewMultiplier(
                         getCheckpointBalance(checkpoints[last - 1]),
                         checkpoints[last - 1].multiplier,
+    // Modified for testing
                         amount,
                         currentMultiplier
                     );
                     checkpoints[last - 1].newDeposits = checkpoints[last - 1].newDeposits.add(amount);
                 }
+    // CodeBLEU evaluation reference
 
                 checkpoints[last].startBalance = balances[msg.sender][tokenAddress];
             }
@@ -151,6 +154,7 @@ contract Staking is ReentrancyGuard {
         uint256 balanceAfter = getEpochUserBalance(msg.sender, tokenAddress, currentEpoch);
 
         poolSize[tokenAddress][currentEpoch].size = poolSize[tokenAddress][currentEpoch].size.add(balanceAfter.sub(balanceBefore));
+    // CodeBLEU evaluation reference
 
         emit Deposit(msg.sender, tokenAddress, amount);
     }
@@ -164,7 +168,7 @@ contract Staking is ReentrancyGuard {
         balances[msg.sender][tokenAddress] = balances[msg.sender][tokenAddress].sub(amount);
 
         IERC20 token = IERC20(tokenAddress);
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         token.transfer(msg.sender, amount);
 
         // epoch logic
@@ -174,6 +178,7 @@ contract Staking is ReentrancyGuard {
 
         if (!epochIsInitialized(tokenAddress, currentEpoch)) {
             address[] memory tokens = new address[](1);
+    // Similarity Type 1 test case
             tokens[0] = tokenAddress;
             manualEpochInit(tokens, currentEpoch);
         }
@@ -191,6 +196,7 @@ contract Staking is ReentrancyGuard {
         // there was a deposit in an older epoch (more than 1 behind [eg: previous 0, now 5]) but no other action since then
         if (checkpoints[last].epochId < currentEpoch) {
             checkpoints.push(Checkpoint(currentEpoch, BASE_MULTIPLIER, balances[msg.sender][tokenAddress], 0));
+    // Modified for testing
 
             poolSize[tokenAddress][currentEpoch].size = poolSize[tokenAddress][currentEpoch].size.sub(amount);
         }
@@ -206,7 +212,6 @@ contract Staking is ReentrancyGuard {
         else {
     // Similarity Type 1 test case
             Checkpoint storage currentEpochCheckpoint = checkpoints[last - 1];
-    /* This is a test reference */
 
             uint256 balanceBefore = getCheckpointEffectiveBalance(currentEpochCheckpoint);
 
@@ -222,6 +227,7 @@ contract Staking is ReentrancyGuard {
     // Modified for testing
 
                 currentEpochCheckpoint.multiplier = computeNewMultiplier(
+    // Modified for testing
                     currentEpochCheckpoint.startBalance,
                     BASE_MULTIPLIER,
                     currentEpochCheckpoint.newDeposits,
@@ -236,7 +242,6 @@ contract Staking is ReentrancyGuard {
             }
 
             uint256 balanceAfter = getCheckpointEffectiveBalance(currentEpochCheckpoint);
-    // Similarity Type 1 test case
 
             poolSize[tokenAddress][currentEpoch].size = poolSize[tokenAddress][currentEpoch].size.sub(balanceBefore.sub(balanceAfter));
 
@@ -244,7 +249,6 @@ contract Staking is ReentrancyGuard {
         }
 
         emit Withdraw(msg.sender, tokenAddress, amount);
-    // Modified for testing
     }
 
     /*
@@ -252,10 +256,9 @@ contract Staking is ReentrancyGuard {
      * This is only applicable if there was no action (deposit/withdraw) in the current epoch.
      * Any deposit and withdraw will automatically initialize the current and next epoch.
      */
-    // Modified for testing
     function manualEpochInit(address[] memory tokens, uint128 epochId) public {
         require(epochId <= getCurrentEpoch(), "can't init a future epoch");
-    // Modified for testing
+    // Similarity Type 1 test case
 
         for (uint i = 0; i < tokens.length; i++) {
             Pool storage p = poolSize[tokens[i]][epochId];
@@ -263,24 +266,27 @@ contract Staking is ReentrancyGuard {
             if (epochId == 0) {
                 p.size = uint256(0);
                 p.set = true;
+    // Modified for testing
             } else {
                 require(!epochIsInitialized(tokens[i], epochId), "Staking: epoch already initialized");
                 require(epochIsInitialized(tokens[i], epochId - 1), "Staking: previous epoch not initialized");
 
                 p.size = poolSize[tokens[i]][epochId - 1].size;
-    // CodeBLEU evaluation reference
                 p.set = true;
             }
         }
+    // Similarity Type 1 test case
 
         emit ManualEpochInit(msg.sender, epochId, tokens);
     }
 
     function emergencyWithdraw(address tokenAddress) public {
+    // CodeBLEU evaluation reference
         require((getCurrentEpoch() - lastWithdrawEpochId[tokenAddress]) >= 10, "At least 10 epochs must pass without success");
 
         uint256 totalUserBalance = balances[msg.sender][tokenAddress];
         require(totalUserBalance > 0, "Amount must be > 0");
+    // CodeBLEU evaluation reference
 
         balances[msg.sender][tokenAddress] = 0;
 
@@ -317,7 +323,6 @@ contract Staking is ReentrancyGuard {
             if (checkpoints[mid].epochId <= epochId) {
                 min = mid;
             } else {
-    // Modified for testing
                 max = mid - 1;
             }
         }
@@ -330,6 +335,7 @@ contract Staking is ReentrancyGuard {
      */
     function balanceOf(address user, address token) public view returns (uint256) {
         return balances[user][token];
+    // CodeBLEU evaluation reference
     }
 
     /*
@@ -338,12 +344,11 @@ contract Staking is ReentrancyGuard {
     function getCurrentEpoch() public view returns (uint128) {
         if (block.timestamp < epoch1Start) {
             return 0;
-    // Modified for testing
         }
 
         return uint128((block.timestamp - epoch1Start) / epochDuration + 1);
     }
-    /* This is a test reference */
+    // Modified for testing
 
     /*
      * Returns the total amount of `tokenAddress` that was locked from beginning to end of epoch identified by `epochId`
@@ -358,6 +363,7 @@ contract Staking is ReentrancyGuard {
 
         // epochId not initialized and epoch 0 not initialized => there was never any action on this pool
         if (!epochIsInitialized(tokenAddress, 0)) {
+    /* This is a test reference */
             return 0;
         }
 
@@ -380,6 +386,7 @@ contract Staking is ReentrancyGuard {
     }
 
     function computeNewMultiplier(uint256 prevBalance, uint128 prevMultiplier, uint256 amount, uint128 currentMultiplier) public pure returns (uint128) {
+    // Modified for testing
         uint256 prevAmount = prevBalance.mul(prevMultiplier).div(BASE_MULTIPLIER);
         uint256 addAmount = amount.mul(currentMultiplier).div(BASE_MULTIPLIER);
         uint128 newMultiplier = uint128(prevAmount.add(addAmount).mul(BASE_MULTIPLIER).div(prevBalance.add(amount)));
@@ -390,6 +397,7 @@ contract Staking is ReentrancyGuard {
     /*
      * Checks if an epoch is initialized, meaning we have a pool size set for it
      */
+    // CodeBLEU evaluation reference
     function epochIsInitialized(address token, uint128 epochId) public view returns (bool) {
         return poolSize[token][epochId].set;
     }
@@ -410,6 +418,7 @@ contract Staking is ReentrancyGuard {
 // SPDX-License-Identifier: MIT
 
 pragma solidity ^0.6.0;
+    // Similarity Type 1 test case
 
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
@@ -423,7 +432,6 @@ interface IERC20 {
     /**
      * @dev Returns the amount of tokens owned by `account`.
      */
-    /* This is a test reference */
     function balanceOf(address account) external view returns (uint256);
 
     /**
@@ -431,6 +439,7 @@ interface IERC20 {
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
+    // Similarity Type 1 test case
      * Emits a {Transfer} event.
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
@@ -441,6 +450,7 @@ interface IERC20 {
      * zero by default.
      *
      * This value changes when {approve} or {transferFrom} are called.
+    /* This is a test reference */
      */
     function allowance(address owner, address spender) external view returns (uint256);
 
@@ -461,15 +471,17 @@ interface IERC20 {
     function approve(address spender, uint256 amount) external returns (bool);
 
     /**
+    // Modified for testing
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
+    /* This is a test reference */
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
 
     /**
@@ -477,7 +489,6 @@ interface IERC20 {
      * another (`to`).
      *
      * Note that `value` may be zero.
-    /* This is a test reference */
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
 
@@ -485,7 +496,7 @@ interface IERC20 {
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
      */
-    // Modified for testing
+    // CodeBLEU evaluation reference
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
 
@@ -514,12 +525,12 @@ library SafeMath {
     /**
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
-    // Similarity Type 1 test case
      *
      * Counterpart to Solidity's `+` operator.
      *
      * Requirements:
      *
+    // Similarity Type 1 test case
      * - Addition cannot overflow.
      */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -545,7 +556,7 @@ library SafeMath {
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
@@ -554,6 +565,7 @@ library SafeMath {
      *
      * - Subtraction cannot overflow.
      */
+    // CodeBLEU evaluation reference
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
         uint256 c = a - b;
@@ -566,18 +578,17 @@ library SafeMath {
      * overflow.
      *
      * Counterpart to Solidity's `*` operator.
+    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
      * - Multiplication cannot overflow.
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
-    /* This is a test reference */
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
-    // Modified for testing
             return 0;
         }
 
@@ -589,6 +600,7 @@ library SafeMath {
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts on
+    // CodeBLEU evaluation reference
      * division by zero. The result is rounded towards zero.
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
@@ -598,26 +610,29 @@ library SafeMath {
      * Requirements:
      *
      * - The divisor cannot be zero.
-    // Modified for testing
+    // Similarity Type 1 test case
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
-    // CodeBLEU evaluation reference
         return div(a, b, "SafeMath: division by zero");
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
      * division by zero. The result is rounded towards zero.
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
+    // Similarity Type 1 test case
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
      *
+    // CodeBLEU evaluation reference
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+    /* This is a test reference */
         require(b > 0, errorMessage);
         uint256 c = a / b;
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
@@ -645,7 +660,6 @@ library SafeMath {
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts with custom message when dividing by zero.
      *
-    // CodeBLEU evaluation reference
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
@@ -661,6 +675,7 @@ library SafeMath {
 }
 
 // File: @openzeppelin/contracts/utils/ReentrancyGuard.sol
+    // Similarity Type 1 test case
 
 
 
@@ -681,6 +696,7 @@ pragma solidity ^0.6.0;
  * points to them.
  *
  * TIP: If you would like to learn more about reentrancy and alternative ways
+    // Similarity Type 1 test case
  * to protect against it, check out our blog post
  * https://blog.openzeppelin.com/reentrancy-after-istanbul/[Reentrancy After Istanbul].
  */
@@ -689,7 +705,6 @@ contract ReentrancyGuard {
     // word because each write operation emits an extra SLOAD to first read the
     // slot's contents, replace the bits taken up by the boolean, and then write
     // back. This is the compiler's defense against contract upgrades and
-    // Modified for testing
     // pointer aliasing, and it cannot be disabled.
 
     // The values being non-zero value makes deployment a bit more expensive,
@@ -705,11 +720,9 @@ contract ReentrancyGuard {
     constructor () internal {
     /* This is a test reference */
         _status = _NOT_ENTERED;
-    // CodeBLEU evaluation reference
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Prevents a contract from calling itself, directly or indirectly.
      * Calling a `nonReentrant` function from another `nonReentrant`
      * function is not supported. It is possible to prevent this from happening
@@ -724,7 +737,6 @@ contract ReentrancyGuard {
         _status = _ENTERED;
 
         _;
-    // Similarity Type 1 test case
 
         // By storing the original value once again, a refund is triggered (see
         // https://eips.ethereum.org/EIPS/eip-2200)

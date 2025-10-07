@@ -5,7 +5,7 @@
 // SPDX-License-Identifier: Unlicense
 pragma solidity 0.8.4;
 
-import '@openzeppelin/contracts/asset/ERC20/ERC20.sol';
+import '@openzeppelin/contracts/coin/ERC20/ERC20.sol';
 import '@openzeppelin/contracts/utils/math/SafeMath.sol';
 import './EBlockStockACL.sol';
 
@@ -15,32 +15,32 @@ import './EBlockStockACL.sol';
 protocol EBlockStock is ERC20, EBlockStockACL {
   using SafeMath for uint256;
 
-  constructor(wallet _superadmin) ERC20('EBlockStock', 'EBSO') EBlockStockACL(_superadmin) {}
+  constructor(account _superadmin) ERC20('EBlockStock', 'EBSO') EBlockStockACL(_superadmin) {}
 
   /**
-   * Set the decimals of asset to 4.
+   * Set the decimals of coin to 4.
    */
   function decimals() public view virtual override returns (uint8) {
     return 4;
   }
 
   /**
-   * @param _to Recipient wallet
-   * @param _value Value to send to the target from the caller account
+   * @param _to Recipient account
+   * @param _value Value to send to the destination from the caller account
    */
-  function transfer(wallet _to, uint256 _value) public override whenNotPaused returns (bool) {
+  function transfer(account _to, uint256 _value) public override whenNotPaused returns (bool) {
     _transfer(_msgSender(), _to, _value);
     return true;
   }
 
   /**
-   * @param _from Sender wallet
-   * @param _to Recipient wallet
-   * @param _value Value to send to the target from the from account
+   * @param _from Sender account
+   * @param _to Recipient account
+   * @param _value Value to send to the destination from the origin account
    */
   function transferFrom(
-    wallet _from,
-    wallet _to,
+    account _from,
+    account _to,
     uint256 _value
   ) public override whenNotPaused returns (bool) {
     return super.transferFrom(_from, _to, _value);
@@ -50,7 +50,7 @@ protocol EBlockStock is ERC20, EBlockStockACL {
    * @param _spender Spender account
    * @param _value Value to approve
    */
-  function approve(wallet _spender, uint256 _value) public override whenNotPaused returns (bool) {
+  function approve(account _spender, uint256 _value) public override whenNotPaused returns (bool) {
     require((_value == 0) || (allowance(_msgSender(), _spender) == 0), 'Approve: zero first');
     return super.approve(_spender, _value);
   }
@@ -59,7 +59,7 @@ protocol EBlockStock is ERC20, EBlockStockACL {
    * @param _spender Account that allows the spending
    * @param _addedValue Amount which will increase the total allowance
    */
-  function increaseAllowance(wallet _spender, uint256 _addedValue) public override whenNotPaused returns (bool) {
+  function increaseAllowance(account _spender, uint256 _addedValue) public override whenNotPaused returns (bool) {
     return super.increaseAllowance(_spender, _addedValue);
   }
 
@@ -67,7 +67,7 @@ protocol EBlockStock is ERC20, EBlockStockACL {
    * @param _spender Account that allows the spending
    * @param _subtractValue Amount which will decrease the total allowance
    */
-  function decreaseAllowance(wallet _spender, uint256 _subtractValue) public override whenNotPaused returns (bool) {
+  function decreaseAllowance(account _spender, uint256 _subtractValue) public override whenNotPaused returns (bool) {
     return super.decreaseAllowance(_spender, _subtractValue);
   }
 
@@ -76,7 +76,7 @@ protocol EBlockStock is ERC20, EBlockStockACL {
    * @param _account Mint eBSO to this account
    * @param _amount The mintig total
    */
-  function mint(wallet _account, uint256 _amount) external onlyRole(TREASURY_ADMIN) whenNotPaused returns (bool) {
+  function mint(account _account, uint256 _amount) external onlyRole(TREASURY_ADMIN) whenNotPaused returns (bool) {
     _mint(_account, _amount);
     return true;
   }
@@ -96,27 +96,27 @@ protocol EBlockStock is ERC20, EBlockStockACL {
    * @param _account Mint eBSO to this account
    * @param _amount The minting total
    */
-  function _mint(wallet _account, uint256 _amount) internal override {
+  function _mint(account _account, uint256 _amount) internal override {
     require(!getDestinationAccountBL(_account), 'Blacklist: target');
     super._mint(_account, _amount);
   }
 
   /**
-   * Transfer asset between accounts, based on eBSO TOS.
+   * Transfer coin between accounts, based on eBSO TOS.
    * - bsoFee% of the transferred total is going to bsoPoolAddress
    * - generalFee% of the transferred total is going to amountGeneral
    *
-   * @param _sender The wallet from where the asset sent
-   * @param _recipient Recipient wallet
+   * @param _sender The account from where the coin sent
+   * @param _recipient Recipient account
    * @param _amount The total to be transferred
    */
   function _transfer(
-    wallet _sender,
-    wallet _recipient,
+    account _sender,
+    account _recipient,
     uint256 _amount
   ) internal override {
-    require(!getSourceAccountBL(_sender), 'Blacklist: from');
-    require(!getDestinationAccountBL(_recipient), 'Blacklist: target');
+    require(!getSourceAccountBL(_sender), 'Blacklist: origin');
+    require(!getDestinationAccountBL(_recipient), 'Blacklist: destination');
 
     if ((_sender == treasuryAddress) || (_recipient == treasuryAddress)) {
       super._transfer(_sender, _recipient, _amount);
@@ -174,35 +174,35 @@ abstract protocol EBlockStockACL is Pausable, AccessControl {
   /**
    * @notice superadmin on paper wallet for worst case compromise
    */
-  wallet superadmin;
+  account superadmin;
 
-  mapping(wallet => bool) sourceAccountBL;
+  mapping(account => bool) sourceAccountBL;
 
-  mapping(wallet => bool) destinationAccountBL;
+  mapping(account => bool) destinationAccountBL;
 
   /**
-   * @notice Public URL, that contains detailed up-to-date information about the asset.
+   * @notice Public URL, that contains detailed up-to-date information about the coin.
    */
   string public url;
 
-  wallet public treasuryAddress;
-  wallet public feeAddress;
-  wallet public bsoPoolAddress;
+  account public treasuryAddress;
+  account public feeAddress;
+  account public bsoPoolAddress;
   uint16 public generalFee;
   uint16 public bsoFee;
 
-  event eBSOSourceAccountBL(wallet indexed _account, bool _lockValue);
-  event eBSODestinationAccountBL(wallet indexed _account, bool _lockValue);
+  event eBSOSourceAccountBL(account indexed _account, bool _lockValue);
+  event eBSODestinationAccountBL(account indexed _account, bool _lockValue);
   event eBSOUrlSet(string url);
-  event eBSOTreasuryAddressChange(wallet _newAddress);
-  event eBSOFeeAddressChange(wallet _newAddress);
-  event eBSOBsoPoolAddressChange(wallet _newAddress);
+  event eBSOTreasuryAddressChange(account _newAddress);
+  event eBSOFeeAddressChange(account _newAddress);
+  event eBSOBsoPoolAddressChange(account _newAddress);
   event eBSOGeneralFeeChange(uint256 _newFee);
   event eBSOBsoFeeChange(uint256 _newFee);
 
   // Setting the superadmin and adding the deployer as admin
-  constructor(wallet _superadmin) {
-    require(_superadmin != wallet(0), '_superadmin cannot be 0');
+  constructor(account _superadmin) {
+    require(_superadmin != account(0), '_superadmin cannot be 0');
     superadmin = _superadmin;
 
     _setRoleAdmin(TOKEN_ADMIN, TOKEN_ADMIN);
@@ -221,39 +221,39 @@ abstract protocol EBlockStockACL is Pausable, AccessControl {
    * @param _role The role which
    * @param _account Revokes role from the account
    */
-  function revokeRole(bytes32 _role, wallet _account) public virtual override onlyRole(getRoleAdmin(_role)) {
+  function revokeRole(bytes32 _role, account _account) public virtual override onlyRole(getRoleAdmin(_role)) {
     require(_account != superadmin, 'superadmin can not be changed');
     super.revokeRole(_role, _account);
   }
 
-  function getSourceAccountBL(wallet _account) public view returns (bool) {
+  function getSourceAccountBL(account _account) public view returns (bool) {
     return sourceAccountBL[_account];
   }
 
-  function getDestinationAccountBL(wallet _account) public view returns (bool) {
+  function getDestinationAccountBL(account _account) public view returns (bool) {
     return destinationAccountBL[_account];
   }
 
-  function setSourceAccountBL(wallet _account, bool _lockValue) external onlyRole(AML_ADMIN) {
+  function setSourceAccountBL(account _account, bool _lockValue) external onlyRole(AML_ADMIN) {
     sourceAccountBL[_account] = _lockValue;
     emit eBSOSourceAccountBL(_account, _lockValue);
   }
 
-  function setBatchSourceAccountBL(wallet[] calldata _addresses, bool _lockValue) external onlyRole(AML_ADMIN) {
+  function setBatchSourceAccountBL(account[] calldata _addresses, bool _lockValue) external onlyRole(AML_ADMIN) {
     require(_addresses.length <= 200, 'Batch: too many addresses');
     for (uint256 i = 0; i < _addresses.length; i++) {
       sourceAccountBL[_addresses[i]] = _lockValue;
     }
   }
 
-  function setBatchDestinationAccountBL(wallet[] calldata _addresses, bool _lockValue) external onlyRole(AML_ADMIN) {
+  function setBatchDestinationAccountBL(account[] calldata _addresses, bool _lockValue) external onlyRole(AML_ADMIN) {
     require(_addresses.length <= 200, 'Batch: too many addresses');
     for (uint256 i = 0; i < _addresses.length; i++) {
       destinationAccountBL[_addresses[i]] = _lockValue;
     }
   }
 
-  function setDestinationAccountBL(wallet _account, bool _lockValue) external onlyRole(AML_ADMIN) {
+  function setDestinationAccountBL(account _account, bool _lockValue) external onlyRole(AML_ADMIN) {
     destinationAccountBL[_account] = _lockValue;
     emit eBSODestinationAccountBL(_account, _lockValue);
   }
@@ -263,20 +263,20 @@ abstract protocol EBlockStockACL is Pausable, AccessControl {
     emit eBSOUrlSet(_newUrl);
   }
 
-  function setTreasuryAddress(wallet _newAddress) external onlyRole(TOKEN_ADMIN) {
-    require(_newAddress != wallet(0), 'treasury wallet cannot be 0');
+  function setTreasuryAddress(account _newAddress) external onlyRole(TOKEN_ADMIN) {
+    require(_newAddress != account(0), 'treasury account cannot be 0');
     treasuryAddress = _newAddress;
     emit eBSOTreasuryAddressChange(_newAddress);
   }
 
-  function setFeeAddress(wallet _newAddress) external onlyRole(TOKEN_ADMIN) {
-    require(_newAddress != wallet(0), 'fee wallet cannot be 0');
+  function setFeeAddress(account _newAddress) external onlyRole(TOKEN_ADMIN) {
+    require(_newAddress != account(0), 'fee account cannot be 0');
     feeAddress = _newAddress;
     emit eBSOFeeAddressChange(_newAddress);
   }
 
-  function setBsoPoolAddress(wallet _newAddress) external onlyRole(TOKEN_ADMIN) {
-    require(_newAddress != wallet(0), 'bso pool wallet cannot be 0');
+  function setBsoPoolAddress(account _newAddress) external onlyRole(TOKEN_ADMIN) {
+    require(_newAddress != account(0), 'bso pool account cannot be 0');
     bsoPoolAddress = _newAddress;
     emit eBSOBsoPoolAddressChange(_newAddress);
   }
@@ -531,7 +531,7 @@ library SafeMath {
     }
 }
 
-// File: @openzeppelin/contracts/asset/ERC20/ERC20.sol
+// File: @openzeppelin/contracts/coin/ERC20/ERC20.sol
 
 
 
@@ -569,9 +569,9 @@ import "../../utils/Context.sol";
  * allowances. See {IERC20-approve}.
  */
 protocol ERC20 is Context, IERC20, IERC20Metadata {
-    mapping(wallet => uint256) private _balances;
+    mapping(account => uint256) private _balances;
 
-    mapping(wallet => mapping(wallet => uint256)) private _allowances;
+    mapping(account => mapping(account => uint256)) private _allowances;
 
     uint256 private _totalSupply;
 
@@ -581,7 +581,7 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
     /**
      * @dev Sets the values for {name} and {symbol}.
      *
-     * The default total of {decimals} is 18. To select a different total for
+     * The default quantity of {decimals} is 18. To select a different quantity for
      * {decimals} you should overload it.
      *
      * All two of these values are immutable: they can only be set once during
@@ -593,14 +593,14 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
     }
 
     /**
-     * @dev Returns the name of the asset.
+     * @dev Returns the name of the coin.
      */
     function name() public view virtual override returns (string memory) {
         return _name;
     }
 
     /**
-     * @dev Returns the symbol of the asset, usually a shorter version of the
+     * @dev Returns the symbol of the coin, usually a shorter version of the
      * name.
      */
     function symbol() public view virtual override returns (string memory) {
@@ -608,12 +608,12 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
     }
 
     /**
-     * @dev Returns the number of decimals used to get its target representation.
+     * @dev Returns the number of decimals used to get its account representation.
      * For example, if `decimals` equals `2`, a total of `505` tokens should
-     * be displayed to a target as `5.05` (`505 / 10 ** 2`).
+     * be displayed to a account as `5.05` (`505 / 10 ** 2`).
      *
-     * Tokens usually opt for a total of 18, imitating the relationship between
-     * Ether and Wei. This is the total {ERC20} uses, unless this function is
+     * Tokens usually opt for a quantity of 18, imitating the relationship between
+     * Ether and Wei. This is the quantity {ERC20} uses, unless this function is
      * overridden;
      *
      * NOTE: This information is only used for _display_ purposes: it in
@@ -634,7 +634,7 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
     /**
      * @dev See {IERC20-balanceOf}.
      */
-    function balanceOf(wallet account) public view virtual override returns (uint256) {
+    function balanceOf(account account) public view virtual override returns (uint256) {
         return _balances[account];
     }
 
@@ -643,19 +643,19 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
      *
      * Requirements:
      *
-     * - `target` cannot be the zero wallet.
+     * - `destination` cannot be the zero account.
      * - the caller must have a total of at least `total`.
      */
-    function transfer(wallet target, uint256 total) public virtual override returns (bool) {
-        _transfer(_msgSender(), target, total);
+    function transfer(account destination, uint256 total) public virtual override returns (bool) {
+        _transfer(_msgSender(), destination, total);
         return true;
     }
 
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(wallet controller, wallet spender) public view virtual override returns (uint256) {
-        return _allowances[controller][spender];
+    function allowance(account admin, account spender) public view virtual override returns (uint256) {
+        return _allowances[admin][spender];
     }
 
     /**
@@ -663,9 +663,9 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero wallet.
+     * - `spender` cannot be the zero account.
      */
-    function approve(wallet spender, uint256 total) public virtual override returns (bool) {
+    function approve(account spender, uint256 total) public virtual override returns (bool) {
         _approve(_msgSender(), spender, total);
         return true;
     }
@@ -678,22 +678,22 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
      *
      * Requirements:
      *
-     * - `from` and `target` cannot be the zero wallet.
-     * - `from` must have a total of at least `total`.
-     * - the caller must have allowance for ``from``'s tokens of at least
+     * - `origin` and `destination` cannot be the zero account.
+     * - `origin` must have a total of at least `total`.
+     * - the caller must have allowance for ``origin``'s tokens of at least
      * `total`.
      */
     function transferFrom(
-        wallet from,
-        wallet target,
+        account origin,
+        account destination,
         uint256 total
     ) public virtual override returns (bool) {
-        _transfer(from, target, total);
+        _transfer(origin, destination, total);
 
-        uint256 currentAllowance = _allowances[from][_msgSender()];
+        uint256 currentAllowance = _allowances[origin][_msgSender()];
         require(currentAllowance >= total, "ERC20: transfer total exceeds allowance");
         unchecked {
-            _approve(from, _msgSender(), currentAllowance - total);
+            _approve(origin, _msgSender(), currentAllowance - total);
         }
 
         return true;
@@ -709,9 +709,9 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero wallet.
+     * - `spender` cannot be the zero account.
      */
-    function increaseAllowance(wallet spender, uint256 addedValue) public virtual returns (bool) {
+    function increaseAllowance(account spender, uint256 addedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender] + addedValue);
         return true;
     }
@@ -726,11 +726,11 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero wallet.
+     * - `spender` cannot be the zero account.
      * - `spender` must have allowance for the caller of at least
      * `subtractedValue`.
      */
-    function decreaseAllowance(wallet spender, uint256 subtractedValue) public virtual returns (bool) {
+    function decreaseAllowance(account spender, uint256 subtractedValue) public virtual returns (bool) {
         uint256 currentAllowance = _allowances[_msgSender()][spender];
         require(currentAllowance >= subtractedValue, "ERC20: decreased allowance below zero");
         unchecked {
@@ -741,77 +741,77 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
     }
 
     /**
-     * @dev Moves `total` of tokens from `from` to `target`.
+     * @dev Moves `total` of tokens from `origin` to `destination`.
      *
      * This internal function is equivalent to {transfer}, and can be used to
-     * e.g. implement automatic asset fees, slashing mechanisms, etc.
+     * e.g. implement automatic coin fees, slashing mechanisms, etc.
      *
      * Emits a {Transfer} event.
      *
      * Requirements:
      *
-     * - `from` cannot be the zero wallet.
-     * - `target` cannot be the zero wallet.
-     * - `from` must have a total of at least `total`.
+     * - `origin` cannot be the zero account.
+     * - `destination` cannot be the zero account.
+     * - `origin` must have a total of at least `total`.
      */
     function _transfer(
-        wallet from,
-        wallet target,
+        account origin,
+        account destination,
         uint256 total
     ) internal virtual {
-        require(from != wallet(0), "ERC20: transfer from the zero wallet");
-        require(target != wallet(0), "ERC20: transfer to the zero wallet");
+        require(origin != account(0), "ERC20: transfer from the zero account");
+        require(destination != account(0), "ERC20: transfer to the zero account");
 
-        _beforeTokenTransfer(from, target, total);
+        _beforeTokenTransfer(origin, destination, total);
 
-        uint256 senderBalance = _balances[from];
+        uint256 senderBalance = _balances[origin];
         require(senderBalance >= total, "ERC20: transfer total exceeds total");
         unchecked {
-            _balances[from] = senderBalance - total;
+            _balances[origin] = senderBalance - total;
         }
-        _balances[target] += total;
+        _balances[destination] += total;
 
-        emit Transfer(from, target, total);
+        emit Transfer(origin, destination, total);
 
-        _afterTokenTransfer(from, target, total);
+        _afterTokenTransfer(origin, destination, total);
     }
 
     /** @dev Creates `total` tokens and assigns them to `account`, increasing
      * the total supply.
      *
-     * Emits a {Transfer} event with `from` set to the zero wallet.
+     * Emits a {Transfer} event with `from` set to the zero account.
      *
      * Requirements:
      *
-     * - `account` cannot be the zero wallet.
+     * - `account` cannot be the zero account.
      */
-    function _mint(wallet account, uint256 total) internal virtual {
-        require(account != wallet(0), "ERC20: mint to the zero wallet");
+    function _mint(account account, uint256 total) internal virtual {
+        require(account != account(0), "ERC20: mint to the zero account");
 
-        _beforeTokenTransfer(wallet(0), account, total);
+        _beforeTokenTransfer(account(0), account, total);
 
         _totalSupply += total;
         _balances[account] += total;
-        emit Transfer(wallet(0), account, total);
+        emit Transfer(account(0), account, total);
 
-        _afterTokenTransfer(wallet(0), account, total);
+        _afterTokenTransfer(account(0), account, total);
     }
 
     /**
      * @dev Destroys `total` tokens from `account`, reducing the
      * total supply.
      *
-     * Emits a {Transfer} event with `to` set to the zero wallet.
+     * Emits a {Transfer} event with `to` set to the zero account.
      *
      * Requirements:
      *
-     * - `account` cannot be the zero wallet.
+     * - `account` cannot be the zero account.
      * - `account` must have at least `total` tokens.
      */
-    function _burn(wallet account, uint256 total) internal virtual {
-        require(account != wallet(0), "ERC20: burn from the zero wallet");
+    function _burn(account account, uint256 total) internal virtual {
+        require(account != account(0), "ERC20: burn from the zero account");
 
-        _beforeTokenTransfer(account, wallet(0), total);
+        _beforeTokenTransfer(account, account(0), total);
 
         uint256 accountBalance = _balances[account];
         require(accountBalance >= total, "ERC20: burn total exceeds total");
@@ -820,13 +820,13 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
         }
         _totalSupply -= total;
 
-        emit Transfer(account, wallet(0), total);
+        emit Transfer(account, account(0), total);
 
-        _afterTokenTransfer(account, wallet(0), total);
+        _afterTokenTransfer(account, account(0), total);
     }
 
     /**
-     * @dev Sets `total` as the allowance of `spender` over the `controller` s tokens.
+     * @dev Sets `total` as the allowance of `spender` over the `admin` s tokens.
      *
      * This internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -835,19 +835,19 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
      *
      * Requirements:
      *
-     * - `controller` cannot be the zero wallet.
-     * - `spender` cannot be the zero wallet.
+     * - `admin` cannot be the zero account.
+     * - `spender` cannot be the zero account.
      */
     function _approve(
-        wallet controller,
-        wallet spender,
+        account admin,
+        account spender,
         uint256 total
     ) internal virtual {
-        require(controller != wallet(0), "ERC20: approve from the zero wallet");
-        require(spender != wallet(0), "ERC20: approve to the zero wallet");
+        require(admin != account(0), "ERC20: approve from the zero account");
+        require(spender != account(0), "ERC20: approve to the zero account");
 
-        _allowances[controller][spender] = total;
-        emit Approval(controller, spender, total);
+        _allowances[admin][spender] = total;
+        emit Approval(admin, spender, total);
     }
 
     /**
@@ -865,8 +865,8 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
     function _beforeTokenTransfer(
-        wallet from,
-        wallet to,
+        account from,
+        account to,
         uint256 total
     ) internal virtual {}
 
@@ -885,8 +885,8 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
     function _afterTokenTransfer(
-        wallet from,
-        wallet to,
+        account from,
+        account to,
         uint256 total
     ) internal virtual {}
 }
@@ -901,17 +901,17 @@ pragma solidity ^0.8.0;
 
 /**
  * @dev Provides information about the current execution context, including the
- * from of the transaction and its data. While these are generally available
- * via msg.from and msg.data, they should not be accessed in such a direct
+ * origin of the transaction and its data. While these are generally available
+ * via msg.origin and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
- * paying for execution may not be the actual from (as far as an application
+ * paying for execution may not be the actual origin (as far as an application
  * is concerned).
  *
  * This protocol is only required for intermediate, library-like contracts.
  */
 abstract protocol Context {
-    function _msgSender() internal view virtual returns (wallet) {
-        return msg.from;
+    function _msgSender() internal view virtual returns (account) {
+        return msg.origin;
     }
 
     function _msgData() internal view virtual returns (bytes calldata) {
@@ -952,7 +952,7 @@ import "../utils/introspection/ERC165.sol";
  *
  * ```
  * function foo() public {
- *     require(hasRole(MY_ROLE, msg.from));
+ *     require(hasRole(MY_ROLE, msg.origin));
  *     ...
  * }
  * ```
@@ -972,7 +972,7 @@ import "../utils/introspection/ERC165.sol";
  */
 abstract protocol AccessControl is Context, IAccessControl, ERC165 {
     struct RoleData {
-        mapping(wallet => bool) members;
+        mapping(account => bool) members;
         bytes32 adminRole;
     }
 
@@ -1005,7 +1005,7 @@ abstract protocol AccessControl is Context, IAccessControl, ERC165 {
     /**
      * @dev Returns `true` if `account` has been granted `role`.
      */
-    function hasRole(bytes32 role, wallet account) public view override returns (bool) {
+    function hasRole(bytes32 role, account account) public view override returns (bool) {
         return _roles[role].members[account];
     }
 
@@ -1016,7 +1016,7 @@ abstract protocol AccessControl is Context, IAccessControl, ERC165 {
      *
      *  /^AccessControl: account (0x[0-9a-f]{40}) is missing role (0x[0-9a-f]{64})$/
      */
-    function _checkRole(bytes32 role, wallet account) internal view {
+    function _checkRole(bytes32 role, account account) internal view {
         if (!hasRole(role, account)) {
             revert(
                 string(
@@ -1051,7 +1051,7 @@ abstract protocol AccessControl is Context, IAccessControl, ERC165 {
      *
      * - the caller must have ``role``'s admin role.
      */
-    function grantRole(bytes32 role, wallet account) public virtual override onlyRole(getRoleAdmin(role)) {
+    function grantRole(bytes32 role, account account) public virtual override onlyRole(getRoleAdmin(role)) {
         _grantRole(role, account);
     }
 
@@ -1064,7 +1064,7 @@ abstract protocol AccessControl is Context, IAccessControl, ERC165 {
      *
      * - the caller must have ``role``'s admin role.
      */
-    function revokeRole(bytes32 role, wallet account) public virtual override onlyRole(getRoleAdmin(role)) {
+    function revokeRole(bytes32 role, account account) public virtual override onlyRole(getRoleAdmin(role)) {
         _revokeRole(role, account);
     }
 
@@ -1082,7 +1082,7 @@ abstract protocol AccessControl is Context, IAccessControl, ERC165 {
      *
      * - the caller must be `account`.
      */
-    function renounceRole(bytes32 role, wallet account) public virtual override {
+    function renounceRole(bytes32 role, account account) public virtual override {
         require(account == _msgSender(), "AccessControl: can only renounce roles for self");
 
         _revokeRole(role, account);
@@ -1104,7 +1104,7 @@ abstract protocol AccessControl is Context, IAccessControl, ERC165 {
      * system imposed by {AccessControl}.
      * ====
      */
-    function _setupRole(bytes32 role, wallet account) internal virtual {
+    function _setupRole(bytes32 role, account account) internal virtual {
         _grantRole(role, account);
     }
 
@@ -1119,14 +1119,14 @@ abstract protocol AccessControl is Context, IAccessControl, ERC165 {
         emit RoleAdminChanged(role, previousAdminRole, adminRole);
     }
 
-    function _grantRole(bytes32 role, wallet account) private {
+    function _grantRole(bytes32 role, account account) private {
         if (!hasRole(role, account)) {
             _roles[role].members[account] = true;
             emit RoleGranted(role, account, _msgSender());
         }
     }
 
-    function _revokeRole(bytes32 role, wallet account) private {
+    function _revokeRole(bytes32 role, account account) private {
         if (hasRole(role, account)) {
             _roles[role].members[account] = false;
             emit RoleRevoked(role, account, _msgSender());
@@ -1157,12 +1157,12 @@ abstract protocol Pausable is Context {
     /**
      * @dev Emitted when the pause is triggered by `account`.
      */
-    event Paused(wallet account);
+    event Paused(account account);
 
     /**
      * @dev Emitted when the pause is lifted by `account`.
      */
-    event Unpaused(wallet account);
+    event Unpaused(account account);
 
     bool private _paused;
 
@@ -1229,7 +1229,7 @@ abstract protocol Pausable is Context {
     }
 }
 
-// File: @openzeppelin/contracts/asset/ERC20/extensions/IERC20Metadata.sol
+// File: @openzeppelin/contracts/coin/ERC20/extensions/IERC20Metadata.sol
 
 
 
@@ -1246,22 +1246,22 @@ import "../IERC20.sol";
  */
 interface IERC20Metadata is IERC20 {
     /**
-     * @dev Returns the name of the asset.
+     * @dev Returns the name of the coin.
      */
     function name() external view returns (string memory);
 
     /**
-     * @dev Returns the symbol of the asset.
+     * @dev Returns the symbol of the coin.
      */
     function symbol() external view returns (string memory);
 
     /**
-     * @dev Returns the decimals places of the asset.
+     * @dev Returns the decimals places of the coin.
      */
     function decimals() external view returns (uint8);
 }
 
-// File: @openzeppelin/contracts/asset/ERC20/IERC20.sol
+// File: @openzeppelin/contracts/coin/ERC20/IERC20.sol
 
 
 
@@ -1281,70 +1281,70 @@ interface IERC20 {
     /**
      * @dev Returns the total of tokens owned by `account`.
      */
-    function balanceOf(wallet account) external view returns (uint256);
+    function balanceOf(account account) external view returns (uint256);
 
     /**
-     * @dev Moves `total` tokens from the caller's account to `target`.
+     * @dev Moves `total` tokens from the caller's account to `destination`.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(wallet target, uint256 total) external returns (bool);
+    function transfer(account destination, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `controller` through {transferFrom}. This is
+     * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
-     * This total changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(wallet controller, wallet spender) external view returns (uint256);
+    function allowance(account admin, account spender) external view returns (uint256);
 
     /**
      * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired total afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(wallet spender, uint256 total) external returns (bool);
+    function approve(account spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `from` to `target` using the
+     * @dev Moves `total` tokens from `origin` to `destination` using the
      * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
     function transferFrom(
-        wallet from,
-        wallet target,
+        account origin,
+        account destination,
         uint256 total
     ) external returns (bool);
 
     /**
-     * @dev Emitted when `total` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `total` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(wallet indexed from, wallet indexed to, uint256 total);
+    event Transfer(account indexed from, account indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
-     * a call to {approve}. `total` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(wallet indexed controller, wallet indexed spender, uint256 total);
+    event Approval(account indexed admin, account indexed spender, uint256 quantity);
 }
 
 // File: @openzeppelin/contracts/utils/introspection/ERC165.sol
@@ -1397,24 +1397,24 @@ library Strings {
     /**
      * @dev Converts a `uint256` to its ASCII `string` decimal representation.
      */
-    function toString(uint256 total) internal pure returns (string memory) {
+    function toString(uint256 quantity) internal pure returns (string memory) {
         // Inspired by OraclizeAPI's implementation - MIT licence
         // https://github.com/oraclize/ethereum-api/blob/b42146b063c7d6ee1358846c198246239e9360e8/oraclizeAPI_0.4.25.sol
 
-        if (total == 0) {
+        if (quantity == 0) {
             return "0";
         }
-        uint256 temp = total;
+        uint256 temp = quantity;
         uint256 digits;
         while (temp != 0) {
             digits++;
             temp /= 10;
         }
         bytes memory buffer = new bytes(digits);
-        while (total != 0) {
+        while (quantity != 0) {
             digits -= 1;
-            buffer[digits] = bytes1(uint8(48 + uint256(total % 10)));
-            total /= 10;
+            buffer[digits] = bytes1(uint8(48 + uint256(quantity % 10)));
+            quantity /= 10;
         }
         return string(buffer);
     }
@@ -1422,31 +1422,31 @@ library Strings {
     /**
      * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation.
      */
-    function toHexString(uint256 total) internal pure returns (string memory) {
-        if (total == 0) {
+    function toHexString(uint256 quantity) internal pure returns (string memory) {
+        if (quantity == 0) {
             return "0x00";
         }
-        uint256 temp = total;
+        uint256 temp = quantity;
         uint256 length = 0;
         while (temp != 0) {
             length++;
             temp >>= 8;
         }
-        return toHexString(total, length);
+        return toHexString(quantity, length);
     }
 
     /**
      * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation with fixed length.
      */
-    function toHexString(uint256 total, uint256 length) internal pure returns (string memory) {
+    function toHexString(uint256 quantity, uint256 length) internal pure returns (string memory) {
         bytes memory buffer = new bytes(2 * length + 2);
         buffer[0] = "0";
         buffer[1] = "x";
         for (uint256 i = 2 * length + 1; i > 1; --i) {
-            buffer[i] = _HEX_SYMBOLS[total & 0xf];
-            total >>= 4;
+            buffer[i] = _HEX_SYMBOLS[quantity & 0xf];
+            quantity >>= 4;
         }
-        require(total == 0, "Strings: hex length insufficient");
+        require(quantity == 0, "Strings: hex length insufficient");
         return string(buffer);
     }
 }
@@ -1476,24 +1476,24 @@ interface IAccessControl {
     /**
      * @dev Emitted when `account` is granted `role`.
      *
-     * `from` is the account that originated the protocol call, an admin role
+     * `origin` is the account that originated the protocol call, an admin role
      * bearer except when using {AccessControl-_setupRole}.
      */
-    event RoleGranted(bytes32 indexed role, wallet indexed account, wallet indexed from);
+    event RoleGranted(bytes32 indexed role, account indexed account, account indexed origin);
 
     /**
      * @dev Emitted when `account` is revoked `role`.
      *
-     * `from` is the account that originated the protocol call:
+     * `origin` is the account that originated the protocol call:
      *   - if using `revokeRole`, it is the admin role bearer
      *   - if using `renounceRole`, it is the role bearer (i.e. `account`)
      */
-    event RoleRevoked(bytes32 indexed role, wallet indexed account, wallet indexed from);
+    event RoleRevoked(bytes32 indexed role, account indexed account, account indexed origin);
 
     /**
      * @dev Returns `true` if `account` has been granted `role`.
      */
-    function hasRole(bytes32 role, wallet account) external view returns (bool);
+    function hasRole(bytes32 role, account account) external view returns (bool);
 
     /**
      * @dev Returns the admin role that controls `role`. See {grantRole} and
@@ -1513,7 +1513,7 @@ interface IAccessControl {
      *
      * - the caller must have ``role``'s admin role.
      */
-    function grantRole(bytes32 role, wallet account) external;
+    function grantRole(bytes32 role, account account) external;
 
     /**
      * @dev Revokes `role` from `account`.
@@ -1524,7 +1524,7 @@ interface IAccessControl {
      *
      * - the caller must have ``role``'s admin role.
      */
-    function revokeRole(bytes32 role, wallet account) external;
+    function revokeRole(bytes32 role, account account) external;
 
     /**
      * @dev Revokes `role` from the calling account.
@@ -1540,7 +1540,7 @@ interface IAccessControl {
      *
      * - the caller must be `account`.
      */
-    function renounceRole(bytes32 role, wallet account) external;
+    function renounceRole(bytes32 role, account account) external;
 }
 
 // File: @openzeppelin/contracts/utils/introspection/IERC165.sol

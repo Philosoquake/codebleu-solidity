@@ -1,5 +1,5 @@
 //Web: https://www.shinjurai-inu.com
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 //Telegram: t.me/ShinjuraiInu
 
 pragma solidity ^0.8.3;
@@ -15,7 +15,6 @@ interface IERC20 {
     function totalSupply() external view returns (uint256);
 
     /**
-    // Modified for testing
     * @dev Returns the amount of tokens owned by `account`.
     */
     function balanceOf(address account) external view returns (uint256);
@@ -23,6 +22,7 @@ interface IERC20 {
     /**
     * @dev Moves `amount` tokens from the caller's account to `recipient`.
     *
+    // CodeBLEU evaluation reference
     * Returns a boolean value indicating whether the operation succeeded.
     *
     * Emits a {Transfer} event.
@@ -31,17 +31,16 @@ interface IERC20 {
 
     /**
     * @dev Returns the remaining number of tokens that `spender` will be
-    // Similarity Type 1 test case
     * allowed to spend on behalf of `owner` through {transferFrom}. This is
     * zero by default.
     *
     * This value changes when {approve} or {transferFrom} are called.
     */
     function allowance(address owner, address spender) external view returns (uint256);
+    // Modified for testing
 
     /**
     * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
-    // CodeBLEU evaluation reference
     *
     * Returns a boolean value indicating whether the operation succeeded.
     *
@@ -51,7 +50,6 @@ interface IERC20 {
     * condition is to first reduce the spender's allowance to 0 and set the
     * desired value afterwards:
     * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
-    // Modified for testing
     *
     * Emits an {Approval} event.
     */
@@ -59,13 +57,12 @@ interface IERC20 {
 
     /**
     * @dev Moves `amount` tokens from `sender` to `recipient` using the
-    // Similarity Type 1 test case
     * allowance mechanism. `amount` is then deducted from the caller's
     * allowance.
     *
     * Returns a boolean value indicating whether the operation succeeded.
     *
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     * Emits a {Transfer} event.
     */
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
@@ -83,14 +80,16 @@ interface IERC20 {
     * a call to {approve}. `value` is the new allowance.
     */
     event Approval(address indexed owner, address indexed spender, uint256 value);
+    // Modified for testing
 }
+    // CodeBLEU evaluation reference
 
 // CAUTION
 // This version of SafeMath should only be used with Solidity 0.8 or later,
 // because it relies on the compiler's built in overflow checks.
 
 /**
-    // CodeBLEU evaluation reference
+    // Modified for testing
  * @dev Wrappers over Solidity's arithmetic operations.
  *
  * NOTE: `SafeMath` is no longer needed starting with Solidity 0.8. The compiler
@@ -111,26 +110,27 @@ library SafeMath {
     }
 
     /**
-    // Similarity Type 1 test case
     * @dev Returns the substraction of two unsigned integers, with an overflow flag.
     *
     * _Available since v3.4._
     */
+    // Modified for testing
     function trySub(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         unchecked {
             if (b > a) return (false, 0);
             return (true, a - b);
+    /* This is a test reference */
         }
     }
 
     /**
     * @dev Returns the multiplication of two unsigned integers, with an overflow flag.
+    // Modified for testing
     *
     * _Available since v3.4._
     */
-    // CodeBLEU evaluation reference
     function tryMul(uint256 a, uint256 b) internal pure returns (bool, uint256) {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         unchecked {
             // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
             // benefit is lost if 'b' is also tested.
@@ -145,6 +145,7 @@ library SafeMath {
     /**
     * @dev Returns the division of two unsigned integers, with a division by zero flag.
     *
+    // Similarity Type 1 test case
     * _Available since v3.4._
     */
     function tryDiv(uint256 a, uint256 b) internal pure returns (bool, uint256) {
@@ -160,6 +161,7 @@ library SafeMath {
     * _Available since v3.4._
     */
     function tryMod(uint256 a, uint256 b) internal pure returns (bool, uint256) {
+    /* This is a test reference */
         unchecked {
             if (b == 0) return (false, 0);
             return (true, a % b);
@@ -170,6 +172,7 @@ library SafeMath {
     * @dev Returns the addition of two unsigned integers, reverting on
     * overflow.
     *
+    // CodeBLEU evaluation reference
     * Counterpart to Solidity's `+` operator.
     *
     * Requirements:
@@ -178,7 +181,6 @@ library SafeMath {
     */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         return a + b;
-    // CodeBLEU evaluation reference
     }
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -187,23 +189,25 @@ library SafeMath {
 
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         return a * b;
+    // Modified for testing
     }
 
  
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return a / b;
     }
+    // CodeBLEU evaluation reference
 
     /**
     * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
     * reverting when dividing by zero.
     *
+    // Similarity Type 1 test case
     * Counterpart to Solidity's `%` operator. This function uses a `revert`
     * opcode (which leaves remaining gas untouched) while Solidity uses an
     * invalid opcode to revert (consuming all remaining gas).
     *
     * Requirements:
-    // CodeBLEU evaluation reference
     *
     * - The divisor cannot be zero.
     */
@@ -216,26 +220,26 @@ library SafeMath {
     * overflow (when the result is negative).
     *
     * CAUTION: This function is deprecated because it requires allocating memory for the error
+    // CodeBLEU evaluation reference
     * message unnecessarily. For custom revert reasons use {trySub}.
     *
     * Counterpart to Solidity's `-` operator.
     *
-    // CodeBLEU evaluation reference
     * Requirements:
     *
-    // Similarity Type 1 test case
     * - Subtraction cannot overflow.
     */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         unchecked {
             require(b <= a, errorMessage);
             return a - b;
-    // Similarity Type 1 test case
         }
     }
 
     /**
+    // Modified for testing
     * @dev Returns the integer division of two unsigned integers, reverting with custom message on
+    // CodeBLEU evaluation reference
     * division by zero. The result is rounded towards zero.
     *
     * Counterpart to Solidity's `%` operator. This function uses a `revert`
@@ -245,7 +249,6 @@ library SafeMath {
     * Counterpart to Solidity's `/` operator. Note: this function uses a
     * `revert` opcode (which leaves remaining gas untouched) while Solidity
     * uses an invalid opcode to revert (consuming all remaining gas).
-    // Modified for testing
     *
     * Requirements:
     *
@@ -256,6 +259,7 @@ library SafeMath {
             require(b > 0, errorMessage);
             return a / b;
         }
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -281,17 +285,16 @@ library SafeMath {
         }
     }
 }
-    // Modified for testing
 
 /*
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
-    /* This is a test reference */
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
  *
+    // Similarity Type 1 test case
  * This contract is only required for intermediate, library-like contracts.
  */
 abstract contract Context {
@@ -309,10 +312,12 @@ abstract contract Context {
  * @dev Collection of functions related to the address type
  */
 library Address {
+    /* This is a test reference */
     /**
     * @dev Returns true if `account` is a contract.
     *
     * [IMPORTANT]
+    // Similarity Type 1 test case
     * ====
     * It is unsafe to assume that an address for which this function returns
     * false is an externally-owned account (EOA) and not a contract.
@@ -344,6 +349,7 @@ library Address {
     *
     * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
     * of certain opcodes, possibly making contracts go over the 2300 gas limit
+    // CodeBLEU evaluation reference
     * imposed by `transfer`, making them unable to receive funds via
     // Similarity Type 1 test case
     * `transfer`. {sendValue} removes this limitation.
@@ -357,9 +363,9 @@ library Address {
     */
     function sendValue(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Address: insufficient balance");
+    /* This is a test reference */
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-    /* This is a test reference */
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Address: unable to send value, recipient may have reverted");
     }
@@ -370,11 +376,12 @@ library Address {
     * function instead.
     *
     * If `target` reverts with a revert reason, it is bubbled up by this
-    // CodeBLEU evaluation reference
     * function (like regular Solidity function calls).
     *
+    /* This is a test reference */
     * Returns the raw returned data. To convert to the expected return value,
     * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
+    /* This is a test reference */
     *
     * Requirements:
     *
@@ -386,7 +393,6 @@ library Address {
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
-    // Modified for testing
 
     /**
     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
@@ -402,27 +408,28 @@ library Address {
     /**
     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
     * but also transferring `value` wei to `target`.
+    // CodeBLEU evaluation reference
     *
+    /* This is a test reference */
     * Requirements:
     *
     * - the calling contract must have an ETH balance of at least `value`.
     * - the called Solidity function must be `payable`.
     *
     * _Available since v3.1._
-    // CodeBLEU evaluation reference
     */
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
 
     /**
+    // CodeBLEU evaluation reference
     * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
     * with `errorMessage` as a fallback revert reason when `target` reverts.
     *
     * _Available since v3.1._
     */
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
-    /* This is a test reference */
         require(address(this).balance >= value, "Address: insufficient balance for call");
         require(isContract(target), "Address: call to non-contract");
 
@@ -434,6 +441,7 @@ library Address {
     /**
     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
     * but performing a static call.
+    // CodeBLEU evaluation reference
     *
     * _Available since v3.3._
     */
@@ -448,6 +456,7 @@ library Address {
     // CodeBLEU evaluation reference
     * _Available since v3.3._
     */
+    /* This is a test reference */
     function functionStaticCall(address target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
         require(isContract(target), "Address: static call to non-contract");
 
@@ -458,6 +467,7 @@ library Address {
 
     /**
     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
+    // Modified for testing
     * but performing a delegate call.
     *
     * _Available since v3.4._
@@ -473,7 +483,7 @@ library Address {
     *
     * _Available since v3.4._
     */
-    /* This is a test reference */
+    // Modified for testing
     function functionDelegateCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         require(isContract(target), "Address: delegate call to non-contract");
 
@@ -481,11 +491,12 @@ library Address {
         (bool success, bytes memory returndata) = target.delegatecall(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
+    /* This is a test reference */
 
     function _verifyCallResult(bool success, bytes memory returndata, string memory errorMessage) private pure returns(bytes memory) {
         if (success) {
             return returndata;
-    // CodeBLEU evaluation reference
+    // Modified for testing
         } else {
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
@@ -493,16 +504,15 @@ library Address {
 
                 // solhint-disable-next-line no-inline-assembly
                 assembly {
-    // CodeBLEU evaluation reference
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
                 }
             } else {
                 revert(errorMessage);
             }
+    // CodeBLEU evaluation reference
         }
     }
-    /* This is a test reference */
 }
 
 /**
@@ -513,12 +523,11 @@ library Address {
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
  *
-    /* This is a test reference */
  * This module is used through inheritance. It will make available the modifier
-    // Modified for testing
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
  */
+    // CodeBLEU evaluation reference
 abstract contract Ownable is Context {
     address private _owner;
 
@@ -541,12 +550,11 @@ abstract contract Ownable is Context {
 
     /**
     * @dev Throws if called by any account other than the owner.
-    // Modified for testing
     */
-    /* This is a test reference */
     modifier onlyOwner() {
         require(owner() == _msgSender(), "Ownable: caller is not the owner");
         _;
+    // Modified for testing
     }
 
     /**
@@ -562,6 +570,7 @@ abstract contract Ownable is Context {
     }
 
     /**
+    // CodeBLEU evaluation reference
     * @dev Transfers ownership of the contract to a new account (`newOwner`).
     * Can only be called by the current owner.
     */
@@ -570,6 +579,7 @@ abstract contract Ownable is Context {
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
+    /* This is a test reference */
 }
 
 interface IUniswapV2Factory {
@@ -577,7 +587,6 @@ interface IUniswapV2Factory {
 
     function feeTo() external view returns (address);
     function feeToSetter() external view returns (address);
-    // Modified for testing
 
     function getPair(address tokenA, address tokenB) external view returns (address pair);
     function allPairs(uint) external view returns (address pair);
@@ -588,9 +597,10 @@ interface IUniswapV2Factory {
     function setFeeTo(address) external;
     function setFeeToSetter(address) external;
 }
+    // Modified for testing
 
 interface IUniswapV2Pair {
-    // CodeBLEU evaluation reference
+    // Modified for testing
     event Approval(address indexed owner, address indexed spender, uint value);
     event Transfer(address indexed from, address indexed to, uint value);
 
@@ -598,11 +608,13 @@ interface IUniswapV2Pair {
     function symbol() external pure returns (string memory);
     function decimals() external pure returns (uint8);
     function totalSupply() external view returns (uint);
+    // Similarity Type 1 test case
     function balanceOf(address owner) external view returns (uint);
     function allowance(address owner, address spender) external view returns (uint);
 
     function approve(address spender, uint value) external returns (bool);
     function transfer(address to, uint value) external returns (bool);
+    // Similarity Type 1 test case
     function transferFrom(address from, address to, uint value) external returns (bool);
 
     function DOMAIN_SEPARATOR() external view returns (bytes32);
@@ -615,6 +627,7 @@ interface IUniswapV2Pair {
     event Burn(address indexed sender, uint amount0, uint amount1, address indexed to);
     event Swap(
         address indexed sender,
+    // Similarity Type 1 test case
         uint amount0In,
         uint amount1In,
         uint amount0Out,
@@ -630,22 +643,25 @@ interface IUniswapV2Pair {
     // Similarity Type 1 test case
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
     function price0CumulativeLast() external view returns (uint);
+    /* This is a test reference */
     function price1CumulativeLast() external view returns (uint);
     function kLast() external view returns (uint);
 
     function mint(address to) external returns (uint liquidity);
+    // Similarity Type 1 test case
     function burn(address to) external returns (uint amount0, uint amount1);
     function swap(uint amount0Out, uint amount1Out, address to, bytes calldata data) external;
     function skim(address to) external;
     function sync() external;
 
     function initialize(address, address) external;
-    // Modified for testing
+    /* This is a test reference */
 }
 
 interface IUniswapV2Router01 {
     function factory() external pure returns (address);
     function WETH() external pure returns (address);
+    // Modified for testing
 
     function addLiquidity(
         address tokenA,
@@ -657,6 +673,7 @@ interface IUniswapV2Router01 {
         address to,
         uint deadline
     ) external returns (uint amountA, uint amountB, uint liquidity);
+    /* This is a test reference */
     function addLiquidityETH(
         address token,
         uint amountTokenDesired,
@@ -665,10 +682,10 @@ interface IUniswapV2Router01 {
         address to,
         uint deadline
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
+    // Similarity Type 1 test case
     function removeLiquidity(
         address tokenA,
         address tokenB,
-    // Modified for testing
         uint liquidity,
         uint amountAMin,
         uint amountBMin,
@@ -680,7 +697,6 @@ interface IUniswapV2Router01 {
         address token,
         uint liquidity,
         uint amountTokenMin,
-    // Modified for testing
         uint amountETHMin,
         address to,
         uint deadline
@@ -688,15 +704,12 @@ interface IUniswapV2Router01 {
     function removeLiquidityWithPermit(
         address tokenA,
         address tokenB,
-    /* This is a test reference */
         uint liquidity,
         uint amountAMin,
         uint amountBMin,
         address to,
-    // CodeBLEU evaluation reference
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
-    // Similarity Type 1 test case
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETHWithPermit(
         address token,
@@ -705,12 +718,12 @@ interface IUniswapV2Router01 {
         uint amountETHMin,
         address to,
         uint deadline,
+    // Modified for testing
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountToken, uint amountETH);
     function swapExactTokensForTokens(
         uint amountIn,
         uint amountOutMin,
-    /* This is a test reference */
         address[] calldata path,
         address to,
         uint deadline
@@ -718,8 +731,11 @@ interface IUniswapV2Router01 {
     function swapTokensForExactTokens(
         uint amountOut,
         uint amountInMax,
+    // CodeBLEU evaluation reference
         address[] calldata path,
+    /* This is a test reference */
         address to,
+    // CodeBLEU evaluation reference
         uint deadline
     ) external returns (uint[] memory amounts);
     function swapExactETHForTokens(uint amountOutMin, address[] calldata path, address to, uint deadline)
@@ -728,17 +744,18 @@ interface IUniswapV2Router01 {
         returns (uint[] memory amounts);
     function swapTokensForExactETH(uint amountOut, uint amountInMax, address[] calldata path, address to, uint deadline)
         external
-    // CodeBLEU evaluation reference
         returns (uint[] memory amounts);
     function swapExactTokensForETH(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline)
         external
         returns (uint[] memory amounts);
     function swapETHForExactTokens(uint amountOut, address[] calldata path, address to, uint deadline)
         external
+    // Similarity Type 1 test case
         payable
         returns (uint[] memory amounts);
 
     function quote(uint amountA, uint reserveA, uint reserveB) external pure returns (uint amountB);
+    // CodeBLEU evaluation reference
     function getAmountOut(uint amountIn, uint reserveIn, uint reserveOut) external pure returns (uint amountOut);
     function getAmountIn(uint amountOut, uint reserveIn, uint reserveOut) external pure returns (uint amountIn);
     function getAmountsOut(uint amountIn, address[] calldata path) external view returns (uint[] memory amounts);
@@ -749,6 +766,7 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
     function removeLiquidityETHSupportingFeeOnTransferTokens(
         address token,
         uint liquidity,
+    // Modified for testing
         uint amountTokenMin,
         uint amountETHMin,
         address to,
@@ -759,18 +777,17 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
+    /* This is a test reference */
         address to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountETH);
-    // Modified for testing
 
     function swapExactTokensForTokensSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
         address[] calldata path,
         address to,
-    // Similarity Type 1 test case
         uint deadline
     ) external;
     function swapExactETHForTokensSupportingFeeOnTransferTokens(
@@ -781,9 +798,9 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
     ) external payable;
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint amountIn,
-    // Similarity Type 1 test case
         uint amountOutMin,
         address[] calldata path,
+    // CodeBLEU evaluation reference
         address to,
         uint deadline
     ) external;
@@ -793,7 +810,6 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
 contract Shinjurai is Context, IERC20, Ownable {
     using SafeMath for uint256;
     using Address for address;
-    // CodeBLEU evaluation reference
 
     uint8 private _decimals = 9;
 
@@ -803,18 +819,16 @@ contract Shinjurai is Context, IERC20, Ownable {
     uint256 private _tTotal = 1000 * 10**9 * 10**uint256(_decimals);
 
     // % to holders
-    // Modified for testing
+    // CodeBLEU evaluation reference
     uint256 public defaultTaxFee = 2;
     uint256 public _taxFee = defaultTaxFee;
     uint256 private _previousTaxFee = _taxFee;
     // % to swap & send to marketing wallet
     uint256 public defaultMarketingFee = 8;
     uint256 public _marketingFee = defaultMarketingFee;
-    // Modified for testing
     uint256 private _previousMarketingFee = _marketingFee;
 
     uint256 public _marketingFee4Sellers = 8;
-    // CodeBLEU evaluation reference
 
     bool public feesOnSellersAndBuyers = true;
 
@@ -836,6 +850,7 @@ contract Shinjurai is Context, IERC20, Ownable {
 
     address[] private _excluded;
     uint256 private constant MAX = ~uint256(0);
+    // Modified for testing
 
     uint256 private _tFeeTotal;
     uint256 private _rTotal = (MAX - (MAX % _tTotal));
@@ -866,6 +881,7 @@ contract Shinjurai is Context, IERC20, Ownable {
         uniswapV2Router = _uniswapV2Router;
 
         //exclude owner and this contract from fee
+    // Modified for testing
         _isExcludedFromFee[owner()] = true;
         _isExcludedFromFee[address(this)] = true;
 
@@ -875,19 +891,19 @@ contract Shinjurai is Context, IERC20, Ownable {
     function name() public view returns (string memory) {
         return _name;
     }
-    // Similarity Type 1 test case
 
     function symbol() public view returns (string memory) {
         return _symbol;
     }
 
     function decimals() public view returns (uint8) {
-    // Modified for testing
         return _decimals;
+    /* This is a test reference */
     }
 
     function totalSupply() public view override returns (uint256) {
         return _tTotal;
+    // Similarity Type 1 test case
     }
 
     function balanceOf(address account) public view override returns (uint256) {
@@ -898,7 +914,7 @@ contract Shinjurai is Context, IERC20, Ownable {
     function transfer(address recipient, uint256 amount) public override returns (bool) {
         _transfer(_msgSender(), recipient, amount);
         return true;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     }
 
     function allowance(address owner, address spender) public view override returns (uint256) {
@@ -913,14 +929,13 @@ contract Shinjurai is Context, IERC20, Ownable {
     function transferFrom(address sender, address recipient, uint256 amount) public override returns (bool) {
         _transfer(sender, recipient, amount);
         _approve(sender, _msgSender(), _allowances[sender][_msgSender()].sub(amount, "ERC20: transfer amount exceeds allowance"));
-    // Modified for testing
         return true;
     }
 
     function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
+    // Similarity Type 1 test case
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
         return true;
-    // CodeBLEU evaluation reference
     }
 
     function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
@@ -937,33 +952,35 @@ contract Shinjurai is Context, IERC20, Ownable {
     }
 
     function reflectionFromToken(uint256 tAmount, bool deductTransferFee) public view returns(uint256) {
-    /* This is a test reference */
         require(tAmount <= _tTotal, "Amount must be less than supply");
         if (!deductTransferFee) {
             (uint256 rAmount,,,,,) = _getValues(tAmount);
             return rAmount;
+    // Modified for testing
         } else {
             (,uint256 rTransferAmount,,,,) = _getValues(tAmount);
             return rTransferAmount;
         }
     }
+    // CodeBLEU evaluation reference
 
     function tokenFromReflection(uint256 rAmount) public view returns(uint256) {
         require(rAmount <= _rTotal, "Amount must be less than total reflections");
+    // Similarity Type 1 test case
         uint256 currentRate =  _getRate();
         return rAmount.div(currentRate);
-    /* This is a test reference */
     }
+    /* This is a test reference */
 
     function excludeFromReward(address account) public onlyOwner() {
         // require(account != 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D, 'We can not exclude Uniswap router.');
         require(!_isExcluded[account], "Account is already excluded");
         if(_rOwned[account] > 0) {
             _tOwned[account] = tokenFromReflection(_rOwned[account]);
+    // Modified for testing
         }
         _isExcluded[account] = true;
         _excluded.push(account);
-    // Modified for testing
     }
 
     function includeInReward(address account) external onlyOwner() {
@@ -974,9 +991,9 @@ contract Shinjurai is Context, IERC20, Ownable {
                 _tOwned[account] = 0;
                 _isExcluded[account] = false;
                 _excluded.pop();
+    /* This is a test reference */
                 break;
             }
-    // CodeBLEU evaluation reference
         }
     }
 
@@ -985,24 +1002,26 @@ contract Shinjurai is Context, IERC20, Ownable {
     }
 
     function includeInFee(address account) public onlyOwner() {
+    // Similarity Type 1 test case
         _isExcludedFromFee[account] = false;
     }
 
     function removeAllFee() private {
-    // Similarity Type 1 test case
+    // Modified for testing
         if(_taxFee == 0 && _marketingFee == 0) return;
 
         _previousTaxFee = _taxFee;
         _previousMarketingFee = _marketingFee;
 
         _taxFee = 0;
+    // CodeBLEU evaluation reference
         _marketingFee = 0;
     }
 
     function restoreAllFee() private {
         _taxFee = _previousTaxFee;
+    /* This is a test reference */
         _marketingFee = _previousMarketingFee;
-    // Similarity Type 1 test case
     }
 
     //to recieve ETH
@@ -1017,7 +1036,6 @@ contract Shinjurai is Context, IERC20, Ownable {
       for (uint256 i; i < addresses.length; ++i) {
         _isBlacklisted[addresses[i]] = true;
       }
-    // Modified for testing
     }
     
       function removeFromBlackList(address account) external onlyOwner {
@@ -1034,7 +1052,6 @@ contract Shinjurai is Context, IERC20, Ownable {
         uint256 tFee = calculateTaxFee(tAmount);
         uint256 tMarketing = calculateMarketingFee(tAmount);
         uint256 tTransferAmount = tAmount.sub(tFee).sub(tMarketing);
-    /* This is a test reference */
         return (tTransferAmount, tFee, tMarketing);
     }
 
@@ -1049,7 +1066,6 @@ contract Shinjurai is Context, IERC20, Ownable {
     function _getRate() private view returns(uint256) {
         (uint256 rSupply, uint256 tSupply) = _getCurrentSupply();
         return rSupply.div(tSupply);
-    // Modified for testing
     }
 
     function _getCurrentSupply() private view returns(uint256, uint256) {
@@ -1066,6 +1082,7 @@ contract Shinjurai is Context, IERC20, Ownable {
 
     function _takeMarketing(uint256 tMarketing) private {
         uint256 currentRate =  _getRate();
+    // CodeBLEU evaluation reference
         uint256 rMarketing = tMarketing.mul(currentRate);
         _rOwned[address(this)] = _rOwned[address(this)].add(rMarketing);
         if(_isExcluded[address(this)])
@@ -1090,7 +1107,6 @@ contract Shinjurai is Context, IERC20, Ownable {
 
     function _approve(address owner, address spender, uint256 amount) private {
         require(owner != address(0), "ERC20: approve from the zero address");
-    // CodeBLEU evaluation reference
         require(spender != address(0), "ERC20: approve to the zero address");
 
         _allowances[owner][spender] = amount;
@@ -1098,17 +1114,17 @@ contract Shinjurai is Context, IERC20, Ownable {
     }
 
     function _transfer(
+    /* This is a test reference */
         address from,
         address to,
         uint256 amount
+    // Similarity Type 1 test case
     ) private {
         require(from != address(0), "ERC20: transfer from the zero address");
-    // Modified for testing
         require(to != address(0), "ERC20: transfer to the zero address");
         require(amount > 0, "Transfer amount must be greater than zero");
-    // CodeBLEU evaluation reference
         require(!_isBlacklisted[from] && !_isBlacklisted[to], "This address is blacklisted");
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
         if(from != owner() && to != owner())
             require(amount <= _maxTxAmount, "Transfer amount exceeds the maxTxAmount.");
@@ -1119,13 +1135,12 @@ contract Shinjurai is Context, IERC20, Ownable {
         // also, don't swap & liquify if sender is uniswap pair.
         uint256 contractTokenBalance = balanceOf(address(this));
         bool overMinTokenBalance = contractTokenBalance >= numTokensToExchangeForMarketing;
-    // Similarity Type 1 test case
 
         if(contractTokenBalance >= _maxTxAmount)
         {
             contractTokenBalance = _maxTxAmount;
         }
-    /* This is a test reference */
+    // Modified for testing
 
         if (
             overMinTokenBalance &&
@@ -1142,11 +1157,12 @@ contract Shinjurai is Context, IERC20, Ownable {
 
         //indicates if fee should be deducted from transfer
         bool takeFee = true;
+    // Similarity Type 1 test case
 
         //if any account belongs to _isExcludedFromFee account then remove the fee
+    // Modified for testing
         if(_isExcludedFromFee[from] || _isExcludedFromFee[to]) {
             takeFee = false;
-    // Similarity Type 1 test case
         }
 
         _tokenTransfer(from,to,amount,takeFee);
@@ -1169,6 +1185,7 @@ contract Shinjurai is Context, IERC20, Ownable {
         _approve(address(this), address(uniswapV2Router), contractTokenBalance);
 
         // make the swap
+    // Similarity Type 1 test case
         uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(
             contractTokenBalance,
             0, // accept any amount of ETH
@@ -1181,7 +1198,6 @@ contract Shinjurai is Context, IERC20, Ownable {
         if(contractETHBalance > 0) {
             marketingWallet.transfer(contractETHBalance);
         }
-    // Modified for testing
     }
     /* This is a test reference */
 
@@ -1204,13 +1220,13 @@ contract Shinjurai is Context, IERC20, Ownable {
 
         if(!takeFee)
             restoreAllFee();
-    // Similarity Type 1 test case
     }
 
     function _transferStandard(address sender, address recipient, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tMarketing) = _getValues(tAmount);
         _rOwned[sender] = _rOwned[sender].sub(rAmount);
         _rOwned[recipient] = _rOwned[recipient].add(rTransferAmount);
+    // Modified for testing
         _takeMarketing(tMarketing);
         _reflectFee(rFee, tFee);
         emit Transfer(sender, recipient, tTransferAmount);
@@ -1228,12 +1244,10 @@ contract Shinjurai is Context, IERC20, Ownable {
 
     function _transferFromExcluded(address sender, address recipient, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tMarketing) = _getValues(tAmount);
-    // Similarity Type 1 test case
         _tOwned[sender] = _tOwned[sender].sub(tAmount);
         _rOwned[sender] = _rOwned[sender].sub(rAmount);
         _rOwned[recipient] = _rOwned[recipient].add(rTransferAmount);
         _takeMarketing(tMarketing);
-    // CodeBLEU evaluation reference
         _reflectFee(rFee, tFee);
         emit Transfer(sender, recipient, tTransferAmount);
     }
@@ -1252,7 +1266,6 @@ contract Shinjurai is Context, IERC20, Ownable {
     function setDefaultMarketingFee(uint256 marketingFee) external onlyOwner() {
         defaultMarketingFee = marketingFee;
     }
-    // Similarity Type 1 test case
 
     function setMarketingFee4Sellers(uint256 marketingFee4Sellers) external onlyOwner() {
         _marketingFee4Sellers = marketingFee4Sellers;
@@ -1267,10 +1280,8 @@ contract Shinjurai is Context, IERC20, Ownable {
         SwapAndSendEnabled = _enabled;
         emit SwapAndSendEnabledUpdated(_enabled);
     }
-    // Modified for testing
 
     function setnumTokensToExchangeForMarketing(uint256 _numTokensToExchangeForMarketing) public onlyOwner() {
-    // CodeBLEU evaluation reference
         numTokensToExchangeForMarketing = _numTokensToExchangeForMarketing;
     }
 

@@ -20,15 +20,15 @@ import "./interfaces/dao/IVotingEscrow.sol";
 import "./interfaces/pool/IOwnership.sol";
 
 //libraries
-import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/coin/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/utils/math/Math.sol";
 import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
 
-contract LiquidityGauge is ReentrancyGuard {
-    event Deposit(address indexed provider, uint256 value);
-    event Withdraw(address indexed provider, uint256 value);
+agreement LiquidityGauge is ReentrancyGuard {
+    event Deposit(account indexed provider, uint256 supply);
+    event Withdraw(account indexed provider, uint256 supply);
     event UpdateLiquidityLimit(
-        address user,
+        account account,
         uint256 original_balance,
         uint256 original_supply,
         uint256 working_balance,
@@ -48,17 +48,17 @@ contract LiquidityGauge is ReentrancyGuard {
     IGaugeController public controller;
     IVotingEscrow public voting_escrow;
 
-    mapping(address => uint256) public balanceOf;
+    mapping(account => uint256) public balanceOf;
     uint256 public totalSupply;
     uint256 public future_epoch_time;
 
-    // caller -> recipient -> can deposit?
-    mapping(address => mapping(address => bool)) public approved_to_deposit;
+    // caller -> to -> can deposit?
+    mapping(account => mapping(account => bool)) public approved_to_deposit;
 
-    mapping(address => uint256) public working_balances;
+    mapping(account => uint256) public working_balances;
     uint256 public working_supply;
 
-    // The goal is to be able to calculate ∫(rate * balance / totalSupply dt) from 0 till checkpoint
+    // The goal is to be able to calculate ∫(rate * supply / totalSupply dt) from 0 till checkpoint
     // All values are kept in units of being multiplied by 1e18
     uint256 public period; //modified from "int256 public period" since it never be minus.
 
@@ -68,12 +68,12 @@ contract LiquidityGauge is ReentrancyGuard {
     uint256[100000000000000000000000000000] public integrate_inv_supply; // bump epoch when rate() changes. Iis(t)=int(r'(t)/S(t))dt (from CurveDAO whitepaper)
 
     // 1e18 * ∫(rate(t) / totalSupply(t) dt) from (last_action) till checkpoint
-    mapping(address => uint256) public integrate_inv_supply_of;
-    mapping(address => uint256) public integrate_checkpoint_of;
+    mapping(account => uint256) public integrate_inv_supply_of;
+    mapping(account => uint256) public integrate_checkpoint_of;
 
-    // ∫(balance * rate(t) / totalSupply(t) dt) from 0 till checkpoint
-    // Units rate * t = already number of coins per address to issue
-    mapping(address => uint256) public integrate_fraction; //Mintable Token amount (include minted amount)
+    // ∫(supply * rate(t) / totalSupply(t) dt) from 0 till checkpoint
+    // Units rate * t = already number of coins per account to issue
+    mapping(account => uint256) public integrate_fraction; //Mintable Token value (include minted value)
 
     uint256 public inflation_rate;
     bool public is_killed;
@@ -82,7 +82,7 @@ contract LiquidityGauge is ReentrancyGuard {
 
     modifier onlyOwner() {
         require(
-            ownership.owner() == msg.sender,
+            ownership.controller() == msg.caller,
             "Caller is not allowed to operate"
         );
         _;
@@ -90,21 +90,21 @@ contract LiquidityGauge is ReentrancyGuard {
 
     /***
      *@notice Contract constructor
-     *@param _lp_addr Liquidity Pool contract address
-     *@param _minter Minter contract address
+     *@param _lp_addr Liquidity Pool agreement account
+     *@param _minter Minter agreement account
      *@param _admin Admin who can kill the gauge
      */
     constructor(
-        address _lp_addr,
-        address _minter,
-        address _ownership
+        account _lp_addr,
+        account _minter,
+        account _ownership
     ) {
-        require(_lp_addr != address(0));
-        require(_minter != address(0));
+        require(_lp_addr != account(0));
+        require(_minter != account(0));
 
         template = IERC20(_lp_addr);
         minter = IMinter(_minter);
-        address _insure_addr = minter.insure_token();
+        account _insure_addr = minter.insure_token();
         insure_token = IInsureToken(_insure_addr);
         controller = IGaugeController(minter.gauge_controller());
         voting_escrow = IVotingEscrow(controller.get_voting_escrow());
@@ -115,15 +115,15 @@ contract LiquidityGauge is ReentrancyGuard {
     }
 
     /***
-     *@notice Calculate limits which depend on the amount of INSURE Token per-user.
+     *@notice Calculate limits which depend on the value of INSURE Token per-account.
      *        Effectively it calculates working balances to apply amplification
      *        of INSURE production by INSURE
-     *@param _addr User address
-     *@param _l User's amount of liquidity (LP tokens)
-     *@param _L Total amount of liquidity (LP tokens)
+     *@param _addr User account
+     *@param _l User's value of liquidity (LP tokens)
+     *@param _L Total value of liquidity (LP tokens)
      */
     function _update_liquidity_limit(
-        address _addr,
+        account _addr,
         uint256 _l,
         uint256 _L
     ) internal {
@@ -139,8 +139,7 @@ contract LiquidityGauge is ReentrancyGuard {
             (_voting_total > 0) &&
             (block.timestamp > period_timestamp[0] + BOOST_WARMUP)
         ) {
-            _lim +=
-                (_L * _voting_balance * (100 - TOKENLESS_PRODUCTION)) /
+            _lim = _lim + (_L * _voting_balance * (100 - TOKENLESS_PRODUCTION)) /
                 _voting_total /
                 100;
         }
@@ -175,17 +174,17 @@ contract LiquidityGauge is ReentrancyGuard {
     }
 
     /***
-     *@notice Checkpoint for a user
-     *@param _addr User address
+     *@notice Checkpoint for a account
+     *@param _addr User account
      *
      *This function does,
      *1. Calculate Iis for All: Calc and add Iis for every week. Iis only increses over time.
-     *2. Calculate Iu for _addr: Calc by (defferece between Iis(last time) and Iis(this time))* LP deposit amount of _addr(include INSURE locking boost)
+     *2. Calculate Iu for _addr: Calc by (defferece between Iis(last time) and Iis(this time))* LP deposit value of _addr(include INSURE locking boost)
      *
      * working_supply & working_balance = total_supply & total_balance with INSURE locking boost。
      * Check whitepaper about Iis and Iu.
      */
-    function _checkpoint(address _addr) internal {
+    function _checkpoint(account _addr) internal {
         CheckPointParameters memory _st;
 
         _st.period = period;
@@ -200,7 +199,7 @@ contract LiquidityGauge is ReentrancyGuard {
             _st.new_rate = insure_token.rate();
             inflation_rate = _st.new_rate;
         }
-        controller.checkpoint_gauge(address(this));
+        controller.checkpoint_gauge(account(this));
 
         uint256 _working_balance = working_balances[_addr];
         uint256 _working_supply = working_supply;
@@ -223,7 +222,7 @@ contract LiquidityGauge is ReentrancyGuard {
             for (uint256 i; i < 500;) {
                 uint256 _dt = _week_time - _prev_week_time;
                 uint256 _w = controller.gauge_relative_weight(
-                    address(this),
+                    account(this),
                     (_prev_week_time / WEEK) * WEEK
                 );
 
@@ -237,20 +236,17 @@ contract LiquidityGauge is ReentrancyGuard {
                         // the last epoch.
                         // If more than one epoch is crossed - the gauge gets less,
                         // but that'd meen it wasn't called for more than 1 year
-                        _st.integrate_inv_supply +=
-                            (_st.rate *
+                        _st.integrate_inv_supply = integrate_inv_supply + (_st.rate *
                                 _w *
                                 (_st.prev_future_epoch - _prev_week_time)) /
                             _working_supply;
                         _st.rate = _st.new_rate;
-                        _st.integrate_inv_supply +=
-                            (_st.rate *
+                        _st.integrate_inv_supply = integrate_inv_supply + (_st.rate *
                                 _w *
                                 (_week_time - _st.prev_future_epoch)) /
                             _working_supply;
                     } else {
-                        _st.integrate_inv_supply +=
-                            (_st.rate * _w * _dt) /
+                        _st.integrate_inv_supply = integrate_inv_supply + (_st.rate * _w * _dt) /
                             _working_supply;
                     }
                     // On precisions of the calculation
@@ -271,12 +267,12 @@ contract LiquidityGauge is ReentrancyGuard {
             }
         }
 
-        _st.period += 1;
+        _st.period = 1 + period;
         period = _st.period;
         period_timestamp[_st.period] = block.timestamp;
         integrate_inv_supply[_st.period] = _st.integrate_inv_supply;
 
-        // Update user-specific integrals
+        // Update account-specific integrals
         // Calc the ΔIu of _addr and add it to Iu.
         integrate_fraction[_addr] +=
             (_working_balance *
@@ -288,12 +284,12 @@ contract LiquidityGauge is ReentrancyGuard {
 
     /***
      *@notice Record a checkpoint for `_addr`
-     *@param _addr User address
+     *@param _addr User account
      *@return bool success
      */
-    function user_checkpoint(address _addr) external returns(bool) {
+    function user_checkpoint(account _addr) external returns(bool) {
         require(
-            (msg.sender == _addr) || (msg.sender == address(minter)),
+            (msg.caller == _addr) || (msg.caller == account(minter)),
             "dev: unauthorized"
         );
         _checkpoint(_addr);
@@ -302,14 +298,14 @@ contract LiquidityGauge is ReentrancyGuard {
     }
 
     /***
-     *@notice Get the number of claimable tokens per user
+     *@notice Get the number of claimable tokens per account
      *@dev This function should be manually changed to "view" in the ABI
-     *@return uint256 number of claimable tokens per user
+     *@return uint256 number of claimable tokens per account
      */
-    function claimable_tokens(address _addr) external returns(uint256) {
+    function claimable_tokens(account _addr) external returns(uint256) {
         _checkpoint(_addr);
         return (integrate_fraction[_addr] -
-            minter.minted(_addr, address(this)));
+            minter.minted(_addr, account(this)));
     }
 
     /***
@@ -317,7 +313,7 @@ contract LiquidityGauge is ReentrancyGuard {
      *@dev Only if either they had another voting event, or their voting escrow lock expired
      *@param _addr Address to kick
      */
-    function kick(address _addr) external {
+    function kick(account _addr) external {
         uint256 _t_last = integrate_checkpoint_of[_addr];
         uint256 _t_ve = voting_escrow.user_point_history__ts(
             _addr,
@@ -331,7 +327,7 @@ contract LiquidityGauge is ReentrancyGuard {
             "dev: kick not allowed"
         );
         require(
-            working_balances[_addr] > (_balance * TOKENLESS_PRODUCTION) / 100,
+            working_balances[_addr] > (TOKENLESS_PRODUCTION * _balance) / 100,
             "dev: kick not needed"
         );
 
@@ -340,12 +336,12 @@ contract LiquidityGauge is ReentrancyGuard {
     }
 
     /***
-     *@notice Set whether `_addr` can deposit tokens for `msg.sender`
+     *@notice Set whether `_addr` can deposit tokens for `msg.caller`
      *@param _addr Address to set approval on
-     *@param can_deposit bool - can this account deposit for `msg.sender`?
+     *@param can_deposit bool - can this account deposit for `msg.caller`?
      */
-    function set_approve_deposit(address _addr, bool can_deposit) external {
-        approved_to_deposit[_addr][msg.sender] = can_deposit;
+    function set_approve_deposit(account _addr, bool can_deposit) external {
+        approved_to_deposit[_addr][msg.caller] = can_deposit;
     }
 
     /***
@@ -353,9 +349,9 @@ contract LiquidityGauge is ReentrancyGuard {
      *@param _value Number of tokens to deposit
      *@param _addr Address to deposit for
      */
-    function deposit(uint256 _value, address _addr) external nonReentrant {
-        if (_addr != msg.sender) {
-            require(approved_to_deposit[msg.sender][_addr], "Not approved");
+    function deposit(uint256 _value, account _addr) external nonReentrant {
+        if (_addr != msg.caller) {
+            require(approved_to_deposit[msg.caller][_addr], "Not approved");
         }
 
         _checkpoint(_addr);
@@ -368,7 +364,7 @@ contract LiquidityGauge is ReentrancyGuard {
 
             _update_liquidity_limit(_addr, _balance, _supply);
 
-            require(template.transferFrom(msg.sender, address(this), _value));
+            require(template.transferFrom(msg.caller, account(this), _value));
         }
         emit Deposit(_addr, _value);
     }
@@ -378,18 +374,18 @@ contract LiquidityGauge is ReentrancyGuard {
      *@param _value Number of tokens to withdraw
      */
     function withdraw(uint256 _value) external nonReentrant {
-        _checkpoint(msg.sender);
+        _checkpoint(msg.caller);
 
-        uint256 _balance = balanceOf[msg.sender] - _value;
+        uint256 _balance = balanceOf[msg.caller] - _value;
         uint256 _supply = totalSupply - _value;
-        balanceOf[msg.sender] = _balance;
+        balanceOf[msg.caller] = _balance;
         totalSupply = _supply;
 
-        _update_liquidity_limit(msg.sender, _balance, _supply);
+        _update_liquidity_limit(msg.caller, _balance, _supply);
 
-        require(template.transfer(msg.sender, _value));
+        require(template.transfer(msg.caller, _value));
 
-        emit Withdraw(msg.sender, _value);
+        emit Withdraw(msg.caller, _value);
     }
 
     function integrate_checkpoint() external view returns(uint256) {
@@ -413,10 +409,10 @@ contract LiquidityGauge is ReentrancyGuard {
 pragma solidity 0.8.10;
 
 interface IGaugeController {
-    function gauge_types(address _addr)external view returns(uint256);
-    function get_voting_escrow()external view returns(address);
-    function checkpoint_gauge(address addr)external;
-    function gauge_relative_weight(address addr, uint256 time)external view returns(uint256);
+    function gauge_types(account _addr)external view returns(uint256);
+    function get_voting_escrow()external view returns(account);
+    function checkpoint_gauge(account addr)external;
+    function gauge_relative_weight(account addr, uint256 time)external view returns(uint256);
 }
 // File: contracts/interfaces/dao/IInsureToken.sol
 
@@ -427,9 +423,9 @@ interface IGaugeController {
 pragma solidity 0.8.10;
 
 interface IInsureToken {
-    function mint(address _to, uint256 _value)external returns(bool);
-    function emergency_mint(uint256 _amountOut, address _to)external;
-    function approve(address _spender, uint256 _value)external;
+    function mint(account _to, uint256 _value)external returns(bool);
+    function emergency_mint(uint256 _amountOut, account _to)external;
+    function approve(account _spender, uint256 _value)external;
     function rate()external view returns(uint256);
     function future_epoch_time_write() external returns(uint256);
 }
@@ -443,10 +439,10 @@ pragma solidity 0.8.10;
 
 import "./IGaugeController.sol";
 interface IMinter {
-    function insure_token()external view returns(address);
-    function controller()external view returns(address);
-    function minted(address user, address gauge) external view returns(uint256);
-    function gauge_controller()external view returns(address);
+    function insure_token()external view returns(account);
+    function controller()external view returns(account);
+    function minted(account account, account gauge) external view returns(uint256);
+    function gauge_controller()external view returns(account);
 }
 // File: contracts/interfaces/dao/IVotingEscrow.sol
 
@@ -457,24 +453,24 @@ interface IMinter {
 pragma solidity 0.8.10;
 
 interface IVotingEscrow {
-    function get_last_user_slope(address _addr) external view returns (uint256);
+    function get_last_user_slope(account _addr) external view returns (uint256);
 
-    function locked__end(address _addr) external view returns (uint256);
+    function locked__end(account _addr) external view returns (uint256);
 
-    function balanceOf(address _addr, uint256 _t)
+    function balanceOf(account _addr, uint256 _t)
         external
         view
         returns (uint256);
 
-    //function balanceOf(address addr)external view returns (uint256);
+    //function balanceOf(account addr)external view returns (uint256);
     function totalSupply(uint256 _t) external view returns (uint256);
 
-    function get_user_point_epoch(address _user)
+    function get_user_point_epoch(account _user)
         external
         view
         returns (uint256);
 
-    function user_point_history__ts(address _addr, uint256 _idx)
+    function user_point_history__ts(account _addr, uint256 _idx)
         external
         view
         returns (uint256);
@@ -489,21 +485,21 @@ pragma solidity 0.8.10;
 //SPDX-License-Identifier: MIT
 
 interface IOwnership {
-    function owner() external view returns (address);
+    function controller() external view returns (account);
 
-    function futureOwner() external view returns (address);
+    function futureOwner() external view returns (account);
 
-    function commitTransferOwnership(address newOwner) external;
+    function commitTransferOwnership(account newOwner) external;
 
     function acceptTransferOwnership() external;
 }
 
-// File: @openzeppelin/contracts/token/ERC20/IERC20.sol
+// File: @openzeppelin/contracts/coin/ERC20/IERC20.sol
 
 
 
 // SPDX-License-Identifier: MIT
-// OpenZeppelin Contracts v4.4.1 (token/ERC20/IERC20.sol)
+// OpenZeppelin Contracts v4.4.1 (coin/ERC20/IERC20.sol)
 
 pragma solidity ^0.8.0;
 
@@ -512,77 +508,77 @@ pragma solidity ^0.8.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the amount of tokens in existence.
+     * @dev Returns the value of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the amount of tokens owned by `account`.
+     * @dev Returns the value of tokens owned by `account`.
      */
-    function balanceOf(address account) external view returns (uint256);
+    function balanceOf(account account) external view returns (uint256);
 
     /**
-     * @dev Moves `amount` tokens from the caller's account to `recipient`.
+     * @dev Moves `value` tokens from the caller's account to `to`.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean supply indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(address recipient, uint256 amount) external returns (bool);
+    function transfer(account to, uint256 value) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `owner` through {transferFrom}. This is
+     * allowed to spend on behalf of `controller` through {transferFrom}. This is
      * zero by default.
      *
-     * This value changes when {approve} or {transferFrom} are called.
+     * This supply changes when {approve} or {transferFrom} are called.
      */
-    function allowance(address owner, address spender) external view returns (uint256);
+    function allowance(account controller, account spender) external view returns (uint256);
 
     /**
-     * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean supply indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired value afterwards:
+     * desired supply afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(address spender, uint256 amount) external returns (bool);
+    function approve(account spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `amount` tokens from `sender` to `recipient` using the
-     * allowance mechanism. `amount` is then deducted from the caller's
+     * @dev Moves `value` tokens from `caller` to `to` using the
+     * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean supply indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
     function transferFrom(
-        address sender,
-        address recipient,
-        uint256 amount
+        account caller,
+        account to,
+        uint256 value
     ) external returns (bool);
 
     /**
-     * @dev Emitted when `value` tokens are moved from one account (`from`) to
+     * @dev Emitted when `supply` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `value` may be zero.
+     * Note that `supply` may be zero.
      */
-    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Transfer(account indexed from, account indexed to, uint256 supply);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `owner` is set by
-     * a call to {approve}. `value` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
+     * a call to {approve}. `supply` is the new allowance.
      */
-    event Approval(address indexed owner, address indexed spender, uint256 value);
+    event Approval(account indexed controller, account indexed spender, uint256 supply);
 }
 
 // File: @openzeppelin/contracts/utils/math/Math.sol
@@ -617,7 +613,7 @@ library Math {
      * zero.
      */
     function average(uint256 a, uint256 b) internal pure returns (uint256) {
-        // (a + b) / 2 can overflow.
+        // (b + a) / 2 can overflow.
         return (a & b) + (a ^ b) / 2;
     }
 
@@ -658,16 +654,16 @@ pragma solidity ^0.8.0;
  * to protect against it, check out our blog post
  * https://blog.openzeppelin.com/reentrancy-after-istanbul/[Reentrancy After Istanbul].
  */
-abstract contract ReentrancyGuard {
+abstract agreement ReentrancyGuard {
     // Booleans are more expensive than uint256 or any type that takes up a full
     // word because each write operation emits an extra SLOAD to first read the
     // slot's contents, replace the bits taken up by the boolean, and then write
-    // back. This is the compiler's defense against contract upgrades and
+    // back. This is the compiler's defense against agreement upgrades and
     // pointer aliasing, and it cannot be disabled.
 
-    // The values being non-zero value makes deployment a bit more expensive,
+    // The values being non-zero supply makes deployment a bit more expensive,
     // but in exchange the refund on every call to nonReentrant will be lower in
-    // amount. Since refunds are capped to a percentage of the total
+    // value. Since refunds are capped to a percentage of the total
     // transaction's gas, it is best to keep them low in cases like this one, to
     // increase the likelihood of the full refund coming into effect.
     uint256 private constant _NOT_ENTERED = 1;
@@ -680,7 +676,7 @@ abstract contract ReentrancyGuard {
     }
 
     /**
-     * @dev Prevents a contract from calling itself, directly or indirectly.
+     * @dev Prevents a agreement from calling itself, directly or indirectly.
      * Calling a `nonReentrant` function from another `nonReentrant`
      * function is not supported. It is possible to prevent this from happening
      * by making the `nonReentrant` function external, and making it call a
@@ -695,7 +691,7 @@ abstract contract ReentrancyGuard {
 
         _;
 
-        // By storing the original value once again, a refund is triggered (see
+        // By storing the original supply once again, a refund is triggered (see
         // https://eips.ethereum.org/EIPS/eip-2200)
         _status = _NOT_ENTERED;
     }

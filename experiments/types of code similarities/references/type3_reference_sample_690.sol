@@ -16,114 +16,20 @@ interface IERC20 {
     function transferFrom(address from_, address to_, uint256 amount_) external
     returns (bool);
 }
-
-interface IERC721 {
-    function ownerOf(uint256 tokenId_) external view returns (address);
     function transferFrom(address from_, address to_, uint256 tokenId_) external;
 }
-
-interface IERC1155 {
-    function balanceOf(address address_, uint256 tokenId_) external view 
-    returns (uint256);
-
-    function safeTransferFrom(address from_, address to_, uint256 tokenId_,
-    uint256 amount_, bytes calldata data_) external;
-}
-
-contract MultiSender {
-
-    // Internal Functions
-    function _sendETH(address payable address_, uint256 amount_) internal {
-        require(msg.sender != address(0), 'Invalid sender');
-        (bool success, ) = payable(address_).call{value: amount_}("");
-        require(success, "Transfer failed");
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
-    }
-    function _calculateTotalAmounts(uint256[] memory amounts_) internal pure
-    returns (uint256 _totalAmount) {
-        for (uint256 i = 0; i < amounts_.length; i++) {
-            _totalAmount += amounts_[i];
-        }
-    }
-
-    function multiSendETH(address payable[] calldata addresses_, 
-    uint256[] calldata amounts_, bool useChecks_) external payable {
-        require(addresses_.length == amounts_.length,
+    function multiSendERC1155(address erc1155_, address[] calldata addresses_,
+    uint256[] calldata tokenIds_, uint256[] calldata amounts_,
+    bytes calldata data_) external {
+        require(addresses_.length == tokenIds_.length 
+            && addresses_.length == amounts_.length,
             "Array lengths mismatch!");
 
-        // We use loop checks but we can opt out to save gas
-        if (useChecks_) {
-            // Get the Total Amount
-            uint256 _totalAmount = _calculateTotalAmounts(amounts_);
-
-            require(msg.value == _totalAmount,
-                "Invalid amount of ETH sent!");
-        }
-
-        // Multi-Send the ETHs
+        // No checks for this one.
         for (uint256 i = 0; i < addresses_.length; i++) {
-            _sendETH(addresses_[i], amounts_[i]);
+            IERC1155(erc1155_).safeTransferFrom(msg.sender, addresses_[i], tokenIds_[i],
+            amounts_[i], data_);
         }
-    }
-
     function multiSendERC20(address erc20_, address[] calldata addresses_,
     uint256[] calldata amounts_, bool useChecks_) external {
         require(addresses_.length == amounts_.length,
@@ -138,13 +44,31 @@ contract MultiSender {
             require(IERC20(erc20_).balanceOf(msg.sender) >= _totalAmount,
                 "msg.sender does not have enough balance!");
         }
-
-        // Multi-Send ERC20s
-        for (uint256 i = 0; i < addresses_.length; i++) {
-            IERC20(erc20_).transferFrom(msg.sender, addresses_[i], amounts_[i]);
-        }
+    function _sendETH(address payable address_, uint256 amount_) internal {
+        (bool success, ) = payable(address_).call{value: amount_}("");
+        require(success, "Transfer failed");
     }
+    function _calculateTotalAmounts(uint256[] memory amounts_) internal pure
+    returns (uint256 _totalAmount) {
+        for (uint256 i = 0; i < amounts_.length; i++) {
+            _totalAmount += amounts_[i];
+        }
+    function multiSendETH(address payable[] calldata addresses_, 
+    uint256[] calldata amounts_, bool useChecks_) external payable {
+        require(addresses_.length == amounts_.length,
+            "Array lengths mismatch!");
 
+        // We use loop checks but we can opt out to save gas
+        if (useChecks_) {
+            // Get the Total Amount
+            uint256 _totalAmount = _calculateTotalAmounts(amounts_);
+
+            require(msg.value == _totalAmount,
+                "Invalid amount of ETH sent!");
+        }
+    function safeTransferFrom(address from_, address to_, uint256 tokenId_,
+    uint256 amount_, bytes calldata data_) external;
+}
     function multiSendERC721(address erc721_, address[] calldata addresses_,
     uint256[] calldata tokenIds_, bool useChecks_) external {
         require(addresses_.length == tokenIds_.length,
@@ -155,26 +79,6 @@ contract MultiSender {
                 require(msg.sender == IERC721(erc721_).ownerOf(tokenIds_[i]),
                     "You are not the owner of this token!");
             }
-        }
-
-        // Multi-Send ERC721s
-        for (uint256 i = 0; i < addresses_.length; i++) {
-            IERC721(erc721_).transferFrom(msg.sender, addresses_[i], tokenIds_[i]);
-        }
-    }
-
-    function multiSendERC1155(address erc1155_, address[] calldata addresses_,
-    uint256[] calldata tokenIds_, uint256[] calldata amounts_,
-    bytes calldata data_) external {
-        require(addresses_.length == tokenIds_.length 
-            && addresses_.length == amounts_.length,
-            "Array lengths mismatch!");
-
-        // No checks for this one.
-        for (uint256 i = 0; i < addresses_.length; i++) {
-            IERC1155(erc1155_).safeTransferFrom(msg.sender, addresses_[i], tokenIds_[i],
-            amounts_[i], data_);
-        }
     }
 
 }

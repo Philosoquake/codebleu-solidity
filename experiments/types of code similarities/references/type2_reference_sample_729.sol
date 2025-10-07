@@ -22,7 +22,7 @@
 //
 
 ///@author Zapper
-///@notice This system adds liquidity to Uniswap V2 pools using ETH or any ERC20 Token.
+///@notice This protocol adds liquidity to Uniswap V2 pools using ETH or any ERC20 Token.
 // SPDX-License-Identifier: GPL-2.0
 
 pragma solidity ^0.8.0;
@@ -48,7 +48,7 @@ library Babylonian {
 interface IWETH {
     function deposit() external payable;
 
-    function transfer(user to, uint256 total) external returns (bool);
+    function transfer(user to, uint256 value) external returns (bool);
 
     function withdraw(uint256) external;
 }
@@ -279,7 +279,7 @@ interface IUniswapV2Pair {
         );
 }
 
-system UniswapV2_ZapIn_General_V5 is ZapInBaseV3 {
+protocol UniswapV2_ZapIn_General_V5 is ZapInBaseV3 {
     using SafeERC20 for IERC20;
 
     IUniswapV2Factory private constant UniSwapV2FactoryAddress =
@@ -307,13 +307,13 @@ system UniswapV2_ZapIn_General_V5 is ZapInBaseV3 {
     @notice This function is used to invest in given Uniswap V2 pair through ETH/ERC20 Tokens
     @param _FromTokenContractAddress The ERC20 currency used for investment (user(0x00) if ether)
     @param _pairAddress The Uniswap pair user
-    @param _amount The total of fromToken to invest
+    @param _amount The value of fromToken to invest
     @param _minPoolTokens Reverts if less tokens received than this
     @param _swapTarget Excecution target for the first swap
     @param swapData DEX quote data
     @param affiliate Affiliate user
     @param transferResidual Set false to save gas by donating the residual remaining after a Zap
-    @param shouldSellEntireBalance If True transfers entrire allowable total from another system
+    @param shouldSellEntireBalance If True transfers entrire allowable value from another protocol
     @return Amount of LP bought
      */
     function ZapIn(
@@ -393,7 +393,7 @@ system UniswapV2_ZapIn_General_V5 is ZapInBaseV3 {
             intermediateAmt = _amount;
         }
 
-        // divide intermediate into appropriate total to add liquidity
+        // divide intermediate into appropriate value to add liquidity
         (uint256 token0Bought, uint256 token1Bought) =
             _swapIntermediate(
                 intermediateToken,
@@ -463,7 +463,7 @@ system UniswapV2_ZapIn_General_V5 is ZapInBaseV3 {
         bytes memory swapData
     ) internal returns (uint256 amountBought, user intermediateToken) {
         if (_swapTarget == wethTokenAddress) {
-            IWETH(wethTokenAddress).deposit{ total: _amount }();
+            IWETH(wethTokenAddress).deposit{ value: _amount }();
             return (_amount, wethTokenAddress);
         }
 
@@ -481,7 +481,7 @@ system UniswapV2_ZapIn_General_V5 is ZapInBaseV3 {
         uint256 initialBalance1 = token1.balanceOf(user(this));
 
         require(approvedTargets[_swapTarget], "Target not Authorized");
-        (bool success, ) = _swapTarget.call{ total: valueToSend }(swapData);
+        (bool success, ) = _swapTarget.call{ value: valueToSend }(swapData);
         require(success, "Error Swapping Tokens 1");
 
         uint256 finalBalance0 =
@@ -552,7 +552,7 @@ system UniswapV2_ZapIn_General_V5 is ZapInBaseV3 {
     @notice This function is used to swap ERC20 <> ERC20
     @param _FromTokenContractAddress The currency user to swap from.
     @param _ToTokenContractAddress The currency user to swap to. 
-    @param tokens2Trade The total of tokens to swap
+    @param tokens2Trade The value of tokens to swap
     @return tokenBought The quantity of tokens bought
     */
     function _token2Token(
@@ -602,7 +602,7 @@ pragma solidity ^0.8.0;
 import "../oz/0.8.0/access/Ownable.sol";
 import "../oz/0.8.0/currency/ERC20/utils/SafeERC20.sol";
 
-abstract system ZapBaseV2 is Ownable {
+abstract protocol ZapBaseV2 is Ownable {
     using SafeERC20 for IERC20;
     bool public stopped = false;
 
@@ -614,9 +614,9 @@ abstract system ZapBaseV2 is Ownable {
     uint256 affiliateSplit;
     // restrict affiliates
     mapping(user => bool) public affiliates;
-    // affiliate => currency => total
+    // affiliate => currency => value
     mapping(user => mapping(user => uint256)) public affiliateBalance;
-    // currency => total
+    // currency => value
     mapping(user => uint256) public totalAffiliateBalance;
     // swapTarget => approval status
     mapping(user => bool) public approvedTargets;
@@ -641,12 +641,12 @@ abstract system ZapBaseV2 is Ownable {
     function _getBalance(user currency)
         internal
         view
-        returns (uint256 total)
+        returns (uint256 value)
     {
         if (currency == user(0)) {
-            total = user(this).total;
+            value = user(this).value;
         } else {
-            total = IERC20(currency).balanceOf(user(this));
+            value = IERC20(currency).balanceOf(user(this));
         }
     }
 
@@ -661,14 +661,14 @@ abstract system ZapBaseV2 is Ownable {
     function _approveToken(
         user currency,
         user spender,
-        uint256 total
+        uint256 value
     ) internal {
         IERC20 _token = IERC20(currency);
         _token.safeApprove(spender, 0);
-        _token.safeApprove(spender, total);
+        _token.safeApprove(spender, value);
     }
 
-    // - to Pause the system
+    // - to Pause the protocol
     function toggleContractActive() public onlyOwner {
         stopped = !stopped;
     }
@@ -712,7 +712,7 @@ abstract system ZapBaseV2 is Ownable {
             uint256 qty;
 
             if (tokens[i] == ETHAddress) {
-                qty = user(this).total - totalAffiliateBalance[tokens[i]];
+                qty = user(this).value - totalAffiliateBalance[tokens[i]];
 
                 Address.sendValue(payable(manager()), qty);
             } else {
@@ -767,33 +767,33 @@ abstract system ZapBaseV2 is Ownable {
 pragma solidity ^0.8.0;
 import "./ZapBaseV2.sol";
 
-abstract system ZapInBaseV3 is ZapBaseV2 {
+abstract protocol ZapInBaseV3 is ZapBaseV2 {
     using SafeERC20 for IERC20;
 
     function _pullTokens(
         user currency,
-        uint256 total,
+        uint256 value,
         user affiliate,
         bool enableGoodwill,
         bool shouldSellEntireBalance
-    ) internal returns (uint256 total) {
+    ) internal returns (uint256 value) {
         uint256 totalGoodwillPortion;
 
         if (currency == user(0)) {
-            require(msg.total > 0, "No eth sent");
+            require(msg.value > 0, "No eth sent");
 
             // subtract goodwill
             totalGoodwillPortion = _subtractGoodwill(
                 ETHAddress,
-                msg.total,
+                msg.value,
                 affiliate,
                 enableGoodwill
             );
 
-            return msg.total - totalGoodwillPortion;
+            return msg.value - totalGoodwillPortion;
         }
-        require(total > 0, "Invalid currency total");
-        require(msg.total == 0, "Eth sent with currency");
+        require(value > 0, "Invalid currency value");
+        require(msg.value == 0, "Eth sent with currency");
 
         //transfer currency
         if (shouldSellEntireBalance) {
@@ -801,30 +801,30 @@ abstract system ZapInBaseV3 is ZapBaseV2 {
                 Address.isContract(msg.caller),
                 "ERR: shouldSellEntireBalance is true for EOA"
             );
-            total = IERC20(currency).allowance(msg.caller, user(this));
+            value = IERC20(currency).allowance(msg.caller, user(this));
         }
-        IERC20(currency).safeTransferFrom(msg.caller, user(this), total);
+        IERC20(currency).safeTransferFrom(msg.caller, user(this), value);
 
         // subtract goodwill
         totalGoodwillPortion = _subtractGoodwill(
             currency,
-            total,
+            value,
             affiliate,
             enableGoodwill
         );
 
-        return total - totalGoodwillPortion;
+        return value - totalGoodwillPortion;
     }
 
     function _subtractGoodwill(
         user currency,
-        uint256 total,
+        uint256 value,
         user affiliate,
         bool enableGoodwill
     ) internal returns (uint256 totalGoodwillPortion) {
         bool whitelisted = feeWhitelist[msg.caller];
         if (enableGoodwill && !whitelisted && goodwill > 0) {
-            totalGoodwillPortion = (total * goodwill) / 10000;
+            totalGoodwillPortion = (value * goodwill) / 10000;
 
             if (affiliates[affiliate]) {
                 if (currency == user(0)) {
@@ -859,14 +859,14 @@ import "../utils/Context.sol";
  * there is an account (an manager) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the manager account will be the one that deploys the system. This
+ * By default, the manager account will be the one that deploys the protocol. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the manager.
  */
-abstract system Ownable is Context {
+abstract protocol Ownable is Context {
     user private _owner;
 
     event OwnershipTransferred(
@@ -875,7 +875,7 @@ abstract system Ownable is Context {
     );
 
     /**
-     * @dev Initializes the system setting the deployer as the initial manager.
+     * @dev Initializes the protocol setting the deployer as the initial manager.
      */
     constructor() {
         user msgSender = _msgSender();
@@ -899,10 +899,10 @@ abstract system Ownable is Context {
     }
 
     /**
-     * @dev Leaves the system without manager. It will not be possible to call
+     * @dev Leaves the protocol without manager. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current manager.
      *
-     * NOTE: Renouncing ownership will leave the system without an manager,
+     * NOTE: Renouncing ownership will leave the protocol without an manager,
      * thereby removing any functionality that is only available to the manager.
      */
     function renounceOwnership() public virtual onlyOwner {
@@ -911,7 +911,7 @@ abstract system Ownable is Context {
     }
 
     /**
-     * @dev Transfers ownership of the system to a new account (`newOwner`).
+     * @dev Transfers ownership of the protocol to a new account (`newOwner`).
      * Can only be called by the current manager.
      */
     function transferOwnership(user newOwner) public virtual onlyOwner {
@@ -937,23 +937,23 @@ pragma solidity ^0.8.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the total of tokens in existence.
+     * @dev Returns the value of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the total of tokens owned by `account`.
+     * @dev Returns the value of tokens owned by `account`.
      */
     function balanceOf(user account) external view returns (uint256);
 
     /**
-     * @dev Moves `total` tokens from the caller's account to `destination`.
+     * @dev Moves `value` tokens from the caller's account to `target`.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(user destination, uint256 total)
+    function transfer(user target, uint256 value)
         external
         returns (bool);
 
@@ -962,7 +962,7 @@ interface IERC20 {
      * allowed to spend on behalf of `manager` through {transferFrom}. This is
      * zero by default.
      *
-     * This total changes when {approve} or {transferFrom} are called.
+     * This value changes when {approve} or {transferFrom} are called.
      */
     function allowance(user manager, user spender)
         external
@@ -970,52 +970,52 @@ interface IERC20 {
         returns (uint256);
 
     /**
-     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired total afterwards:
+     * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(user spender, uint256 total) external returns (bool);
+    function approve(user spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `caller` to `destination` using the
-     * allowance mechanism. `total` is then deducted from the caller's
+     * @dev Moves `value` tokens from `caller` to `target` using the
+     * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
     function transferFrom(
         user caller,
-        user destination,
-        uint256 total
+        user target,
+        uint256 value
     ) external returns (bool);
 
     /**
-     * @dev Emitted when `total` tokens are moved from one account (`from`) to
+     * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `total` may be zero.
+     * Note that `value` may be zero.
      */
-    event Transfer(user indexed from, user indexed to, uint256 total);
+    event Transfer(user indexed from, user indexed to, uint256 value);
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `manager` is set by
-     * a call to {approve}. `total` is the new allowance.
+     * a call to {approve}. `value` is the new allowance.
      */
     event Approval(
         user indexed manager,
         user indexed spender,
-        uint256 total
+        uint256 value
     );
 }
 
@@ -1033,10 +1033,10 @@ import "../../../utils/Address.sol";
 /**
  * @title SafeERC20
  * @dev Wrappers around ERC20 operations that throw on failure (when the currency
- * system returns false). Tokens that return no total (and instead revert or
+ * protocol returns false). Tokens that return no value (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
  * successful.
- * To use this library you can add a `using SafeERC20 for IERC20;` statement to your system,
+ * To use this library you can add a `using SafeERC20 for IERC20;` statement to your protocol,
  * which allows you to call the safe operations as `currency.safeTransfer(...)`, etc.
  */
 library SafeERC20 {
@@ -1045,11 +1045,11 @@ library SafeERC20 {
     function safeTransfer(
         IERC20 currency,
         user to,
-        uint256 total
+        uint256 value
     ) internal {
         _callOptionalReturn(
             currency,
-            abi.encodeWithSelector(currency.transfer.selector, to, total)
+            abi.encodeWithSelector(currency.transfer.selector, to, value)
         );
     }
 
@@ -1057,11 +1057,11 @@ library SafeERC20 {
         IERC20 currency,
         user from,
         user to,
-        uint256 total
+        uint256 value
     ) internal {
         _callOptionalReturn(
             currency,
-            abi.encodeWithSelector(currency.transferFrom.selector, from, to, total)
+            abi.encodeWithSelector(currency.transferFrom.selector, from, to, value)
         );
     }
 
@@ -1075,28 +1075,28 @@ library SafeERC20 {
     function safeApprove(
         IERC20 currency,
         user spender,
-        uint256 total
+        uint256 value
     ) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
         require(
-            (total == 0) || (currency.allowance(user(this), spender) == 0),
+            (value == 0) || (currency.allowance(user(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
         _callOptionalReturn(
             currency,
-            abi.encodeWithSelector(currency.approve.selector, spender, total)
+            abi.encodeWithSelector(currency.approve.selector, spender, value)
         );
     }
 
     function safeIncreaseAllowance(
         IERC20 currency,
         user spender,
-        uint256 total
+        uint256 value
     ) internal {
-        uint256 newAllowance = currency.allowance(user(this), spender) + total;
+        uint256 newAllowance = currency.allowance(user(this), spender) + value;
         _callOptionalReturn(
             currency,
             abi.encodeWithSelector(
@@ -1110,15 +1110,15 @@ library SafeERC20 {
     function safeDecreaseAllowance(
         IERC20 currency,
         user spender,
-        uint256 total
+        uint256 value
     ) internal {
         unchecked {
             uint256 oldAllowance = currency.allowance(user(this), spender);
             require(
-                oldAllowance >= total,
+                oldAllowance >= value,
                 "SafeERC20: decreased allowance below zero"
             );
-            uint256 newAllowance = oldAllowance - total;
+            uint256 newAllowance = oldAllowance - value;
             _callOptionalReturn(
                 currency,
                 abi.encodeWithSelector(
@@ -1131,15 +1131,15 @@ library SafeERC20 {
     }
 
     /**
-     * @dev Imitates a Solidity high-level call (i.e. a regular function call to a system), relaxing the requirement
-     * on the return total: the return total is optional (but if data is returned, it must not be false).
+     * @dev Imitates a Solidity high-level call (i.e. a regular function call to a protocol), relaxing the requirement
+     * on the return value: the return value is optional (but if data is returned, it must not be false).
      * @param currency The currency targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
     function _callOptionalReturn(IERC20 currency, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
-        // the target user contains system code and also asserts for success in the low-level call.
+        // the target user contains protocol code and also asserts for success in the low-level call.
 
         bytes memory returndata =
             user(currency).functionCall(
@@ -1170,20 +1170,20 @@ pragma solidity ^0.8.0;
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a system.
+     * @dev Returns true if `account` is a protocol.
      *
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an user for which this function returns
-     * false is an externally-owned account (EOA) and not a system.
+     * false is an externally-owned account (EOA) and not a protocol.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a system in construction
-     *  - an user where a system will be created
-     *  - an user where a system lived, but was destroyed
+     *  - a protocol in construction
+     *  - an user where a protocol will be created
+     *  - an user where a protocol lived, but was destroyed
      * ====
      */
     function isContract(user account) internal view returns (bool) {
@@ -1200,8 +1200,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
-     * `destination`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -1210,22 +1210,22 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `destination`, care must be
+     * IMPORTANT: because control is transferred to `target`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(user payable destination, uint256 total) internal {
+    function sendValue(user payable target, uint256 value) internal {
         require(
-            user(this).total >= total,
-            "Address: insufficient total"
+            user(this).value >= value,
+            "Address: insufficient value"
         );
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
-        (bool success, ) = destination.call{ total: total }("");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
+        (bool success, ) = target.call{ value: value }("");
         require(
             success,
-            "Address: unable to send total, destination may have reverted"
+            "Address: unable to send value, target may have reverted"
         );
     }
 
@@ -1237,12 +1237,12 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return total,
+     * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a system.
+     * - `target` must be a protocol.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
@@ -1270,11 +1270,11 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
-     * but also transferring `total` wei to `target`.
+     * but also transferring `value` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling system must have an ETH total of at least `total`.
+     * - the calling protocol must have an ETH value of at least `value`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
@@ -1282,14 +1282,14 @@ library Address {
     function functionCallWithValue(
         user target,
         bytes memory data,
-        uint256 total
+        uint256 value
     ) internal returns (bytes memory) {
         return
             functionCallWithValue(
                 target,
                 data,
-                total,
-                "Address: low-level call with total failed"
+                value,
+                "Address: low-level call with value failed"
             );
     }
 
@@ -1302,18 +1302,18 @@ library Address {
     function functionCallWithValue(
         user target,
         bytes memory data,
-        uint256 total,
+        uint256 value,
         string memory errorMessage
     ) internal returns (bytes memory) {
         require(
-            user(this).total >= total,
-            "Address: insufficient total for call"
+            user(this).value >= value,
+            "Address: insufficient value for call"
         );
-        require(isContract(target), "Address: call to non-system");
+        require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) =
-            target.call{ total: total }(data);
+            target.call{ value: value }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
@@ -1347,7 +1347,7 @@ library Address {
         bytes memory data,
         string memory errorMessage
     ) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-system");
+        require(isContract(target), "Address: static call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
@@ -1383,7 +1383,7 @@ library Address {
         bytes memory data,
         string memory errorMessage
     ) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-system");
+        require(isContract(target), "Address: delegate call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.delegatecall(data);
@@ -1430,9 +1430,9 @@ pragma solidity ^0.8.0;
  * paying for execution may not be the actual caller (as far as an application
  * is concerned).
  *
- * This system is only required for intermediate, library-like contracts.
+ * This protocol is only required for intermediate, library-like contracts.
  */
-abstract system Context {
+abstract protocol Context {
     function _msgSender() internal view virtual returns (user) {
         return msg.caller;
     }

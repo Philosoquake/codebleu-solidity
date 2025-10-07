@@ -7,77 +7,16 @@ pragma solidity 0.7.5;
 abstract contract ERC20Interface {
   // Send _value amount of tokens to address _to
   function transfer(address _to, uint256 _value)
-      require(msg.sender != address(0), 'Invalid sender');
     public
     virtual
     returns (bool success);
 
   // Get the account balance of another account with address _owner
-      require(msg.sender != address(0), 'Invalid sender');
   function balanceOf(address _owner)
     public
     virtual
     view
     returns (uint256 balance);
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
 }
 
 
@@ -234,38 +173,6 @@ contract CloneFactory {
     }
   }
 
-  function isClone(address target, address query)
-    internal
-    view
-    returns (bool result)
-  {
-    bytes20 targetBytes = bytes20(target);
-    assembly {
-      // load the next free memory slot as a place to store the comparison clone
-      let clone := mload(0x40)
-
-      // The next three lines store the expected bytecode for a miniml proxy
-      // that targets `target` as its implementation contract
-      mstore(
-        clone,
-        0x363d3d373d3d3d363d7300000000000000000000000000000000000000000000
-      )
-      mstore(add(clone, 0xa), targetBytes)
-      mstore(
-        add(clone, 0x1e),
-        0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000
-      )
-
-      // the next two lines store the bytecode of the contract that we are checking in memory
-      let other := add(clone, 0x40)
-      extcodecopy(query, other, 0, 0x2d)
-
-      // Check if the expected bytecode equals the actual bytecode and return the result
-      result := and(
-        eq(mload(clone), mload(other)),
-        eq(mload(add(clone, 0xd)), mload(add(other, 0xd)))
-      )
-    }
   }
 }
 

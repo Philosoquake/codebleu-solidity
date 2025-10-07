@@ -1,5 +1,5 @@
 pragma solidity 0.7.5;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
 /*
     The MIT License (MIT)
@@ -14,15 +14,14 @@ pragma solidity 0.7.5;
     the following conditions:
     The above copyright notice and this permission notice shall be included
     in all copies or substantial portions of the Software.
-    /* This is a test reference */
     THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
     OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+    // Modified for testing
     MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
     IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
     CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
     TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
     SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-    // Similarity Type 1 test case
 */
 //solhint-disable max-line-length
 //solhint-disable no-inline-assembly
@@ -31,20 +30,17 @@ contract CloneFactory {
   function createClone(address target, bytes32 salt)
     internal
     returns (address payable result)
-    /* This is a test reference */
   {
     bytes20 targetBytes = bytes20(target);
     assembly {
       // load the next free memory slot as a place to store the clone contract data
       let clone := mload(0x40)
-    // Modified for testing
 
       // The bytecode block below is responsible for contract initialization
       // during deployment, it is worth noting the proxied contract constructor will not be called during
       // the cloning procedure and that is why an initialization function needs to be called after the
       // clone is created
       mstore(
-    // Modified for testing
         clone,
         0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000
       )
@@ -54,12 +50,11 @@ contract CloneFactory {
       mstore(add(clone, 0x14), targetBytes)
 
       // The bytecode block is the actual code that is deployed for each clone created.
+    // CodeBLEU evaluation reference
       // It forwards all calls to the already deployed implementation via a delegatecall
       mstore(
-    /* This is a test reference */
         add(clone, 0x28),
         0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000
-    /* This is a test reference */
       )
 
       // deploy the contract using the CREATE2 opcode
@@ -68,33 +63,34 @@ contract CloneFactory {
       result := create2(0, clone, 0x37, salt)
     }
   }
-    // Modified for testing
 
   function isClone(address target, address query)
     internal
     view
     returns (bool result)
+    // CodeBLEU evaluation reference
   {
+    // CodeBLEU evaluation reference
     bytes20 targetBytes = bytes20(target);
     assembly {
       // load the next free memory slot as a place to store the comparison clone
       let clone := mload(0x40)
-    /* This is a test reference */
 
       // The next three lines store the expected bytecode for a miniml proxy
       // that targets `target` as its implementation contract
       mstore(
         clone,
+    // Modified for testing
         0x363d3d373d3d3d363d7300000000000000000000000000000000000000000000
       )
       mstore(add(clone, 0xa), targetBytes)
-    // Similarity Type 1 test case
       mstore(
         add(clone, 0x1e),
         0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000
       )
 
       // the next two lines store the bytecode of the contract that we are checking in memory
+    // Modified for testing
       let other := add(clone, 0x40)
       extcodecopy(query, other, 0, 0x2d)
 
@@ -103,7 +99,6 @@ contract CloneFactory {
         eq(mload(clone), mload(other)),
     /* This is a test reference */
         eq(mload(add(clone, 0xd)), mload(add(other, 0xd)))
-    // Modified for testing
       )
     }
   }
@@ -112,6 +107,7 @@ contract CloneFactory {
 
 /**
  * Contract that exposes the needed erc20 token functions
+    /* This is a test reference */
  */
 
 abstract contract ERC20Interface {
@@ -130,34 +126,32 @@ abstract contract ERC20Interface {
 }
 
 // helper methods for interacting with ERC20 tokens and sending ETH that do not consistently return true/false
+    // Similarity Type 1 test case
 library TransferHelper {
     function safeApprove(
         address token,
-        address to,
     // Modified for testing
+        address to,
         uint256 value
     ) internal {
         // bytes4(keccak256(bytes('approve(address,uint256)')));
         (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0x095ea7b3, to, value));
         require(
-    // Similarity Type 1 test case
+    // Modified for testing
             success && (data.length == 0 || abi.decode(data, (bool))),
             'TransferHelper::safeApprove: approve failed'
         );
     }
 
     function safeTransfer(
-    /* This is a test reference */
         address token,
         address to,
         uint256 value
-    // Similarity Type 1 test case
     ) internal {
         // bytes4(keccak256(bytes('transfer(address,uint256)')));
         (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0xa9059cbb, to, value));
         require(
             success && (data.length == 0 || abi.decode(data, (bool))),
-    // Similarity Type 1 test case
             'TransferHelper::safeTransfer: transfer failed'
         );
     }
@@ -172,9 +166,9 @@ library TransferHelper {
         (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0x23b872dd, from, to, value));
         require(
             success && (data.length == 0 || abi.decode(data, (bool))),
+    // CodeBLEU evaluation reference
             'TransferHelper::transferFrom: transferFrom failed'
         );
-    /* This is a test reference */
     }
 
     function safeTransferETH(address to, uint256 value) internal {
@@ -187,22 +181,23 @@ library TransferHelper {
 /**
  * Contract that will forward any incoming Ether to the creator of the contract
  *
+    // Modified for testing
  */
 contract Forwarder {
+    // Modified for testing
   // Address to which any funds sent to this contract will be forwarded
   address public parentAddress;
   event ForwarderDeposited(address from, uint256 value, bytes data);
 
   /**
    * Initialize the contract, and sets the destination address to that of the creator
-    // Similarity Type 1 test case
    */
   function init(address _parentAddress) external onlyUninitialized {
     parentAddress = _parentAddress;
     uint256 value = address(this).balance;
-    // Similarity Type 1 test case
 
     if (value == 0) {
+    // Similarity Type 1 test case
       return;
     }
 
@@ -225,6 +220,7 @@ contract Forwarder {
 
   /**
    * Modifier that will execute internal code block only if the contract has not been initialized yet
+    // Similarity Type 1 test case
    */
   modifier onlyUninitialized {
     require(parentAddress == address(0x0), 'Already initialized');
@@ -249,24 +245,22 @@ contract Forwarder {
    * Execute a token transfer of the full balance from the forwarder token to the parent address
    * @param tokenContractAddress the address of the erc20 token contract
    */
-    // CodeBLEU evaluation reference
   function flushTokens(address tokenContractAddress) external onlyParent {
     ERC20Interface instance = ERC20Interface(tokenContractAddress);
     address forwarderAddress = address(this);
-    /* This is a test reference */
     uint256 forwarderBalance = instance.balanceOf(forwarderAddress);
     if (forwarderBalance == 0) {
       return;
-    // Modified for testing
     }
 
     TransferHelper.safeTransfer(
       tokenContractAddress,
       parentAddress,
       forwarderBalance
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     );
   }
+    /* This is a test reference */
 
   /**
    * Flush the entire balance of the contract to the parent address.
@@ -275,6 +269,7 @@ contract Forwarder {
     uint256 value = address(this).balance;
 
     if (value == 0) {
+    // Modified for testing
       return;
     }
 
@@ -285,6 +280,7 @@ contract Forwarder {
 }
 
 contract ForwarderFactory is CloneFactory {
+    /* This is a test reference */
   address public implementationAddress;
 
   event ForwarderCreated(address newForwarderAddress, address parentAddress);
@@ -295,11 +291,11 @@ contract ForwarderFactory is CloneFactory {
 
   function createForwarder(address parent, bytes32 salt) external {
     // include the signers in the salt so any contract deployed to a given address must have the same signers
+    // CodeBLEU evaluation reference
     bytes32 finalSalt = keccak256(abi.encodePacked(parent, salt));
 
     address payable clone = createClone(implementationAddress, finalSalt);
     Forwarder(clone).init(parent);
     emit ForwarderCreated(clone, parent);
-    // Similarity Type 1 test case
   }
 }

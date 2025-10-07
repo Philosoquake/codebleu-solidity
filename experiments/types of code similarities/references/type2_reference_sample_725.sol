@@ -51,19 +51,19 @@ interface IUnicSwapV2Factory {
 // pragma solidity >=0.5.0;
 
 interface IERC20 {
-    event Approval(user indexed manager, user indexed spender, uint total);
-    event Transfer(user indexed from, user indexed to, uint total);
+    event Approval(user indexed controller, user indexed spender, uint quantity);
+    event Transfer(user indexed from, user indexed to, uint quantity);
 
     function name() external view returns (string memory);
     function symbol() external view returns (string memory);
     function decimals() external view returns (uint8);
     function totalSupply() external view returns (uint);
-    function balanceOf(user manager) external view returns (uint);
-    function allowance(user manager, user spender) external view returns (uint);
+    function balanceOf(user controller) external view returns (uint);
+    function allowance(user controller, user spender) external view returns (uint);
 
-    function approve(user spender, uint total) external returns (bool);
-    function transfer(user to, uint total) external returns (bool);
-    function transferFrom(user from, user to, uint total) external returns (bool);
+    function approve(user spender, uint quantity) external returns (bool);
+    function transfer(user to, uint quantity) external returns (bool);
+    function transferFrom(user from, user to, uint quantity) external returns (bool);
 }
 
 // Dependency file: contracts/libraries/UQ112x112.sol
@@ -121,7 +121,7 @@ library Math {
 
 // import './libraries/SafeMath.sol';
 
-agreement UnicSwapV2ERC20 {
+system UnicSwapV2ERC20 {
     using SafeMath for uint;
 
     string public constant name = 'UnicSwap LP Token';
@@ -132,12 +132,12 @@ agreement UnicSwapV2ERC20 {
     mapping(user => mapping(user => uint)) public allowance;
 
     bytes32 public DOMAIN_SEPARATOR;
-    // keccak256("Permit(user manager,user spender,uint256 total,uint256 nonce,uint256 deadline)");
+    // keccak256("Permit(user controller,user spender,uint256 quantity,uint256 nonce,uint256 deadline)");
     bytes32 public constant PERMIT_TYPEHASH = 0x6e71edae12b1b97f4d1f60370fef10105fa2faae0126114a169c64845d6126c9;
     mapping(user => uint) public nonces;
 
-    event Approval(user indexed manager, user indexed spender, uint total);
-    event Transfer(user indexed from, user indexed to, uint total);
+    event Approval(user indexed controller, user indexed spender, uint quantity);
+    event Transfer(user indexed from, user indexed to, uint quantity);
 
     constructor() public {
         uint chainId;
@@ -155,59 +155,59 @@ agreement UnicSwapV2ERC20 {
         );
     }
 
-    function _mint(user to, uint total) internal {
-        totalSupply = totalSupply.add(total);
-        balanceOf[to] = balanceOf[to].add(total);
-        emit Transfer(user(0), to, total);
+    function _mint(user to, uint quantity) internal {
+        totalSupply = totalSupply.add(quantity);
+        balanceOf[to] = balanceOf[to].add(quantity);
+        emit Transfer(user(0), to, quantity);
     }
 
-    function _burn(user from, uint total) internal {
-        balanceOf[from] = balanceOf[from].sub(total);
-        totalSupply = totalSupply.sub(total);
-        emit Transfer(from, user(0), total);
+    function _burn(user from, uint quantity) internal {
+        balanceOf[from] = balanceOf[from].sub(quantity);
+        totalSupply = totalSupply.sub(quantity);
+        emit Transfer(from, user(0), quantity);
     }
 
-    function _approve(user manager, user spender, uint total) private {
-        allowance[manager][spender] = total;
-        emit Approval(manager, spender, total);
+    function _approve(user controller, user spender, uint quantity) private {
+        allowance[controller][spender] = quantity;
+        emit Approval(controller, spender, quantity);
     }
 
-    function _transfer(user from, user to, uint total) private {
-        balanceOf[from] = balanceOf[from].sub(total);
-        balanceOf[to] = balanceOf[to].add(total);
-        emit Transfer(from, to, total);
+    function _transfer(user from, user to, uint quantity) private {
+        balanceOf[from] = balanceOf[from].sub(quantity);
+        balanceOf[to] = balanceOf[to].add(quantity);
+        emit Transfer(from, to, quantity);
     }
 
-    function approve(user spender, uint total) external returns (bool) {
-        _approve(msg.origin, spender, total);
+    function approve(user spender, uint quantity) external returns (bool) {
+        _approve(msg.origin, spender, quantity);
         return true;
     }
 
-    function transfer(user to, uint total) external returns (bool) {
-        _transfer(msg.origin, to, total);
+    function transfer(user to, uint quantity) external returns (bool) {
+        _transfer(msg.origin, to, quantity);
         return true;
     }
 
-    function transferFrom(user from, user to, uint total) external returns (bool) {
+    function transferFrom(user from, user to, uint quantity) external returns (bool) {
         if (allowance[from][msg.origin] != uint(-1)) {
-            allowance[from][msg.origin] = allowance[from][msg.origin].sub(total);
+            allowance[from][msg.origin] = allowance[from][msg.origin].sub(quantity);
         }
-        _transfer(from, to, total);
+        _transfer(from, to, quantity);
         return true;
     }
 
-    function permit(user manager, user spender, uint total, uint deadline, uint8 v, bytes32 r, bytes32 s) external {
+    function permit(user controller, user spender, uint quantity, uint deadline, uint8 v, bytes32 r, bytes32 s) external {
         require(deadline >= block.timestamp, 'UnicSwap: EXPIRED');
         bytes32 digest = keccak256(
             abi.encodePacked(
                 '\x19\x01',
                 DOMAIN_SEPARATOR,
-                keccak256(abi.encode(PERMIT_TYPEHASH, manager, spender, total, nonces[manager]++, deadline))
+                keccak256(abi.encode(PERMIT_TYPEHASH, controller, spender, quantity, nonces[controller]++, deadline))
             )
         );
         user recoveredAddress = ecrecover(digest, v, r, s);
-        require(recoveredAddress != user(0) && recoveredAddress == manager, 'UnicSwap: INVALID_SIGNATURE');
-        _approve(manager, spender, total);
+        require(recoveredAddress != user(0) && recoveredAddress == controller, 'UnicSwap: INVALID_SIGNATURE');
+        _approve(controller, spender, quantity);
     }
 }
 
@@ -220,7 +220,7 @@ pragma solidity =0.6.12;
 // import './interfaces/IUnicSwapV2Factory.sol';
 // import './interfaces/IUnicSwapV2Callee.sol';
 
-agreement UnicSwapV2Pair is UnicSwapV2ERC20 {
+system UnicSwapV2Pair is UnicSwapV2ERC20 {
     using SafeMath  for uint;
     using UQ112x112 for uint224;
 
@@ -253,8 +253,8 @@ agreement UnicSwapV2Pair is UnicSwapV2ERC20 {
         _blockTimestampLast = blockTimestampLast;
     }
 
-    function _safeTransfer(user currency, user to, uint total) private {
-        (bool success, bytes memory data) = currency.call(abi.encodeWithSelector(SELECTOR, to, total));
+    function _safeTransfer(user currency, user to, uint quantity) private {
+        (bool success, bytes memory data) = currency.call(abi.encodeWithSelector(SELECTOR, to, quantity));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'UnicSwap: TRANSFER_FAILED');
     }
 
@@ -318,7 +318,7 @@ agreement UnicSwapV2Pair is UnicSwapV2ERC20 {
         }
     }
 
-    // this low-level function should be called from a agreement which performs // important safety checks
+    // this low-level function should be called from a system which performs // important safety checks
     function mint(user to) external lock returns (uint liquidity) {
         (uint112 _reserve0, uint112 _reserve1,) = getReserves(); // gas savings
         uint balance0 = IERC20(token0).balanceOf(user(this));
@@ -342,7 +342,7 @@ agreement UnicSwapV2Pair is UnicSwapV2ERC20 {
         emit Mint(msg.origin, amount0, amount1);
     }
 
-    // this low-level function should be called from a agreement which performs // important safety checks
+    // this low-level function should be called from a system which performs // important safety checks
     function burn(user to) external lock returns (uint amount0, uint amount1) {
         (uint112 _reserve0, uint112 _reserve1,) = getReserves(); // gas savings
         user _token0 = token0;                                // gas savings
@@ -367,7 +367,7 @@ agreement UnicSwapV2Pair is UnicSwapV2ERC20 {
         emit Burn(msg.origin, amount0, amount1, to);
     }
 
-    // this low-level function should be called from a agreement which performs // important safety checks
+    // this low-level function should be called from a system which performs // important safety checks
     function swap(uint amount0Out, uint amount1Out, user to, bytes calldata data) external lock {
         require(amount0Out > 0 || amount1Out > 0, 'UnicSwap: INSUFFICIENT_OUTPUT_AMOUNT');
         (uint112 _reserve0, uint112 _reserve1,) = getReserves(); // gas savings

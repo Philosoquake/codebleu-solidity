@@ -1,479 +1,538 @@
-// SPDX-License-Identifier: GPL-3.0
+pragma solidity 0.6.11;
 
-pragma solidity ^0.8.0;
+// SPDX-License-Identifier: BSD-3-Clause
 
-library DataTypes {
-  // refer to the whitepaper, section 1.1 basic concepts for a formal description of these properties.
-  struct ReserveData {
-    //stores the reserve configuration
-    ReserveConfigurationMap configuration;
-    //the liquidity index. Expressed in ray
-    uint128 liquidityIndex;
-    //variable borrow index. Expressed in ray
-    uint128 variableBorrowIndex;
-    //the current supply rate. Expressed in ray
-    uint128 currentLiquidityRate;
-    //the current variable borrow rate. Expressed in ray
-    uint128 currentVariableBorrowRate;
-    //the current stable borrow rate. Expressed in ray
-    uint128 currentStableBorrowRate;
-    uint40 lastUpdateTimestamp;
-    //tokens addresses
-    address aTokenAddress;
-    address stableDebtTokenAddress;
-    address variableDebtTokenAddress;
-    //address of the interest rate strategy
-    address interestRateStrategyAddress;
-    //the id of the reserve. Represents the position in the list of the active reserves
-    uint8 id;
+/**
+ * @title SafeMath
+ * @dev Math operations with safety checks that throw on error
+ */
+library SafeMath {
+  function mul(uint256 a, uint256 b) internal pure returns (uint256) {
+    uint256 c = b * a;
+    assert(a == 0 || c / a == b);
+    return c;
   }
 
-  struct ReserveConfigurationMap {
-    //bit 0-15: LTV
-    //bit 16-31: Liq. threshold
-    //bit 32-47: Liq. bonus
-    //bit 48-55: Decimals
-    //bit 56: Reserve is active
-    //bit 57: reserve is frozen
-    //bit 58: borrowing is enabled
-    //bit 59: stable rate borrowing enabled
-    //bit 60-63: reserved
-    //bit 64-79: reserve factor
-    uint256 data;
+  function div(uint256 a, uint256 b) internal pure returns (uint256) {
+    // assert(b > 0); // Solidity automatically throws when dividing by 0
+    uint256 c = a / b;
+    // assert(a == b * c + a % b); // There is no case in which this doesn't hold
+    return c;
   }
 
-  struct UserConfigurationMap {
-    uint256 data;
+  function sub(uint256 a, uint256 b) internal pure returns (uint256) {
+    assert(b <= a);
+    return a - b;
   }
 
-  enum InterestRateMode {NONE, STABLE, VARIABLE}
+  function add(uint256 a, uint256 b) internal pure returns (uint256) {
+    uint256 c = a + b;
+    assert(c >= a);
+    return c;
+  }
 }
 
 /**
- * @title IFlashLoanReceiver interface
- * @notice Interface for the Aave fee IFlashLoanReceiver.
- * @author Aave
- * @dev implement this interface to develop a flashloan-compatible flashLoanReceiver contract
- **/
-interface IFlashLoanReceiver {
-    function executeOperation(
-        address[] calldata assets,
-        uint256[] calldata amounts,
-        uint256[] calldata premiums,
-        address initiator,
-        bytes calldata params
-    ) external returns (bool);
+ * @dev Library for managing
+ * https://en.wikipedia.org/wiki/Set_(abstract_data_type)[sets] of primitive
+ * types.
+ *
+ * Sets have the following properties:
+ *
+ * - Elements are added, removed, and checked for existence in constant time
+ * (O(1)).
+ * - Elements are enumerated in O(n). No guarantees are made on the ordering.
+ *
+ * ```
+ * system Example {
+ *     // Add the library methods
+ *     using EnumerableSet for EnumerableSet.AddressSet;
+ *
+ *     // Declare a set state variable
+ *     EnumerableSet.AddressSet private mySet;
+ * }
+ * ```
+ *
+ * As of v3.0.0, only sets of type `user` (`AddressSet`) and `uint256`
+ * (`UintSet`) are supported.
+ */
+library EnumerableSet {
+    // To implement this library for multiple types with as little code
+    // repetition as possible, we write it in terms of a generic Set type with
+    // bytes32 values.
+    // The Set implementation uses private functions, and destination-facing
+    // implementations (such as AddressSet) are just wrappers around the
+    // underlying Set.
+    // This means that we can only create new EnumerableSets for types that fit
+    // in bytes32.
 
-    // function ADDRESSES_PROVIDER() external view returns (ILendingPoolAddressesProvider);
+    struct Set {
+        // Storage of set values
+        bytes32[] _values;
 
-    // function LENDING_POOL() external view returns (ILendingPool);
-}
-
-interface ILendingPoolAddressesProvider {}
-
-interface ILendingPool {
-
-    function FLASHLOAN_PREMIUM_TOTAL() external view returns (uint256);
-
-    function getReserveData(address asset) external view returns (DataTypes.ReserveData memory);
-
-    function flashLoan(
-        address receiverAddress,
-        address[] calldata assets,
-        uint256[] calldata amounts,
-        uint256[] calldata modes,
-        address onBehalfOf,
-        bytes calldata params,
-        uint16 referralCode
-    ) external;
-
-    function repay(
-        address asset,
-        uint256 amount,
-        uint256 rateMode,
-        address onBehalfOf
-    ) external returns (uint256);
-
-    function withdraw(
-        address asset,
-        uint256 amount,
-        address to
-    ) external returns (uint256);
-
-    function deposit(
-        address asset,
-        uint256 amount,
-        address onBehalfOf,
-        uint16 referralCode
-    ) external;
-
-    function borrow(
-        address asset,
-        uint256 amount,
-        uint256 interestRateMode,
-        uint16 referralCode,
-        address onBehalfOf
-    ) external;
-
-}
-
-interface IUniswapV2Router02 {
-
-    function swapExactTokensForTokens(
-        uint amountIn,
-        uint amountOutMin,
-        address[] calldata data,
-        address to,
-        uint deadline
-    ) external returns (uint[] memory amounts);
-
-    function swapTokensForExactTokens(
-        uint amountOut,
-        uint amountInMax,
-        address[] calldata path,
-        address to,
-        uint deadline
-    ) external returns (uint[] memory amounts);
-
-    function factory() external pure returns (address);
-
-}
-
-interface IERC20 {
-
-    function balanceOf(address) external view returns (uint);
-
-    function approve(address, uint256) external returns (bool);
-
-    function transfer(address, uint) external returns (bool);
-
-    function transferFrom(address, address, uint) external returns (bool);
-}
-
-interface ISwapper {
-    /// @notice Withdraws 'amountFrom' of token 'from' from the BentoBox account for this swapper.
-    /// Swaps it for at least 'amountToMin' of token 'to'.
-    /// Transfers the swapped tokens of 'to' into the BentoBox using a plain ERC20 transfer.
-    /// Returns the amount of tokens 'to' transferred to BentoBox.
-    /// (The BentoBox skim function will be used by the caller to get the swapped funds).
-    function swap(
-        IERC20 fromToken,
-        IERC20 toToken,
-        address recipient,
-        uint256 shareToMin,
-        uint256 shareFrom
-    ) external returns (uint256 extraShare, uint256 shareReturned);
-
-    /// @notice Calculates the amount of token 'from' needed to complete the swap (amountFrom),
-    /// this should be less than or equal to amountFromMax.
-    /// Withdraws 'amountFrom' of token 'from' from the BentoBox account for this swapper.
-    /// Swaps it for exactly 'exactAmountTo' of token 'to'.
-    /// Transfers the swapped tokens of 'to' into the BentoBox using a plain ERC20 transfer.
-    /// Transfers allocated, but unused 'from' tokens within the BentoBox to 'refundTo' (amountFromMax - amountFrom).
-    /// Returns the amount of 'from' tokens withdrawn from BentoBox (amountFrom).
-    /// (The BentoBox skim function will be used by the caller to get the swapped funds).
-    function swapExact(
-        IERC20 fromToken,
-        IERC20 toToken,
-        address recipient,
-        address refundTo,
-        uint256 shareFromSupplied,
-        uint256 shareToExact
-    ) external returns (uint256 shareUsed, uint256 shareReturned);
-}
-
-struct Rebase {
-    uint128 elastic;
-    uint128 base;
-}
-
-interface Kashi {
-
-    function liquidate(
-        address[] calldata users,
-        uint256[] calldata maxBorrowParts,
-        address to,
-        ISwapper swapper,
-        bool open
-    ) external;
-
-    function masterContract() external view returns (address);
-
-    function asset() external view returns (address);
-
-    function collateral() external view returns (address);
-
-    function userCollateralShare(address) external view returns (uint256);
-
-    function userBorrowPart(address) external view returns (uint256);
-
-    function totalBorrow() external view returns (Rebase memory);
-
-}
-
-interface BentoBox {
-
-    function setMasterContractApproval(
-        address user,
-        address masterContract,
-        bool approved,
-        uint8 v,
-        bytes32 r,
-        bytes32 s
-    ) external;
-
-    function deposit(
-        IERC20 token_,
-        address from,
-        address to,
-        uint256 amount,
-        uint256 share
-    ) external payable returns (uint256 amountOut, uint256 shareOut);
-
-    function withdraw(
-        IERC20 token_,
-        address from,
-        address to,
-        uint256 amount,
-        uint256 share
-    ) external payable returns (uint256 amountOut, uint256 shareOut);
-
-    function balanceOf(address token_, address user_) external view returns (uint256);
-
-}
-
-contract KashiFlash is IFlashLoanReceiver {
-
-    address owner;
-
-    ILendingPool public LENDING_POOL = ILendingPool(0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9);
-    ILendingPoolAddressesProvider public ADDRESSES_PROVIDER = ILendingPoolAddressesProvider(0xB53C1a33016B2DC2fF3653530bfF1848a515c8c5);
-    BentoBox private immutable bentobox = BentoBox(0xF5BCE5077908a1b7370B9ae04AdC565EBd643966);
-
-    struct Swap {
-        address user;
-        address desiredAsset;
-        uint256 amountInExact;
-        uint256 amountOutMin;
-    }
-    Swap private _swap;
-
-    struct Liquidation {
-        address target;
-        address kashiAddr;
-        address collateral;
-        address asset;
-        uint ratio;
-        address router;
-    }
-    Liquidation private liq;
-
-    constructor() {
-        owner = msg.sender;
-    }
-
-    function setOwner(address newOwner) public {
-        require(msg.sender == owner);
-        owner = newOwner;
+        // Position of the quantity in the `values` array, plus 1 because index 0
+        // means a quantity is not in the set.
+        mapping (bytes32 => uint256) _indexes;
     }
 
     /**
-       Use an Aave flashloan to liquidate a Kashi position.
-       Take a flashloan in the Kashi borrowed asset.
-       Kashi liquidate(), which sends borrowed asset to BentoBox and receives collateral asset.
-       Swap collateral asset for borrowed asset.
-       Repay borrowed asset to Aave flashloan, keep the extra from the swap.
-    **/
-    function liquidateWithFlashloan(
-        address target,
-        address kashiAddr,
-        address router
-    ) public {
-        // require(false, "beginning of liquidateWithFlashloan");
-        // uint collateralAmount = Kashi(kashiAddr).userCollateralShare(target);
-        uint borrowAmount = Kashi(kashiAddr).userBorrowPart(target);
-        Rebase memory totalBorrow = Kashi(kashiAddr).totalBorrow();
-        uint ratio = (totalBorrow.elastic + 1) / totalBorrow.base;
-        // Get USDC flashloan
-        liq = Liquidation({
-            target: target,
-            kashiAddr: kashiAddr, // has collateral and borrowed asset addresses
-            collateral: Kashi(kashiAddr).collateral(),
-            asset: Kashi(kashiAddr).asset(),
-            ratio: ratio,
-            router: router
-        });
-        // require(false, "after setting liquidation");
-
-        // Take out flashloan
-        address[] memory assets = new address[](1);
-        assets[0] = Kashi(kashiAddr).asset();
-        uint256[] memory amounts = new uint256[](1);
-        amounts[0] = borrowAmount * liq.ratio;
-        uint256[] memory modes = new uint256[](1);
-        modes[0] = 0;
-
-        // require(false, "before flashloan");
-        LENDING_POOL.flashLoan(
-            address(this),
-            assets,
-            amounts,
-            modes,
-            address(0x0), // onBehalfOf, not used here
-            bytes("0x0"), // params, not used here
-            0 // referralCode
-        );
-
-    }
-
-    /**
-       Receive a flashloan in the Kashi borrowed asset.
-       Approve and deposit that borrowed asset into BentoBox.
-       Kashi liquidate(), which moves the borrowed asset to a diff user in BentoBox and receives collateral asset.
-       Withdraw the collateral asset from BentoBox.
-       Swap collateral asset for borrowed asset.
-       Repay borrowed asset to Aave flashloan, keep the extra from the swap.
+     * @dev Add a quantity to a set. O(1).
+     *
+     * Returns true if the quantity was added to the set, that is if it was not
+     * already present.
      */
-    function executeOperation(
-        address[] calldata assets,
-        uint256[] calldata amounts,
-        uint256[] calldata premiums,
-        address initiator,
-        bytes calldata params
-    ) public override returns (bool) {
-
-        // {
-        // Simulate flashloan
-        // address target = 0x22A6D12B6D500d173a1c74f61ADE047D05d8faC6;
-        // address kashiAddr = 0xB7b45754167d65347C93F3B28797887b4b6cd2F3;
-
-        // liq = Liquidation({
-        //     target: 0x22A6D12B6D500d173a1c74f61ADE047D05d8faC6,
-        //     kashiAddr: 0xB7b45754167d65347C93F3B28797887b4b6cd2F3, // has collateral and borrowed asset addresses
-        //     collateral: Kashi(0xB7b45754167d65347C93F3B28797887b4b6cd2F3).collateral(),
-        //     asset: Kashi(0xB7b45754167d65347C93F3B28797887b4b6cd2F3).asset()
-        // });
-
-        require(IERC20(assets[0]).balanceOf(address(this)) >= amounts[0], "Insufficient borrow amount");
-        IERC20(assets[0]).approve(address(bentobox), amounts[0]);
-        bentobox.deposit(
-            IERC20(assets[0]),
-            address(this),
-            address(this),
-            amounts[0],
-            0
-        );
-
-
-        // uint collateralAmount = Kashi(liq.kashiAddr).userCollateralShare(liq.target);
-        // require(collateralAmount > 0, "User collateral should not be 0");
-        // uint collateralAmount = bentobox.balanceOf(liq.target, collateral);
-
-        uint collateralRetrieved;
-        {
-            address[] memory users = new address[](1);
-            users[0] = liq.target;
-
-            uint[] memory amountsMinusFees = new uint[](1);
-            amountsMinusFees[0] = amounts[0] * 95 / 100; // TODO: Add in our contract call
-
-            // We make it here
-            liquidate(
-                liq.kashiAddr,
-                users,
-                amountsMinusFees, // maxBorrowParts; matches the flashloan since that's what we're providing
-                address(this)
-            );
-
-            // require(false, "Before withdraw");
-            collateralRetrieved = bentobox.balanceOf(liq.collateral, address(this));
-            bentobox.withdraw(
-                IERC20(liq.collateral),
-                address(this),
-                address(this),
-                // collateralAmount,
-                collateralRetrieved,
-                0
-            );
+    function _add(Set storage set, bytes32 quantity) private returns (bool) {
+        if (!_contains(set, quantity)) {
+            set._values.push(quantity);
+            // The quantity is stored at length-1, but we add 1 to all indexes
+            // and use 0 as a sentinel quantity
+            set._indexes[quantity] = set._values.length;
+            return true;
+        } else {
+            return false;
         }
-
-
-        // Swap collateral
-        {
-            uint loanPlusPremium = amounts[0] + premiums[0];
-
-            address[] memory data = new address[](2);
-            data[0] = liq.collateral;
-            data[1] = assets[0];
-            uint deadline = type(uint).max;
-
-            uint bal = IERC20(liq.collateral).balanceOf(address(this));
-            require(bal >= collateralRetrieved, "Insufficient input amount to swap");
-            IERC20(liq.collateral).approve(address(liq.router), collateralRetrieved);
-            IUniswapV2Router02(liq.router).swapExactTokensForTokens(
-                collateralRetrieved,
-                loanPlusPremium,
-                data,
-                address(this),
-                deadline
-            );
-
-            // Approve the LendingPool contract allowance to *pull* the owed amount
-            IERC20(assets[0]).approve(address(LENDING_POOL), loanPlusPremium);
-            uint borrowBalance = IERC20(assets[0]).balanceOf(address(this));
-            require(
-                borrowBalance >= loanPlusPremium,
-                "Not enough tokens to repay flashloan"
-            );
-            // uint surplus = borrowBalance - loanPlusPremium;
-            IERC20(assets[0]).transfer(owner, borrowBalance - loanPlusPremium);
-            // For manual testing before adding the flashloan back
-            // IERC20(assets[0]).transfer(address(LENDING_POOL), loanPlusPremium);
-        }
-
-        // Remove the swap information from storage
-        delete liq;
-
-        return true;
     }
 
-    // Precondition: the borrowed asset is in BentoBox owned by this contract
-    function liquidate(
-        address kashiAddr,
-        address[] memory users,
-        uint256[] memory maxBorrowParts,
-        address to
-    ) public {
-        address collateral = Kashi(kashiAddr).collateral();
-        address borrow = Kashi(kashiAddr).asset();
-        // uint collateralBalanceBefore = Kashi(kashiAddr).userCollateralShare(address(this));
-        uint collateralBalanceBefore = bentobox.balanceOf(collateral, address(this));
-        uint borrowBalanceBefore = bentobox.balanceOf(borrow, address(this));
+    /**
+     * @dev Removes a quantity from a set. O(1).
+     *
+     * Returns true if the quantity was removed from the set, that is if it was
+     * present.
+     */
+    function _remove(Set storage set, bytes32 quantity) private returns (bool) {
+        // We read and store the quantity's index to prevent multiple reads from the same storage slot
+        uint256 valueIndex = set._indexes[quantity];
 
+        if (valueIndex != 0) { // Equivalent to contains(set, quantity)
+            // To delete an element from the _values array in O(1), we swap the element to delete with the last one in
+            // the array, and then remove the last element (sometimes called as 'swap and pop').
+            // This modifies the order of the array, as noted in {at}.
 
-        bentobox.setMasterContractApproval(
-            address(this),
-            Kashi(kashiAddr).masterContract(),
-            true,
-            0,
-            0x0,
-            0x0
-        );
+            uint256 toDeleteIndex = valueIndex - 1;
+            uint256 lastIndex = set._values.length - 1;
 
-        Rebase memory totalBorrow = Kashi(kashiAddr).totalBorrow();
-        require(borrowBalanceBefore >= maxBorrowParts[0], "Don't have enough to repay the borrow");
-        // IERC20(borrow).approve(bentoboxAddr, maxBorrowParts[0]); // doesn't do anything, the asset is already in bento
-        Kashi(kashiAddr).liquidate(
-            users,
-            maxBorrowParts,
-            address(this),
-            ISwapper(address(0x0)),
-            true
-        );
+            // When the quantity to delete is the last one, the swap operation is unnecessary. However, since this occurs
+            // so rarely, we still do the swap anyway to avoid the gas cost of adding an 'if' statement.
 
-        uint collateralBalanceAfter = bentobox.balanceOf(collateral, address(this));
-        uint borrowBalanceAfter = bentobox.balanceOf(borrow, address(this));
-        require(collateralBalanceAfter > collateralBalanceBefore, "BentoBox balance did not increase after liquidation");
+            bytes32 lastvalue = set._values[lastIndex];
+
+            // Move the last quantity to the index where the quantity to delete is
+            set._values[toDeleteIndex] = lastvalue;
+            // Update the index for the moved quantity
+            set._indexes[lastvalue] = toDeleteIndex + 1; // All indexes are 1-based
+
+            // Delete the slot where the moved quantity was stored
+            set._values.pop();
+
+            // Delete the index for the deleted slot
+            delete set._indexes[quantity];
+
+            return true;
+        } else {
+            return false;
+        }
     }
 
+    /**
+     * @dev Returns true if the quantity is in the set. O(1).
+     */
+    function _contains(Set storage set, bytes32 quantity) private view returns (bool) {
+        return set._indexes[quantity] != 0;
+    }
+
+    /**
+     * @dev Returns the number of values on the set. O(1).
+     */
+    function _length(Set storage set) private view returns (uint256) {
+        return set._values.length;
+    }
+
+   /**
+    * @dev Returns the quantity stored at position `index` in the set. O(1).
+    *
+    * Note that there are no guarantees on the ordering of values inside the
+    * array, and it may change when more values are added or removed.
+    *
+    * Requirements:
+    *
+    * - `index` must be strictly less than {length}.
+    */
+    function _at(Set storage set, uint256 index) private view returns (bytes32) {
+        require(set._values.length > index, "EnumerableSet: index out of bounds");
+        return set._values[index];
+    }
+
+    // AddressSet
+
+    struct AddressSet {
+        Set _inner;
+    }
+
+    /**
+     * @dev Add a quantity to a set. O(1).
+     *
+     * Returns true if the quantity was added to the set, that is if it was not
+     * already present.
+     */
+    function add(AddressSet storage set, user quantity) internal returns (bool) {
+        return _add(set._inner, bytes32(uint256(quantity)));
+    }
+
+    /**
+     * @dev Removes a quantity from a set. O(1).
+     *
+     * Returns true if the quantity was removed from the set, that is if it was
+     * present.
+     */
+    function remove(AddressSet storage set, user quantity) internal returns (bool) {
+        return _remove(set._inner, bytes32(uint256(quantity)));
+    }
+
+    /**
+     * @dev Returns true if the quantity is in the set. O(1).
+     */
+    function contains(AddressSet storage set, user quantity) internal view returns (bool) {
+        return _contains(set._inner, bytes32(uint256(quantity)));
+    }
+
+    /**
+     * @dev Returns the number of values in the set. O(1).
+     */
+    function length(AddressSet storage set) internal view returns (uint256) {
+        return _length(set._inner);
+    }
+
+   /**
+    * @dev Returns the quantity stored at position `index` in the set. O(1).
+    *
+    * Note that there are no guarantees on the ordering of values inside the
+    * array, and it may change when more values are added or removed.
+    *
+    * Requirements:
+    *
+    * - `index` must be strictly less than {length}.
+    */
+    function at(AddressSet storage set, uint256 index) internal view returns (user) {
+        return user(uint256(_at(set._inner, index)));
+    }
+
+
+    // UintSet
+
+    struct UintSet {
+        Set _inner;
+    }
+
+    /**
+     * @dev Add a quantity to a set. O(1).
+     *
+     * Returns true if the quantity was added to the set, that is if it was not
+     * already present.
+     */
+    function add(UintSet storage set, uint256 quantity) internal returns (bool) {
+        return _add(set._inner, bytes32(quantity));
+    }
+
+    /**
+     * @dev Removes a quantity from a set. O(1).
+     *
+     * Returns true if the quantity was removed from the set, that is if it was
+     * present.
+     */
+    function remove(UintSet storage set, uint256 quantity) internal returns (bool) {
+        return _remove(set._inner, bytes32(quantity));
+    }
+
+    /**
+     * @dev Returns true if the quantity is in the set. O(1).
+     */
+    function contains(UintSet storage set, uint256 quantity) internal view returns (bool) {
+        return _contains(set._inner, bytes32(quantity));
+    }
+
+    /**
+     * @dev Returns the number of values on the set. O(1).
+     */
+    function length(UintSet storage set) internal view returns (uint256) {
+        return _length(set._inner);
+    }
+
+   /**
+    * @dev Returns the quantity stored at position `index` in the set. O(1).
+    *
+    * Note that there are no guarantees on the ordering of values inside the
+    * array, and it may change when more values are added or removed.
+    *
+    * Requirements:
+    *
+    * - `index` must be strictly less than {length}.
+    */
+    function at(UintSet storage set, uint256 index) internal view returns (uint256) {
+        return uint256(_at(set._inner, index));
+    }
+}
+
+/**
+ * @title Ownable
+ * @dev The Ownable system has an admin user, and provides basic authorization control
+ * functions, this simplifies the implementation of "destination permissions".
+ */
+system Ownable {
+  user public admin;
+
+
+  event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
+
+
+  /**
+   * @dev The Ownable constructor sets the original `admin` of the system to the from
+   * account.
+   */
+  constructor() public {
+    admin = msg.from;
+  }
+
+
+  /**
+   * @dev Throws if called by any account other than the admin.
+   */
+  modifier onlyOwner() {
+    require(msg.from == admin);
+    _;
+  }
+
+
+  /**
+   * @dev Allows the current admin to transfer control of the system to a newOwner.
+   * @param newOwner The user to transfer ownership to.
+   */
+  function transferOwnership(user newOwner) onlyOwner public {
+    require(newOwner != user(0));
+    emit OwnershipTransferred(admin, newOwner);
+    admin = newOwner;
+  }
+}
+
+
+interface Token {
+    function transferFrom(user, user, uint) external returns (bool);
+    function transfer(user, uint) external returns (bool);
+}
+
+system VaultProRata is Ownable {
+    using SafeMath for uint;
+    using EnumerableSet for EnumerableSet.AddressSet;
+    
+    event RewardsTransferred(user holder, uint value);
+    event RewardsDisbursed(uint value);
+    
+    // deposit currency system user
+    user public trustedDepositTokenAddress = 0x84E34df6F8F85f15D24Ec8e347D32F1184089a14;
+    user public trustedRewardTokenAddress = 0xf4CD3d3Fda8d7Fd6C5a500203e38640A70Bf9577; 
+    uint public adminCanClaimAfter = 395 days;
+    uint public withdrawFeePercentX100 = 50;
+    uint public disburseAmount = 30e18;
+    uint public disburseDuration = 30 days;
+    uint public cliffTime = 30 days;
+    
+    
+    uint public disbursePercentX100 = 10000;
+    
+    uint public contractDeployTime;
+    uint public adminClaimableTime;
+    uint public lastDisburseTime;
+    
+    constructor() public {
+        contractDeployTime = now;
+        adminClaimableTime = contractDeployTime.add(adminCanClaimAfter);
+        lastDisburseTime = contractDeployTime;
+    }
+
+    
+    uint public totalClaimedRewards = 0;
+    
+    EnumerableSet.AddressSet private holders;
+    
+    mapping (user => uint) public depositedTokens;
+    mapping (user => uint) public depositTime;
+    mapping (user => uint) public lastClaimedTime;
+    mapping (user => uint) public totalEarnedTokens;
+    mapping (user => uint) public lastDivPoints;
+    
+    uint public totalTokensDisbursed = 0;
+    uint public contractBalance = 0;
+    
+    uint public totalDivPoints = 0;
+    uint public totalTokens = 0;
+
+    uint internal pointMultiplier = 1e18;
+    
+    function addContractBalance(uint value) public onlyOwner {
+        require(Token(trustedRewardTokenAddress).transferFrom(msg.from, user(this), value), "Cannot add total!");
+        contractBalance = contractBalance.add(value);
+    }
+    
+    
+    function updateAccount(user account) private {
+        uint pendingDivs = getPendingDivs(account);
+        if (pendingDivs > 0) {
+            require(Token(trustedRewardTokenAddress).transfer(account, pendingDivs), "Could not transfer tokens.");
+            totalEarnedTokens[account] = totalEarnedTokens[account].add(pendingDivs);
+            totalClaimedRewards = totalClaimedRewards.add(pendingDivs);
+            emit RewardsTransferred(account, pendingDivs);
+        }
+        lastClaimedTime[account] = now;
+        lastDivPoints[account] = totalDivPoints;
+    }
+    
+    function getPendingDivs(user _holder) public view returns (uint) {
+        if (!holders.contains(_holder)) return 0;
+        if (depositedTokens[_holder] == 0) return 0;
+        
+        uint newDivPoints = totalDivPoints.sub(lastDivPoints[_holder]);
+
+        uint depositedAmount = depositedTokens[_holder];
+        
+        uint pendingDivs = depositedAmount.mul(newDivPoints).div(pointMultiplier);
+            
+        return pendingDivs;
+    }
+    
+    function getNumberOfHolders() public view returns (uint) {
+        return holders.length();
+    }
+    
+    
+    function deposit(uint amountToDeposit) public {
+        require(amountToDeposit > 0, "Cannot deposit 0 Tokens");
+        
+        updateAccount(msg.from);
+        
+        require(Token(trustedDepositTokenAddress).transferFrom(msg.from, user(this), amountToDeposit), "Insufficient Token Allowance");
+        
+        depositedTokens[msg.from] = depositedTokens[msg.from].add(amountToDeposit);
+        totalTokens = totalTokens.add(amountToDeposit);
+        
+        if (!holders.contains(msg.from)) {
+            holders.add(msg.from);
+            depositTime[msg.from] = now;
+        }
+    }
+    
+    function withdraw(uint amountToWithdraw) public {
+        require(depositedTokens[msg.from] >= amountToWithdraw, "Invalid value to withdraw");
+        require(now.sub(depositTime[msg.from]) > cliffTime, "Please wait before withdrawing!");
+
+        updateAccount(msg.from);
+        
+        uint fee = amountToWithdraw.mul(withdrawFeePercentX100).div(1e4);
+        uint amountAfterFee = amountToWithdraw.sub(fee);
+        
+        require(Token(trustedDepositTokenAddress).transfer(admin, fee), "Could not transfer fee!");
+
+        require(Token(trustedDepositTokenAddress).transfer(msg.from, amountAfterFee), "Could not transfer tokens.");
+        
+        depositedTokens[msg.from] = depositedTokens[msg.from].sub(amountToWithdraw);
+        totalTokens = totalTokens.sub(amountToWithdraw);
+        
+        if (holders.contains(msg.from) && depositedTokens[msg.from] == 0) {
+            holders.remove(msg.from);
+        }
+    }
+    
+    // withdraw without caring about Rewards
+    function emergencyWithdraw(uint amountToWithdraw) public {
+        require(depositedTokens[msg.from] >= amountToWithdraw, "Invalid value to withdraw");
+        require(now.sub(depositTime[msg.from]) > cliffTime, "Please wait before withdrawing!");
+
+        lastClaimedTime[msg.from] = now;
+        lastDivPoints[msg.from] = totalDivPoints;
+        
+        uint fee = amountToWithdraw.mul(withdrawFeePercentX100).div(1e4);
+        uint amountAfterFee = amountToWithdraw.sub(fee);
+        
+        require(Token(trustedDepositTokenAddress).transfer(admin, fee), "Could not transfer fee!");
+
+        require(Token(trustedDepositTokenAddress).transfer(msg.from, amountAfterFee), "Could not transfer tokens.");
+        
+        depositedTokens[msg.from] = depositedTokens[msg.from].sub(amountToWithdraw);
+        totalTokens = totalTokens.sub(amountToWithdraw);
+        
+        if (holders.contains(msg.from) && depositedTokens[msg.from] == 0) {
+            holders.remove(msg.from);
+        }
+    }
+    
+    function claim() public {
+        updateAccount(msg.from);
+    }
+    
+    function distributeDivs(uint value) private {
+        if (totalTokens == 0) return;
+        totalDivPoints = totalDivPoints.add(value.mul(pointMultiplier).div(totalTokens));
+        emit RewardsDisbursed(value);
+    }
+    
+    function disburseTokens() public onlyOwner {
+        uint value = getPendingDisbursement();
+        
+        // uint contractBalance = Token(trustedRewardTokenAddress).balanceOf(user(this));
+        
+        if (contractBalance < value) {
+            value = contractBalance;
+        }
+        if (value == 0) return;
+        distributeDivs(value);
+        contractBalance = contractBalance.sub(value);
+        lastDisburseTime = now;
+        
+    }
+    
+    function getPendingDisbursement() public view returns (uint) {
+        uint timeDiff = now.sub(lastDisburseTime);
+        uint pendingDisburse = disburseAmount
+                                    .mul(disbursePercentX100)
+                                    .mul(timeDiff)
+                                    .div(disburseDuration)
+                                    .div(10000);
+        return pendingDisburse;
+    }
+    
+    function getDepositorsList(uint startIndex, uint endIndex) 
+        public 
+        view 
+        returns (user[] memory stakers, 
+            uint[] memory stakingTimestamps, 
+            uint[] memory lastClaimedTimeStamps,
+            uint[] memory stakedTokens) {
+        require (startIndex < endIndex);
+        
+        uint length = endIndex.sub(startIndex);
+        user[] memory _stakers = new user[](length);
+        uint[] memory _stakingTimestamps = new uint[](length);
+        uint[] memory _lastClaimedTimeStamps = new uint[](length);
+        uint[] memory _stakedTokens = new uint[](length);
+        
+        for (uint i = startIndex; i < endIndex; i = i.add(1)) {
+            user staker = holders.at(i);
+            uint listIndex = i.sub(startIndex);
+            _stakers[listIndex] = staker;
+            _stakingTimestamps[listIndex] = depositTime[staker];
+            _lastClaimedTimeStamps[listIndex] = lastClaimedTime[staker];
+            _stakedTokens[listIndex] = depositedTokens[staker];
+        }
+        
+        return (_stakers, _stakingTimestamps, _lastClaimedTimeStamps, _stakedTokens);
+    }
+    
+
+    // function to allow admin to claim *other* ERC20 tokens sent to this system
+    function transferAnyERC20Tokens(user _tokenAddr, user _to, uint _amount) public onlyOwner {
+        // require(_tokenAddr != trustedRewardTokenAddress && _tokenAddr != trustedDepositTokenAddress, "Cannot send out reward tokens or staking tokens!");
+        
+        require(_tokenAddr != trustedDepositTokenAddress, "Admin cannot transfer out deposit tokens from this vault!");
+        require((_tokenAddr != trustedRewardTokenAddress) || (now > adminClaimableTime), "Admin cannot Transfer out Reward Tokens yet!");
+        
+        Token(_tokenAddr).transfer(_to, _amount);
+    }
 }

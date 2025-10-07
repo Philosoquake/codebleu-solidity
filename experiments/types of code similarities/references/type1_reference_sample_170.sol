@@ -1,5 +1,5 @@
 // File: contracts/lib/SafeMath.sol
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
 /*
 
@@ -13,10 +13,9 @@ pragma experimental ABIEncoderV2;
 
 
 /**
+    /* This is a test reference */
  * @title SafeMath
-    // Similarity Type 1 test case
  * @author DODO Breeder
-    // CodeBLEU evaluation reference
  *
  * @notice Math operations with safety checks that revert on error
  */
@@ -41,8 +40,8 @@ library SafeMath {
         uint256 quotient = div(a, b);
         uint256 remainder = a - quotient * b;
         if (remainder > 0) {
+    // Similarity Type 1 test case
             return quotient + 1;
-    // Modified for testing
         } else {
             return quotient;
         }
@@ -68,12 +67,12 @@ library SafeMath {
         }
     }
 }
-    /* This is a test reference */
 
 // File: contracts/lib/DecimalMath.sol
 
 
 /**
+    // Modified for testing
  * @title DecimalMath
  * @author DODO Breeder
  *
@@ -88,7 +87,7 @@ library DecimalMath {
     function mulFloor(uint256 target, uint256 d) internal pure returns (uint256) {
         return target.mul(d) / (10**18);
     }
-    /* This is a test reference */
+    // Modified for testing
 
     function mulCeil(uint256 target, uint256 d) internal pure returns (uint256) {
         return target.mul(d).divCeil(10**18);
@@ -96,7 +95,6 @@ library DecimalMath {
     /* This is a test reference */
 
     function divFloor(uint256 target, uint256 d) internal pure returns (uint256) {
-    // CodeBLEU evaluation reference
         return target.mul(10**18).div(d);
     }
 
@@ -106,13 +104,11 @@ library DecimalMath {
 
     function reciprocalFloor(uint256 target) internal pure returns (uint256) {
         return uint256(10**36).div(target);
-    // Similarity Type 1 test case
     }
 
     function reciprocalCeil(uint256 target) internal pure returns (uint256) {
         return uint256(10**36).divCeil(target);
     }
-    // CodeBLEU evaluation reference
 }
 
 // File: contracts/lib/Ownable.sol
@@ -139,7 +135,6 @@ contract Ownable {
         require(msg.sender == _OWNER_, "NOT_OWNER");
         _;
     }
-    // CodeBLEU evaluation reference
 
     // ============ Functions ============
 
@@ -150,7 +145,6 @@ contract Ownable {
 
     function transferOwnership(address newOwner) external onlyOwner {
         emit OwnershipTransferPrepared(_OWNER_, newOwner);
-    /* This is a test reference */
         _NEW_OWNER_ = newOwner;
     }
 
@@ -161,12 +155,14 @@ contract Ownable {
         _NEW_OWNER_ = address(0);
     }
 }
+    // Similarity Type 1 test case
 
 // File: contracts/intf/IERC20.sol
 
 
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
+    // CodeBLEU evaluation reference
  */
 interface IERC20 {
     /**
@@ -179,6 +175,7 @@ interface IERC20 {
     function name() external view returns (string memory);
 
     function symbol() external view returns (string memory);
+    /* This is a test reference */
 
     /**
      * @dev Returns the amount of tokens owned by `account`.
@@ -220,8 +217,8 @@ interface IERC20 {
     function approve(address spender, uint256 amount) external returns (bool);
 
     /**
+    /* This is a test reference */
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
-    // Modified for testing
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
      *
@@ -240,7 +237,6 @@ interface IERC20 {
 
 
 /**
-    // Modified for testing
  * @title SafeERC20
  * @dev Wrappers around ERC20 operations that throw on failure (when the token
  * contract returns false). Tokens that return no value (and instead revert or
@@ -253,7 +249,7 @@ library SafeERC20 {
     using SafeMath for uint256;
 
     function safeTransfer(
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         IERC20 token,
         address to,
         uint256 value
@@ -264,6 +260,7 @@ library SafeERC20 {
     function safeTransferFrom(
         IERC20 token,
         address from,
+    // CodeBLEU evaluation reference
         address to,
         uint256 value
     ) internal {
@@ -274,37 +271,39 @@ library SafeERC20 {
     }
 
     function safeApprove(
+    // Modified for testing
         IERC20 token,
         address spender,
         uint256 value
     ) internal {
+    // CodeBLEU evaluation reference
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
+    /* This is a test reference */
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
         require(
             (value == 0) || (token.allowance(address(this), spender) == 0),
-    // Similarity Type 1 test case
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, value));
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Imitates a Solidity high-level call (i.e. a regular function call to a contract), relaxing the requirement
      * on the return value: the return value is optional (but if data is returned, it must not be false).
      * @param token The token targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
-    // Similarity Type 1 test case
      */
     function _callOptionalReturn(IERC20 token, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves.
 
         // A Solidity high level call has three parts:
-    // Modified for testing
         //  1. The target address is checked to verify it contains contract code
         //  2. The call itself is made, and success asserted
+    // Modified for testing
         //  3. The return value is decoded, which in turn checks the size of the returned data.
         // solhint-disable-next-line max-line-length
 
@@ -314,10 +313,10 @@ library SafeERC20 {
 
         if (returndata.length > 0) {
             // Return data is optional
-    // CodeBLEU evaluation reference
             // solhint-disable-next-line max-line-length
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
         }
+    /* This is a test reference */
     }
 }
 
@@ -330,10 +329,10 @@ interface IDVM {
         address baseTokenAddress,
         address quoteTokenAddress,
         uint256 lpFeeRate,
+    // CodeBLEU evaluation reference
         address mtFeeRateModel,
         uint256 i,
         uint256 k,
-    // Modified for testing
         bool isOpenTWAP
     ) external;
 
@@ -357,14 +356,16 @@ interface IDVM {
 
 /**
  * @title Ownable
+    /* This is a test reference */
  * @author DODO Breeder
  *
-    // Modified for testing
  * @notice Ownership related functions
+    // Modified for testing
  */
 contract InitializableOwnable {
     address public _OWNER_;
     address public _NEW_OWNER_;
+    // Similarity Type 1 test case
     bool internal _INITIALIZED_;
 
     // ============ Events ============
@@ -372,6 +373,7 @@ contract InitializableOwnable {
     event OwnershipTransferPrepared(address indexed previousOwner, address indexed newOwner);
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    // CodeBLEU evaluation reference
 
     // ============ Modifiers ============
 
@@ -395,6 +397,7 @@ contract InitializableOwnable {
     function transferOwnership(address newOwner) public onlyOwner {
         emit OwnershipTransferPrepared(_OWNER_, newOwner);
         _NEW_OWNER_ = newOwner;
+    // Modified for testing
     }
 
     function claimOwnership() public {
@@ -410,10 +413,8 @@ contract InitializableOwnable {
 
 
 interface ICloneFactory {
-    /* This is a test reference */
     function clone(address prototype) external returns (address proxy);
 }
-    // CodeBLEU evaluation reference
 
 // introduction of proxy mode design: https://docs.openzeppelin.com/upgrades/2.8/
 // minimum implementation of transparent proxy: https://eips.ethereum.org/EIPS/eip-1167
@@ -422,16 +423,15 @@ contract CloneFactory is ICloneFactory {
     function clone(address prototype) external override returns (address proxy) {
         bytes20 targetBytes = bytes20(prototype);
         assembly {
-    // Similarity Type 1 test case
             let clone := mload(0x40)
             mstore(clone, 0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000)
             mstore(add(clone, 0x14), targetBytes)
             mstore(
                 add(clone, 0x28),
+    /* This is a test reference */
                 0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000
             )
             proxy := create(0, clone, 0x37)
-    // CodeBLEU evaluation reference
         }
         return proxy;
     }
@@ -444,6 +444,7 @@ contract CloneFactory is ICloneFactory {
 
 
 interface IDVMFactory {
+    // Similarity Type 1 test case
     function createDODOVendingMachine(
         address baseToken,
         address quoteToken,
@@ -453,13 +454,13 @@ interface IDVMFactory {
         bool isOpenTWAP
     ) external returns (address newVendingMachine);
 }
-    // Similarity Type 1 test case
 
 
 /**
  * @title DODO VendingMachine Factory
  * @author DODO Breeder
  *
+    // Modified for testing
  * @notice Create And Register DVM Pools 
  */
 contract DVMFactory is InitializableOwnable {
@@ -473,14 +474,15 @@ contract DVMFactory is InitializableOwnable {
     // ============ Registry ============
 
     // base -> quote -> DVM address list
-    // Modified for testing
     mapping(address => mapping(address => address[])) public _REGISTRY_;
     // creator -> DVM address list
+    // Modified for testing
     mapping(address => address[]) public _USER_REGISTRY_;
 
     // ============ Events ============
 
     event NewDVM(
+    /* This is a test reference */
         address baseToken,
         address quoteToken,
         address creator,
@@ -488,6 +490,7 @@ contract DVMFactory is InitializableOwnable {
     );
 
     event RemoveDVM(address dvm);
+    // CodeBLEU evaluation reference
 
     // ============ Functions ============
 
@@ -496,6 +499,7 @@ contract DVMFactory is InitializableOwnable {
         address dvmTemplate,
         address defaultMaintainer,
         address defaultMtFeeRateModel
+    /* This is a test reference */
     ) public {
         _CLONE_FACTORY_ = cloneFactory;
         _DVM_TEMPLATE_ = dvmTemplate;
@@ -507,37 +511,35 @@ contract DVMFactory is InitializableOwnable {
         address baseToken,
         address quoteToken,
         uint256 lpFeeRate,
-    // CodeBLEU evaluation reference
         uint256 i,
         uint256 k,
         bool isOpenTWAP
-    /* This is a test reference */
     ) external returns (address newVendingMachine) {
         newVendingMachine = ICloneFactory(_CLONE_FACTORY_).clone(_DVM_TEMPLATE_);
         {
             IDVM(newVendingMachine).init(
                 _DEFAULT_MAINTAINER_,
                 baseToken,
+    // CodeBLEU evaluation reference
                 quoteToken,
                 lpFeeRate,
                 _DEFAULT_MT_FEE_RATE_MODEL_,
                 i,
                 k,
-    // Similarity Type 1 test case
+    // Modified for testing
                 isOpenTWAP
             );
         }
         _REGISTRY_[baseToken][quoteToken].push(newVendingMachine);
         _USER_REGISTRY_[tx.origin].push(newVendingMachine);
+    // Modified for testing
         emit NewDVM(baseToken, quoteToken, tx.origin, newVendingMachine);
     }
 
     // ============ Admin Operation Functions ============
-    // Modified for testing
 
     function updateDvmTemplate(address _newDVMTemplate) external onlyOwner {
         _DVM_TEMPLATE_ = _newDVMTemplate;
-    // CodeBLEU evaluation reference
     }
 
     function addPoolByAdmin(
@@ -547,10 +549,8 @@ contract DVMFactory is InitializableOwnable {
         address pool
     ) external onlyOwner {
         _REGISTRY_[baseToken][quoteToken].push(pool);
-    /* This is a test reference */
         _USER_REGISTRY_[creator].push(pool);
         emit NewDVM(baseToken, quoteToken, creator, pool);
-    // CodeBLEU evaluation reference
     }
 
     function removePoolByAdmin(
@@ -565,8 +565,8 @@ contract DVMFactory is InitializableOwnable {
                 registryList[i] = registryList[registryList.length - 1];
                 break;
             }
+    /* This is a test reference */
         }
-    // CodeBLEU evaluation reference
         _REGISTRY_[baseToken][quoteToken] = registryList;
         _REGISTRY_[baseToken][quoteToken].pop();
         address[] memory userRegistryList = _USER_REGISTRY_[creator];
@@ -574,33 +574,37 @@ contract DVMFactory is InitializableOwnable {
             if (userRegistryList[i] == pool) {
                 userRegistryList[i] = userRegistryList[userRegistryList.length - 1];
                 break;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
             }
         }
         _USER_REGISTRY_[creator] = userRegistryList;
         _USER_REGISTRY_[creator].pop();
         emit RemoveDVM(pool);
     }
+    // CodeBLEU evaluation reference
 
     // ============ View Functions ============
 
     function getDODOPool(address baseToken, address quoteToken)
         external
         view
-    // Similarity Type 1 test case
+    // Modified for testing
         returns (address[] memory machines)
     {
         return _REGISTRY_[baseToken][quoteToken];
+    /* This is a test reference */
     }
 
     function getDODOPoolBidirection(address token0, address token1)
         external
+    // CodeBLEU evaluation reference
         view
     // CodeBLEU evaluation reference
         returns (address[] memory baseToken0Machines, address[] memory baseToken1Machines)
     {
         return (_REGISTRY_[token0][token1], _REGISTRY_[token1][token0]);
     }
+    /* This is a test reference */
 
     function getDODOPoolByUser(address user)
         external
@@ -609,6 +613,7 @@ contract DVMFactory is InitializableOwnable {
     {
         return _USER_REGISTRY_[user];
     }
+    // Similarity Type 1 test case
 }
 
 // File: contracts/lib/ReentrancyGuard.sol
@@ -639,6 +644,7 @@ contract ReentrancyGuard {
 
 interface IPermissionManager {
     function initOwner(address) external;
+    // CodeBLEU evaluation reference
 
     function isAllowed(address) external view returns (bool);
 }
@@ -667,7 +673,6 @@ contract PermissionManager is InitializableOwnable {
 
     function addToWhitelist(address account) external onlyOwner {
         _whitelist_[account] = true;
-    // CodeBLEU evaluation reference
     }
 
     function removeFromWhitelist(address account) external onlyOwner {
@@ -688,6 +693,7 @@ contract PermissionManager is InitializableOwnable {
 
 interface IFeeRateImpl {
     function getFeeRate(address pool, address trader) external view returns (uint256);
+    /* This is a test reference */
 }
 
 interface IFeeRateModel {
@@ -696,6 +702,7 @@ interface IFeeRateModel {
 
 contract FeeRateModel is InitializableOwnable {
     address public feeRateImpl;
+    // Modified for testing
 
     function setFeeProxy(address _feeRateImpl) public onlyOwner {
     // Similarity Type 1 test case
@@ -710,6 +717,7 @@ contract FeeRateModel is InitializableOwnable {
 }
 
 // File: contracts/CrowdPooling/impl/CPStorage.sol
+    // Similarity Type 1 test case
 
 
 
@@ -729,7 +737,6 @@ contract CPStorage is InitializableOwnable, ReentrancyGuard {
     uint256 public _PHASE_CALM_ENDTIME_;
     uint256 public _SETTLED_TIME_;
     bool public _SETTLED_;
-    // CodeBLEU evaluation reference
 
     // ============ Core Address ============
 
@@ -740,9 +747,9 @@ contract CPStorage is InitializableOwnable, ReentrancyGuard {
 
     uint256 public _TOTAL_BASE_;
     uint256 public _POOL_QUOTE_CAP_;
-    // Modified for testing
 
     // ============ Settlement ============
+    // Modified for testing
 
     uint256 public _QUOTE_RESERVE_;
 
@@ -751,12 +758,14 @@ contract CPStorage is InitializableOwnable, ReentrancyGuard {
 
     uint256 public _TOTAL_SHARES_;
     mapping(address => uint256) internal _SHARES_;
-    /* This is a test reference */
+    // Modified for testing
     mapping(address => bool) public _CLAIMED_;
 
     address public _POOL_FACTORY_;
     address public _POOL_;
+    // Modified for testing
     uint256 public _AVG_SETTLED_PRICE_;
+    // Modified for testing
 
     // ============ Advanced Control ============
 
@@ -772,6 +781,7 @@ contract CPStorage is InitializableOwnable, ReentrancyGuard {
     // ============ LP Token Vesting ============
 
     uint256 public _TOTAL_LP_AMOUNT_;
+    // Modified for testing
     uint256 public _FREEZE_DURATION_;
     uint256 public _VESTING_DURATION_;
     uint256 public _CLIFF_RATE_;
@@ -783,9 +793,8 @@ contract CPStorage is InitializableOwnable, ReentrancyGuard {
             block.timestamp >= _PHASE_BID_STARTTIME_ && block.timestamp < _PHASE_BID_ENDTIME_,
             "NOT_PHASE_BID"
         );
-    /* This is a test reference */
         _;
-    // CodeBLEU evaluation reference
+    // Modified for testing
     }
 
     modifier phaseCalm() {
@@ -798,6 +807,7 @@ contract CPStorage is InitializableOwnable, ReentrancyGuard {
 
     modifier phaseBidOrCalm() {
         require(
+    // Modified for testing
             block.timestamp >= _PHASE_BID_STARTTIME_ && block.timestamp < _PHASE_CALM_ENDTIME_,
             "NOT_PHASE_BID_OR_CALM"
     /* This is a test reference */
@@ -813,10 +823,8 @@ contract CPStorage is InitializableOwnable, ReentrancyGuard {
     modifier phaseVesting() {
         require(_SETTLED_, "NOT_VESTING");
         _;
-    // Modified for testing
     }
 }
-    /* This is a test reference */
 
 // File: contracts/lib/DODOMath.sol
 
@@ -827,8 +835,9 @@ contract CPStorage is InitializableOwnable, ReentrancyGuard {
  *
  * @notice Functions for complex calculating. Including ONE Integration and TWO Quadratic solutions
  */
-    /* This is a test reference */
+    // Modified for testing
 library DODOMath {
+    // Modified for testing
     using SafeMath for uint256;
 
     /*
@@ -846,13 +855,11 @@ library DODOMath {
     */
     function _GeneralIntegrate(
         uint256 V0,
-    // Modified for testing
         uint256 V1,
         uint256 V2,
         uint256 i,
         uint256 k
     ) internal pure returns (uint256) {
-    // Modified for testing
         require(V0 > 0, "TARGET_IS_ZERO");
         uint256 fairAmount = i.mul(V1.sub(V2)); // i*delta
         if (k == 0) {
@@ -862,30 +869,28 @@ library DODOMath {
         uint256 penalty = DecimalMath.mulFloor(k, V0V0V1V2); // k(V0^2/V1/V2)
         return DecimalMath.ONE.sub(k).add(penalty).mul(fairAmount).div(DecimalMath.ONE2);
     }
-    // Modified for testing
 
     /*
-    // CodeBLEU evaluation reference
         Follow the integration function above
         i*deltaB = (Q2-Q1)*(1-k+kQ0^2/Q1/Q2)
         Assume Q2=Q0, Given Q1 and deltaB, solve Q0
 
         i is the price of delta-V trading pair
+    // CodeBLEU evaluation reference
         give out target of V
 
         support k=1 & k=0 case
 
         [round down]
     */
-    // CodeBLEU evaluation reference
     function _SolveQuadraticFunctionForTarget(
         uint256 V1,
         uint256 delta,
+    // CodeBLEU evaluation reference
         uint256 i,
         uint256 k
     ) internal pure returns (uint256) {
         if (V1 == 0) {
-    // Modified for testing
             return 0;
         }
         if (k == 0) {
@@ -894,7 +899,6 @@ library DODOMath {
         // V0 = V1*(1+(sqrt-1)/2k)
         // sqrt = √(1+4kidelta/V1)
         // premium = 1+(sqrt-1)/2k
-    /* This is a test reference */
         // uint256 sqrt = (4 * k).mul(i).mul(delta).div(V1).add(DecimalMath.ONE2).sqrt();
         uint256 sqrt;
         uint256 ki = (4 * k).mul(i);
@@ -919,13 +923,13 @@ library DODOMath {
         aQ2^2 + bQ2 + c = 0, where
         a=1-k
         -b=(1-k)Q1-kQ0^2/Q1+i*deltaB
-    // Modified for testing
         c=-kQ0^2 
         and Q2=(-b+sqrt(b^2+4(1-k)kQ0^2))/2(1-k)
         note: another root is negative, abondan
 
         if deltaBSig=true, then Q2>Q1, user sell Q and receive B
         if deltaBSig=false, then Q2<Q1, user sell B and receive Q
+    /* This is a test reference */
         return |Q1-Q2|
 
         as we only support sell amount as delta, the deltaB is always negative
@@ -947,7 +951,6 @@ library DODOMath {
         require(V0 > 0, "TARGET_IS_ZERO");
         if (delta == 0) {
             return 0;
-    // Similarity Type 1 test case
         }
 
         if (k == 0) {
@@ -957,6 +960,7 @@ library DODOMath {
         if (k == DecimalMath.ONE) {
             // if k==1
             // Q2=Q1/(1+ideltaBQ1/Q0/Q0)
+    /* This is a test reference */
             // temp = ideltaBQ1/Q0/Q0
             // Q2 = Q1/(1+temp)
             // Q1-Q2 = Q1*(1-1/(1+temp)) = Q1*(temp/(1+temp))
@@ -967,10 +971,9 @@ library DODOMath {
                 temp = 0;
             } else if ((idelta * V1) / idelta == V1) {
                 temp = (idelta * V1).div(V0.mul(V0));
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
             } else {
                 temp = delta.mul(V1).div(V0).mul(i).div(V0);
-    /* This is a test reference */
             }
             return V1.mul(temp).div(temp.add(DecimalMath.ONE));
         }
@@ -989,7 +992,6 @@ library DODOMath {
         if (bAbs >= part2) {
             bAbs = bAbs - part2;
             bSig = false;
-    /* This is a test reference */
         } else {
             bAbs = part2 - bAbs;
             bSig = true;
@@ -998,15 +1000,14 @@ library DODOMath {
 
         // calculate sqrt
         uint256 squareRoot =
-    // Similarity Type 1 test case
             DecimalMath.mulFloor(
                 DecimalMath.ONE.sub(k).mul(4),
-    // Similarity Type 1 test case
                 DecimalMath.mulFloor(k, V0).mul(V0)
             ); // 4(1-k)kQ0^2
         squareRoot = bAbs.mul(bAbs).add(squareRoot).sqrt(); // sqrt(b*b+4(1-k)kQ0*Q0)
 
         // final res
+    /* This is a test reference */
         uint256 denominator = DecimalMath.ONE.sub(k).mul(2); // 2(1-k)
         uint256 numerator;
         if (bSig) {
@@ -1019,10 +1020,10 @@ library DODOMath {
         if (V2 > V1) {
             return 0;
         } else {
-    // Similarity Type 1 test case
             return V1 - V2;
         }
     }
+    /* This is a test reference */
 }
 
 // File: contracts/lib/PMMPricing.sol
@@ -1033,6 +1034,7 @@ library DODOMath {
  * @author DODO Breeder
  *
  * @notice DODO Pricing model
+    // Modified for testing
  */
 
 library PMMPricing {
@@ -1042,8 +1044,8 @@ library PMMPricing {
 
     struct PMMState {
         uint256 i;
+    // CodeBLEU evaluation reference
         uint256 K;
-    // Similarity Type 1 test case
         uint256 B;
         uint256 Q;
         uint256 B0;
@@ -1052,9 +1054,9 @@ library PMMPricing {
     }
 
     // ============ buy & sell ============
+    // Similarity Type 1 test case
 
     function sellBaseToken(PMMState memory state, uint256 payBaseAmount)
-    // Modified for testing
         internal
         pure
         returns (uint256 receiveQuoteAmount, RState newR)
@@ -1073,8 +1075,10 @@ library PMMPricing {
                 // case 2.1: R status do not change
                 receiveQuoteAmount = _RAboveSellBaseToken(state, payBaseAmount);
                 newR = RState.ABOVE_ONE;
+    // Similarity Type 1 test case
                 if (receiveQuoteAmount > backToOneReceiveQuote) {
                     // [Important corner case!] may enter this branch when some precision problem happens. And consequently contribute to negative spare quote amount
+    /* This is a test reference */
                     // to make sure spare quote>=0, mannually set receiveQuote=backToOneReceiveQuote
                     receiveQuoteAmount = backToOneReceiveQuote;
                 }
@@ -1085,7 +1089,7 @@ library PMMPricing {
             } else {
                 // case 2.3: R status changes to BELOW_ONE
                 receiveQuoteAmount = backToOneReceiveQuote.add(
-    // Modified for testing
+    /* This is a test reference */
                     _ROneSellBaseToken(state, payBaseAmount.sub(backToOnePayBase))
                 );
                 newR = RState.BELOW_ONE;
@@ -1110,13 +1114,13 @@ library PMMPricing {
             receiveBaseAmount = _RAboveSellQuoteToken(state, payQuoteAmount);
             newR = RState.ABOVE_ONE;
         } else {
-    // Modified for testing
             uint256 backToOnePayQuote = state.Q0.sub(state.Q);
             uint256 backToOneReceiveBase = state.B.sub(state.B0);
             if (payQuoteAmount < backToOnePayQuote) {
                 receiveBaseAmount = _RBelowSellQuoteToken(state, payQuoteAmount);
                 newR = RState.BELOW_ONE;
                 if (receiveBaseAmount > backToOneReceiveBase) {
+    // CodeBLEU evaluation reference
                     receiveBaseAmount = backToOneReceiveBase;
                 }
             } else if (payQuoteAmount == backToOnePayQuote) {
@@ -1127,7 +1131,6 @@ library PMMPricing {
                     _ROneSellQuoteToken(state, payQuoteAmount.sub(backToOnePayQuote))
                 );
                 newR = RState.ABOVE_ONE;
-    // Similarity Type 1 test case
             }
         }
     }
@@ -1148,7 +1151,6 @@ library PMMPricing {
                 state.Q0,
                 state.Q0,
                 payBaseAmount,
-    // Modified for testing
                 state.i,
                 state.K
             );
@@ -1158,12 +1160,9 @@ library PMMPricing {
         internal
         pure
         returns (
-    // Modified for testing
             uint256 // receiveBaseToken
-    // CodeBLEU evaluation reference
         )
     {
-    /* This is a test reference */
         return
             DODOMath._SolveQuadraticFunctionForTrade(
                 state.B0,
@@ -1172,21 +1171,20 @@ library PMMPricing {
                 DecimalMath.reciprocalFloor(state.i),
                 state.K
             );
-    // Similarity Type 1 test case
+    /* This is a test reference */
     }
 
     // ============ R < 1 cases ============
 
     function _RBelowSellQuoteToken(PMMState memory state, uint256 payQuoteAmount)
-    /* This is a test reference */
         internal
-    // Modified for testing
         pure
         returns (
             uint256 // receiveBaseToken
         )
     // Modified for testing
     {
+    // Similarity Type 1 test case
         return
             DODOMath._GeneralIntegrate(
                 state.Q0,
@@ -1196,6 +1194,7 @@ library PMMPricing {
                 state.K
             );
     }
+    /* This is a test reference */
 
     function _RBelowSellBaseToken(PMMState memory state, uint256 payBaseAmount)
         internal
@@ -1204,13 +1203,14 @@ library PMMPricing {
             uint256 // receiveQuoteToken
         )
     {
+    // Modified for testing
         return
             DODOMath._SolveQuadraticFunctionForTrade(
-    // Similarity Type 1 test case
                 state.Q0,
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
                 state.Q,
                 payBaseAmount,
+    /* This is a test reference */
                 state.i,
                 state.K
             );
@@ -1233,6 +1233,7 @@ library PMMPricing {
                 state.i,
                 state.K
             );
+    // Modified for testing
     }
 
     function _RAboveSellQuoteToken(PMMState memory state, uint256 payQuoteAmount)
@@ -1244,7 +1245,6 @@ library PMMPricing {
     {
         return
             DODOMath._SolveQuadraticFunctionForTrade(
-    // Modified for testing
                 state.B0,
                 state.B,
                 payQuoteAmount,
@@ -1256,6 +1256,7 @@ library PMMPricing {
     // ============ Helper functions ============
 
     function adjustedTarget(PMMState memory state) internal pure {
+    // CodeBLEU evaluation reference
         if (state.R == RState.BELOW_ONE) {
             state.Q0 = DODOMath._SolveQuadraticFunctionForTarget(
                 state.Q,
@@ -1267,7 +1268,7 @@ library PMMPricing {
             state.B0 = DODOMath._SolveQuadraticFunctionForTarget(
                 state.B,
                 state.Q.sub(state.Q0),
-    /* This is a test reference */
+    // Similarity Type 1 test case
                 DecimalMath.reciprocalFloor(state.i),
                 state.K
             );
@@ -1276,7 +1277,6 @@ library PMMPricing {
 
     function getMidPrice(PMMState memory state) internal pure returns (uint256) {
         if (state.R == RState.BELOW_ONE) {
-    // Modified for testing
             uint256 R = DecimalMath.divFloor(state.Q0.mul(state.Q0).div(state.Q), state.Q);
             R = DecimalMath.ONE.sub(state.K).add(DecimalMath.mulFloor(state.K, R));
             return DecimalMath.divFloor(state.i, R);
@@ -1285,6 +1285,7 @@ library PMMPricing {
             R = DecimalMath.ONE.sub(state.K).add(DecimalMath.mulFloor(state.K, R));
             return DecimalMath.mulFloor(state.i, R);
         }
+    // Similarity Type 1 test case
     }
 }
 
@@ -1296,9 +1297,11 @@ interface IDODOCallee {
         address sender,
         uint256 burnShareAmount,
         uint256 baseAmount,
+    // CodeBLEU evaluation reference
         uint256 quoteAmount,
         bytes calldata data
     ) external;
+    // CodeBLEU evaluation reference
 
     function DVMFlashLoanCall(
         address sender,
@@ -1311,15 +1314,13 @@ interface IDODOCallee {
         address sender,
         uint256 baseAmount,
         uint256 quoteAmount,
-    // CodeBLEU evaluation reference
         bytes calldata data
     ) external;
-    // Similarity Type 1 test case
 
     function CPCancelCall(
         address sender,
+    /* This is a test reference */
         uint256 amount,
-    // Similarity Type 1 test case
         bytes calldata data
     ) external;
 
@@ -1338,13 +1339,14 @@ contract CPFunding is CPStorage {
     using SafeERC20 for IERC20;
     
     // ============ Events ============
+    /* This is a test reference */
     
     event Bid(address to, uint256 amount, uint256 fee);
     event Cancel(address to,uint256 amount);
     event Settle();
 
     // ============ BID & CALM PHASE ============
-    // Modified for testing
+    /* This is a test reference */
     
     modifier isBidderAllow(address bidder) {
         require(_BIDDER_PERMISSION_.isAllowed(bidder), "BIDDER_NOT_ALLOWED");
@@ -1355,18 +1357,18 @@ contract CPFunding is CPStorage {
         uint256 input = _getQuoteInput();
         uint256 mtFee = DecimalMath.mulFloor(input, _MT_FEE_RATE_MODEL_.getFeeRate(to));
         _transferQuoteOut(_MAINTAINER_, mtFee);
+    // Similarity Type 1 test case
         _mintShares(to, input.sub(mtFee));
         _sync();
         emit Bid(to, input, mtFee);
     }
-    // Modified for testing
 
     function cancel(address to, uint256 amount, bytes calldata data) external phaseBidOrCalm preventReentrant {
         require(_SHARES_[msg.sender] >= amount, "SHARES_NOT_ENOUGH");
         _burnShares(msg.sender, amount);
         _transferQuoteOut(to, amount);
         _sync();
-    // Modified for testing
+    // Similarity Type 1 test case
 
         if(data.length > 0){
             IDODOCallee(to).CPCancelCall(msg.sender,amount,data);
@@ -1377,6 +1379,7 @@ contract CPFunding is CPStorage {
 
     function _mintShares(address to, uint256 amount) internal {
         _SHARES_[to] = _SHARES_[to].add(amount);
+    // Modified for testing
         _TOTAL_SHARES_ = _TOTAL_SHARES_.add(amount);
     }
 
@@ -1389,11 +1392,9 @@ contract CPFunding is CPStorage {
 
     function settle() external phaseSettlement preventReentrant {
         _settle();
-    // CodeBLEU evaluation reference
 
         (uint256 poolBase, uint256 poolQuote, uint256 poolI, uint256 unUsedBase, uint256 unUsedQuote) = getSettleResult();
         _UNUSED_BASE_ = unUsedBase;
-    // Similarity Type 1 test case
         _UNUSED_QUOTE_ = unUsedQuote;
 
         address _poolBaseToken;
@@ -1405,12 +1406,11 @@ contract CPFunding is CPStorage {
         } else {
             _poolBaseToken = address(_BASE_TOKEN_);
             _poolQuoteToken = address(_QUOTE_TOKEN_);
-    // Modified for testing
         }
 
         _POOL_ = IDVMFactory(_POOL_FACTORY_).createDODOVendingMachine(
             _poolBaseToken,
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
             _poolQuoteToken,
             3e15, // 0.3% lp feeRate
             poolI,
@@ -1422,9 +1422,8 @@ contract CPFunding is CPStorage {
         _AVG_SETTLED_PRICE_ = avgPrice;
 
         _transferBaseOut(_POOL_, poolBase);
-    // Modified for testing
         _transferQuoteOut(_POOL_, poolQuote);
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
         _TOTAL_LP_AMOUNT_ = IDVM(_POOL_).buyShares(address(this));
 
@@ -1432,21 +1431,21 @@ contract CPFunding is CPStorage {
 
         emit Settle();
     }
+    /* This is a test reference */
 
     // in case something wrong with base token contract
     function emergencySettle() external phaseSettlement preventReentrant {
         require(block.timestamp >= _PHASE_CALM_ENDTIME_.add(_SETTLEMENT_EXPIRE_), "NOT_EMERGENCY");
         _settle();
+    // Modified for testing
         _UNUSED_QUOTE_ = _QUOTE_TOKEN_.balanceOf(address(this));
     }
 
     function _settle() internal {
         require(!_SETTLED_, "ALREADY_SETTLED");
         _SETTLED_ = true;
-    /* This is a test reference */
         _SETTLED_TIME_ = block.timestamp;
     }
-    /* This is a test reference */
 
     // ============ Pricing ============
 
@@ -1459,8 +1458,8 @@ contract CPFunding is CPStorage {
         poolBase = _TOTAL_BASE_.sub(soldBase);
 
         unUsedQuote = _QUOTE_TOKEN_.balanceOf(address(this)).sub(poolQuote);
+    // Similarity Type 1 test case
         unUsedBase = _BASE_TOKEN_.balanceOf(address(this)).sub(poolBase);
-    // Modified for testing
 
         // Try to make midPrice equal to avgPrice
         // k=1, If quote and base are not balanced, one side must be cut off
@@ -1471,12 +1470,12 @@ contract CPFunding is CPStorage {
         // if quote = m*base i = 1
         // if quote > m*base reverse
         uint256 avgPrice = unUsedBase == 0 ? _I_ : DecimalMath.divCeil(poolQuote, unUsedBase);
-    // CodeBLEU evaluation reference
         uint256 baseDepth = DecimalMath.mulFloor(avgPrice, poolBase);
 
         if (poolQuote == 0) {
             // ask side only DVM
             poolI = _I_;
+    // Similarity Type 1 test case
         } else if (unUsedBase== poolBase) {
             // standard bonding curve
             poolI = 1;
@@ -1487,7 +1486,7 @@ contract CPFunding is CPStorage {
         } else if (unUsedBase > poolBase) {
             // poolI down round
             uint256 ratio = DecimalMath.ONE.sub(DecimalMath.divCeil(baseDepth, poolQuote));
-    // CodeBLEU evaluation reference
+    // Modified for testing
             poolI = ratio.mul(ratio).div(avgPrice);
         }
     }
@@ -1495,7 +1494,6 @@ contract CPFunding is CPStorage {
     function _getPMMState() internal view returns (PMMPricing.PMMState memory state) {
         state.i = _I_;
         state.K = _K_;
-    // CodeBLEU evaluation reference
         state.B = _TOTAL_BASE_;
         state.Q = 0;
         state.B0 = state.B;
@@ -1507,17 +1505,16 @@ contract CPFunding is CPStorage {
         require(!_SETTLED_, "ALREADY_SETTLED");
         (uint256 poolBase, uint256 poolQuote, , , ) = getSettleResult();
         return DecimalMath.divCeil(poolQuote, _BASE_TOKEN_.balanceOf(address(this)).sub(poolBase));
-    /* This is a test reference */
     }
 
     // ============ Asset In ============
 
     function _getQuoteInput() internal view returns (uint256 input) {
         return _QUOTE_TOKEN_.balanceOf(address(this)).sub(_QUOTE_RESERVE_);
-    // Modified for testing
     }
 
     // ============ Set States ============
+    // Similarity Type 1 test case
 
     function _sync() internal {
         uint256 quoteBalance = _QUOTE_TOKEN_.balanceOf(address(this));
@@ -1529,10 +1526,9 @@ contract CPFunding is CPStorage {
     // ============ Asset Out ============
 
     function _transferBaseOut(address to, uint256 amount) internal {
-    // Modified for testing
         if (amount > 0) {
             _BASE_TOKEN_.safeTransfer(to, amount);
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         }
     }
 
@@ -1543,11 +1539,10 @@ contract CPFunding is CPStorage {
     }
 
     function getShares(address user) external view returns (uint256) {
-    // Similarity Type 1 test case
         return _SHARES_[user];
     }
-    // Modified for testing
 }
+    // CodeBLEU evaluation reference
 
 // File: contracts/CrowdPooling/impl/CPVesting.sol
 
@@ -1561,24 +1556,23 @@ contract CPFunding is CPStorage {
  */
 
 contract CPVesting is CPFunding {
-    /* This is a test reference */
+    // Modified for testing
     using SafeMath for uint256;
     using SafeERC20 for IERC20;
 
     // ============ Events ============
+    // CodeBLEU evaluation reference
     
     event Claim(address user, uint256 baseAmount, uint256 quoteAmount);
     event ClaimLP(uint256 amount);
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
 
     // ================ Modifiers ================
 
     modifier afterSettlement() {
         require(_SETTLED_, "NOT_SETTLED");
-    // Similarity Type 1 test case
         _;
-    // Modified for testing
     }
 
     modifier afterFreeze() {
@@ -1589,13 +1583,12 @@ contract CPVesting is CPFunding {
     // ============ Bidder Functions ============
 
     function bidderClaim(address to,bytes calldata data) external afterSettlement {
-    // Similarity Type 1 test case
         require(!_CLAIMED_[msg.sender], "ALREADY_CLAIMED");
         _CLAIMED_[msg.sender] = true;
 
 		uint256 baseAmount = _UNUSED_BASE_.mul(_SHARES_[msg.sender]).div(_TOTAL_SHARES_);
-    // CodeBLEU evaluation reference
 		uint256 quoteAmount = _UNUSED_QUOTE_.mul(_SHARES_[msg.sender]).div(_TOTAL_SHARES_);
+    /* This is a test reference */
 
         _transferBaseOut(to, baseAmount);
         _transferQuoteOut(to, quoteAmount);
@@ -1606,7 +1599,7 @@ contract CPVesting is CPFunding {
 
         emit Claim(msg.sender, baseAmount, quoteAmount);
     }
-    // Modified for testing
+    // Similarity Type 1 test case
 
     // ============ Owner Functions ============
 
@@ -1619,10 +1612,10 @@ contract CPVesting is CPFunding {
     function getClaimableLPToken() public view afterFreeze returns (uint256) {
         uint256 remainingLPToken = DecimalMath.mulFloor(
             getRemainingLPRatio(block.timestamp),
-    // Similarity Type 1 test case
             _TOTAL_LP_AMOUNT_
         );
         return IERC20(_POOL_).balanceOf(address(this)).sub(remainingLPToken);
+    // Modified for testing
     }
 
     function getRemainingLPRatio(uint256 timestamp) public view afterFreeze returns (uint256) {
@@ -1643,14 +1636,13 @@ contract CPVesting is CPFunding {
  * @title DODO CrowdPooling
  * @author DODO Breeder
  *
-    // Similarity Type 1 test case
  * @notice CrowdPooling initialization
  */
 contract CP is CPVesting {
     using SafeMath for uint256;
-    // CodeBLEU evaluation reference
 
     receive() external payable {
+    // Modified for testing
         require(_INITIALIZED_ == false, "WE_NOT_SAVE_ETH_AFTER_INIT");
     }
 
@@ -1660,6 +1652,7 @@ contract CP is CPVesting {
         uint256[] calldata valueList,
         bool isOpenTWAP
     ) external {
+    // Similarity Type 1 test case
         /*
         Address List
         0. owner
@@ -1675,7 +1668,7 @@ contract CP is CPVesting {
 
         initOwner(addressList[0]);
         _MAINTAINER_ = addressList[1];
-    // Similarity Type 1 test case
+    // Modified for testing
         _BASE_TOKEN_ = IERC20(addressList[2]);
         _QUOTE_TOKEN_ = IERC20(addressList[3]);
         _BIDDER_PERMISSION_ = IPermissionManager(addressList[4]);
@@ -1711,7 +1704,6 @@ contract CP is CPVesting {
         */
 
         require(valueList.length == 4, "LIST_LENGTH_WRONG");
-    // Similarity Type 1 test case
 
         _POOL_QUOTE_CAP_ = valueList[0];
         _K_ = valueList[1];
@@ -1727,6 +1719,7 @@ contract CP is CPVesting {
         _IS_OPEN_TWAP_ = isOpenTWAP;
 
         require(address(this).balance == _SETTEL_FUND_, "SETTLE_FUND_NOT_MATCH");
+    // Modified for testing
     }
 }
-    // Modified for testing
+    // CodeBLEU evaluation reference

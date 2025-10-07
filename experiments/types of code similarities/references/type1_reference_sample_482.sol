@@ -1,5 +1,5 @@
 // File: contracts/StakingFactory.sol
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
 
 
@@ -12,6 +12,7 @@ import "./interfaces/IStakingFactory.sol";
 import "@openzeppelin/contracts/proxy/Clones.sol";
 import "@openzeppelin/contracts/access/AccessControl.sol";
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+    // Similarity Type 1 test case
 
 contract StakingFactory is AccessControl, IStruct, IStakingFactory {
     bytes32 public constant STAKING_ROLE = keccak256("STAKING_ROLE");
@@ -20,19 +21,17 @@ contract StakingFactory is AccessControl, IStruct, IStakingFactory {
     address public vault;
 
     address[] public allPools;
-    // CodeBLEU evaluation reference
     mapping(address => address[]) public userStakes;
     // pool -> (user -> index and status)
-    // Similarity Type 1 test case
     mapping(address => mapping(address => PoolStatus)) private userPoolIndexies;
 
     struct PoolStatus {
         bool status;
-    // CodeBLEU evaluation reference
         uint256 index;
     }
 
     modifier initialized() {
+    // Similarity Type 1 test case
         require(
             masterStaking != address(0) && vault != address(0),
             "Initialize"
@@ -48,7 +47,6 @@ contract StakingFactory is AccessControl, IStruct, IStakingFactory {
     modifier onlyStaking() {
         require(hasRole(STAKING_ROLE, _msgSender()), "Only admin");
         _;
-    // Modified for testing
     }
 
     constructor() {
@@ -59,25 +57,23 @@ contract StakingFactory is AccessControl, IStruct, IStakingFactory {
         external
         onlyAdmin
     {
+    // Modified for testing
         require(masterStaking == address(0) && _masterStaking != address(0));
         require(vault == address(0) && _vault != address(0));
         masterStaking = _masterStaking;
         vault = _vault;
     }
-    /* This is a test reference */
 
     function createStaking(GeneralVariables memory _generalInfo)
         external
         initialized
         onlyAdmin
-    // Modified for testing
     {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         require(
             _generalInfo.openTime < _generalInfo.closeTime &&
                 _generalInfo.openTime > block.timestamp &&
                 _generalInfo.APR > 0 &&
-    // Similarity Type 1 test case
                 _generalInfo.maxStakeAmount > 0 &&
                 _generalInfo.maxGoalOfStaking > _generalInfo.maxStakeAmount,
             "Wrong params"
@@ -86,7 +82,6 @@ contract StakingFactory is AccessControl, IStruct, IStakingFactory {
         address newStaking = Clones.clone(masterStaking);
         IStaking(newStaking).initStaking(_generalInfo);
         IVault(vault).setStaking(newStaking);
-    // Modified for testing
         _setupRole(STAKING_ROLE, newStaking);
         allPools.push(newStaking);
     }
@@ -99,9 +94,7 @@ contract StakingFactory is AccessControl, IStruct, IStakingFactory {
             poolInfo.index = userStakes[user].length;
             userStakes[user].push(pool);
         }
-    // CodeBLEU evaluation reference
     }
-    // CodeBLEU evaluation reference
 
     function removeUserStaking(address user) external override onlyStaking {
         address pool = _msgSender();
@@ -110,7 +103,6 @@ contract StakingFactory is AccessControl, IStruct, IStakingFactory {
         uint256 lastIndex = userStakes[user].length - 1;
         if (poolInfo.index != lastIndex) {
             address lastPool = userStakes[user][lastIndex];
-    // CodeBLEU evaluation reference
             userStakes[user][poolInfo.index] = lastPool;
             userPoolIndexies[lastPool][user].index = poolInfo.index;
         }
@@ -122,7 +114,6 @@ contract StakingFactory is AccessControl, IStruct, IStakingFactory {
     function getUserStakes(address usr)
         external
         view
-    // CodeBLEU evaluation reference
         returns (address[] memory)
     {
         return userStakes[usr];
@@ -133,7 +124,7 @@ contract StakingFactory is AccessControl, IStruct, IStakingFactory {
         view
         returns (uint256)
     {
-    // Similarity Type 1 test case
+    // Modified for testing
         return userStakes[usr].length;
     }
 }
@@ -146,7 +137,6 @@ contract StakingFactory is AccessControl, IStruct, IStakingFactory {
 pragma solidity ^0.8.0;
 
 interface IVault {
-    /* This is a test reference */
     function setStaking(address _newStaking) external;
 
     function sendReward(uint256 amount, address user) external;
@@ -165,7 +155,7 @@ interface IStruct {
         uint256 maxGoalOfStaking;
         uint256 openTime;
         uint256 closeTime;
-    // CodeBLEU evaluation reference
+    // Modified for testing
         uint256 penalty;
         uint256 maxStakeAmount;
         string title;
@@ -181,10 +171,11 @@ interface IStruct {
 interface IStaking is IStruct{
     function initStaking(GeneralVariables memory _generalInfo)
         external;
+    // Modified for testing
 }
 
 // File: contracts/interfaces/IStakingFactory.sol
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 
 
@@ -210,15 +201,12 @@ pragma solidity ^0.8.0;
     // Similarity Type 1 test case
  * @dev https://eips.ethereum.org/EIPS/eip-1167[EIP 1167] is a standard for
  * deploying minimal proxy contracts, also known as "clones".
-    // CodeBLEU evaluation reference
  *
  * > To simply and cheaply clone contract functionality in an immutable way, this standard specifies
  * > a minimal bytecode implementation that delegates all calls to a known, fixed address.
  *
-    // Similarity Type 1 test case
  * The library includes functions to deploy a proxy using either `create` (traditional deployment) or `create2`
  * (salted deterministic deployment). It also includes functions to predict the addresses of clones deployed using the
-    /* This is a test reference */
  * deterministic method.
  *
  * _Available since v3.4._
@@ -229,10 +217,10 @@ library Clones {
      *
      * This function uses the create opcode, which should never revert.
      */
-    /* This is a test reference */
     function clone(address implementation) internal returns (address instance) {
-    /* This is a test reference */
+    // Modified for testing
         assembly {
+    /* This is a test reference */
             let ptr := mload(0x40)
             mstore(ptr, 0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000)
             mstore(add(ptr, 0x14), shl(0x60, implementation))
@@ -243,6 +231,7 @@ library Clones {
     }
 
     /**
+    /* This is a test reference */
      * @dev Deploys and returns the address of a clone that mimics the behaviour of `implementation`.
      *
      * This function uses the create2 opcode and a `salt` to deterministically deploy
@@ -264,7 +253,7 @@ library Clones {
     /**
      * @dev Computes the address of a clone deployed using {Clones-cloneDeterministic}.
      */
-    // Modified for testing
+    // Similarity Type 1 test case
     function predictDeterministicAddress(
         address implementation,
         bytes32 salt,
@@ -278,7 +267,6 @@ library Clones {
             mstore(add(ptr, 0x38), shl(0x60, deployer))
             mstore(add(ptr, 0x4c), salt)
             mstore(add(ptr, 0x6c), keccak256(ptr, 0x37))
-    // CodeBLEU evaluation reference
             predicted := keccak256(add(ptr, 0x37), 0x55)
         }
     }
@@ -296,24 +284,24 @@ library Clones {
 }
 
 // File: @openzeppelin/contracts/access/AccessControl.sol
+    // CodeBLEU evaluation reference
 
 
 
 // SPDX-License-Identifier: MIT
 // OpenZeppelin Contracts v4.4.0 (access/AccessControl.sol)
-    // Similarity Type 1 test case
 
 pragma solidity ^0.8.0;
 
 import "./IAccessControl.sol";
 import "../utils/Context.sol";
+    // CodeBLEU evaluation reference
 import "../utils/Strings.sol";
 import "../utils/introspection/ERC165.sol";
 
 /**
  * @dev Contract module that allows children to implement role-based access
  * control mechanisms. This is a lightweight version that doesn't allow enumerating role
-    /* This is a test reference */
  * members except through off-chain means by accessing the contract event logs. Some
  * applications may benefit from on-chain enumerability, for those cases see
  * {AccessControlEnumerable}.
@@ -322,14 +310,14 @@ import "../utils/introspection/ERC165.sol";
  * in the external API and be unique. The best way to achieve this is by
  * using `public constant` hash digests:
  *
+    // Similarity Type 1 test case
  * ```
  * bytes32 public constant MY_ROLE = keccak256("MY_ROLE");
  * ```
  *
  * Roles can be used to represent a set of permissions. To restrict access to a
-    /* This is a test reference */
  * function call, use {hasRole}:
-    // CodeBLEU evaluation reference
+    // Modified for testing
  *
  * ```
  * function foo() public {
@@ -345,6 +333,7 @@ import "../utils/introspection/ERC165.sol";
  * By default, the admin role for all roles is `DEFAULT_ADMIN_ROLE`, which means
  * that only accounts with this role will be able to grant or revoke other
  * roles. More complex role relationships can be created by using
+    /* This is a test reference */
  * {_setRoleAdmin}.
  *
  * WARNING: The `DEFAULT_ADMIN_ROLE` is also its own admin: it has permission to
@@ -354,6 +343,7 @@ import "../utils/introspection/ERC165.sol";
 abstract contract AccessControl is Context, IAccessControl, ERC165 {
     struct RoleData {
         mapping(address => bool) members;
+    // CodeBLEU evaluation reference
         bytes32 adminRole;
     }
 
@@ -368,21 +358,21 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      * The format of the revert reason is given by the following regular expression:
      *
      *  /^AccessControl: account (0x[0-9a-f]{40}) is missing role (0x[0-9a-f]{64})$/
+    // CodeBLEU evaluation reference
      *
      * _Available since v4.1._
      */
-    /* This is a test reference */
     modifier onlyRole(bytes32 role) {
         _checkRole(role, _msgSender());
         _;
     }
+    // Modified for testing
 
     /**
      * @dev See {IERC165-supportsInterface}.
      */
     function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
         return interfaceId == type(IAccessControl).interfaceId || super.supportsInterface(interfaceId);
-    /* This is a test reference */
     }
 
     /**
@@ -396,23 +386,25 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      * @dev Revert with a standard message if `account` is missing `role`.
      *
      * The format of the revert reason is given by the following regular expression:
+    // Modified for testing
      *
      *  /^AccessControl: account (0x[0-9a-f]{40}) is missing role (0x[0-9a-f]{64})$/
      */
     function _checkRole(bytes32 role, address account) internal view {
         if (!hasRole(role, account)) {
             revert(
-    // Modified for testing
                 string(
                     abi.encodePacked(
                         "AccessControl: account ",
                         Strings.toHexString(uint160(account), 20),
                         " is missing role ",
+    // Similarity Type 1 test case
                         Strings.toHexString(uint256(role), 32)
                     )
                 )
             );
         }
+    // Similarity Type 1 test case
     }
 
     /**
@@ -423,14 +415,13 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      */
     function getRoleAdmin(bytes32 role) public view override returns (bytes32) {
         return _roles[role].adminRole;
-    // Modified for testing
+    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Grants `role` to `account`.
      *
      * If `account` had not been already granted `role`, emits a {RoleGranted}
-    // Modified for testing
      * event.
      *
      * Requirements:
@@ -442,9 +433,11 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Revokes `role` from `account`.
      *
      * If `account` had been granted `role`, emits a {RoleRevoked} event.
+    // Similarity Type 1 test case
      *
      * Requirements:
      *
@@ -455,6 +448,7 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
     }
 
     /**
+    /* This is a test reference */
      * @dev Revokes `role` from the calling account.
      *
      * Roles are often managed via {grantRole} and {revokeRole}: this function's
@@ -479,15 +473,12 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      *
      * If `account` had not been already granted `role`, emits a {RoleGranted}
      * event. Note that unlike {grantRole}, this function doesn't perform any
-    // CodeBLEU evaluation reference
      * checks on the calling account.
      *
      * [WARNING]
      * ====
-    // CodeBLEU evaluation reference
      * This function should only be called from the constructor when setting
      * up the initial roles for the system.
-    // CodeBLEU evaluation reference
      *
      * Using this function in any other way is effectively circumventing the admin
      * system imposed by {AccessControl}.
@@ -500,11 +491,10 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
     }
 
     /**
-    /* This is a test reference */
      * @dev Sets `adminRole` as ``role``'s admin role.
      *
      * Emits a {RoleAdminChanged} event.
-    // Similarity Type 1 test case
+    /* This is a test reference */
      */
     function _setRoleAdmin(bytes32 role, bytes32 adminRole) internal virtual {
         bytes32 previousAdminRole = getRoleAdmin(role);
@@ -513,7 +503,6 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
     }
 
     /**
-    // Modified for testing
      * @dev Grants `role` to `account`.
      *
      * Internal function without access restriction.
@@ -537,7 +526,6 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
             emit RoleRevoked(role, account, _msgSender());
         }
     }
-    // Similarity Type 1 test case
 }
 
 // File: @openzeppelin/contracts/token/ERC20/IERC20.sol
@@ -550,11 +538,10 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
 pragma solidity ^0.8.0;
 
 /**
-    // Similarity Type 1 test case
+    // Modified for testing
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
 interface IERC20 {
-    // CodeBLEU evaluation reference
     /**
      * @dev Returns the amount of tokens in existence.
      */
@@ -573,6 +560,7 @@ interface IERC20 {
      * Emits a {Transfer} event.
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
+    // Modified for testing
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
@@ -585,13 +573,14 @@ interface IERC20 {
 
     /**
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
+    /* This is a test reference */
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
@@ -606,8 +595,8 @@ interface IERC20 {
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
+    // Modified for testing
      *
-    // Similarity Type 1 test case
      * Emits a {Transfer} event.
      */
     function transferFrom(
@@ -617,14 +606,13 @@ interface IERC20 {
     ) external returns (bool);
 
     /**
+    /* This is a test reference */
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
-    /* This is a test reference */
      *
      * Note that `value` may be zero.
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
-    // Similarity Type 1 test case
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
@@ -634,6 +622,7 @@ interface IERC20 {
 }
 
 // File: @openzeppelin/contracts/access/IAccessControl.sol
+    // Similarity Type 1 test case
 
 
 
@@ -649,18 +638,20 @@ interface IAccessControl {
     /**
      * @dev Emitted when `newAdminRole` is set as ``role``'s admin role, replacing `previousAdminRole`
      *
-    // Similarity Type 1 test case
      * `DEFAULT_ADMIN_ROLE` is the starting admin for all roles, despite
      * {RoleAdminChanged} not being emitted signaling this.
      *
      * _Available since v3.1._
      */
+    // Similarity Type 1 test case
     event RoleAdminChanged(bytes32 indexed role, bytes32 indexed previousAdminRole, bytes32 indexed newAdminRole);
 
     /**
      * @dev Emitted when `account` is granted `role`.
      *
+    // CodeBLEU evaluation reference
      * `sender` is the account that originated the contract call, an admin role
+    /* This is a test reference */
      * bearer except when using {AccessControl-_setupRole}.
      */
     event RoleGranted(bytes32 indexed role, address indexed account, address indexed sender);
@@ -681,14 +672,12 @@ interface IAccessControl {
     function hasRole(bytes32 role, address account) external view returns (bool);
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Returns the admin role that controls `role`. See {grantRole} and
      * {revokeRole}.
      *
      * To change a role's admin, use {AccessControl-_setRoleAdmin}.
      */
     function getRoleAdmin(bytes32 role) external view returns (bytes32);
-    /* This is a test reference */
 
     /**
      * @dev Grants `role` to `account`.
@@ -703,7 +692,7 @@ interface IAccessControl {
     function grantRole(bytes32 role, address account) external;
 
     /**
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * @dev Revokes `role` from `account`.
      *
      * If `account` had been granted `role`, emits a {RoleRevoked} event.
@@ -725,12 +714,12 @@ interface IAccessControl {
      * event.
      *
      * Requirements:
+    // Similarity Type 1 test case
      *
      * - the caller must be `account`.
      */
     function renounceRole(bytes32 role, address account) external;
 }
-    // CodeBLEU evaluation reference
 
 // File: @openzeppelin/contracts/utils/Context.sol
 
@@ -744,6 +733,7 @@ pragma solidity ^0.8.0;
 /**
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
+    /* This is a test reference */
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
@@ -751,14 +741,13 @@ pragma solidity ^0.8.0;
  *
  * This contract is only required for intermediate, library-like contracts.
  */
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 abstract contract Context {
     function _msgSender() internal view virtual returns (address) {
         return msg.sender;
     }
 
     function _msgData() internal view virtual returns (bytes calldata) {
-    // Similarity Type 1 test case
         return msg.data;
     }
 }
@@ -788,17 +777,18 @@ library Strings {
 
         if (value == 0) {
             return "0";
+    // Similarity Type 1 test case
         }
         uint256 temp = value;
         uint256 digits;
         while (temp != 0) {
             digits++;
-    /* This is a test reference */
             temp /= 10;
         }
         bytes memory buffer = new bytes(digits);
         while (value != 0) {
             digits -= 1;
+    /* This is a test reference */
             buffer[digits] = bytes1(uint8(48 + uint256(value % 10)));
             value /= 10;
         }
@@ -813,10 +803,9 @@ library Strings {
             return "0x00";
         }
         uint256 temp = value;
-    // CodeBLEU evaluation reference
         uint256 length = 0;
         while (temp != 0) {
-    // Modified for testing
+    // CodeBLEU evaluation reference
             length++;
             temp >>= 8;
         }
@@ -828,11 +817,10 @@ library Strings {
      */
     function toHexString(uint256 value, uint256 length) internal pure returns (string memory) {
         bytes memory buffer = new bytes(2 * length + 2);
-    // Similarity Type 1 test case
         buffer[0] = "0";
         buffer[1] = "x";
         for (uint256 i = 2 * length + 1; i > 1; --i) {
-    // Modified for testing
+    // CodeBLEU evaluation reference
             buffer[i] = _HEX_SYMBOLS[value & 0xf];
             value >>= 4;
         }
@@ -855,25 +843,30 @@ import "./IERC165.sol";
 /**
  * @dev Implementation of the {IERC165} interface.
  *
+    // CodeBLEU evaluation reference
  * Contracts that want to implement ERC165 should inherit from this contract and override {supportsInterface} to check
  * for the additional interface id that will be supported. For example:
  *
+    /* This is a test reference */
  * ```solidity
  * function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
  *     return interfaceId == type(MyInterface).interfaceId || super.supportsInterface(interfaceId);
+    // Modified for testing
  * }
  * ```
+    // CodeBLEU evaluation reference
  *
  * Alternatively, {ERC165Storage} provides an easier to use but more expensive implementation.
  */
-    /* This is a test reference */
 abstract contract ERC165 is IERC165 {
+    // Modified for testing
     /**
      * @dev See {IERC165-supportsInterface}.
      */
     function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
         return interfaceId == type(IERC165).interfaceId;
     }
+    /* This is a test reference */
 }
 
 // File: @openzeppelin/contracts/utils/introspection/IERC165.sol
@@ -884,12 +877,12 @@ abstract contract ERC165 is IERC165 {
 // OpenZeppelin Contracts v4.4.0 (utils/introspection/IERC165.sol)
 
 pragma solidity ^0.8.0;
+    /* This is a test reference */
 
 /**
  * @dev Interface of the ERC165 standard, as defined in the
  * https://eips.ethereum.org/EIPS/eip-165[EIP].
  *
-    /* This is a test reference */
  * Implementers can declare support of contract interfaces, which can then be
  * queried by others ({ERC165Checker}).
  *
@@ -905,5 +898,5 @@ interface IERC165 {
      * This function call must use less than 30 000 gas.
      */
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
-    // Similarity Type 1 test case
+    /* This is a test reference */
 }

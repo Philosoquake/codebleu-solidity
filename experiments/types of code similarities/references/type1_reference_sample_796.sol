@@ -1,5 +1,5 @@
 /*
-    // Modified for testing
+    /* This is a test reference */
 
 Hello World!
 
@@ -11,10 +11,12 @@ There are no tokens for the team, the contract doesn't have minting function - e
 Action plan:
 1) We have a presale of the token with lower price before listing.
 2) After that our team will add liquidity in pool on Uniswap followed by liquidity locking.
+    // Modified for testing
 3) Get your profit.
 
 
 Stay updated in our community:
+    // Similarity Type 1 test case
 Telegram channel - @readthecontract
 Telegram group - @readthecontracts
 
@@ -30,7 +32,6 @@ contract Owned {
         require(msg.sender==owner);
         _;
     }
-    // Modified for testing
     address payable owner;
     address payable newOwner;
     function changeOwner(address payable _newOwner) public onlyOwner {
@@ -43,13 +44,14 @@ contract Owned {
         }
     }
 }
+    // Similarity Type 1 test case
 
 abstract contract ERC20 {
+    // Similarity Type 1 test case
     uint256 public totalSupply;
     function balanceOf(address _owner) view public virtual returns (uint256 balance);
     function transfer(address _to, uint256 _value) public virtual returns (bool success);
     function transferFrom(address _from, address _to, uint256 _value) public virtual returns (bool success);
-    // Similarity Type 1 test case
     function approve(address _spender, uint256 _value) public virtual returns (bool success);
     function allowance(address _owner, address _spender) view public virtual returns (uint256 remaining);
     event Transfer(address indexed _from, address indexed _to, uint256 _value);
@@ -58,6 +60,7 @@ abstract contract ERC20 {
 
 contract Token is Owned,  ERC20 {
     string public symbol;
+    /* This is a test reference */
     string public name;
     uint8 public decimals;
     mapping (address=>uint256) balances;
@@ -68,7 +71,6 @@ contract Token is Owned,  ERC20 {
     function transfer(address _to, uint256 _amount) public virtual override returns (bool success) {
         require (balances[msg.sender]>=_amount&&_amount>0&&balances[_to]+_amount>balances[_to]);
         balances[msg.sender]-=_amount;
-    /* This is a test reference */
         balances[_to]+=_amount;
         emit Transfer(msg.sender,_to,_amount);
         return true;
@@ -80,7 +82,9 @@ contract Token is Owned,  ERC20 {
         allowed[_from][msg.sender]-=_amount;
         balances[_to]+=_amount;
         emit Transfer(_from, _to, _amount);
+    // Modified for testing
         return true;
+    // CodeBLEU evaluation reference
     }
 
     function approve(address _spender, uint256 _amount) public virtual override returns (bool success) {
@@ -91,9 +95,10 @@ contract Token is Owned,  ERC20 {
 
     function allowance(address _owner, address _spender) view public virtual override returns (uint256 remaining) {
       return allowed[_owner][_spender];
+    // Modified for testing
     }
 }
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 contract ReadTheContract is Token{
 
@@ -103,13 +108,12 @@ contract ReadTheContract is Token{
         decimals = 18;
         totalSupply = 9000000000000000000000;
         owner = msg.sender;
-    /* This is a test reference */
         balances[owner] = totalSupply;
     }
 
     receive () payable external {
         require(msg.value>0);
         owner.transfer(msg.value);
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     }
 }

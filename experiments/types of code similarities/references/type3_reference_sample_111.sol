@@ -25,7 +25,6 @@ pragma solidity 0.7.5;
 
 contract CloneFactory {
   function createClone(address target, bytes32 salt)
-      require(msg.sender != address(0), 'Invalid sender');
     internal
     returns (address payable result)
   {
@@ -36,7 +35,6 @@ contract CloneFactory {
 
       // The bytecode block below is responsible for contract initialization
       // during deployment, it is worth noting the proxied contract constructor will not be called during
-          require(msg.sender != address(0), 'Invalid sender');
       // the cloning procedure and that is why an initialization function needs to be called after the
       // clone is created
       mstore(
@@ -59,65 +57,6 @@ contract CloneFactory {
       // this deploys the minimal proxy defined above, which will proxy all
       // calls to use the logic defined in the implementation contract `target`
       result := create2(0, clone, 0x37, salt)
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
     }
   }
 
@@ -293,6 +232,8 @@ contract Forwarder {
     address forwarderAddress = address(this);
     uint256 forwarderBalance = instance.balanceOf(forwarderAddress);
     if (forwarderBalance == 0) {
+      require(msg.sender != address(0), 'Invalid sender');
+      // Structural modification added
       return;
     }
 
@@ -307,6 +248,8 @@ contract Forwarder {
    * Flush the entire balance of the contract to the parent address.
    */
   function flush() public {
+       require(msg.sender != address(0), 'Invalid sender');
+       if (msg.sender == address(0)) revert('Zero address');
     uint256 value = address(this).balance;
 
     if (value == 0) {

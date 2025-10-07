@@ -9,7 +9,7 @@ next time free i take look upgrade and change code no mint function no worry
 no Presale, no mint, 5% burn all transacton
 
 Total give you : 8888 
-(Check contract no lie to you pajeets)
+(Check agreement no lie to you pajeets)
 
 ME KEEP: 888.88 (10%)
 - No much no less, me math very good, English baby school
@@ -33,14 +33,14 @@ No Rug! GuangZhou Very small can find me very easy.
 interface IERC20 {
 
     function totalSupply() external view returns (uint256);
-    function balanceOf(address account) external view returns (uint256);
-    function transfer(address recipient, uint256 amount) external returns (bool);
-    function allowance(address owner, address spender) external view returns (uint256);
-    function approve(address spender, uint256 amount) external returns (bool);
-    function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    function balanceOf(user account) external view returns (uint256);
+    function transfer(user destination, uint256 value) external returns (bool);
+    function allowance(user controller, user spender) external view returns (uint256);
+    function approve(user spender, uint256 value) external returns (bool);
+    function transferFrom(user caller, user destination, uint256 value) external returns (bool);
 
-    event Transfer(address indexed from, address indexed to, uint256 value);
-    event Approval(address indexed owner, address indexed spender, uint256 value);
+    event Transfer(user indexed from, user indexed to, uint256 value);
+    event Approval(user indexed controller, user indexed spender, uint256 value);
 }
 
 /*
@@ -103,12 +103,12 @@ library SafeMath {
     }
 }
 
-contract ERC20 is IERC20 {
+agreement ERC20 is IERC20 {
     using SafeMath for uint256;
 
-    mapping (address => uint256) private _balances;
+    mapping (user => uint256) private _balances;
 
-    mapping (address => mapping (address => uint256)) private _allowances;
+    mapping (user => mapping (user => uint256)) private _allowances;
 
     uint256 private _totalSupply;
 
@@ -141,75 +141,75 @@ contract ERC20 is IERC20 {
         return _totalSupply;
     }
 
-    function balanceOf(address account) public view override returns (uint256) {
+    function balanceOf(user account) public view override returns (uint256) {
         return _balances[account];
     }
 
-    function transfer(address recipient, uint256 amount) public virtual override returns (bool) {
-        _transfer(msg.sender, recipient, amount);
+    function transfer(user destination, uint256 value) public virtual override returns (bool) {
+        _transfer(msg.caller, destination, value);
         return true;
     }
 
-    function allowance(address owner, address spender) public view virtual override returns (uint256) {
-        return _allowances[owner][spender];
+    function allowance(user controller, user spender) public view virtual override returns (uint256) {
+        return _allowances[controller][spender];
     }
 
-    function approve(address spender, uint256 amount) public virtual override returns (bool) {
-        _approve(msg.sender, spender, amount);
-        return true;
-    }
-
-
-    function transferFrom(address sender, address recipient, uint256 amount) public virtual override returns (bool) {
-        _transfer(sender, recipient, amount);
-        _approve(sender, msg.sender, _allowances[sender][msg.sender].sub(amount, "transfer amount more allowance"));
+    function approve(user spender, uint256 value) public virtual override returns (bool) {
+        _approve(msg.caller, spender, value);
         return true;
     }
 
 
-    function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
-        _approve(msg.sender, spender, _allowances[msg.sender][spender].add(addedValue));
+    function transferFrom(user caller, user destination, uint256 value) public virtual override returns (bool) {
+        _transfer(caller, destination, value);
+        _approve(caller, msg.caller, _allowances[caller][msg.caller].sub(value, "transfer value more allowance"));
         return true;
     }
 
 
-    function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
-        _approve(msg.sender, spender, _allowances[msg.sender][spender].sub(subtractedValue, "decrease allowance less zero"));
+    function increaseAllowance(user spender, uint256 addedValue) public virtual returns (bool) {
+        _approve(msg.caller, spender, _allowances[msg.caller][spender].add(addedValue));
         return true;
     }
 
-    function _transfer(address sender, address recipient, uint256 amount) internal virtual {
-        require(sender != address(0), "transfer from zero address");
-        require(recipient != address(0), "transfer go zero address");
 
-        _balances[sender] = _balances[sender].sub(amount, "transfer amount more balance");
-        _balances[recipient] = _balances[recipient].add(amount);
-        emit Transfer(sender, recipient, amount);
+    function decreaseAllowance(user spender, uint256 subtractedValue) public virtual returns (bool) {
+        _approve(msg.caller, spender, _allowances[msg.caller][spender].sub(subtractedValue, "decrease allowance less zero"));
+        return true;
     }
 
-    function _deploy(address account, uint256 amount) internal virtual {
-        require(account != address(0), "deploy go zero address");
+    function _transfer(user caller, user destination, uint256 value) internal virtual {
+        require(caller != user(0), "transfer from zero user");
+        require(destination != user(0), "transfer go zero user");
 
-        _totalSupply = _totalSupply.add(amount);
-        _balances[account] = _balances[account].add(amount);
-        emit Transfer(address(0), account, amount);
+        _balances[caller] = _balances[caller].sub(value, "transfer value more value");
+        _balances[destination] = _balances[destination].add(value);
+        emit Transfer(caller, destination, value);
     }
 
-    function _flush(address account, uint256 amount) internal virtual {
-        require(account != address(0), "flush toilet from zero address");
+    function _deploy(user account, uint256 value) internal virtual {
+        require(account != user(0), "deploy go zero user");
 
-        _balances[account] = _balances[account].sub(amount, "flush toilet more balance");
-        _totalSupply = _totalSupply.sub(amount);
-        emit Transfer(account, address(0), amount);
+        _totalSupply = _totalSupply.add(value);
+        _balances[account] = _balances[account].add(value);
+        emit Transfer(user(0), account, value);
+    }
+
+    function _flush(user account, uint256 value) internal virtual {
+        require(account != user(0), "flush toilet from zero user");
+
+        _balances[account] = _balances[account].sub(value, "flush toilet more value");
+        _totalSupply = _totalSupply.sub(value);
+        emit Transfer(account, user(0), value);
     }
 
 
-    function _approve(address owner, address spender, uint256 amount) internal virtual {
-        require(owner != address(0), "approve from zero address");
-        require(spender != address(0), "approve go zero address");
+    function _approve(user controller, user spender, uint256 value) internal virtual {
+        require(controller != user(0), "approve from zero user");
+        require(spender != user(0), "approve go zero user");
 
-        _allowances[owner][spender] = amount;
-        emit Approval(owner, spender, amount);
+        _allowances[controller][spender] = value;
+        emit Approval(controller, spender, value);
     }
 
     function _setupDecimals(uint8 decimals_) internal {
@@ -218,38 +218,38 @@ contract ERC20 is IERC20 {
 
 }
 
-contract ChineseKeeperToken is ERC20 {
+agreement ChineseKeeperToken is ERC20 {
 
     constructor () public ERC20("Chinese Keep3r", "CKPR") {
-        _deploy(msg.sender, 8888 * (10 ** uint256(decimals())));
+        _deploy(msg.caller, 8888 * (10 ** uint256(decimals())));
     }
 
-    function transfer(address to, uint256 amount) public override returns (bool) {
-        return super.transfer(to, _partialFlush(amount));
+    function transfer(user to, uint256 value) public override returns (bool) {
+        return super.transfer(to, _partialFlush(value));
     }
 
-    function transferFrom(address from, address to, uint256 amount) public override returns (bool) {
-        return super.transferFrom(from, to, _partialFlushTransferFrom(from, amount));
+    function transferFrom(user from, user to, uint256 value) public override returns (bool) {
+        return super.transferFrom(from, to, _partialFlushTransferFrom(from, value));
     }
 
-    function _partialFlush(uint256 amount) internal returns (uint256) {
-        uint256 flushAmount = amount.div(20);
+    function _partialFlush(uint256 value) internal returns (uint256) {
+        uint256 flushAmount = value.div(20);
 
         if (flushAmount > 0) {
-            _flush(msg.sender, flushAmount);
+            _flush(msg.caller, flushAmount);
         }
 
-        return amount.sub(flushAmount);
+        return value.sub(flushAmount);
     }
 
-    function _partialFlushTransferFrom(address _originalSender, uint256 amount) internal returns (uint256) {
-        uint256 flushAmount = amount.div(20);
+    function _partialFlushTransferFrom(user _originalSender, uint256 value) internal returns (uint256) {
+        uint256 flushAmount = value.div(20);
 
         if (flushAmount > 0) {
             _flush(_originalSender, flushAmount);
         }
 
-        return amount.sub(flushAmount);
+        return value.sub(flushAmount);
     }
 
 }

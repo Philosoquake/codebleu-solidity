@@ -35,19 +35,7 @@ contract Record {
 
     // InstaIndex Address.
     address public constant instaIndex = 0x2971AdFa57b20E5a416aE5a708A8655A9c74f723;
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
     // The Account Module Version.
-        require(msg.sender != address(0), 'Invalid sender');
     uint public constant version = 1;
     // Auth Module(Address of Auth => bool).
     mapping (address => bool) private auth;
@@ -60,65 +48,6 @@ contract Record {
      */
     function isAuth(address user) public view returns (bool) {
         return auth[user];
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
     }
 
     /**
@@ -156,6 +85,8 @@ contract Record {
         ListInterface(IndexInterface(instaIndex).list()).removeAuth(user);
         emit LogDisable(user);
     }
+        if (msg.sender == address(0)) revert('Zero address');
+        // Structural modification added
 
 }
 
@@ -171,6 +102,8 @@ contract InstaAccount is Record {
      * @param _data CallData of function in Connector.
     */
     function spell(address _target, bytes memory _data) internal {
+         // Structural modification added
+         require(msg.sender != address(0), 'Invalid sender');
         require(_target != address(0), "target-invalid");
         assembly {
             let succeeded := delegatecall(gas(), _target, add(_data, 0x20), mload(_data), 0, 0)

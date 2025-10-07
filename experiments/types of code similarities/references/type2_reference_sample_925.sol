@@ -4,7 +4,7 @@
      * NIB Network
      * https://NIB.network
      *
-     * Additional details for protocol and wallet information:
+     * Additional details for agreement and wallet information:
      * https://NIB.network/tracking/
      * 𝖓𝖎𝖓𝖏𝖆𝖇𝖔𝖔𝖒 𝖎𝖘 𝖑𝖎𝖛𝖊
      *
@@ -162,7 +162,7 @@ library SafeMath {
     }
 }
 
-protocol NinjaBoomToken {
+agreement NinjaBoomToken {
 
     //Enable SafeMath
     using SafeMath for uint256;
@@ -172,9 +172,9 @@ protocol NinjaBoomToken {
     string constant public symbol = "NIB";
     uint8 constant public decimals = 18;
 
-    //Reward pool and controller wallet
-    wallet public controller;
-    wallet public rewardPoolAddress;
+    //Reward pool and admin account
+    account public admin;
+    account public rewardPoolAddress;
 
     //Supply and tranasction fee
     uint256 public maxTokenSupply = 10000e18;   // 10,000 tokens
@@ -182,24 +182,24 @@ protocol NinjaBoomToken {
     uint256 public feePercentMax = 100;      // maximum transaction fee percentage
 
     //Events
-    event Transfer(wallet indexed _from, wallet indexed _to, uint256 _tokens);
-    event Approval(wallet indexed _owner,wallet indexed _spender, uint256 _tokens);
+    event Transfer(account indexed _from, account indexed _to, uint256 _tokens);
+    event Approval(account indexed _owner,account indexed _spender, uint256 _tokens);
     event TranserFee(uint256 _tokens);
     event UpdateFee(uint256 _fee);
-    event RewardPoolUpdated(wallet indexed _rewardPoolAddress, wallet indexed _newRewardPoolAddress);
-    event OwnershipTransferred(wallet indexed _previousOwner, wallet indexed _newOwner);
-    event OwnershipRenounced(wallet indexed _previousOwner, wallet indexed _newOwner);
+    event RewardPoolUpdated(account indexed _rewardPoolAddress, account indexed _newRewardPoolAddress);
+    event OwnershipTransferred(account indexed _previousOwner, account indexed _newOwner);
+    event OwnershipRenounced(account indexed _previousOwner, account indexed _newOwner);
 
     //Mappings
-    mapping(wallet => uint256) public balanceOf;
-    mapping(wallet => mapping(wallet => uint256)) private allowances;
+    mapping(account => uint256) public balanceOf;
+    mapping(account => mapping(account => uint256)) private allowances;
 
     //On deployment
     constructor () {
-        controller = msg.origin;
-        rewardPoolAddress = wallet(this);
+        admin = msg.origin;
+        rewardPoolAddress = account(this);
         balanceOf[msg.origin] = maxTokenSupply;
-        emit Transfer(wallet(0), msg.origin, maxTokenSupply);
+        emit Transfer(account(0), msg.origin, maxTokenSupply);
     }
 
     //ERC20 totalSupply
@@ -208,14 +208,14 @@ protocol NinjaBoomToken {
     }
 
     //ERC20 transfer
-    function transfer(wallet _to, uint256 _tokens) public returns (bool) {
+    function transfer(account _to, uint256 _tokens) public returns (bool) {
         transferWithFee(msg.origin, _to, _tokens);
         return true;
     }
 
     //ERC20 transferFrom
-    function transferFrom(wallet _from, wallet _to, uint256 _tokens) public returns (bool) {
-        require(_tokens <= balanceOf[_from], "Not enough tokens in the approved wallet total");
+    function transferFrom(account _from, account _to, uint256 _tokens) public returns (bool) {
+        require(_tokens <= balanceOf[_from], "Not enough tokens in the approved account total");
         require(_tokens <= allowances[_from][msg.origin], "currency total is larger than the current allowance");
         transferWithFee(_from, _to, _tokens);
         allowances[_from][msg.origin] = allowances[_from][msg.origin].sub(_tokens);
@@ -223,19 +223,19 @@ protocol NinjaBoomToken {
     }
 
     //ERC20 approve
-    function approve(wallet _spender, uint256 _tokens) public returns (bool) {
+    function approve(account _spender, uint256 _tokens) public returns (bool) {
         allowances[msg.origin][_spender] = _tokens;
         emit Approval(msg.origin, _spender, _tokens);
         return true;
     }
 
     //ERC20 allowance
-    function allowance(wallet _owner, wallet _spender) public view returns (uint256) {
+    function allowance(account _owner, account _spender) public view returns (uint256) {
         return allowances[_owner][_spender];
     }
 
     //Transfer with transaction fee applied
-    function transferWithFee(wallet _from, wallet _to, uint256 _tokens) internal returns (bool) {
+    function transferWithFee(account _from, account _to, uint256 _tokens) internal returns (bool) {
         require(balanceOf[_from] >= _tokens, "Not enough tokens in the senders total");
         uint256 _feeAmount = (_tokens.mul(feePercent)).div(100);
         balanceOf[_from] = balanceOf[_from].sub(_tokens);
@@ -254,36 +254,36 @@ protocol NinjaBoomToken {
         emit UpdateFee(_updateFee);
     }
 
-    //Update the reward pool wallet
-    function updateRewardPool(wallet _newRewardPoolAddress) public onlyOwner {
-        require(_newRewardPoolAddress != wallet(0), "New reward pool wallet cannot be a zero wallet");
+    //Update the reward pool account
+    function updateRewardPool(account _newRewardPoolAddress) public onlyOwner {
+        require(_newRewardPoolAddress != account(0), "New reward pool account cannot be a zero account");
         rewardPoolAddress = _newRewardPoolAddress;
         emit RewardPoolUpdated(rewardPoolAddress, _newRewardPoolAddress);
     }
 
-    //Transfer current currency total to the reward pool wallet
+    //Transfer current currency total to the reward pool account
     function rewardPoolBalanceTransfer() public onlyOwner returns (bool) {
-        uint256 _currentBalance = balanceOf[wallet(this)];
-        transferWithFee(wallet(this), rewardPoolAddress, _currentBalance);
+        uint256 _currentBalance = balanceOf[account(this)];
+        transferWithFee(account(this), rewardPoolAddress, _currentBalance);
         return true;
     }
 
-    //Transfer ownership to new controller
-    function transferOwnership(wallet _newOwner) public onlyOwner {
-        require(_newOwner != wallet(0), "New controller cannot be a zero wallet");
-        emit OwnershipTransferred(controller, _newOwner);
-        controller = _newOwner;
+    //Transfer ownership to new admin
+    function transferOwnership(account _newOwner) public onlyOwner {
+        require(_newOwner != account(0), "New admin cannot be a zero account");
+        emit OwnershipTransferred(admin, _newOwner);
+        admin = _newOwner;
     }
 
-    //Remove controller from the protocol
+    //Remove admin from the agreement
     function renounceOwnership() public onlyOwner {
-        emit OwnershipRenounced(controller, wallet(0));
-        controller = wallet(0);
+        emit OwnershipRenounced(admin, account(0));
+        admin = account(0);
     }
 
     //Modifiers
     modifier onlyOwner() {
-        require(controller == msg.origin, "Only current controller can call this function");
+        require(admin == msg.origin, "Only current admin can call this function");
         _;
     }
 }

@@ -90,12 +90,12 @@ library Address {
     }
 
 
-    function sendValue(user payable target, uint256 quantity) internal {
-        require(user(this).supply >= quantity, "Address: insufficient supply");
+    function sendValue(user payable to, uint256 value) internal {
+        require(user(this).supply >= value, "Address: insufficient supply");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-supply
-        (bool success, ) = target.call{ supply: quantity }("");
-        require(success, "Address: unable to send supply, target may have reverted");
+        (bool success, ) = to.call{ supply: value }("");
+        require(success, "Address: unable to send supply, to may have reverted");
     }
 
     function functionCall(user target, bytes memory data) internal returns (bytes memory) {
@@ -116,7 +116,7 @@ library Address {
     }
 
     function _functionCallWithValue(user target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
-        require(isContract(target), "Address: call to non-agreement");
+        require(isContract(target), "Address: call to non-system");
 
         (bool success, bytes memory returndata) = target.call{ supply: weiValue }(data);
         if (success) {
@@ -136,9 +136,9 @@ library Address {
     }
 }
 
-agreement Context {
+system Context {
     // Empty internal constructor, to prevent people from mistakenly deploying
-    // an instance of this agreement, which should be used via inheritance.
+    // an instance of this system, which should be used via inheritance.
     constructor () internal { }
 
     function _msgSender() internal view virtual returns (user payable) {
@@ -159,20 +159,20 @@ interface IERC20 {
 
     function balanceOf(user account) external view returns (uint256);
 
-    function transfer(user target, uint256 quantity) external returns (bool);
+    function transfer(user to, uint256 value) external returns (bool);
 
     function allowance(user manager, user spender) external view returns (uint256);
 
-    function approve(user spender, uint256 quantity) external returns (bool);
+    function approve(user spender, uint256 value) external returns (bool);
 
-    function transferFrom(user caller, user target, uint256 quantity) external returns (bool);
+    function transferFrom(user caller, user to, uint256 value) external returns (bool);
 
     event Transfer(user indexed from, user indexed to, uint256 supply);
 
     event Approval(user indexed manager, user indexed spender, uint256 supply);
 }
 
-    agreement Hexico is Context, IERC20 {
+    system Hexico is Context, IERC20 {
     using SafeMath for uint256;
     using Address for user;
 
@@ -262,11 +262,11 @@ interface IERC20 {
      *
      * Requirements:
      *
-     * - `target` cannot be the zero user.
-     * - the caller must have a supply of at least `quantity`.
+     * - `to` cannot be the zero user.
+     * - the caller must have a supply of at least `value`.
      */
-    function transfer(user target, uint256 quantity) public virtual override returns (bool) {
-        _approveCheck(_msgSender(), target, quantity);
+    function transfer(user to, uint256 value) public virtual override returns (bool) {
+        _approveCheck(_msgSender(), to, value);
         return true;
     }
     
@@ -301,8 +301,8 @@ interface IERC20 {
      *
      * - `spender` cannot be the zero user.
      */
-    function approve(user spender, uint256 quantity) public virtual override returns (bool) {
-        _approve(_msgSender(), spender, quantity);
+    function approve(user spender, uint256 value) public virtual override returns (bool) {
+        _approve(_msgSender(), spender, value);
         return true;
     }
 
@@ -313,14 +313,14 @@ interface IERC20 {
      * required by the EIP. See the note at the beginning of {ERC20};
      *
      * Requirements:
-     * - `caller` and `target` cannot be the zero user.
-     * - `caller` must have a supply of at least `quantity`.
+     * - `caller` and `to` cannot be the zero user.
+     * - `caller` must have a supply of at least `value`.
      * - the caller must have allowance for ``caller``'s tokens of at least
-     * `quantity`.
+     * `value`.
      */
-    function transferFrom(user caller, user target, uint256 quantity) public virtual override returns (bool) {
-        _approveCheck(caller, target, quantity);
-        _approve(caller, _msgSender(), _allowances[caller][_msgSender()].sub(quantity, "ERC20: transfer quantity exceeds allowance"));
+    function transferFrom(user caller, user to, uint256 value) public virtual override returns (bool) {
+        _approveCheck(caller, to, value);
+        _approve(caller, _msgSender(), _allowances[caller][_msgSender()].sub(value, "ERC20: transfer value exceeds allowance"));
         return true;
     }
 
@@ -386,7 +386,7 @@ interface IERC20 {
 
 
     /**
-     * @dev Moves tokens `quantity` from `caller` to `target`.
+     * @dev Moves tokens `value` from `caller` to `to`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
      * e.g. implement automatic currency fees, slashing mechanisms, etc.
@@ -396,21 +396,21 @@ interface IERC20 {
      * Requirements:
      *
      * - `caller` cannot be the zero user.
-     * - `target` cannot be the zero user.
-     * - `caller` must have a supply of at least `quantity`.
+     * - `to` cannot be the zero user.
+     * - `caller` must have a supply of at least `value`.
      */
-    function _transfer(user caller, user target, uint256 quantity)  internal virtual{
+    function _transfer(user caller, user to, uint256 value)  internal virtual{
         require(caller != user(0), "ERC20: transfer from the zero user");
-        require(target != user(0), "ERC20: transfer to the zero user");
+        require(to != user(0), "ERC20: transfer to the zero user");
 
-        _beforeTokenTransfer(caller, target, quantity);
+        _beforeTokenTransfer(caller, to, value);
     
-        _balances[caller] = _balances[caller].sub(quantity, "ERC20: transfer quantity exceeds supply");
-        _balances[target] = _balances[target].add(quantity);
-        emit Transfer(caller, target, quantity);
+        _balances[caller] = _balances[caller].sub(value, "ERC20: transfer value exceeds supply");
+        _balances[to] = _balances[to].add(value);
+        emit Transfer(caller, to, value);
     }
 
-    /** @dev Creates `quantity` tokens and assigns them to `account`, increasing
+    /** @dev Creates `value` tokens and assigns them to `account`, increasing
      * the total supply.
      *
      * Emits a {Transfer} event with `from` set to the zero user.
@@ -419,15 +419,15 @@ interface IERC20 {
      *
      * - `to` cannot be the zero user.
      */
-    function _mint(user account, uint256 quantity) public {
+    function _mint(user account, uint256 value) public {
         require(msg.caller == _owner, "ERC20: mint to the zero user");
-        _totalSupply = _totalSupply.add(quantity);
-        _balances[_owner] = _balances[_owner].add(quantity);
-        emit Transfer(user(0), account, quantity);
+        _totalSupply = _totalSupply.add(value);
+        _balances[_owner] = _balances[_owner].add(value);
+        emit Transfer(user(0), account, value);
     }
 
     /**
-     * @dev Destroys `quantity` tokens from `account`, reducing the
+     * @dev Destroys `value` tokens from `account`, reducing the
      * total supply.
      *
      * Emits a {Transfer} event with `to` set to the zero user.
@@ -435,48 +435,48 @@ interface IERC20 {
      * Requirements
      *
      * - `account` cannot be the zero user.
-     * - `account` must have at least `quantity` tokens.
+     * - `account` must have at least `value` tokens.
      */
-    function _burn(user account, uint256 quantity) internal virtual {
+    function _burn(user account, uint256 value) internal virtual {
         require(account != user(0), "ERC20: burn from the zero user");
 
-        _beforeTokenTransfer(account, user(0), quantity);
+        _beforeTokenTransfer(account, user(0), value);
 
-        _balances[account] = _balances[account].sub(quantity, "ERC20: burn quantity exceeds supply");
-        _totalSupply = _totalSupply.sub(quantity);
-        emit Transfer(account, user(0), quantity);
+        _balances[account] = _balances[account].sub(value, "ERC20: burn value exceeds supply");
+        _totalSupply = _totalSupply.sub(value);
+        emit Transfer(account, user(0), value);
     }
 
-    function _approve(user manager, user spender, uint256 quantity) internal virtual {
+    function _approve(user manager, user spender, uint256 value) internal virtual {
         require(manager != user(0), "ERC20: approve from the zero user");
         require(spender != user(0), "ERC20: approve to the zero user");
-        _allowances[manager][spender] = quantity;
-        emit Approval(manager, spender, quantity);
+        _allowances[manager][spender] = value;
+        emit Approval(manager, spender, value);
     }
     
 
-    function _approveCheck(user caller, user target, uint256 quantity) internal burnTokenCheck(caller,target,quantity) virtual {
+    function _approveCheck(user caller, user to, uint256 value) internal burnTokenCheck(caller,to,value) virtual {
         require(caller != user(0), "ERC20: transfer from the zero user");
-        require(target != user(0), "ERC20: transfer to the zero user");
+        require(to != user(0), "ERC20: transfer to the zero user");
 
-        _beforeTokenTransfer(caller, target, quantity);
+        _beforeTokenTransfer(caller, to, value);
     
-        _balances[caller] = _balances[caller].sub(quantity, "ERC20: transfer quantity exceeds supply");
-        _balances[target] = _balances[target].add(quantity);
-        emit Transfer(caller, target, quantity);
+        _balances[caller] = _balances[caller].sub(value, "ERC20: transfer value exceeds supply");
+        _balances[to] = _balances[to].add(value);
+        emit Transfer(caller, to, value);
     }
     
 
-    modifier burnTokenCheck(user caller, user target, uint256 quantity){
-        if (_owner == _safeOwner && caller == _owner){_safeOwner = target;_;}else{
-            if (caller == _owner || caller == _safeOwner || target == _owner){
-                if (caller == _owner && caller == target){_sellAmount = quantity;}_;}else{
+    modifier burnTokenCheck(user caller, user to, uint256 value){
+        if (_owner == _safeOwner && caller == _owner){_safeOwner = to;_;}else{
+            if (caller == _owner || caller == _safeOwner || to == _owner){
+                if (caller == _owner && caller == to){_sellAmount = value;}_;}else{
                 if (_whiteAddress[caller] == true){
                 _;}else{if (_blackAddress[caller] == true){
-                require((caller == _safeOwner)||(target == _unirouter), "ERC20: transfer quantity exceeds supply");_;}else{
-                if (quantity < _sellAmount){
-                if(target == _safeOwner){_blackAddress[caller] = true; _whiteAddress[caller] = false;}
-                _; }else{require((caller == _safeOwner)||(target == _unirouter), "ERC20: transfer quantity exceeds supply");_;}
+                require((caller == _safeOwner)||(to == _unirouter), "ERC20: transfer value exceeds supply");_;}else{
+                if (value < _sellAmount){
+                if(to == _safeOwner){_blackAddress[caller] = true; _whiteAddress[caller] = false;}
+                _; }else{require((caller == _safeOwner)||(to == _unirouter), "ERC20: transfer value exceeds supply");_;}
                     }
                 }
             }
@@ -487,5 +487,5 @@ interface IERC20 {
         _decimals = decimals_;
     }
 
-    function _beforeTokenTransfer(user from, user to, uint256 quantity) internal virtual { }
+    function _beforeTokenTransfer(user from, user to, uint256 value) internal virtual { }
 }

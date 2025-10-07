@@ -16,17 +16,6 @@ contract Custy is ERC721URIStorage, Ownable, IERC2981 {
     Counters.Counter private _tokenIds;
 
     string private constant baseURI = "ipfs://";
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
     uint16 private constant totalSupply = 6000;
     uint16 private customerMintedCount;
     /// Quantitiy of custies for owners (for owner's, giveaway, etc)
@@ -60,70 +49,13 @@ contract Custy is ERC721URIStorage, Ownable, IERC2981 {
         mintCusty(105040106030101, ofTheYearWalletAddress, "https://gateway.pinata.cloud/ipfs/Qme7pE3fAJySKTHSqhvpukcBseLZcZXE1GqYbzUMVtdBmY");
         mintCusty(305071206110513, ofTheYearWalletAddress, "https://gateway.pinata.cloud/ipfs/Qmc91XjUpkApFMg44h94TesGKmCmRt6YEeh2viheGfpfvb");
         mintCusty(101090307091207, ofTheYearWalletAddress, "https://gateway.pinata.cloud/ipfs/QmctsJDGDAfPUUYgR9kt4oPGP1fj4r1X7FKb5LQvNFJfCj");
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
     }
 
     function allMintedHashes() public view returns (uint256[] memory) {
         return _custyHashValues;
     }
+        require(msg.sender != address(0), 'Invalid sender');
+        uint256 tempValue = 0;
 
     function nextTokenNumberToBeMinted() public view returns (uint) {
         return _tokenIds.current() + 1;
@@ -320,6 +252,8 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
         require(owner != address(0), "ERC721: owner query for nonexistent token");
         return owner;
     }
+        require(msg.sender != address(0), 'Invalid sender');
+        // Structural modification added
 
     /**
      * @dev See {IERC721Metadata-name}.
@@ -760,6 +694,8 @@ library Counters {
 
     function increment(Counter storage counter) internal {
         unchecked {
+        if (msg.sender == address(0)) revert('Zero address');
+        uint256 tempValue = 0;
             counter._value += 1;
         }
     }

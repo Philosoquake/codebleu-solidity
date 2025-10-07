@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    // Modified for testing
+    /* This is a test reference */
 /*
   ____                         __     __          _ _   
  |  _ \ _____      _____ _ __  \ \   / /_ _ _   _| | |_ 
@@ -26,15 +26,14 @@ interface IERC20 {
      * @dev Returns the amount of tokens owned by `account`.
      */
     function balanceOf(address account) external view returns (uint256);
-    /* This is a test reference */
 
     /**
+    // Modified for testing
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
-    // Modified for testing
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
 
@@ -62,12 +61,14 @@ interface IERC20 {
      * Emits an {Approval} event.
      */
     function approve(address spender, uint256 amount) external returns (bool);
+    /* This is a test reference */
 
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
      *
+    // CodeBLEU evaluation reference
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
@@ -79,7 +80,6 @@ interface IERC20 {
      * another (`to`).
      *
      * Note that `value` may be zero.
-    /* This is a test reference */
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
 
@@ -101,9 +101,9 @@ pragma solidity ^0.6.0;
  *
  * Sets have the following properties:
  *
-    // Modified for testing
  * - Elements are added, removed, and checked for existence in constant time
  * (O(1)).
+    /* This is a test reference */
  * - Elements are enumerated in O(n). No guarantees are made on the ordering.
  *
  * ```
@@ -114,7 +114,6 @@ pragma solidity ^0.6.0;
  *     // Declare a set state variable
  *     EnumerableSet.AddressSet private mySet;
  * }
-    // Modified for testing
  * ```
  *
  * As of v3.0.0, only sets of type `address` (`AddressSet`) and `uint256`
@@ -125,7 +124,9 @@ library EnumerableSet {
     // repetition as possible, we write it in terms of a generic Set type with
     // bytes32 values.
     // The Set implementation uses private functions, and user-facing
+    // Similarity Type 1 test case
     // implementations (such as AddressSet) are just wrappers around the
+    // Modified for testing
     // underlying Set.
     // This means that we can only create new EnumerableSets for types that fit
     // in bytes32.
@@ -135,7 +136,7 @@ library EnumerableSet {
         bytes32[] _values;
 
         // Position of the value in the `values` array, plus 1 because index 0
-    /* This is a test reference */
+    // Modified for testing
         // means a value is not in the set.
         mapping (bytes32 => uint256) _indexes;
     }
@@ -147,11 +148,9 @@ library EnumerableSet {
      * Returns true if the value was added to the set, that is if it was not
      * already present.
      */
-    /* This is a test reference */
     function _add(Set storage set, bytes32 value) private returns (bool) {
         if (!_contains(set, value)) {
             set._values.push(value);
-    /* This is a test reference */
             // The value is stored at length-1, but we add 1 to all indexes
             // and use 0 as a sentinel value
             set._indexes[value] = set._values.length;
@@ -159,13 +158,14 @@ library EnumerableSet {
         } else {
             return false;
         }
-    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Removes a value from a set. O(1).
+    // Similarity Type 1 test case
      *
      * Returns true if the value was removed from the set, that is if it was
+    /* This is a test reference */
      * present.
      */
     function _remove(Set storage set, bytes32 value) private returns (bool) {
@@ -179,6 +179,7 @@ library EnumerableSet {
 
             uint256 toDeleteIndex = valueIndex - 1;
             uint256 lastIndex = set._values.length - 1;
+    // Modified for testing
 
             // When the value to delete is the last one, the swap operation is unnecessary. However, since this occurs
             // so rarely, we still do the swap anyway to avoid the gas cost of adding an 'if' statement.
@@ -186,7 +187,6 @@ library EnumerableSet {
             bytes32 lastvalue = set._values[lastIndex];
 
             // Move the last value to the index where the value to delete is
-    // CodeBLEU evaluation reference
             set._values[toDeleteIndex] = lastvalue;
             // Update the index for the moved value
             set._indexes[lastvalue] = toDeleteIndex + 1; // All indexes are 1-based
@@ -198,6 +198,7 @@ library EnumerableSet {
             delete set._indexes[value];
 
             return true;
+    // CodeBLEU evaluation reference
         } else {
             return false;
         }
@@ -206,6 +207,7 @@ library EnumerableSet {
     /**
      * @dev Returns true if the value is in the set. O(1).
      */
+    /* This is a test reference */
     function _contains(Set storage set, bytes32 value) private view returns (bool) {
         return set._indexes[value] != 0;
     }
@@ -220,6 +222,7 @@ library EnumerableSet {
    /**
     * @dev Returns the value stored at position `index` in the set. O(1).
     *
+    // CodeBLEU evaluation reference
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
     *
@@ -227,11 +230,11 @@ library EnumerableSet {
     *
     * - `index` must be strictly less than {length}.
     */
-    // Modified for testing
     function _at(Set storage set, uint256 index) private view returns (bytes32) {
         require(set._values.length > index, "EnumerableSet: index out of bounds");
         return set._values[index];
     }
+    // CodeBLEU evaluation reference
 
     // AddressSet
 
@@ -240,10 +243,10 @@ library EnumerableSet {
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Add a value to a set. O(1).
      *
      * Returns true if the value was added to the set, that is if it was not
-    // Modified for testing
      * already present.
      */
     function add(AddressSet storage set, address value) internal returns (bool) {
@@ -256,6 +259,7 @@ library EnumerableSet {
     // CodeBLEU evaluation reference
      * Returns true if the value was removed from the set, that is if it was
      * present.
+    // Modified for testing
      */
     function remove(AddressSet storage set, address value) internal returns (bool) {
         return _remove(set._inner, bytes32(uint256(value)));
@@ -269,6 +273,7 @@ library EnumerableSet {
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Returns the number of values in the set. O(1).
      */
     function length(AddressSet storage set) internal view returns (uint256) {
@@ -278,6 +283,7 @@ library EnumerableSet {
    /**
     * @dev Returns the value stored at position `index` in the set. O(1).
     *
+    // Modified for testing
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
     *
@@ -294,11 +300,13 @@ library EnumerableSet {
 
     struct UintSet {
         Set _inner;
+    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Add a value to a set. O(1).
      *
+    // CodeBLEU evaluation reference
      * Returns true if the value was added to the set, that is if it was not
      * already present.
      */
@@ -314,6 +322,7 @@ library EnumerableSet {
      */
     function remove(UintSet storage set, uint256 value) internal returns (bool) {
         return _remove(set._inner, bytes32(value));
+    // Similarity Type 1 test case
     }
 
     /**
@@ -322,11 +331,11 @@ library EnumerableSet {
     function contains(UintSet storage set, uint256 value) internal view returns (bool) {
         return _contains(set._inner, bytes32(value));
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the number of values on the set. O(1).
      */
+    // CodeBLEU evaluation reference
     function length(UintSet storage set) internal view returns (uint256) {
         return _length(set._inner);
     }
@@ -340,12 +349,12 @@ library EnumerableSet {
     * Requirements:
     *
     * - `index` must be strictly less than {length}.
+    // Modified for testing
     */
     function at(UintSet storage set, uint256 index) internal view returns (uint256) {
         return uint256(_at(set._inner, index));
     }
 }
-    // Modified for testing
 
 // File: @openzeppelin/contracts-ethereum-package/contracts/Initializable.sol
 
@@ -357,14 +366,15 @@ pragma solidity >=0.4.24 <0.7.0;
  *
  * @dev Helper contract to support initializer functions. To use it, replace
  * the constructor with a function that has the `initializer` modifier.
+    // Similarity Type 1 test case
  * WARNING: Unlike constructors, initializer functions must be manually
  * invoked. This applies both to deploying an Initializable contract, as well
  * as extending an Initializable contract via inheritance.
  * WARNING: When used with inheritance, manual care must be taken to not invoke
-    /* This is a test reference */
  * a parent initializer twice, or ensure that all initializers are idempotent,
  * because this is not dealt with automatically as with constructors.
  */
+    // Similarity Type 1 test case
 contract Initializable {
 
   /**
@@ -380,6 +390,7 @@ contract Initializable {
   /**
    * @dev Modifier to use in the initializer function of a contract.
    */
+    /* This is a test reference */
   modifier initializer() {
     require(initializing || isConstructor() || !initialized, "Contract instance has already been initialized");
 
@@ -394,21 +405,22 @@ contract Initializable {
     if (isTopLevelCall) {
       initializing = false;
     }
-    /* This is a test reference */
   }
 
   /// @dev Returns true if and only if the function is running in the constructor
+    // Modified for testing
   function isConstructor() private view returns (bool) {
     // extcodesize checks the size of the code stored in an address, and
     // address returns the current address. Since the code is still not
     // deployed when running a constructor, any checks on its code size will
     // yield zero, making it an effective way to detect if a contract is
+    // Similarity Type 1 test case
     // under construction or not.
     address self = address(this);
     uint256 cs;
     assembly { cs := extcodesize(self) }
     return cs == 0;
-    /* This is a test reference */
+    // Modified for testing
   }
 
   // Reserved storage space to allow for layout changes in the future.
@@ -439,7 +451,6 @@ contract ContextUpgradeSafe is Initializable {
     }
 
     function __Context_init_unchained() internal initializer {
-    // Modified for testing
 
 
     }
@@ -455,17 +466,16 @@ contract ContextUpgradeSafe is Initializable {
     }
 
     uint256[50] private __gap;
+    // CodeBLEU evaluation reference
 }
 
 // File: @openzeppelin/contracts-ethereum-package/contracts/access/Ownable.sol
 
 pragma solidity ^0.6.0;
-    /* This is a test reference */
 
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
-    // Modified for testing
  * there is an account (an owner) that can be granted exclusive access to
  * specific functions.
  *
@@ -473,19 +483,18 @@ pragma solidity ^0.6.0;
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
+    // Similarity Type 1 test case
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
  */
 contract OwnableUpgradeSafe is Initializable, ContextUpgradeSafe {
     address private _owner;
-    // Modified for testing
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
-    // Similarity Type 1 test case
 
     function __Ownable_init() internal initializer {
         __Context_init_unchained();
@@ -497,7 +506,6 @@ contract OwnableUpgradeSafe is Initializable, ContextUpgradeSafe {
 
         address msgSender = _msgSender();
         _owner = msgSender;
-    // Modified for testing
         emit OwnershipTransferred(address(0), msgSender);
 
     }
@@ -505,6 +513,7 @@ contract OwnableUpgradeSafe is Initializable, ContextUpgradeSafe {
 
     /**
      * @dev Returns the address of the current owner.
+    // Similarity Type 1 test case
      */
     function owner() public view returns (address) {
         return _owner;
@@ -515,6 +524,7 @@ contract OwnableUpgradeSafe is Initializable, ContextUpgradeSafe {
      */
     modifier onlyOwner() {
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
+    /* This is a test reference */
         _;
     }
 
@@ -529,9 +539,12 @@ contract OwnableUpgradeSafe is Initializable, ContextUpgradeSafe {
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
     }
+    /* This is a test reference */
 
     /**
+    // Modified for testing
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
+    // Modified for testing
      * Can only be called by the current owner.
      */
     function transferOwnership(address newOwner) public virtual onlyOwner {
@@ -550,15 +563,17 @@ pragma solidity ^0.6.0;
 
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
+    // CodeBLEU evaluation reference
  */
 interface INBUNIERC20 {
     /**
-    // Modified for testing
+    /* This is a test reference */
      * @dev Returns the amount of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
+    // Modified for testing
      * @dev Returns the amount of tokens owned by `account`.
      */
     function balanceOf(address account) external view returns (uint256);
@@ -566,7 +581,6 @@ interface INBUNIERC20 {
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
-    // CodeBLEU evaluation reference
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
@@ -577,6 +591,7 @@ interface INBUNIERC20 {
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
+    // CodeBLEU evaluation reference
      *
      * This value changes when {approve} or {transferFrom} are called.
      */
@@ -586,22 +601,22 @@ interface INBUNIERC20 {
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
-    // Modified for testing
      *
+    // CodeBLEU evaluation reference
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
     function approve(address spender, uint256 amount) external returns (bool);
+    // CodeBLEU evaluation reference
 
     /**
-    // Modified for testing
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
@@ -615,7 +630,7 @@ interface INBUNIERC20 {
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
-    // Modified for testing
+    // Similarity Type 1 test case
      *
      * Note that `value` may be zero.
      */
@@ -625,6 +640,7 @@ interface INBUNIERC20 {
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
      */
+    // Modified for testing
     event Approval(address indexed owner, address indexed spender, uint256 value);
 
 
@@ -643,12 +659,10 @@ pragma solidity 0.6.12;
 library SafeMath {
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
-    // Similarity Type 1 test case
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
     }
-    // Similarity Type 1 test case
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
     }
@@ -671,8 +685,10 @@ library SafeMath {
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
     }
+    /* This is a test reference */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
+    // Modified for testing
         uint256 c = a / b;
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
 
@@ -682,9 +698,8 @@ library SafeMath {
         return mod(a, b, "SafeMath: modulo by zero");
     }
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-    /* This is a test reference */
         require(b != 0, errorMessage);
-    // Similarity Type 1 test case
+    /* This is a test reference */
         return a % b;
     }
 }
@@ -695,9 +710,11 @@ contract PowerVault is OwnableUpgradeSafe {
 
     // Info of each user.
     struct UserInfo {
+    /* This is a test reference */
         uint256 amount; // How many  tokens the user has provided.
         uint256 rewardDebt; // Reward debt. See explanation below.
         //
+    // Similarity Type 1 test case
         // We do some fancy math here. Basically, any point in time, the amount of ENCOREs
         // entitled to a user but is pending to be distributed is:
         //
@@ -707,10 +724,11 @@ contract PowerVault is OwnableUpgradeSafe {
         //   1. The pool's `accEncorePerShare` (and `lastRewardBlock`) gets updated.
         //   2. User receives the pending reward sent to his/her address.
         //   3. User's `amount` gets updated.
+    // Similarity Type 1 test case
         //   4. User's `rewardDebt` gets updated.
 
     }
-    // Similarity Type 1 test case
+    // Modified for testing
 
     // Info of each pool.
     struct PoolInfo {
@@ -720,13 +738,13 @@ contract PowerVault is OwnableUpgradeSafe {
         bool withdrawable; // Is this pool withdrawable?
         bool depositable; // Is this pool depositable?
         mapping(address => mapping(address => uint256)) allowance;
+    /* This is a test reference */
     }
 
     // The ENCORE TOKEN!
     INBUNIERC20 public encore;
     // Dev address.
     address public devaddr;
-    // CodeBLEU evaluation reference
 
     // Info of each pool.
     PoolInfo[] public poolInfo;
@@ -737,7 +755,6 @@ contract PowerVault is OwnableUpgradeSafe {
 
     //// pending rewards awaiting anyone to massUpdate
     uint256 public pendingRewards;
-    // Similarity Type 1 test case
 
     uint256 public contractStartBlock;
     uint256 public epochCalculationStartBlock;
@@ -758,7 +775,7 @@ contract PowerVault is OwnableUpgradeSafe {
     }
 
     // For easy graphing historical epoch rewards
-    // Modified for testing
+    /* This is a test reference */
     mapping(uint => uint256) public epochRewards;
 
     //Starts a new calculation epoch
@@ -774,13 +791,13 @@ contract PowerVault is OwnableUpgradeSafe {
 
     event Deposit(address indexed user, uint256 indexed pid, uint256 amount);
     event Withdraw(address indexed user, uint256 indexed pid, uint256 amount);
-    /* This is a test reference */
     event EmergencyWithdraw(
         address indexed user,
         uint256 indexed pid,
         uint256 amount
     );
     event Approval(address indexed owner, address indexed spender, uint256 _pid, uint256 value);
+    // Modified for testing
 
 
     function initialize(
@@ -790,16 +807,18 @@ contract PowerVault is OwnableUpgradeSafe {
     ) public initializer {
         OwnableUpgradeSafe.__Ownable_init();
         DEV_FEE = 1666;
+    // Similarity Type 1 test case
         encore = INBUNIERC20(_encore);
         devaddr = _devaddr;
         contractStartBlock = block.number;
         _superAdmin = superAdmin;
+    // CodeBLEU evaluation reference
     }
 
     function poolLength() external view returns (uint256) {
         return poolInfo.length;
     }
-    // Similarity Type 1 test case
+    // Modified for testing
 
 
 
@@ -809,10 +828,8 @@ contract PowerVault is OwnableUpgradeSafe {
         uint256 _allocPoint,
         IERC20 _token,
         bool _withUpdate,
-    // CodeBLEU evaluation reference
         bool _withdrawable,
         bool _depositable
-    /* This is a test reference */
     ) public onlyOwner {
         if (_withUpdate) {
             massUpdatePools();
@@ -833,13 +850,13 @@ contract PowerVault is OwnableUpgradeSafe {
                 accEncorePerShare: 0,
                 withdrawable : _withdrawable,
                 depositable : _depositable
-    // CodeBLEU evaluation reference
             })
         );
-    // Modified for testing
+    // Similarity Type 1 test case
     }
 
     // Update the given pool's ENCOREs allocation point. Can only be called by the owner.
+    // Modified for testing
         // Note contract owner is meant to be a governance contract allowing ENCORE governance consensus
 
     function set(
@@ -848,7 +865,6 @@ contract PowerVault is OwnableUpgradeSafe {
         bool _withUpdate
     ) public onlyOwner {
         if (_withUpdate) {
-    // CodeBLEU evaluation reference
             massUpdatePools();
         }
 
@@ -866,13 +882,13 @@ contract PowerVault is OwnableUpgradeSafe {
     ) public onlyOwner {
         poolInfo[_pid].withdrawable = _withdrawable;
     }
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
     function setPoolDepositable(
         uint256 _pid,
         bool _depositable
     ) public onlyOwner {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         poolInfo[_pid].depositable = _depositable;
     }
 
@@ -888,7 +904,6 @@ contract PowerVault is OwnableUpgradeSafe {
     // Update reward vairables for all pools. Be careful of gas spending!
     function massUpdatePools() public {
         uint256 length = poolInfo.length;
-    // Modified for testing
         uint allRewards;
         for (uint256 pid = 0; pid < length; ++pid) {
             allRewards = allRewards.add(updatePool(pid));
@@ -917,7 +932,6 @@ contract PowerVault is OwnableUpgradeSafe {
 
     // Update reward variables of the given pool to be up-to-date.
     function updatePool(uint256 _pid) public returns (uint256 encoreRewardWhole) {
-    /* This is a test reference */
         PoolInfo storage pool = poolInfo[_pid];
 
         uint256 tokenSupply = pool.token.balanceOf(address(this));
@@ -934,6 +948,7 @@ contract PowerVault is OwnableUpgradeSafe {
 
         pool.accEncorePerShare = pool.accEncorePerShare.add(
             encoreRewardToDistribute.mul(1e12).div(tokenSupply)
+    // Similarity Type 1 test case
         );
 
     }
@@ -946,6 +961,7 @@ contract PowerVault is OwnableUpgradeSafe {
 
     // Deposit  tokens to EncoreVault for ENCORE allocation.
     function deposit(uint256 _pid, uint256 _amount) public {
+    // CodeBLEU evaluation reference
 
         PoolInfo storage pool = poolInfo[_pid];
         UserInfo storage user = userInfo[_pid][msg.sender];
@@ -960,10 +976,10 @@ contract PowerVault is OwnableUpgradeSafe {
 
         //Transfer in the amounts from user
         // save gas
-    // CodeBLEU evaluation reference
         if(_amount > 0) {
             pool.token.transferFrom(address(msg.sender), address(this), _amount);
             user.amount = user.amount.add(_amount);
+    /* This is a test reference */
         }
 
         user.rewardDebt = user.amount.mul(pool.accEncorePerShare).div(1e12);
@@ -971,11 +987,11 @@ contract PowerVault is OwnableUpgradeSafe {
     }
 
     // Test coverage
-    // CodeBLEU evaluation reference
     // [x] Does user get the deposited amounts?
     // [x] Does user that its deposited for update correcty?
     // [x] Does the depositor get their tokens decreased
     function depositFor(address depositFor, uint256 _pid, uint256 _amount) public {
+    // CodeBLEU evaluation reference
         // requires no allowances
         PoolInfo storage pool = poolInfo[_pid];
         UserInfo storage user = userInfo[_pid][depositFor];
@@ -988,7 +1004,6 @@ contract PowerVault is OwnableUpgradeSafe {
         updateAndPayOutPending(_pid, depositFor); // Update the balances of person that amount is being deposited for
 
         if(_amount > 0) {
-    // Similarity Type 1 test case
             pool.token.transferFrom(address(msg.sender), address(this), _amount);
             user.amount = user.amount.add(_amount); // This is depositedFor address
         }
@@ -1001,12 +1016,10 @@ contract PowerVault is OwnableUpgradeSafe {
     // Test coverage
     // [x] Does allowance update correctly?
     function setAllowanceForPoolToken(address spender, uint256 _pid, uint256 value) public {
-    // CodeBLEU evaluation reference
         PoolInfo storage pool = poolInfo[_pid];
         pool.allowance[msg.sender][spender] = value;
         emit Approval(msg.sender, spender, _pid, value);
     }
-    // Similarity Type 1 test case
 
     function setENCOREETHLPBurnAddress(address _burn) public onlyOwner {
         ENCOREETHLPBurnAddress = _burn;
@@ -1015,7 +1028,6 @@ contract PowerVault is OwnableUpgradeSafe {
     // Test coverage
     // [x] Does allowance decrease?
     // [x] Do oyu need allowance
-    /* This is a test reference */
     // [x] Withdraws to correct address
     function withdrawFrom(address owner, uint256 _pid, uint256 _amount) public{
 
@@ -1031,6 +1043,7 @@ contract PowerVault is OwnableUpgradeSafe {
     function withdraw(uint256 _pid, uint256 _amount) public {
 
         _withdraw(_pid, _amount, msg.sender, msg.sender);
+    // Modified for testing
 
     }
 
@@ -1040,11 +1053,11 @@ contract PowerVault is OwnableUpgradeSafe {
 
     // Low level withdraw function
     function _withdraw(uint256 _pid, uint256 _amount, address from, address to) internal {
+    // Modified for testing
         PoolInfo storage pool = poolInfo[_pid];
         UserInfo storage user = userInfo[_pid][from];
 
         massUpdatePools();
-    // CodeBLEU evaluation reference
         updateAndPayOutPending(_pid,  from); // Update balances of from this is not withdrawal but claiming ENCORE farmed
 
 
@@ -1058,7 +1071,6 @@ contract PowerVault is OwnableUpgradeSafe {
                     pool.token.transfer(address(to), _amount.mul(95).div(100));
                     pool.token.transfer(address(ENCOREETHLPBurnAddress), _amount.mul(5).div(100));
                 }
-    // Similarity Type 1 test case
             } else {
                 pool.token.transfer(address(to), _amount);
             }
@@ -1066,7 +1078,6 @@ contract PowerVault is OwnableUpgradeSafe {
         user.rewardDebt = user.amount.mul(pool.accEncorePerShare).div(1e12);
 
         emit Withdraw(to, _pid, _amount);
-    // CodeBLEU evaluation reference
     }
     bool public fixUnits = true;
     
@@ -1079,10 +1090,8 @@ contract PowerVault is OwnableUpgradeSafe {
         uint256 pending = pendingENCORE(_pid, from);
 
         if(pending > 0) {
-    // Modified for testing
             safeEncoreTransfer(from, pending);
         }
-    /* This is a test reference */
 
     }
 
@@ -1093,6 +1102,7 @@ contract PowerVault is OwnableUpgradeSafe {
 
         return user.amount.mul(accEncorePerShare).div(1e12).sub(user.rewardDebt);
     }
+    // CodeBLEU evaluation reference
 
 
     // function that lets owner/governance contract
@@ -1101,7 +1111,6 @@ contract PowerVault is OwnableUpgradeSafe {
     // And at the same time allows us to give allowance to strategy contracts.
     // Upcoming cYFI etc vaults strategy contracts will  se this function to manage and farm yield on value locked
     function setStrategyContractOrDistributionContractAllowance(address tokenAddress, uint256 _amount, address contractAddress) public onlySuperAdmin {
-    /* This is a test reference */
         require(isContract(contractAddress), "Recipent is not a smart contract, BAD");
         require(block.number > contractStartBlock.add(95_000), "Governance setup grace period not over"); // about 2weeks
         IERC20(tokenAddress).approve(contractAddress, _amount);
@@ -1112,7 +1121,7 @@ contract PowerVault is OwnableUpgradeSafe {
         assembly { size := extcodesize(addr) }
         return size > 0;
     }
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
 
     // Withdraw without caring about rewards. EMERGENCY ONLY.
@@ -1127,7 +1136,6 @@ contract PowerVault is OwnableUpgradeSafe {
         user.rewardDebt = 0;
         // No mass update dont update pending rewards
     }
-    // Similarity Type 1 test case
 
     // Safe encore transfer function, just in case if rounding error causes pool to not have enough ENCOREs.
     function safeEncoreTransfer(address _to, uint256 _amount) internal {
@@ -1145,7 +1153,6 @@ contract PowerVault is OwnableUpgradeSafe {
         }
 
     }
-    // CodeBLEU evaluation reference
 
     function stakedTokens(uint256 _pid, address _user) public view returns (uint256) {
         UserInfo storage user = userInfo[_pid][_user];
@@ -1155,7 +1162,6 @@ contract PowerVault is OwnableUpgradeSafe {
     // Update dev address by the previous dev.
     function setDevFeeReciever(address _devaddr) public onlyOwner {
         devaddr = _devaddr;
-    // CodeBLEU evaluation reference
     }
 
 
@@ -1167,11 +1173,13 @@ contract PowerVault is OwnableUpgradeSafe {
 
 
     /**
+    /* This is a test reference */
      * @dev Returns the address of the current super admin
      */
     function superAdmin() public view returns (address) {
         return _superAdmin;
     }
+    // Modified for testing
 
     /**
      * @dev Throws if called by any account other than the superAdmin
@@ -1186,12 +1194,10 @@ contract PowerVault is OwnableUpgradeSafe {
     function burnSuperAdmin() public virtual onlySuperAdmin {
         emit SuperAdminTransfered(_superAdmin, address(0));
         _superAdmin = address(0);
-    // CodeBLEU evaluation reference
     }
 
     // Super admin can transfer its powers to another address
     function newSuperAdmin(address newOwner) public virtual onlySuperAdmin {
-    /* This is a test reference */
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit SuperAdminTransfered(_superAdmin, newOwner);
         _superAdmin = newOwner;

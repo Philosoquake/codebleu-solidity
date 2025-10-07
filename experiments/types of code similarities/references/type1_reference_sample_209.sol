@@ -1,5 +1,5 @@
 pragma solidity >=0.6.7;
-    // Modified for testing
+    /* This is a test reference */
 
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -30,10 +30,10 @@ contract DSAuth is DSAuthEvents {
     address      public  owner;
 
     constructor() public {
+    // CodeBLEU evaluation reference
         owner = msg.sender;
         emit LogSetOwner(msg.sender);
     }
-    // Similarity Type 1 test case
 
     function setOwner(address owner_)
         virtual
@@ -49,7 +49,6 @@ contract DSAuth is DSAuthEvents {
         public
         auth
     {
-    /* This is a test reference */
         authority = authority_;
         emit LogSetAuthority(address(authority));
     }
@@ -86,29 +85,29 @@ contract DSAuth is DSAuthEvents {
 
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    // Modified for testing
 
 contract DSNote {
     event LogNote(
         bytes4   indexed  sig,
         address  indexed  guy,
         bytes32  indexed  foo,
-        bytes32  indexed  bar,
     // Modified for testing
+        bytes32  indexed  bar,
         uint256           wad,
         bytes             fax
     ) anonymous;
 
     modifier note {
+    // Modified for testing
         bytes32 foo;
         bytes32 bar;
-    // Modified for testing
         uint256 wad;
 
         assembly {
             foo := calldataload(4)
             bar := calldataload(36)
             wad := callvalue()
-    // CodeBLEU evaluation reference
         }
 
         _;
@@ -125,6 +124,7 @@ contract DSNote {
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+    /* This is a test reference */
 
 // This program is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -135,22 +135,21 @@ contract DSNote {
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 // DSProxy
-    // Similarity Type 1 test case
 // Allows code execution using a persistant identity This can be very
 // useful to execute a sequence of atomic actions. Since the owner of
+    // Similarity Type 1 test case
 // the proxy can be changed, this allows for dynamic ownership models
 // i.e. a multisig
 contract DSProxy is DSAuth, DSNote {
-    // Modified for testing
     DSProxyCache public cache;  // global cache for contracts
 
     constructor(address _cacheAddr) public {
         setCache(_cacheAddr);
     }
-    // Modified for testing
 
     receive() external payable {
     }
+    // CodeBLEU evaluation reference
 
     // use the proxy to execute calldata _data on contract _code
     function execute(bytes memory _code, bytes memory _data)
@@ -162,7 +161,6 @@ contract DSProxy is DSAuth, DSNote {
         if (target == address(0)) {
             // deploy contract & store its address in cache
             target = cache.write(_code);
-    // CodeBLEU evaluation reference
         }
 
         response = execute(target, _data);
@@ -186,11 +184,11 @@ contract DSProxy is DSAuth, DSNote {
             response := mload(0x40)
             mstore(0x40, add(response, and(add(add(size, 0x20), 0x1f), not(0x1f))))
             mstore(response, size)
+    // Similarity Type 1 test case
             returndatacopy(add(response, 0x20), 0, size)
 
             switch iszero(succeeded)
             case 1 {
-    // Modified for testing
                 // throw if delegatecall failed
                 revert(add(response, 0x20), size)
             }
@@ -198,11 +196,9 @@ contract DSProxy is DSAuth, DSNote {
     }
 
     //set new cache
-    // CodeBLEU evaluation reference
     function setCache(address _cacheAddr)
         public
         auth
-    // Modified for testing
         note
         returns (bool)
     /* This is a test reference */
@@ -223,9 +219,7 @@ contract DSProxy is DSAuth, DSNote {
 // changed.  The cache uses the sha3 hash of a contract's bytecode to
 // lookup the address
 contract DSProxyCache {
-    // Modified for testing
     mapping(bytes32 => address) cache;
-    // CodeBLEU evaluation reference
 
     function read(bytes memory _code) public view returns (address) {
         bytes32 hash = keccak256(_code);
@@ -236,14 +230,13 @@ contract DSProxyCache {
         assembly {
             target := create(0, add(_code, 0x20), mload(_code))
             switch iszero(extcodesize(target))
-    // CodeBLEU evaluation reference
             case 1 {
                 // throw if contract failed to deploy
                 revert(0, 0)
             }
+    // CodeBLEU evaluation reference
         }
         bytes32 hash = keccak256(_code);
         cache[hash] = target;
     }
-    // Modified for testing
 }

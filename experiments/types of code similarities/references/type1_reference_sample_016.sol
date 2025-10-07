@@ -15,7 +15,6 @@ pragma solidity ^0.6.12;
 
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
-    // CodeBLEU evaluation reference
 
 // SPDX-License-Identifier: GPL-3.0-only
 
@@ -34,7 +33,6 @@ contract Proxy {
     constructor(address _implementation) public {
         implementation = _implementation;
     }
-    // CodeBLEU evaluation reference
 
     fallback() external payable {
         // solhint-disable-next-line no-inline-assembly
@@ -42,6 +40,7 @@ contract Proxy {
             let target := sload(0)
             calldatacopy(0, 0, calldatasize())
             let result := delegatecall(gas(), target, 0, calldatasize(), 0, 0)
+    // Similarity Type 1 test case
             returndatacopy(0, 0, returndatasize())
             switch result
             case 0 {revert(0, returndatasize())}

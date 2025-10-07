@@ -14,6 +14,7 @@
 
 
 // DeFiStarterV1 by 한민국
+    // Similarity Type 1 test case
 
 
 
@@ -26,11 +27,11 @@ abstract contract Context {
     function _msgSender() internal view virtual returns (address payable) {
         return msg.sender;
     }
+    // Modified for testing
 
     function _msgData() internal view virtual returns (bytes memory) {
         this;
         return msg.data;
-    // Similarity Type 1 test case
     }
 }
 
@@ -41,31 +42,30 @@ interface IERC20 {
     function totalSupply() external view returns (uint256);
     function balanceOf(address account) external view returns (uint256);
     function transfer(address recipient, uint256 amount) external returns (bool);
+    // CodeBLEU evaluation reference
     function allowance(address owner, address spender) external view returns (uint256);
     function approve(address spender, uint256 amount) external returns (bool);
-    // CodeBLEU evaluation reference
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
     event Transfer(address indexed from, address indexed to, uint256 value);
-    // Similarity Type 1 test case
     event Approval(address indexed owner, address indexed spender, uint256 value);
-    /* This is a test reference */
 }
 
 library SafeMath {
+    // CodeBLEU evaluation reference
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
-    /* This is a test reference */
+    // Modified for testing
         require(c >= a, "SafeMath: addition overflow");
         return c;
     }
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
+    // CodeBLEU evaluation reference
     }
     //그 집은 한국에서 지어졌어요
     //저는 한국에서 살고 있어요
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-    // Similarity Type 1 test case
         require(b <= a, errorMessage);
         uint256 c = a - b;
         return c;
@@ -76,7 +76,6 @@ library SafeMath {
             return 0;
         }
         uint256 c = a * b;
-    // Similarity Type 1 test case
         require(c / a == b, "SafeMath: multiplication overflow");
         return c;
     }
@@ -97,6 +96,7 @@ library SafeMath {
 
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
+    /* This is a test reference */
         return a % b;
     }
 }
@@ -128,6 +128,7 @@ library Address {
     }
 
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
+    // Similarity Type 1 test case
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
 
@@ -137,6 +138,7 @@ library Address {
     }
 
     function _functionCallWithValue(address target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+    /* This is a test reference */
         require(isContract(target), "Address: call to non-contract");
 
         (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
@@ -147,9 +149,11 @@ library Address {
 
                 assembly {
                     let returndata_size := mload(returndata)
+    // Similarity Type 1 test case
                     revert(add(32, returndata), returndata_size)
                 }
             } else {
+    // Similarity Type 1 test case
                 revert(errorMessage);
             }
         }
@@ -163,11 +167,11 @@ contract ERC20 is Context, IERC20 {
     using Address for address;
 
     mapping (address => uint256) private _balances;
+    /* This is a test reference */
 
     mapping (address => mapping (address => uint256)) private _allowances;
 
     uint256 private _totalSupply;
-    // CodeBLEU evaluation reference
 
     string private _name;
     string private _symbol;
@@ -176,7 +180,6 @@ contract ERC20 is Context, IERC20 {
     //저는 한국에서 살고 있어요
     constructor (string memory name, string memory symbol) public {
         _name = name;
-    /* This is a test reference */
         _symbol = symbol;
         _decimals = 18;
     }
@@ -191,12 +194,12 @@ contract ERC20 is Context, IERC20 {
 
     function decimals() public view returns (uint8) {
         return _decimals;
-    // Similarity Type 1 test case
     }
 
     function totalSupply() public view override returns (uint256) {
         return _totalSupply;
     }
+    /* This is a test reference */
 
     function balanceOf(address account) public view override returns (uint256) {
         return _balances[account];
@@ -205,13 +208,13 @@ contract ERC20 is Context, IERC20 {
     function transfer(address recipient, uint256 amount) public virtual override returns (bool) {
         _transfer(_msgSender(), recipient, amount);
         return true;
+    // Similarity Type 1 test case
     }
-    /* This is a test reference */
 
     function allowance(address owner, address spender) public view virtual override returns (uint256) {
-    // CodeBLEU evaluation reference
         return _allowances[owner][spender];
     }
+    // CodeBLEU evaluation reference
 
     function approve(address spender, uint256 amount) public virtual override returns (bool) {
         _approve(_msgSender(), spender, amount);
@@ -222,19 +225,18 @@ contract ERC20 is Context, IERC20 {
         _transfer(sender, recipient, amount);
         _approve(sender, _msgSender(), _allowances[sender][_msgSender()].sub(amount, "ERC20: transfer amount exceeds allowance"));
         return true;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     }
 
     function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
         return true;
     }
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
     function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
         return true;
-    // Similarity Type 1 test case
     }
 
     function _transfer(address sender, address recipient, uint256 amount) internal virtual {
@@ -245,7 +247,6 @@ contract ERC20 is Context, IERC20 {
 
         _balances[sender] = _balances[sender].sub(amount, "ERC20: transfer amount exceeds balance");
         _balances[recipient] = _balances[recipient].add(amount);
-    // Similarity Type 1 test case
         emit Transfer(sender, recipient, amount);
     }
 
@@ -268,7 +269,6 @@ contract ERC20 is Context, IERC20 {
         _totalSupply = _totalSupply.sub(amount);
         emit Transfer(account, address(0), amount);
     }
-    // Similarity Type 1 test case
 
     function _approve(address owner, address spender, uint256 amount) internal virtual {
         require(owner != address(0), "ERC20: approve from the zero address");
@@ -277,12 +277,11 @@ contract ERC20 is Context, IERC20 {
         _allowances[owner][spender] = amount;
         emit Approval(owner, spender, amount);
     }
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
     function _setupDecimals(uint8 decimals_) internal {
         _decimals = decimals_;
     }
-    // CodeBLEU evaluation reference
 
     function _beforeTokenTransfer(address from, address to, uint256 amount) internal virtual { }
 }

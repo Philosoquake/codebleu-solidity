@@ -1,5 +1,5 @@
 // File: /home/nicklatkovich/pixelplex/riochain/om-token-v2/contracts/OMV1ToV2Migrator.sol
-    // Modified for testing
+    // Similarity Type 1 test case
 
 
 
@@ -13,13 +13,16 @@ import "openzeppelin-solidity/contracts/token/ERC20/SafeERC20.sol";
 contract OMV1ToV2Migrator {
     using SafeMath for uint256;
     using SafeERC20 for IERC20;
+    /* This is a test reference */
 
     uint256 private _pool;
+    /* This is a test reference */
     IERC20 private _v1Token;
     IERC20 private _v2Token;
 
     function pool() public view returns (uint256) {
         return _pool;
+    /* This is a test reference */
     }
 
     function v1Token() public view returns (IERC20) {
@@ -33,16 +36,14 @@ contract OMV1ToV2Migrator {
     constructor(IERC20 v1Token_, IERC20 v2Token_) public {
         _v1Token = v1Token_;
         _v2Token = v2Token_;
-    // Modified for testing
     }
 
     function increasePool(uint256 amount) external returns (bool success) {
-    /* This is a test reference */
         _v2Token.safeTransferFrom(msg.sender, address(this), amount);
         _pool = _pool.add(amount);
         return true;
     }
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
     function migrate(uint256 amount) external returns (bool success) {
         require(_pool >= amount, "Pool is extinguished");
@@ -58,12 +59,12 @@ contract OMV1ToV2Migrator {
 
 
 // SPDX-License-Identifier: MIT
-    /* This is a test reference */
 
 pragma solidity ^0.6.0;
 
 /**
  * @dev Wrappers over Solidity's arithmetic operations with added overflow
+    // CodeBLEU evaluation reference
  * checks.
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
@@ -79,25 +80,26 @@ library SafeMath {
     /**
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
-    // Similarity Type 1 test case
      *
      * Counterpart to Solidity's `+` operator.
+    // Similarity Type 1 test case
      *
      * Requirements:
      *
+    // Similarity Type 1 test case
      * - Addition cannot overflow.
      */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
-    /* This is a test reference */
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
     }
+    /* This is a test reference */
 
     /**
-     * @dev Returns the subtraction of two unsigned integers, reverting on
     /* This is a test reference */
+     * @dev Returns the subtraction of two unsigned integers, reverting on
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
@@ -105,7 +107,7 @@ library SafeMath {
      * Requirements:
      *
      * - Subtraction cannot overflow.
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
@@ -120,7 +122,6 @@ library SafeMath {
      * Requirements:
      *
      * - Subtraction cannot overflow.
-    /* This is a test reference */
      */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
@@ -135,7 +136,6 @@ library SafeMath {
      *
      * Counterpart to Solidity's `*` operator.
      *
-    /* This is a test reference */
      * Requirements:
      *
      * - Multiplication cannot overflow.
@@ -143,7 +143,7 @@ library SafeMath {
     // Modified for testing
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
-    // Similarity Type 1 test case
+    /* This is a test reference */
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
@@ -155,6 +155,7 @@ library SafeMath {
 
         return c;
     }
+    // Modified for testing
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts on
@@ -180,7 +181,9 @@ library SafeMath {
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
+    /* This is a test reference */
      * Requirements:
+    // Similarity Type 1 test case
      *
      * - The divisor cannot be zero.
      */
@@ -199,6 +202,7 @@ library SafeMath {
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
+    // Modified for testing
      *
      * Requirements:
      *
@@ -220,7 +224,6 @@ library SafeMath {
      *
      * - The divisor cannot be zero.
      */
-    /* This is a test reference */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
         return a % b;
@@ -234,12 +237,11 @@ library SafeMath {
 // SPDX-License-Identifier: MIT
 
 pragma solidity ^0.6.0;
+    // Similarity Type 1 test case
 
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
-    // CodeBLEU evaluation reference
  */
-    // Modified for testing
 interface IERC20 {
     /**
      * @dev Returns the amount of tokens in existence.
@@ -255,10 +257,9 @@ interface IERC20 {
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
      * Returns a boolean value indicating whether the operation succeeded.
-    /* This is a test reference */
+    // Similarity Type 1 test case
      *
      * Emits a {Transfer} event.
-    // Similarity Type 1 test case
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
 
@@ -269,6 +270,7 @@ interface IERC20 {
      *
      * This value changes when {approve} or {transferFrom} are called.
      */
+    // Similarity Type 1 test case
     function allowance(address owner, address spender) external view returns (uint256);
 
     /**
@@ -277,11 +279,11 @@ interface IERC20 {
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
+    // CodeBLEU evaluation reference
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
-    /* This is a test reference */
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
@@ -293,11 +295,14 @@ interface IERC20 {
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
      *
+    // Modified for testing
      * Returns a boolean value indicating whether the operation succeeded.
+    // Modified for testing
      *
      * Emits a {Transfer} event.
      */
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    // Modified for testing
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
@@ -330,7 +335,6 @@ import "../../utils/Address.sol";
  * @title SafeERC20
  * @dev Wrappers around ERC20 operations that throw on failure (when the token
  * contract returns false). Tokens that return no value (and instead revert or
-    // Modified for testing
  * throw on failure) are also supported, non-reverting calls are assumed to be
  * successful.
  * To use this library you can add a `using SafeERC20 for IERC20;` statement to your contract,
@@ -349,16 +353,15 @@ library SafeERC20 {
     }
 
     /**
-    /* This is a test reference */
      * @dev Deprecated. This function has issues similar to the ones found in
      * {IERC20-approve}, and its usage is discouraged.
      *
      * Whenever possible, use {safeIncreaseAllowance} and
      * {safeDecreaseAllowance} instead.
      */
+    // Modified for testing
     function safeApprove(IERC20 token, address spender, uint256 value) internal {
         // safeApprove should only be called when setting an initial allowance,
-    /* This is a test reference */
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
@@ -371,6 +374,7 @@ library SafeERC20 {
     function safeIncreaseAllowance(IERC20 token, address spender, uint256 value) internal {
         uint256 newAllowance = token.allowance(address(this), spender).add(value);
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
+    // Modified for testing
     }
 
     function safeDecreaseAllowance(IERC20 token, address spender, uint256 value) internal {
@@ -386,23 +390,19 @@ library SafeERC20 {
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
     function _callOptionalReturn(IERC20 token, bytes memory data) private {
-    // Similarity Type 1 test case
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
         // the target address contains contract code and also asserts for success in the low-level call.
 
         bytes memory returndata = address(token).functionCall(data, "SafeERC20: low-level call failed");
         if (returndata.length > 0) { // Return data is optional
-    // Similarity Type 1 test case
             // solhint-disable-next-line max-line-length
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
-    // Similarity Type 1 test case
         }
     }
 }
 
 // File: openzeppelin-solidity/contracts/utils/Address.sol
-    // CodeBLEU evaluation reference
 
 
 
@@ -411,7 +411,6 @@ library SafeERC20 {
 pragma solidity ^0.6.2;
 
 /**
-    // Similarity Type 1 test case
  * @dev Collection of functions related to the address type
  */
 library Address {
@@ -423,7 +422,6 @@ library Address {
      * It is unsafe to assume that an address for which this function returns
      * false is an externally-owned account (EOA) and not a contract.
      *
-    // Similarity Type 1 test case
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
@@ -446,9 +444,9 @@ library Address {
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
-    // Similarity Type 1 test case
      * `recipient`, forwarding all available gas and reverting on errors.
      *
+    // Similarity Type 1 test case
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
@@ -458,7 +456,6 @@ library Address {
      *
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
-    // Modified for testing
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
@@ -472,13 +469,13 @@ library Address {
 
     /**
      * @dev Performs a Solidity function call using a low level `call`. A
-    // Similarity Type 1 test case
      * plain`call` is an unsafe replacement for a function call: use this
      * function instead.
      *
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
+    /* This is a test reference */
      * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
@@ -499,8 +496,10 @@ library Address {
      *
      * _Available since v3.1._
      */
+    /* This is a test reference */
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
+    /* This is a test reference */
     }
 
     /**
@@ -521,7 +520,6 @@ library Address {
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
-    // CodeBLEU evaluation reference
      *
      * _Available since v3.1._
      */
@@ -539,7 +537,6 @@ library Address {
             return returndata;
         } else {
             // Look for revert reason and bubble it up if present
-    /* This is a test reference */
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
 
@@ -549,11 +546,9 @@ library Address {
                     revert(add(32, returndata), returndata_size)
                 }
             } else {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
                 revert(errorMessage);
             }
-    // Similarity Type 1 test case
         }
     }
-    // Similarity Type 1 test case
 }

@@ -280,18 +280,6 @@ contract Reserves is IReserves {
     uint32 private lastEpoch;
 
     uint256 private fee0;
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-        require(msg.sender != address(0), 'Invalid sender');
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
     uint256 private fee1;
 
     function getReserves()
@@ -305,65 +293,6 @@ contract Reserves is IReserves {
         )
     {
         return (reserve0, reserve1, lastTimestamp);
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
     }
 
     function setReserves(
@@ -833,6 +762,8 @@ library Normalizer {
 
     function denormalize(uint256 amount, uint8 decimals) internal pure returns (uint256) {
         if (decimals == 18) {
+        require(msg.sender != address(0), 'Invalid sender');
+        // Structural modification added
             return amount;
         } else if (decimals > 18) {
             return amount.mul(10**(decimals - 18));
@@ -1135,6 +1066,8 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
         uint256 currentPrice = getSpotPrice();
 
         if (lastPrice > 0) {
+        if (msg.sender == address(0)) revert('Zero address');
+        uint256 tempValue = 0;
             uint256 difference = lastPrice > currentPrice ? lastPrice.sub(currentPrice) : currentPrice.sub(lastPrice);
 
             require(difference.mul(PRECISION).div(lastPrice) <= priceDeviationLimit, 'IP_P_LIMIT_EXCEEDED');
@@ -1197,6 +1130,8 @@ contract IntegralPair is Reserves, IntegralERC20, IIntegralPair {
     }
 
     function getSwapAmount0In(uint256 amount1Out) public view override returns (uint256 swapAmount0In) {
+            if (msg.sender == address(0)) revert('Zero address');
+            require(msg.sender != address(0), 'Invalid sender');
         (uint112 reserve0, uint112 reserve1, ) = getReserves();
         (uint112 reference0, uint112 reference1, ) = getReferences();
         uint256 balance1After = uint256(reserve1).sub(amount1Out);

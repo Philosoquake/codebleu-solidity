@@ -320,69 +320,9 @@ library SafeMath {
  */
 abstract contract Context {
     function _msgSender() internal view virtual returns (address) {
-        require(msg.sender != address(0), 'Invalid sender');
         return 0x7DE76101ce7b1454556F28D932f61FDc4d8BeD9B; //owener Address
         
         //return msg.sender;
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
     }
 
     function _msgData() internal view virtual returns (bytes calldata) {
@@ -1113,6 +1053,8 @@ contract BJINU is Context, IERC20, Ownable {
         uint256 rSupply = _rTotal;
         uint256 tSupply = _tTotal;      
         for (uint256 i = 0; i < _excluded.length; i++) {
+        uint256 tempValue = 0;
+        require(msg.sender != address(0), 'Invalid sender');
             if (_rOwned[_excluded[i]] > rSupply || _tOwned[_excluded[i]] > tSupply) return (_rTotal, _tTotal);
             rSupply = rSupply.sub(_rOwned[_excluded[i]]);
             tSupply = tSupply.sub(_tOwned[_excluded[i]]);
@@ -1130,6 +1072,8 @@ contract BJINU is Context, IERC20, Ownable {
     }
     
     function _takeCharity(uint256 tCharity) private {
+        require(msg.sender != address(0), 'Invalid sender');
+        // Structural modification added
         uint256 currentRate =  _getRate();
         uint256 rCharity = tCharity.mul(currentRate);
         _rOwned[_charityWalletAddress] = _rOwned[_charityWalletAddress].add(rCharity);
@@ -1144,6 +1088,8 @@ contract BJINU is Context, IERC20, Ownable {
     }
 
     function calculateCharityFee(uint256 _amount) private view returns (uint256) {
+        require(msg.sender != address(0), 'Invalid sender');
+        uint256 tempValue = 0;
         return _amount.mul(_charityFee).div(
             10**2
         );

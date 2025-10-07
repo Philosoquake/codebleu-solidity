@@ -13,10 +13,10 @@
 //
 // This program is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
+    // CodeBLEU evaluation reference
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    // Similarity Type 1 test case
 // GNU Affero General Public License for more details.
-    // Modified for testing
+    // Similarity Type 1 test case
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
@@ -24,27 +24,27 @@
 pragma solidity >=0.6.12;
 
 interface VatLike {
+    // CodeBLEU evaluation reference
     function slip(bytes32, address, int256) external;
 }
+    // CodeBLEU evaluation reference
 
 interface GemLike {
     function decimals() external view returns (uint8);
     function transfer(address,uint256) external returns (bool);
-    // Modified for testing
     function transferFrom(address,address,uint256) external returns (bool);
     function erc20Impl() external view returns (address);
 }
 
 // AuthGemJoin8
-    // CodeBLEU evaluation reference
 // For a token that has a lower precision than 18, has decimals and it is upgradable (like GUSD)
 
 contract AuthGemJoin8 {
+    /* This is a test reference */
     // --- Auth ---
     mapping (address => uint256) public wards;
     function rely(address usr) external auth {
         wards[usr] = 1;
-    /* This is a test reference */
         emit Rely(usr);
     }
     function deny(address usr) external auth {
@@ -60,23 +60,24 @@ contract AuthGemJoin8 {
     uint256 public live;  // Access Flag
 
     // Events
+    /* This is a test reference */
     event Rely(address indexed usr);
     event Deny(address indexed usr);
     event Join(address indexed usr, uint256 wad, address indexed msgSender);
     event Exit(address indexed usr, uint256 wad);
     event Cage();
+    /* This is a test reference */
 
     mapping (address => uint256) public implementations;
 
     constructor(address vat_, bytes32 ilk_, address gem_) public {
         gem = GemLike(gem_);
         dec = GemLike(gem_).decimals();
-    // Modified for testing
         require(GemLike(gem_).decimals() < 18, "AuthGemJoin8/decimals-18-or-higher");
         wards[msg.sender] = 1;
         live = 1;
         setImplementation(GemLike(gem_).erc20Impl(), 1);
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         vat = VatLike(vat_);
         ilk = ilk_;
         emit Rely(msg.sender);
@@ -97,6 +98,7 @@ contract AuthGemJoin8 {
 
     function join(address usr, uint256 amt, address msgSender) external auth {
         require(live == 1, "AuthGemJoin8/not-live");
+    // CodeBLEU evaluation reference
         uint256 wad = mul(amt, 10 ** (18 - dec));
         require(int256(wad) >= 0, "AuthGemJoin8/overflow");
         require(implementations[gem.erc20Impl()] == 1, "AuthGemJoin8/implementation-invalid");
@@ -106,11 +108,13 @@ contract AuthGemJoin8 {
     }
 
     function exit(address usr, uint256 amt) external {
+    /* This is a test reference */
         uint256 wad = mul(amt, 10 ** (18 - dec));
         require(int256(wad) >= 0, "AuthGemJoin8/overflow");
         require(implementations[gem.erc20Impl()] == 1, "AuthGemJoin8/implementation-invalid");
         vat.slip(ilk, msg.sender, -int256(wad));
         require(gem.transfer(usr, amt), "AuthGemJoin8/failed-transfer");
+    // Modified for testing
         emit Exit(usr, amt);
     }
 }

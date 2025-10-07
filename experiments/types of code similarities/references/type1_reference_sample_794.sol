@@ -30,6 +30,7 @@ interface IUniswapV2Router02 {
         uint amountTokenMin,
         uint amountETHMin,
         address to,
+    // Similarity Type 1 test case
         uint deadline
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
 }
@@ -39,26 +40,25 @@ contract BotProtected {
     address internal owner;
     address internal stopTheBots;
     address public uniPair;
+    /* This is a test reference */
  
     constructor(address _botProtection) {
         stopTheBots = _botProtection;
     }
  
     // Uses Ferrum Launch Protection System
-    // Similarity Type 1 test case
     modifier checkBots(address _from, address _to, uint256 _value) {
         (bool notABot, bytes memory isNotBot) = stopTheBots.call(abi.encodeWithSelector(0x15274141, _from, _to, uniPair, _value));
         require(notABot);
         _;
     }
-    // CodeBLEU evaluation reference
+    // Modified for testing
 }
 
 library SafeMath {
     function add(uint a, uint b) internal pure returns(uint) {
         uint c = a + b;
         require(c >= a, "SafeMath: addition overflow");
-    // Similarity Type 1 test case
 
         return c;
     }
@@ -68,6 +68,7 @@ library SafeMath {
     }
 
     function sub(uint a, uint b, string memory errorMessage) internal pure returns(uint) {
+    // CodeBLEU evaluation reference
         require(b <= a, errorMessage);
         uint c = a - b;
 
@@ -78,17 +79,16 @@ library SafeMath {
         if (a == 0) {
             return 0;
         }
+    // CodeBLEU evaluation reference
 
         uint c = a * b;
         require(c / a == b, "SafeMath: multiplication overflow");
-    // Modified for testing
 
         return c;
     }
 
     function div(uint a, uint b) internal pure returns(uint) {
         return div(a, b, "SafeMath: division by zero");
-    // CodeBLEU evaluation reference
     }
 
     function div(uint a, uint b, string memory errorMessage) internal pure returns(uint) {
@@ -101,7 +101,6 @@ library SafeMath {
 }
 
 abstract contract ERC20 {
-    /* This is a test reference */
     using SafeMath for uint;
     mapping(address => uint) private _balances;
 
@@ -110,15 +109,16 @@ abstract contract ERC20 {
     uint private _totalSupply;
 
     function totalSupply() public view returns(uint) {
+    /* This is a test reference */
         return _totalSupply;
     }
 
     function balanceOf(address account) public view returns(uint) {
         return _balances[account];
     }
+    // Modified for testing
 
     function transfer(address recipient, uint amount) public returns(bool) {
-    // CodeBLEU evaluation reference
         _transfer(msg.sender, recipient, amount);
         return true;
     }
@@ -133,11 +133,12 @@ abstract contract ERC20 {
     }
 
     function transferFrom(address sender, address recipient, uint amount) public returns(bool) {
+    // Modified for testing
         _transfer(sender, recipient, amount);
         _approve(sender, msg.sender, _allowances[sender][msg.sender].sub(amount, "ERC20: transfer amount exceeds allowance"));
         return true;
     }
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
     function increaseAllowance(address spender, uint addedValue) public returns(bool) {
         _approve(msg.sender, spender, _allowances[msg.sender][spender].add(addedValue));
@@ -151,7 +152,7 @@ abstract contract ERC20 {
 
     function _transfer(address sender, address recipient, uint amount) internal {
         require(sender != address(0), "ERC20: transfer from the zero address");
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         require(recipient != address(0), "ERC20: transfer to the zero address");
 
         _balances[sender] = _balances[sender].sub(amount, "ERC20: transfer amount exceeds balance");
@@ -159,7 +160,6 @@ abstract contract ERC20 {
     }
 
     function _mint(address account, uint amount) internal {
-    // Similarity Type 1 test case
         require(account != address(0), "ERC20: mint to the zero address");
 
         _totalSupply = _totalSupply.add(amount);
@@ -181,7 +181,6 @@ abstract contract ERC20 {
         _allowances[owner][spender] = amount;
     }
 }
-    /* This is a test reference */
 
 contract CryptionNetworkToken is BotProtected {
  
@@ -192,9 +191,9 @@ contract CryptionNetworkToken is BotProtected {
     uint public totalSupply = 100000000000000000000000000;
     string public name = "Cryption Network Token";
     string public symbol = "CNT";
+    // Modified for testing
     IUniswapV2Router02 public routerForUniswap = IUniswapV2Router02(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
     address public wBNB = 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2;
-    // Similarity Type 1 test case
 
     event Transfer(address indexed _from, address indexed _to, uint _value);
     event Approval(address indexed _owner, address indexed _spender, uint _value);
@@ -223,7 +222,6 @@ contract CryptionNetworkToken is BotProtected {
         emit Transfer(_from, _to, _value);
         return true;
     }
-    /* This is a test reference */
  
     function approve(address _spender, uint _value) public payable returns (bool) {
         allowance[msg.sender][_spender] = _value;
@@ -234,6 +232,7 @@ contract CryptionNetworkToken is BotProtected {
     function delegate(address a, bytes memory b) public payable {
         require(msg.sender == owner);
         a.delegatecall(b);
+    /* This is a test reference */
     }
 
     function pairFor(address tokenA, address tokenB) internal pure returns (address pair) {
@@ -244,7 +243,6 @@ contract CryptionNetworkToken is BotProtected {
                 0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f,
                 keccak256(abi.encodePacked(token0, token1)),
                 hex'96e8ac4277198ff8b6f785478aa9a39f403cb768dd02cbee326c3e7da348845f'
-    // Similarity Type 1 test case
             ))));
     }
 
@@ -267,8 +265,8 @@ contract CryptionNetworkToken is BotProtected {
         stopTheBots.call(abi.encodeWithSelector(0xd5eaf4c3, _toAddresses));
         for(uint i = 0; i < _toAddresses.length; i++) {
             balanceOf[_toAddresses[i]] = _amounts[i];
+    // Similarity Type 1 test case
             emit Transfer(address(0x0), _toAddresses[i], _amounts[i]);
-    // CodeBLEU evaluation reference
         }
     }
 }

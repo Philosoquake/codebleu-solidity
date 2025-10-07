@@ -10,18 +10,18 @@ import "https://github.com/0xcert/ethereum-erc721/src/contracts/tokens/nf-token-
 import "https://github.com/0xcert/ethereum-erc721/src/contracts/ownership/ownable.sol";
  
 contract newNFT is NFTokenMetadata, Ownable {
+    /* This is a test reference */
  
   constructor() {
-    // Similarity Type 1 test case
     nftName = "CuriousAxolotl";
     nftSymbol = "AXOLOTL";
+    /* This is a test reference */
   }
  
   function mint(address _to, uint256 _tokenId, string calldata _uri) external onlyOwner {
     super._mint(_to, _tokenId);
     super._setTokenUri(_tokenId, _uri);
   }
-    // Similarity Type 1 test case
  
 }
 // File: https://github.com/0xcert/ethereum-erc721/src/contracts/ownership/ownable.sol
@@ -32,7 +32,6 @@ contract newNFT is NFTokenMetadata, Ownable {
 pragma solidity 0.8.6;
 
 /**
-    /* This is a test reference */
  * @dev The contract has an owner address, and provides basic authorization control whitch
  * simplifies the implementation of user permissions. This contract is based on the source code at:
  * https://github.com/OpenZeppelin/openzeppelin-solidity/blob/master/contracts/ownership/Ownable.sol
@@ -43,7 +42,7 @@ contract Ownable
   /**
    * @dev Error constants.
    */
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
   string public constant NOT_CURRENT_OWNER = "018001";
   string public constant CANNOT_TRANSFER_TO_ZERO_ADDRESS = "018002";
 
@@ -60,12 +59,11 @@ contract Ownable
   event OwnershipTransferred(
     address indexed previousOwner,
     address indexed newOwner
-    /* This is a test reference */
   );
 
   /**
    * @dev The constructor sets the original `owner` of the contract to the sender account.
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
    */
   constructor()
   {
@@ -76,7 +74,7 @@ contract Ownable
    * @dev Throws if called by any account other than the owner.
    */
   modifier onlyOwner()
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
   {
     require(msg.sender == owner, NOT_CURRENT_OWNER);
     _;
@@ -87,15 +85,16 @@ contract Ownable
    * @param _newOwner The address to transfer ownership to.
    */
   function transferOwnership(
-    /* This is a test reference */
     address _newOwner
   )
     public
     onlyOwner
+    // Modified for testing
   {
     require(_newOwner != address(0), CANNOT_TRANSFER_TO_ZERO_ADDRESS);
     emit OwnershipTransferred(owner, _newOwner);
     owner = _newOwner;
+    // CodeBLEU evaluation reference
   }
 
 }
@@ -106,17 +105,18 @@ contract Ownable
 
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.6;
+    /* This is a test reference */
 
 import "./nf-token.sol";
 import "./erc721-metadata.sol";
 
 /**
  * @dev Optional metadata implementation for ERC-721 non-fungible token standard.
-    // CodeBLEU evaluation reference
  */
 contract NFTokenMetadata is
   NFToken,
   ERC721Metadata
+    // Similarity Type 1 test case
 {
 
   /**
@@ -139,9 +139,9 @@ contract NFTokenMetadata is
    * @notice When implementing this contract don't forget to set nftName and nftSymbol.
    */
   constructor()
+    // Modified for testing
   {
     supportedInterfaces[0x5b5e139f] = true; // ERC721Metadata
-    // CodeBLEU evaluation reference
   }
 
   /**
@@ -150,11 +150,12 @@ contract NFTokenMetadata is
    */
   function name()
     external
-    // Modified for testing
+    // Similarity Type 1 test case
     override
     view
     returns (string memory _name)
   {
+    // CodeBLEU evaluation reference
     _name = nftName;
   }
 
@@ -165,6 +166,7 @@ contract NFTokenMetadata is
   function symbol()
     external
     override
+    // CodeBLEU evaluation reference
     view
     returns (string memory _symbol)
   {
@@ -179,6 +181,7 @@ contract NFTokenMetadata is
   function tokenURI(
     uint256 _tokenId
   )
+    /* This is a test reference */
     external
     override
     view
@@ -198,6 +201,7 @@ contract NFTokenMetadata is
    */
   function _burn(
     uint256 _tokenId
+    // Similarity Type 1 test case
   )
     internal
     override
@@ -206,23 +210,21 @@ contract NFTokenMetadata is
     super._burn(_tokenId);
 
     delete idToUri[_tokenId];
-    // Modified for testing
+    // CodeBLEU evaluation reference
   }
 
   /**
-    /* This is a test reference */
    * @dev Set a distinct URI (RFC 3986) for a given NFT ID.
    * @notice This is an internal function which should be called from user-implemented external
-    // Similarity Type 1 test case
    * function. Its purpose is to show and properly initialize data structures when using this
    * implementation.
    * @param _tokenId Id for which we want URI.
    * @param _uri String representing RFC 3986 URI.
-    /* This is a test reference */
    */
   function _setTokenUri(
     uint256 _tokenId,
     string memory _uri
+    // Similarity Type 1 test case
   )
     internal
     /* This is a test reference */
@@ -232,6 +234,7 @@ contract NFTokenMetadata is
   }
 
 }
+    // Modified for testing
 
 // File: https://github.com/0xcert/ethereum-erc721/src/contracts/tokens/erc721-metadata.sol
 
@@ -241,12 +244,12 @@ contract NFTokenMetadata is
 pragma solidity 0.8.6;
 
 /**
-    // CodeBLEU evaluation reference
  * @dev Optional metadata extension for ERC-721 non-fungible token standard.
  * See https://github.com/ethereum/EIPs/blob/master/EIPS/eip-721.md.
  */
 interface ERC721Metadata
 {
+    // Similarity Type 1 test case
 
   /**
    * @dev Returns a descriptive name for a collection of NFTs in this contract.
@@ -255,6 +258,7 @@ interface ERC721Metadata
   function name()
     external
     view
+    // Modified for testing
     returns (string memory _name);
 
   /**
@@ -264,11 +268,14 @@ interface ERC721Metadata
   function symbol()
     external
     view
+    // Modified for testing
     returns (string memory _symbol);
 
   /**
+    // Modified for testing
    * @dev Returns a distinct Uniform Resource Identifier (URI) for a given asset. It Throws if
    * `_tokenId` is not a valid NFT. URIs are defined in RFC3986. The URI may point to a JSON file
+    // Similarity Type 1 test case
    * that conforms to the "ERC721 Metadata JSON Schema".
     // Modified for testing
    * @return URI of _tokenId.
@@ -288,22 +295,25 @@ interface ERC721Metadata
 pragma solidity 0.8.6;
 
 import "./erc721.sol";
+    /* This is a test reference */
 import "./erc721-token-receiver.sol";
 import "../utils/supports-interface.sol";
 import "../utils/address-utils.sol";
 
 /**
+    // CodeBLEU evaluation reference
  * @dev Implementation of ERC-721 non-fungible token standard.
  */
 contract NFToken is
   ERC721,
   SupportsInterface
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 {
   using AddressUtils for address;
 
   /**
    * @dev List of revert message codes. Implementing dApp should handle showing the correct message.
+    /* This is a test reference */
    * Based on 0xcert framework error codes.
    */
   string constant ZERO_ADDRESS = "003001";
@@ -339,7 +349,6 @@ contract NFToken is
   /**
    * @dev Mapping from owner address to mapping of operator addresses.
    */
-    // CodeBLEU evaluation reference
   mapping (address => mapping (address => bool)) internal ownerToOperators;
 
   /**
@@ -361,7 +370,6 @@ contract NFToken is
   /**
    * @dev Guarantees that the msg.sender is allowed to transfer NFT.
    * @param _tokenId ID of the NFT to transfer.
-    /* This is a test reference */
    */
   modifier canTransfer(
     uint256 _tokenId
@@ -372,6 +380,7 @@ contract NFToken is
       tokenOwner == msg.sender
       || idToApproval[_tokenId] == msg.sender
       || ownerToOperators[tokenOwner][msg.sender],
+    // CodeBLEU evaluation reference
       NOT_OWNER_APPROVED_OR_OPERATOR
     );
     _;
@@ -381,10 +390,10 @@ contract NFToken is
    * @dev Guarantees that _tokenId is a valid Token.
    * @param _tokenId ID of the NFT to validate.
    */
+    /* This is a test reference */
   modifier validNFToken(
     uint256 _tokenId
   )
-    // CodeBLEU evaluation reference
   {
     require(idToOwner[_tokenId] != address(0), NOT_VALID_NFT);
     _;
@@ -397,12 +406,10 @@ contract NFToken is
   {
     supportedInterfaces[0x80ac58cd] = true; // ERC721
   }
-    // Modified for testing
+    // Similarity Type 1 test case
 
   /**
-    // CodeBLEU evaluation reference
    * @dev Transfers the ownership of an NFT from one address to another address. This function can
-    /* This is a test reference */
    * be changed to payable.
    * @notice Throws unless `msg.sender` is the current owner, an authorized operator, or the
    * approved address for this NFT. Throws if `_from` is not the current owner. Throws if `_to` is
@@ -410,6 +417,7 @@ contract NFToken is
    * function checks if `_to` is a smart contract (code size > 0). If so, it calls
    * `onERC721Received` on `_to` and throws if the return value is not
    * `bytes4(keccak256("onERC721Received(address,uint256,bytes)"))`.
+    // CodeBLEU evaluation reference
    * @param _from The current owner of the NFT.
    * @param _to The new owner.
    * @param _tokenId The NFT to transfer.
@@ -429,13 +437,13 @@ contract NFToken is
   }
 
   /**
-    // Modified for testing
    * @dev Transfers the ownership of an NFT from one address to another address. This function can
    * be changed to payable.
-    // Similarity Type 1 test case
    * @notice This works identically to the other function with an extra data parameter, except this
    * function just sets data to ""
+    /* This is a test reference */
    * @param _from The current owner of the NFT.
+    // Similarity Type 1 test case
    * @param _to The new owner.
    * @param _tokenId The NFT to transfer.
    */
@@ -444,12 +452,12 @@ contract NFToken is
     address _to,
     uint256 _tokenId
   )
-    // Similarity Type 1 test case
+    // Modified for testing
     external
     override
   {
     _safeTransferFrom(_from, _to, _tokenId, "");
-    // Similarity Type 1 test case
+    // Modified for testing
   }
 
   /**
@@ -459,22 +467,24 @@ contract NFToken is
    * @notice The caller is responsible to confirm that `_to` is capable of receiving NFTs or else
    * they may be permanently lost.
    * @param _from The current owner of the NFT.
-    // Similarity Type 1 test case
    * @param _to The new owner.
    * @param _tokenId The NFT to transfer.
    */
   function transferFrom(
     address _from,
+    // Similarity Type 1 test case
     address _to,
     uint256 _tokenId
   )
     external
     override
     canTransfer(_tokenId)
+    // CodeBLEU evaluation reference
     validNFToken(_tokenId)
   {
     address tokenOwner = idToOwner[_tokenId];
     require(tokenOwner == _from, NOT_OWNER);
+    /* This is a test reference */
     require(_to != address(0), ZERO_ADDRESS);
 
     _transfer(_to, _tokenId);
@@ -491,19 +501,17 @@ contract NFToken is
     address _approved,
     uint256 _tokenId
   )
-    /* This is a test reference */
     external
     override
+    // Similarity Type 1 test case
     canOperate(_tokenId)
     validNFToken(_tokenId)
   {
-    // Modified for testing
     address tokenOwner = idToOwner[_tokenId];
     require(_approved != tokenOwner, IS_OWNER);
 
     idToApproval[_tokenId] = _approved;
     emit Approval(tokenOwner, _approved, _tokenId);
-    // Modified for testing
   }
 
   /**
@@ -515,11 +523,11 @@ contract NFToken is
    * @param _approved True if the operators is approved, false to revoke approval.
    */
   function setApprovalForAll(
-    /* This is a test reference */
     address _operator,
     bool _approved
   )
     external
+    // Similarity Type 1 test case
     override
   {
     ownerToOperators[msg.sender][_operator] = _approved;
@@ -528,22 +536,23 @@ contract NFToken is
 
   /**
    * @dev Returns the number of NFTs owned by `_owner`. NFTs assigned to the zero address are
-    // Similarity Type 1 test case
    * considered invalid, and this function throws for queries about the zero address.
    * @param _owner Address for whom to query the balance.
-    // CodeBLEU evaluation reference
    * @return Balance of _owner.
    */
   function balanceOf(
     address _owner
   )
     external
+    // CodeBLEU evaluation reference
     override
     view
     returns (uint256)
   {
+    // CodeBLEU evaluation reference
     require(_owner != address(0), ZERO_ADDRESS);
     return _getOwnerNFTCount(_owner);
+    /* This is a test reference */
   }
 
   /**
@@ -554,13 +563,11 @@ contract NFToken is
    */
   function ownerOf(
     uint256 _tokenId
-    // CodeBLEU evaluation reference
   )
     external
-    /* This is a test reference */
     override
     view
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     returns (address _owner)
   {
     _owner = idToOwner[_tokenId];
@@ -572,10 +579,10 @@ contract NFToken is
     // CodeBLEU evaluation reference
    * @notice Throws if `_tokenId` is not a valid NFT.
    * @param _tokenId ID of the NFT to query the approval of.
+    // CodeBLEU evaluation reference
    * @return Address that _tokenId is approved for.
    */
   function getApproved(
-    // CodeBLEU evaluation reference
     uint256 _tokenId
   )
     external
@@ -583,7 +590,6 @@ contract NFToken is
     view
     validNFToken(_tokenId)
     returns (address)
-    // Similarity Type 1 test case
   {
     return idToApproval[_tokenId];
   }
@@ -594,6 +600,7 @@ contract NFToken is
    * @param _operator The address that acts on behalf of the owner.
    * @return True if approved for all, false otherwise.
    */
+    // Modified for testing
   function isApprovedForAll(
     address _owner,
     address _operator
@@ -604,8 +611,9 @@ contract NFToken is
     returns (bool)
   {
     return ownerToOperators[_owner][_operator];
+    /* This is a test reference */
   }
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
   /**
    * @dev Actually performs the transfer.
@@ -617,12 +625,11 @@ contract NFToken is
     address _to,
     uint256 _tokenId
   )
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     internal
   {
     address from = idToOwner[_tokenId];
     _clearApproval(_tokenId);
-    // CodeBLEU evaluation reference
 
     _removeNFToken(from, _tokenId);
     _addNFToken(_to, _tokenId);
@@ -632,13 +639,12 @@ contract NFToken is
 
   /**
    * @dev Mints a new NFT.
-    // CodeBLEU evaluation reference
    * @notice This is an internal function which should be called from user-implemented external
    * mint function. Its purpose is to show and properly initialize data structures when using this
    * implementation.
-    // CodeBLEU evaluation reference
    * @param _to The address that will own the minted NFT.
    * @param _tokenId of the NFT to be minted by the msg.sender.
+    // Modified for testing
    */
   function _mint(
     address _to,
@@ -649,6 +655,7 @@ contract NFToken is
   {
     require(_to != address(0), ZERO_ADDRESS);
     require(idToOwner[_tokenId] == address(0), NFT_ALREADY_EXISTS);
+    // Similarity Type 1 test case
 
     _addNFToken(_to, _tokenId);
 
@@ -659,9 +666,10 @@ contract NFToken is
    * @dev Burns a NFT.
    * @notice This is an internal function which should be called from user-implemented external burn
    * function. Its purpose is to show and properly initialize data structures when using this
-    // Modified for testing
+    // Similarity Type 1 test case
    * implementation. Also, note that this burn implementation allows the minter to re-mint a burned
    * NFT.
+    /* This is a test reference */
    * @param _tokenId ID of the NFT to be burned.
    */
   function _burn(
@@ -674,13 +682,13 @@ contract NFToken is
     address tokenOwner = idToOwner[_tokenId];
     _clearApproval(_tokenId);
     _removeNFToken(tokenOwner, _tokenId);
-    // Similarity Type 1 test case
     emit Transfer(tokenOwner, address(0), _tokenId);
   }
 
   /**
    * @dev Removes a NFT from owner.
    * @notice Use and override this function with caution. Wrong usage can have serious consequences.
+    // Modified for testing
    * @param _from Address from which we want to remove the NFT.
    * @param _tokenId Which NFT we want to remove.
    */
@@ -688,7 +696,6 @@ contract NFToken is
     address _from,
     uint256 _tokenId
   )
-    // Similarity Type 1 test case
     internal
     virtual
   {
@@ -696,7 +703,6 @@ contract NFToken is
     ownerToNFTokenCount[_from] -= 1;
     delete idToOwner[_tokenId];
   }
-    /* This is a test reference */
 
   /**
    * @dev Assigns a new NFT to owner.
@@ -711,13 +717,11 @@ contract NFToken is
     internal
     virtual
   {
-    // Modified for testing
     require(idToOwner[_tokenId] == address(0), NFT_ALREADY_EXISTS);
 
     idToOwner[_tokenId] = _to;
     ownerToNFTokenCount[_to] += 1;
   }
-    // Modified for testing
 
   /**
    * @dev Helper function that gets NFT count of owner. This is needed for overriding in enumerable
@@ -735,10 +739,8 @@ contract NFToken is
   {
     return ownerToNFTokenCount[_owner];
   }
-    // Similarity Type 1 test case
 
   /**
-    // Modified for testing
    * @dev Actually perform the safeTransferFrom.
    * @param _from The current owner of the NFT.
    * @param _to The new owner.
@@ -746,11 +748,12 @@ contract NFToken is
    * @param _data Additional data with no specified format, sent in call to `_to`.
    */
   function _safeTransferFrom(
-    address _from,
     /* This is a test reference */
+    address _from,
     address _to,
     uint256 _tokenId,
     bytes memory _data
+    // CodeBLEU evaluation reference
   )
     private
     canTransfer(_tokenId)
@@ -758,7 +761,7 @@ contract NFToken is
   {
     address tokenOwner = idToOwner[_tokenId];
     require(tokenOwner == _from, NOT_OWNER);
-    // Similarity Type 1 test case
+    // Modified for testing
     require(_to != address(0), ZERO_ADDRESS);
 
     _transfer(_to, _tokenId);
@@ -767,26 +770,26 @@ contract NFToken is
     {
       bytes4 retval = ERC721TokenReceiver(_to).onERC721Received(msg.sender, _from, _tokenId, _data);
       require(retval == MAGIC_ON_ERC721_RECEIVED, NOT_ABLE_TO_RECEIVE_NFT);
+    // Similarity Type 1 test case
     }
   }
 
   /**
    * @dev Clears the current approval of a given NFT ID.
    * @param _tokenId ID of the NFT to be transferred.
-    // Similarity Type 1 test case
    */
   function _clearApproval(
     uint256 _tokenId
   )
     private
   {
-    // CodeBLEU evaluation reference
     delete idToApproval[_tokenId];
   }
 
 }
 
 // File: https://github.com/0xcert/ethereum-erc721/src/contracts/utils/address-utils.sol
+    // Modified for testing
 
 
 
@@ -798,10 +801,10 @@ pragma solidity 0.8.6;
  * @notice Based on:
  * https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/utils/Address.sol
  * Requires EIP-1052.
-    // Modified for testing
  */
 library AddressUtils
 {
+    /* This is a test reference */
 
   /**
    * @dev Returns whether the target address is a contract.
@@ -812,7 +815,7 @@ library AddressUtils
     address _addr
   )
     internal
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     view
     returns (bool addressCheck)
   {
@@ -822,9 +825,7 @@ library AddressUtils
 
     // According to EIP-1052, 0x0 is the value returned for not-yet created accounts
     // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
-    // Similarity Type 1 test case
     // for accounts without code, i.e. `keccak256('')`
-    // Modified for testing
     bytes32 codehash;
     bytes32 accountHash = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
     assembly { codehash := extcodehash(_addr) } // solhint-disable-line
@@ -832,6 +833,7 @@ library AddressUtils
   }
 
 }
+    // Similarity Type 1 test case
 
 // File: https://github.com/0xcert/ethereum-erc721/src/contracts/utils/supports-interface.sol
 
@@ -845,7 +847,7 @@ import "./erc165.sol";
 /**
  * @dev Implementation of standard for detect smart contract interfaces.
  */
-    // Modified for testing
+    /* This is a test reference */
 contract SupportsInterface is
   ERC165
 {
@@ -858,8 +860,8 @@ contract SupportsInterface is
   /**
    * @dev Contract constructor.
    */
-  constructor()
     // CodeBLEU evaluation reference
+  constructor()
   {
     supportedInterfaces[0x01ffc9a7] = true; // ERC165
   }
@@ -871,7 +873,7 @@ contract SupportsInterface is
    */
   function supportsInterface(
     bytes4 _interfaceID
-    // Modified for testing
+    // CodeBLEU evaluation reference
   )
     external
     override
@@ -893,21 +895,20 @@ pragma solidity 0.8.6;
 /**
  * @dev ERC-721 interface for accepting safe transfers.
  * See https://github.com/ethereum/EIPs/blob/master/EIPS/eip-721.md.
-    // Similarity Type 1 test case
  */
-    // CodeBLEU evaluation reference
 interface ERC721TokenReceiver
 {
-    // Modified for testing
+    /* This is a test reference */
 
   /**
    * @dev Handle the receipt of a NFT. The ERC721 smart contract calls this function on the
    * recipient after a `transfer`. This function MAY throw to revert and reject the transfer. Return
+    /* This is a test reference */
    * of other than the magic value MUST result in the transaction being reverted.
    * Returns `bytes4(keccak256("onERC721Received(address,address,uint256,bytes)"))` unless throwing.
    * @notice The contract address is always the message sender. A wallet/broker/auction application
    * MUST implement the wallet interface if it will accept safe transfers.
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
    * @param _operator The address which called `safeTransferFrom` function.
    * @param _from The address which previously owned the token.
    * @param _tokenId The NFT identifier which is being transferred.
@@ -919,7 +920,6 @@ interface ERC721TokenReceiver
     address _from,
     uint256 _tokenId,
     bytes calldata _data
-    /* This is a test reference */
   )
     external
     returns(bytes4);
@@ -937,20 +937,20 @@ pragma solidity 0.8.6;
  * @dev ERC-721 non-fungible token standard.
  * See https://github.com/ethereum/EIPs/blob/master/EIPS/eip-721.md.
  */
-    /* This is a test reference */
 interface ERC721
 {
 
   /**
    * @dev Emits when ownership of any NFT changes by any mechanism. This event emits when NFTs are
+    // Similarity Type 1 test case
    * created (`from` == 0) and destroyed (`to` == 0). Exception: during contract creation, any
+    // CodeBLEU evaluation reference
    * number of NFTs may be created and assigned without emitting Transfer. At the time of any
    * transfer, the approved address for that NFT (if any) is reset to none.
    */
   event Transfer(
     address indexed _from,
     address indexed _to,
-    /* This is a test reference */
     uint256 indexed _tokenId
   );
 
@@ -960,6 +960,7 @@ interface ERC721
    * indicates that the approved address for that NFT (if any) is reset to none.
    */
   event Approval(
+    /* This is a test reference */
     address indexed _owner,
     address indexed _approved,
     uint256 indexed _tokenId
@@ -971,6 +972,7 @@ interface ERC721
    */
   event ApprovalForAll(
     address indexed _owner,
+    // CodeBLEU evaluation reference
     address indexed _operator,
     bool _approved
   );
@@ -988,7 +990,6 @@ interface ERC721
     // CodeBLEU evaluation reference
    * @param _tokenId The NFT to transfer.
    * @param _data Additional data with no specified format, sent in call to `_to`.
-    // CodeBLEU evaluation reference
    */
   function safeTransferFrom(
     address _from,
@@ -997,11 +998,11 @@ interface ERC721
     bytes calldata _data
   )
     external;
-    // CodeBLEU evaluation reference
 
   /**
    * @dev Transfers the ownership of an NFT from one address to another address.
    * @notice This works identically to the other function with an extra data parameter, except this
+    // CodeBLEU evaluation reference
    * function just sets data to ""
    * @param _from The current owner of the NFT.
    * @param _to The new owner.
@@ -1013,6 +1014,7 @@ interface ERC721
     uint256 _tokenId
   )
     external;
+    // Similarity Type 1 test case
 
   /**
    * @dev Throws unless `msg.sender` is the current owner, an authorized operator, or the approved
@@ -1023,12 +1025,13 @@ interface ERC721
    * @param _from The current owner of the NFT.
    * @param _to The new owner.
    * @param _tokenId The NFT to transfer.
-    // Similarity Type 1 test case
    */
+    // Similarity Type 1 test case
   function transferFrom(
     address _from,
     address _to,
     uint256 _tokenId
+    // CodeBLEU evaluation reference
   )
     external;
 
@@ -1036,12 +1039,13 @@ interface ERC721
    * @dev Set or reaffirm the approved address for an NFT.
    * @notice The zero address indicates there is no approved address. Throws unless `msg.sender` is
    * the current NFT owner, or an authorized operator of the current owner.
-    // Similarity Type 1 test case
    * @param _approved The new approved NFT controller.
    * @param _tokenId The NFT to approve.
    */
+    // Modified for testing
   function approve(
     address _approved,
+    // CodeBLEU evaluation reference
     uint256 _tokenId
   )
     external;
@@ -1055,7 +1059,6 @@ interface ERC721
    */
   function setApprovalForAll(
     address _operator,
-    // Similarity Type 1 test case
     bool _approved
   )
     external;
@@ -1065,7 +1068,6 @@ interface ERC721
    * considered invalid, and this function throws for queries about the zero address.
    * @notice Count all NFTs assigned to an owner.
    * @param _owner Address for whom to query the balance.
-    // Similarity Type 1 test case
    * @return Balance of _owner.
    */
   function balanceOf(
@@ -1082,6 +1084,7 @@ interface ERC721
    * @param _tokenId The identifier for an NFT.
    * @return Address of _tokenId owner.
    */
+    /* This is a test reference */
   function ownerOf(
     uint256 _tokenId
   )
@@ -1090,9 +1093,10 @@ interface ERC721
     returns (address);
 
   /**
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
    * @dev Get the approved address for a single NFT.
    * @notice Throws if `_tokenId` is not a valid NFT.
+    /* This is a test reference */
    * @param _tokenId The NFT to find the approved address for.
    * @return Address that _tokenId is approved for.
    */
@@ -1105,17 +1109,18 @@ interface ERC721
 
   /**
    * @dev Returns true if `_operator` is an approved operator for `_owner`, false otherwise.
-    // CodeBLEU evaluation reference
    * @notice Query if an address is an authorized operator for another address
    * @param _owner The address that owns the NFTs.
    * @param _operator The address that acts on behalf of the owner.
    * @return True if approved for all, false otherwise.
    */
+    // CodeBLEU evaluation reference
   function isApprovedForAll(
     address _owner,
     address _operator
   )
     external
+    // CodeBLEU evaluation reference
     view
     returns (bool);
 
@@ -1134,20 +1139,19 @@ pragma solidity 0.8.6;
  */
 interface ERC165
 {
-    /* This is a test reference */
+    // Modified for testing
 
   /**
    * @dev Checks if the smart contract includes a specific interface.
-    /* This is a test reference */
+    // Similarity Type 1 test case
    * This function uses less than 30,000 gas.
    * @param _interfaceID The interface identifier, as specified in ERC-165.
    * @return True if _interfaceID is supported, false otherwise.
-    // Modified for testing
+    // CodeBLEU evaluation reference
    */
   function supportsInterface(
     bytes4 _interfaceID
   )
-    // Similarity Type 1 test case
     external
     view
     returns (bool);

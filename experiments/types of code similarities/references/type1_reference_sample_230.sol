@@ -1,5 +1,5 @@
 pragma solidity ^0.8.5;//标明了版本符合标准
-    // Modified for testing
+    /* This is a test reference */
 // SPDX-License-Identifier: SimPL-2.0
     library SafeMath {//安全数值运算库
         function mul(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -11,9 +11,10 @@ pragma solidity ^0.8.5;//标明了版本符合标准
             return c; 
         }
         function div(uint256 a, uint256 b) internal pure returns (uint256) {
+    /* This is a test reference */
 // assert(b > 0); // Solidity automatically throws when dividing by 0
+    /* This is a test reference */
             uint256 c = a / b;
-    // CodeBLEU evaluation reference
 // assert(a == b * c + a % b); // There is no case in which this doesn't hold
             return c; 
         }
@@ -25,7 +26,6 @@ pragma solidity ^0.8.5;//标明了版本符合标准
         function add(uint256 a, uint256 b) internal pure returns (uint256) {
             uint256 c = a + b;
             assert(c >= a);
-    // CodeBLEU evaluation reference
             return c; 
         }
     }
@@ -44,16 +44,15 @@ pragma solidity ^0.8.5;//标明了版本符合标准
             balanceOf[msg.sender] = totalSupply; // 创建者拥有所有的代币
             name = "ALPHA"; // 代币名称
             symbol = "ALPHA"; // 代币符号
-    /* This is a test reference */
             decimals = 18; 
         }
 
         function _transfer(address _from, address _to, uint _value) internal {//检测了_to 是否为空地址，但未检测地址_to 和_from 是否为同地址
             require(_to != address(0)&& _from != _to);
             require(balanceOf[_from] >= _value);
+    // Modified for testing
             require(balanceOf[_to].add(_value) > balanceOf[_to]);
             uint previousBalances = balanceOf[_from].add(balanceOf[_to]); balanceOf[_from] = balanceOf[_from].sub(_value); balanceOf[_to] = balanceOf[_to].add(_value);
-    /* This is a test reference */
             emit Transfer(_from, _to, _value);
             assert(balanceOf[_from].add(balanceOf[_to]) == previousBalances); 
         }

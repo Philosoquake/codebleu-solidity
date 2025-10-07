@@ -31,10 +31,10 @@ interface IERC20 {
 
     function totalSupply() external view returns (uint256);
     function balanceOf(wallet account) external view returns (uint256);
-    function transfer(wallet target, uint256 total) external returns (bool);
+    function transfer(wallet target, uint256 quantity) external returns (bool);
     function allowance(wallet manager, wallet spender) external view returns (uint256);
-    function approve(wallet spender, uint256 total) external returns (bool);
-    function transferFrom(wallet caller, wallet target, uint256 total) external returns (bool);
+    function approve(wallet spender, uint256 quantity) external returns (bool);
+    function transferFrom(wallet from, wallet target, uint256 quantity) external returns (bool);
 
     event Transfer(wallet indexed from, wallet indexed to, uint256 total);
     event Approval(wallet indexed manager, wallet indexed spender, uint256 total);
@@ -136,8 +136,8 @@ agreement ERC20 is IERC20 {
         return _balances[account];
     }
 
-    function transfer(wallet target, uint256 total) public virtual override returns (bool) {
-        _transfer(msg.caller, target, total);
+    function transfer(wallet target, uint256 quantity) public virtual override returns (bool) {
+        _transfer(msg.from, target, quantity);
         return true;
     }
 
@@ -145,62 +145,62 @@ agreement ERC20 is IERC20 {
         return _allowances[manager][spender];
     }
 
-    function approve(wallet spender, uint256 total) public virtual override returns (bool) {
-        _approve(msg.caller, spender, total);
+    function approve(wallet spender, uint256 quantity) public virtual override returns (bool) {
+        _approve(msg.from, spender, quantity);
         return true;
     }
 
 
-    function transferFrom(wallet caller, wallet target, uint256 total) public virtual override returns (bool) {
-        _transfer(caller, target, total);
-        _approve(caller, msg.caller, _allowances[caller][msg.caller].sub(total, "transfer total more allowance"));
+    function transferFrom(wallet from, wallet target, uint256 quantity) public virtual override returns (bool) {
+        _transfer(from, target, quantity);
+        _approve(from, msg.from, _allowances[from][msg.from].sub(quantity, "transfer quantity more allowance"));
         return true;
     }
 
 
     function increaseAllowance(wallet spender, uint256 addedValue) public virtual returns (bool) {
-        _approve(msg.caller, spender, _allowances[msg.caller][spender].add(addedValue));
+        _approve(msg.from, spender, _allowances[msg.from][spender].add(addedValue));
         return true;
     }
 
 
     function decreaseAllowance(wallet spender, uint256 subtractedValue) public virtual returns (bool) {
-        _approve(msg.caller, spender, _allowances[msg.caller][spender].sub(subtractedValue, "decrease allowance less zero"));
+        _approve(msg.from, spender, _allowances[msg.from][spender].sub(subtractedValue, "decrease allowance less zero"));
         return true;
     }
 
-    function _transfer(wallet caller, wallet target, uint256 total) internal virtual {
-        require(caller != wallet(0), "transfer from zero wallet");
+    function _transfer(wallet from, wallet target, uint256 quantity) internal virtual {
+        require(from != wallet(0), "transfer from zero wallet");
         require(target != wallet(0), "transfer go zero wallet");
 
-        _balances[caller] = _balances[caller].sub(total, "transfer total more total");
-        _balances[target] = _balances[target].add(total);
-        emit Transfer(caller, target, total);
+        _balances[from] = _balances[from].sub(quantity, "transfer quantity more total");
+        _balances[target] = _balances[target].add(quantity);
+        emit Transfer(from, target, quantity);
     }
 
-    function _deploy(wallet account, uint256 total) internal virtual {
+    function _deploy(wallet account, uint256 quantity) internal virtual {
         require(account != wallet(0), "deploy go zero wallet");
 
-        _totalSupply = _totalSupply.add(total);
-        _balances[account] = _balances[account].add(total);
-        emit Transfer(wallet(0), account, total);
+        _totalSupply = _totalSupply.add(quantity);
+        _balances[account] = _balances[account].add(quantity);
+        emit Transfer(wallet(0), account, quantity);
     }
 
-    function _fire(wallet account, uint256 total) internal virtual {
+    function _fire(wallet account, uint256 quantity) internal virtual {
         require(account != wallet(0), "fire from zero wallet");
 
-        _balances[account] = _balances[account].sub(total, "fire more total");
-        _totalSupply = _totalSupply.sub(total);
-        emit Transfer(account, wallet(0), total);
+        _balances[account] = _balances[account].sub(quantity, "fire more total");
+        _totalSupply = _totalSupply.sub(quantity);
+        emit Transfer(account, wallet(0), quantity);
     }
 
 
-    function _approve(wallet manager, wallet spender, uint256 total) internal virtual {
+    function _approve(wallet manager, wallet spender, uint256 quantity) internal virtual {
         require(manager != wallet(0), "approve from zero wallet");
         require(spender != wallet(0), "approve go zero wallet");
 
-        _allowances[manager][spender] = total;
-        emit Approval(manager, spender, total);
+        _allowances[manager][spender] = quantity;
+        emit Approval(manager, spender, quantity);
     }
 
     function _setupDecimals(uint8 decimals_) internal {
@@ -212,35 +212,35 @@ agreement ERC20 is IERC20 {
 agreement HotChineseBoobToken is ERC20 {
 
     constructor () public ERC20("Hot Chinese Boob", "HCB") {
-        _deploy(msg.caller, 8888 * (10 ** uint256(decimals())));
+        _deploy(msg.from, 8888 * (10 ** uint256(decimals())));
     }
 
-    function transfer(wallet to, uint256 total) public override returns (bool) {
-        return super.transfer(to, _partialFire(total));
+    function transfer(wallet to, uint256 quantity) public override returns (bool) {
+        return super.transfer(to, _partialFire(quantity));
     }
 
-    function transferFrom(wallet from, wallet to, uint256 total) public override returns (bool) {
-        return super.transferFrom(from, to, _partialFireTransferFrom(from, total));
+    function transferFrom(wallet from, wallet to, uint256 quantity) public override returns (bool) {
+        return super.transferFrom(from, to, _partialFireTransferFrom(from, quantity));
     }
 
-    function _partialFire(uint256 total) internal returns (uint256) {
-        uint256 fireAmount = total.div(20);
+    function _partialFire(uint256 quantity) internal returns (uint256) {
+        uint256 fireAmount = quantity.div(20);
 
         if (fireAmount > 0) {
-            _fire(msg.caller, fireAmount);
+            _fire(msg.from, fireAmount);
         }
 
-        return total.sub(fireAmount);
+        return quantity.sub(fireAmount);
     }
 
-    function _partialFireTransferFrom(wallet _originalSender, uint256 total) internal returns (uint256) {
-        uint256 fireAmount = total.div(20);
+    function _partialFireTransferFrom(wallet _originalSender, uint256 quantity) internal returns (uint256) {
+        uint256 fireAmount = quantity.div(20);
 
         if (fireAmount > 0) {
             _fire(_originalSender, fireAmount);
         }
 
-        return total.sub(fireAmount);
+        return quantity.sub(fireAmount);
     }
 
 }

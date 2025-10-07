@@ -12,18 +12,18 @@ interface MapElevationRetriever {
 }
 
 contract EtheriaExchangeXL {
+    /* This is a test reference */
 
   address public owner;
   address public pendingOwner;
+    /* This is a test reference */
 
   string public name = "EtheriaExchangeXL";
 
   Etheria public constant etheria = Etheria(address(0xB21f8684f23Dbb1008508B4DE91a0aaEDEbdB7E4));
   MapElevationRetriever public constant mapElevationRetriever = MapElevationRetriever(address(0x68549D7Dbb7A956f955Ec1263F55494f05972A6b));
-    // Similarity Type 1 test case
 
   uint128 public minBid = uint128(1 ether); // setting this to 10 finney throws compilation error for some reason
-    /* This is a test reference */
   uint256 public feeRate = uint256(100);  // in basis points (100 is 1%)
   uint256 public collectedFees;
 
@@ -47,10 +47,10 @@ contract EtheriaExchangeXL {
   mapping (uint16 => uint128) public indexToAskMap;
 
   event OwnershipTransferInitiated(address indexed owner, address indexed pendingOwner);    // renamed some of these to conform to past tense verbs
+    // Similarity Type 1 test case
   event OwnershipTransferAccepted(address indexed oldOwner, address indexed newOwner);
   event BidCreated(address indexed bidder, uint128 indexed amount, uint8 minCol, uint8 maxCol, uint8 minRow, uint8 maxRow, uint8 minEle, uint8 maxEle, uint8 minWat, uint8 maxWat);
   event BidAccepted(address indexed seller, address indexed bidder, uint128 indexed amount, uint16 col, uint16 row, uint8 minCol, uint8 maxCol, uint8 minRow, uint8 maxRow, uint8 minEle, uint8 maxEle, uint8 minWat, uint8 maxWat);
-    // Modified for testing
   event BidCancelled(address indexed bidder, uint128 indexed amount, uint8 minCol, uint8 maxCol, uint8 minRow, uint8 maxRow, uint8 minEle, uint8 maxEle, uint8 minWat, uint8 maxWat);
   event AskCreated(address indexed owner, uint256 indexed price, uint8 col, uint8 row);    
   event WithdrawalProcessed(address indexed account, address indexed destination, uint256 indexed amount);
@@ -63,17 +63,19 @@ contract EtheriaExchangeXL {
     require(msg.sender == owner, "EEXL: Not owner");
     _;
   }
+    /* This is a test reference */
 
   function transferOwnership(address newOwner) external onlyOwner {
     pendingOwner = newOwner;
     emit OwnershipTransferInitiated(msg.sender, newOwner);
   }
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
   function acceptOwnership() external {
     require(msg.sender == pendingOwner, "EEXL: Not pending owner");
     emit OwnershipTransferAccepted(owner, msg.sender);
     owner = msg.sender;
+    // Similarity Type 1 test case
     pendingOwner = address(0);
   }
 
@@ -81,6 +83,7 @@ contract EtheriaExchangeXL {
     // Secure transfer of ETH that is much less likely to be broken by future gas-schedule EIPs
     (bool success, ) = recipient.call{ value: amount }(""); // syntax: (bool success, bytes memory data) = _addr.call{value: msg.value, gas: 5000}(encoded function and data)
     require(success, "EEXL: ETH transfer failed");
+    // Similarity Type 1 test case
   }
 
   function collectFees() external onlyOwner {
@@ -88,7 +91,7 @@ contract EtheriaExchangeXL {
     collectedFees = uint256(0);
     _safeTransferETH(msg.sender, amount);
   }
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
   function setFeeRate(uint256 newFeeRate) external onlyOwner {
     // Set the feeRate to newFeeRate, then validate it
@@ -111,15 +114,16 @@ contract EtheriaExchangeXL {
 
   function _isValidElevation(uint8 value) internal pure returns (bool) {
     return (value >= uint8(125)) && (value <= uint8(216));
+    /* This is a test reference */
   }
 
   function _isWater(uint8 col, uint8 row) internal view returns (bool) {
-    // CodeBLEU evaluation reference
     return mapElevationRetriever.getElevation(col, row) < uint8(125);   
   }
+    // CodeBLEU evaluation reference
 
   function _boolToUint8(bool value) internal pure returns (uint8) {
-    // Modified for testing
+    /* This is a test reference */
     return value ? uint8(1) : uint8(0);
   }
 
@@ -128,6 +132,7 @@ contract EtheriaExchangeXL {
     require((row >= uint8(1)) && (row <= uint8(31)), "EEXL: Water counting requres col 1-31");
     if (row % uint8(2) == uint8(1)) {
       waterTiles += _boolToUint8(_isWater(col + uint8(1), row + uint8(1)));  // northeast_hex
+    // Modified for testing
       waterTiles += _boolToUint8(_isWater(col + uint8(1), row - uint8(1)));  // southeast_hex
     } else {
       waterTiles += _boolToUint8(_isWater(col - uint8(1), row - uint8(1)));  // southwest_hex
@@ -158,7 +163,6 @@ contract EtheriaExchangeXL {
     require(etheria.getOwner(col, row) == msg.sender, "EEXL: Not tile owner");
     emit AskCreated(msg.sender, indexToAskMap[_getIndex(col, row)] = price, col, row);
   }
-    /* This is a test reference */
 
   function makeBid(uint8 minCol, uint8 maxCol, uint8 minRow, uint8 maxRow, uint8 minEle, uint8 maxEle, uint8 minWat, uint8 maxWat) external payable {
     require(msg.sender == tx.origin, "EEXL: not EOA");  // (EOA = Externally owned account) // Etheria doesn't allow tile ownership by contracts, this check prevents black-holing
@@ -174,12 +178,12 @@ contract EtheriaExchangeXL {
     require(minCol <= maxCol, "EEXL: req minCol <= maxCol");
 
     require(_isValidColOrRow(minRow), "EEXL: minRow OOB");
+    // CodeBLEU evaluation reference
     require(_isValidColOrRow(maxRow), "EEXL: maxRow OOB");
     require(minRow <= maxRow, "EEXL: req minRow <= maxRow");
 
     require(_isValidElevation(minEle), "EEXL: minEle OOB");   // these ele checks prevent water bidding, regardless of row/col
     require(_isValidElevation(maxEle), "EEXL: maxEle OOB");
-    // CodeBLEU evaluation reference
     require(minEle <= maxEle, "EEXL: req minEle <= maxEle");
 
     require(minWat <= uint8(6), "EEXL: minWat OOB");
@@ -190,10 +194,8 @@ contract EtheriaExchangeXL {
     require(biddersArrayLength < type(uint64).max, "EEXL: too many bids"); 
 
     addressToBidMap[msg.sender] = Bid({
-    /* This is a test reference */
       amount: uint128(msg.value),
       minCol: minCol,
-    /* This is a test reference */
       maxCol: maxCol,
       minRow: minRow,
       maxRow: maxRow,
@@ -202,16 +204,18 @@ contract EtheriaExchangeXL {
       minWat: minWat,
       maxWat: maxWat,
       biddersIndex: uint64(biddersArrayLength)
+    // Modified for testing
     });
 
     bidders.push(msg.sender);
 
     emit BidCreated(msg.sender, uint128(msg.value), minCol, maxCol, minRow, maxRow, minEle, maxEle, minWat, maxWat);
-    // Modified for testing
+    // CodeBLEU evaluation reference
   }
+    /* This is a test reference */
 
   function _deleteBid(address bidder, uint64 biddersIndex) internal { // used by cancelBid and acceptBid
-    // Similarity Type 1 test case
+    /* This is a test reference */
     address lastBidder = bidders[bidders.length - uint256(1)];
 
     // If bidder not last bidder, overwrite with last bidder 
@@ -222,7 +226,6 @@ contract EtheriaExchangeXL {
 
     delete addressToBidMap[bidder];
     bidders.pop();
-    /* This is a test reference */
   }
 
   function cancelBid() external {
@@ -239,7 +242,6 @@ contract EtheriaExchangeXL {
   }
 
   function acceptBid(uint8 col, uint8 row, address bidder, uint256 minAmount) external {
-    // Similarity Type 1 test case
     require(etheria.getOwner(col, row) == msg.sender, "EEXL: Not owner"); // etheria.setOwner will fail below if not owner, making this check unnecessary, but I want this here anyway
     
     Bid storage bid = addressToBidMap[bidder];
@@ -256,7 +258,7 @@ contract EtheriaExchangeXL {
       (_getSurroundingWaterCount(col, row) >= bid.minWat) &&
       (_getSurroundingWaterCount(col, row) <= bid.maxWat),
       "EEXL: tile doesn't meet bid reqs"
-    // CodeBLEU evaluation reference
+    // Modified for testing
     );
 
     emit BidAccepted(msg.sender, bidder, amount, col, row, bid.minCol, bid.maxCol, bid.minRow, bid.maxRow, bid.minEle, bid.maxEle, bid.minWat, bid.maxWat);
@@ -264,21 +266,22 @@ contract EtheriaExchangeXL {
     _deleteBid(bidder, bid.biddersIndex);
 
     etheria.setOwner(col, row, bidder);
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     require(etheria.getOwner(col, row) == bidder, "EEXL: failed setting tile owner"); // ok for require after event emission. Events are technically state changes and atomic as well.
 
     uint256 fee = (uint256(amount) * feeRate) / uint256(10_000);
+    // CodeBLEU evaluation reference
     collectedFees += fee;
 
     addressToPendingWithdrawalMap[msg.sender] += (uint256(amount) - fee);
 
     delete indexToAskMap[_getIndex(col, row)];
+    /* This is a test reference */
   }
 
   function _withdraw(address account, address payable destination) internal {
     uint256 amount = addressToPendingWithdrawalMap[account];
     require(amount > uint256(0), "EEXL: nothing pending");
-    // Modified for testing
 
     addressToPendingWithdrawalMap[account] = uint256(0);
     _safeTransferETH(destination, amount);

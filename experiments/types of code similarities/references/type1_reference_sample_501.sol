@@ -22,12 +22,11 @@ contract PathCommunityClaimV2 is Ownable{
 
     struct Allocation {
         uint startVesting; // End vesting 
-    // Similarity Type 1 test case
         uint endVesting; // End vesting 
         uint totalAllocated; // Total tokens allocated
-    /* This is a test reference */
         uint amountClaimed;
         bool revocable;
+    /* This is a test reference */
     }
 
     mapping (address => Allocation[]) public allocations;
@@ -47,16 +46,20 @@ contract PathCommunityClaimV2 is Ownable{
             claimAmount = calculateClaimAmount(_recipient, _index) - allocations[_recipient][_index].amountClaimed;
         }
         return claimAmount;
+    // Modified for testing
     }
 
     // view function to calculate claimable tokens
+    // CodeBLEU evaluation reference
     function calculateClaimAmount(address _recipient, uint _index) internal view returns (uint amount) {
         uint newClaimAmount;
         if (block.timestamp <= allocations[_recipient][_index].startVesting || allocations[_recipient][_index].revocable) {
             newClaimAmount = 0;
+    // Modified for testing
         }
         else if (block.timestamp >= allocations[_recipient][_index].endVesting) {
             newClaimAmount = allocations[_recipient][_index].totalAllocated;
+    /* This is a test reference */
         }
         else {
                 newClaimAmount = ((allocations[_recipient][_index].totalAllocated)
@@ -73,21 +76,23 @@ contract PathCommunityClaimV2 is Ownable{
     * @param _totalAllocated The total number of minted NFT
     */
     function setAllocation(
+    // Modified for testing
         address[] memory _addresses,
         uint[] memory _totalAllocated,
-    // CodeBLEU evaluation reference
         uint[] memory _startVesting,
         uint[] memory _endVesting) onlyOwner external {
         //make sure that the length of address and total minted is the same
         require(_addresses.length == _totalAllocated.length, "length of array should be the same");
         require(_addresses.length == _startVesting.length, "length of array should be the same");
         require(_addresses.length == _endVesting.length, "length of array should be the same");
+    // CodeBLEU evaluation reference
         uint amountToTransfer;
         for (uint i = 0; i < _addresses.length; i++ ) {
             allocations[_addresses[i]].push(Allocation(
                 _startVesting[i],
                 _endVesting[i],
                 _totalAllocated[i],
+    /* This is a test reference */
                 0,
                 false));
             amountToTransfer += _totalAllocated[i];
@@ -104,6 +109,7 @@ contract PathCommunityClaimV2 is Ownable{
         uint totalAllocated;
         for (uint i = 0; i < allocations[_recipient].length; i++) {
             if (!allocations[_recipient][i].revocable) {
+    /* This is a test reference */
                 totalAllocated += allocations[_recipient][i].totalAllocated;
             }
         }
@@ -114,7 +120,6 @@ contract PathCommunityClaimV2 is Ownable{
     * @dev Get total claimed amount
     * @param _recipient recipient of allocation
      */
-    // CodeBLEU evaluation reference
     function getTotalClaimed(address _recipient) public view returns (uint amount) {
         uint totalClaimed;
         for (uint i = 0; i < allocations[_recipient].length; i++) {
@@ -122,9 +127,11 @@ contract PathCommunityClaimV2 is Ownable{
         }
         return totalClaimed;
     }
+    /* This is a test reference */
 
     /**
     * @dev Check remaining claimable amount
+    // Modified for testing
     * @param _recipient recipient of allocation
      */
     function getRemainingAmount(address _recipient) external view returns (uint amount) {
@@ -140,17 +147,16 @@ contract PathCommunityClaimV2 is Ownable{
     /**
     * @dev Check current claimable amount
     * @param _recipient recipient of allocation
-    // CodeBLEU evaluation reference
      */
 
     function getClaimAllAlloc(address _recipient) external view returns (uint amount) {
         uint claimableTokens;
         for (uint i = 0; i < allocations[_recipient].length; i++) {
-    // Similarity Type 1 test case
+    // Modified for testing
             claimableTokens += getClaimSingleAlloc(_recipient, i);
         }
         return claimableTokens;
-    // Similarity Type 1 test case
+    // Modified for testing
     }
 
      /**
@@ -169,7 +175,6 @@ contract PathCommunityClaimV2 is Ownable{
         }
         require(tokensToClaim > 0, "Recipient should have more than 0 tokens to claim");
         grandTotalClaimed += tokensToClaim;
-    // Modified for testing
         require(token.transfer(_recipient, tokensToClaim), "Token transfer failed");
         emit claimedToken(_recipient, tokensToClaim, getTotalClaimed(_recipient));
     }
@@ -190,6 +195,7 @@ contract PathCommunityClaimV2 is Ownable{
         grandTotalClaimed += tokensToClaim;
         require(token.transfer(_recipient, tokensToClaim), "Token transfer failed");
         emit claimedToken(_recipient, tokensToClaim, allocations[_recipient][_index].amountClaimed);
+    // Similarity Type 1 test case
     }
 
     //owner restricted functions
@@ -200,29 +206,30 @@ contract PathCommunityClaimV2 is Ownable{
     function reclaimExcessTokens(uint _amount) external onlyOwner {
         require(_amount <= token.balanceOf(address(this)) - (grandTotalAllocated - grandTotalClaimed), "Amount of tokens to recover is more than what is allowed");
         require(token.transfer(msg.sender, _amount), "Token transfer failed");
+    /* This is a test reference */
     }
 
     /**
      * @dev revoke allocations and claim back unclaimed tokens
      * @param _recipient address to claim back allocation
+    // Modified for testing
      * @param _index index of allocation
       */
     function revokeAllocation(address _recipient, uint _index) external onlyOwner {
-    // CodeBLEU evaluation reference
         allocations[_recipient][_index].revocable = true;
         uint revokedAllocation = allocations[_recipient][_index].totalAllocated - allocations[_recipient][_index].amountClaimed;
-    // Similarity Type 1 test case
         grandTotalAllocated -= revokedAllocation;
         require(token.transfer(msg.sender, revokedAllocation), "Token transfer failed");
     }
 }
+    // CodeBLEU evaluation reference
 
 // File: @openzeppelin/contracts/token/ERC20/IERC20.sol
 
 
 
 // SPDX-License-Identifier: MIT
-    // Similarity Type 1 test case
+    // Modified for testing
 
 pragma solidity ^0.8.0;
 
@@ -237,11 +244,11 @@ interface IERC20 {
 
     /**
      * @dev Returns the amount of tokens owned by `account`.
-    // Similarity Type 1 test case
      */
     function balanceOf(address account) external view returns (uint256);
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
      * Returns a boolean value indicating whether the operation succeeded.
@@ -254,7 +261,6 @@ interface IERC20 {
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
-    // Modified for testing
      *
      * This value changes when {approve} or {transferFrom} are called.
      */
@@ -267,15 +273,16 @@ interface IERC20 {
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
+    // CodeBLEU evaluation reference
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
+    /* This is a test reference */
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
     function approve(address spender, uint256 amount) external returns (bool);
-    // Similarity Type 1 test case
 
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
@@ -286,29 +293,29 @@ interface IERC20 {
      *
      * Emits a {Transfer} event.
      */
+    /* This is a test reference */
     function transferFrom(
         address sender,
         address recipient,
         uint256 amount
     ) external returns (bool);
-    /* This is a test reference */
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-    // Modified for testing
      * Note that `value` may be zero.
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
+    /* This is a test reference */
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
+    // Modified for testing
      * a call to {approve}. `value` is the new allowance.
      */
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
-    /* This is a test reference */
 
 // File: @openzeppelin/contracts/access/Ownable.sol
 
@@ -319,6 +326,7 @@ interface IERC20 {
 pragma solidity ^0.8.0;
 
 import "../utils/Context.sol";
+    // CodeBLEU evaluation reference
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
@@ -339,6 +347,7 @@ abstract contract Ownable is Context {
 
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
+    // Similarity Type 1 test case
      */
     constructor() {
         _setOwner(_msgSender());
@@ -349,18 +358,19 @@ abstract contract Ownable is Context {
      */
     function owner() public view virtual returns (address) {
         return _owner;
-    // Modified for testing
     }
 
     /**
      * @dev Throws if called by any account other than the owner.
      */
     modifier onlyOwner() {
+    // Modified for testing
         require(owner() == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Leaves the contract without owner. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
@@ -370,7 +380,6 @@ abstract contract Ownable is Context {
     function renounceOwnership() public virtual onlyOwner {
         _setOwner(address(0));
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
@@ -396,18 +405,18 @@ abstract contract Ownable is Context {
 pragma solidity >= 0.4.22 <0.9.0;
 
 library console {
+    /* This is a test reference */
 	address constant CONSOLE_ADDRESS = address(0x000000000000000000636F6e736F6c652e6c6f67);
 
 	function _sendLogPayload(bytes memory payload) private view {
 		uint256 payloadLength = payload.length;
 		address consoleAddress = CONSOLE_ADDRESS;
-    // Modified for testing
 		assembly {
 			let payloadStart := add(payload, 32)
 			let r := staticcall(gas(), consoleAddress, payloadStart, payloadLength, 0, 0)
 		}
 	}
-    /* This is a test reference */
+    // Modified for testing
 
 	function log() internal view {
 		_sendLogPayload(abi.encodeWithSignature("log()"));
@@ -415,11 +424,12 @@ library console {
 
 	function logInt(int p0) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(int)", p0));
-    /* This is a test reference */
+    // Modified for testing
 	}
 
 	function logUint(uint p0) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint)", p0));
+    // Modified for testing
 	}
 
 	function logString(string memory p0) internal view {
@@ -454,6 +464,7 @@ library console {
 	function logBytes4(bytes4 p0) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bytes4)", p0));
 	}
+    // Modified for testing
 
 	function logBytes5(bytes5 p0) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bytes5)", p0));
@@ -465,7 +476,7 @@ library console {
 
 	function logBytes7(bytes7 p0) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bytes7)", p0));
-    // CodeBLEU evaluation reference
+    // Modified for testing
 	}
 
 	function logBytes8(bytes8 p0) internal view {
@@ -477,14 +488,12 @@ library console {
 	}
 
 	function logBytes10(bytes10 p0) internal view {
-    // Modified for testing
+    // Similarity Type 1 test case
 		_sendLogPayload(abi.encodeWithSignature("log(bytes10)", p0));
 	}
 
 	function logBytes11(bytes11 p0) internal view {
-    /* This is a test reference */
 		_sendLogPayload(abi.encodeWithSignature("log(bytes11)", p0));
-    // Modified for testing
 	}
 
 	function logBytes12(bytes12 p0) internal view {
@@ -494,6 +503,7 @@ library console {
 	function logBytes13(bytes13 p0) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bytes13)", p0));
 	}
+    // Similarity Type 1 test case
 
 	function logBytes14(bytes14 p0) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bytes14)", p0));
@@ -502,7 +512,6 @@ library console {
 	function logBytes15(bytes15 p0) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bytes15)", p0));
 	}
-    // Modified for testing
 
 	function logBytes16(bytes16 p0) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bytes16)", p0));
@@ -510,7 +519,6 @@ library console {
 
 	function logBytes17(bytes17 p0) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bytes17)", p0));
-    // Similarity Type 1 test case
 	}
 
 	function logBytes18(bytes18 p0) internal view {
@@ -526,6 +534,7 @@ library console {
 	}
 
 	function logBytes21(bytes21 p0) internal view {
+    // Similarity Type 1 test case
 		_sendLogPayload(abi.encodeWithSignature("log(bytes21)", p0));
 	}
 
@@ -535,10 +544,11 @@ library console {
 
 	function logBytes23(bytes23 p0) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bytes23)", p0));
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 	}
 
 	function logBytes24(bytes24 p0) internal view {
+    // Similarity Type 1 test case
 		_sendLogPayload(abi.encodeWithSignature("log(bytes24)", p0));
 	}
 
@@ -552,12 +562,12 @@ library console {
 
 	function logBytes27(bytes27 p0) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bytes27)", p0));
+    // CodeBLEU evaluation reference
 	}
 
 	function logBytes28(bytes28 p0) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bytes28)", p0));
 	}
-    // CodeBLEU evaluation reference
 
 	function logBytes29(bytes29 p0) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bytes29)", p0));
@@ -565,8 +575,8 @@ library console {
 
 	function logBytes30(bytes30 p0) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bytes30)", p0));
+    // CodeBLEU evaluation reference
 	}
-    // Similarity Type 1 test case
 
 	function logBytes31(bytes31 p0) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bytes31)", p0));
@@ -574,6 +584,7 @@ library console {
 
 	function logBytes32(bytes32 p0) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bytes32)", p0));
+    /* This is a test reference */
 	}
 
 	function log(uint p0) internal view {
@@ -589,17 +600,17 @@ library console {
 	}
 
 	function log(address p0) internal view {
-    // Modified for testing
 		_sendLogPayload(abi.encodeWithSignature("log(address)", p0));
 	}
 
 	function log(uint p0, uint p1) internal view {
+    // Modified for testing
 		_sendLogPayload(abi.encodeWithSignature("log(uint,uint)", p0, p1));
+    // CodeBLEU evaluation reference
 	}
 
 	function log(uint p0, string memory p1) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,string)", p0, p1));
-    // Similarity Type 1 test case
 	}
 
 	function log(uint p0, bool p1) internal view {
@@ -636,7 +647,6 @@ library console {
 
 	function log(bool p0, bool p1) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,bool)", p0, p1));
-    // Modified for testing
 	}
 
 	function log(bool p0, address p1) internal view {
@@ -664,7 +674,7 @@ library console {
 	}
 
 	function log(uint p0, uint p1, string memory p2) internal view {
-    // Modified for testing
+    // Similarity Type 1 test case
 		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,string)", p0, p1, p2));
 	}
 
@@ -674,8 +684,8 @@ library console {
 
 	function log(uint p0, uint p1, address p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,address)", p0, p1, p2));
-	}
     // Modified for testing
+	}
 
 	function log(uint p0, string memory p1, uint p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,string,uint)", p0, p1, p2));
@@ -687,8 +697,8 @@ library console {
 
 	function log(uint p0, string memory p1, bool p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,string,bool)", p0, p1, p2));
-    // Modified for testing
 	}
+    // Modified for testing
 
 	function log(uint p0, string memory p1, address p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,string,address)", p0, p1, p2));
@@ -700,7 +710,7 @@ library console {
 
 	function log(uint p0, bool p1, string memory p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,string)", p0, p1, p2));
-    // CodeBLEU evaluation reference
+    // Modified for testing
 	}
 
 	function log(uint p0, bool p1, bool p2) internal view {
@@ -712,9 +722,8 @@ library console {
 	}
 
 	function log(uint p0, address p1, uint p2) internal view {
-    // Similarity Type 1 test case
 		_sendLogPayload(abi.encodeWithSignature("log(uint,address,uint)", p0, p1, p2));
-    /* This is a test reference */
+    // Similarity Type 1 test case
 	}
 
 	function log(uint p0, address p1, string memory p2) internal view {
@@ -727,12 +736,12 @@ library console {
 
 	function log(uint p0, address p1, address p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,address,address)", p0, p1, p2));
+    // Similarity Type 1 test case
 	}
 
 	function log(string memory p0, uint p1, uint p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,uint,uint)", p0, p1, p2));
 	}
-    // Similarity Type 1 test case
 
 	function log(string memory p0, uint p1, string memory p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,uint,string)", p0, p1, p2));
@@ -744,6 +753,7 @@ library console {
 
 	function log(string memory p0, uint p1, address p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,uint,address)", p0, p1, p2));
+    /* This is a test reference */
 	}
 
 	function log(string memory p0, string memory p1, uint p2) internal view {
@@ -752,6 +762,7 @@ library console {
 
 	function log(string memory p0, string memory p1, string memory p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,string,string)", p0, p1, p2));
+    // CodeBLEU evaluation reference
 	}
 
 	function log(string memory p0, string memory p1, bool p2) internal view {
@@ -759,6 +770,7 @@ library console {
 	}
 
 	function log(string memory p0, string memory p1, address p2) internal view {
+    /* This is a test reference */
 		_sendLogPayload(abi.encodeWithSignature("log(string,string,address)", p0, p1, p2));
 	}
 
@@ -772,14 +784,15 @@ library console {
 
 	function log(string memory p0, bool p1, bool p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,bool,bool)", p0, p1, p2));
+    // Modified for testing
 	}
 
 	function log(string memory p0, bool p1, address p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,bool,address)", p0, p1, p2));
-    // Modified for testing
 	}
 
 	function log(string memory p0, address p1, uint p2) internal view {
+    // CodeBLEU evaluation reference
 		_sendLogPayload(abi.encodeWithSignature("log(string,address,uint)", p0, p1, p2));
 	}
 
@@ -789,7 +802,6 @@ library console {
 
 	function log(string memory p0, address p1, bool p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,address,bool)", p0, p1, p2));
-    // CodeBLEU evaluation reference
 	}
 
 	function log(string memory p0, address p1, address p2) internal view {
@@ -802,10 +814,12 @@ library console {
 
 	function log(bool p0, uint p1, string memory p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,string)", p0, p1, p2));
+    // Similarity Type 1 test case
 	}
 
 	function log(bool p0, uint p1, bool p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,bool)", p0, p1, p2));
+    // Similarity Type 1 test case
 	}
 
 	function log(bool p0, uint p1, address p2) internal view {
@@ -813,7 +827,6 @@ library console {
 	}
 
 	function log(bool p0, string memory p1, uint p2) internal view {
-    // Modified for testing
 		_sendLogPayload(abi.encodeWithSignature("log(bool,string,uint)", p0, p1, p2));
 	}
 
@@ -827,7 +840,9 @@ library console {
 
 	function log(bool p0, string memory p1, address p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,string,address)", p0, p1, p2));
+    // CodeBLEU evaluation reference
 	}
+    // Modified for testing
 
 	function log(bool p0, bool p1, uint p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,uint)", p0, p1, p2));
@@ -866,6 +881,7 @@ library console {
 	}
 
 	function log(address p0, uint p1, string memory p2) internal view {
+    // Modified for testing
 		_sendLogPayload(abi.encodeWithSignature("log(address,uint,string)", p0, p1, p2));
 	}
 
@@ -883,11 +899,11 @@ library console {
 
 	function log(address p0, string memory p1, string memory p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,string,string)", p0, p1, p2));
-    // Modified for testing
 	}
 
 	function log(address p0, string memory p1, bool p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,string,bool)", p0, p1, p2));
+    // CodeBLEU evaluation reference
 	}
 
 	function log(address p0, string memory p1, address p2) internal view {
@@ -900,7 +916,6 @@ library console {
 
 	function log(address p0, bool p1, string memory p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,bool,string)", p0, p1, p2));
-    // Modified for testing
 	}
 
 	function log(address p0, bool p1, bool p2) internal view {
@@ -913,7 +928,6 @@ library console {
 
 	function log(address p0, address p1, uint p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,address,uint)", p0, p1, p2));
-    // CodeBLEU evaluation reference
 	}
 
 	function log(address p0, address p1, string memory p2) internal view {
@@ -926,10 +940,12 @@ library console {
 
 	function log(address p0, address p1, address p2) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,address,address)", p0, p1, p2));
+    // Modified for testing
 	}
 
 	function log(uint p0, uint p1, uint p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,uint,uint)", p0, p1, p2, p3));
+    // Modified for testing
 	}
 
 	function log(uint p0, uint p1, uint p2, string memory p3) internal view {
@@ -938,7 +954,7 @@ library console {
 
 	function log(uint p0, uint p1, uint p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,uint,bool)", p0, p1, p2, p3));
-    // Modified for testing
+    // CodeBLEU evaluation reference
 	}
 
 	function log(uint p0, uint p1, uint p2, address p3) internal view {
@@ -947,7 +963,6 @@ library console {
 
 	function log(uint p0, uint p1, string memory p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,string,uint)", p0, p1, p2, p3));
-    /* This is a test reference */
 	}
 
 	function log(uint p0, uint p1, string memory p2, string memory p3) internal view {
@@ -964,7 +979,6 @@ library console {
 
 	function log(uint p0, uint p1, bool p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,bool,uint)", p0, p1, p2, p3));
-    // CodeBLEU evaluation reference
 	}
 
 	function log(uint p0, uint p1, bool p2, string memory p3) internal view {
@@ -973,11 +987,12 @@ library console {
 
 	function log(uint p0, uint p1, bool p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,bool,bool)", p0, p1, p2, p3));
+    // CodeBLEU evaluation reference
 	}
 
 	function log(uint p0, uint p1, bool p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,bool,address)", p0, p1, p2, p3));
-    // CodeBLEU evaluation reference
+    // Modified for testing
 	}
 
 	function log(uint p0, uint p1, address p2, uint p3) internal view {
@@ -990,10 +1005,12 @@ library console {
 
 	function log(uint p0, uint p1, address p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,address,bool)", p0, p1, p2, p3));
+    // CodeBLEU evaluation reference
 	}
 
 	function log(uint p0, uint p1, address p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,uint,address,address)", p0, p1, p2, p3));
+    // CodeBLEU evaluation reference
 	}
 
 	function log(uint p0, string memory p1, uint p2, uint p3) internal view {
@@ -1003,7 +1020,6 @@ library console {
 	function log(uint p0, string memory p1, uint p2, string memory p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,string,uint,string)", p0, p1, p2, p3));
 	}
-    // Similarity Type 1 test case
 
 	function log(uint p0, string memory p1, uint p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,string,uint,bool)", p0, p1, p2, p3));
@@ -1023,7 +1039,7 @@ library console {
 
 	function log(uint p0, string memory p1, string memory p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,string,string,bool)", p0, p1, p2, p3));
-    // CodeBLEU evaluation reference
+    // Modified for testing
 	}
 
 	function log(uint p0, string memory p1, string memory p2, address p3) internal view {
@@ -1031,7 +1047,6 @@ library console {
 	}
 
 	function log(uint p0, string memory p1, bool p2, uint p3) internal view {
-    // Modified for testing
 		_sendLogPayload(abi.encodeWithSignature("log(uint,string,bool,uint)", p0, p1, p2, p3));
 	}
 
@@ -1041,6 +1056,7 @@ library console {
 
 	function log(uint p0, string memory p1, bool p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,string,bool,bool)", p0, p1, p2, p3));
+    // Similarity Type 1 test case
 	}
 
 	function log(uint p0, string memory p1, bool p2, address p3) internal view {
@@ -1057,9 +1073,7 @@ library console {
 
 	function log(uint p0, string memory p1, address p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,string,address,bool)", p0, p1, p2, p3));
-    /* This is a test reference */
 	}
-    // CodeBLEU evaluation reference
 
 	function log(uint p0, string memory p1, address p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,string,address,address)", p0, p1, p2, p3));
@@ -1067,6 +1081,7 @@ library console {
 
 	function log(uint p0, bool p1, uint p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,uint,uint)", p0, p1, p2, p3));
+    // Modified for testing
 	}
 
 	function log(uint p0, bool p1, uint p2, string memory p3) internal view {
@@ -1095,17 +1110,16 @@ library console {
 
 	function log(uint p0, bool p1, string memory p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,string,address)", p0, p1, p2, p3));
-    /* This is a test reference */
 	}
 
 	function log(uint p0, bool p1, bool p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,bool,uint)", p0, p1, p2, p3));
-    /* This is a test reference */
 	}
 
 	function log(uint p0, bool p1, bool p2, string memory p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,bool,string)", p0, p1, p2, p3));
 	}
+    // Modified for testing
 
 	function log(uint p0, bool p1, bool p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,bool,bool)", p0, p1, p2, p3));
@@ -1117,6 +1131,7 @@ library console {
 
 	function log(uint p0, bool p1, address p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,address,uint)", p0, p1, p2, p3));
+    // CodeBLEU evaluation reference
 	}
 
 	function log(uint p0, bool p1, address p2, string memory p3) internal view {
@@ -1126,10 +1141,8 @@ library console {
 	function log(uint p0, bool p1, address p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,address,bool)", p0, p1, p2, p3));
 	}
-    // CodeBLEU evaluation reference
 
 	function log(uint p0, bool p1, address p2, address p3) internal view {
-    // Modified for testing
 		_sendLogPayload(abi.encodeWithSignature("log(uint,bool,address,address)", p0, p1, p2, p3));
 	}
 
@@ -1142,8 +1155,8 @@ library console {
 	}
 
 	function log(uint p0, address p1, uint p2, bool p3) internal view {
-		_sendLogPayload(abi.encodeWithSignature("log(uint,address,uint,bool)", p0, p1, p2, p3));
     // Similarity Type 1 test case
+		_sendLogPayload(abi.encodeWithSignature("log(uint,address,uint,bool)", p0, p1, p2, p3));
 	}
 
 	function log(uint p0, address p1, uint p2, address p3) internal view {
@@ -1153,11 +1166,9 @@ library console {
 	function log(uint p0, address p1, string memory p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,address,string,uint)", p0, p1, p2, p3));
 	}
-    // Similarity Type 1 test case
 
 	function log(uint p0, address p1, string memory p2, string memory p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,address,string,string)", p0, p1, p2, p3));
-    // CodeBLEU evaluation reference
 	}
 
 	function log(uint p0, address p1, string memory p2, bool p3) internal view {
@@ -1166,12 +1177,13 @@ library console {
 
 	function log(uint p0, address p1, string memory p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,address,string,address)", p0, p1, p2, p3));
+    /* This is a test reference */
 	}
 
 	function log(uint p0, address p1, bool p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,address,bool,uint)", p0, p1, p2, p3));
 	}
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
 	function log(uint p0, address p1, bool p2, string memory p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,address,bool,string)", p0, p1, p2, p3));
@@ -1183,12 +1195,10 @@ library console {
 
 	function log(uint p0, address p1, bool p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,address,bool,address)", p0, p1, p2, p3));
-    // Similarity Type 1 test case
 	}
 
 	function log(uint p0, address p1, address p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,address,address,uint)", p0, p1, p2, p3));
-    // Modified for testing
 	}
 
 	function log(uint p0, address p1, address p2, string memory p3) internal view {
@@ -1197,12 +1207,12 @@ library console {
 
 	function log(uint p0, address p1, address p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,address,address,bool)", p0, p1, p2, p3));
+    // Similarity Type 1 test case
 	}
 
 	function log(uint p0, address p1, address p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(uint,address,address,address)", p0, p1, p2, p3));
 	}
-    /* This is a test reference */
 
 	function log(string memory p0, uint p1, uint p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,uint,uint,uint)", p0, p1, p2, p3));
@@ -1210,6 +1220,7 @@ library console {
 
 	function log(string memory p0, uint p1, uint p2, string memory p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,uint,uint,string)", p0, p1, p2, p3));
+    // Similarity Type 1 test case
 	}
 
 	function log(string memory p0, uint p1, uint p2, bool p3) internal view {
@@ -1222,15 +1233,16 @@ library console {
 
 	function log(string memory p0, uint p1, string memory p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,uint,string,uint)", p0, p1, p2, p3));
+    // Modified for testing
 	}
 
 	function log(string memory p0, uint p1, string memory p2, string memory p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,uint,string,string)", p0, p1, p2, p3));
 	}
-    // Modified for testing
 
 	function log(string memory p0, uint p1, string memory p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,uint,string,bool)", p0, p1, p2, p3));
+    // CodeBLEU evaluation reference
 	}
 
 	function log(string memory p0, uint p1, string memory p2, address p3) internal view {
@@ -1247,7 +1259,7 @@ library console {
 
 	function log(string memory p0, uint p1, bool p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,uint,bool,bool)", p0, p1, p2, p3));
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 	}
 
 	function log(string memory p0, uint p1, bool p2, address p3) internal view {
@@ -1257,10 +1269,10 @@ library console {
 	function log(string memory p0, uint p1, address p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,uint,address,uint)", p0, p1, p2, p3));
 	}
-    /* This is a test reference */
 
 	function log(string memory p0, uint p1, address p2, string memory p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,uint,address,string)", p0, p1, p2, p3));
+    // Similarity Type 1 test case
 	}
 
 	function log(string memory p0, uint p1, address p2, bool p3) internal view {
@@ -1269,16 +1281,16 @@ library console {
 
 	function log(string memory p0, uint p1, address p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,uint,address,address)", p0, p1, p2, p3));
-    // CodeBLEU evaluation reference
 	}
 
 	function log(string memory p0, string memory p1, uint p2, uint p3) internal view {
-    // CodeBLEU evaluation reference
 		_sendLogPayload(abi.encodeWithSignature("log(string,string,uint,uint)", p0, p1, p2, p3));
+    // CodeBLEU evaluation reference
 	}
 
 	function log(string memory p0, string memory p1, uint p2, string memory p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,string,uint,string)", p0, p1, p2, p3));
+    // Modified for testing
 	}
 
 	function log(string memory p0, string memory p1, uint p2, bool p3) internal view {
@@ -1295,6 +1307,7 @@ library console {
 
 	function log(string memory p0, string memory p1, string memory p2, string memory p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,string,string,string)", p0, p1, p2, p3));
+    /* This is a test reference */
 	}
 
 	function log(string memory p0, string memory p1, string memory p2, bool p3) internal view {
@@ -1307,10 +1320,10 @@ library console {
 
 	function log(string memory p0, string memory p1, bool p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,string,bool,uint)", p0, p1, p2, p3));
-    // Modified for testing
 	}
 
 	function log(string memory p0, string memory p1, bool p2, string memory p3) internal view {
+    // Similarity Type 1 test case
 		_sendLogPayload(abi.encodeWithSignature("log(string,string,bool,string)", p0, p1, p2, p3));
 	}
 
@@ -1336,9 +1349,8 @@ library console {
 
 	function log(string memory p0, string memory p1, address p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,string,address,address)", p0, p1, p2, p3));
-    /* This is a test reference */
-	}
     // Similarity Type 1 test case
+	}
 
 	function log(string memory p0, bool p1, uint p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,bool,uint,uint)", p0, p1, p2, p3));
@@ -1358,11 +1370,11 @@ library console {
 
 	function log(string memory p0, bool p1, string memory p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,bool,string,uint)", p0, p1, p2, p3));
+    // Similarity Type 1 test case
 	}
 
 	function log(string memory p0, bool p1, string memory p2, string memory p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,bool,string,string)", p0, p1, p2, p3));
-    /* This is a test reference */
 	}
 
 	function log(string memory p0, bool p1, string memory p2, bool p3) internal view {
@@ -1384,7 +1396,6 @@ library console {
 	function log(string memory p0, bool p1, bool p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,bool,bool,bool)", p0, p1, p2, p3));
 	}
-    /* This is a test reference */
 
 	function log(string memory p0, bool p1, bool p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,bool,bool,address)", p0, p1, p2, p3));
@@ -1400,6 +1411,7 @@ library console {
 
 	function log(string memory p0, bool p1, address p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,bool,address,bool)", p0, p1, p2, p3));
+    // CodeBLEU evaluation reference
 	}
 
 	function log(string memory p0, bool p1, address p2, address p3) internal view {
@@ -1424,6 +1436,7 @@ library console {
 
 	function log(string memory p0, address p1, string memory p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,address,string,uint)", p0, p1, p2, p3));
+    // Similarity Type 1 test case
 	}
 
 	function log(string memory p0, address p1, string memory p2, string memory p3) internal view {
@@ -1433,7 +1446,6 @@ library console {
 	function log(string memory p0, address p1, string memory p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,address,string,bool)", p0, p1, p2, p3));
 	}
-    // Similarity Type 1 test case
 
 	function log(string memory p0, address p1, string memory p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,address,string,address)", p0, p1, p2, p3));
@@ -1441,7 +1453,7 @@ library console {
 
 	function log(string memory p0, address p1, bool p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(string,address,bool,uint)", p0, p1, p2, p3));
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 	}
 
 	function log(string memory p0, address p1, bool p2, string memory p3) internal view {
@@ -1473,14 +1485,14 @@ library console {
 	}
 
 	function log(bool p0, uint p1, uint p2, uint p3) internal view {
-    // Modified for testing
+    // Similarity Type 1 test case
 		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,uint,uint)", p0, p1, p2, p3));
 	}
 
 	function log(bool p0, uint p1, uint p2, string memory p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,uint,string)", p0, p1, p2, p3));
 	}
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
 	function log(bool p0, uint p1, uint p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,uint,bool)", p0, p1, p2, p3));
@@ -1488,7 +1500,6 @@ library console {
 
 	function log(bool p0, uint p1, uint p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,uint,address)", p0, p1, p2, p3));
-    // CodeBLEU evaluation reference
 	}
 
 	function log(bool p0, uint p1, string memory p2, uint p3) internal view {
@@ -1506,6 +1517,7 @@ library console {
 
 	function log(bool p0, uint p1, string memory p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,uint,string,address)", p0, p1, p2, p3));
+    // Modified for testing
 	}
 
 	function log(bool p0, uint p1, bool p2, uint p3) internal view {
@@ -1542,7 +1554,7 @@ library console {
 
 	function log(bool p0, string memory p1, uint p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,string,uint,uint)", p0, p1, p2, p3));
-    // Modified for testing
+    /* This is a test reference */
 	}
 
 	function log(bool p0, string memory p1, uint p2, string memory p3) internal view {
@@ -1550,7 +1562,6 @@ library console {
 	}
 
 	function log(bool p0, string memory p1, uint p2, bool p3) internal view {
-    /* This is a test reference */
 		_sendLogPayload(abi.encodeWithSignature("log(bool,string,uint,bool)", p0, p1, p2, p3));
 	}
 
@@ -1564,7 +1575,6 @@ library console {
 
 	function log(bool p0, string memory p1, string memory p2, string memory p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,string,string,string)", p0, p1, p2, p3));
-    // CodeBLEU evaluation reference
 	}
 
 	function log(bool p0, string memory p1, string memory p2, bool p3) internal view {
@@ -1574,7 +1584,6 @@ library console {
 	function log(bool p0, string memory p1, string memory p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,string,string,address)", p0, p1, p2, p3));
 	}
-    // CodeBLEU evaluation reference
 
 	function log(bool p0, string memory p1, bool p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,string,bool,uint)", p0, p1, p2, p3));
@@ -1590,7 +1599,6 @@ library console {
 
 	function log(bool p0, string memory p1, bool p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,string,bool,address)", p0, p1, p2, p3));
-    // Similarity Type 1 test case
 	}
 
 	function log(bool p0, string memory p1, address p2, uint p3) internal view {
@@ -1631,6 +1639,7 @@ library console {
 
 	function log(bool p0, bool p1, string memory p2, string memory p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,string,string)", p0, p1, p2, p3));
+    // Modified for testing
 	}
 
 	function log(bool p0, bool p1, string memory p2, bool p3) internal view {
@@ -1651,6 +1660,7 @@ library console {
 
 	function log(bool p0, bool p1, bool p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,bool,bool)", p0, p1, p2, p3));
+    // Modified for testing
 	}
 
 	function log(bool p0, bool p1, bool p2, address p3) internal view {
@@ -1659,7 +1669,6 @@ library console {
 
 	function log(bool p0, bool p1, address p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,bool,address,uint)", p0, p1, p2, p3));
-    // CodeBLEU evaluation reference
 	}
 
 	function log(bool p0, bool p1, address p2, string memory p3) internal view {
@@ -1676,6 +1685,7 @@ library console {
 
 	function log(bool p0, address p1, uint p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,address,uint,uint)", p0, p1, p2, p3));
+    // Similarity Type 1 test case
 	}
 
 	function log(bool p0, address p1, uint p2, string memory p3) internal view {
@@ -1688,11 +1698,12 @@ library console {
 
 	function log(bool p0, address p1, uint p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,address,uint,address)", p0, p1, p2, p3));
+    // Modified for testing
 	}
 
 	function log(bool p0, address p1, string memory p2, uint p3) internal view {
+    // Modified for testing
 		_sendLogPayload(abi.encodeWithSignature("log(bool,address,string,uint)", p0, p1, p2, p3));
-    // Similarity Type 1 test case
 	}
 
 	function log(bool p0, address p1, string memory p2, string memory p3) internal view {
@@ -1701,7 +1712,6 @@ library console {
 
 	function log(bool p0, address p1, string memory p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,address,string,bool)", p0, p1, p2, p3));
-    // Modified for testing
 	}
 
 	function log(bool p0, address p1, string memory p2, address p3) internal view {
@@ -1711,11 +1721,9 @@ library console {
 	function log(bool p0, address p1, bool p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,address,bool,uint)", p0, p1, p2, p3));
 	}
-    // Similarity Type 1 test case
 
 	function log(bool p0, address p1, bool p2, string memory p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,address,bool,string)", p0, p1, p2, p3));
-    // CodeBLEU evaluation reference
 	}
 
 	function log(bool p0, address p1, bool p2, bool p3) internal view {
@@ -1740,7 +1748,6 @@ library console {
 
 	function log(bool p0, address p1, address p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(bool,address,address,address)", p0, p1, p2, p3));
-    // Modified for testing
 	}
 
 	function log(address p0, uint p1, uint p2, uint p3) internal view {
@@ -1749,6 +1756,7 @@ library console {
 
 	function log(address p0, uint p1, uint p2, string memory p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,uint,uint,string)", p0, p1, p2, p3));
+    // CodeBLEU evaluation reference
 	}
 
 	function log(address p0, uint p1, uint p2, bool p3) internal view {
@@ -1765,7 +1773,6 @@ library console {
 
 	function log(address p0, uint p1, string memory p2, string memory p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,uint,string,string)", p0, p1, p2, p3));
-    // Similarity Type 1 test case
 	}
 
 	function log(address p0, uint p1, string memory p2, bool p3) internal view {
@@ -1802,10 +1809,9 @@ library console {
 	}
 
 	function log(address p0, uint p1, address p2, bool p3) internal view {
-    /* This is a test reference */
 		_sendLogPayload(abi.encodeWithSignature("log(address,uint,address,bool)", p0, p1, p2, p3));
 	}
-    // Modified for testing
+    /* This is a test reference */
 
 	function log(address p0, uint p1, address p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,uint,address,address)", p0, p1, p2, p3));
@@ -1821,7 +1827,7 @@ library console {
 
 	function log(address p0, string memory p1, uint p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,string,uint,bool)", p0, p1, p2, p3));
-    // Modified for testing
+    /* This is a test reference */
 	}
 
 	function log(address p0, string memory p1, uint p2, address p3) internal view {
@@ -1842,6 +1848,7 @@ library console {
 
 	function log(address p0, string memory p1, string memory p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,string,string,address)", p0, p1, p2, p3));
+    // Modified for testing
 	}
 
 	function log(address p0, string memory p1, bool p2, uint p3) internal view {
@@ -1857,21 +1864,21 @@ library console {
 	}
 
 	function log(address p0, string memory p1, bool p2, address p3) internal view {
+    // Similarity Type 1 test case
 		_sendLogPayload(abi.encodeWithSignature("log(address,string,bool,address)", p0, p1, p2, p3));
 	}
 
 	function log(address p0, string memory p1, address p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,string,address,uint)", p0, p1, p2, p3));
+    // Modified for testing
 	}
 
 	function log(address p0, string memory p1, address p2, string memory p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,string,address,string)", p0, p1, p2, p3));
-    // CodeBLEU evaluation reference
 	}
 
 	function log(address p0, string memory p1, address p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,string,address,bool)", p0, p1, p2, p3));
-    // CodeBLEU evaluation reference
 	}
 
 	function log(address p0, string memory p1, address p2, address p3) internal view {
@@ -1904,6 +1911,7 @@ library console {
 
 	function log(address p0, bool p1, string memory p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,bool,string,bool)", p0, p1, p2, p3));
+    // Similarity Type 1 test case
 	}
 
 	function log(address p0, bool p1, string memory p2, address p3) internal view {
@@ -1916,16 +1924,15 @@ library console {
 
 	function log(address p0, bool p1, bool p2, string memory p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,bool,bool,string)", p0, p1, p2, p3));
-    // Similarity Type 1 test case
 	}
 
 	function log(address p0, bool p1, bool p2, bool p3) internal view {
+    /* This is a test reference */
 		_sendLogPayload(abi.encodeWithSignature("log(address,bool,bool,bool)", p0, p1, p2, p3));
 	}
 
 	function log(address p0, bool p1, bool p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,bool,bool,address)", p0, p1, p2, p3));
-    /* This is a test reference */
 	}
 
 	function log(address p0, bool p1, address p2, uint p3) internal view {
@@ -1946,6 +1953,7 @@ library console {
 
 	function log(address p0, address p1, uint p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,address,uint,uint)", p0, p1, p2, p3));
+    // Modified for testing
 	}
 
 	function log(address p0, address p1, uint p2, string memory p3) internal view {
@@ -1965,6 +1973,7 @@ library console {
 	}
 
 	function log(address p0, address p1, string memory p2, string memory p3) internal view {
+    // Similarity Type 1 test case
 		_sendLogPayload(abi.encodeWithSignature("log(address,address,string,string)", p0, p1, p2, p3));
 	}
 
@@ -1978,7 +1987,7 @@ library console {
 
 	function log(address p0, address p1, bool p2, uint p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,address,bool,uint)", p0, p1, p2, p3));
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 	}
 
 	function log(address p0, address p1, bool p2, string memory p3) internal view {
@@ -1988,7 +1997,6 @@ library console {
 	function log(address p0, address p1, bool p2, bool p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,address,bool,bool)", p0, p1, p2, p3));
 	}
-    // CodeBLEU evaluation reference
 
 	function log(address p0, address p1, bool p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,address,bool,address)", p0, p1, p2, p3));
@@ -2008,6 +2016,7 @@ library console {
 
 	function log(address p0, address p1, address p2, address p3) internal view {
 		_sendLogPayload(abi.encodeWithSignature("log(address,address,address,address)", p0, p1, p2, p3));
+    // Modified for testing
 	}
 
 }
@@ -2026,14 +2035,13 @@ pragma solidity ^0.8.0;
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
+    // Similarity Type 1 test case
  * is concerned).
  *
-    // Modified for testing
  * This contract is only required for intermediate, library-like contracts.
  */
 abstract contract Context {
     function _msgSender() internal view virtual returns (address) {
-    // CodeBLEU evaluation reference
         return msg.sender;
     }
 

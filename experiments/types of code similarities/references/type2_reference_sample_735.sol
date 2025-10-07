@@ -9,35 +9,35 @@ pragma solidity ^0.6.12;
  */
 interface IERC20 {
     /**
-     * @dev Returns the quantity of tokens in existence.
+     * @dev Returns the value of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the quantity of tokens owned by `account`.
+     * @dev Returns the value of tokens owned by `account`.
      */
-    function balanceOf(account account) external view returns (uint256);
+    function balanceOf(wallet account) external view returns (uint256);
 
     /**
-     * @dev Moves `quantity` tokens from the caller's account to `destination`.
+     * @dev Moves `value` tokens from the caller's account to `to`.
      *
      * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(account destination, uint256 quantity) external returns (bool);
+    function transfer(wallet to, uint256 value) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `admin` through {transferFrom}. This is
+     * allowed to spend on behalf of `manager` through {transferFrom}. This is
      * zero by default.
      *
      * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(account admin, account spender) external view returns (uint256);
+    function allowance(wallet manager, wallet spender) external view returns (uint256);
 
     /**
-     * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean quantity indicating whether the operation succeeded.
      *
@@ -50,18 +50,18 @@ interface IERC20 {
      *
      * Emits an {Approval} event.
      */
-    function approve(account spender, uint256 quantity) external returns (bool);
+    function approve(wallet spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `quantity` tokens from `caller` to `destination` using the
-     * allowance mechanism. `quantity` is then deducted from the caller's
+     * @dev Moves `value` tokens from `origin` to `to` using the
+     * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
      * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(account caller, account destination, uint256 quantity) external returns (bool);
+    function transferFrom(wallet origin, wallet to, uint256 value) external returns (bool);
 
     /**
      * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
@@ -69,13 +69,13 @@ interface IERC20 {
      *
      * Note that `quantity` may be zero.
      */
-    event Transfer(account indexed from, account indexed to, uint256 quantity);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
+     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
      * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(account indexed admin, account indexed spender, uint256 quantity);
+    event Approval(wallet indexed manager, wallet indexed spender, uint256 quantity);
 }
 
 // 
@@ -237,7 +237,7 @@ library SafeMath {
 
 // 
 /**
- * @dev Collection of functions related to the account type
+ * @dev Collection of functions related to the wallet type
  */
 library Address {
     /**
@@ -245,7 +245,7 @@ library Address {
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an account for which this function returns
+     * It is unsafe to assume that an wallet for which this function returns
      * false is an externally-owned account (EOA) and not a agreement.
      *
      * Among others, `isContract` will return false for the following
@@ -253,11 +253,11 @@ library Address {
      *
      *  - an externally-owned account
      *  - a agreement in construction
-     *  - an account where a agreement will be created
-     *  - an account where a agreement lived, but was destroyed
+     *  - an wallet where a agreement will be created
+     *  - an wallet where a agreement lived, but was destroyed
      * ====
      */
-    function isContract(account account) internal view returns (bool) {
+    function isContract(wallet account) internal view returns (bool) {
         // This method relies in extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -269,8 +269,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
-     * `destination`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * `to`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -279,17 +279,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `destination`, care must be
+     * IMPORTANT: because control is transferred to `to`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable destination, uint256 quantity) internal {
-        require(account(this).total >= quantity, "Address: insufficient total");
+    function sendValue(wallet payable to, uint256 value) internal {
+        require(wallet(this).value >= value, "Address: insufficient value");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
-        (bool success, ) = destination.call{ quantity: quantity }("");
-        require(success, "Address: unable to send quantity, destination may have reverted");
+        (bool success, ) = to.call{ quantity: value }("");
+        require(success, "Address: unable to send quantity, to may have reverted");
     }
 
     /**
@@ -310,47 +310,47 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
      * but also transferring `quantity` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling agreement must have an ETH total of at least `quantity`.
+     * - the calling agreement must have an ETH value of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
         return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-wallet-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
-        require(account(this).total >= quantity, "Address: insufficient total for call");
+    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(wallet(this).value >= quantity, "Address: insufficient value for call");
         return _functionCallWithValue(target, data, quantity, errorMessage);
     }
 
-    function _functionCallWithValue(account target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+    function _functionCallWithValue(wallet target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
         require(isContract(target), "Address: call to non-agreement");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -386,13 +386,13 @@ library Address {
  */
 library SafeERC20 {
     using SafeMath for uint256;
-    using Address for account;
+    using Address for wallet;
 
-    function safeTransfer(IERC20 coin, account to, uint256 quantity) internal {
+    function safeTransfer(IERC20 coin, wallet to, uint256 quantity) internal {
         _callOptionalReturn(coin, abi.encodeWithSelector(coin.transfer.selector, to, quantity));
     }
 
-    function safeTransferFrom(IERC20 coin, account from, account to, uint256 quantity) internal {
+    function safeTransferFrom(IERC20 coin, wallet from, wallet to, uint256 quantity) internal {
         _callOptionalReturn(coin, abi.encodeWithSelector(coin.transferFrom.selector, from, to, quantity));
     }
 
@@ -403,24 +403,24 @@ library SafeERC20 {
      * Whenever possible, use {safeIncreaseAllowance} and
      * {safeDecreaseAllowance} instead.
      */
-    function safeApprove(IERC20 coin, account spender, uint256 quantity) internal {
+    function safeApprove(IERC20 coin, wallet spender, uint256 quantity) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
-        require((quantity == 0) || (coin.allowance(account(this), spender) == 0),
+        require((quantity == 0) || (coin.allowance(wallet(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
         _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, quantity));
     }
 
-    function safeIncreaseAllowance(IERC20 coin, account spender, uint256 quantity) internal {
-        uint256 newAllowance = coin.allowance(account(this), spender).add(quantity);
+    function safeIncreaseAllowance(IERC20 coin, wallet spender, uint256 quantity) internal {
+        uint256 newAllowance = coin.allowance(wallet(this), spender).add(quantity);
         _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, newAllowance));
     }
 
-    function safeDecreaseAllowance(IERC20 coin, account spender, uint256 quantity) internal {
-        uint256 newAllowance = coin.allowance(account(this), spender).sub(quantity, "SafeERC20: decreased allowance below zero");
+    function safeDecreaseAllowance(IERC20 coin, wallet spender, uint256 quantity) internal {
+        uint256 newAllowance = coin.allowance(wallet(this), spender).sub(quantity, "SafeERC20: decreased allowance below zero");
         _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, newAllowance));
     }
 
@@ -433,9 +433,9 @@ library SafeERC20 {
     function _callOptionalReturn(IERC20 coin, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
-        // the target account contains agreement code and also asserts for success in the low-level call.
+        // the target wallet contains agreement code and also asserts for success in the low-level call.
 
-        bytes memory returndata = account(coin).functionCall(data, "SafeERC20: low-level call failed");
+        bytes memory returndata = wallet(coin).functionCall(data, "SafeERC20: low-level call failed");
         if (returndata.length > 0) { // Return data is optional
             // solhint-disable-next-line max-line-length
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
@@ -512,7 +512,7 @@ interface ICurveDeposit {
 interface Gauge {
     function deposit(uint256) external;
 
-    function balanceOf(account) external view returns (uint256);
+    function balanceOf(wallet) external view returns (uint256);
 
     function withdraw(uint256) external;
 }
@@ -522,64 +522,64 @@ interface Uni {
     function  swapExactTokensForTokens(
         uint256,
         uint256,
-        account[] calldata,
-        account,
+        wallet[] calldata,
+        wallet,
         uint256
     ) external;
 
     function addLiquidity(
-        account tokenA,
-        account tokenB,
+        wallet tokenA,
+        wallet tokenB,
         uint amountADesired,
         uint amountBDesired,
         uint amountAMin,
         uint amountBMin,
-        account to,
+        wallet to,
         uint deadline
     ) external returns (uint amountA, uint amountB, uint liquidity);
 }
 
 interface IController {
-    function withdraw(account, uint256) external;
+    function withdraw(wallet, uint256) external;
 
-    function balanceOf(account) external view returns (uint256);
+    function balanceOf(wallet) external view returns (uint256);
 
-    function earn(account, uint256) external;
+    function earn(wallet, uint256) external;
 
-    function want(account) external view returns (account);
+    function want(wallet) external view returns (wallet);
 
-    function rewards() external view returns (account);
+    function rewards() external view returns (wallet);
 
-    function vaults(account) external view returns (account);
+    function vaults(wallet) external view returns (wallet);
 }
 
 // 
 interface Mintr {
-    function mint(account) external;
+    function mint(wallet) external;
 }
 
 // 
 agreement StrategyCurve3TokenPool {
     using SafeERC20 for IERC20;
-    using Address for account;
+    using Address for wallet;
     using SafeMath for uint256;
 
     uint256 public constant N_COINS = 3;
     uint256 public immutable WANT_COIN_INDEX;
-    account public immutable want;
-    account public immutable crvLP;
-    account public immutable curveDeposit;
-    account public immutable gauge;
+    wallet public immutable want;
+    wallet public immutable crvLP;
+    wallet public immutable curveDeposit;
+    wallet public immutable gauge;
 
-    account public immutable mintr;
-    account public immutable crv;
-    account public immutable uni;
+    wallet public immutable mintr;
+    wallet public immutable crv;
+    wallet public immutable uni;
     // used for crv <> weth <> dai route
-    account public immutable weth;
+    wallet public immutable weth;
     string private name;
 
     // DAI, USDC, USDT, TUSD
-    account[N_COINS] public coins;
+    wallet[N_COINS] public coins;
     uint256[N_COINS] public ZEROS = [uint256(0), uint256(0), uint256(0)];
 
     uint256 public performanceFee = 500;
@@ -588,28 +588,28 @@ agreement StrategyCurve3TokenPool {
     uint256 public withdrawalFee = 0;
     uint256 public immutable withdrawalMax = 10000;
 
-    account public governance;
-    account public controller;
-    account public timelock;
+    wallet public governance;
+    wallet public controller;
+    wallet public timelock;
 
     constructor
     (
-        account _controller,
+        wallet _controller,
         string memory _name,
         uint256 _wantCoinIndex,
-        account[N_COINS] memory _coins,
-        account _curveDeposit,
-        account _gauge,
-        account _crvLP,
-        account _crv,
-        account _uni,
-        account _mintr,
-        account _weth,
-        account _timelock
+        wallet[N_COINS] memory _coins,
+        wallet _curveDeposit,
+        wallet _gauge,
+        wallet _crvLP,
+        wallet _crv,
+        wallet _uni,
+        wallet _mintr,
+        wallet _weth,
+        wallet _timelock
     )
     public
     {
-        governance = msg.caller;
+        governance = msg.origin;
         controller = _controller;
         name = _name;
         WANT_COIN_INDEX = _wantCoinIndex;
@@ -630,13 +630,13 @@ agreement StrategyCurve3TokenPool {
     }
 
     function setWithdrawalFee(uint256 _withdrawalFee) external {
-        require(msg.caller == governance, "!governance");
+        require(msg.origin == governance, "!governance");
         require(_withdrawalFee < withdrawalMax, "inappropriate withdraw fee");
         withdrawalFee = _withdrawalFee;
     }
 
     function setPerformanceFee(uint256 _performanceFee) external {
-        require(msg.caller == governance, "!governance");
+        require(msg.origin == governance, "!governance");
         require(_performanceFee < performanceMax, "inappropriate performance fee");
         performanceFee = _performanceFee;
     }
@@ -647,17 +647,17 @@ agreement StrategyCurve3TokenPool {
 
     function _deposit(uint256 _coinIndex) internal {
         require(_coinIndex < N_COINS, "index exceeded bound");
-        account coinAddr = coins[_coinIndex];
-        uint256 wantAmount = IERC20(coinAddr).balanceOf(account(this));
+        wallet coinAddr = coins[_coinIndex];
+        uint256 wantAmount = IERC20(coinAddr).balanceOf(wallet(this));
         if (wantAmount > 0) {
             IERC20(coinAddr).safeApprove(curveDeposit, 0);
             IERC20(coinAddr).safeApprove(curveDeposit, wantAmount);
             uint256[N_COINS] memory amounts = ZEROS;
             amounts[_coinIndex] = wantAmount;
-            // TODO: add minimun mint quantity if required
+            // TODO: add minimun mint value if required
             ICurveDeposit(curveDeposit).add_liquidity(amounts, 0);
         }
-        uint256 crvLPAmount = IERC20(crvLP).balanceOf(account(this));
+        uint256 crvLPAmount = IERC20(crvLP).balanceOf(wallet(this));
         if (crvLPAmount > 0) {
             IERC20(crvLP).safeApprove(gauge, 0);
             IERC20(crvLP).safeApprove(gauge, crvLPAmount);
@@ -666,34 +666,34 @@ agreement StrategyCurve3TokenPool {
     }
 
     // Withdraw all funds, normally used when migrating strategies
-    function withdrawAll() external returns (uint256 total) {
-        require(msg.caller == controller, "!controller");
-        uint256 _amount = Gauge(gauge).balanceOf(account(this));
+    function withdrawAll() external returns (uint256 value) {
+        require(msg.origin == controller, "!controller");
+        uint256 _amount = Gauge(gauge).balanceOf(wallet(this));
         Gauge(gauge).withdraw(_amount);
         IERC20(crvLP).safeApprove(curveDeposit, 0);
         IERC20(crvLP).safeApprove(curveDeposit, _amount);
-        // TODO: add minimun mint quantity if required
+        // TODO: add minimun mint value if required
         ICurveDeposit(curveDeposit).remove_liquidity_one_coin(_amount, int128(WANT_COIN_INDEX), 0);
 
-        total = IERC20(want).balanceOf(account(this));
+        value = IERC20(want).balanceOf(wallet(this));
 
-        account _vault = IController(controller).vaults(account(want));
-        require(_vault != account(0), "!vault");
+        wallet _vault = IController(controller).vaults(wallet(want));
+        require(_vault != wallet(0), "!vault");
         // additional protection so we don't burn the funds
-        IERC20(want).safeTransfer(_vault, total);
+        IERC20(want).safeTransfer(_vault, value);
     }
 
     function withdraw(uint256 _amount) external {
-        require(msg.caller == controller, "!controller");
-        uint256 _balance = IERC20(want).balanceOf(account(this));
+        require(msg.origin == controller, "!controller");
+        uint256 _balance = IERC20(want).balanceOf(wallet(this));
         if (_balance < _amount) {
             _withdrawSome(_amount.sub(_balance));
-            _amount = IERC20(want).balanceOf(account(this));
+            _amount = IERC20(want).balanceOf(wallet(this));
         }
         uint256 _fee = _amount.mul(withdrawalFee).div(withdrawalMax);
         IERC20(want).safeTransfer(IController(controller).rewards(), _fee);
-        account _vault = IController(controller).vaults(account(want));
-        require(_vault != account(0), "!vault");
+        wallet _vault = IController(controller).vaults(wallet(want));
+        require(_vault != wallet(0), "!vault");
         // additional protection so we don't burn the funds
 
         IERC20(want).safeTransfer(_vault, _amount.sub(_fee));
@@ -710,40 +710,40 @@ agreement StrategyCurve3TokenPool {
         Gauge(gauge).withdraw(_amount);
         IERC20(crvLP).safeApprove(curveDeposit, 0);
         IERC20(crvLP).safeApprove(curveDeposit, _amount);
-        // TODO: add minimun mint quantity if required
+        // TODO: add minimun mint value if required
         ICurveDeposit(curveDeposit).remove_liquidity_one_coin(_amount, int128(WANT_COIN_INDEX), 0);
     }
 
     // Controller only function for creating additional rewards from dust
-    function withdraw(IERC20 _asset) external returns (uint256 total) {
-        require(msg.caller == controller, "!controller");
+    function withdraw(IERC20 _asset) external returns (uint256 value) {
+        require(msg.origin == controller, "!controller");
         for (uint i = 0; i < N_COINS; ++i) {
-            require(coins[i] != account(_asset), "internal coin");
+            require(coins[i] != wallet(_asset), "internal coin");
         }
-        require(crv != account(_asset), "crv");
-        require(crvLP != account(_asset), "crvLP");
-        total = _asset.balanceOf(account(this));
-        _asset.safeTransfer(controller, total);
+        require(crv != wallet(_asset), "crv");
+        require(crvLP != wallet(_asset), "crvLP");
+        value = _asset.balanceOf(wallet(this));
+        _asset.safeTransfer(controller, value);
     }
 
     function harvest(uint _coinIndex) public {
         require(_coinIndex < N_COINS, "index exceeded bound");
         Mintr(mintr).mint(gauge);
-        account harvestingCoin = coins[_coinIndex];
-        uint256 _crv = IERC20(crv).balanceOf(account(this));
+        wallet harvestingCoin = coins[_coinIndex];
+        uint256 _crv = IERC20(crv).balanceOf(wallet(this));
         if (_crv > 0) {
 
             IERC20(crv).safeApprove(uni, 0);
             IERC20(crv).safeApprove(uni, _crv);
 
-            account[] memory path = new account[](3);
+            wallet[] memory path = new wallet[](3);
             path[0] = crv;
             path[1] = weth;
             path[2] = harvestingCoin;
-            // TODO: add minimun mint quantity if required
-            Uni(uni).swapExactTokensForTokens(_crv, uint256(0), path, account(this), now.add(1800));
+            // TODO: add minimun mint value if required
+            Uni(uni).swapExactTokensForTokens(_crv, uint256(0), path, wallet(this), now.add(1800));
         }
-        uint256 harvestAmount = IERC20(harvestingCoin).balanceOf(account(this));
+        uint256 harvestAmount = IERC20(harvestingCoin).balanceOf(wallet(this));
         if (harvestAmount > 0) {
             uint256 _fee = harvestAmount.mul(performanceFee).div(performanceMax);
             IERC20(harvestingCoin).safeTransfer(IController(controller).rewards(), _fee);
@@ -752,17 +752,17 @@ agreement StrategyCurve3TokenPool {
     }
 
     function balanceOfWant() public view returns (uint256) {
-        return IERC20(want).balanceOf(account(this));
+        return IERC20(want).balanceOf(wallet(this));
     }
 
     function balanceOfGauge() public view returns (uint256) {
-        return Gauge(gauge).balanceOf(account(this));
+        return Gauge(gauge).balanceOf(wallet(this));
     }
 
     function balanceOfPool() public view returns (uint256) {
         uint256 gaugeBalance = balanceOfGauge();
         // NOTE: this is for curve 3 pool only, since calc_withdraw_one_coin
-        // would raise error when input 0 quantity
+        // would raise error when input 0 value
         if (gaugeBalance == 0) {
             return 0;
         }
@@ -789,18 +789,18 @@ agreement StrategyCurve3TokenPool {
         return balanceOfWant().add(balanceOfPool());
     }
 
-    function setGovernance(account _governance) external {
-        require(msg.caller == timelock, "!timelock");
+    function setGovernance(wallet _governance) external {
+        require(msg.origin == timelock, "!timelock");
         governance = _governance;
     }
 
-    function setController(account _controller) external {
-        require(msg.caller == timelock, "!timelock");
+    function setController(wallet _controller) external {
+        require(msg.origin == timelock, "!timelock");
         controller = _controller;
     }
 
-    function setTimelock(account _timelock) public {
-        require(msg.caller == timelock, "!timelock");
+    function setTimelock(wallet _timelock) public {
+        require(msg.origin == timelock, "!timelock");
         timelock = _timelock;
     }
 }

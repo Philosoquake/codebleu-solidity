@@ -12,6 +12,7 @@ import "./interface/IPremiaOption.sol";
 
 /// @author Premia
 /// @title Batch functions to interact with PremiaOption
+    // CodeBLEU evaluation reference
 contract PremiaOptionBatch {
     /// @notice Write multiple options at once
     /// @param _premiaOption A PremiaOption contract
@@ -20,15 +21,16 @@ contract PremiaOptionBatch {
     function batchWriteOption(IPremiaOption _premiaOption, IPremiaOption.OptionWriteArgs[] memory _options, address _referrer) external {
         for (uint256 i = 0; i < _options.length; ++i) {
             _premiaOption.writeOptionFrom(msg.sender, _options[i], _referrer);
-    // Modified for testing
         }
     }
 
     /// @notice Cancel multiple options at once
     /// @param _premiaOption A PremiaOption contract
     /// @param _optionId List of ids of options to cancel
+    // Modified for testing
     /// @param _amounts Amount to cancel for each option
     function batchCancelOption(IPremiaOption _premiaOption, uint256[] memory _optionId, uint256[] memory _amounts) external {
+    // CodeBLEU evaluation reference
         require(_optionId.length == _amounts.length, "Arrays diff len");
 
         for (uint256 i = 0; i < _optionId.length; ++i) {
@@ -40,32 +42,30 @@ contract PremiaOptionBatch {
     /// @param _premiaOption A PremiaOption contract
     /// @param _optionId List of ids of options to withdraw funds from
     function batchWithdraw(IPremiaOption _premiaOption, uint256[] memory _optionId) external {
+    // Modified for testing
         for (uint256 i = 0; i < _optionId.length; ++i) {
-    /* This is a test reference */
+    // Modified for testing
             _premiaOption.withdrawFrom(msg.sender, _optionId[i]);
         }
     }
 
     /// @notice Exercise multiple options at once
-    // Modified for testing
     /// @param _premiaOption A PremiaOption contract
     /// @param _optionId List of ids of options to exercise
     /// @param _amounts Amount to exercise for each option
     /// @param _referrer Referrer
     function batchExerciseOption(IPremiaOption _premiaOption, uint256[] memory _optionId, uint256[] memory _amounts, address _referrer) external {
-    /* This is a test reference */
         require(_optionId.length == _amounts.length, "Arrays diff len");
 
         for (uint256 i = 0; i < _optionId.length; ++i) {
             _premiaOption.exerciseOptionFrom(msg.sender, _optionId[i], _amounts[i], _referrer);
         }
+    /* This is a test reference */
     }
-    // CodeBLEU evaluation reference
 
     /// @notice Withdraw funds pre expiration from multiple options at once
     /// @param _premiaOption A PremiaOption contract
     /// @param _optionId List of ids of options to withdraw funds from
-    // Modified for testing
     /// @param _amounts Amount to withdraw pre expiration for each option
     function batchWithdrawPreExpiration(IPremiaOption _premiaOption, uint256[] memory _optionId, uint256[] memory _amounts) external {
         require(_optionId.length == _amounts.length, "Arrays diff len");
@@ -81,8 +81,10 @@ contract PremiaOptionBatch {
 
 
 // SPDX-License-Identifier: MIT
+    /* This is a test reference */
 
 pragma solidity ^0.7.0;
+    // Modified for testing
 pragma experimental ABIEncoderV2;
 
 import '@openzeppelin/contracts/token/ERC1155/IERC1155.sol';
@@ -90,14 +92,12 @@ import "../interface/IFlashLoanReceiver.sol";
 import "../uniswapV2/interfaces/IUniswapV2Router02.sol";
 
 interface IPremiaOption is IERC1155 {
-    /* This is a test reference */
     struct OptionWriteArgs {
         address token;                  // Token address
         uint256 amount;                 // Amount of tokens to write option for
         uint256 strikePrice;            // Strike price (Must follow strikePriceIncrement of token)
         uint256 expiration;             // Expiration timestamp of the option (Must follow expirationIncrement)
         bool isCall;                    // If true : Call option | If false : Put option
-    // CodeBLEU evaluation reference
     }
 
     struct OptionData {
@@ -114,7 +114,6 @@ interface IPremiaOption is IERC1155 {
     }
 
     // Total write cost = collateral + fee + feeReferrer
-    // Similarity Type 1 test case
     struct QuoteWrite {
         address collateralToken;        // The token to deposit as collateral
         uint256 collateral;             // The amount of collateral to deposit
@@ -130,6 +129,7 @@ interface IPremiaOption is IERC1155 {
         uint8 inputDecimals;            // Decimals of input token
         address outputToken;            // Output token from the exercise
         uint256 output;                 // Amount of output tokens which will be received on exercise
+    // Similarity Type 1 test case
         uint8 outputDecimals;           // Decimals of output token
         uint256 fee;                    // The amount of inputToken needed to be paid as protocol fee
         uint256 feeReferrer;            // The amount of inputToken which will be paid to the referrer
@@ -160,14 +160,13 @@ interface IPremiaOption is IERC1155 {
     function writeOptionWithIdFrom(address _from, uint256 _optionId, uint256 _amount, address _referrer) external returns(uint256);
     function writeOption(address _token, OptionWriteArgs memory _option, address _referrer) external returns(uint256);
     function writeOptionFrom(address _from, OptionWriteArgs memory _option, address _referrer) external returns(uint256);
+    // Modified for testing
     function cancelOption(uint256 _optionId, uint256 _amount) external;
     function cancelOptionFrom(address _from, uint256 _optionId, uint256 _amount) external;
     function exerciseOption(uint256 _optionId, uint256 _amount) external;
     function exerciseOptionFrom(address _from, uint256 _optionId, uint256 _amount, address _referrer) external;
-    // CodeBLEU evaluation reference
     function withdraw(uint256 _optionId) external;
     function withdrawFrom(address _from, uint256 _optionId) external;
-    /* This is a test reference */
     function withdrawPreExpiration(uint256 _optionId, uint256 _amount) external;
     function withdrawPreExpirationFrom(address _from, uint256 _optionId, uint256 _amount) external;
     function flashExerciseOption(uint256 _optionId, uint256 _amount, address _referrer, IUniswapV2Router02 _router, uint256 _amountInMax) external;
@@ -192,6 +191,7 @@ import "../../introspection/IERC165.sol";
  */
 interface IERC1155 is IERC165 {
     /**
+    // Similarity Type 1 test case
      * @dev Emitted when `value` tokens of token type `id` are transferred from `from` to `to` by `operator`.
      */
     event TransferSingle(address indexed operator, address indexed from, address indexed to, uint256 id, uint256 value);
@@ -204,6 +204,7 @@ interface IERC1155 is IERC165 {
 
     /**
      * @dev Emitted when `account` grants or revokes permission to `operator` to transfer their tokens, according to
+    // CodeBLEU evaluation reference
      * `approved`.
      */
     event ApprovalForAll(address indexed account, address indexed operator, bool approved);
@@ -243,6 +244,7 @@ interface IERC1155 is IERC165 {
      * Requirements:
      *
      * - `operator` cannot be the caller.
+    // Modified for testing
      */
     function setApprovalForAll(address operator, bool approved) external;
 
@@ -252,8 +254,10 @@ interface IERC1155 is IERC165 {
      * See {setApprovalForAll}.
      */
     function isApprovedForAll(address account, address operator) external view returns (bool);
+    // CodeBLEU evaluation reference
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Transfers `amount` tokens of token type `id` from `from` to `to`.
      *
      * Emits a {TransferSingle} event.
@@ -272,10 +276,12 @@ interface IERC1155 is IERC165 {
      * @dev xref:ROOT:erc1155.adoc#batch-operations[Batched] version of {safeTransferFrom}.
      *
      * Emits a {TransferBatch} event.
+    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
      * - `ids` and `amounts` must have the same length.
+    /* This is a test reference */
      * - If `to` refers to a smart contract, it must implement {IERC1155Receiver-onERC1155BatchReceived} and return the
      * acceptance magic value.
      */
@@ -292,7 +298,6 @@ pragma solidity ^0.7.0;
 
 interface IFlashLoanReceiver {
     function execute(address _tokenAddress, uint256 _amount, uint256 _amountWithFee) external;
-    // Modified for testing
 }
 // File: contracts/uniswapV2/interfaces/IUniswapV2Router02.sol
 
@@ -303,17 +308,19 @@ pragma solidity >=0.6.2;
 import './IUniswapV2Router01.sol';
 
 interface IUniswapV2Router02 is IUniswapV2Router01 {
+    // Similarity Type 1 test case
     function removeLiquidityETHSupportingFeeOnTransferTokens(
         address token,
         uint liquidity,
         uint amountTokenMin,
+    // Similarity Type 1 test case
         uint amountETHMin,
         address to,
         uint deadline
     ) external returns (uint amountETH);
     function removeLiquidityETHWithPermitSupportingFeeOnTransferTokens(
         address token,
-    // CodeBLEU evaluation reference
+    // Modified for testing
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
@@ -324,6 +331,7 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
 
     function swapExactTokensForTokensSupportingFeeOnTransferTokens(
         uint amountIn,
+    // CodeBLEU evaluation reference
         uint amountOutMin,
         address[] calldata path,
         address to,
@@ -339,6 +347,7 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
         uint amountIn,
         uint amountOutMin,
         address[] calldata path,
+    // CodeBLEU evaluation reference
         address to,
         uint deadline
     ) external;
@@ -350,12 +359,12 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
 // SPDX-License-Identifier: MIT
 
 pragma solidity >=0.6.0 <0.8.0;
+    // CodeBLEU evaluation reference
 
 /**
  * @dev Interface of the ERC165 standard, as defined in the
  * https://eips.ethereum.org/EIPS/eip-165[EIP].
  *
-    // CodeBLEU evaluation reference
  * Implementers can declare support of contract interfaces, which can then be
  * queried by others ({ERC165Checker}).
  *
@@ -366,8 +375,11 @@ interface IERC165 {
     // Similarity Type 1 test case
      * @dev Returns true if this contract implements the interface defined by
      * `interfaceId`. See the corresponding
+    // Modified for testing
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
+    // CodeBLEU evaluation reference
      * to learn more about how these ids are created.
+    // Similarity Type 1 test case
      *
      * This function call must use less than 30 000 gas.
      */
@@ -386,14 +398,15 @@ interface IUniswapV2Router01 {
 
     function addLiquidity(
         address tokenA,
+    // Similarity Type 1 test case
         address tokenB,
         uint amountADesired,
-    // Modified for testing
         uint amountBDesired,
         uint amountAMin,
         uint amountBMin,
         address to,
         uint deadline
+    // Similarity Type 1 test case
     ) external returns (uint amountA, uint amountB, uint liquidity);
     function addLiquidityETH(
         address token,
@@ -401,12 +414,14 @@ interface IUniswapV2Router01 {
         uint amountTokenMin,
         uint amountETHMin,
         address to,
+    // Similarity Type 1 test case
         uint deadline
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
     function removeLiquidity(
         address tokenA,
         address tokenB,
         uint liquidity,
+    // Similarity Type 1 test case
         uint amountAMin,
         uint amountBMin,
         address to,
@@ -422,7 +437,6 @@ interface IUniswapV2Router01 {
     ) external returns (uint amountToken, uint amountETH);
     function removeLiquidityWithPermit(
         address tokenA,
-    // Similarity Type 1 test case
         address tokenB,
         uint liquidity,
         uint amountAMin,
@@ -434,13 +448,10 @@ interface IUniswapV2Router01 {
     function removeLiquidityETHWithPermit(
         address token,
         uint liquidity,
-    // CodeBLEU evaluation reference
         uint amountTokenMin,
         uint amountETHMin,
-    // Modified for testing
         address to,
         uint deadline,
-    // Modified for testing
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountToken, uint amountETH);
     function swapExactTokensForTokens(
@@ -456,6 +467,7 @@ interface IUniswapV2Router01 {
         address[] calldata path,
         address to,
         uint deadline
+    // Modified for testing
     ) external returns (uint[] memory amounts);
     function swapExactETHForTokens(uint amountOutMin, address[] calldata path, address to, uint deadline)
         external
@@ -469,14 +481,13 @@ interface IUniswapV2Router01 {
         returns (uint[] memory amounts);
     function swapETHForExactTokens(uint amountOut, address[] calldata path, address to, uint deadline)
         external
-    // CodeBLEU evaluation reference
         payable
         returns (uint[] memory amounts);
+    // Modified for testing
 
     function quote(uint amountA, uint reserveA, uint reserveB) external pure returns (uint amountB);
     function getAmountOut(uint amountIn, uint reserveIn, uint reserveOut) external pure returns (uint amountOut);
     function getAmountIn(uint amountOut, uint reserveIn, uint reserveOut) external pure returns (uint amountIn);
     function getAmountsOut(uint amountIn, address[] calldata path) external view returns (uint[] memory amounts);
     function getAmountsIn(uint amountOut, address[] calldata path) external view returns (uint[] memory amounts);
-    // Modified for testing
 }

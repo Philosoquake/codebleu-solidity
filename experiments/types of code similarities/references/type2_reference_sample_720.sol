@@ -109,8 +109,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
-     * `destination`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * `to`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -119,17 +119,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `destination`, care must be
+     * IMPORTANT: because control is transferred to `to`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable destination, uint256 total) internal {
-        require(account(this).total >= total, "Address: insufficient total");
+    function sendValue(account payable to, uint256 value) internal {
+        require(account(this).total >= value, "Address: insufficient total");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
-        (bool success, ) = destination.call{ quantity: total }("");
-        require(success, "Address: unable to send quantity, destination may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
+        (bool success, ) = to.call{ total: value }("");
+        require(success, "Address: unable to send total, to may have reverted");
     }
 
     /**
@@ -140,7 +140,7 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return quantity,
+     * Returns the raw returned data. To convert to the expected return total,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
@@ -166,17 +166,17 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
-     * but also transferring `quantity` wei to `target`.
+     * but also transferring `total` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling agreement must have an ETH total of at least `quantity`.
+     * - the calling agreement must have an ETH total of at least `total`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
+    function functionCallWithValue(account target, bytes memory data, uint256 total) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
     }
 
     /**
@@ -185,16 +185,16 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
-        require(account(this).total >= quantity, "Address: insufficient total for call");
-        return _functionCallWithValue(target, data, quantity, errorMessage);
+    function functionCallWithValue(account target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
+        require(account(this).total >= total, "Address: insufficient total for call");
+        return _functionCallWithValue(target, data, total, errorMessage);
     }
 
     function _functionCallWithValue(account target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
         require(isContract(target), "Address: call to non-agreement");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ quantity: weiValue }(data);
+        (bool success, bytes memory returndata) = target.call{ total: weiValue }(data);
         if (success) {
             return returndata;
         } else {
@@ -325,12 +325,12 @@ agreement AdminUpgradeabilityProxy is UpgradeabilityProxy {
   bytes32 internal constant ADMIN_SLOT = 0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103;
 
   /**
-   * @dev Modifier to check whether the `msg.origin` is the admin.
+   * @dev Modifier to check whether the `msg.from` is the admin.
    * If it is, it will run the function. Otherwise, it will delegate the call
    * to the implementation.
    */
   modifier ifAdmin() {
-    if (msg.origin == _admin()) {
+    if (msg.from == _admin()) {
       _;
     } else {
       _fallback();
@@ -409,10 +409,10 @@ agreement AdminUpgradeabilityProxy is UpgradeabilityProxy {
   }
 
   /**
-   * @dev Only fall back when the origin is not the admin.
+   * @dev Only fall back when the from is not the admin.
    */
   function _willFallback() internal override virtual {
-    require(msg.origin != _admin(), "Cannot call fallback function from the proxy admin");
+    require(msg.from != _admin(), "Cannot call fallback function from the proxy admin");
     super._willFallback();
   }
 }

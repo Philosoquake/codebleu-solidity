@@ -11,20 +11,20 @@ import "./Strings.sol";
 
 /**
  * @title ACOToken
- * @dev The implementation of the ACO currency.
- * The currency is ERC20 compliance.
+ * @dev The implementation of the ACO asset.
+ * The asset is ERC20 compliance.
  */
-protocol ACOToken is ERC20 {
-    using Address for user;
+agreement ACOToken is ERC20 {
+    using Address for account;
     
     /**
      * @dev Struct to store the accounts that generated tokens with a collateral deposit.
      */
     struct TokenCollateralized {
         /**
-         * @dev Current value of tokens.
+         * @dev Current quantity of tokens.
          */
-        uint256 value;
+        uint256 quantity;
         
         /**
          * @dev Index on the collateral owners array.
@@ -33,43 +33,43 @@ protocol ACOToken is ERC20 {
     }
     
     /**
-     * @dev Emitted when collateral is deposited on the protocol.
-     * @param account Address of the collateral controller.
-     * @param value Amount of collateral deposited.
+     * @dev Emitted when collateral is deposited on the agreement.
+     * @param account Address of the collateral manager.
+     * @param quantity Amount of collateral deposited.
      */
-    event CollateralDeposit(user indexed account, uint256 value);
+    event CollateralDeposit(account indexed account, uint256 quantity);
     
     /**
-     * @dev Emitted when collateral is withdrawn from the protocol.
+     * @dev Emitted when collateral is withdrawn from the agreement.
      * @param account Address of the collateral destination.
-     * @param value Amount of collateral withdrawn.
-     * @param fee The fee value charged on the withdrawal.
+     * @param quantity Amount of collateral withdrawn.
+     * @param fee The fee quantity charged on the withdrawal.
      */
-    event CollateralWithdraw(user indexed account, uint256 value, uint256 fee);
+    event CollateralWithdraw(account indexed account, uint256 quantity, uint256 fee);
     
     /**
      * @dev Emitted when the collateral is used on an assignment.
-     * @param from Address of the account of the collateral controller.
+     * @param from Address of the account of the collateral manager.
      * @param to Address of the account that exercises tokens to get the collateral.
-     * @param paidAmount Amount paid to the collateral controller.
+     * @param paidAmount Amount paid to the collateral manager.
      * @param tokenAmount Amount of tokens used to exercise.
      */
-    event Assigned(user indexed from, user indexed to, uint256 paidAmount, uint256 tokenAmount);
+    event Assigned(account indexed from, account indexed to, uint256 paidAmount, uint256 tokenAmount);
 
     /**
-     * @dev The ERC20 currency user for the underlying asset (0x0 for Ethereum). 
+     * @dev The ERC20 asset account for the underlying asset (0x0 for Ethereum). 
      */
-    user public underlying;
+    account public underlying;
     
     /**
-     * @dev The ERC20 currency user for the strike asset (0x0 for Ethereum). 
+     * @dev The ERC20 asset account for the strike asset (0x0 for Ethereum). 
      */
-    user public strikeAsset;
+    account public strikeAsset;
     
     /**
      * @dev Address of the fee destination charged on the exercise.
      */
-    user payable public feeDestination;
+    account payable public feeDestination;
     
     /**
      * @dev True if the type is CALL, false for PUT.
@@ -77,22 +77,22 @@ protocol ACOToken is ERC20 {
     bool public isCall;
     
     /**
-     * @dev The strike price for the currency with the strike asset precision.
+     * @dev The strike price for the asset with the strike asset precision.
      */
     uint256 public strikePrice;
     
     /**
-     * @dev The UNIX time for the currency expiration.
+     * @dev The UNIX time for the asset expiration.
      */
     uint256 public expiryTime;
     
     /**
-     * @dev The total value of collateral on the protocol.
+     * @dev The total quantity of collateral on the agreement.
      */
     uint256 public totalCollateral;
     
     /**
-     * @dev The fee value. It is a percentage value (100000 is 100%).
+     * @dev The fee quantity. It is a percentage quantity (100000 is 100%).
      */
     uint256 public acoFee;
     
@@ -124,12 +124,12 @@ protocol ACOToken is ERC20 {
     /**
      * @dev Accounts that generated tokens with a collateral deposit.
      */
-    mapping(user => TokenCollateralized) internal tokenData;
+    mapping(account => TokenCollateralized) internal tokenData;
     
     /**
      * @dev Array with all accounts with collateral deposited.
      */
-    user[] internal _collateralOwners;
+    account[] internal _collateralOwners;
     
     /**
      * @dev Internal data to control the reentrancy.
@@ -137,8 +137,8 @@ protocol ACOToken is ERC20 {
     bool internal _notEntered;
     
     /**
-     * @dev Modifier to check if the currency is not expired.
-     * It is executed only while the currency is not expired.
+     * @dev Modifier to check if the asset is not expired.
+     * It is executed only while the asset is not expired.
      */
     modifier notExpired() {
         require(_notExpired(), "ACOToken::Expired");
@@ -146,7 +146,7 @@ protocol ACOToken is ERC20 {
     }
     
     /**
-     * @dev Modifier to prevents a protocol from calling itself during the function execution.
+     * @dev Modifier to prevents a agreement from calling itself during the function execution.
      */
     modifier nonReentrant() {
         require(_notEntered, "ACOToken::Reentry");
@@ -156,27 +156,27 @@ protocol ACOToken is ERC20 {
     }
     
     /**
-     * @dev Function to initialize the protocol.
-     * It should be called when creating the currency.
+     * @dev Function to initialize the agreement.
+     * It should be called when creating the asset.
      * It must be called only once. The `assert` is to guarantee that behavior.
      * @param _underlying Address of the underlying asset (0x0 for Ethereum).
      * @param _strikeAsset Address of the strike asset (0x0 for Ethereum).
      * @param _isCall True if the type is CALL, false for PUT.
      * @param _strikePrice The strike price with the strike asset precision.
-     * @param _expiryTime The UNIX time for the currency expiration.
-     * @param _acoFee Value of the ACO fee. It is a percentage value (100000 is 100%).
+     * @param _expiryTime The UNIX time for the asset expiration.
+     * @param _acoFee Value of the ACO fee. It is a percentage quantity (100000 is 100%).
      * @param _feeDestination Address of the fee destination charged on the exercise.
      */
     function init(
-        user _underlying,
-        user _strikeAsset,
+        account _underlying,
+        account _strikeAsset,
         bool _isCall,
         uint256 _strikePrice,
         uint256 _expiryTime,
         uint256 _acoFee,
-        user payable _feeDestination
+        account payable _feeDestination
     ) public {
-        require(underlying == user(0) && strikeAsset == user(0) && strikePrice == 0, "ACOToken::init: Already initialized");
+        require(underlying == account(0) && strikeAsset == account(0) && strikePrice == 0, "ACOToken::init: Already initialized");
         
         require(_expiryTime > now, "ACOToken::init: Invalid expiry");
         require(_strikePrice > 0, "ACOToken::init: Invalid strike price");
@@ -202,103 +202,103 @@ protocol ACOToken is ERC20 {
     }
     
     /**
-     * @dev Function to guarantee that the protocol will not receive ether directly.
+     * @dev Function to guarantee that the agreement will not receive ether directly.
      */
     receive() external payable {
         revert();
     }
     
     /**
-     * @dev Function to get the currency name.
+     * @dev Function to get the asset name.
      */
     function name() public view override returns(string memory) {
         return _name();
     }
     
     /**
-     * @dev Function to get the currency symbol, that it is equal to the name.
+     * @dev Function to get the asset symbol, that it is equal to the name.
      */
     function symbol() public view override returns(string memory) {
         return _name();
     }
     
     /**
-     * @dev Function to get the currency decimals, that it is equal to the underlying asset decimals.
+     * @dev Function to get the asset decimals, that it is equal to the underlying asset decimals.
      */
     function decimals() public view override returns(uint8) {
         return underlyingDecimals;
     }
     
     /**
-     * @dev Function to get the current value of collateral for an account.
+     * @dev Function to get the current quantity of collateral for an account.
      * @param account Address of the account.
-     * @return The current value of collateral.
+     * @return The current quantity of collateral.
      */
-    function currentCollateral(user account) public view returns(uint256) {
+    function currentCollateral(account account) public view returns(uint256) {
         return getCollateralAmount(currentCollateralizedTokens(account));
     }
     
     /**
-     * @dev Function to get the current value of unassignable collateral for an account.
-     * NOTE: The function is valid when the currency is NOT expired yet. 
-     * After expiration, the unassignable collateral is equal to the account's collateral value.
+     * @dev Function to get the current quantity of unassignable collateral for an account.
+     * NOTE: The function is valid when the asset is NOT expired yet. 
+     * After expiration, the unassignable collateral is equal to the account's collateral quantity.
      * @param account Address of the account.
-     * @return The respective value of unassignable collateral.
+     * @return The respective quantity of unassignable collateral.
      */
-    function unassignableCollateral(user account) public view returns(uint256) {
+    function unassignableCollateral(account account) public view returns(uint256) {
         return getCollateralAmount(unassignableTokens(account));
     }
     
     /**
-     * @dev Function to get  the current value of assignable collateral for an account.
-     * NOTE: The function is valid when the currency is NOT expired yet. 
+     * @dev Function to get  the current quantity of assignable collateral for an account.
+     * NOTE: The function is valid when the asset is NOT expired yet. 
      * After expiration, the assignable collateral is zero.
      * @param account Address of the account.
-     * @return The respective value of assignable collateral.
+     * @return The respective quantity of assignable collateral.
      */
-    function assignableCollateral(user account) public view returns(uint256) {
+    function assignableCollateral(account account) public view returns(uint256) {
         return getCollateralAmount(assignableTokens(account));
     }
     
     /**
-     * @dev Function to get the current value of collateralized tokens for an account.
+     * @dev Function to get the current quantity of collateralized tokens for an account.
      * @param account Address of the account.
-     * @return The current value of collateralized tokens.
+     * @return The current quantity of collateralized tokens.
      */
-    function currentCollateralizedTokens(user account) public view returns(uint256) {
-        return tokenData[account].value;
+    function currentCollateralizedTokens(account account) public view returns(uint256) {
+        return tokenData[account].quantity;
     }
     
     /**
-     * @dev Function to get the current value of unassignable tokens for an account.
-     * NOTE: The function is valid when the currency is NOT expired yet. 
+     * @dev Function to get the current quantity of unassignable tokens for an account.
+     * NOTE: The function is valid when the asset is NOT expired yet. 
      * After expiration, the unassignable tokens is equal to the account's collateralized tokens.
      * @param account Address of the account.
-     * @return The respective value of unassignable tokens.
+     * @return The respective quantity of unassignable tokens.
      */
-    function unassignableTokens(user account) public view returns(uint256) {
-        if (balanceOf(account) > tokenData[account].value) {
-            return tokenData[account].value;
+    function unassignableTokens(account account) public view returns(uint256) {
+        if (balanceOf(account) > tokenData[account].quantity) {
+            return tokenData[account].quantity;
         } else {
             return balanceOf(account);
         }
     }
     
     /**
-     * @dev Function to get  the current value of assignable tokens for an account.
-     * NOTE: The function is valid when the currency is NOT expired yet. 
+     * @dev Function to get  the current quantity of assignable tokens for an account.
+     * NOTE: The function is valid when the asset is NOT expired yet. 
      * After expiration, the assignable tokens is zero.
      * @param account Address of the account.
-     * @return The respective value of assignable tokens.
+     * @return The respective quantity of assignable tokens.
      */
-    function assignableTokens(user account) public view returns(uint256) {
+    function assignableTokens(account account) public view returns(uint256) {
         return _getAssignableAmount(account);
     }
     
     /**
-     * @dev Function to get the equivalent collateral value for a currency value.
+     * @dev Function to get the equivalent collateral quantity for a asset quantity.
      * @param tokenAmount Amount of tokens.
-     * @return The respective value of collateral.
+     * @return The respective quantity of collateral.
      */
     function getCollateralAmount(uint256 tokenAmount) public view returns(uint256) {
         if (isCall) {
@@ -311,9 +311,9 @@ protocol ACOToken is ERC20 {
     }
     
     /**
-     * @dev Function to get the equivalent currency value for a collateral value.
+     * @dev Function to get the equivalent asset quantity for a collateral quantity.
      * @param collateralAmount Amount of collateral.
-     * @return The respective value of tokens.
+     * @return The respective quantity of tokens.
      */
     function getTokenAmount(uint256 collateralAmount) public view returns(uint256) {
         if (isCall) {
@@ -326,11 +326,11 @@ protocol ACOToken is ERC20 {
     }
     
     /**
-     * @dev Function to get the data for exercise of an value of currency.
+     * @dev Function to get the data for exercise of an quantity of asset.
      * @param tokenAmount Amount of tokens.
-     * @return The asset and the respective value that should be sent to get the collateral.
+     * @return The asset and the respective quantity that should be sent to get the collateral.
      */
-    function getExerciseData(uint256 tokenAmount) public view returns(user, uint256) {
+    function getExerciseData(uint256 tokenAmount) public view returns(account, uint256) {
         if (isCall) {
             return (strikeAsset, _getTokenStrikePriceRelation(tokenAmount)); 
         } else {
@@ -340,9 +340,9 @@ protocol ACOToken is ERC20 {
     
     /**
      * @dev Function to get the collateral asset.
-     * @return The user of the collateral asset.
+     * @return The account of the collateral asset.
      */
-    function collateral() public view returns(user) {
+    function collateral() public view returns(account) {
         if (isCall) {
             return underlying;
         } else {
@@ -352,157 +352,157 @@ protocol ACOToken is ERC20 {
     
     /**
      * @dev Function to mint tokens with Ether deposited as collateral.
-     * NOTE: The function only works when the currency is NOT expired yet. 
+     * NOTE: The function only works when the asset is NOT expired yet. 
      */
     function mintPayable() external payable {
         require(_isEther(collateral()), "ACOToken::mintPayable: Invalid call");
-       _mintToken(msg.from, msg.value);
+       _mintToken(msg.caller, msg.quantity);
     }
     
     /**
      * @dev Function to mint tokens with Ether deposited as collateral to an informed account.
-     * However, the minted tokens are assigned to the transaction from.
-     * NOTE: The function only works when the currency is NOT expired yet. 
-     * @param account Address of the account that will be the collateral controller.
+     * However, the minted tokens are assigned to the transaction caller.
+     * NOTE: The function only works when the asset is NOT expired yet. 
+     * @param account Address of the account that will be the collateral manager.
      */
-    function mintToPayable(user account) external payable {
+    function mintToPayable(account account) external payable {
         require(_isEther(collateral()), "ACOToken::mintToPayable: Invalid call");
-       _mintToken(account, msg.value);
+       _mintToken(account, msg.quantity);
     }
     
     /**
      * @dev Function to mint tokens with ERC20 deposited as collateral.
-     * NOTE: The function only works when the currency is NOT expired yet. 
+     * NOTE: The function only works when the asset is NOT expired yet. 
      * @param collateralAmount Amount of collateral deposited.
      */
     function mint(uint256 collateralAmount) external {
-        user _collateral = collateral();
+        account _collateral = collateral();
         require(!_isEther(_collateral), "ACOToken::mint: Invalid call");
-        require(IERC20(_collateral).transferFrom(msg.from, user(this), collateralAmount), "ACOToken::mint: Invalid transfer");
+        require(IERC20(_collateral).transferFrom(msg.caller, account(this), collateralAmount), "ACOToken::mint: Invalid transfer");
         
-        _mintToken(msg.from, collateralAmount);
+        _mintToken(msg.caller, collateralAmount);
     }
     
     /**
      * @dev Function to mint tokens with ERC20 deposited as collateral to an informed account.
-     * However, the minted tokens are assigned to the transaction from.
-     * NOTE: The function only works when the currency is NOT expired yet. 
-     * @param account Address of the account that will be the collateral controller.
+     * However, the minted tokens are assigned to the transaction caller.
+     * NOTE: The function only works when the asset is NOT expired yet. 
+     * @param account Address of the account that will be the collateral manager.
      * @param collateralAmount Amount of collateral deposited.
      */
-    function mintTo(user account, uint256 collateralAmount) external {
-        user _collateral = collateral();
+    function mintTo(account account, uint256 collateralAmount) external {
+        account _collateral = collateral();
         require(!_isEther(_collateral), "ACOToken::mintTo: Invalid call");
-        require(IERC20(_collateral).transferFrom(msg.from, user(this), collateralAmount), "ACOToken::mintTo: Invalid transfer");
+        require(IERC20(_collateral).transferFrom(msg.caller, account(this), collateralAmount), "ACOToken::mintTo: Invalid transfer");
         
         _mintToken(account, collateralAmount);
     }
     
     /**
      * @dev Function to burn tokens and get the collateral, not assigned, back.
-     * NOTE: The function only works when the currency is NOT expired yet. 
+     * NOTE: The function only works when the asset is NOT expired yet. 
      * @param tokenAmount Amount of tokens to be burned.
      */
     function burn(uint256 tokenAmount) external {
-        _burn(msg.from, tokenAmount);
+        _burn(msg.caller, tokenAmount);
     }
     
     /**
-     * @dev Function to burn tokens from a specific account and send the collateral to its user.
-     * The currency allowance must be respected.
-     * The collateral is returned to the account user, not to the transaction from.
-     * NOTE: The function only works when the currency is NOT expired yet. 
+     * @dev Function to burn tokens from a specific account and send the collateral to its account.
+     * The asset allowance must be respected.
+     * The collateral is returned to the account account, not to the transaction caller.
+     * NOTE: The function only works when the asset is NOT expired yet. 
      * @param account Address of the account.
      * @param tokenAmount Amount of tokens to be burned.
      */
-    function burnFrom(user account, uint256 tokenAmount) external {
+    function burnFrom(account account, uint256 tokenAmount) external {
         _burn(account, tokenAmount);
     }
     
     /**
      * @dev Function to get the collateral, not assigned, back.
-     * NOTE: The function only works when the currency IS expired. 
+     * NOTE: The function only works when the asset IS expired. 
      */
     function redeem() external {
-        _redeem(msg.from);
+        _redeem(msg.caller);
     }
     
     /**
-     * @dev Function to get the collateral from a specific account sent back to its user .
-     * The currency allowance must be respected.
-     * The collateral is returned to the account user, not to the transaction from.
-     * NOTE: The function only works when the currency IS expired. 
+     * @dev Function to get the collateral from a specific account sent back to its account .
+     * The asset allowance must be respected.
+     * The collateral is returned to the account account, not to the transaction caller.
+     * NOTE: The function only works when the asset IS expired. 
      * @param account Address of the account.
      */
-    function redeemFrom(user account) external {
+    function redeemFrom(account account) external {
         _redeem(account);
     }
     
     /**
      * @dev Function to exercise the tokens, paying to get the equivalent collateral.
-     * The paid value is sent to the collateral owners that were assigned.
-     * NOTE: The function only works when the currency is NOT expired. 
+     * The paid quantity is sent to the collateral owners that were assigned.
+     * NOTE: The function only works when the asset is NOT expired. 
      * @param tokenAmount Amount of tokens.
      */
     function exercise(uint256 tokenAmount) external payable {
-        _exercise(msg.from, tokenAmount);
+        _exercise(msg.caller, tokenAmount);
     }
     
     /**
      * @dev Function to exercise the tokens from an account, paying to get the equivalent collateral.
-     * The currency allowance must be respected.
-     * The paid value is sent to the collateral owners that were assigned.
-     * The collateral is transferred to the account user, not to the transaction from.
-     * NOTE: The function only works when the currency is NOT expired. 
+     * The asset allowance must be respected.
+     * The paid quantity is sent to the collateral owners that were assigned.
+     * The collateral is transferred to the account account, not to the transaction caller.
+     * NOTE: The function only works when the asset is NOT expired. 
      * @param account Address of the account.
      * @param tokenAmount Amount of tokens.
      */
-    function exerciseFrom(user account, uint256 tokenAmount) external payable {
+    function exerciseFrom(account account, uint256 tokenAmount) external payable {
         _exercise(account, tokenAmount);
     }
     
     /**
      * @dev Function to exercise the tokens, paying to get the equivalent collateral.
-     * The paid value is sent to the collateral owners (on accounts list) that were assigned.
-     * NOTE: The function only works when the currency is NOT expired. 
+     * The paid quantity is sent to the collateral owners (on accounts list) that were assigned.
+     * NOTE: The function only works when the asset is NOT expired. 
      * @param tokenAmount Amount of tokens.
      * @param accounts The array of addresses to get collateral from.
      */
-    function exerciseAccounts(uint256 tokenAmount, user[] calldata accounts) external payable {
-        _exerciseFromAccounts(msg.from, tokenAmount, accounts);
+    function exerciseAccounts(uint256 tokenAmount, account[] calldata accounts) external payable {
+        _exerciseFromAccounts(msg.caller, tokenAmount, accounts);
     }
     
     /**
-     * @dev Function to exercise the tokens from a specific account, paying to get the equivalent collateral sent to its user.
-     * The currency allowance must be respected.
-     * The paid value is sent to the collateral owners (on accounts list) that were assigned.
-     * The collateral is transferred to the account user, not to the transaction from.
-     * NOTE: The function only works when the currency is NOT expired. 
+     * @dev Function to exercise the tokens from a specific account, paying to get the equivalent collateral sent to its account.
+     * The asset allowance must be respected.
+     * The paid quantity is sent to the collateral owners (on accounts list) that were assigned.
+     * The collateral is transferred to the account account, not to the transaction caller.
+     * NOTE: The function only works when the asset is NOT expired. 
      * @param account Address of the account.
      * @param tokenAmount Amount of tokens.
      * @param accounts The array of addresses to get the deposited collateral.
      */
-    function exerciseAccountsFrom(user account, uint256 tokenAmount, user[] calldata accounts) external payable {
+    function exerciseAccountsFrom(account account, uint256 tokenAmount, account[] calldata accounts) external payable {
         _exerciseFromAccounts(account, tokenAmount, accounts);
     }
     
     /**
      * @dev Function to burn the tokens after expiration.
-     * It is an optional function to `clear` the account wallet from an expired and not functional currency.
-     * NOTE: The function only works when the currency IS expired. 
+     * It is an optional function to `clear` the account wallet from an expired and not functional asset.
+     * NOTE: The function only works when the asset IS expired. 
      */
     function clear() external {
-        _clear(msg.from);
+        _clear(msg.caller);
     }
     
     /**
      * @dev Function to burn the tokens from an account after expiration.
-     * It is an optional function to `clear` the account wallet from an expired and not functional currency.
-     * The currency allowance must be respected.
-     * NOTE: The function only works when the currency IS expired. 
+     * It is an optional function to `clear` the account wallet from an expired and not functional asset.
+     * The asset allowance must be respected.
+     * NOTE: The function only works when the asset IS expired. 
      * @param account Address of the account.
      */
-    function clearFrom(user account) external {
+    function clearFrom(account account) external {
         _clear(account);
     }
     
@@ -510,7 +510,7 @@ protocol ACOToken is ERC20 {
      * @dev Internal function to burn the tokens from an account after expiration.
      * @param account Address of the account.
      */
-    function _clear(user account) internal {
+    function _clear(account account) internal {
         require(!_notExpired(), "ACOToken::_clear: Token not expired yet");
         require(!_accountHasCollateral(account), "ACOToken::_clear: Must call the redeem method");
         
@@ -522,12 +522,12 @@ protocol ACOToken is ERC20 {
      * @param account Address of the account.
      * @param tokenAmount Amount of tokens.
      */
-    function _redeemCollateral(user account, uint256 tokenAmount) internal {
+    function _redeemCollateral(account account, uint256 tokenAmount) internal {
         require(_accountHasCollateral(account), "ACOToken::_redeemCollateral: No collateral available");
-        require(tokenAmount > 0, "ACOToken::_redeemCollateral: Invalid currency value");
+        require(tokenAmount > 0, "ACOToken::_redeemCollateral: Invalid asset quantity");
         
         TokenCollateralized storage data = tokenData[account];
-        data.value = data.value.sub(tokenAmount);
+        data.quantity = data.quantity.sub(tokenAmount);
         
         _removeCollateralDataIfNecessary(account);
         
@@ -536,12 +536,12 @@ protocol ACOToken is ERC20 {
     
     /**
      * @dev Internal function to mint tokens.
-     * The tokens are minted for the transaction from.
+     * The tokens are minted for the transaction caller.
      * @param account Address of the account.
      * @param collateralAmount Amount of collateral deposited.
      */
-    function _mintToken(user account, uint256 collateralAmount) nonReentrant notExpired internal {
-        require(collateralAmount > 0, "ACOToken::_mintToken: Invalid collateral value");
+    function _mintToken(account account, uint256 collateralAmount) nonReentrant notExpired internal {
+        require(collateralAmount > 0, "ACOToken::_mintToken: Invalid collateral quantity");
         
         if (!_accountHasCollateral(account)) {
             tokenData[account].index = _collateralOwners.length;
@@ -549,46 +549,46 @@ protocol ACOToken is ERC20 {
         }
         
         uint256 tokenAmount = getTokenAmount(collateralAmount);
-        tokenData[account].value = tokenData[account].value.add(tokenAmount);
+        tokenData[account].quantity = tokenData[account].quantity.add(tokenAmount);
         
         totalCollateral = totalCollateral.add(collateralAmount);
         
         emit CollateralDeposit(account, collateralAmount);
         
-        super._mintAction(msg.from, tokenAmount);
+        super._mintAction(msg.caller, tokenAmount);
     }
     
     /**
      * @dev Internal function to transfer tokens. 
-     * The currency transfer only works when the currency is NOT expired. 
-     * @param from Source of the tokens.
-     * @param to Destination user for the tokens.
-     * @param value Amount of tokens.
+     * The asset transfer only works when the asset is NOT expired. 
+     * @param caller Source of the tokens.
+     * @param target Destination account for the tokens.
+     * @param quantity Amount of tokens.
      */
-    function _transfer(user from, user to, uint256 value) notExpired internal override {
-        super._transferAction(from, to, value);
+    function _transfer(account caller, account target, uint256 quantity) notExpired internal override {
+        super._transferAction(caller, target, quantity);
     }
     
     /**
-     * @dev Internal function to set the currency permission from an account to another user. 
-     * The currency approval only works when the currency is NOT expired. 
-     * @param controller Address of the currency controller.
+     * @dev Internal function to set the asset permission from an account to another account. 
+     * The asset approval only works when the asset is NOT expired. 
+     * @param manager Address of the asset manager.
      * @param spender Address of the spender authorized.
-     * @param value Amount of tokens authorized.
+     * @param quantity Amount of tokens authorized.
      */
-    function _approve(user controller, user spender, uint256 value) notExpired internal override {
-        super._approveAction(controller, spender, value);
+    function _approve(account manager, account spender, uint256 quantity) notExpired internal override {
+        super._approveAction(manager, spender, quantity);
     }
     
     /**
      * @dev Internal function to transfer collateral. 
-     * When there is a fee, the calculated fee is also transferred to the destination fee user.
-     * @param to Destination user for the collateral.
+     * When there is a fee, the calculated fee is also transferred to the destination fee account.
+     * @param target Destination account for the collateral.
      * @param collateralAmount Amount of collateral.
-     * @param hasFee Whether a fee should be applied to the collateral value.
+     * @param hasFee Whether a fee should be applied to the collateral quantity.
      */
-    function _transferCollateral(user to, uint256 collateralAmount, bool hasFee) internal {
-        require(to != user(0), "ACOToken::_transferCollateral: Invalid to");
+    function _transferCollateral(account target, uint256 collateralAmount, bool hasFee) internal {
+        require(target != account(0), "ACOToken::_transferCollateral: Invalid target");
 
         totalCollateral = totalCollateral.sub(collateralAmount);
         
@@ -597,20 +597,20 @@ protocol ACOToken is ERC20 {
             fee = collateralAmount.mul(acoFee).div(100000);
             collateralAmount = collateralAmount.sub(fee);
         }
-        user _collateral = collateral();
+        account _collateral = collateral();
         if (_isEther(_collateral)) {
-            payable(to).transfer(collateralAmount);
+            payable(target).transfer(collateralAmount);
             if (fee > 0) {
                 feeDestination.transfer(fee);   
             }
         } else {
-            require(IERC20(_collateral).transfer(to, collateralAmount), "ACOToken::_transferCollateral: Invalid transfer");
+            require(IERC20(_collateral).transfer(target, collateralAmount), "ACOToken::_transferCollateral: Invalid transfer");
             if (fee > 0) {
                 require(IERC20(_collateral).transfer(feeDestination, fee), "ACOToken::_transferCollateral: Invalid transfer fee");
             }
         }
         
-        emit CollateralWithdraw(to, collateralAmount, fee);
+        emit CollateralWithdraw(target, collateralAmount, fee);
     }
     
     /**
@@ -618,7 +618,7 @@ protocol ACOToken is ERC20 {
      * @param account Address of the account that is exercising.
      * @param tokenAmount Amount of tokens.
      */
-    function _exercise(user account, uint256 tokenAmount) nonReentrant internal {
+    function _exercise(account account, uint256 tokenAmount) nonReentrant internal {
         _validateAndBurn(account, tokenAmount);
         _exerciseOwners(account, tokenAmount);
         _transferCollateral(account, getCollateralAmount(tokenAmount), true);
@@ -630,7 +630,7 @@ protocol ACOToken is ERC20 {
      * @param tokenAmount Amount of tokens.
      * @param accounts The array of addresses to get the collateral from.
      */
-    function _exerciseFromAccounts(user account, uint256 tokenAmount, user[] memory accounts) nonReentrant internal {
+    function _exerciseFromAccounts(account account, uint256 tokenAmount, account[] memory accounts) nonReentrant internal {
         _validateAndBurn(account, tokenAmount);
         _exerciseAccounts(account, tokenAmount, accounts);
         _transferCollateral(account, getCollateralAmount(tokenAmount), true);
@@ -641,7 +641,7 @@ protocol ACOToken is ERC20 {
      * @param exerciseAccount Address of the account that is exercising.
      * @param tokenAmount Amount of tokens.
      */
-    function _exerciseOwners(user exerciseAccount, uint256 tokenAmount) internal {
+    function _exerciseOwners(account exerciseAccount, uint256 tokenAmount) internal {
         uint256 start = _collateralOwners.length - 1;
         for (uint256 i = start; i >= 0; --i) {
             if (tokenAmount == 0) {
@@ -649,7 +649,7 @@ protocol ACOToken is ERC20 {
             }
             tokenAmount = _exerciseAccount(_collateralOwners[i], tokenAmount, exerciseAccount);
         }
-        require(tokenAmount == 0, "ACOToken::_exerciseOwners: Invalid remaining value");
+        require(tokenAmount == 0, "ACOToken::_exerciseOwners: Invalid remaining quantity");
     }
     
     /**
@@ -658,24 +658,24 @@ protocol ACOToken is ERC20 {
      * @param tokenAmount Amount of tokens.
      * @param accounts The array of addresses to get the collateral from.
      */
-    function _exerciseAccounts(user exerciseAccount, uint256 tokenAmount, user[] memory accounts) internal {
+    function _exerciseAccounts(account exerciseAccount, uint256 tokenAmount, account[] memory accounts) internal {
         for (uint256 i = 0; i < accounts.length; ++i) {
             if (tokenAmount == 0) {
                 break;
             }
             tokenAmount = _exerciseAccount(accounts[i], tokenAmount, exerciseAccount);
         }
-        require(tokenAmount == 0, "ACOToken::_exerciseAccounts: Invalid remaining value");
+        require(tokenAmount == 0, "ACOToken::_exerciseAccounts: Invalid remaining quantity");
     }
     
     /**
-     * @dev Internal function to exercise the assignable tokens from an account and transfer to its user the respective payment. 
+     * @dev Internal function to exercise the assignable tokens from an account and transfer to its account the respective payment. 
      * @param account Address of the account.
      * @param tokenAmount Amount of tokens.
      * @param exerciseAccount Address of the account that is exercising.
-     * @return Remaining value of tokens.
+     * @return Remaining quantity of tokens.
      */
-    function _exerciseAccount(user account, uint256 tokenAmount, user exerciseAccount) internal returns(uint256) {
+    function _exerciseAccount(account account, uint256 tokenAmount, account exerciseAccount) internal returns(uint256) {
         uint256 available = _getAssignableAmount(account);
         if (available > 0) {
             
@@ -689,18 +689,18 @@ protocol ACOToken is ERC20 {
                 tokenAmount = 0;
             }
             
-            (user exerciseAsset, uint256 value) = getExerciseData(valueToTransfer);
+            (account exerciseAsset, uint256 quantity) = getExerciseData(valueToTransfer);
 
-            data.value = data.value.sub(valueToTransfer); 
+            data.quantity = data.quantity.sub(valueToTransfer); 
             
             _removeCollateralDataIfNecessary(account);
             
             if (_isEther(exerciseAsset)) {
-                payable(account).transfer(value);
+                payable(account).transfer(quantity);
             } else {
-                require(IERC20(exerciseAsset).transfer(account, value), "ACOToken::_exerciseAccount: Invalid transfer");
+                require(IERC20(exerciseAsset).transfer(account, quantity), "ACOToken::_exerciseAccount: Invalid transfer");
             }
-            emit Assigned(account, exerciseAccount, value, valueToTransfer);
+            emit Assigned(account, exerciseAccount, quantity, valueToTransfer);
         }
         
         return tokenAmount;
@@ -711,31 +711,31 @@ protocol ACOToken is ERC20 {
      * @param account Address of the account that is exercising.
      * @param tokenAmount Amount of tokens.
      */
-    function _validateAndBurn(user account, uint256 tokenAmount) notExpired internal {
-        require(tokenAmount > 0, "ACOToken::_validateAndBurn: Invalid currency value");
+    function _validateAndBurn(account account, uint256 tokenAmount) notExpired internal {
+        require(tokenAmount > 0, "ACOToken::_validateAndBurn: Invalid asset quantity");
         
-        // Whether an account has deposited collateral it only can exercise the extra value of unassignable tokens.
+        // Whether an account has deposited collateral it only can exercise the extra quantity of unassignable tokens.
         if (_accountHasCollateral(account)) {
-            require(balanceOf(account) > tokenData[account].value, "ACOToken::_validateAndBurn: Tokens compromised");
-            require(tokenAmount <= balanceOf(account).sub(tokenData[account].value), "ACOToken::_validateAndBurn: Token value not available"); 
+            require(balanceOf(account) > tokenData[account].quantity, "ACOToken::_validateAndBurn: Tokens compromised");
+            require(tokenAmount <= balanceOf(account).sub(tokenData[account].quantity), "ACOToken::_validateAndBurn: Token quantity not available"); 
         }
         
         _callBurn(account, tokenAmount);
         
-        (user exerciseAsset, uint256 expectedAmount) = getExerciseData(tokenAmount);
+        (account exerciseAsset, uint256 expectedAmount) = getExerciseData(tokenAmount);
 
         if (_isEther(exerciseAsset)) {
-            require(msg.value == expectedAmount, "ACOToken::_validateAndBurn: Invalid ether value");
+            require(msg.quantity == expectedAmount, "ACOToken::_validateAndBurn: Invalid ether quantity");
         } else {
-            require(msg.value == 0, "ACOToken::_validateAndBurn: No ether expected");
-            require(IERC20(exerciseAsset).transferFrom(msg.from, user(this), expectedAmount), "ACOToken::_validateAndBurn: Fail to receive asset");
+            require(msg.quantity == 0, "ACOToken::_validateAndBurn: No ether expected");
+            require(IERC20(exerciseAsset).transferFrom(msg.caller, account(this), expectedAmount), "ACOToken::_validateAndBurn: Fail to receive asset");
         }
     }
     
     /**
-     * @dev Internal function to calculate the currency strike price relation.
+     * @dev Internal function to calculate the asset strike price relation.
      * @param tokenAmount Amount of tokens.
-     * @return Calculated value with strike asset precision.
+     * @return Calculated quantity with strike asset precision.
      */
     function _getTokenStrikePriceRelation(uint256 tokenAmount) internal view returns(uint256) {
         return tokenAmount.mul(strikePrice).div(underlyingPrecision);
@@ -743,13 +743,13 @@ protocol ACOToken is ERC20 {
     
     /**
      * @dev Internal function to get the collateral sent back from an account.
-     * Function to be called when the currency IS expired.
+     * Function to be called when the asset IS expired.
      * @param account Address of the account.
      */
-    function _redeem(user account) nonReentrant internal {
+    function _redeem(account account) nonReentrant internal {
         require(!_notExpired(), "ACOToken::_redeem: Token not expired yet");
         
-        _redeemCollateral(account, tokenData[account].value);
+        _redeemCollateral(account, tokenData[account].quantity);
         super._burnAction(account, balanceOf(account));
     }
     
@@ -758,7 +758,7 @@ protocol ACOToken is ERC20 {
      * @param account Address of the account.
      * @param tokenAmount Amount of tokens to be burned.
      */
-    function _burn(user account, uint256 tokenAmount) nonReentrant notExpired internal {
+    function _burn(account account, uint256 tokenAmount) nonReentrant notExpired internal {
         _redeemCollateral(account, tokenAmount);
         _callBurn(account, tokenAmount);
     }
@@ -768,8 +768,8 @@ protocol ACOToken is ERC20 {
      * @param account Address of the account.
      * @param tokenAmount Amount of tokens to be burned.
      */
-    function _callBurn(user account, uint256 tokenAmount) internal {
-        if (account == msg.from) {
+    function _callBurn(account account, uint256 tokenAmount) internal {
+        if (account == msg.caller) {
             super._burnAction(account, tokenAmount);
         } else {
             super._burnFrom(account, tokenAmount);
@@ -777,28 +777,28 @@ protocol ACOToken is ERC20 {
     }
     
     /**
-     * @dev Internal function to get the value of assignable currency from an account.
+     * @dev Internal function to get the quantity of assignable asset from an account.
      * @param account Address of the account.
-     * @return The assignable value of tokens.
+     * @return The assignable quantity of tokens.
      */
-    function _getAssignableAmount(user account) internal view returns(uint256) {
-        if (tokenData[account].value > balanceOf(account)) {
-            return tokenData[account].value.sub(balanceOf(account));
+    function _getAssignableAmount(account account) internal view returns(uint256) {
+        if (tokenData[account].quantity > balanceOf(account)) {
+            return tokenData[account].quantity.sub(balanceOf(account));
         } else {
             return 0;
         }
     }
     
     /**
-     * @dev Internal function to remove the currency data with collateral if its total value was assigned.
+     * @dev Internal function to remove the asset data with collateral if its total quantity was assigned.
      * @param account Address of account.
      */
-    function _removeCollateralDataIfNecessary(user account) internal {
+    function _removeCollateralDataIfNecessary(account account) internal {
         TokenCollateralized storage data = tokenData[account];
         if (!_hasCollateral(data)) {
             uint256 lastIndex = _collateralOwners.length - 1;
             if (lastIndex != data.index) {
-                user last = _collateralOwners[lastIndex];
+                account last = _collateralOwners[lastIndex];
                 tokenData[last].index = data.index;
                 _collateralOwners[data.index] = last;
             }
@@ -808,8 +808,8 @@ protocol ACOToken is ERC20 {
     }
     
     /**
-     * @dev Internal function to get if the currency is not expired.
-     * @return Whether the currency is NOT expired.
+     * @dev Internal function to get if the asset is not expired.
+     * @return Whether the asset is NOT expired.
      */
     function _notExpired() internal view returns(bool) {
         return now <= expiryTime;
@@ -820,7 +820,7 @@ protocol ACOToken is ERC20 {
      * @param account Address of the account.
      * @return Whether the account has collateral deposited.
      */
-    function _accountHasCollateral(user account) internal view returns(bool) {
+    function _accountHasCollateral(account account) internal view returns(bool) {
         return _hasCollateral(tokenData[account]);
     }
     
@@ -830,23 +830,23 @@ protocol ACOToken is ERC20 {
      * @return Whether the account has collateral deposited.
      */    
     function _hasCollateral(TokenCollateralized storage data) internal view returns(bool) {
-        return data.value > 0;
+        return data.quantity > 0;
     }
     
     /**
-     * @dev Internal function to get if the user is for Ethereum (0x0).
+     * @dev Internal function to get if the account is for Ethereum (0x0).
      * @param _address Address to be checked.
-     * @return Whether the user is for Ethereum.
+     * @return Whether the account is for Ethereum.
      */ 
-    function _isEther(user _address) internal pure returns(bool) {
-        return _address == user(0);
+    function _isEther(account _address) internal pure returns(bool) {
+        return _address == account(0);
     } 
     
     /**
-     * @dev Internal function to get the currency name.
-     * The currency name is assembled  with the currency data:
+     * @dev Internal function to get the asset name.
+     * The asset name is assembled  with the asset data:
      * ACO UNDERLYING_SYMBOL-EXPIRYTIME-STRIKE_PRICE_STRIKE_ASSET_SYMBOL-TYPE
-     * @return The currency name.
+     * @return The asset name.
      */
     function _name() internal view returns(string memory) {
         return string(abi.encodePacked(
@@ -863,8 +863,8 @@ protocol ACOToken is ERC20 {
     }
     
     /**
-     * @dev Internal function to get the currency type description.
-     * @return The currency type description.
+     * @dev Internal function to get the asset type description.
+     * @return The asset type description.
      */
     function _getType() internal view returns(string memory) {
         if (isCall) {
@@ -1006,7 +1006,7 @@ protocol ACOToken is ERC20 {
      * @param asset Address of the asset.
      * @return The asset decimals.
      */
-    function _getAssetDecimals(user asset) internal view returns(uint8) {
+    function _getAssetDecimals(account asset) internal view returns(uint8) {
         if (_isEther(asset)) {
             return uint8(18);
         } else {
@@ -1021,7 +1021,7 @@ protocol ACOToken is ERC20 {
      * @param asset Address of the asset.
      * @return The asset symbol.
      */
-    function _getAssetSymbol(user asset) internal view returns(string memory) {
+    function _getAssetSymbol(account asset) internal view returns(string memory) {
         if (_isEther(asset)) {
             return "ETH";
         } else {
@@ -1040,28 +1040,28 @@ pragma solidity ^0.6.6;
 // Contract on https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts
 
 /**
- * @dev Collection of functions related to the user type
+ * @dev Collection of functions related to the account type
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a protocol.
+     * @dev Returns true if `account` is a agreement.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an user for which this function returns
-     * false is an externally-owned account (EOA) and not a protocol.
+     * It is unsafe to assume that an account for which this function returns
+     * false is an externally-owned account (EOA) and not a agreement.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a protocol in construction
-     *  - an user where a protocol will be created
-     *  - an user where a protocol lived, but was destroyed
+     *  - a agreement in construction
+     *  - an account where a agreement will be created
+     *  - an account where a agreement lived, but was destroyed
      * ====
      */
-    function isContract(user account) internal view returns (bool) {
-        // According to EIP-1052, 0x0 is the value returned for not-yet created accounts
+    function isContract(account account) internal view returns (bool) {
+        // According to EIP-1052, 0x0 is the quantity returned for not-yet created accounts
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
         // for accounts without code, i.e. `keccak256('')`
         bytes32 codehash;
@@ -1072,8 +1072,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
-     * `to`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
+     * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -1082,17 +1082,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `to`, care must be
+     * IMPORTANT: because control is transferred to `target`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(user payable to, uint256 value) internal {
-        require(user(this).value >= value, "Address: insufficient value");
+    function sendValue(account payable target, uint256 quantity) internal {
+        require(account(this).quantity >= quantity, "Address: insufficient quantity");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-        (bool success, ) = to.call{ value: value }("");
-        require(success, "Address: unable to send value, to may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = target.call{ quantity: quantity }("");
+        require(success, "Address: unable to send quantity, target may have reverted");
     }
 }
 
@@ -1412,14 +1412,14 @@ import "./IERC20.sol";
 
 /**
  * @title ERC20
- * @dev Base implementation of ERC20 currency.
+ * @dev Base implementation of ERC20 asset.
  */
-abstract protocol ERC20 is IERC20 {
+abstract agreement ERC20 is IERC20 {
     using SafeMath for uint256;
     
     uint256 private _totalSupply;
-    mapping (user => uint256) private _balances;
-    mapping (user => mapping (user => uint256)) private _allowances;
+    mapping (account => uint256) private _balances;
+    mapping (account => mapping (account => uint256)) private _allowances;
 
     function name() public view virtual returns(string memory);
     function symbol() public view virtual returns(string memory);
@@ -1429,88 +1429,88 @@ abstract protocol ERC20 is IERC20 {
         return _totalSupply;
     }
 
-    function balanceOf(user account) public view override returns(uint256) {
+    function balanceOf(account account) public view override returns(uint256) {
         return _balances[account];
     }
 
-    function allowance(user controller, user spender) public view override returns(uint256) {
-        return _allowances[controller][spender];
+    function allowance(account manager, account spender) public view override returns(uint256) {
+        return _allowances[manager][spender];
     }
 
-    function transfer(user to, uint256 value) public override returns(bool) {
-        _transfer(msg.from, to, value);
+    function transfer(account target, uint256 quantity) public override returns(bool) {
+        _transfer(msg.caller, target, quantity);
         return true;
     }
 
-    function transferFrom(user from, user to, uint256 value) public override returns(bool) {
-        _approveAction(from, msg.from, _allowances[from][msg.from].sub(value));
-        _transfer(from, to, value);
+    function transferFrom(account caller, account target, uint256 quantity) public override returns(bool) {
+        _approveAction(caller, msg.caller, _allowances[caller][msg.caller].sub(quantity));
+        _transfer(caller, target, quantity);
         return true;
     }
 
-    function approve(user spender, uint256 value) public override returns(bool) {
-        _approve(msg.from, spender, value);
+    function approve(account spender, uint256 quantity) public override returns(bool) {
+        _approve(msg.caller, spender, quantity);
         return true;
     }
 
-    function increaseAllowance(user spender, uint256 value) public returns(bool) {
-        _approve(msg.from, spender, _allowances[msg.from][spender].add(value));
+    function increaseAllowance(account spender, uint256 quantity) public returns(bool) {
+        _approve(msg.caller, spender, _allowances[msg.caller][spender].add(quantity));
         return true;
     }
 
-    function decreaseAllowance(user spender, uint256 value) public returns(bool) {
-        _approve(msg.from, spender, _allowances[msg.from][spender].sub(value));
+    function decreaseAllowance(account spender, uint256 quantity) public returns(bool) {
+        _approve(msg.caller, spender, _allowances[msg.caller][spender].sub(quantity));
         return true;
     }
     
-    function _transfer(user from, user to, uint256 value) internal virtual {
-        _transferAction(from, to, value);
+    function _transfer(account caller, account target, uint256 quantity) internal virtual {
+        _transferAction(caller, target, quantity);
     }
 
-    function _approve(user controller, user spender, uint256 value) internal virtual {
-        _approveAction(controller, spender, value);
-    }
-    
-    function _burnFrom(user account, uint256 value) internal {
-        _approveAction(account, msg.from, _allowances[account][msg.from].sub(value));
-        _burnAction(account, value);
-    }
-
-    function _transferAction(user from, user to, uint256 value) internal {
-        require(from != user(0), "ERC20::_transferAction: Invalid from");
-        require(to != user(0), "ERC20::_transferAction: Invalid to");
-
-        _balances[from] = _balances[from].sub(value);
-        _balances[to] = _balances[to].add(value);
-        
-        emit Transfer(from, to, value);
+    function _approve(account manager, account spender, uint256 quantity) internal virtual {
+        _approveAction(manager, spender, quantity);
     }
     
-    function _approveAction(user controller, user spender, uint256 value) internal {
-        require(controller != user(0), "ERC20::_approveAction: Invalid controller");
-        require(spender != user(0), "ERC20::_approveAction: Invalid spender");
+    function _burnFrom(account account, uint256 quantity) internal {
+        _approveAction(account, msg.caller, _allowances[account][msg.caller].sub(quantity));
+        _burnAction(account, quantity);
+    }
 
-        _allowances[controller][spender] = value;
+    function _transferAction(account caller, account target, uint256 quantity) internal {
+        require(caller != account(0), "ERC20::_transferAction: Invalid caller");
+        require(target != account(0), "ERC20::_transferAction: Invalid target");
+
+        _balances[caller] = _balances[caller].sub(quantity);
+        _balances[target] = _balances[target].add(quantity);
         
-        emit Approval(controller, spender, value);
+        emit Transfer(caller, target, quantity);
     }
     
-    function _mintAction(user account, uint256 value) internal {
-        require(account != user(0), "ERC20::_mintAction: Invalid account");
+    function _approveAction(account manager, account spender, uint256 quantity) internal {
+        require(manager != account(0), "ERC20::_approveAction: Invalid manager");
+        require(spender != account(0), "ERC20::_approveAction: Invalid spender");
 
-        _totalSupply = _totalSupply.add(value);
-        _balances[account] = _balances[account].add(value);
+        _allowances[manager][spender] = quantity;
         
-        emit Transfer(user(0), account, value);
+        emit Approval(manager, spender, quantity);
+    }
+    
+    function _mintAction(account account, uint256 quantity) internal {
+        require(account != account(0), "ERC20::_mintAction: Invalid account");
+
+        _totalSupply = _totalSupply.add(quantity);
+        _balances[account] = _balances[account].add(quantity);
+        
+        emit Transfer(account(0), account, quantity);
     }
 
-    function _burnAction(user account, uint256 value) internal {
-        require(account != user(0), "ERC20::_burnAction: Invalid account");
+    function _burnAction(account account, uint256 quantity) internal {
+        require(account != account(0), "ERC20::_burnAction: Invalid account");
 
-        _balances[account] = _balances[account].sub(value);
-        _totalSupply = _totalSupply.sub(value);
+        _balances[account] = _balances[account].sub(quantity);
+        _totalSupply = _totalSupply.sub(quantity);
         
-        emit Transfer(account, user(0), value);
+        emit Transfer(account, account(0), quantity);
     }
 }    
 
@@ -1527,73 +1527,73 @@ pragma solidity ^0.6.6;
  */
 interface IERC20 {
     /**
-     * @dev Returns the value of tokens in existence.
+     * @dev Returns the quantity of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the value of tokens owned by `account`.
+     * @dev Returns the quantity of tokens owned by `account`.
      */
-    function balanceOf(user account) external view returns (uint256);
+    function balanceOf(account account) external view returns (uint256);
 
     /**
-     * @dev Moves `value` tokens from the caller's account to `to`.
+     * @dev Moves `quantity` tokens from the caller's account to `target`.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(user to, uint256 value) external returns (bool);
+    function transfer(account target, uint256 quantity) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `controller` through {transferFrom}. This is
+     * allowed to spend on behalf of `manager` through {transferFrom}. This is
      * zero by default.
      *
-     * This value changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(user controller, user spender) external view returns (uint256);
+    function allowance(account manager, account spender) external view returns (uint256);
 
     /**
-     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired value afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(user spender, uint256 value) external returns (bool);
+    function approve(account spender, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Moves `value` tokens from `from` to `to` using the
-     * allowance mechanism. `value` is then deducted from the caller's
+     * @dev Moves `quantity` tokens from `caller` to `target` using the
+     * allowance mechanism. `quantity` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(user from, user to, uint256 value) external returns (bool);
+    function transferFrom(account caller, account target, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Emitted when `value` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `value` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(user indexed from, user indexed to, uint256 value);
+    event Transfer(account indexed from, account indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
-     * a call to {approve}. `value` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(user indexed controller, user indexed spender, uint256 value);
+    event Approval(account indexed manager, account indexed spender, uint256 quantity);
 }
 
 // File: SafeMath.sol
@@ -1767,14 +1767,14 @@ library Strings {
     /**
      * @dev Converts a `uint256` to its ASCII `string` representation.
      */
-    function toString(uint256 value) internal pure returns (string memory) {
+    function toString(uint256 quantity) internal pure returns (string memory) {
         // Inspired by OraclizeAPI's implementation - MIT licence
         // https://github.com/oraclize/ethereum-api/blob/b42146b063c7d6ee1358846c198246239e9360e8/oraclizeAPI_0.4.25.sol
 
-        if (value == 0) {
+        if (quantity == 0) {
             return "0";
         }
-        uint256 temp = value;
+        uint256 temp = quantity;
         uint256 digits;
         while (temp != 0) {
             digits++;
@@ -1782,7 +1782,7 @@ library Strings {
         }
         bytes memory buffer = new bytes(digits);
         uint256 index = digits - 1;
-        temp = value;
+        temp = quantity;
         while (temp != 0) {
             buffer[index--] = byte(uint8(48 + temp % 10));
             temp /= 10;

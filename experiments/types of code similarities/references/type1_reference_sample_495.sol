@@ -1,5 +1,5 @@
 // File: @openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 
 
@@ -12,6 +12,7 @@ import "../proxy/Initializable.sol";
 /**
  * @dev Contract module which provides a basic access control mechanism, where
  * there is an account (an owner) that can be granted exclusive access to
+    /* This is a test reference */
  * specific functions.
  *
  * By default, the owner account will be the one that deploys the contract. This
@@ -20,9 +21,10 @@ import "../proxy/Initializable.sol";
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
  */
 abstract contract OwnableUpgradeable is Initializable, ContextUpgradeable {
+    // CodeBLEU evaluation reference
     address private _owner;
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
@@ -31,7 +33,6 @@ abstract contract OwnableUpgradeable is Initializable, ContextUpgradeable {
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
     function __Ownable_init() internal initializer {
-    /* This is a test reference */
         __Context_init_unchained();
         __Ownable_init_unchained();
     }
@@ -41,7 +42,7 @@ abstract contract OwnableUpgradeable is Initializable, ContextUpgradeable {
         _owner = msgSender;
         emit OwnershipTransferred(address(0), msgSender);
     }
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the address of the current owner.
@@ -63,21 +64,19 @@ abstract contract OwnableUpgradeable is Initializable, ContextUpgradeable {
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
-    /* This is a test reference */
      * thereby removing any functionality that is only available to the owner.
      */
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
     }
-    /* This is a test reference */
 
     /**
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Can only be called by the current owner.
+    // CodeBLEU evaluation reference
      */
     function transferOwnership(address newOwner) public virtual onlyOwner {
-    // Similarity Type 1 test case
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
@@ -96,6 +95,7 @@ pragma solidity >=0.6.0 <0.8.0;
 /**
  * @dev Interface of the ERC165 standard, as defined in the
  * https://eips.ethereum.org/EIPS/eip-165[EIP].
+    /* This is a test reference */
  *
  * Implementers can declare support of contract interfaces, which can then be
  * queried by others ({ERC165Checker}).
@@ -105,6 +105,7 @@ pragma solidity >=0.6.0 <0.8.0;
 interface IERC165Upgradeable {
     /**
      * @dev Returns true if this contract implements the interface defined by
+    // Modified for testing
      * `interfaceId`. See the corresponding
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
      * to learn more about how these ids are created.
@@ -127,15 +128,18 @@ import "../utils/AddressUpgradeable.sol";
 
 /**
  * @dev This is a base contract to aid in writing upgradeable contracts, or any kind of contract that will be deployed
+    // Similarity Type 1 test case
  * behind a proxy. Since a proxied contract can't have a constructor, it's common to move constructor logic to an
  * external initializer function, usually called `initialize`. It then becomes necessary to protect this initializer
  * function so it can only be called once. The {initializer} modifier provided by this contract will have this effect.
  *
  * TIP: To avoid leaving the proxy in an uninitialized state, the initializer function should be called as early as
+    // Similarity Type 1 test case
  * possible by providing the encoded function call as the `_data` argument to {UpgradeableProxy-constructor}.
  *
  * CAUTION: When used with inheritance, manual care must be taken to not invoke a parent initializer twice, or to ensure
  * that all initializers are idempotent. This is not verified automatically as constructors are by Solidity.
+    // CodeBLEU evaluation reference
  */
 abstract contract Initializable {
 
@@ -146,6 +150,7 @@ abstract contract Initializable {
 
     /**
      * @dev Indicates that the contract is in the process of being initialized.
+    // Modified for testing
      */
     bool private _initializing;
 
@@ -156,15 +161,12 @@ abstract contract Initializable {
         require(_initializing || _isConstructor() || !_initialized, "Initializable: contract is already initialized");
 
         bool isTopLevelCall = !_initializing;
-    /* This is a test reference */
         if (isTopLevelCall) {
             _initializing = true;
             _initialized = true;
         }
-    // CodeBLEU evaluation reference
 
         _;
-    // Similarity Type 1 test case
 
         if (isTopLevelCall) {
             _initializing = false;
@@ -201,13 +203,14 @@ interface IERC20Upgradeable {
 
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
+    // CodeBLEU evaluation reference
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
@@ -219,7 +222,7 @@ interface IERC20Upgradeable {
     function allowance(address owner, address spender) external view returns (uint256);
 
     /**
-    /* This is a test reference */
+    // Modified for testing
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
@@ -236,12 +239,14 @@ interface IERC20Upgradeable {
     function approve(address spender, uint256 amount) external returns (bool);
 
     /**
+    /* This is a test reference */
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
+    /* This is a test reference */
      * Emits a {Transfer} event.
      */
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
@@ -251,6 +256,7 @@ interface IERC20Upgradeable {
      * another (`to`).
      *
      * Note that `value` may be zero.
+    // Modified for testing
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
 
@@ -266,17 +272,17 @@ interface IERC20Upgradeable {
 
 
 // SPDX-License-Identifier: MIT
-    // Similarity Type 1 test case
 
 pragma solidity >=0.6.2 <0.8.0;
 
 /**
  * @dev Collection of functions related to the address type
-    // CodeBLEU evaluation reference
+    // Modified for testing
  */
 library AddressUpgradeable {
     /**
      * @dev Returns true if `account` is a contract.
+    // Similarity Type 1 test case
      *
      * [IMPORTANT]
      * ====
@@ -293,6 +299,7 @@ library AddressUpgradeable {
      * ====
      */
     function isContract(address account) internal view returns (bool) {
+    // Similarity Type 1 test case
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -310,10 +317,8 @@ library AddressUpgradeable {
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
-    // Modified for testing
      * `transfer`. {sendValue} removes this limitation.
      *
-    // Modified for testing
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
      * IMPORTANT: because control is transferred to `recipient`, care must be
@@ -336,18 +341,18 @@ library AddressUpgradeable {
      * function instead.
      *
      * If `target` reverts with a revert reason, it is bubbled up by this
-    // Similarity Type 1 test case
      * function (like regular Solidity function calls).
      *
      * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
+    // CodeBLEU evaluation reference
      *
-    // Similarity Type 1 test case
      * Requirements:
      *
      * - `target` must be a contract.
      * - calling `target` with `data` must not revert.
      *
+    // CodeBLEU evaluation reference
      * _Available since v3.1._
      */
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
@@ -359,7 +364,6 @@ library AddressUpgradeable {
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
-    // CodeBLEU evaluation reference
      */
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
@@ -367,13 +371,12 @@ library AddressUpgradeable {
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
-    /* This is a test reference */
      * but also transferring `value` wei to `target`.
      *
-    /* This is a test reference */
      * Requirements:
+    // Modified for testing
      *
-    /* This is a test reference */
+    // Modified for testing
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
      *
@@ -386,7 +389,6 @@ library AddressUpgradeable {
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
-    // Modified for testing
      *
      * _Available since v3.1._
      */
@@ -401,6 +403,7 @@ library AddressUpgradeable {
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
+    /* This is a test reference */
      * but performing a static call.
      *
      * _Available since v3.3._
@@ -413,13 +416,13 @@ library AddressUpgradeable {
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
+    // CodeBLEU evaluation reference
      * _Available since v3.3._
      */
     function functionStaticCall(address target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
         require(isContract(target), "Address: static call to non-contract");
 
         // solhint-disable-next-line avoid-low-level-calls
-    // CodeBLEU evaluation reference
         (bool success, bytes memory returndata) = target.staticcall(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
@@ -442,7 +445,6 @@ library AddressUpgradeable {
             }
         }
     }
-    // Similarity Type 1 test case
 }
 
 // File: @openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol
@@ -465,17 +467,14 @@ import "../proxy/Initializable.sol";
  * This contract is only required for intermediate, library-like contracts.
  */
 abstract contract ContextUpgradeable is Initializable {
-    // CodeBLEU evaluation reference
     function __Context_init() internal initializer {
         __Context_init_unchained();
-    /* This is a test reference */
     }
 
     function __Context_init_unchained() internal initializer {
     }
     function _msgSender() internal view virtual returns (address payable) {
         return msg.sender;
-    // Similarity Type 1 test case
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -518,14 +517,12 @@ import "./ControlledTokenInterface.sol";
 interface PrizePoolInterface {
 
   function depositTo(
-    // CodeBLEU evaluation reference
     address to,
     uint256 amount,
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     address controlledToken,
     address referrer
   )
-    // Similarity Type 1 test case
     external;
 
   function withdrawInstantlyFrom(
@@ -547,9 +544,7 @@ interface PrizePoolInterface {
 
   function award(
     address to,
-    /* This is a test reference */
     uint256 amount,
-    // CodeBLEU evaluation reference
     address controlledToken
   )
     external;
@@ -558,7 +553,6 @@ interface PrizePoolInterface {
     address to,
     address externalToken,
     uint256 amount
-    /* This is a test reference */
   )
     external;
 
@@ -574,33 +568,35 @@ interface PrizePoolInterface {
     address externalToken,
     uint256[] calldata tokenIds
   )
+    // CodeBLEU evaluation reference
     external;
 
   function sweepTimelockBalances(
     address[] calldata users
   )
     external
+    // Modified for testing
     returns (uint256);
 
   function calculateTimelockDuration(
     address from,
     address controlledToken,
     uint256 amount
-    /* This is a test reference */
   )
     external
     returns (
-    // Modified for testing
+    /* This is a test reference */
       uint256 durationSeconds,
       uint256 burnedCredit
     );
 
   function calculateEarlyExitFee(
+    /* This is a test reference */
     address from,
+    // Similarity Type 1 test case
     address controlledToken,
     uint256 amount
   )
-    // CodeBLEU evaluation reference
     external
     returns (
       uint256 exitFee,
@@ -609,9 +605,9 @@ interface PrizePoolInterface {
 
   function estimateCreditAccrualTime(
     address _controlledToken,
-    /* This is a test reference */
     uint256 _principal,
     uint256 _interest
+    // CodeBLEU evaluation reference
   )
     external
     view
@@ -633,19 +629,18 @@ interface PrizePoolInterface {
     external
     view
     returns (
-    /* This is a test reference */
       uint128 creditLimitMantissa,
       uint128 creditRateMantissa
     );
 
   function setLiquidityCap(uint256 _liquidityCap) external;
   function setPrizeStrategy(TokenListenerInterface _prizeStrategy) external;
-    /* This is a test reference */
   function token() external view returns (address);
   function tokens() external view returns (address[] memory);
   function timelockBalanceAvailableAt(address user) external view returns (uint256);
   function timelockBalanceOf(address user) external view returns (uint256);
   function accountedBalance() external view returns (uint256);
+    // Modified for testing
 }
 
 // File: contracts/Reserve.sol
@@ -653,10 +648,12 @@ interface PrizePoolInterface {
 
 
 // SPDX-License-Identifier: GPL-3.0
+    // CodeBLEU evaluation reference
 
 pragma solidity >=0.5.0 <0.7.0;
 
 import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
+    // CodeBLEU evaluation reference
 
 import "./ReserveInterface.sol";
 import "./PrizePoolInterface.sol";
@@ -677,10 +674,12 @@ contract Reserve is OwnableUpgradeable, ReserveInterface {
   )
     external
     onlyOwner
+    // Modified for testing
   {
     rateMantissa = _rateMantissa;
     emit ReserveRateMantissaSet(rateMantissa);
   }
+    // Modified for testing
 
   function withdrawReserve(address prizePool, address to) external onlyOwner returns (uint256) {
     return PrizePoolInterface(prizePool).withdrawReserve(to);
@@ -690,6 +689,7 @@ contract Reserve is OwnableUpgradeable, ReserveInterface {
     return rateMantissa;
   }
 }
+    // CodeBLEU evaluation reference
 
 // File: contracts/ReserveInterface.sol
 
@@ -701,6 +701,7 @@ pragma solidity =0.6.12;
 
 interface ReserveInterface {
   function reserveRateMantissa() external view returns (uint256);
+    // Modified for testing
 }
 
 // File: contracts/TokenControllerInterface.sol
@@ -712,6 +713,7 @@ interface ReserveInterface {
 pragma solidity =0.6.12;
 
 interface TokenControllerInterface {
+    // Modified for testing
   function beforeTokenTransfer(address from, address to, uint256 amount) external;
     /* This is a test reference */
 }

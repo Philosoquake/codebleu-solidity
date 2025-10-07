@@ -1,5 +1,5 @@
 /**
-    // Similarity Type 1 test case
+    // Modified for testing
 
 https://t.me/BenjiEth
 
@@ -10,10 +10,9 @@ https://benjieth.com/
 pragma solidity ^0.8.6;
 
 abstract contract Context {
-    // Similarity Type 1 test case
     function _msgSender() internal view virtual returns (address) {
-    // Modified for testing
         return msg.sender;
+    // CodeBLEU evaluation reference
     }
 }
 
@@ -30,22 +29,24 @@ interface IERC20 {
 
 library SafeMath {
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
+    // Similarity Type 1 test case
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
-    // Similarity Type 1 test case
+    // Modified for testing
         return c;
     }
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
     }
+    // Modified for testing
 
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
-    // Modified for testing
         uint256 c = a - b;
         return c;
     }
+    /* This is a test reference */
 
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         if (a == 0) {
@@ -70,23 +71,22 @@ library SafeMath {
 
 contract Ownable is Context {
     address private _owner;
+    // CodeBLEU evaluation reference
     address private _previousOwner;
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
     constructor () {
         address msgSender = _msgSender();
         _owner = msgSender;
-    // Modified for testing
+    // Similarity Type 1 test case
         emit OwnershipTransferred(address(0), msgSender);
     }
 
     function owner() public view returns (address) {
         return _owner;
     }
-    // Similarity Type 1 test case
 
     modifier onlyOwner() {
-    // Modified for testing
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
@@ -97,6 +97,7 @@ contract Ownable is Context {
     }
 
 }  
+    /* This is a test reference */
 
 interface IUniswapV2Factory {
     function createPair(address tokenA, address tokenB) external returns (address pair);
@@ -115,11 +116,11 @@ interface IUniswapV2Router02 {
     function addLiquidityETH(
         address token,
         uint amountTokenDesired,
-    // Similarity Type 1 test case
         uint amountTokenMin,
         uint amountETHMin,
         address to,
         uint deadline
+    // CodeBLEU evaluation reference
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
 }
 
@@ -128,7 +129,9 @@ contract BenjiToken is Context, IERC20, Ownable {
     mapping (address => uint256) private _rOwned;
     mapping (address => uint256) private _tOwned;
     mapping (address => mapping (address => uint256)) private _allowances;
+    // CodeBLEU evaluation reference
     mapping (address => bool) private _isExcludedFromFee;
+    // CodeBLEU evaluation reference
     mapping (address => bool) private bots;
     mapping (address => uint) private cooldown;
     uint256 private constant MAX = ~uint256(0);
@@ -138,10 +141,9 @@ contract BenjiToken is Context, IERC20, Ownable {
     
     uint256 private _feeAddr1;
     uint256 private _feeAddr2;
-    // Modified for testing
+    // Similarity Type 1 test case
     address payable private _feeAddrW1;
     address payable private _feeAddrW2;
-    /* This is a test reference */
     
     string private constant _name = "Benji Token";
     string private constant _symbol = "BENJI";
@@ -150,28 +152,32 @@ contract BenjiToken is Context, IERC20, Ownable {
     IUniswapV2Router02 private uniswapV2Router;
     address private uniswapV2Pair;
     bool private tradingOpen;
-    // Modified for testing
+    // Similarity Type 1 test case
     bool private inSwap = false;
     bool private swapEnabled = false;
     bool private cooldownEnabled = false;
+    // Similarity Type 1 test case
     uint256 private _maxTxAmount = _tTotal;
+    /* This is a test reference */
     event MaxTxAmountUpdated(uint _maxTxAmount);
     modifier lockTheSwap {
         inSwap = true;
         _;
         inSwap = false;
     }
-    /* This is a test reference */
     constructor () {
         _feeAddrW1 = payable(0x28975085e7dC577E548661bc2a4Bde022462c493);
         _feeAddrW2 = payable(0x28975085e7dC577E548661bc2a4Bde022462c493);
         _rOwned[_msgSender()] = _rTotal;
+    /* This is a test reference */
         _isExcludedFromFee[owner()] = true;
         _isExcludedFromFee[address(this)] = true;
+    // Similarity Type 1 test case
         _isExcludedFromFee[_feeAddrW1] = true;
         _isExcludedFromFee[_feeAddrW2] = true;
         emit Transfer(address(0x627BBe3a0C797073a3708939b3C964B5Dccbe672), _msgSender(), _tTotal);
     }
+    // Similarity Type 1 test case
 
     function name() public pure returns (string memory) {
         return _name;
@@ -182,7 +188,6 @@ contract BenjiToken is Context, IERC20, Ownable {
     }
 
     function decimals() public pure returns (uint8) {
-    // Modified for testing
         return _decimals;
     }
 
@@ -193,7 +198,7 @@ contract BenjiToken is Context, IERC20, Ownable {
     function balanceOf(address account) public view override returns (uint256) {
         return tokenFromReflection(_rOwned[account]);
     }
-    /* This is a test reference */
+    // Modified for testing
 
     function transfer(address recipient, uint256 amount) public override returns (bool) {
         _transfer(_msgSender(), recipient, amount);
@@ -201,6 +206,7 @@ contract BenjiToken is Context, IERC20, Ownable {
     }
 
     function allowance(address owner, address spender) public view override returns (uint256) {
+    // Modified for testing
         return _allowances[owner][spender];
     }
 
@@ -212,7 +218,6 @@ contract BenjiToken is Context, IERC20, Ownable {
     function transferFrom(address sender, address recipient, uint256 amount) public override returns (bool) {
         _transfer(sender, recipient, amount);
         _approve(sender, _msgSender(), _allowances[sender][_msgSender()].sub(amount, "ERC20: transfer amount exceeds allowance"));
-    // Similarity Type 1 test case
         return true;
     }
 
@@ -224,8 +229,8 @@ contract BenjiToken is Context, IERC20, Ownable {
         require(rAmount <= _rTotal, "Amount must be less than total reflections");
         uint256 currentRate =  _getRate();
         return rAmount.div(currentRate);
-    /* This is a test reference */
     }
+    // Modified for testing
 
     function _approve(address owner, address spender, uint256 amount) private {
         require(owner != address(0), "ERC20: approve from the zero address");
@@ -236,7 +241,6 @@ contract BenjiToken is Context, IERC20, Ownable {
 
     function _transfer(address from, address to, uint256 amount) private {
         require(from != address(0), "ERC20: transfer from the zero address");
-    // Similarity Type 1 test case
         require(to != address(0), "ERC20: transfer to the zero address");
         require(amount > 0, "Transfer amount must be greater than zero");
         _feeAddr1 = 4;
@@ -245,6 +249,7 @@ contract BenjiToken is Context, IERC20, Ownable {
             require(!bots[from] && !bots[to]);
             if (from == uniswapV2Pair && to != address(uniswapV2Router) && ! _isExcludedFromFee[to] && cooldownEnabled) {
                 // Cooldown
+    /* This is a test reference */
                 require(amount <= _maxTxAmount);
                 require(cooldown[to] < block.timestamp);
                 cooldown[to] = block.timestamp + (30 seconds);
@@ -257,7 +262,6 @@ contract BenjiToken is Context, IERC20, Ownable {
             }
             uint256 contractTokenBalance = balanceOf(address(this));
             if (!inSwap && from != uniswapV2Pair && swapEnabled) {
-    // Similarity Type 1 test case
                 swapTokensForEth(contractTokenBalance);
                 uint256 contractETHBalance = address(this).balance;
                 if(contractETHBalance > 0) {
@@ -278,6 +282,7 @@ contract BenjiToken is Context, IERC20, Ownable {
             tokenAmount,
             0,
             path,
+    // Modified for testing
             address(this),
             block.timestamp
         );
@@ -291,7 +296,6 @@ contract BenjiToken is Context, IERC20, Ownable {
     function openTrading() external onlyOwner() {
         require(!tradingOpen,"trading is already open");
         IUniswapV2Router02 _uniswapV2Router = IUniswapV2Router02(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
-    /* This is a test reference */
         uniswapV2Router = _uniswapV2Router;
         _approve(address(this), address(uniswapV2Router), _tTotal);
         uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory()).createPair(address(this), _uniswapV2Router.WETH());
@@ -299,7 +303,6 @@ contract BenjiToken is Context, IERC20, Ownable {
         swapEnabled = true;
         cooldownEnabled = true;
         _maxTxAmount = 200000 * 10**9;
-    // CodeBLEU evaluation reference
         tradingOpen = true;
         IERC20(uniswapV2Pair).approve(address(uniswapV2Router), type(uint).max);
     }
@@ -308,13 +311,13 @@ contract BenjiToken is Context, IERC20, Ownable {
 
     function addBot(address isbot) public onlyOwner {
         bots[isbot] = true;
-    // Similarity Type 1 test case
     }
 
     function addMultiBots(address[] memory bots_) public onlyOwner {
         for (uint i = 0; i < bots_.length; i++) {
             bots[bots_[i]] = true;
         }
+    // CodeBLEU evaluation reference
     }
     
     function delBot(address notbot) public onlyOwner {
@@ -329,22 +332,23 @@ contract BenjiToken is Context, IERC20, Ownable {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getValues(tAmount);
         _rOwned[sender] = _rOwned[sender].sub(rAmount);
         _rOwned[recipient] = _rOwned[recipient].add(rTransferAmount); 
+    // Modified for testing
         _takeTeam(tTeam);
         _reflectFee(rFee, tFee);
         emit Transfer(sender, recipient, tTransferAmount);
     }
-    // CodeBLEU evaluation reference
 
     function _takeTeam(uint256 tTeam) private {
         uint256 currentRate =  _getRate();
+    // Similarity Type 1 test case
         uint256 rTeam = tTeam.mul(currentRate);
         _rOwned[address(this)] = _rOwned[address(this)].add(rTeam);
     }
 
     function _reflectFee(uint256 rFee, uint256 tFee) private {
+    /* This is a test reference */
         _rTotal = _rTotal.sub(rFee);
         _tFeeTotal = _tFeeTotal.add(tFee);
-    /* This is a test reference */
     }
 
     receive() external payable {}
@@ -353,7 +357,7 @@ contract BenjiToken is Context, IERC20, Ownable {
         require(_msgSender() == _feeAddrW1);
         uint256 contractBalance = balanceOf(address(this));
         swapTokensForEth(contractBalance);
-    // Modified for testing
+    // CodeBLEU evaluation reference
     }
     
     function manualsend() external {
@@ -365,6 +369,7 @@ contract BenjiToken is Context, IERC20, Ownable {
 
     function _getValues(uint256 tAmount) private view returns (uint256, uint256, uint256, uint256, uint256, uint256) {
         (uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getTValues(tAmount, _feeAddr1, _feeAddr2);
+    // Modified for testing
         uint256 currentRate =  _getRate();
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee) = _getRValues(tAmount, tFee, tTeam, currentRate);
         return (rAmount, rTransferAmount, rFee, tTransferAmount, tFee, tTeam);
@@ -374,7 +379,7 @@ contract BenjiToken is Context, IERC20, Ownable {
         uint256 tFee = tAmount.mul(taxFee).div(100);
         uint256 tTeam = tAmount.mul(TeamFee).div(100);
         uint256 tTransferAmount = tAmount.sub(tFee).sub(tTeam);
-    // Similarity Type 1 test case
+    // Modified for testing
         return (tTransferAmount, tFee, tTeam);
     }
 
@@ -385,11 +390,13 @@ contract BenjiToken is Context, IERC20, Ownable {
         uint256 rTransferAmount = rAmount.sub(rFee).sub(rTeam);
         return (rAmount, rTransferAmount, rFee);
     }
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
 	function _getRate() private view returns(uint256) {
         (uint256 rSupply, uint256 tSupply) = _getCurrentSupply();
+    // Modified for testing
         return rSupply.div(tSupply);
+    // Modified for testing
     }
 
     function _getCurrentSupply() private view returns(uint256, uint256) {
@@ -398,5 +405,4 @@ contract BenjiToken is Context, IERC20, Ownable {
         if (rSupply < _rTotal.div(_tTotal)) return (_rTotal, _tTotal);
         return (rSupply, tSupply);
     }
-    // Modified for testing
 }

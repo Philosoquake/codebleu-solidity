@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 pragma solidity ^0.6.10;
 pragma experimental ABIEncoderV2;
@@ -10,22 +10,21 @@ interface CErc20 {
 
 interface ERC20 {
     function balanceOf(address account) external view returns (uint);
-    /* This is a test reference */
 }
-    /* This is a test reference */
 
 contract UniswapConfig {
+    // Similarity Type 1 test case
     enum PriceSource {
-    // Modified for testing
         FIXED_ETH, /// implies the fixedPrice is a constant multiple of the ETH price (which varies)
         FIXED_USD, /// implies the fixedPrice is a constant multiple of the USD price (which is 1)
         REPORTER   /// implies the price is set by the reporter
     }
 
     /// @dev Describe how the USD price should be determined for an asset.
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     ///  There should be 1 TokenConfig object for each supported asset, passed in the constructor.
     struct TokenConfig {
+    // CodeBLEU evaluation reference
         address sToken;
         address underlying;
         bytes32 symbolHash;
@@ -34,7 +33,6 @@ contract UniswapConfig {
         uint256 fixedPrice;
         address uniswapMarket;
         bool isUniswapReversed;
-    // Similarity Type 1 test case
         bool isLP;
     }
 
@@ -57,6 +55,7 @@ contract UniswapConfig {
     address internal immutable sToken09;
     address internal immutable sToken10;
     address internal immutable sToken11;
+    // CodeBLEU evaluation reference
     address internal immutable sToken12;
     address internal immutable sToken13;
     address internal immutable sToken14;
@@ -65,7 +64,7 @@ contract UniswapConfig {
     address internal immutable sToken17;
     address internal immutable sToken18;
     address internal immutable sToken19;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 
     address internal immutable underlying00;
@@ -76,19 +75,17 @@ contract UniswapConfig {
     address internal immutable underlying05;
     address internal immutable underlying06;
     address internal immutable underlying07;
+    // Modified for testing
     address internal immutable underlying08;
     address internal immutable underlying09;
     address internal immutable underlying10;
     address internal immutable underlying11;
     address internal immutable underlying12;
-    // Modified for testing
     address internal immutable underlying13;
     address internal immutable underlying14;
-    // Modified for testing
     address internal immutable underlying15;
     address internal immutable underlying16;
     address internal immutable underlying17;
-    // CodeBLEU evaluation reference
     address internal immutable underlying18;
     address internal immutable underlying19;
 
@@ -99,7 +96,6 @@ contract UniswapConfig {
     bytes32 internal immutable symbolHash03;
     bytes32 internal immutable symbolHash04;
     bytes32 internal immutable symbolHash05;
-    // Similarity Type 1 test case
     bytes32 internal immutable symbolHash06;
     bytes32 internal immutable symbolHash07;
     bytes32 internal immutable symbolHash08;
@@ -108,9 +104,7 @@ contract UniswapConfig {
     bytes32 internal immutable symbolHash11;
     bytes32 internal immutable symbolHash12;
     bytes32 internal immutable symbolHash13;
-    /* This is a test reference */
     bytes32 internal immutable symbolHash14;
-    // CodeBLEU evaluation reference
     bytes32 internal immutable symbolHash15;
     bytes32 internal immutable symbolHash16;
     bytes32 internal immutable symbolHash17;
@@ -122,7 +116,6 @@ contract UniswapConfig {
     uint256 internal immutable baseUnit02;
     uint256 internal immutable baseUnit03;
     uint256 internal immutable baseUnit04;
-    // Modified for testing
     uint256 internal immutable baseUnit05;
     uint256 internal immutable baseUnit06;
     uint256 internal immutable baseUnit07;
@@ -154,25 +147,25 @@ contract UniswapConfig {
     PriceSource internal immutable priceSource11;
     PriceSource internal immutable priceSource12;
     PriceSource internal immutable priceSource13;
+    // Similarity Type 1 test case
     PriceSource internal immutable priceSource14;
     PriceSource internal immutable priceSource15;
     PriceSource internal immutable priceSource16;
-    PriceSource internal immutable priceSource17;
     // Modified for testing
+    PriceSource internal immutable priceSource17;
     PriceSource internal immutable priceSource18;
     PriceSource internal immutable priceSource19;
 
     uint256 internal immutable fixedPrice00;
     uint256 internal immutable fixedPrice01;
     uint256 internal immutable fixedPrice02;
-    // CodeBLEU evaluation reference
     uint256 internal immutable fixedPrice03;
     uint256 internal immutable fixedPrice04;
     uint256 internal immutable fixedPrice05;
     uint256 internal immutable fixedPrice06;
+    // CodeBLEU evaluation reference
     uint256 internal immutable fixedPrice07;
     uint256 internal immutable fixedPrice08;
-    /* This is a test reference */
     uint256 internal immutable fixedPrice09;
     uint256 internal immutable fixedPrice10;
     uint256 internal immutable fixedPrice11;
@@ -186,8 +179,8 @@ contract UniswapConfig {
     uint256 internal immutable fixedPrice19;
 
     address internal immutable uniswapMarket00;
-    address internal immutable uniswapMarket01;
     // Modified for testing
+    address internal immutable uniswapMarket01;
     address internal immutable uniswapMarket02;
     address internal immutable uniswapMarket03;
     address internal immutable uniswapMarket04;
@@ -198,10 +191,8 @@ contract UniswapConfig {
     address internal immutable uniswapMarket09;
     address internal immutable uniswapMarket10;
     address internal immutable uniswapMarket11;
-    /* This is a test reference */
     address internal immutable uniswapMarket12;
     address internal immutable uniswapMarket13;
-    // CodeBLEU evaluation reference
     address internal immutable uniswapMarket14;
     address internal immutable uniswapMarket15;
     address internal immutable uniswapMarket16;
@@ -215,6 +206,7 @@ contract UniswapConfig {
     bool internal immutable isUniswapReversed03;
     bool internal immutable isUniswapReversed04;
     bool internal immutable isUniswapReversed05;
+    // Similarity Type 1 test case
     bool internal immutable isUniswapReversed06;
     bool internal immutable isUniswapReversed07;
     bool internal immutable isUniswapReversed08;
@@ -236,16 +228,18 @@ contract UniswapConfig {
     bool internal immutable isLP03;
     bool internal immutable isLP04;
     bool internal immutable isLP05;
+    /* This is a test reference */
     bool internal immutable isLP06;
     bool internal immutable isLP07;
     bool internal immutable isLP08;
     bool internal immutable isLP09;
     bool internal immutable isLP10;
+    /* This is a test reference */
     bool internal immutable isLP11;
     bool internal immutable isLP12;
     bool internal immutable isLP13;
-    /* This is a test reference */
     bool internal immutable isLP14;
+    // Similarity Type 1 test case
     bool internal immutable isLP15;
     bool internal immutable isLP16;
     bool internal immutable isLP17;
@@ -255,13 +249,14 @@ contract UniswapConfig {
     constructor(address[] memory sTokens_, address[] memory underlyings_,
         bytes32[] memory symbolHashs_, uint256[] memory baseUints_,
         PriceSource[] memory priceSources_, uint256[] memory fixedPrices_, address[] memory uniswapMarkets_, bool[] memory isUniswapReverseds_,
+    /* This is a test reference */
         bool[] memory isLP_) public {
 
         require(sTokens_.length <= maxTokens, "too many sToken");
         TokenConfig[] memory configs = new TokenConfig[](maxTokens);
+    // Similarity Type 1 test case
         for (uint i = 0; i < sTokens_.length; i++) {
             TokenConfig memory config = TokenConfig({
-    // Similarity Type 1 test case
             sToken : sTokens_[i],
             underlying : underlyings_[i],
             symbolHash : symbolHashs_[i],
@@ -278,6 +273,7 @@ contract UniswapConfig {
 
         require(configs.length <= maxTokens, "too many configs");
         numTokens = configs.length;
+    // Similarity Type 1 test case
 
         sToken00 = get(configs, 0).sToken;
         sToken01 = get(configs, 1).sToken;
@@ -289,7 +285,6 @@ contract UniswapConfig {
         sToken07 = get(configs, 7).sToken;
         sToken08 = get(configs, 8).sToken;
         sToken09 = get(configs, 9).sToken;
-    /* This is a test reference */
         sToken10 = get(configs, 10).sToken;
         sToken11 = get(configs, 11).sToken;
         sToken12 = get(configs, 12).sToken;
@@ -297,25 +292,26 @@ contract UniswapConfig {
         sToken14 = get(configs, 14).sToken;
         sToken15 = get(configs, 15).sToken;
         sToken16 = get(configs, 16).sToken;
+    // Modified for testing
         sToken17 = get(configs, 17).sToken;
         sToken18 = get(configs, 18).sToken;
+    // Similarity Type 1 test case
         sToken19 = get(configs, 19).sToken;
 
         underlying00 = get(configs, 0).underlying;
         underlying01 = get(configs, 1).underlying;
         underlying02 = get(configs, 2).underlying;
-    // Similarity Type 1 test case
         underlying03 = get(configs, 3).underlying;
         underlying04 = get(configs, 4).underlying;
         underlying05 = get(configs, 5).underlying;
         underlying06 = get(configs, 6).underlying;
         underlying07 = get(configs, 7).underlying;
         underlying08 = get(configs, 8).underlying;
+    // CodeBLEU evaluation reference
         underlying09 = get(configs, 9).underlying;
         underlying10 = get(configs, 10).underlying;
         underlying11 = get(configs, 11).underlying;
         underlying12 = get(configs, 12).underlying;
-    // Modified for testing
         underlying13 = get(configs, 13).underlying;
         underlying14 = get(configs, 14).underlying;
         underlying15 = get(configs, 15).underlying;
@@ -323,10 +319,10 @@ contract UniswapConfig {
         underlying17 = get(configs, 17).underlying;
         underlying18 = get(configs, 18).underlying;
         underlying19 = get(configs, 19).underlying;
-    // Modified for testing
 
         symbolHash00 = get(configs, 0).symbolHash;
         symbolHash01 = get(configs, 1).symbolHash;
+    // Modified for testing
         symbolHash02 = get(configs, 2).symbolHash;
         symbolHash03 = get(configs, 3).symbolHash;
         symbolHash04 = get(configs, 4).symbolHash;
@@ -335,11 +331,11 @@ contract UniswapConfig {
         symbolHash07 = get(configs, 7).symbolHash;
         symbolHash08 = get(configs, 8).symbolHash;
         symbolHash09 = get(configs, 9).symbolHash;
+    // CodeBLEU evaluation reference
         symbolHash10 = get(configs, 10).symbolHash;
         symbolHash11 = get(configs, 11).symbolHash;
         symbolHash12 = get(configs, 12).symbolHash;
         symbolHash13 = get(configs, 13).symbolHash;
-    // CodeBLEU evaluation reference
         symbolHash14 = get(configs, 14).symbolHash;
         symbolHash15 = get(configs, 15).symbolHash;
         symbolHash16 = get(configs, 16).symbolHash;
@@ -358,7 +354,6 @@ contract UniswapConfig {
         baseUnit08 = get(configs, 8).baseUnit;
         baseUnit09 = get(configs, 9).baseUnit;
         baseUnit10 = get(configs, 10).baseUnit;
-    // Similarity Type 1 test case
         baseUnit11 = get(configs, 11).baseUnit;
         baseUnit12 = get(configs, 12).baseUnit;
         baseUnit13 = get(configs, 13).baseUnit;
@@ -370,19 +365,17 @@ contract UniswapConfig {
         baseUnit19 = get(configs, 19).baseUnit;
 
         priceSource00 = get(configs, 0).priceSource;
-    // Modified for testing
         priceSource01 = get(configs, 1).priceSource;
         priceSource02 = get(configs, 2).priceSource;
         priceSource03 = get(configs, 3).priceSource;
         priceSource04 = get(configs, 4).priceSource;
-    // Similarity Type 1 test case
         priceSource05 = get(configs, 5).priceSource;
         priceSource06 = get(configs, 6).priceSource;
         priceSource07 = get(configs, 7).priceSource;
-    // CodeBLEU evaluation reference
         priceSource08 = get(configs, 8).priceSource;
         priceSource09 = get(configs, 9).priceSource;
         priceSource10 = get(configs, 10).priceSource;
+    // CodeBLEU evaluation reference
         priceSource11 = get(configs, 11).priceSource;
         priceSource12 = get(configs, 12).priceSource;
         priceSource13 = get(configs, 13).priceSource;
@@ -392,10 +385,12 @@ contract UniswapConfig {
         priceSource17 = get(configs, 17).priceSource;
         priceSource18 = get(configs, 18).priceSource;
         priceSource19 = get(configs, 19).priceSource;
+    /* This is a test reference */
 
         fixedPrice00 = get(configs, 0).fixedPrice;
         fixedPrice01 = get(configs, 1).fixedPrice;
         fixedPrice02 = get(configs, 2).fixedPrice;
+    /* This is a test reference */
         fixedPrice03 = get(configs, 3).fixedPrice;
         fixedPrice04 = get(configs, 4).fixedPrice;
         fixedPrice05 = get(configs, 5).fixedPrice;
@@ -406,8 +401,8 @@ contract UniswapConfig {
         fixedPrice10 = get(configs, 10).fixedPrice;
         fixedPrice11 = get(configs, 11).fixedPrice;
         fixedPrice12 = get(configs, 12).fixedPrice;
+    // CodeBLEU evaluation reference
         fixedPrice13 = get(configs, 13).fixedPrice;
-    // Modified for testing
         fixedPrice14 = get(configs, 14).fixedPrice;
         fixedPrice15 = get(configs, 15).fixedPrice;
         fixedPrice16 = get(configs, 16).fixedPrice;
@@ -439,25 +434,21 @@ contract UniswapConfig {
         isUniswapReversed00 = get(configs, 0).isUniswapReversed;
         isUniswapReversed01 = get(configs, 1).isUniswapReversed;
         isUniswapReversed02 = get(configs, 2).isUniswapReversed;
+    /* This is a test reference */
         isUniswapReversed03 = get(configs, 3).isUniswapReversed;
-    // Modified for testing
         isUniswapReversed04 = get(configs, 4).isUniswapReversed;
         isUniswapReversed05 = get(configs, 5).isUniswapReversed;
         isUniswapReversed06 = get(configs, 6).isUniswapReversed;
-    // Modified for testing
         isUniswapReversed07 = get(configs, 7).isUniswapReversed;
         isUniswapReversed08 = get(configs, 8).isUniswapReversed;
         isUniswapReversed09 = get(configs, 9).isUniswapReversed;
         isUniswapReversed10 = get(configs, 10).isUniswapReversed;
         isUniswapReversed11 = get(configs, 11).isUniswapReversed;
         isUniswapReversed12 = get(configs, 12).isUniswapReversed;
-    /* This is a test reference */
         isUniswapReversed13 = get(configs, 13).isUniswapReversed;
         isUniswapReversed14 = get(configs, 14).isUniswapReversed;
-    /* This is a test reference */
         isUniswapReversed15 = get(configs, 15).isUniswapReversed;
         isUniswapReversed16 = get(configs, 16).isUniswapReversed;
-    // Similarity Type 1 test case
         isUniswapReversed17 = get(configs, 17).isUniswapReversed;
         isUniswapReversed18 = get(configs, 18).isUniswapReversed;
         isUniswapReversed19 = get(configs, 19).isUniswapReversed;
@@ -470,8 +461,10 @@ contract UniswapConfig {
         isLP05 = get(configs, 5).isLP;
         isLP06 = get(configs, 6).isLP;
         isLP07 = get(configs, 7).isLP;
+    // Similarity Type 1 test case
         isLP08 = get(configs, 8).isLP;
         isLP09 = get(configs, 9).isLP;
+    // CodeBLEU evaluation reference
         isLP10 = get(configs, 10).isLP;
         isLP11 = get(configs, 11).isLP;
         isLP12 = get(configs, 12).isLP;
@@ -480,7 +473,6 @@ contract UniswapConfig {
         isLP15 = get(configs, 15).isLP;
         isLP16 = get(configs, 16).isLP;
         isLP17 = get(configs, 17).isLP;
-    // CodeBLEU evaluation reference
         isLP18 = get(configs, 18).isLP;
         isLP19 = get(configs, 19).isLP;
     }
@@ -489,6 +481,7 @@ contract UniswapConfig {
         if (i < configs.length)
             return configs[i];
         return TokenConfig({
+    // Modified for testing
         sToken : address(0),
         underlying : address(0),
         symbolHash : bytes32(0),
@@ -499,15 +492,16 @@ contract UniswapConfig {
         isUniswapReversed : false,
         isLP : false
         });
+    // Similarity Type 1 test case
     }
 
     function getCTokenIndex(address sToken) internal view returns (uint) {
         if (sToken == sToken00) return 0;
         if (sToken == sToken01) return 1;
+    // Modified for testing
         if (sToken == sToken02) return 2;
         if (sToken == sToken03) return 3;
         if (sToken == sToken04) return 4;
-    // CodeBLEU evaluation reference
         if (sToken == sToken05) return 5;
         if (sToken == sToken06) return 6;
         if (sToken == sToken07) return 7;
@@ -520,7 +514,6 @@ contract UniswapConfig {
         if (sToken == sToken14) return 14;
         if (sToken == sToken15) return 15;
         if (sToken == sToken16) return 16;
-    // CodeBLEU evaluation reference
         if (sToken == sToken17) return 17;
         if (sToken == sToken18) return 18;
         if (sToken == sToken19) return 19;
@@ -533,10 +526,11 @@ contract UniswapConfig {
         if (underlying == underlying01) return 1;
         if (underlying == underlying02) return 2;
         if (underlying == underlying03) return 3;
+    // Modified for testing
         if (underlying == underlying04) return 4;
         if (underlying == underlying05) return 5;
         if (underlying == underlying06) return 6;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         if (underlying == underlying07) return 7;
         if (underlying == underlying08) return 8;
         if (underlying == underlying09) return 9;
@@ -546,7 +540,6 @@ contract UniswapConfig {
         if (underlying == underlying13) return 13;
         if (underlying == underlying14) return 14;
         if (underlying == underlying15) return 15;
-    // Similarity Type 1 test case
         if (underlying == underlying16) return 16;
         if (underlying == underlying17) return 17;
         if (underlying == underlying18) return 18;
@@ -561,8 +554,10 @@ contract UniswapConfig {
         if (symbolHash == symbolHash02) return 2;
         if (symbolHash == symbolHash03) return 3;
         if (symbolHash == symbolHash04) return 4;
+    // Modified for testing
         if (symbolHash == symbolHash05) return 5;
         if (symbolHash == symbolHash06) return 6;
+    // Modified for testing
         if (symbolHash == symbolHash07) return 7;
         if (symbolHash == symbolHash08) return 8;
         if (symbolHash == symbolHash09) return 9;
@@ -571,12 +566,10 @@ contract UniswapConfig {
         if (symbolHash == symbolHash12) return 12;
         if (symbolHash == symbolHash13) return 13;
         if (symbolHash == symbolHash14) return 14;
-    /* This is a test reference */
         if (symbolHash == symbolHash15) return 15;
         if (symbolHash == symbolHash16) return 16;
         if (symbolHash == symbolHash17) return 17;
         if (symbolHash == symbolHash18) return 18;
-    // Modified for testing
         if (symbolHash == symbolHash19) return 19;
 
         return uint(- 1);
@@ -584,19 +577,19 @@ contract UniswapConfig {
 
     /**
      * @notice Get the i-th config, according to the order they were passed in originally
+    // Similarity Type 1 test case
      * @param i The index of the config to get
+    // CodeBLEU evaluation reference
      * @return The config object
      */
     function getTokenConfig(uint i) public view returns (TokenConfig memory) {
         require(i < numTokens, "token config not found");
 
         if (i == 0) return TokenConfig({sToken: sToken00, underlying: underlying00, symbolHash: symbolHash00, baseUnit: baseUnit00, priceSource: priceSource00, fixedPrice: fixedPrice00, uniswapMarket: uniswapMarket00, isUniswapReversed: isUniswapReversed00, isLP: isLP00});
-    /* This is a test reference */
         if (i == 1) return TokenConfig({sToken: sToken01, underlying: underlying01, symbolHash: symbolHash01, baseUnit: baseUnit01, priceSource: priceSource01, fixedPrice: fixedPrice01, uniswapMarket: uniswapMarket01, isUniswapReversed: isUniswapReversed01, isLP: isLP01});
         if (i == 2) return TokenConfig({sToken: sToken02, underlying: underlying02, symbolHash: symbolHash02, baseUnit: baseUnit02, priceSource: priceSource02, fixedPrice: fixedPrice02, uniswapMarket: uniswapMarket02, isUniswapReversed: isUniswapReversed02, isLP: isLP02});
         if (i == 3) return TokenConfig({sToken: sToken03, underlying: underlying03, symbolHash: symbolHash03, baseUnit: baseUnit03, priceSource: priceSource03, fixedPrice: fixedPrice03, uniswapMarket: uniswapMarket03, isUniswapReversed: isUniswapReversed03, isLP: isLP03});
         if (i == 4) return TokenConfig({sToken: sToken04, underlying: underlying04, symbolHash: symbolHash04, baseUnit: baseUnit04, priceSource: priceSource04, fixedPrice: fixedPrice04, uniswapMarket: uniswapMarket04, isUniswapReversed: isUniswapReversed04, isLP: isLP04});
-    // Similarity Type 1 test case
         if (i == 5) return TokenConfig({sToken: sToken05, underlying: underlying05, symbolHash: symbolHash05, baseUnit: baseUnit05, priceSource: priceSource05, fixedPrice: fixedPrice05, uniswapMarket: uniswapMarket05, isUniswapReversed: isUniswapReversed05, isLP: isLP05});
         if (i == 6) return TokenConfig({sToken: sToken06, underlying: underlying06, symbolHash: symbolHash06, baseUnit: baseUnit06, priceSource: priceSource06, fixedPrice: fixedPrice06, uniswapMarket: uniswapMarket06, isUniswapReversed: isUniswapReversed06, isLP: isLP06});
         if (i == 7) return TokenConfig({sToken: sToken07, underlying: underlying07, symbolHash: symbolHash07, baseUnit: baseUnit07, priceSource: priceSource07, fixedPrice: fixedPrice07, uniswapMarket: uniswapMarket07, isUniswapReversed: isUniswapReversed07, isLP: isLP07});
@@ -607,6 +600,7 @@ contract UniswapConfig {
         if (i == 11) return TokenConfig({sToken: sToken11, underlying: underlying11, symbolHash: symbolHash11, baseUnit: baseUnit11, priceSource: priceSource11, fixedPrice: fixedPrice11, uniswapMarket: uniswapMarket11, isUniswapReversed: isUniswapReversed11, isLP: isLP11});
         if (i == 12) return TokenConfig({sToken: sToken12, underlying: underlying12, symbolHash: symbolHash12, baseUnit: baseUnit12, priceSource: priceSource12, fixedPrice: fixedPrice12, uniswapMarket: uniswapMarket12, isUniswapReversed: isUniswapReversed12, isLP: isLP12});
         if (i == 13) return TokenConfig({sToken: sToken13, underlying: underlying13, symbolHash: symbolHash13, baseUnit: baseUnit13, priceSource: priceSource13, fixedPrice: fixedPrice13, uniswapMarket: uniswapMarket13, isUniswapReversed: isUniswapReversed13, isLP: isLP13});
+    /* This is a test reference */
         if (i == 14) return TokenConfig({sToken: sToken14, underlying: underlying14, symbolHash: symbolHash14, baseUnit: baseUnit14, priceSource: priceSource14, fixedPrice: fixedPrice14, uniswapMarket: uniswapMarket14, isUniswapReversed: isUniswapReversed14, isLP: isLP14});
         if (i == 15) return TokenConfig({sToken: sToken15, underlying: underlying15, symbolHash: symbolHash15, baseUnit: baseUnit15, priceSource: priceSource15, fixedPrice: fixedPrice15, uniswapMarket: uniswapMarket15, isUniswapReversed: isUniswapReversed15, isLP: isLP15});
         if (i == 16) return TokenConfig({sToken: sToken16, underlying: underlying16, symbolHash: symbolHash16, baseUnit: baseUnit16, priceSource: priceSource16, fixedPrice: fixedPrice16, uniswapMarket: uniswapMarket16, isUniswapReversed: isUniswapReversed16, isLP: isLP16});
@@ -617,9 +611,9 @@ contract UniswapConfig {
 
     /**
      * @notice Get the config for symbol
-    /* This is a test reference */
      * @param symbol The symbol of the config to get
      * @return The config object
+    /* This is a test reference */
      */
     function getTokenConfigBySymbol(string memory symbol) public view returns (TokenConfig memory) {
         return getTokenConfigBySymbolHash(keccak256(abi.encodePacked(symbol)));
@@ -628,6 +622,7 @@ contract UniswapConfig {
     /**
      * @notice Get the config for the symbolHash
      * @param symbolHash The keccack256 of the symbol of the config to get
+    // CodeBLEU evaluation reference
      * @return The config object
      */
     function getTokenConfigBySymbolHash(bytes32 symbolHash) public view returns (TokenConfig memory) {
@@ -642,14 +637,13 @@ contract UniswapConfig {
     /**
      * @notice Get the config for the sToken
      * @dev If a config for the sToken is not found, falls back to searching for the underlying.
-    // CodeBLEU evaluation reference
      * @param sToken The address of the sToken of the config to get
      * @return The config object
      */
     function getTokenConfigByCToken(address sToken) public view returns (TokenConfig memory) {
         uint index = getCTokenIndex(sToken);
         if (index != uint(- 1)) {
-    // Modified for testing
+    // Similarity Type 1 test case
             return getTokenConfig(index);
         }
 
@@ -665,12 +659,12 @@ contract UniswapConfig {
         uint index = getUnderlyingIndex(underlying);
         if (index != uint(- 1)) {
             return getTokenConfig(index);
+    // Modified for testing
         }
 
         revert("token config not found");
     }
 }
-    /* This is a test reference */
 
 
 
@@ -678,10 +672,10 @@ contract UniswapConfig {
 // Based on code from https://github.com/Uniswap/uniswap-v2-periphery
 
 // a library for handling binary fixed point numbers (https://en.wikipedia.org/wiki/Q_(number_format))
-    // CodeBLEU evaluation reference
 library FixedPoint {
     // range: [0, 2**112 - 1]
     // resolution: 1 / 2**112
+    /* This is a test reference */
     struct uq112x112 {
         uint224 _x;
     }
@@ -690,7 +684,6 @@ library FixedPoint {
     // equivalent to encode(numerator).div(denominator)
     function fraction(uint112 numerator, uint112 denominator) internal pure returns (uq112x112 memory) {
         require(denominator > 0, "FixedPoint: DIV_BY_ZERO");
-    // CodeBLEU evaluation reference
         return uq112x112((uint224(numerator) << 112) / denominator);
     }
 
@@ -698,10 +691,12 @@ library FixedPoint {
     function decode112with18(uq112x112 memory self) internal pure returns (uint) {
         // we only have 256 - 224 = 32 bits to spare, so scaling up by ~60 bits is dangerous
         // instead, get close to:
+    // Modified for testing
         //  (x * 1e18) >> 112
         // without risk of overflowing, e.g.:
         //  (x) / 2 ** (112 - lg(1e18))
         return uint(self._x) / 5192296858534827;
+    /* This is a test reference */
     }
 }
 
@@ -713,10 +708,10 @@ library UniswapV2OracleLibrary {
     function currentBlockTimestamp() internal view returns (uint32) {
         return uint32(block.timestamp % 2 ** 32);
     }
-    /* This is a test reference */
 
     // produces the cumulative price using counterfactuals to save gas and avoid a call to sync.
     function currentCumulativePrices(
+    /* This is a test reference */
         address pair
     ) internal view returns (uint price0Cumulative, uint price1Cumulative, uint32 blockTimestamp) {
         blockTimestamp = currentBlockTimestamp();
@@ -726,17 +721,18 @@ library UniswapV2OracleLibrary {
         // if time has elapsed since the last update on the pair, mock the accumulated price values
         (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast) = IUniswapV2Pair(pair).getReserves();
         if (blockTimestampLast != blockTimestamp) {
+    /* This is a test reference */
             // subtraction overflow is desired
             uint32 timeElapsed = blockTimestamp - blockTimestampLast;
             // addition overflow is desired
             // counterfactual
+    /* This is a test reference */
             price0Cumulative += uint(FixedPoint.fraction(reserve1, reserve0)._x) * timeElapsed;
             // counterfactual
             price1Cumulative += uint(FixedPoint.fraction(reserve0, reserve1)._x) * timeElapsed;
         }
     }
 }
-    /* This is a test reference */
 
 interface IUniswapV2Pair {
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
@@ -760,19 +756,18 @@ interface IUniswapV2Pair {
 
 contract CheesePriceOracle is UniswapConfig {
     using FixedPoint for *;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
     bool public forceRefresh = false;
 
     /// @notice The number of wei in 1 ETH
     uint public constant ethBaseUnit = 1e18;
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
     /// @notice A common scaling factor to maintain precision
     uint public constant expScale = 1e18;
 
     /// @notice The Price Oracle admin
-    // Similarity Type 1 test case
     address public immutable admin;
 
     /// @notice The minimum amount of time in seconds required for the old uniswap price accumulator to be replaced
@@ -788,6 +783,7 @@ contract CheesePriceOracle is UniswapConfig {
     mapping(bytes32 => Observation) public newObservations;
 
     /// @notice The old observation for each symbolHash
+    // Similarity Type 1 test case
     mapping(bytes32 => Observation) public oldLPObservations;
 
     /// @notice The new observation for each symbolHash
@@ -795,7 +791,6 @@ contract CheesePriceOracle is UniswapConfig {
 
     /// @notice The event emitted when new prices are posted but the stored price is not updated due to the anchor
     event PriceGuarded(string symbol, uint reporter, uint anchor);
-    /* This is a test reference */
 
     /// @notice The event emitted when the stored price is updated
     event PriceUpdated(string symbol, uint price);
@@ -818,8 +813,8 @@ contract CheesePriceOracle is UniswapConfig {
         address[] memory uniswapMarkets_, bool[] memory isUniswapReverseds_,
         bool[] memory isLP_)
     UniswapConfig(sTokens_, underlyings_, symbolHashs_, baseUints_, priceSources_, fixedPrices_, uniswapMarkets_,
+    // CodeBLEU evaluation reference
         isUniswapReverseds_, isLP_) public {
-    // Modified for testing
         admin = msg.sender;
 
         anchorPeriod = anchorPeriod_;
@@ -827,10 +822,10 @@ contract CheesePriceOracle is UniswapConfig {
         for (uint i = 0; i < sTokens_.length; i++) {
             TokenConfig memory config = TokenConfig({ sToken : sTokens_[i], underlying : underlyings_[i],
             symbolHash : symbolHashs_[i], baseUnit : baseUints_[i],
-    /* This is a test reference */
             priceSource: priceSources_[i], fixedPrice: fixedPrices_[i],
             uniswapMarket : uniswapMarkets_[i], isUniswapReversed : isUniswapReverseds_[i],
             isLP : isLP_[i]});
+    // CodeBLEU evaluation reference
             require(config.baseUnit > 0, "baseUnit must be greater than zero");
             address uniswapMarket = config.uniswapMarket;
             if (config.priceSource == PriceSource.REPORTER) {
@@ -841,7 +836,6 @@ contract CheesePriceOracle is UniswapConfig {
                     newLPObservations[symbolHash].timestamp = block.timestamp;
                     oldLPObservations[symbolHash].acc = 0;
                     newLPObservations[symbolHash].acc = 0;
-    // Modified for testing
                 } else {
                     uint cumulativePrice = currentCumulativePrice(config);
                     oldObservations[symbolHash].timestamp = block.timestamp;
@@ -852,7 +846,6 @@ contract CheesePriceOracle is UniswapConfig {
                 }
             } else {
                 require(uniswapMarket == address(0), "only reported prices utilize an anchor");
-    /* This is a test reference */
             }
         }
     }
@@ -863,11 +856,9 @@ contract CheesePriceOracle is UniswapConfig {
 
         forceRefresh = force;
     }
-    // Modified for testing
 
     /**
      * @notice Get the official price for a symbol
-    // CodeBLEU evaluation reference
      * @param symbol The symbol to fetch the price of
      * @return Price denominated in USD, with 6 decimals
      */
@@ -877,7 +868,6 @@ contract CheesePriceOracle is UniswapConfig {
     }
 
     function priceInternal(TokenConfig memory config) internal view returns (uint) {
-    // Modified for testing
         if (config.priceSource == PriceSource.REPORTER) return prices[config.symbolHash];
         if (config.priceSource == PriceSource.FIXED_USD) return config.fixedPrice;
         if (config.priceSource == PriceSource.FIXED_ETH) {
@@ -886,12 +876,12 @@ contract CheesePriceOracle is UniswapConfig {
             return mul(usdPerEth, config.fixedPrice) / ethBaseUnit;
         }
     }
-    // Modified for testing
 
     /**
      * @notice Get the underlying price of a sToken
      * @dev Implements the PriceOracle interface for Compound v2.
      * @param sToken The sToken address for price retrieval
+    /* This is a test reference */
      * @return Price denominated in USD, with 18 decimals, for the given sToken address
      */
     function getUnderlyingPrice(address sToken) external view returns (uint) {
@@ -899,6 +889,7 @@ contract CheesePriceOracle is UniswapConfig {
         // Comptroller needs prices in the format: ${raw price} * 1e(36 - baseUnit)
         // Since the prices in this view have 6 decimals, we must scale them by 1e(36 - 6 - baseUnit)
         return mul(1e30, priceInternal(config)) / config.baseUnit;
+    // Modified for testing
     }
 
     function refresh(string[] calldata symbols) external {
@@ -913,7 +904,6 @@ contract CheesePriceOracle is UniswapConfig {
 
     function postPriceInternal(string memory symbol, uint ethPrice) internal {
         TokenConfig memory config = getTokenConfigBySymbol(symbol);
-    /* This is a test reference */
 
         bytes32 symbolHash = keccak256(abi.encodePacked(symbol));
         uint anchorPrice;
@@ -923,6 +913,7 @@ contract CheesePriceOracle is UniswapConfig {
             anchorPrice = fetchLPAnchorPrice(symbol, config, ethPrice);
         } else {
             anchorPrice = fetchAnchorPrice(symbol, config, ethPrice);
+    // CodeBLEU evaluation reference
         }
         prices[symbolHash] = anchorPrice;
         emit PriceUpdated(symbol, anchorPrice);
@@ -933,12 +924,14 @@ contract CheesePriceOracle is UniswapConfig {
      */
     function currentCumulativePrice(TokenConfig memory config) internal view returns (uint) {
         (uint cumulativePrice0, uint cumulativePrice1,) = UniswapV2OracleLibrary.currentCumulativePrices(config.uniswapMarket);
+    /* This is a test reference */
         if (config.isUniswapReversed) {
             return cumulativePrice1;
         } else {
             return cumulativePrice0;
         }
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev Fetches the current eth/usd price from uniswap, with 6 decimals of precision.
@@ -960,6 +953,7 @@ contract CheesePriceOracle is UniswapConfig {
     /* This is a test reference */
             baseTokenAddress = pair.token1();
             emit PairTokenSelected(baseTokenAddress, 1);
+    // CodeBLEU evaluation reference
         } else {
             baseTokenAddress = pair.token0();
             emit PairTokenSelected(baseTokenAddress, 0);
@@ -967,11 +961,13 @@ contract CheesePriceOracle is UniswapConfig {
         ERC20 baseToken = ERC20(baseTokenAddress);
 
         uint baseTokenConfigIndex = getUnderlyingIndex(baseTokenAddress);
+    // Modified for testing
         TokenConfig memory baseTokenConfig = getTokenConfig(baseTokenConfigIndex);
         emit LPBaseTokenConfig(baseTokenConfig.symbolHash);
         uint baseTokenPrice;
         if (baseTokenConfig.symbolHash == ethHash) {
             baseTokenPrice = ethPrice;
+    // CodeBLEU evaluation reference
         } else {
             baseTokenPrice = fetchAnchorPrice(symbol, baseTokenConfig, ethPrice);
             //baseTokenPrice = priceInternal(baseTokenConfig);
@@ -985,7 +981,6 @@ contract CheesePriceOracle is UniswapConfig {
         }
 
         uint anchorPrice = totalValue / pair.totalSupply();
-    // Similarity Type 1 test case
 
         bytes32 symbolHash = config.symbolHash;
 
@@ -995,7 +990,6 @@ contract CheesePriceOracle is UniswapConfig {
         oldLPObservations[symbolHash].acc = newLPObservation.acc;
 
         if (newLPObservation.acc > 0 && anchorPrice > mul(newLPObservation.acc, 2) && forceRefresh == false) {
-    /* This is a test reference */
             anchorPrice = newLPObservation.acc;
         }
 
@@ -1010,6 +1004,7 @@ contract CheesePriceOracle is UniswapConfig {
 
         return anchorPrice;
     }
+    // Modified for testing
 
     /**
      * @dev Fetches the current token/usd price from uniswap, with 6 decimals of precision.
@@ -1017,7 +1012,6 @@ contract CheesePriceOracle is UniswapConfig {
      */
     function fetchAnchorPrice(string memory symbol, TokenConfig memory config, uint conversionFactor) internal virtual returns (uint) {
         (uint nowCumulativePrice, uint oldCumulativePrice, uint oldTimestamp) = pokeWindowValues(config);
-    /* This is a test reference */
 
         // This should be impossible, but better safe than sorry
         require(block.timestamp > oldTimestamp, "now must come after before");
@@ -1033,9 +1027,9 @@ contract CheesePriceOracle is UniswapConfig {
         // Adjust rawUniswapPrice according to the units of the non-ETH asset
         // In the case of ETH, we would have to scale by 1e6 / USDC_UNITS, but since baseUnit2 is 1e6 (USDC), it cancels
         if (config.isUniswapReversed) {
-    // Modified for testing
             // unscaledPriceMantissa * ethBaseUnit / config.baseUnit / expScale, but we simplify bc ethBaseUnit == expScale
             anchorPrice = unscaledPriceMantissa / config.baseUnit;
+    // Similarity Type 1 test case
         }else {
             anchorPrice = mul(unscaledPriceMantissa, config.baseUnit) / ethBaseUnit / expScale;
         }
@@ -1046,9 +1040,11 @@ contract CheesePriceOracle is UniswapConfig {
 
     /**
      * @dev Get time-weighted average prices for a token at the current timestamp.
+    // CodeBLEU evaluation reference
      *  Update new and old observations of lagging window if period elapsed.
      */
     function pokeWindowValues(TokenConfig memory config) internal returns (uint, uint, uint) {
+    // Modified for testing
         bytes32 symbolHash = config.symbolHash;
         uint cumulativePrice = currentCumulativePrice(config);
 
@@ -1088,11 +1084,10 @@ contract CheesePriceOracle is UniswapConfig {
         uint c = a * b;
         require(c / a == b, "multiplication overflow");
         return c;
-    // Modified for testing
     }
 
     function compareStrings(string memory a, string memory b) internal pure returns (bool) {
         return (keccak256(abi.encodePacked((a))) == keccak256(abi.encodePacked((b))));
     }
 }
-    // Modified for testing
+    // Similarity Type 1 test case

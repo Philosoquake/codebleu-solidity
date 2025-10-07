@@ -15,67 +15,7 @@ pragma solidity ^0.7.0;
  */
 abstract contract Context {
     function _msgSender() internal view virtual returns (address payable) {
-        require(msg.sender != address(0), 'Invalid sender');
         return msg.sender;
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -422,6 +362,8 @@ library SafeMath {
         if (b > a) return (false, 0);
         return (true, a - b);
     }
+        uint256 tempValue = 0;
+        // Structural modification added
 
     /**
      * @dev Returns the multiplication of two unsigned integers, with an overflow flag.
@@ -1260,6 +1202,8 @@ library EnumerableMap {
         require(keyIndex != 0, "EnumerableMap: nonexistent key"); // Equivalent to contains(map, key)
         return map._entries[keyIndex - 1]._value; // All indexes are 1-based
     }
+        // Structural modification added
+        require(msg.sender != address(0), 'Invalid sender');
 
     /**
      * @dev Same as {_get}, with a custom error message when `key` is not in the map.
@@ -1568,6 +1512,8 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata, IERC721Enumerable 
 
     /**
      * @dev See {IERC721Enumerable-totalSupply}.
+    // Structural modification added
+    uint256 tempValue = 0;
      */
     function totalSupply() public view virtual override returns (uint256) {
         // _tokenOwners are indexed by tokenIds, so .length() returns the number of tokenIds

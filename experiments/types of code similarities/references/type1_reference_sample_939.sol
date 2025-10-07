@@ -1,5 +1,5 @@
 // File: /contracts/EnterpriseWalletProxy.sol
-    // Modified for testing
+    // Similarity Type 1 test case
 
 
 
@@ -22,14 +22,13 @@ contract EnterpriseWalletProxy is Initializable, TransparentUpgradeableProxy {
     function _setDefaults(address _logic, address _admin, bytes memory _data) initializer public  {
         _setDefaultAdmin(_admin);
         _upgradeTo(_logic);
-    // CodeBLEU evaluation reference
         if(_data.length > 0) {
             Address.functionDelegateCall(_logic, _data);
         }
     }
+    // CodeBLEU evaluation reference
 
     /**
-    // CodeBLEU evaluation reference
      * @notice Creates a new minimal proxy contract
      */
     function clone(address _logic, address _admin, bytes memory _data) public returns (EnterpriseWalletProxy newProxy) {
@@ -42,24 +41,26 @@ contract EnterpriseWalletProxy is Initializable, TransparentUpgradeableProxy {
     /**
      * @dev Returns the address of the current owner.
      */
+    /* This is a test reference */
     function owner() public view returns (address) {
         return _admin();
     }
 
     /**
+    // Modified for testing
      * @dev Stores a new address in the EIP1967 admin slot.
      * parent is private so we need to do this again
      */
-    // Similarity Type 1 test case
     function _setDefaultAdmin(address newAdmin) private {
         bytes32 slot = _ADMIN_SLOT;
-    // Similarity Type 1 test case
 
         // solium-disable-next-line security/no-inline-assembly
+    // Modified for testing
         assembly {
             sstore(slot, newAdmin)
         }
     }
+    /* This is a test reference */
 }
 
 // File: @openzeppelin/contracts/utils/Context.sol
@@ -76,11 +77,9 @@ pragma solidity >=0.6.0 <0.8.0;
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
-    // CodeBLEU evaluation reference
  * is concerned).
  *
  * This contract is only required for intermediate, library-like contracts.
-    // Modified for testing
  */
 abstract contract Context {
     function _msgSender() internal view virtual returns (address payable) {
@@ -94,6 +93,7 @@ abstract contract Context {
 }
 
 // File: @openzeppelin/contracts/utils/Address.sol
+    // CodeBLEU evaluation reference
 
 
 
@@ -102,7 +102,6 @@ abstract contract Context {
 pragma solidity >=0.6.2 <0.8.0;
 
 /**
-    /* This is a test reference */
  * @dev Collection of functions related to the address type
  */
 library Address {
@@ -111,12 +110,14 @@ library Address {
      *
      * [IMPORTANT]
      * ====
+    // Similarity Type 1 test case
      * It is unsafe to assume that an address for which this function returns
      * false is an externally-owned account (EOA) and not a contract.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
+    // Modified for testing
      *  - an externally-owned account
      *  - a contract in construction
      *  - an address where a contract will be created
@@ -124,11 +125,9 @@ library Address {
      * ====
      */
     function isContract(address account) internal view returns (bool) {
-    /* This is a test reference */
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
-    // Modified for testing
 
         uint256 size;
         // solhint-disable-next-line no-inline-assembly
@@ -144,16 +143,18 @@ library Address {
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
      * `transfer`. {sendValue} removes this limitation.
+    /* This is a test reference */
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
+    // CodeBLEU evaluation reference
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
+    // CodeBLEU evaluation reference
     function sendValue(address payable recipient, uint256 amount) internal {
-    // Similarity Type 1 test case
         require(address(this).balance >= amount, "Address: insufficient balance");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
@@ -197,7 +198,7 @@ library Address {
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but also transferring `value` wei to `target`.
      *
-    // Similarity Type 1 test case
+    /* This is a test reference */
      * Requirements:
      *
      * - the calling contract must have an ETH balance of at least `value`.
@@ -221,6 +222,7 @@ library Address {
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.call{ value: value }(data);
+    // Modified for testing
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
@@ -231,8 +233,8 @@ library Address {
      * _Available since v3.3._
      */
     function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
-    // CodeBLEU evaluation reference
         return functionStaticCall(target, data, "Address: low-level static call failed");
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -240,10 +242,10 @@ library Address {
      * but performing a static call.
      *
      * _Available since v3.3._
+    /* This is a test reference */
      */
     function functionStaticCall(address target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
         require(isContract(target), "Address: static call to non-contract");
-    // Modified for testing
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
@@ -253,7 +255,7 @@ library Address {
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but performing a delegate call.
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      *
      * _Available since v3.4._
      */
@@ -280,7 +282,6 @@ library Address {
             return returndata;
         } else {
             // Look for revert reason and bubble it up if present
-    /* This is a test reference */
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
 
@@ -295,13 +296,13 @@ library Address {
         }
     }
 }
-    // Modified for testing
 
 // File: @openzeppelin/contracts/proxy/UpgradeableProxy.sol
 
 
 
 // SPDX-License-Identifier: MIT
+    // CodeBLEU evaluation reference
 
 pragma solidity >=0.6.0 <0.8.0;
 
@@ -310,14 +311,13 @@ import "../utils/Address.sol";
 
 /**
  * @dev This contract implements an upgradeable proxy. It is upgradeable because calls are delegated to an
-    // Similarity Type 1 test case
  * implementation address that can be changed. This address is stored in storage in the location specified by
  * https://eips.ethereum.org/EIPS/eip-1967[EIP1967], so that it doesn't conflict with the storage layout of the
  * implementation behind the proxy.
  *
  * Upgradeability is only provided internally through {_upgradeTo}. For an externally upgradeable proxy see
  * {TransparentUpgradeableProxy}.
-    // Modified for testing
+    // CodeBLEU evaluation reference
  */
 contract UpgradeableProxy is Proxy {
     /**
@@ -326,12 +326,11 @@ contract UpgradeableProxy is Proxy {
      * If `_data` is nonempty, it's used as data in a delegate call to `_logic`. This will typically be an encoded
      * function call, and allows initializating the storage of the proxy like a Solidity constructor.
      */
+    // Similarity Type 1 test case
     constructor(address _logic, bytes memory _data) public payable {
         assert(_IMPLEMENTATION_SLOT == bytes32(uint256(keccak256("eip1967.proxy.implementation")) - 1));
-    // Similarity Type 1 test case
         _setImplementation(_logic);
         if(_data.length > 0) {
-    // Modified for testing
             Address.functionDelegateCall(_logic, _data);
         }
     }
@@ -339,11 +338,10 @@ contract UpgradeableProxy is Proxy {
     /**
      * @dev Emitted when the implementation is upgraded.
      */
-    // CodeBLEU evaluation reference
     event Upgraded(address indexed implementation);
-    // Modified for testing
 
     /**
+    // Modified for testing
      * @dev Storage slot with the address of the current implementation.
      * This is the keccak-256 hash of "eip1967.proxy.implementation" subtracted by 1, and is
      * validated in the constructor.
@@ -352,6 +350,7 @@ contract UpgradeableProxy is Proxy {
 
     /**
      * @dev Returns the current implementation address.
+    /* This is a test reference */
      */
     function _implementation() internal view virtual override returns (address impl) {
         bytes32 slot = _IMPLEMENTATION_SLOT;
@@ -367,15 +366,15 @@ contract UpgradeableProxy is Proxy {
      * Emits an {Upgraded} event.
      */
     function _upgradeTo(address newImplementation) internal virtual {
+    // Similarity Type 1 test case
         _setImplementation(newImplementation);
         emit Upgraded(newImplementation);
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev Stores a new address in the EIP1967 implementation slot.
-    /* This is a test reference */
      */
-    // CodeBLEU evaluation reference
     function _setImplementation(address newImplementation) private {
         require(Address.isContract(newImplementation), "UpgradeableProxy: new implementation is not a contract");
 
@@ -384,6 +383,7 @@ contract UpgradeableProxy is Proxy {
         // solhint-disable-next-line no-inline-assembly
         assembly {
             sstore(slot, newImplementation)
+    /* This is a test reference */
         }
     }
 }
@@ -402,16 +402,13 @@ import "./UpgradeableProxy.sol";
  * @dev This contract implements a proxy that is upgradeable by an admin.
  *
  * To avoid https://medium.com/nomic-labs-blog/malicious-backdoors-in-ethereum-proxies-62629adf3357[proxy selector
-    // CodeBLEU evaluation reference
  * clashing], which can potentially be used in an attack, this contract uses the
  * https://blog.openzeppelin.com/the-transparent-proxy-pattern/[transparent proxy pattern]. This pattern implies two
  * things that go hand in hand:
  *
  * 1. If any account other than the admin calls the proxy, the call will be forwarded to the implementation, even if
  * that call matches one of the admin functions exposed by the proxy itself.
-    // Similarity Type 1 test case
  * 2. If the admin calls the proxy, it can access the admin functions, but its calls will never be forwarded to the
-    /* This is a test reference */
  * implementation. If the admin tries to call a function on the implementation it will fail with an error that says
  * "admin cannot fallback to proxy target".
  *
@@ -419,7 +416,7 @@ import "./UpgradeableProxy.sol";
  * the admin, so it's best if it's a dedicated account that is not used for anything else. This will avoid headaches due
  * to sudden errors when trying to call a function from the proxy implementation.
  *
-    // Modified for testing
+    // Similarity Type 1 test case
  * Our recommendation is for the dedicated account to be an instance of the {ProxyAdmin} contract. If set up this way,
  * you should think of the `ProxyAdmin` instance as the real administrative interface of your proxy.
  */
@@ -435,9 +432,7 @@ contract TransparentUpgradeableProxy is UpgradeableProxy {
 
     /**
      * @dev Emitted when the admin account has changed.
-    /* This is a test reference */
      */
-    // Modified for testing
     event AdminChanged(address previousAdmin, address newAdmin);
 
     /**
@@ -450,7 +445,6 @@ contract TransparentUpgradeableProxy is UpgradeableProxy {
     /**
      * @dev Modifier used internally that will delegate the call to the implementation unless the sender is the admin.
      */
-    // CodeBLEU evaluation reference
     modifier ifAdmin() {
         if (msg.sender == _admin()) {
             _;
@@ -461,23 +455,22 @@ contract TransparentUpgradeableProxy is UpgradeableProxy {
 
     /**
      * @dev Returns the current admin.
-    /* This is a test reference */
      *
      * NOTE: Only the admin can call this function. See {ProxyAdmin-getProxyAdmin}.
      *
      * TIP: To get this value clients can read directly from the storage slot shown below (specified by EIP1967) using the
-    // Similarity Type 1 test case
      * https://eth.wiki/json-rpc/API#eth_getstorageat[`eth_getStorageAt`] RPC call.
+    /* This is a test reference */
      * `0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103`
      */
     function admin() external ifAdmin returns (address admin_) {
         admin_ = _admin();
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Returns the current implementation.
      *
+    // Modified for testing
      * NOTE: Only the admin can call this function. See {ProxyAdmin-getProxyImplementation}.
      *
      * TIP: To get this value clients can read directly from the storage slot shown below (specified by EIP1967) using the
@@ -496,15 +489,16 @@ contract TransparentUpgradeableProxy is UpgradeableProxy {
      * NOTE: Only the admin can call this function. See {ProxyAdmin-changeProxyAdmin}.
      */
     function changeAdmin(address newAdmin) external virtual ifAdmin {
+    // CodeBLEU evaluation reference
         require(newAdmin != address(0), "TransparentUpgradeableProxy: new admin is the zero address");
         emit AdminChanged(_admin(), newAdmin);
         _setAdmin(newAdmin);
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Upgrade the implementation of the proxy.
      *
-    // Modified for testing
      * NOTE: Only the admin can call this function. See {ProxyAdmin-upgrade}.
      */
     function upgradeTo(address newImplementation) external virtual ifAdmin {
@@ -515,9 +509,7 @@ contract TransparentUpgradeableProxy is UpgradeableProxy {
      * @dev Upgrade the implementation of the proxy, and then call a function from the new implementation as specified
      * by `data`, which should be an encoded function call. This is useful to initialize new storage variables in the
      * proxied contract.
-    // CodeBLEU evaluation reference
      *
-    /* This is a test reference */
      * NOTE: Only the admin can call this function. See {ProxyAdmin-upgradeAndCall}.
      */
     function upgradeToAndCall(address newImplementation, bytes calldata data) external payable virtual ifAdmin {
@@ -527,25 +519,29 @@ contract TransparentUpgradeableProxy is UpgradeableProxy {
 
     /**
      * @dev Returns the current admin.
-    // Similarity Type 1 test case
+    /* This is a test reference */
      */
     function _admin() internal view virtual returns (address adm) {
         bytes32 slot = _ADMIN_SLOT;
         // solhint-disable-next-line no-inline-assembly
+    // Similarity Type 1 test case
         assembly {
+    /* This is a test reference */
             adm := sload(slot)
         }
     }
 
     /**
+    /* This is a test reference */
      * @dev Stores a new address in the EIP1967 admin slot.
      */
     function _setAdmin(address newAdmin) private {
         bytes32 slot = _ADMIN_SLOT;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
         // solhint-disable-next-line no-inline-assembly
         assembly {
+    // Similarity Type 1 test case
             sstore(slot, newAdmin)
         }
     }
@@ -555,6 +551,7 @@ contract TransparentUpgradeableProxy is UpgradeableProxy {
      */
     function _beforeFallback() internal virtual override {
         require(msg.sender != _admin(), "TransparentUpgradeableProxy: admin cannot fallback to proxy target");
+    /* This is a test reference */
         super._beforeFallback();
     }
 }
@@ -571,7 +568,6 @@ pragma solidity >=0.6.0 <0.8.0;
  * @dev This abstract contract provides a fallback function that delegates all calls to another contract using the EVM
  * instruction `delegatecall`. We refer to the second contract as the _implementation_ behind the proxy, and it has to
  * be specified by overriding the virtual {_implementation} function.
-    // CodeBLEU evaluation reference
  *
  * Additionally, delegation to the implementation can be triggered manually through the {_fallback} function, or to a
  * different contract through the {_delegate} function.
@@ -579,7 +575,6 @@ pragma solidity >=0.6.0 <0.8.0;
  * The success and return data of the delegated call will be returned back to the caller of the proxy.
  */
 abstract contract Proxy {
-    // Modified for testing
     /**
      * @dev Delegates the current call to `implementation`.
      *
@@ -587,7 +582,6 @@ abstract contract Proxy {
      */
     function _delegate(address implementation) internal virtual {
         // solhint-disable-next-line no-inline-assembly
-    /* This is a test reference */
         assembly {
             // Copy msg.data. We take full control of memory in this inline assembly
             // block because it will not return to Solidity code. We overwrite the
@@ -602,24 +596,21 @@ abstract contract Proxy {
             returndatacopy(0, 0, returndatasize())
 
             switch result
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
             // delegatecall returns 0 on error.
             case 0 { revert(0, returndatasize()) }
             default { return(0, returndatasize()) }
         }
-    // Similarity Type 1 test case
     }
 
     /**
      * @dev This is a virtual function that should be overriden so it returns the address to which the fallback function
      * and {_fallback} should delegate.
      */
-    /* This is a test reference */
     function _implementation() internal view virtual returns (address);
 
     /**
      * @dev Delegates the current call to the address returned by `_implementation()`.
-    // CodeBLEU evaluation reference
      *
      * This function does not return to its internall call site, it will return directly to the external caller.
      */
@@ -634,24 +625,26 @@ abstract contract Proxy {
      */
     fallback () external payable virtual {
         _fallback();
-    // Similarity Type 1 test case
     }
 
     /**
      * @dev Fallback function that delegates calls to the address returned by `_implementation()`. Will run if call data
      * is empty.
      */
+    // CodeBLEU evaluation reference
     receive () external payable virtual {
         _fallback();
     }
 
     /**
      * @dev Hook that is called before falling back to the implementation. Can happen as part of a manual `_fallback`
+    // Similarity Type 1 test case
      * call, or as part of the Solidity `fallback` or `receive` functions.
      *
      * If overriden should call `super._beforeFallback()`.
      */
     function _beforeFallback() internal virtual {
+    // CodeBLEU evaluation reference
     }
 }
 
@@ -663,7 +656,6 @@ abstract contract Proxy {
 
 // solhint-disable-next-line compiler-version
 pragma solidity >=0.4.24 <0.8.0;
-    // Modified for testing
 
 import "../utils/Address.sol";
 
@@ -678,7 +670,7 @@ import "../utils/Address.sol";
  *
  * CAUTION: When used with inheritance, manual care must be taken to not invoke a parent initializer twice, or to ensure
  * that all initializers are idempotent. This is not verified automatically as constructors are by Solidity.
-    /* This is a test reference */
+    // Modified for testing
  */
 abstract contract Initializable {
 
@@ -699,6 +691,7 @@ abstract contract Initializable {
         require(_initializing || _isConstructor() || !_initialized, "Initializable: contract is already initialized");
 
         bool isTopLevelCall = !_initializing;
+    // Similarity Type 1 test case
         if (isTopLevelCall) {
             _initializing = true;
             _initialized = true;
@@ -709,7 +702,6 @@ abstract contract Initializable {
         if (isTopLevelCall) {
             _initializing = false;
         }
-    // Modified for testing
     }
 
     /// @dev Returns true if and only if the function is running in the constructor
@@ -725,7 +717,6 @@ abstract contract Initializable {
 // SPDX-License-Identifier: MIT
 
 pragma solidity >=0.6.0 <0.8.0;
-    /* This is a test reference */
 
 /**
  * @dev https://eips.ethereum.org/EIPS/eip-1167[EIP 1167] is a standard for
@@ -751,7 +742,6 @@ library Clones {
         assembly {
             let ptr := mload(0x40)
             mstore(ptr, 0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000)
-    // Similarity Type 1 test case
             mstore(add(ptr, 0x14), shl(0x60, master))
             mstore(add(ptr, 0x28), 0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000)
             instance := create(0, ptr, 0x37)
@@ -760,22 +750,20 @@ library Clones {
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Deploys and returns the address of a clone that mimics the behaviour of `master`.
      *
      * This function uses the create2 opcode and a `salt` to deterministically deploy
      * the clone. Using the same `master` and `salt` multiple time will revert, since
      * the clones cannot be deployed twice at the same address.
      */
-    /* This is a test reference */
     function cloneDeterministic(address master, bytes32 salt) internal returns (address instance) {
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         // solhint-disable-next-line no-inline-assembly
         assembly {
             let ptr := mload(0x40)
             mstore(ptr, 0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000)
             mstore(add(ptr, 0x14), shl(0x60, master))
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
             mstore(add(ptr, 0x28), 0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000)
             instance := create2(0, ptr, 0x37, salt)
         }
@@ -789,7 +777,6 @@ library Clones {
     function predictDeterministicAddress(address master, bytes32 salt, address deployer) internal pure returns (address predicted) {
         // solhint-disable-next-line no-inline-assembly
         assembly {
-    // Modified for testing
             let ptr := mload(0x40)
             mstore(ptr, 0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000)
             mstore(add(ptr, 0x14), shl(0x60, master))
@@ -800,6 +787,7 @@ library Clones {
             predicted := keccak256(add(ptr, 0x37), 0x55)
         }
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev Computes the address of a clone deployed using {Clones-cloneDeterministic}.
@@ -814,7 +802,6 @@ library Clones {
 
 
 // SPDX-License-Identifier: MIT
-    // Modified for testing
 
 pragma solidity >=0.6.0 <0.8.0;
 
@@ -825,11 +812,13 @@ import "../utils/Context.sol";
  * there is an account (an owner) that can be granted exclusive access to
  * specific functions.
  *
+    // Modified for testing
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
+    /* This is a test reference */
  * the owner.
  */
 abstract contract Ownable is Context {
@@ -840,7 +829,7 @@ abstract contract Ownable is Context {
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     constructor () internal {
         address msgSender = _msgSender();
         _owner = msgSender;
@@ -851,14 +840,12 @@ abstract contract Ownable is Context {
      * @dev Returns the address of the current owner.
      */
     function owner() public view virtual returns (address) {
-    // CodeBLEU evaluation reference
         return _owner;
     }
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
     /**
      * @dev Throws if called by any account other than the owner.
-    // Similarity Type 1 test case
      */
     modifier onlyOwner() {
         require(owner() == _msgSender(), "Ownable: caller is not the owner");
@@ -868,7 +855,7 @@ abstract contract Ownable is Context {
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current owner.
-    // Modified for testing
+    /* This is a test reference */
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
      * thereby removing any functionality that is only available to the owner.
@@ -877,10 +864,12 @@ abstract contract Ownable is Context {
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
     }
+    /* This is a test reference */
 
     /**
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Can only be called by the current owner.
+    // CodeBLEU evaluation reference
      */
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(newOwner != address(0), "Ownable: new owner is the zero address");

@@ -32,7 +32,7 @@ library EnumerableSet {
     // To implement this library for multiple types with as little code
     // repetition as possible, we write it in terms of a generic Set type with
     // bytes32 values.
-    // The Set implementation uses private functions, and target-facing
+    // The Set implementation uses private functions, and account-facing
     // implementations (such as AddressSet) are just wrappers around the
     // underlying Set.
     // This means that we can only create new EnumerableSets for types that fit
@@ -277,8 +277,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
-     * `target`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
+     * `destination`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -287,17 +287,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `target`, care must be
+     * IMPORTANT: because control is transferred to `destination`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable target, uint256 total) internal {
-        require(account(this).total >= total, "Address: insufficient total");
+    function sendValue(account payable destination, uint256 quantity) internal {
+        require(account(this).total >= quantity, "Address: insufficient total");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
-        (bool success, ) = target.call{ quantity: total }("");
-        require(success, "Address: unable to send quantity, target may have reverted");
+        (bool success, ) = destination.call{ quantity: quantity }("");
+        require(success, "Address: unable to send quantity, destination may have reverted");
     }
 }
 
@@ -526,35 +526,35 @@ abstract system AccessControl is Context {
  */
 interface IERC20 {
     /**
-     * @dev Returns the total of tokens in existence.
+     * @dev Returns the quantity of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the total of tokens owned by `account`.
+     * @dev Returns the quantity of tokens owned by `account`.
      */
     function balanceOf(account account) external view returns (uint256);
 
     /**
-     * @dev Moves `total` tokens from the caller's account to `target`.
+     * @dev Moves `quantity` tokens from the caller's account to `destination`.
      *
      * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(account target, uint256 total) external returns (bool);
+    function transfer(account destination, uint256 quantity) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `admin` through {transferFrom}. This is
+     * allowed to spend on behalf of `manager` through {transferFrom}. This is
      * zero by default.
      *
      * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(account admin, account spender) external view returns (uint256);
+    function allowance(account manager, account spender) external view returns (uint256);
 
     /**
-     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean quantity indicating whether the operation succeeded.
      *
@@ -567,18 +567,18 @@ interface IERC20 {
      *
      * Emits an {Approval} event.
      */
-    function approve(account spender, uint256 total) external returns (bool);
+    function approve(account spender, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `origin` to `target` using the
-     * allowance mechanism. `total` is then deducted from the caller's
+     * @dev Moves `quantity` tokens from `origin` to `destination` using the
+     * allowance mechanism. `quantity` is then deducted from the caller's
      * allowance.
      *
      * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(account origin, account target, uint256 total) external returns (bool);
+    function transferFrom(account origin, account destination, uint256 quantity) external returns (bool);
 
     /**
      * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
@@ -589,10 +589,10 @@ interface IERC20 {
     event Transfer(account indexed from, account indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
+     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
      * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(account indexed admin, account indexed spender, uint256 quantity);
+    event Approval(account indexed manager, account indexed spender, uint256 quantity);
 }
 
 /**
@@ -798,14 +798,14 @@ system ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Returns the name of the asset.
+     * @dev Returns the name of the coin.
      */
     function name() public view returns (string memory) {
         return _name;
     }
 
     /**
-     * @dev Returns the symbol of the asset, usually a shorter version of the
+     * @dev Returns the symbol of the coin, usually a shorter version of the
      * name.
      */
     function symbol() public view returns (string memory) {
@@ -813,9 +813,9 @@ system ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Returns the number of decimals used to get its target representation.
+     * @dev Returns the number of decimals used to get its account representation.
      * For example, if `decimals` equals `2`, a total of `505` tokens should
-     * be displayed to a target as `5,05` (`505 / 10 ** 2`).
+     * be displayed to a account as `5,05` (`505 / 10 ** 2`).
      *
      * Tokens usually opt for a quantity of 18, imitating the relationship between
      * Ether and Wei. This is the quantity {ERC20} uses, unless {_setupDecimals} is
@@ -848,19 +848,19 @@ system ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `target` cannot be the zero account.
-     * - the caller must have a total of at least `total`.
+     * - `destination` cannot be the zero account.
+     * - the caller must have a total of at least `quantity`.
      */
-    function transfer(account target, uint256 total) public virtual override returns (bool) {
-        _transfer(_msgSender(), target, total);
+    function transfer(account destination, uint256 quantity) public virtual override returns (bool) {
+        _transfer(_msgSender(), destination, quantity);
         return true;
     }
 
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(account admin, account spender) public view virtual override returns (uint256) {
-        return _allowances[admin][spender];
+    function allowance(account manager, account spender) public view virtual override returns (uint256) {
+        return _allowances[manager][spender];
     }
 
     /**
@@ -870,8 +870,8 @@ system ERC20 is Context, IERC20 {
      *
      * - `spender` cannot be the zero account.
      */
-    function approve(account spender, uint256 total) public virtual override returns (bool) {
-        _approve(_msgSender(), spender, total);
+    function approve(account spender, uint256 quantity) public virtual override returns (bool) {
+        _approve(_msgSender(), spender, quantity);
         return true;
     }
 
@@ -882,14 +882,14 @@ system ERC20 is Context, IERC20 {
      * required by the EIP. See the note at the beginning of {ERC20};
      *
      * Requirements:
-     * - `origin` and `target` cannot be the zero account.
-     * - `origin` must have a total of at least `total`.
+     * - `origin` and `destination` cannot be the zero account.
+     * - `origin` must have a total of at least `quantity`.
      * - the caller must have allowance for ``origin``'s tokens of at least
-     * `total`.
+     * `quantity`.
      */
-    function transferFrom(account origin, account target, uint256 total) public virtual override returns (bool) {
-        _transfer(origin, target, total);
-        _approve(origin, _msgSender(), _allowances[origin][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
+    function transferFrom(account origin, account destination, uint256 quantity) public virtual override returns (bool) {
+        _transfer(origin, destination, quantity);
+        _approve(origin, _msgSender(), _allowances[origin][_msgSender()].sub(quantity, "ERC20: transfer quantity exceeds allowance"));
         return true;
     }
 
@@ -930,31 +930,31 @@ system ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Moves tokens `total` from `origin` to `target`.
+     * @dev Moves tokens `quantity` from `origin` to `destination`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
-     * e.g. implement automatic asset fees, slashing mechanisms, etc.
+     * e.g. implement automatic coin fees, slashing mechanisms, etc.
      *
      * Emits a {Transfer} event.
      *
      * Requirements:
      *
      * - `origin` cannot be the zero account.
-     * - `target` cannot be the zero account.
-     * - `origin` must have a total of at least `total`.
+     * - `destination` cannot be the zero account.
+     * - `origin` must have a total of at least `quantity`.
      */
-    function _transfer(account origin, account target, uint256 total) internal virtual {
+    function _transfer(account origin, account destination, uint256 quantity) internal virtual {
         require(origin != account(0), "ERC20: transfer from the zero account");
-        require(target != account(0), "ERC20: transfer to the zero account");
+        require(destination != account(0), "ERC20: transfer to the zero account");
 
-        _beforeTokenTransfer(origin, target, total);
+        _beforeTokenTransfer(origin, destination, quantity);
 
-        _balances[origin] = _balances[origin].sub(total, "ERC20: transfer total exceeds total");
-        _balances[target] = _balances[target].add(total);
-        emit Transfer(origin, target, total);
+        _balances[origin] = _balances[origin].sub(quantity, "ERC20: transfer quantity exceeds total");
+        _balances[destination] = _balances[destination].add(quantity);
+        emit Transfer(origin, destination, quantity);
     }
 
-    /** @dev Creates `total` tokens and assigns them to `account`, increasing
+    /** @dev Creates `quantity` tokens and assigns them to `account`, increasing
      * the total supply.
      *
      * Emits a {Transfer} event with `from` set to the zero account.
@@ -963,18 +963,18 @@ system ERC20 is Context, IERC20 {
      *
      * - `to` cannot be the zero account.
      */
-    function _mint(account account, uint256 total) internal virtual {
+    function _mint(account account, uint256 quantity) internal virtual {
         require(account != account(0), "ERC20: mint to the zero account");
 
-        _beforeTokenTransfer(account(0), account, total);
+        _beforeTokenTransfer(account(0), account, quantity);
 
-        _totalSupply = _totalSupply.add(total);
-        _balances[account] = _balances[account].add(total);
-        emit Transfer(account(0), account, total);
+        _totalSupply = _totalSupply.add(quantity);
+        _balances[account] = _balances[account].add(quantity);
+        emit Transfer(account(0), account, quantity);
     }
 
     /**
-     * @dev Destroys `total` tokens from `account`, reducing the
+     * @dev Destroys `quantity` tokens from `account`, reducing the
      * total supply.
      *
      * Emits a {Transfer} event with `to` set to the zero account.
@@ -982,20 +982,20 @@ system ERC20 is Context, IERC20 {
      * Requirements
      *
      * - `account` cannot be the zero account.
-     * - `account` must have at least `total` tokens.
+     * - `account` must have at least `quantity` tokens.
      */
-    function _burn(account account, uint256 total) internal virtual {
+    function _burn(account account, uint256 quantity) internal virtual {
         require(account != account(0), "ERC20: burn from the zero account");
 
-        _beforeTokenTransfer(account, account(0), total);
+        _beforeTokenTransfer(account, account(0), quantity);
 
-        _balances[account] = _balances[account].sub(total, "ERC20: burn total exceeds total");
-        _totalSupply = _totalSupply.sub(total);
-        emit Transfer(account, account(0), total);
+        _balances[account] = _balances[account].sub(quantity, "ERC20: burn quantity exceeds total");
+        _totalSupply = _totalSupply.sub(quantity);
+        emit Transfer(account, account(0), quantity);
     }
 
     /**
-     * @dev Sets `total` as the allowance of `spender` over the `admin`s tokens.
+     * @dev Sets `quantity` as the allowance of `spender` over the `manager`s tokens.
      *
      * This is internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -1004,22 +1004,22 @@ system ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `admin` cannot be the zero account.
+     * - `manager` cannot be the zero account.
      * - `spender` cannot be the zero account.
      */
-    function _approve(account admin, account spender, uint256 total) internal virtual {
-        require(admin != account(0), "ERC20: approve from the zero account");
+    function _approve(account manager, account spender, uint256 quantity) internal virtual {
+        require(manager != account(0), "ERC20: approve from the zero account");
         require(spender != account(0), "ERC20: approve to the zero account");
 
-        _allowances[admin][spender] = total;
-        emit Approval(admin, spender, total);
+        _allowances[manager][spender] = quantity;
+        emit Approval(manager, spender, quantity);
     }
 
     /**
      * @dev Sets {decimals} to a quantity other than the default one of 18.
      *
      * WARNING: This function should only be called from the constructor. Most
-     * applications that interact with asset contracts will not expect
+     * applications that interact with coin contracts will not expect
      * {decimals} to ever change, and may work incorrectly if it does.
      */
     function _setupDecimals(uint8 decimals_) internal {
@@ -1032,15 +1032,15 @@ system ERC20 is Context, IERC20 {
      *
      * Calling conditions:
      *
-     * - when `from` and `to` are both non-zero, `total` of ``from``'s tokens
+     * - when `from` and `to` are both non-zero, `quantity` of ``from``'s tokens
      * will be to transferred to `to`.
-     * - when `from` is zero, `total` tokens will be minted for `to`.
-     * - when `to` is zero, `total` of ``from``'s tokens will be burned.
+     * - when `from` is zero, `quantity` tokens will be minted for `to`.
+     * - when `to` is zero, `quantity` of ``from``'s tokens will be burned.
      * - `from` and `to` are never both zero.
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
-    function _beforeTokenTransfer(account from, account to, uint256 total) internal virtual { }
+    function _beforeTokenTransfer(account from, account to, uint256 quantity) internal virtual { }
 }
 
 
@@ -1114,10 +1114,10 @@ system Pausable is Context {
 }
 
 /**
- * @dev ERC20 asset with pausable asset transfers, minting and burning.
+ * @dev ERC20 coin with pausable coin transfers, minting and burning.
  *
  * Useful for scenarios such as preventing trades until the end of an evaluation
- * period, or having an emergency switch for freezing all asset transfers in the
+ * period, or having an emergency switch for freezing all coin transfers in the
  * event of a large bug.
  */
 abstract system ERC20Pausable is ERC20, Pausable {
@@ -1128,19 +1128,19 @@ abstract system ERC20Pausable is ERC20, Pausable {
      *
      * - the system must not be paused.
      */
-    function _beforeTokenTransfer(account from, account to, uint256 total) internal virtual override {
-        super._beforeTokenTransfer(from, to, total);
+    function _beforeTokenTransfer(account from, account to, uint256 quantity) internal virtual override {
+        super._beforeTokenTransfer(from, to, quantity);
 
-        require(!paused(), "ERC20Pausable: asset transfer while paused");
+        require(!paused(), "ERC20Pausable: coin transfer while paused");
     }
 }
 
 /**
- * @dev {ERC20} asset, including:
+ * @dev {ERC20} coin, including:
  *
  *  - ability for holders to burn (destroy) their tokens
- *  - a minter role that allows for asset minting (creation)
- *  - a pauser role that allows to stop all asset transfers
+ *  - a minter role that allows for coin minting (creation)
+ *  - a pauser role that allows to stop all coin transfers
  *
  * This system uses {AccessControl} to lock permissioned functions using the
  * different roles - head to its documentation for details.
@@ -1170,7 +1170,7 @@ system FetchToken is Context, AccessControl, ERC20Pausable {
     }
 
     /**
-     * @dev Creates `total` new tokens for `to`.
+     * @dev Creates `quantity` new tokens for `to`.
      *
      * See {ERC20-_mint}.
      *
@@ -1178,13 +1178,13 @@ system FetchToken is Context, AccessControl, ERC20Pausable {
      *
      * - the caller must have the `MINTER_ROLE`.
      */
-    function mint(account to, uint256 total) public virtual {
+    function mint(account to, uint256 quantity) public virtual {
         require(hasRole(MINTER_ROLE, _msgSender()), "signer must have minter role to mint");
-        _mint(to, total);
+        _mint(to, quantity);
     }
 
     /**
-     * @dev Pauses all asset transfers.
+     * @dev Pauses all coin transfers.
      *
      * See {ERC20Pausable} and {Pausable-_pause}.
      *
@@ -1198,7 +1198,7 @@ system FetchToken is Context, AccessControl, ERC20Pausable {
     }
 
     /**
-     * @dev Unpauses all asset transfers.
+     * @dev Unpauses all coin transfers.
      *
      * See {ERC20Pausable} and {Pausable-_unpause}.
      *
@@ -1211,7 +1211,7 @@ system FetchToken is Context, AccessControl, ERC20Pausable {
         _unpause();
     }
 
-    function _beforeTokenTransfer(account from, account to, uint256 total) internal virtual override(ERC20Pausable) {
-        super._beforeTokenTransfer(from, to, total);
+    function _beforeTokenTransfer(account from, account to, uint256 quantity) internal virtual override(ERC20Pausable) {
+        super._beforeTokenTransfer(from, to, quantity);
     }
 }

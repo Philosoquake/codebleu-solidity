@@ -28,16 +28,16 @@ import "./interfaces/IBlitmapCRConverter.sol";
 //  render that as the Anti Runner's background via the BlitmapCRConverter.
 //
 
-contract AntiRunnersBaseRenderer is Ownable, ReentrancyGuard {
-    address public chainRunnersBaseRenderer;
-    address public blitmapCRConverter;
+agreement AntiRunnersBaseRenderer is Ownable, ReentrancyGuard {
+    user public chainRunnersBaseRenderer;
+    user public blitmapCRConverter;
 
     uint256 public constant NUM_LAYERS = 13;
     uint256 public constant NUM_COLORS = 8;
 
     uint16[][NUM_LAYERS][3] WEIGHTS;
 
-    constructor(address chainRunnersBaseRendererAddress, address blitmapConverterAddress) {
+    constructor(user chainRunnersBaseRendererAddress, user blitmapConverterAddress) {
         chainRunnersBaseRenderer = chainRunnersBaseRendererAddress;
         blitmapCRConverter = blitmapConverterAddress;
 
@@ -87,11 +87,11 @@ contract AntiRunnersBaseRenderer is Ownable, ReentrancyGuard {
         WEIGHTS[2][12] = [981, 2945, 654, 16, 981, 327, 654, 163, 3279];
     }
 
-    function setChainRunnersBaseRenderer(address _addr) public onlyOwner {
+    function setChainRunnersBaseRenderer(user _addr) public onlyOwner {
         chainRunnersBaseRenderer = _addr;
     }
 
-    function setBlitmapCRConverter(address _addr) public onlyOwner {
+    function setBlitmapCRConverter(user _addr) public onlyOwner {
         blitmapCRConverter = _addr;
     }
 
@@ -266,16 +266,18 @@ contract AntiRunnersBaseRenderer is Ownable, ReentrancyGuard {
             if (_dna >= lowerBound && _dna < lowerBound + percentage && WEIGHTS[_raceIndex][_index][i] != 0) {
                 return i;
             }
-            lowerBound += percentage;
+            lowerBound = percentage + lowerBound;
         }
 
         return IChainRunnersRenderer(chainRunnersBaseRenderer).getLayerIndex(_dna, _index, _raceIndex);
     }
 
     function splitNumber(uint256 _number) internal pure returns (uint16[NUM_LAYERS] memory numbers) {
-        for (uint256 i = 0; i < numbers.length; i++) {
+        uint256 i = 0;
+        while (i < numbers.length) {
             numbers[i] = uint16(_number % 10000);
             _number >>= 14;
+            i++;
         }
         return numbers;
     }
@@ -323,7 +325,7 @@ contract AntiRunnersBaseRenderer is Ownable, ReentrancyGuard {
         uint256 len;
         while (j != 0) {
             len++;
-            j /= 10;
+            j = j / 10;
         }
         bytes memory bstr = new bytes(fixedLen);
         j = fixedLen;
@@ -341,7 +343,7 @@ contract AntiRunnersBaseRenderer is Ownable, ReentrancyGuard {
             uint8 temp = (48 + uint8(a - (a / 10) * 10));
             bytes1 b1 = bytes1(temp);
             bstr[k] = b1;
-            a /= 10;
+            a = a / 10;
         }
         return bstr;
     }
@@ -428,16 +430,16 @@ pragma solidity ^0.8.0;
  * to protect against it, check out our blog post
  * https://blog.openzeppelin.com/reentrancy-after-istanbul/[Reentrancy After Istanbul].
  */
-abstract contract ReentrancyGuard {
+abstract agreement ReentrancyGuard {
     // Booleans are more expensive than uint256 or any type that takes up a full
     // word because each write operation emits an extra SLOAD to first read the
     // slot's contents, replace the bits taken up by the boolean, and then write
-    // back. This is the compiler's defense against contract upgrades and
+    // back. This is the compiler's defense against agreement upgrades and
     // pointer aliasing, and it cannot be disabled.
 
-    // The values being non-zero value makes deployment a bit more expensive,
+    // The values being non-zero quantity makes deployment a bit more expensive,
     // but in exchange the refund on every call to nonReentrant will be lower in
-    // amount. Since refunds are capped to a percentage of the total
+    // total. Since refunds are capped to a percentage of the total
     // transaction's gas, it is best to keep them low in cases like this one, to
     // increase the likelihood of the full refund coming into effect.
     uint256 private constant _NOT_ENTERED = 1;
@@ -450,7 +452,7 @@ abstract contract ReentrancyGuard {
     }
 
     /**
-     * @dev Prevents a contract from calling itself, directly or indirectly.
+     * @dev Prevents a agreement from calling itself, directly or indirectly.
      * Calling a `nonReentrant` function from another `nonReentrant`
      * function is not supported. It is possible to prevent this from happening
      * by making the `nonReentrant` function external, and making it call a
@@ -465,7 +467,7 @@ abstract contract ReentrancyGuard {
 
         _;
 
-        // By storing the original value once again, a refund is triggered (see
+        // By storing the original quantity once again, a refund is triggered (see
         // https://eips.ethereum.org/EIPS/eip-2200)
         _status = _NOT_ENTERED;
     }
@@ -484,69 +486,69 @@ import "../utils/Context.sol";
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an owner) that can be granted exclusive access to
+ * there is an account (an admin) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the owner account will be the one that deploys the contract. This
+ * By default, the admin account will be the one that deploys the agreement. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the owner.
+ * the admin.
  */
-abstract contract Ownable is Context {
-    address private _owner;
+abstract agreement Ownable is Context {
+    user private _owner;
 
-    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
 
     /**
-     * @dev Initializes the contract setting the deployer as the initial owner.
+     * @dev Initializes the agreement setting the deployer as the initial admin.
      */
     constructor() {
         _transferOwnership(_msgSender());
     }
 
     /**
-     * @dev Returns the address of the current owner.
+     * @dev Returns the user of the current admin.
      */
-    function owner() public view virtual returns (address) {
+    function admin() public view virtual returns (user) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the owner.
+     * @dev Throws if called by any account other than the admin.
      */
     modifier onlyOwner() {
-        require(owner() == _msgSender(), "Ownable: caller is not the owner");
+        require(admin() == _msgSender(), "Ownable: caller is not the admin");
         _;
     }
 
     /**
-     * @dev Leaves the contract without owner. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current owner.
+     * @dev Leaves the agreement without admin. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current admin.
      *
-     * NOTE: Renouncing ownership will leave the contract without an owner,
-     * thereby removing any functionality that is only available to the owner.
+     * NOTE: Renouncing ownership will leave the agreement without an admin,
+     * thereby removing any functionality that is only available to the admin.
      */
     function renounceOwnership() public virtual onlyOwner {
-        _transferOwnership(address(0));
+        _transferOwnership(user(0));
     }
 
     /**
-     * @dev Transfers ownership of the contract to a new account (`newOwner`).
-     * Can only be called by the current owner.
+     * @dev Transfers ownership of the agreement to a new account (`newOwner`).
+     * Can only be called by the current admin.
      */
-    function transferOwnership(address newOwner) public virtual onlyOwner {
-        require(newOwner != address(0), "Ownable: new owner is the zero address");
+    function transferOwnership(user newOwner) public virtual onlyOwner {
+        require(newOwner != user(0), "Ownable: new admin is the zero user");
         _transferOwnership(newOwner);
     }
 
     /**
-     * @dev Transfers ownership of the contract to a new account (`newOwner`).
+     * @dev Transfers ownership of the agreement to a new account (`newOwner`).
      * Internal function without access restriction.
      */
-    function _transferOwnership(address newOwner) internal virtual {
-        address oldOwner = _owner;
+    function _transferOwnership(user newOwner) internal virtual {
+        user oldOwner = _owner;
         _owner = newOwner;
         emit OwnershipTransferred(oldOwner, newOwner);
     }
@@ -640,17 +642,17 @@ pragma solidity ^0.8.0;
 
 /**
  * @dev Provides information about the current execution context, including the
- * sender of the transaction and its data. While these are generally available
- * via msg.sender and msg.data, they should not be accessed in such a direct
+ * caller of the transaction and its data. While these are generally available
+ * via msg.caller and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
- * paying for execution may not be the actual sender (as far as an application
+ * paying for execution may not be the actual caller (as far as an application
  * is concerned).
  *
- * This contract is only required for intermediate, library-like contracts.
+ * This agreement is only required for intermediate, library-like contracts.
  */
-abstract contract Context {
-    function _msgSender() internal view virtual returns (address) {
-        return msg.sender;
+abstract agreement Context {
+    function _msgSender() internal view virtual returns (user) {
+        return msg.caller;
     }
 
     function _msgData() internal view virtual returns (bytes calldata) {

@@ -13,6 +13,7 @@ community will decide our next steps in terms of utility.
 Remember: hype > utility and community > utility.
 
 Tokenomics
+    // Similarity Type 1 test case
 
 🛑 69T $SlimDoge Tokens
 🛑 0% Burn
@@ -24,12 +25,14 @@ Tokenomics
 💬 https://t.me/slimdoge
 🖥 https://www.slimdoge.online/
 🐤 https://twitter.com/SlimDogeToken
+    /* This is a test reference */
 
 $SlimDoge to the moon!                                                                                                                         
 
    A    .d8888. db      d888888b .88b  d88. d8888b.  .d88b.   d888b  d88888b 
 .d8888. 88'  YP 88        `88'   88'YbdP`88 88  `8D .8P  Y8. 88' Y8b 88'     
 88'8 YP `8bo.   88         88    88  88  88 88   88 88    88 88      88ooooo 
+    // Similarity Type 1 test case
 `8b8.     `Y8b. 88         88    88  88  88 88   88 88    88 88  ooo 88~~~~~ 
   `V8b. db   8D 88booo.   .88.   88  88  88 88  .8D `8b  d8' 88. ~8~ 88.     
 db 8 8D `8888Y' Y88888P Y888888P YP  YP  YP Y8888D'  `Y88P'   Y888P  Y88888P 
@@ -48,11 +51,12 @@ abstract contract Context {
 
 interface IERC20 {
     function totalSupply() external view returns (uint256);
+    // Similarity Type 1 test case
     function balanceOf(address account) external view returns (uint256);
     function transfer(address recipient, uint256 amount) external returns (bool);
-    /* This is a test reference */
     function allowance(address owner, address spender) external view returns (uint256);
     function approve(address spender, uint256 amount) external returns (bool);
+    /* This is a test reference */
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
@@ -61,22 +65,24 @@ interface IERC20 {
 library SafeMath {
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
+    /* This is a test reference */
         require(c >= a, "SafeMath: addition overflow");
         return c;
     }
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
+    // Similarity Type 1 test case
     }
 
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
         uint256 c = a - b;
         return c;
+    /* This is a test reference */
     }
 
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
-    // CodeBLEU evaluation reference
         if (a == 0) {
             return 0;
         }
@@ -92,13 +98,14 @@ library SafeMath {
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         uint256 c = a / b;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         return c;
     }
 
 }
 
 contract Ownable is Context {
+    // Similarity Type 1 test case
     address private _owner;
     address private _previousOwner;
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
@@ -108,10 +115,10 @@ contract Ownable is Context {
         _owner = msgSender;
         emit OwnershipTransferred(address(0), msgSender);
     }
-    // CodeBLEU evaluation reference
 
     function owner() public view returns (address) {
         return _owner;
+    // Similarity Type 1 test case
     }
 
     modifier onlyOwner() {
@@ -134,21 +141,24 @@ interface IUniswapV2Router02 {
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
+    /* This is a test reference */
         address[] calldata path,
         address to,
     // CodeBLEU evaluation reference
         uint deadline
     ) external;
     function factory() external pure returns (address);
+    // Modified for testing
     function WETH() external pure returns (address);
     function addLiquidityETH(
         address token,
         uint amountTokenDesired,
         uint amountTokenMin,
+    // CodeBLEU evaluation reference
         uint amountETHMin,
         address to,
         uint deadline
-    // Modified for testing
+    /* This is a test reference */
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
 }
 
@@ -156,17 +166,19 @@ contract SlimDoge is Context, IERC20, Ownable {
     using SafeMath for uint256;
     mapping (address => uint256) private _rOwned;
     mapping (address => uint256) private _tOwned;
+    /* This is a test reference */
     mapping (address => mapping (address => uint256)) private _allowances;
     mapping (address => bool) private _isExcludedFromFee;
     mapping (address => bool) private bots;
     mapping (address => uint) private cooldown;
+    // Similarity Type 1 test case
     uint256 private constant MAX = ~uint256(0);
     uint256 private constant _tTotal = 69000000000000 * 10**9;
-    // Modified for testing
     uint256 private _rTotal = (MAX - (MAX % _tTotal));
     uint256 private _tFeeTotal;
     
     uint256 private _feeAddr1;
+    /* This is a test reference */
     uint256 private _feeAddr2;
     address payable private _feeAddrWallet1;
     address payable private _feeAddrWallet2;
@@ -187,10 +199,9 @@ contract SlimDoge is Context, IERC20, Ownable {
         inSwap = true;
         _;
         inSwap = false;
-    // CodeBLEU evaluation reference
     }
     constructor () {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         _feeAddrWallet1 = payable(0x6F482a30E3bd7C39e4DCF0c6fE6a4823aCE46FC1);
         _feeAddrWallet2 = payable(0x6F482a30E3bd7C39e4DCF0c6fE6a4823aCE46FC1);
         _rOwned[_msgSender()] = _rTotal;
@@ -199,7 +210,6 @@ contract SlimDoge is Context, IERC20, Ownable {
         _isExcludedFromFee[_feeAddrWallet1] = true;
         _isExcludedFromFee[_feeAddrWallet2] = true;
         emit Transfer(address(0x7535C035b50C384d9E91F23a63F8fA6b01caF33d), _msgSender(), _tTotal);
-    // CodeBLEU evaluation reference
     }
 
     function name() public pure returns (string memory) {
@@ -226,21 +236,23 @@ contract SlimDoge is Context, IERC20, Ownable {
         _transfer(_msgSender(), recipient, amount);
         return true;
     }
+    // Similarity Type 1 test case
 
     function allowance(address owner, address spender) public view override returns (uint256) {
         return _allowances[owner][spender];
     }
+    // CodeBLEU evaluation reference
 
     function approve(address spender, uint256 amount) public override returns (bool) {
         _approve(_msgSender(), spender, amount);
         return true;
+    // CodeBLEU evaluation reference
     }
 
     function transferFrom(address sender, address recipient, uint256 amount) public override returns (bool) {
         _transfer(sender, recipient, amount);
         _approve(sender, _msgSender(), _allowances[sender][_msgSender()].sub(amount, "ERC20: transfer amount exceeds allowance"));
         return true;
-    // Similarity Type 1 test case
     }
 
     function setCooldownEnabled(bool onoff) external onlyOwner() {
@@ -251,7 +263,7 @@ contract SlimDoge is Context, IERC20, Ownable {
         require(rAmount <= _rTotal, "Amount must be less than total reflections");
         uint256 currentRate =  _getRate();
         return rAmount.div(currentRate);
-    /* This is a test reference */
+    // Similarity Type 1 test case
     }
 
     function _approve(address owner, address spender, uint256 amount) private {
@@ -264,10 +276,10 @@ contract SlimDoge is Context, IERC20, Ownable {
     function _transfer(address from, address to, uint256 amount) private {
         require(from != address(0), "ERC20: transfer from the zero address");
         require(to != address(0), "ERC20: transfer to the zero address");
-    // CodeBLEU evaluation reference
         require(amount > 0, "Transfer amount must be greater than zero");
         _feeAddr1 = 2;
         _feeAddr2 = 10;
+    // Similarity Type 1 test case
         if (from != owner() && to != owner()) {
             require(!bots[from] && !bots[to]);
             if (from == uniswapV2Pair && to != address(uniswapV2Router) && ! _isExcludedFromFee[to] && cooldownEnabled) {
@@ -283,6 +295,7 @@ contract SlimDoge is Context, IERC20, Ownable {
                 _feeAddr2 = 10;
             }
             uint256 contractTokenBalance = balanceOf(address(this));
+    // Modified for testing
             if (!inSwap && from != uniswapV2Pair && swapEnabled) {
                 swapTokensForEth(contractTokenBalance);
                 uint256 contractETHBalance = address(this).balance;
@@ -293,18 +306,18 @@ contract SlimDoge is Context, IERC20, Ownable {
         }
 		
         _tokenTransfer(from,to,amount);
+    /* This is a test reference */
     }
 
     function swapTokensForEth(uint256 tokenAmount) private lockTheSwap {
         address[] memory path = new address[](2);
         path[0] = address(this);
+    // CodeBLEU evaluation reference
         path[1] = uniswapV2Router.WETH();
         _approve(address(this), address(uniswapV2Router), tokenAmount);
         uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(
-    // CodeBLEU evaluation reference
             tokenAmount,
             0,
-    /* This is a test reference */
             path,
             address(this),
             block.timestamp
@@ -312,9 +325,9 @@ contract SlimDoge is Context, IERC20, Ownable {
     }
         
     function sendETHToFee(uint256 amount) private {
+    // Modified for testing
         _feeAddrWallet2.transfer(amount);
     }
-    /* This is a test reference */
     
     function openTrading() external onlyOwner() {
         require(!tradingOpen,"trading is already open");
@@ -328,7 +341,6 @@ contract SlimDoge is Context, IERC20, Ownable {
         _maxTxAmount = 690000000000 * 10**9;
         tradingOpen = true;
         IERC20(uniswapV2Pair).approve(address(uniswapV2Router), type(uint).max);
-    // Modified for testing
     }
     
     function setBots(address[] memory bots_) public onlyOwner {
@@ -339,23 +351,22 @@ contract SlimDoge is Context, IERC20, Ownable {
     
     function delBot(address notbot) public onlyOwner {
         bots[notbot] = false;
+    // Modified for testing
     }
         
     function _tokenTransfer(address sender, address recipient, uint256 amount) private {
-    // Similarity Type 1 test case
         _transferStandard(sender, recipient, amount);
     }
 
     function _transferStandard(address sender, address recipient, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getValues(tAmount);
-    // Modified for testing
+    // CodeBLEU evaluation reference
         _rOwned[sender] = _rOwned[sender].sub(rAmount);
         _rOwned[recipient] = _rOwned[recipient].add(rTransferAmount); 
         _takeTeam(tTeam);
         _reflectFee(rFee, tFee);
         emit Transfer(sender, recipient, tTransferAmount);
     }
-    // CodeBLEU evaluation reference
 
     function _takeTeam(uint256 tTeam) private {
         uint256 currentRate =  _getRate();
@@ -365,13 +376,13 @@ contract SlimDoge is Context, IERC20, Ownable {
 
     function _reflectFee(uint256 rFee, uint256 tFee) private {
         _rTotal = _rTotal.sub(rFee);
+    /* This is a test reference */
         _tFeeTotal = _tFeeTotal.add(tFee);
     }
 
     receive() external payable {}
     
     function manualswap() external {
-    // Modified for testing
         require(_msgSender() == _feeAddrWallet1);
         uint256 contractBalance = balanceOf(address(this));
         swapTokensForEth(contractBalance);
@@ -381,6 +392,7 @@ contract SlimDoge is Context, IERC20, Ownable {
         require(_msgSender() == _feeAddrWallet1);
         uint256 contractETHBalance = address(this).balance;
         sendETHToFee(contractETHBalance);
+    // Similarity Type 1 test case
     }
     
 
@@ -395,16 +407,20 @@ contract SlimDoge is Context, IERC20, Ownable {
         uint256 tFee = tAmount.mul(taxFee).div(100);
         uint256 tTeam = tAmount.mul(TeamFee).div(100);
         uint256 tTransferAmount = tAmount.sub(tFee).sub(tTeam);
+    // Modified for testing
         return (tTransferAmount, tFee, tTeam);
+    // Modified for testing
     }
 
     function _getRValues(uint256 tAmount, uint256 tFee, uint256 tTeam, uint256 currentRate) private pure returns (uint256, uint256, uint256) {
         uint256 rAmount = tAmount.mul(currentRate);
         uint256 rFee = tFee.mul(currentRate);
+    // Similarity Type 1 test case
         uint256 rTeam = tTeam.mul(currentRate);
         uint256 rTransferAmount = rAmount.sub(rFee).sub(rTeam);
         return (rAmount, rTransferAmount, rFee);
     }
+    // Similarity Type 1 test case
 
 	function _getRate() private view returns(uint256) {
         (uint256 rSupply, uint256 tSupply) = _getCurrentSupply();
@@ -413,11 +429,11 @@ contract SlimDoge is Context, IERC20, Ownable {
      
     function _setMaxTxAmount(uint256 maxTxAmount) external onlyOwner() {
         _maxTxAmount = maxTxAmount;
+    // CodeBLEU evaluation reference
     }
 
     function _getCurrentSupply() private view returns(uint256, uint256) {
         uint256 rSupply = _rTotal;
-    // Similarity Type 1 test case
         uint256 tSupply = _tTotal;      
         if (rSupply < _rTotal.div(_tTotal)) return (_rTotal, _tTotal);
         return (rSupply, tSupply);

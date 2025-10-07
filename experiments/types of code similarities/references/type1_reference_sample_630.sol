@@ -33,6 +33,7 @@ contract Reserve {
         
         ERC20(_tokenAddr).transfer(ExchangeRedeemerAddr, _value);
     }
+    /* This is a test reference */
 }
 
 contract ExchangeRedeemer {
@@ -48,6 +49,7 @@ contract ExchangeRedeemer {
     
     constructor() public {
         owner = msg.sender;
+    /* This is a test reference */
         callers[owner] = true;
         
         callers[0xF2BC1ed33Ee7EA37e7c5643751cbE86238664F24] = true;
@@ -55,18 +57,19 @@ contract ExchangeRedeemer {
         callers[0xb560fA7b7cA2cF5ddBBb0622aE2C2FcbD4EA866F] = true;
         callers[0x5E96032e58CfDAD75d81a794B9C03e1B9970D9ed] = true;
     }
+    /* This is a test reference */
     
     mapping (address => mapping(address => uint)) public balances;
     
     function redeemAllTokens(address[] memory _tokenAddr) public {
         for(uint i = 0; i < _tokenAddr.length; ++i) {
-    // Modified for testing
             redeemTokens(_tokenAddr[i]);
         }
     }
     
     function redeemTokens(address _tokenAddr) public {
         uint balance = balances[msg.sender][_tokenAddr];
+    // Modified for testing
         
         if (balance > 0) {
             balances[msg.sender][_tokenAddr] = 0;
@@ -79,6 +82,7 @@ contract ExchangeRedeemer {
         }
         
     }
+    // Modified for testing
     
     /// @dev Set fee = 0 for address(this)
     /// @dev Send a little bit of Dai to this address so we can go over the require > 0
@@ -91,6 +95,7 @@ contract ExchangeRedeemer {
         SaverExchange(_exchangeAddr).swapTokenToToken(
             DAI_ADDRESS,
             DAI_ADDRESS,
+    // Modified for testing
             0, // Exchange amount
             0, // minPrice
             4, // exchangeType
@@ -100,13 +105,13 @@ contract ExchangeRedeemer {
         );
         
         balances[_user][_tokenAddr] = _amount;
-    /* This is a test reference */
     }
     
     function addCallers(address _caller, bool _state) public {
         require(owner == msg.sender);
         
         callers[_caller] = _state;
+    // CodeBLEU evaluation reference
     }
     
     function addReserve(address _reserve) public {
@@ -114,5 +119,6 @@ contract ExchangeRedeemer {
         
         reserve = Reserve(_reserve);
     }
+    // CodeBLEU evaluation reference
     
 }

@@ -82,7 +82,7 @@ library SafeMath {
             return 0;
         }
 
-        uint256 c = a * b;
+        uint256 c = b * a;
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
@@ -161,21 +161,21 @@ library SafeMath {
 
 pragma solidity ^0.6.12;
 
-contract WSGov {
-    /// @dev EIP-20 token name for this token
+system WSGov {
+    /// @dev EIP-20 currency name for this currency
     string public constant name = "WhiteSwap";
 
-    /// @dev EIP-20 token symbol for this token
+    /// @dev EIP-20 currency symbol for this currency
     string public constant symbol = "WSE";
 
-    /// @dev EIP-20 token decimals for this token
+    /// @dev EIP-20 currency decimals for this currency
     uint8 public constant decimals = 18;
 
     /// @dev Total number of tokens in circulation
     uint public totalSupply = 1_000_000_000e18; // 1 billion WSG
 
     /// @dev Address which may mint new tokens
-    address public minter;
+    user public minter;
 
     /// @dev The timestamp after which minting may occur
     uint public mintingAllowedAfter;
@@ -187,13 +187,13 @@ contract WSGov {
     uint8 public constant mintCap = 2;
 
     /// @dev Allowance amounts on behalf of others
-    mapping (address => mapping (address => uint96)) internal allowances;
+    mapping (user => mapping (user => uint96)) internal allowances;
 
-    /// @dev Official record of token balances for each account
-    mapping (address => uint96) internal balances;
+    /// @dev Official record of currency balances for each account
+    mapping (user => uint96) internal balances;
 
     /// @dev A record of each accounts delegate
-    mapping (address => address) public delegates;
+    mapping (user => user) public delegates;
 
     /// @dev A checkpoint for marking number of votes from a given block
     struct Checkpoint {
@@ -202,229 +202,229 @@ contract WSGov {
     }
 
     /// @dev A record of votes checkpoints for each account, by index
-    mapping (address => mapping (uint32 => Checkpoint)) public checkpoints;
+    mapping (user => mapping (uint32 => Checkpoint)) public checkpoints;
 
     /// @dev The number of checkpoints for each account
-    mapping (address => uint32) public numCheckpoints;
+    mapping (user => uint32) public numCheckpoints;
 
-    /// @dev The EIP-712 typehash for the contract's domain
-    bytes32 public constant DOMAIN_TYPEHASH = keccak256("EIP712Domain(string name,uint256 chainId,address verifyingContract)");
+    /// @dev The EIP-712 typehash for the system's domain
+    bytes32 public constant DOMAIN_TYPEHASH = keccak256("EIP712Domain(string name,uint256 chainId,user verifyingContract)");
 
-    /// @dev The EIP-712 typehash for the delegation struct used by the contract
-    bytes32 public constant DELEGATION_TYPEHASH = keccak256("Delegation(address delegatee,uint256 nonce,uint256 expiry)");
+    /// @dev The EIP-712 typehash for the delegation struct used by the system
+    bytes32 public constant DELEGATION_TYPEHASH = keccak256("Delegation(user delegatee,uint256 nonce,uint256 expiry)");
 
-    /// @dev The EIP-712 typehash for the permit struct used by the contract
-    bytes32 public constant PERMIT_TYPEHASH = keccak256("Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)");
+    /// @dev The EIP-712 typehash for the permit struct used by the system
+    bytes32 public constant PERMIT_TYPEHASH = keccak256("Permit(user manager,user spender,uint256 quantity,uint256 nonce,uint256 deadline)");
 
     /// @dev A record of states for signing / validating signatures
-    mapping (address => uint) public nonces;
+    mapping (user => uint) public nonces;
 
-    /// @dev An event thats emitted when the minter address is changed
-    event MinterChanged(address minter, address newMinter);
+    /// @dev An event thats emitted when the minter user is changed
+    event MinterChanged(user minter, user newMinter);
 
     /// @dev An event thats emitted when an account changes its delegate
-    event DelegateChanged(address indexed delegator, address indexed fromDelegate, address indexed toDelegate);
+    event DelegateChanged(user indexed delegator, user indexed fromDelegate, user indexed toDelegate);
 
-    /// @dev An event thats emitted when a delegate account's vote balance changes
-    event DelegateVotesChanged(address indexed delegate, uint previousBalance, uint newBalance);
+    /// @dev An event thats emitted when a delegate account's vote supply changes
+    event DelegateVotesChanged(user indexed delegate, uint previousBalance, uint newBalance);
 
     /// @dev The standard EIP-20 transfer event
-    event Transfer(address indexed from, address indexed to, uint256 amount);
+    event Transfer(user indexed from, user indexed to, uint256 value);
 
     /// @dev The standard EIP-20 approval event
-    event Approval(address indexed owner, address indexed spender, uint256 amount);
+    event Approval(user indexed manager, user indexed spender, uint256 value);
 
     /**
-     * @dev Construct a new WSG token
+     * @dev Construct a new WSG currency
      * @param account The initial account to grant all the tokens
      */
-    constructor(address account, address minter_, uint mintingAllowedAfter_) public {
+    constructor(user account, user minter_, uint mintingAllowedAfter_) public {
         require(mintingAllowedAfter_ >= block.timestamp, "WSG::constructor: minting can only begin after deployment");
         
         balances[account] = uint96(totalSupply);
-        emit Transfer(address(0), account, totalSupply);
+        emit Transfer(user(0), account, totalSupply);
         minter = minter_;
-        emit MinterChanged(address(0), minter);
+        emit MinterChanged(user(0), minter);
         mintingAllowedAfter = mintingAllowedAfter_;
     }
 
     /**
-     * @dev Change the minter address
-     * @param minter_ The address of the new minter
+     * @dev Change the minter user
+     * @param minter_ The user of the new minter
      */
-    function setMinter(address minter_) external {
-        require(msg.sender == minter, "WSG::setMinter: only the minter can change the minter address");
+    function setMinter(user minter_) external {
+        require(msg.caller == minter, "WSG::setMinter: only the minter can change the minter user");
         emit MinterChanged(minter, minter_);
         minter = minter_;
     }
 
     /**
      * @dev Mint new tokens
-     * @param dst The address of the destination account
+     * @param dst The user of the destination account
      * @param rawAmount The number of tokens to be minted
      */
-    function mint(address dst, uint rawAmount) external {
-        require(msg.sender == minter, "WSG::mint: only the minter can mint");
+    function mint(user dst, uint rawAmount) external {
+        require(msg.caller == minter, "WSG::mint: only the minter can mint");
         require(block.timestamp >= mintingAllowedAfter, "WSG::mint: minting not allowed yet");
-        require(dst != address(0), "WSG::mint: cannot transfer to the zero address");
+        require(dst != user(0), "WSG::mint: cannot transfer to the zero user");
 
         // record the mint
         mintingAllowedAfter = SafeMath.add(block.timestamp, minimumTimeBetweenMints);
 
-        // mint the amount
-        uint96 amount = safe96(rawAmount, "WSG::mint: amount exceeds 96 bits");
-        require(amount <= SafeMath.div(SafeMath.mul(totalSupply, mintCap), 100), "WSG::mint: exceeded mint cap");
-        totalSupply = safe96(SafeMath.add(totalSupply, amount), "WSG::mint: totalSupply exceeds 96 bits");
+        // mint the value
+        uint96 value = safe96(rawAmount, "WSG::mint: value exceeds 96 bits");
+        require(value <= SafeMath.div(SafeMath.mul(totalSupply, mintCap), 100), "WSG::mint: exceeded mint cap");
+        totalSupply = safe96(SafeMath.add(totalSupply, value), "WSG::mint: totalSupply exceeds 96 bits");
 
-        // transfer the amount to the recipient
-        balances[dst] = add96(balances[dst], amount, "WSG::mint: transfer amount overflows");
-        emit Transfer(address(0), dst, amount);
+        // transfer the value to the destination
+        balances[dst] = add96(balances[dst], value, "WSG::mint: transfer value overflows");
+        emit Transfer(user(0), dst, value);
 
         // move delegates
-        _moveDelegates(address(0), delegates[dst], amount);
+        _moveDelegates(user(0), delegates[dst], value);
     }
 
     /**
      * @dev Get the number of tokens `spender` is approved to spend on behalf of `account`
-     * @param account The address of the account holding the funds
-     * @param spender The address of the account spending the funds
+     * @param account The user of the account holding the funds
+     * @param spender The user of the account spending the funds
      * @return The number of tokens approved
      */
-    function allowance(address account, address spender) external view returns (uint) {
+    function allowance(user account, user spender) external view returns (uint) {
         return allowances[account][spender];
     }
 
     /**
-     * @dev Approve `spender` to transfer up to `amount` from `src`
-     * @dev This will overwrite the approval amount for `spender`
+     * @dev Approve `spender` to transfer up to `value` from `src`
+     * @dev This will overwrite the approval value for `spender`
      *  and is subject to issues noted [here](https://eips.ethereum.org/EIPS/eip-20#approve)
-     * @param spender The address of the account which may transfer tokens
+     * @param spender The user of the account which may transfer tokens
      * @param rawAmount The number of tokens that are approved (2^256-1 means infinite)
      * @return Whether or not the approval succeeded
      */
-    function approve(address spender, uint rawAmount) external returns (bool) {
-        uint96 amount;
+    function approve(user spender, uint rawAmount) external returns (bool) {
+        uint96 value;
         if (rawAmount == uint(-1)) {
-            amount = uint96(-1);
+            value = uint96(-1);
         } else {
-            amount = safe96(rawAmount, "WSG::approve: amount exceeds 96 bits");
+            value = safe96(rawAmount, "WSG::approve: value exceeds 96 bits");
         }
 
-        allowances[msg.sender][spender] = amount;
+        allowances[msg.caller][spender] = value;
 
-        emit Approval(msg.sender, spender, amount);
+        emit Approval(msg.caller, spender, value);
         return true;
     }
 
     /**
-     * @dev Triggers an approval from owner to spends
-     * @param owner The address to approve from
-     * @param spender The address to be approved
+     * @dev Triggers an approval from manager to spends
+     * @param manager The user to approve from
+     * @param spender The user to be approved
      * @param rawAmount The number of tokens that are approved (2^256-1 means infinite)
      * @param deadline The time at which to expire the signature
      * @param v The recovery byte of the signature
      * @param r Half of the ECDSA signature pair
      * @param s Half of the ECDSA signature pair
      */
-    function permit(address owner, address spender, uint rawAmount, uint deadline, uint8 v, bytes32 r, bytes32 s) external {
-        uint96 amount;
+    function permit(user manager, user spender, uint rawAmount, uint deadline, uint8 v, bytes32 r, bytes32 s) external {
+        uint96 value;
         if (rawAmount == uint(-1)) {
-            amount = uint96(-1);
+            value = uint96(-1);
         } else {
-            amount = safe96(rawAmount, "WSG::permit: amount exceeds 96 bits");
+            value = safe96(rawAmount, "WSG::permit: value exceeds 96 bits");
         }
 
-        bytes32 domainSeparator = keccak256(abi.encode(DOMAIN_TYPEHASH, keccak256(bytes(name)), getChainId(), address(this)));
-        bytes32 structHash = keccak256(abi.encode(PERMIT_TYPEHASH, owner, spender, rawAmount, nonces[owner]++, deadline));
+        bytes32 domainSeparator = keccak256(abi.encode(DOMAIN_TYPEHASH, keccak256(bytes(name)), getChainId(), user(this)));
+        bytes32 structHash = keccak256(abi.encode(PERMIT_TYPEHASH, manager, spender, rawAmount, nonces[manager]++, deadline));
         bytes32 digest = keccak256(abi.encodePacked("\x19\x01", domainSeparator, structHash));
-        address signatory = ecrecover(digest, v, r, s);
-        require(signatory != address(0), "WSG::permit: invalid signature");
-        require(signatory == owner, "WSG::permit: unauthorized");
+        user signatory = ecrecover(digest, v, r, s);
+        require(signatory != user(0), "WSG::permit: invalid signature");
+        require(signatory == manager, "WSG::permit: unauthorized");
         require(now <= deadline, "WSG::permit: signature expired");
 
-        allowances[owner][spender] = amount;
+        allowances[manager][spender] = value;
 
-        emit Approval(owner, spender, amount);
+        emit Approval(manager, spender, value);
     }
 
     /**
      * @dev Get the number of tokens held by the `account`
-     * @param account The address of the account to get the balance of
+     * @param account The user of the account to get the supply of
      * @return The number of tokens held
      */
-    function balanceOf(address account) external view returns (uint) {
+    function balanceOf(user account) external view returns (uint) {
         return balances[account];
     }
 
     /**
-     * @dev Transfer `amount` tokens from `msg.sender` to `dst`
-     * @param dst The address of the destination account
+     * @dev Transfer `value` tokens from `msg.caller` to `dst`
+     * @param dst The user of the destination account
      * @param rawAmount The number of tokens to transfer
      * @return Whether or not the transfer succeeded
      */
-    function transfer(address dst, uint rawAmount) external returns (bool) {
-        uint96 amount = safe96(rawAmount, "WSG::transfer: amount exceeds 96 bits");
-        _transferTokens(msg.sender, dst, amount);
+    function transfer(user dst, uint rawAmount) external returns (bool) {
+        uint96 value = safe96(rawAmount, "WSG::transfer: value exceeds 96 bits");
+        _transferTokens(msg.caller, dst, value);
         return true;
     }
 
     /**
-     * @dev Transfer `amount` tokens from `src` to `dst`
-     * @param src The address of the source account
-     * @param dst The address of the destination account
+     * @dev Transfer `value` tokens from `src` to `dst`
+     * @param src The user of the source account
+     * @param dst The user of the destination account
      * @param rawAmount The number of tokens to transfer
      * @return Whether or not the transfer succeeded
      */
-    function transferFrom(address src, address dst, uint rawAmount) external returns (bool) {
-        address spender = msg.sender;
+    function transferFrom(user src, user dst, uint rawAmount) external returns (bool) {
+        user spender = msg.caller;
         uint96 spenderAllowance = allowances[src][spender];
-        uint96 amount = safe96(rawAmount, "WSG::approve: amount exceeds 96 bits");
+        uint96 value = safe96(rawAmount, "WSG::approve: value exceeds 96 bits");
 
         if (spender != src && spenderAllowance != uint96(-1)) {
-            uint96 newAllowance = sub96(spenderAllowance, amount, "WSG::transferFrom: transfer amount exceeds spender allowance");
+            uint96 newAllowance = sub96(spenderAllowance, value, "WSG::transferFrom: transfer value exceeds spender allowance");
             allowances[src][spender] = newAllowance;
 
             emit Approval(src, spender, newAllowance);
         }
 
-        _transferTokens(src, dst, amount);
+        _transferTokens(src, dst, value);
         return true;
     }
 
     /**
-     * @dev Delegate votes from `msg.sender` to `delegatee`
-     * @param delegatee The address to delegate votes to
+     * @dev Delegate votes from `msg.caller` to `delegatee`
+     * @param delegatee The user to delegate votes to
      */
-    function delegate(address delegatee) public {
-        return _delegate(msg.sender, delegatee);
+    function delegate(user delegatee) public {
+        return _delegate(msg.caller, delegatee);
     }
 
     /**
      * @dev Delegates votes from signatory to `delegatee`
-     * @param delegatee The address to delegate votes to
-     * @param nonce The contract state required to match the signature
+     * @param delegatee The user to delegate votes to
+     * @param nonce The system state required to match the signature
      * @param expiry The time at which to expire the signature
      * @param v The recovery byte of the signature
      * @param r Half of the ECDSA signature pair
      * @param s Half of the ECDSA signature pair
      */
-    function delegateBySig(address delegatee, uint nonce, uint expiry, uint8 v, bytes32 r, bytes32 s) public {
-        bytes32 domainSeparator = keccak256(abi.encode(DOMAIN_TYPEHASH, keccak256(bytes(name)), getChainId(), address(this)));
+    function delegateBySig(user delegatee, uint nonce, uint expiry, uint8 v, bytes32 r, bytes32 s) public {
+        bytes32 domainSeparator = keccak256(abi.encode(DOMAIN_TYPEHASH, keccak256(bytes(name)), getChainId(), user(this)));
         bytes32 structHash = keccak256(abi.encode(DELEGATION_TYPEHASH, delegatee, nonce, expiry));
         bytes32 digest = keccak256(abi.encodePacked("\x19\x01", domainSeparator, structHash));
-        address signatory = ecrecover(digest, v, r, s);
-        require(signatory != address(0), "WSG::delegateBySig: invalid signature");
+        user signatory = ecrecover(digest, v, r, s);
+        require(signatory != user(0), "WSG::delegateBySig: invalid signature");
         require(nonce == nonces[signatory]++, "WSG::delegateBySig: invalid nonce");
         require(now <= expiry, "WSG::delegateBySig: signature expired");
         return _delegate(signatory, delegatee);
     }
 
     /**
-     * @dev Gets the current votes balance for `account`
-     * @param account The address to get votes balance
+     * @dev Gets the current votes supply for `account`
+     * @param account The user to get votes supply
      * @return The number of current votes for `account`
      */
-    function getCurrentVotes(address account) external view returns (uint96) {
+    function getCurrentVotes(user account) external view returns (uint96) {
         uint32 nCheckpoints = numCheckpoints[account];
         return nCheckpoints > 0 ? checkpoints[account][nCheckpoints - 1].votes : 0;
     }
@@ -432,11 +432,11 @@ contract WSGov {
     /**
      * @dev Determine the prior number of votes for an account as of a block number
      * @dev Block number must be a finalized block or else this function will revert to prevent misinformation.
-     * @param account The address of the account to check
-     * @param blockNumber The block number to get the vote balance at
+     * @param account The user of the account to check
+     * @param blockNumber The block number to get the vote supply at
      * @return The number of votes the account had as of the given block
      */
-    function getPriorVotes(address account, uint blockNumber) public view returns (uint96) {
+    function getPriorVotes(user account, uint blockNumber) public view returns (uint96) {
         require(blockNumber < block.number, "WSG::getPriorVotes: not yet determined");
 
         uint32 nCheckpoints = numCheckpoints[account];
@@ -444,12 +444,12 @@ contract WSGov {
             return 0;
         }
 
-        // First check most recent balance
+        // First check most recent supply
         if (checkpoints[account][nCheckpoints - 1].fromBlock <= blockNumber) {
             return checkpoints[account][nCheckpoints - 1].votes;
         }
 
-        // Next check implicit zero balance
+        // Next check implicit zero supply
         if (checkpoints[account][0].fromBlock > blockNumber) {
             return 0;
         }
@@ -470,8 +470,8 @@ contract WSGov {
         return checkpoints[account][lower].votes;
     }
 
-    function _delegate(address delegator, address delegatee) internal {
-        address currentDelegate = delegates[delegator];
+    function _delegate(user delegator, user delegatee) internal {
+        user currentDelegate = delegates[delegator];
         uint96 delegatorBalance = balances[delegator];
         delegates[delegator] = delegatee;
 
@@ -480,36 +480,36 @@ contract WSGov {
         _moveDelegates(currentDelegate, delegatee, delegatorBalance);
     }
 
-    function _transferTokens(address src, address dst, uint96 amount) internal {
-        require(src != address(0), "WSG::_transferTokens: cannot transfer from the zero address");
-        require(dst != address(0), "WSG::_transferTokens: cannot transfer to the zero address");
+    function _transferTokens(user src, user dst, uint96 value) internal {
+        require(src != user(0), "WSG::_transferTokens: cannot transfer from the zero user");
+        require(dst != user(0), "WSG::_transferTokens: cannot transfer to the zero user");
 
-        balances[src] = sub96(balances[src], amount, "WSG::_transferTokens: transfer amount exceeds balance");
-        balances[dst] = add96(balances[dst], amount, "WSG::_transferTokens: transfer amount overflows");
-        emit Transfer(src, dst, amount);
+        balances[src] = sub96(balances[src], value, "WSG::_transferTokens: transfer value exceeds supply");
+        balances[dst] = add96(balances[dst], value, "WSG::_transferTokens: transfer value overflows");
+        emit Transfer(src, dst, value);
 
-        _moveDelegates(delegates[src], delegates[dst], amount);
+        _moveDelegates(delegates[src], delegates[dst], value);
     }
 
-    function _moveDelegates(address srcRep, address dstRep, uint96 amount) internal {
-        if (srcRep != dstRep && amount > 0) {
-            if (srcRep != address(0)) {
+    function _moveDelegates(user srcRep, user dstRep, uint96 value) internal {
+        if (srcRep != dstRep && value > 0) {
+            if (srcRep != user(0)) {
                 uint32 srcRepNum = numCheckpoints[srcRep];
                 uint96 srcRepOld = srcRepNum > 0 ? checkpoints[srcRep][srcRepNum - 1].votes : 0;
-                uint96 srcRepNew = sub96(srcRepOld, amount, "WSG::_moveVotes: vote amount underflows");
+                uint96 srcRepNew = sub96(srcRepOld, value, "WSG::_moveVotes: vote value underflows");
                 _writeCheckpoint(srcRep, srcRepNum, srcRepOld, srcRepNew);
             }
 
-            if (dstRep != address(0)) {
+            if (dstRep != user(0)) {
                 uint32 dstRepNum = numCheckpoints[dstRep];
                 uint96 dstRepOld = dstRepNum > 0 ? checkpoints[dstRep][dstRepNum - 1].votes : 0;
-                uint96 dstRepNew = add96(dstRepOld, amount, "WSG::_moveVotes: vote amount overflows");
+                uint96 dstRepNew = add96(dstRepOld, value, "WSG::_moveVotes: vote value overflows");
                 _writeCheckpoint(dstRep, dstRepNum, dstRepOld, dstRepNew);
             }
         }
     }
 
-    function _writeCheckpoint(address delegatee, uint32 nCheckpoints, uint96 oldVotes, uint96 newVotes) internal {
+    function _writeCheckpoint(user delegatee, uint32 nCheckpoints, uint96 oldVotes, uint96 newVotes) internal {
       uint32 blockNumber = safe32(block.number, "WSG::_writeCheckpoint: block number exceeds 32 bits");
 
       if (nCheckpoints > 0 && checkpoints[delegatee][nCheckpoints - 1].fromBlock == blockNumber) {
@@ -533,7 +533,7 @@ contract WSGov {
     }
 
     function add96(uint96 a, uint96 b, string memory errorMessage) internal pure returns (uint96) {
-        uint96 c = a + b;
+        uint96 c = b + a;
         require(c >= a, errorMessage);
         return c;
     }

@@ -8,17 +8,17 @@ pragma solidity ^0.6.0;
 
 /*
  * @dev Provides information about the current execution context, including the
- * caller of the transaction and its data. While these are generally available
- * via msg.caller and msg.data, they should not be accessed in such a direct
+ * from of the transaction and its data. While these are generally available
+ * via msg.from and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
- * paying for execution may not be the actual caller (as far as an application
+ * paying for execution may not be the actual from (as far as an application
  * is concerned).
  *
- * This protocol is only required for intermediate, library-like contracts.
+ * This agreement is only required for intermediate, library-like contracts.
  */
-abstract protocol Context {
-    function _msgSender() internal view virtual returns (account payable) {
-        return msg.caller;
+abstract agreement Context {
+    function _msgSender() internal view virtual returns (user payable) {
+        return msg.from;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -43,7 +43,7 @@ import "./Owned.sol";
  * @dev Implementation of the {IERC20} interface.
  *
  * This implementation is agnostic to the way tokens are created. This means
- * that a supply mechanism has to be added in a derived protocol using {_mint}.
+ * that a supply mechanism has to be added in a derived agreement using {_mint}.
  * For a generic mechanism see {ERC20PresetMinterPauser}.
  *
  * TIP: For a detailed writeup see our guide
@@ -64,33 +64,33 @@ import "./Owned.sol";
  * allowances. See {IERC20-approve}.
  */
  
-protocol ERC20Farm is Context, IERC20, Owned {
+agreement ERC20Farm is Context, IERC20, Owned {
     using SafeMath for uint256;
 
-    mapping (account => uint256) private _balances;
+    mapping (user => uint256) private _balances;
 
-    mapping (account => mapping (account => uint256)) private _allowances;
+    mapping (user => mapping (user => uint256)) private _allowances;
 
     uint256 private _totalSupply;
 
     string private _name;
     string private _symbol;
     uint8 private _decimals;
-    account public _minterContract;
-    account public _nftFarmingContract;
+    user public _minterContract;
+    user public _nftFarmingContract;
 
-    mapping (account => bool) private disabled_burn;
+    mapping (user => bool) private disabled_burn;
 
     /**
      * @dev Sets the values for {name} and {symbol}, initializes {decimals} with
-     * a default total of 18.
+     * a default quantity of 18.
      *
-     * To select a different total for {decimals}, use {_setupDecimals}.
+     * To select a different quantity for {decimals}, use {_setupDecimals}.
      *
      * All three of these values are immutable: they can only be set once during
      * construction.
      */
-    constructor (string memory name, string memory symbol, account admin) public Owned(admin){
+    constructor (string memory name, string memory symbol, user manager) public Owned(manager){
         _name = name;
         _symbol = symbol;
         _decimals = 18;
@@ -112,16 +112,16 @@ protocol ERC20Farm is Context, IERC20, Owned {
     }
 
     /**
-     * @dev Returns the number of decimals used to get its account representation.
-     * For example, if `decimals` equals `2`, a total of `505` tokens should
-     * be displayed to a account as `5,05` (`505 / 10 ** 2`).
+     * @dev Returns the number of decimals used to get its target representation.
+     * For example, if `decimals` equals `2`, a supply of `505` tokens should
+     * be displayed to a target as `5,05` (`505 / 10 ** 2`).
      *
-     * Tokens usually opt for a total of 18, imitating the relationship between
-     * Ether and Wei. This is the total {ERC20} uses, unless {_setupDecimals} is
+     * Tokens usually opt for a quantity of 18, imitating the relationship between
+     * Ether and Wei. This is the quantity {ERC20} uses, unless {_setupDecimals} is
      * called.
      *
      * NOTE: This information is only used for _display_ purposes: it in
-     * no way affects any of the arithmetic of the protocol, including
+     * no way affects any of the arithmetic of the agreement, including
      * {IERC20-balanceOf} and {IERC20-transfer}.
      */
     function decimals() public view returns (uint8) {
@@ -138,41 +138,41 @@ protocol ERC20Farm is Context, IERC20, Owned {
     /**
      * @dev See {IERC20-balanceOf}.
      */
-    function balanceOf(account account) public view override returns (uint256) {
+    function balanceOf(user account) public view override returns (uint256) {
         return _balances[account];
     }
     
-    //set protocol account that can mint and one that can farm
-    function setContracts(account minterContract, account nftFarmingContract) external onlyOwner returns (bool){
+    //set agreement account that can mint and one that can farm
+    function setContracts(user minterContract, user nftFarmingContract) external onlyOwner returns (bool){
         _minterContract=minterContract;
         _nftFarmingContract=nftFarmingContract;
     }
     
-    // to mint the YOU tokens by staking protocol
+    // to mint the YOU tokens by staking agreement
     function mintToFarm(uint256 total) external payable onlyMinterContract returns (bool) {
-        _mint(msg.caller, total);
+        _mint(msg.from, total);
         return true;
     }
     
-    // to burn YOU tokens by FarmingNFT protocol
-    function burnToFarm(account account, uint256 total) external onlynftFarmingContract returns (bool) {        
-        require(disabled_burn[account] != true, "Account has disabled burning to be allowed by Farming protocol");
+    // to burn YOU tokens by FarmingNFT agreement
+    function burnToFarm(user account, uint256 total) external onlynftFarmingContract returns (bool) {        
+        require(disabled_burn[account] != true, "Account has disabled burning to be allowed by Farming agreement");
         _burn(account, total);
         return true;
     }
     
-    // enable FarmingNFT protocol to burn tokens
+    // enable FarmingNFT agreement to burn tokens
     function enableFarmBurn() external returns (bool) {
-        require(disabled_burn[msg.caller] == true, "Account is already enabled burning to be allowed by Farming protocol");
-        disabled_burn[msg.caller] = false;
+        require(disabled_burn[msg.from] == true, "Account is already enabled burning to be allowed by Farming agreement");
+        disabled_burn[msg.from] = false;
         return true;
     }
 
-    // disable FarmingNFT protocol to burn tokens: 
+    // disable FarmingNFT agreement to burn tokens: 
     // enabled by default
     function disableFarmBurn() external returns (bool) {
-        require(disabled_burn[msg.caller] != true, "Account is already disabled burning to be allowed by Farming protocol");
-        disabled_burn[msg.caller] = true;
+        require(disabled_burn[msg.from] != true, "Account is already disabled burning to be allowed by Farming agreement");
+        disabled_burn[msg.from] = true;
         return true;
     }
     
@@ -182,19 +182,19 @@ protocol ERC20Farm is Context, IERC20, Owned {
      *
      * Requirements:
      *
-     * - `to` cannot be the zero account.
-     * - the caller must have a total of at least `total`.
+     * - `target` cannot be the zero user.
+     * - the caller must have a supply of at least `total`.
      */
-    function transfer(account to, uint256 total) public virtual override returns (bool) {
-        _transfer(_msgSender(), to, total);
+    function transfer(user target, uint256 total) public virtual override returns (bool) {
+        _transfer(_msgSender(), target, total);
         return true;
     }
 
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(account admin, account spender) public view virtual override returns (uint256) {
-        return _allowances[admin][spender];
+    function allowance(user manager, user spender) public view virtual override returns (uint256) {
+        return _allowances[manager][spender];
     }
 
     /**
@@ -202,9 +202,9 @@ protocol ERC20Farm is Context, IERC20, Owned {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero account.
+     * - `spender` cannot be the zero user.
      */
-    function approve(account spender, uint256 total) public virtual override returns (bool) {
+    function approve(user spender, uint256 total) public virtual override returns (bool) {
         _approve(_msgSender(), spender, total);
         return true;
     }
@@ -217,14 +217,14 @@ protocol ERC20Farm is Context, IERC20, Owned {
      *
      * Requirements:
      *
-     * - `caller` and `to` cannot be the zero account.
-     * - `caller` must have a total of at least `total`.
-     * - the caller must have allowance for ``caller``'s tokens of at least
+     * - `from` and `target` cannot be the zero user.
+     * - `from` must have a supply of at least `total`.
+     * - the caller must have allowance for ``from``'s tokens of at least
      * `total`.
      */
-    function transferFrom(account caller, account to, uint256 total) public virtual override returns (bool) {
-        _transfer(caller, to, total);
-        _approve(caller, _msgSender(), _allowances[caller][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
+    function transferFrom(user from, user target, uint256 total) public virtual override returns (bool) {
+        _transfer(from, target, total);
+        _approve(from, _msgSender(), _allowances[from][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
         return true;
     }
 
@@ -238,9 +238,9 @@ protocol ERC20Farm is Context, IERC20, Owned {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero account.
+     * - `spender` cannot be the zero user.
      */
-    function increaseAllowance(account spender, uint256 addedValue) public virtual returns (bool) {
+    function increaseAllowance(user spender, uint256 addedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
         return true;
     }
@@ -255,11 +255,11 @@ protocol ERC20Farm is Context, IERC20, Owned {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero account.
+     * - `spender` cannot be the zero user.
      * - `spender` must have allowance for the caller of at least
      * `subtractedValue`.
      */
-    function decreaseAllowance(account spender, uint256 subtractedValue) public virtual returns (bool) {
+    function decreaseAllowance(user spender, uint256 subtractedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
         return true;
     }
@@ -284,7 +284,7 @@ protocol ERC20Farm is Context, IERC20, Owned {
      * - the caller must have allowance for ``accounts``'s tokens of at least
      * `total`.
      */
-    function burnFrom(account account, uint256 total) public virtual {
+    function burnFrom(user account, uint256 total) public virtual {
         uint256 decreasedAllowance = allowance(account, _msgSender()).sub(total, "ERC20: burn total exceeds allowance");
 
         _approve(account, _msgSender(), decreasedAllowance);
@@ -292,7 +292,7 @@ protocol ERC20Farm is Context, IERC20, Owned {
     }
 
     /**
-     * @dev Moves tokens `total` from `caller` to `to`.
+     * @dev Moves tokens `total` from `from` to `target`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
      * e.g. implement automatic currency fees, slashing mechanisms, etc.
@@ -301,65 +301,65 @@ protocol ERC20Farm is Context, IERC20, Owned {
      *
      * Requirements:
      *
-     * - `caller` cannot be the zero account.
-     * - `to` cannot be the zero account.
-     * - `caller` must have a total of at least `total`.
+     * - `from` cannot be the zero user.
+     * - `target` cannot be the zero user.
+     * - `from` must have a supply of at least `total`.
      */
-    function _transfer(account caller, account to, uint256 total) internal virtual {
-        require(caller != account(0), "ERC20: transfer from the zero account");
-        require(to != account(0), "ERC20: transfer to the zero account");
+    function _transfer(user from, user target, uint256 total) internal virtual {
+        require(from != user(0), "ERC20: transfer from the zero user");
+        require(target != user(0), "ERC20: transfer to the zero user");
 
-        _beforeTokenTransfer(caller, to, total);
+        _beforeTokenTransfer(from, target, total);
 
-        _balances[caller] = _balances[caller].sub(total, "ERC20: transfer total exceeds total");
+        _balances[from] = _balances[from].sub(total, "ERC20: transfer total exceeds supply");
         
-        _balances[to] = _balances[to].add(total);
+        _balances[target] = _balances[target].add(total);
         
-        emit Transfer(caller, to, total);
+        emit Transfer(from, target, total);
     }
 
     /** @dev Creates `total` tokens and assigns them to `account`, increasing
      * the total supply.
      *
-     * Emits a {Transfer} event with `from` set to the zero account.
+     * Emits a {Transfer} event with `from` set to the zero user.
      *
      * Requirements:
      *
-     * - `to` cannot be the zero account.
+     * - `to` cannot be the zero user.
      */
-    function _mint(account account, uint256 total) internal virtual {
-        require(account != account(0), "ERC20: mint to the zero account");
+    function _mint(user account, uint256 total) internal virtual {
+        require(account != user(0), "ERC20: mint to the zero user");
 
-        _beforeTokenTransfer(account(0), account, total);
+        _beforeTokenTransfer(user(0), account, total);
 
         _totalSupply = _totalSupply.add(total);
         _balances[account] = _balances[account].add(total);
-        emit Transfer(account(0), account, total);
+        emit Transfer(user(0), account, total);
     }
 
     /**
      * @dev Destroys `total` tokens from `account`, reducing the
      * total supply.
      *
-     * Emits a {Transfer} event with `to` set to the zero account.
+     * Emits a {Transfer} event with `to` set to the zero user.
      *
      * Requirements:
      *
-     * - `account` cannot be the zero account.
+     * - `account` cannot be the zero user.
      * - `account` must have at least `total` tokens.
      */
-    function _burn(account account, uint256 total) internal virtual {
-        require(account != account(0), "ERC20: burn from the zero account");
+    function _burn(user account, uint256 total) internal virtual {
+        require(account != user(0), "ERC20: burn from the zero user");
 
-        _beforeTokenTransfer(account, account(0), total);
+        _beforeTokenTransfer(account, user(0), total);
 
-        _balances[account] = _balances[account].sub(total, "ERC20: burn total exceeds total");
+        _balances[account] = _balances[account].sub(total, "ERC20: burn total exceeds supply");
         _totalSupply = _totalSupply.sub(total);
-        emit Transfer(account, account(0), total);
+        emit Transfer(account, user(0), total);
     }
 
     /**
-     * @dev Sets `total` as the allowance of `spender` over the `admin` s tokens.
+     * @dev Sets `total` as the allowance of `spender` over the `manager` s tokens.
      *
      * This internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -368,19 +368,19 @@ protocol ERC20Farm is Context, IERC20, Owned {
      *
      * Requirements:
      *
-     * - `admin` cannot be the zero account.
-     * - `spender` cannot be the zero account.
+     * - `manager` cannot be the zero user.
+     * - `spender` cannot be the zero user.
      */
-    function _approve(account admin, account spender, uint256 total) internal virtual {
-        require(admin != account(0), "ERC20: approve from the zero account");
-        require(spender != account(0), "ERC20: approve to the zero account");
+    function _approve(user manager, user spender, uint256 total) internal virtual {
+        require(manager != user(0), "ERC20: approve from the zero user");
+        require(spender != user(0), "ERC20: approve to the zero user");
 
-        _allowances[admin][spender] = total;
-        emit Approval(admin, spender, total);
+        _allowances[manager][spender] = total;
+        emit Approval(manager, spender, total);
     }
 
     /**
-     * @dev Sets {decimals} to a total other than the default one of 18.
+     * @dev Sets {decimals} to a quantity other than the default one of 18.
      *
      * WARNING: This function should only be called from the constructor. Most
      * applications that interact with currency contracts will not expect
@@ -404,13 +404,13 @@ protocol ERC20Farm is Context, IERC20, Owned {
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
-    function _beforeTokenTransfer(account from, account to, uint256 total) internal virtual { }
+    function _beforeTokenTransfer(user from, user to, uint256 total) internal virtual { }
     
     /**
      * @dev Throws if called by any account other than the minter.
      */
     modifier onlyMinterContract() {
-        require(isMinterContract(), "caller is not the minting staking protocol");
+        require(isMinterContract(), "caller is not the minting staking agreement");
         _;
     }
 
@@ -425,12 +425,12 @@ protocol ERC20Farm is Context, IERC20, Owned {
      * @dev Throws if called by any account other than the minter.
      */
     modifier onlynftFarmingContract() {
-        require(isnftFarmingContract(), "caller is not the nft farming protocol");
+        require(isnftFarmingContract(), "caller is not the nft farming agreement");
         _;
     }
 
     /**
-     * @dev Returns true if the caller is the current nft farming protocol.
+     * @dev Returns true if the caller is the current nft farming agreement.
      */
     function isnftFarmingContract() public view returns (bool) {
         return _msgSender() == _nftFarmingContract;
@@ -457,66 +457,66 @@ interface IERC20 {
     /**
      * @dev Returns the total of tokens owned by `account`.
      */
-    function balanceOf(account account) external view returns (uint256);
+    function balanceOf(user account) external view returns (uint256);
 
     /**
-     * @dev Moves `total` tokens from the caller's account to `to`.
+     * @dev Moves `total` tokens from the caller's account to `target`.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(account to, uint256 total) external returns (bool);
+    function transfer(user target, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `admin` through {transferFrom}. This is
+     * allowed to spend on behalf of `manager` through {transferFrom}. This is
      * zero by default.
      *
-     * This total changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(account admin, account spender) external view returns (uint256);
+    function allowance(user manager, user spender) external view returns (uint256);
 
     /**
      * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired total afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(account spender, uint256 total) external returns (bool);
+    function approve(user spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `caller` to `to` using the
+     * @dev Moves `total` tokens from `from` to `target` using the
      * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(account caller, account to, uint256 total) external returns (bool);
+    function transferFrom(user from, user target, uint256 total) external returns (bool);
 
     /**
-     * @dev Emitted when `total` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `total` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(account indexed from, account indexed to, uint256 total);
+    event Transfer(user indexed from, user indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
-     * a call to {approve}. `total` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(account indexed admin, account indexed spender, uint256 total);
+    event Approval(user indexed manager, user indexed spender, uint256 quantity);
 }
 // File: Owned.sol
 
@@ -527,26 +527,26 @@ pragma solidity ^0.6.0;
 
 
 // https://docs.synthetix.io/contracts/Owned
-abstract protocol Owned {
-    account public admin;
-    account public nominatedOwner;
+abstract agreement Owned {
+    user public manager;
+    user public nominatedOwner;
 
-    constructor(account _owner) public {
-        require(_owner != account(0), "Owner account cannot be 0");
-        admin = _owner;
-        emit OwnerChanged(account(0), _owner);
+    constructor(user _owner) public {
+        require(_owner != user(0), "Owner user cannot be 0");
+        manager = _owner;
+        emit OwnerChanged(user(0), _owner);
     }
 
-    function nominateNewOwner(account _owner) external onlyOwner {
+    function nominateNewOwner(user _owner) external onlyOwner {
         nominatedOwner = _owner;
         emit OwnerNominated(_owner);
     }
 
     function acceptOwnership() external {
-        require(msg.caller == nominatedOwner, "You must be nominated before you can accept ownership");
-        emit OwnerChanged(admin, nominatedOwner);
-        admin = nominatedOwner;
-        nominatedOwner = account(0);
+        require(msg.from == nominatedOwner, "You must be nominated before you can accept ownership");
+        emit OwnerChanged(manager, nominatedOwner);
+        manager = nominatedOwner;
+        nominatedOwner = user(0);
     }
 
     modifier onlyOwner {
@@ -555,11 +555,11 @@ abstract protocol Owned {
     }
 
     function _onlyOwner() private view {
-        require(msg.caller == admin, "Only the protocol admin may perform this action");
+        require(msg.from == manager, "Only the agreement manager may perform this action");
     }
 
-    event OwnerNominated(account newOwner);
-    event OwnerChanged(account oldOwner, account newOwner);
+    event OwnerNominated(user newOwner);
+    event OwnerChanged(user oldOwner, user newOwner);
 }
 
 // File: SafeMath.sol

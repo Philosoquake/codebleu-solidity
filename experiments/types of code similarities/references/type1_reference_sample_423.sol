@@ -1,5 +1,5 @@
 // Sources flattened with hardhat v2.1.1 https://hardhat.org
-    // Modified for testing
+    // Similarity Type 1 test case
 
 // File contracts/SimpleStream.sol
 // https://github.com/austintgriffith/scaffold-eth/tree/simple-stream
@@ -13,7 +13,6 @@ pragma solidity >=0.8.0;
 //SPDX-License-Identifier: MIT
 
 //import "hardhat/console.sol";
-    // CodeBLEU evaluation reference
 
 contract SimpleStream {
 
@@ -31,7 +30,6 @@ contract SimpleStream {
     frequency = _frequency;
     if(_startsFull){
       last = block.timestamp - frequency;
-    // Similarity Type 1 test case
     }else{
       last = block.timestamp;
     }
@@ -50,10 +48,9 @@ contract SimpleStream {
      require(totalAmountCanWithdraw>=amount,"not enough in the stream");
      uint256 cappedLast = block.timestamp-frequency;
      if(last<cappedLast){
-    // CodeBLEU evaluation reference
        last = cappedLast;
      }
-    /* This is a test reference */
+    // Similarity Type 1 test case
      last = last + ((block.timestamp - last) * amount / totalAmountCanWithdraw);
      emit Withdraw( msg.sender, amount, reason );
      toAddress.transfer(amount);

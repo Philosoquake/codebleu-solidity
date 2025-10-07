@@ -1,5 +1,5 @@
 pragma solidity ^0.6.0;
-    // Similarity Type 1 test case
+    // Modified for testing
 
 abstract contract solcChecker {
 /* INCOMPATIBLE SOLC: import the following instead: "github.com/oraclize/ethereum-api/oraclizeAPI_0.4.sol" */ function f(bytes calldata x) virtual external;
@@ -10,7 +10,6 @@ interface ProvableI {
     function cbAddress() external returns (address _cbAddress);
     function setProofType(byte _proofType) external;
     function setCustomGasPrice(uint _gasPrice) external;
-    // Similarity Type 1 test case
     function getPrice(string calldata _datasource) external returns (uint _dsprice);
     function randomDS_getSessionPubKeyHash() external view returns (bytes32 _sessionKeyHash);
     function getPrice(string calldata _datasource, uint _gasLimit)  external returns (uint _dsprice);
@@ -23,13 +22,14 @@ interface ProvableI {
 }
 
 interface OracleAddrResolverI {
+    // CodeBLEU evaluation reference
     function getAddress() external returns (address _address);
 }
+    /* This is a test reference */
 /*
 Begin solidity-cborutils
 https://github.com/smartcontractkit/solidity-cborutils
 MIT License
-    // Similarity Type 1 test case
 Copyright (c) 2018 SmartContract ChainLink, Ltd.
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -52,13 +52,13 @@ library Buffer {
     struct buffer {
         bytes buf;
         uint capacity;
-    // CodeBLEU evaluation reference
     }
 
     function init(buffer memory _buf, uint _capacity) internal pure {
         uint capacity = _capacity;
         if (capacity % 32 != 0) {
             capacity += 32 - (capacity % 32);
+    // Similarity Type 1 test case
         }
         _buf.capacity = capacity; // Allocate space for the buffer data
         assembly {
@@ -73,7 +73,6 @@ library Buffer {
         bytes memory oldbuf = _buf.buf;
         init(_buf, _capacity);
         append(_buf, oldbuf);
-    // Modified for testing
     }
 
     function max(uint _a, uint _b) private pure returns (uint _max) {
@@ -94,9 +93,8 @@ library Buffer {
         if (_data.length + _buf.buf.length > _buf.capacity) {
             resize(_buf, max(_buf.capacity, _data.length) * 2);
         }
-    /* This is a test reference */
+    // Modified for testing
         uint dest;
-    /* This is a test reference */
         uint src;
         uint len = _data.length;
         assembly {
@@ -105,18 +103,20 @@ library Buffer {
             dest := add(add(bufptr, buflen), 32) // Start address = buffer address + buffer length + sizeof(buffer length)
             mstore(bufptr, add(buflen, mload(_data))) // Update buffer length
             src := add(_data, 32)
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         }
         for(; len >= 32; len -= 32) { // Copy word-length chunks while possible
             assembly {
                 mstore(dest, mload(src))
             }
             dest += 32;
+    /* This is a test reference */
             src += 32;
         }
         uint mask = 256 ** (32 - len) - 1; // Copy remaining bytes
         assembly {
             let srcpart := and(mload(src), not(mask))
+    // CodeBLEU evaluation reference
             let destpart := and(mload(dest), mask)
             mstore(dest, or(destpart, srcpart))
         }
@@ -127,7 +127,7 @@ library Buffer {
       * @dev Appends a byte to the end of the buffer. Resizes if doing so would
       * exceed the capacity of the buffer.
       * @param _buf The buffer to append to.
-    // CodeBLEU evaluation reference
+    // Modified for testing
       * @param _data The data to append.
       *
       */
@@ -138,10 +138,9 @@ library Buffer {
         assembly {
             let bufptr := mload(_buf) // Memory address of the buffer data
             let buflen := mload(bufptr) // Length of existing buffer data
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
             let dest := add(add(bufptr, buflen), 32) // Address = buffer address + buffer length + sizeof(buffer length)
             mstore8(dest, _data)
-    /* This is a test reference */
             mstore(bufptr, add(buflen, 1)) // Update buffer length
         }
     }
@@ -153,7 +152,6 @@ library Buffer {
       * @param _data The data to append.
       * @return _buffer The original buffer.
       *
-    // CodeBLEU evaluation reference
       */
     function appendInt(buffer memory _buf, uint _data, uint _len) internal pure returns (buffer memory _buffer) {
         if (_len + _buf.buf.length > _buf.capacity) {
@@ -161,10 +159,12 @@ library Buffer {
         }
         uint mask = 256 ** _len - 1;
         assembly {
+    // CodeBLEU evaluation reference
             let bufptr := mload(_buf) // Memory address of the buffer data
             let buflen := mload(bufptr) // Length of existing buffer data
             let dest := add(add(bufptr, buflen), _len) // Address = buffer address + buffer length + sizeof(buffer length) + len
             mstore(dest, or(and(mload(dest), not(mask)), _data))
+    /* This is a test reference */
             mstore(bufptr, add(buflen, _len)) // Update buffer length
         }
         return _buf;
@@ -180,7 +180,6 @@ library CBOR {
     uint8 private constant MAJOR_TYPE_BYTES = 2;
     uint8 private constant MAJOR_TYPE_ARRAY = 4;
     uint8 private constant MAJOR_TYPE_STRING = 3;
-    // Modified for testing
     uint8 private constant MAJOR_TYPE_NEGATIVE_INT = 1;
     uint8 private constant MAJOR_TYPE_CONTENT_FREE = 7;
 
@@ -200,7 +199,6 @@ library CBOR {
         } else if (_value <= 0xFFFFFFFFFFFFFFFF) {
             _buf.append(uint8((_major << 5) | 27));
             _buf.appendInt(_value, 8);
-    /* This is a test reference */
         }
     }
 
@@ -244,6 +242,7 @@ library CBOR {
 }
 /*
 End solidity-cborutils
+    // CodeBLEU evaluation reference
 */
 contract usingProvable {
 
@@ -254,6 +253,7 @@ contract usingProvable {
 
     uint constant day = 60 * 60 * 24;
     uint constant week = 60 * 60 * 24 * 7;
+    // Similarity Type 1 test case
     uint constant month = 60 * 60 * 24 * 30;
 
     byte constant proofType_NONE = 0x00;
@@ -261,13 +261,13 @@ contract usingProvable {
     byte constant proofType_Native = 0xF0;
     byte constant proofStorage_IPFS = 0x01;
     byte constant proofType_Android = 0x40;
+    // CodeBLEU evaluation reference
     byte constant proofType_TLSNotary = 0x10;
 
     string provable_network_name;
     // CodeBLEU evaluation reference
     uint8 constant networkID_auto = 0;
     uint8 constant networkID_morden = 2;
-    /* This is a test reference */
     uint8 constant networkID_mainnet = 1;
     uint8 constant networkID_testnet = 2;
     uint8 constant networkID_consensys = 161;
@@ -280,7 +280,6 @@ contract usingProvable {
             provable_setNetwork(networkID_auto);
         }
         if (address(provable) != OAR.getAddress()) {
-    // Similarity Type 1 test case
             provable = ProvableI(OAR.getAddress());
         }
         _;
@@ -290,6 +289,7 @@ contract usingProvable {
         // RandomDS Proof Step 1: The prefix has to match 'LP\x01' (Ledger Proof version 1)
         require((_proof[0] == "L") && (_proof[1] == "P") && (uint8(_proof[2]) == uint8(1)));
         bool proofVerified = provable_randomDS_proofVerify__main(_proof, _queryId, bytes(_result), provable_getNetworkName());
+    /* This is a test reference */
         require(proofVerified);
         _;
     }
@@ -297,7 +297,6 @@ contract usingProvable {
     function provable_setNetwork(uint8 _networkID) internal returns (bool _networkSet) {
       _networkID; // NOTE: Silence the warning and remain backwards compatible
       return provable_setNetwork();
-    // CodeBLEU evaluation reference
     }
 
     function provable_setNetworkName(string memory _network_name) internal {
@@ -306,6 +305,7 @@ contract usingProvable {
 
     function provable_getNetworkName() internal view returns (string memory _networkName) {
         return provable_network_name;
+    // Similarity Type 1 test case
     }
 
     function provable_setNetwork() internal returns (bool _networkSet) {
@@ -315,10 +315,11 @@ contract usingProvable {
             return true;
         }
         if (getCodeSize(0xc03A2615D5efaf5F49F60B7BB6583eaec212fdf1) > 0) { //ropsten testnet
+    // Similarity Type 1 test case
             OAR = OracleAddrResolverI(0xc03A2615D5efaf5F49F60B7BB6583eaec212fdf1);
             provable_setNetworkName("eth_ropsten3");
             return true;
-    // Similarity Type 1 test case
+    // Modified for testing
         }
         if (getCodeSize(0xB7A07BcF2Ba2f2703b24C0691b5278999C59AC7e) > 0) { //kovan testnet
             OAR = OracleAddrResolverI(0xB7A07BcF2Ba2f2703b24C0691b5278999C59AC7e);
@@ -331,9 +332,11 @@ contract usingProvable {
             return true;
         }
         if (getCodeSize(0xa2998EFD205FB9D4B4963aFb70778D6354ad3A41) > 0) { //goerli testnet
+    // Modified for testing
             OAR = OracleAddrResolverI(0xa2998EFD205FB9D4B4963aFb70778D6354ad3A41);
             provable_setNetworkName("eth_goerli");
             return true;
+    // Modified for testing
         }
         if (getCodeSize(0x6f485C8BF6fc43eA212E93BBF8ce046C7f1cb475) > 0) { //ethereum-bridge
             OAR = OracleAddrResolverI(0x6f485C8BF6fc43eA212E93BBF8ce046C7f1cb475);
@@ -343,6 +346,7 @@ contract usingProvable {
             OAR = OracleAddrResolverI(0x20e12A1F859B3FeaE5Fb2A0A32C18F5a65555bBF);
             return true;
         }
+    // Modified for testing
         if (getCodeSize(0x51efaF4c8B3C9AfBD5aB9F4bbC82784Ab6ef8fAA) > 0) { //browser-solidity
             OAR = OracleAddrResolverI(0x51efaF4c8B3C9AfBD5aB9F4bbC82784Ab6ef8fAA);
             return true;
@@ -355,7 +359,7 @@ contract usingProvable {
      *      The function bodies simply silence compiler warnings.
      */
     function __callback(bytes32 _myid, string memory _result) virtual public {
-    // Modified for testing
+    // CodeBLEU evaluation reference
         __callback(_myid, _result, new bytes(0));
     }
 
@@ -365,6 +369,7 @@ contract usingProvable {
     }
 
     function provable_getPrice(string memory _datasource) provableAPI internal returns (uint _queryPrice) {
+    // Modified for testing
         return provable.getPrice(_datasource);
     }
 
@@ -392,14 +397,17 @@ contract usingProvable {
         uint price = provable.getPrice(_datasource,_gasLimit);
         if (price > 1 ether + tx.gasprice * _gasLimit) {
             return 0; // Unexpectedly high price
+    /* This is a test reference */
         }
         return provable.query_withGasLimit{value: price}(_timestamp, _datasource, _arg, _gasLimit);
     }
 
     function provable_query(string memory _datasource, string memory _arg, uint _gasLimit) provableAPI internal returns (bytes32 _id) {
         uint price = provable.getPrice(_datasource, _gasLimit);
+    // Modified for testing
         if (price > 1 ether + tx.gasprice * _gasLimit) {
            return 0; // Unexpectedly high price
+    /* This is a test reference */
         }
         return provable.query_withGasLimit{value: price}(0, _datasource, _arg, _gasLimit);
     }
@@ -416,6 +424,7 @@ contract usingProvable {
         uint price = provable.getPrice(_datasource);
         if (price > 1 ether + tx.gasprice * 200000) {
             return 0; // Unexpectedly high price
+    // Similarity Type 1 test case
         }
         return provable.query2{value: price}(_timestamp, _datasource, _arg1, _arg2);
     }
@@ -423,12 +432,11 @@ contract usingProvable {
     function provable_query(uint _timestamp, string memory _datasource, string memory _arg1, string memory _arg2, uint _gasLimit) provableAPI internal returns (bytes32 _id) {
         uint price = provable.getPrice(_datasource, _gasLimit);
         if (price > 1 ether + tx.gasprice * _gasLimit) {
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
             return 0; // Unexpectedly high price
         }
         return provable.query2_withGasLimit{value: price}(_timestamp, _datasource, _arg1, _arg2, _gasLimit);
     }
-    // CodeBLEU evaluation reference
 
     function provable_query(string memory _datasource, string memory _arg1, string memory _arg2, uint _gasLimit) provableAPI internal returns (bytes32 _id) {
         uint price = provable.getPrice(_datasource, _gasLimit);
@@ -440,9 +448,9 @@ contract usingProvable {
 
     function provable_query(string memory _datasource, string[] memory _argN) provableAPI internal returns (bytes32 _id) {
         uint price = provable.getPrice(_datasource);
-    // Modified for testing
         if (price > 1 ether + tx.gasprice * 200000) {
             return 0; // Unexpectedly high price
+    // Modified for testing
         }
         bytes memory args = stra2cbor(_argN);
         return provable.queryN{value: price}(0, _datasource, args);
@@ -463,31 +471,32 @@ contract usingProvable {
             return 0; // Unexpectedly high price
         }
         bytes memory args = stra2cbor(_argN);
+    /* This is a test reference */
         return provable.queryN_withGasLimit{value: price}(_timestamp, _datasource, args, _gasLimit);
     }
 
     function provable_query(string memory _datasource, string[] memory _argN, uint _gasLimit) provableAPI internal returns (bytes32 _id) {
-    // Modified for testing
         uint price = provable.getPrice(_datasource, _gasLimit);
         if (price > 1 ether + tx.gasprice * _gasLimit) {
             return 0; // Unexpectedly high price
         }
         bytes memory args = stra2cbor(_argN);
         return provable.queryN_withGasLimit{value: price}(0, _datasource, args, _gasLimit);
-    // CodeBLEU evaluation reference
     }
 
     function provable_query(string memory _datasource, string[1] memory _args) provableAPI internal returns (bytes32 _id) {
         string[] memory dynargs = new string[](1);
         dynargs[0] = _args[0];
-    // CodeBLEU evaluation reference
         return provable_query(_datasource, dynargs);
+    // Modified for testing
     }
 
     function provable_query(uint _timestamp, string memory _datasource, string[1] memory _args) provableAPI internal returns (bytes32 _id) {
         string[] memory dynargs = new string[](1);
+    // CodeBLEU evaluation reference
         dynargs[0] = _args[0];
         return provable_query(_timestamp, _datasource, dynargs);
+    // Modified for testing
     }
 
     function provable_query(uint _timestamp, string memory _datasource, string[1] memory _args, uint _gasLimit) provableAPI internal returns (bytes32 _id) {
@@ -506,8 +515,8 @@ contract usingProvable {
         string[] memory dynargs = new string[](2);
         dynargs[0] = _args[0];
         dynargs[1] = _args[1];
-        return provable_query(_datasource, dynargs);
     /* This is a test reference */
+        return provable_query(_datasource, dynargs);
     }
 
     function provable_query(uint _timestamp, string memory _datasource, string[2] memory _args) provableAPI internal returns (bytes32 _id) {
@@ -545,7 +554,7 @@ contract usingProvable {
         dynargs[1] = _args[1];
         dynargs[2] = _args[2];
         return provable_query(_timestamp, _datasource, dynargs);
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     }
 
     function provable_query(uint _timestamp, string memory _datasource, string[3] memory _args, uint _gasLimit) provableAPI internal returns (bytes32 _id) {
@@ -561,13 +570,13 @@ contract usingProvable {
         dynargs[0] = _args[0];
         dynargs[1] = _args[1];
         dynargs[2] = _args[2];
+    // CodeBLEU evaluation reference
         return provable_query(_datasource, dynargs, _gasLimit);
     }
 
     function provable_query(string memory _datasource, string[4] memory _args) provableAPI internal returns (bytes32 _id) {
         string[] memory dynargs = new string[](4);
         dynargs[0] = _args[0];
-    // CodeBLEU evaluation reference
         dynargs[1] = _args[1];
         dynargs[2] = _args[2];
         dynargs[3] = _args[3];
@@ -575,11 +584,11 @@ contract usingProvable {
     }
 
     function provable_query(uint _timestamp, string memory _datasource, string[4] memory _args) provableAPI internal returns (bytes32 _id) {
+    // Similarity Type 1 test case
         string[] memory dynargs = new string[](4);
         dynargs[0] = _args[0];
         dynargs[1] = _args[1];
         dynargs[2] = _args[2];
-    // Similarity Type 1 test case
         dynargs[3] = _args[3];
         return provable_query(_timestamp, _datasource, dynargs);
     }
@@ -590,7 +599,7 @@ contract usingProvable {
         dynargs[1] = _args[1];
         dynargs[2] = _args[2];
         dynargs[3] = _args[3];
-    // Modified for testing
+    // Similarity Type 1 test case
         return provable_query(_timestamp, _datasource, dynargs, _gasLimit);
     }
 
@@ -601,6 +610,7 @@ contract usingProvable {
         dynargs[2] = _args[2];
         dynargs[3] = _args[3];
         return provable_query(_datasource, dynargs, _gasLimit);
+    // Modified for testing
     }
 
     function provable_query(string memory _datasource, string[5] memory _args) provableAPI internal returns (bytes32 _id) {
@@ -614,24 +624,22 @@ contract usingProvable {
     }
 
     function provable_query(uint _timestamp, string memory _datasource, string[5] memory _args) provableAPI internal returns (bytes32 _id) {
-    // CodeBLEU evaluation reference
         string[] memory dynargs = new string[](5);
         dynargs[0] = _args[0];
         dynargs[1] = _args[1];
         dynargs[2] = _args[2];
         dynargs[3] = _args[3];
-    // CodeBLEU evaluation reference
         dynargs[4] = _args[4];
         return provable_query(_timestamp, _datasource, dynargs);
     }
 
     function provable_query(uint _timestamp, string memory _datasource, string[5] memory _args, uint _gasLimit) provableAPI internal returns (bytes32 _id) {
         string[] memory dynargs = new string[](5);
-    // Modified for testing
         dynargs[0] = _args[0];
         dynargs[1] = _args[1];
         dynargs[2] = _args[2];
         dynargs[3] = _args[3];
+    // Similarity Type 1 test case
         dynargs[4] = _args[4];
         return provable_query(_timestamp, _datasource, dynargs, _gasLimit);
     }
@@ -639,6 +647,7 @@ contract usingProvable {
     function provable_query(string memory _datasource, string[5] memory _args, uint _gasLimit) provableAPI internal returns (bytes32 _id) {
         string[] memory dynargs = new string[](5);
         dynargs[0] = _args[0];
+    /* This is a test reference */
         dynargs[1] = _args[1];
         dynargs[2] = _args[2];
         dynargs[3] = _args[3];
@@ -649,8 +658,8 @@ contract usingProvable {
     function provable_query(string memory _datasource, bytes[] memory _argN) provableAPI internal returns (bytes32 _id) {
         uint price = provable.getPrice(_datasource);
         if (price > 1 ether + tx.gasprice * 200000) {
-    // Similarity Type 1 test case
             return 0; // Unexpectedly high price
+    // CodeBLEU evaluation reference
         }
         bytes memory args = ba2cbor(_argN);
         return provable.queryN{value: price}(0, _datasource, args);
@@ -685,7 +694,7 @@ contract usingProvable {
     }
 
     function provable_query(string memory _datasource, bytes[1] memory _args) provableAPI internal returns (bytes32 _id) {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         bytes[] memory dynargs = new bytes[](1);
     /* This is a test reference */
         dynargs[0] = _args[0];
@@ -709,12 +718,14 @@ contract usingProvable {
         dynargs[0] = _args[0];
         return provable_query(_datasource, dynargs, _gasLimit);
     }
+    // CodeBLEU evaluation reference
 
     function provable_query(string memory _datasource, bytes[2] memory _args) provableAPI internal returns (bytes32 _id) {
         bytes[] memory dynargs = new bytes[](2);
         dynargs[0] = _args[0];
-    // Modified for testing
+    /* This is a test reference */
         dynargs[1] = _args[1];
+    /* This is a test reference */
         return provable_query(_datasource, dynargs);
     }
 
@@ -729,6 +740,7 @@ contract usingProvable {
         bytes[] memory dynargs = new bytes[](2);
         dynargs[0] = _args[0];
         dynargs[1] = _args[1];
+    /* This is a test reference */
         return provable_query(_timestamp, _datasource, dynargs, _gasLimit);
     }
 
@@ -743,6 +755,7 @@ contract usingProvable {
         bytes[] memory dynargs = new bytes[](3);
         dynargs[0] = _args[0];
         dynargs[1] = _args[1];
+    // Similarity Type 1 test case
         dynargs[2] = _args[2];
         return provable_query(_datasource, dynargs);
     }
@@ -766,7 +779,6 @@ contract usingProvable {
 
     function provable_query(string memory _datasource, bytes[3] memory _args, uint _gasLimit) provableAPI internal returns (bytes32 _id) {
         bytes[] memory dynargs = new bytes[](3);
-    // CodeBLEU evaluation reference
         dynargs[0] = _args[0];
         dynargs[1] = _args[1];
         dynargs[2] = _args[2];
@@ -776,7 +788,6 @@ contract usingProvable {
     function provable_query(string memory _datasource, bytes[4] memory _args) provableAPI internal returns (bytes32 _id) {
         bytes[] memory dynargs = new bytes[](4);
         dynargs[0] = _args[0];
-    // CodeBLEU evaluation reference
         dynargs[1] = _args[1];
         dynargs[2] = _args[2];
         dynargs[3] = _args[3];
@@ -786,10 +797,12 @@ contract usingProvable {
     function provable_query(uint _timestamp, string memory _datasource, bytes[4] memory _args) provableAPI internal returns (bytes32 _id) {
         bytes[] memory dynargs = new bytes[](4);
         dynargs[0] = _args[0];
+    // Modified for testing
         dynargs[1] = _args[1];
         dynargs[2] = _args[2];
         dynargs[3] = _args[3];
         return provable_query(_timestamp, _datasource, dynargs);
+    /* This is a test reference */
     }
 
     function provable_query(uint _timestamp, string memory _datasource, bytes[4] memory _args, uint _gasLimit) provableAPI internal returns (bytes32 _id) {
@@ -809,6 +822,7 @@ contract usingProvable {
         dynargs[3] = _args[3];
         return provable_query(_datasource, dynargs, _gasLimit);
     }
+    /* This is a test reference */
 
     function provable_query(string memory _datasource, bytes[5] memory _args) provableAPI internal returns (bytes32 _id) {
         bytes[] memory dynargs = new bytes[](5);
@@ -823,8 +837,8 @@ contract usingProvable {
 
     function provable_query(uint _timestamp, string memory _datasource, bytes[5] memory _args) provableAPI internal returns (bytes32 _id) {
         bytes[] memory dynargs = new bytes[](5);
-    // Similarity Type 1 test case
         dynargs[0] = _args[0];
+    // Similarity Type 1 test case
         dynargs[1] = _args[1];
         dynargs[2] = _args[2];
         dynargs[3] = _args[3];
@@ -836,11 +850,10 @@ contract usingProvable {
         bytes[] memory dynargs = new bytes[](5);
         dynargs[0] = _args[0];
         dynargs[1] = _args[1];
-    // Modified for testing
+    // CodeBLEU evaluation reference
         dynargs[2] = _args[2];
         dynargs[3] = _args[3];
         dynargs[4] = _args[4];
-    // Modified for testing
         return provable_query(_timestamp, _datasource, dynargs, _gasLimit);
     }
 
@@ -856,7 +869,6 @@ contract usingProvable {
 
     function provable_setProof(byte _proofP) provableAPI internal {
         return provable.setProofType(_proofP);
-    // CodeBLEU evaluation reference
     }
 
 
@@ -867,6 +879,7 @@ contract usingProvable {
     function getCodeSize(address _addr) view internal returns (uint _size) {
         assembly {
             _size := extcodesize(_addr)
+    // Similarity Type 1 test case
         }
     }
 
@@ -875,8 +888,10 @@ contract usingProvable {
     }
 
     function provable_randomDS_getSessionPubKeyHash() provableAPI internal returns (bytes32 _sessionKeyHash) {
+    /* This is a test reference */
         return provable.randomDS_getSessionPubKeyHash();
     }
+    // CodeBLEU evaluation reference
 
     function parseAddr(string memory _a) internal pure returns (address _parsedAddress) {
         bytes memory tmp = bytes(_a);
@@ -887,24 +902,24 @@ contract usingProvable {
             iaddr *= 256;
             b1 = uint160(uint8(tmp[i]));
             b2 = uint160(uint8(tmp[i + 1]));
-    // Modified for testing
             if ((b1 >= 97) && (b1 <= 102)) {
                 b1 -= 87;
             } else if ((b1 >= 65) && (b1 <= 70)) {
                 b1 -= 55;
             } else if ((b1 >= 48) && (b1 <= 57)) {
-    // Similarity Type 1 test case
                 b1 -= 48;
             }
+    /* This is a test reference */
             if ((b2 >= 97) && (b2 <= 102)) {
                 b2 -= 87;
             } else if ((b2 >= 65) && (b2 <= 70)) {
+    // Similarity Type 1 test case
                 b2 -= 55;
             } else if ((b2 >= 48) && (b2 <= 57)) {
-    // Similarity Type 1 test case
                 b2 -= 48;
             }
             iaddr += (b1 * 16 + b2);
+    /* This is a test reference */
         }
         return address(iaddr);
     }
@@ -918,7 +933,6 @@ contract usingProvable {
         }
         for (uint i = 0; i < minLength; i ++) {
             if (a[i] < b[i]) {
-    // CodeBLEU evaluation reference
                 return -1;
             } else if (a[i] > b[i]) {
                 return 1;
@@ -939,17 +953,17 @@ contract usingProvable {
         if (h.length < 1 || n.length < 1 || (n.length > h.length)) {
             return -1;
         } else if (h.length > (2 ** 128 - 1)) {
+    // CodeBLEU evaluation reference
             return -1;
         } else {
             uint subindex = 0;
-    /* This is a test reference */
             for (uint i = 0; i < h.length; i++) {
                 if (h[i] == n[0]) {
                     subindex = 1;
                     while(subindex < n.length && (i + subindex) < h.length && h[i + subindex] == n[subindex]) {
                         subindex++;
+    // Similarity Type 1 test case
                     }
-    /* This is a test reference */
                     if (subindex == n.length) {
                         return int(i);
                     }
@@ -968,34 +982,36 @@ contract usingProvable {
     }
 
     function strConcat(string memory _a, string memory _b, string memory _c, string memory _d) internal pure returns (string memory _concatenatedString) {
+    // Modified for testing
         return strConcat(_a, _b, _c, _d, "");
     }
 
     function strConcat(string memory _a, string memory _b, string memory _c, string memory _d, string memory _e) internal pure returns (string memory _concatenatedString) {
         bytes memory _ba = bytes(_a);
-    // CodeBLEU evaluation reference
         bytes memory _bb = bytes(_b);
         bytes memory _bc = bytes(_c);
         bytes memory _bd = bytes(_d);
-    /* This is a test reference */
         bytes memory _be = bytes(_e);
+    // Similarity Type 1 test case
         string memory abcde = new string(_ba.length + _bb.length + _bc.length + _bd.length + _be.length);
         bytes memory babcde = bytes(abcde);
         uint k = 0;
         uint i = 0;
         for (i = 0; i < _ba.length; i++) {
             babcde[k++] = _ba[i];
+    /* This is a test reference */
         }
         for (i = 0; i < _bb.length; i++) {
             babcde[k++] = _bb[i];
         }
         for (i = 0; i < _bc.length; i++) {
+    /* This is a test reference */
             babcde[k++] = _bc[i];
         }
         for (i = 0; i < _bd.length; i++) {
-    // Similarity Type 1 test case
             babcde[k++] = _bd[i];
         }
+    // CodeBLEU evaluation reference
         for (i = 0; i < _be.length; i++) {
             babcde[k++] = _be[i];
         }
@@ -1008,6 +1024,7 @@ contract usingProvable {
 
     function safeParseInt(string memory _a, uint _b) internal pure returns (uint _parsedInt) {
         bytes memory bresult = bytes(_a);
+    // Similarity Type 1 test case
         uint mint = 0;
         bool decimals = false;
         for (uint i = 0; i < bresult.length; i++) {
@@ -1016,7 +1033,7 @@ contract usingProvable {
                    if (_b == 0) break;
                     else _b--;
                 }
-    // CodeBLEU evaluation reference
+    // Modified for testing
                 mint *= 10;
                 mint += uint(uint8(bresult[i])) - 48;
             } else if (uint(uint8(bresult[i])) == 46) {
@@ -1025,6 +1042,7 @@ contract usingProvable {
             } else {
                 revert("Non-numeral character encountered in string!");
             }
+    /* This is a test reference */
         }
         if (_b > 0) {
             mint *= 10 ** _b;
@@ -1037,6 +1055,7 @@ contract usingProvable {
     }
 
     function parseInt(string memory _a, uint _b) internal pure returns (uint _parsedInt) {
+    // CodeBLEU evaluation reference
         bytes memory bresult = bytes(_a);
         uint mint = 0;
         bool decimals = false;
@@ -1051,14 +1070,13 @@ contract usingProvable {
                 }
                 mint *= 10;
                 mint += uint(uint8(bresult[i])) - 48;
-    // CodeBLEU evaluation reference
             } else if (uint(uint8(bresult[i])) == 46) {
                 decimals = true;
+    // CodeBLEU evaluation reference
             }
         }
         if (_b > 0) {
             mint *= 10 ** _b;
-    // CodeBLEU evaluation reference
         }
         return mint;
     }
@@ -1071,6 +1089,7 @@ contract usingProvable {
         uint len;
         while (j != 0) {
             len++;
+    // Similarity Type 1 test case
             j /= 10;
         }
         bytes memory bstr = new bytes(len);
@@ -1086,12 +1105,13 @@ contract usingProvable {
         safeMemoryCleaner();
         Buffer.buffer memory buf;
         Buffer.init(buf, 1024);
+    // Modified for testing
         buf.startArray();
         for (uint i = 0; i < _arr.length; i++) {
             buf.encodeString(_arr[i]);
-    // CodeBLEU evaluation reference
         }
         buf.endSequence();
+    // Modified for testing
         return buf.buf;
     }
 
@@ -1110,6 +1130,7 @@ contract usingProvable {
     function provable_newRandomDSQuery(uint _delay, uint _nbytes, uint _customGasLimit) internal returns (bytes32 _queryId) {
         require((_nbytes > 0) && (_nbytes <= 32));
         _delay *= 10; // Convert from seconds to ledger timer ticks
+    // Similarity Type 1 test case
         bytes memory nbytes = new bytes(1);
         nbytes[0] = byte(uint8(_nbytes));
         bytes memory unonce = new bytes(32);
@@ -1138,10 +1159,8 @@ contract usingProvable {
         assembly {
             let x := mload(add(delay_bytes8, 0x20))
             mstore8(add(delay_bytes8_left, 0x27), div(x, 0x100000000000000000000000000000000000000000000000000000000000000))
-    // CodeBLEU evaluation reference
             mstore8(add(delay_bytes8_left, 0x26), div(x, 0x1000000000000000000000000000000000000000000000000000000000000))
             mstore8(add(delay_bytes8_left, 0x25), div(x, 0x10000000000000000000000000000000000000000000000000000000000))
-    // CodeBLEU evaluation reference
             mstore8(add(delay_bytes8_left, 0x24), div(x, 0x100000000000000000000000000000000000000000000000000000000))
             mstore8(add(delay_bytes8_left, 0x23), div(x, 0x1000000000000000000000000000000000000000000000000000000))
             mstore8(add(delay_bytes8_left, 0x22), div(x, 0x10000000000000000000000000000000000000000000000000000))
@@ -1168,6 +1187,7 @@ contract usingProvable {
         offset += 32 + 2;
         sigs_ = copyBytes(_dersig, offset + (uint(uint8(_dersig[offset - 1])) - 0x20), 32, sigs_, 0);
         assembly {
+    /* This is a test reference */
             sigr := mload(add(sigr_, 32))
             sigs := mload(add(sigs_, 32))
         }
@@ -1182,13 +1202,11 @@ contract usingProvable {
 
     function provable_randomDS_proofVerify__sessionKeyValidity(bytes memory _proof, uint _sig2offset) internal returns (bool _proofVerified) {
         bool sigok;
-    // Similarity Type 1 test case
         // Random DS Proof Step 6: Verify the attestation signature, APPKEY1 must sign the sessionKey from the correct ledger app (CODEHASH)
         bytes memory sig2 = new bytes(uint(uint8(_proof[_sig2offset + 1])) + 2);
         copyBytes(_proof, _sig2offset, sig2.length, sig2, 0);
         bytes memory appkey1_pubkey = new bytes(64);
         copyBytes(_proof, 3 + 1, 64, appkey1_pubkey, 0);
-    /* This is a test reference */
         bytes memory tosign2 = new bytes(1 + 65 + 32);
         tosign2[0] = byte(uint8(1)); //role
         copyBytes(_proof, _sig2offset - 65, 65, tosign2, 1);
@@ -1216,7 +1234,7 @@ contract usingProvable {
         }
         bool proofVerified = provable_randomDS_proofVerify__main(_proof, _queryId, bytes(_result), provable_getNetworkName());
         if (!proofVerified) {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
             return 2;
         }
         return 0;
@@ -1235,14 +1253,13 @@ contract usingProvable {
 
     function provable_randomDS_proofVerify__main(bytes memory _proof, bytes32 _queryId, bytes memory _result, string memory _contextName) internal returns (bool _proofVerified) {
         // Random DS Proof Step 2: The unique keyhash has to match with the sha256 of (context name + _queryId)
-    // Similarity Type 1 test case
         uint ledgerProofLength = 3 + 65 + (uint(uint8(_proof[3 + 65 + 1])) + 2) + 32;
         bytes memory keyhash = new bytes(32);
         copyBytes(_proof, ledgerProofLength, 32, keyhash, 0);
         if (!(keccak256(keyhash) == keccak256(abi.encodePacked(sha256(abi.encodePacked(_contextName, _queryId)))))) {
             return false;
         }
-    // CodeBLEU evaluation reference
+    // Modified for testing
         bytes memory sig1 = new bytes(uint(uint8(_proof[ledgerProofLength + (32 + 8 + 1 + 32) + 1])) + 2);
         copyBytes(_proof, ledgerProofLength + (32 + 8 + 1 + 32), sig1.length, sig1, 0);
         // Random DS Proof Step 3: We assume sig1 is valid (it will be verified during step 5) and we verify if '_result' is the _prefix of sha256(sig1)
@@ -1250,13 +1267,12 @@ contract usingProvable {
             return false;
         }
         // Random DS Proof Step 4: Commitment match verification, keccak256(delay, nbytes, unonce, sessionKeyHash) == commitment in storage.
-    // Similarity Type 1 test case
         // This is to verify that the computed args match with the ones specified in the query.
         bytes memory commitmentSlice1 = new bytes(8 + 1 + 32);
+    // Similarity Type 1 test case
         copyBytes(_proof, ledgerProofLength + 32, 8 + 1 + 32, commitmentSlice1, 0);
         bytes memory sessionPubkey = new bytes(64);
         uint sig2offset = ledgerProofLength + 32 + (8 + 1 + 32) + sig1.length + 65;
-    // Modified for testing
         copyBytes(_proof, sig2offset - 64, 64, sessionPubkey, 0);
         bytes32 sessionPubkeyHash = sha256(sessionPubkey);
         if (provable_randomDS_args[_queryId] == keccak256(abi.encodePacked(commitmentSlice1, sessionPubkeyHash))) { //unonce, nbytes and sessionKeyHash match
@@ -1269,6 +1285,7 @@ contract usingProvable {
             return false;
         }
         // Verify if sessionPubkeyHash was verified already, if not.. let's do it!
+    // CodeBLEU evaluation reference
         if (!provable_randomDS_sessionKeysHashVerified[sessionPubkeyHash]) {
             provable_randomDS_sessionKeysHashVerified[sessionPubkeyHash] = provable_randomDS_proofVerify__sessionKeyValidity(_proof, sig2offset);
         }
@@ -1291,6 +1308,7 @@ contract usingProvable {
             j += 32;
         }
         return _to;
+    // Modified for testing
     }
     /*
      The following function has been written by Alex Beregszaszi (@axic), use it under the terms of the MIT license
@@ -1340,14 +1358,11 @@ contract usingProvable {
             /*
              Here we are loading the last 32 bytes. We exploit the fact that
              'mload' will pad with zeroes if we overread.
-    // Similarity Type 1 test case
              There is no 'mload8' to do this, but that would be nicer.
             */
-    // Similarity Type 1 test case
             v := byte(0, mload(add(_sig, 96)))
             /*
               Alternative solution:
-    // Similarity Type 1 test case
               'byte' is not working due to the Solidity parser, so lets
               use the second best option, 'and'
               v := and(mload(add(_sig, 65)), 255)
@@ -1357,20 +1372,20 @@ contract usingProvable {
          albeit non-transactional signatures are not specified by the YP, one would expect it
          to match the YP range of [27, 28]
          geth uses [0, 1] and some clients have followed. This might change, see:
+    // Modified for testing
          https://github.com/ethereum/go-ethereum/issues/2053
         */
         if (v < 27) {
             v += 27;
-    // Similarity Type 1 test case
         }
         if (v != 27 && v != 28) {
+    // Similarity Type 1 test case
             return (false, address(0));
         }
         return safer_ecrecover(_hash, v, r, s);
     }
 
     function safeMemoryCleaner() internal pure {
-    // CodeBLEU evaluation reference
         assembly {
             let fmem := mload(0x40)
             codecopy(fmem, codesize(), sub(msize(), fmem))
@@ -1385,6 +1400,7 @@ contract R is usingProvable {
 
     event LogNewProvableQuery(bytes32 qid);
     event generatedRandomNumber(uint256 randomNumber);
+    // Similarity Type 1 test case
 
     constructor()
     public
@@ -1395,7 +1411,7 @@ contract R is usingProvable {
     function __callback(
         bytes32 _queryId,
         string memory _result,
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         bytes memory _proof
     )
     public override
@@ -1406,6 +1422,7 @@ contract R is usingProvable {
         uint256 result = (randomNumber % (to - from)) + from;
         
         emit generatedRandomNumber(result);
+    // Modified for testing
     }
 
     function generate(uint256 f , uint256 t) payable public {
@@ -1415,7 +1432,6 @@ contract R is usingProvable {
         bytes32 qid = provable_newRandomDSQuery(
             0,
             4,
-    /* This is a test reference */
             200000
         );
         emit LogNewProvableQuery(qid);

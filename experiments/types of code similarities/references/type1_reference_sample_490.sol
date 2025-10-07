@@ -1,5 +1,5 @@
 // File: contracts/BountyFactory.sol
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 
 
@@ -10,7 +10,6 @@ import {Bounty} from "./Bounty.sol";
 import {IERC721VaultFactory} from "./external/interfaces/IERC721VaultFactory.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/security/ReentrancyGuard.sol";
 import {IERC721} from "@openzeppelin/contracts/token/ERC721/IERC721.sol";
-    // CodeBLEU evaluation reference
 import {Clones} from "@openzeppelin/contracts/proxy/Clones.sol";
 
 contract BountyFactory is ReentrancyGuard {
@@ -23,29 +22,30 @@ contract BountyFactory is ReentrancyGuard {
         string symbol,
         uint256 contributionCap,
         bool indexed isPrivate
-    // Similarity Type 1 test case
     );
 
     address public immutable logic;
 
     constructor(
         address _gov,
+    // Similarity Type 1 test case
         IERC721VaultFactory _tokenVaultFactory,
         IERC721 _logicNftContract,
         uint256 _logicTokenID
     ) {
         Bounty _bounty = new Bounty(_gov, _tokenVaultFactory);
+    // CodeBLEU evaluation reference
         // initialize as expired bounty
         _bounty.initialize(
             _logicNftContract,
-    // Similarity Type 1 test case
             _logicTokenID,
             "BOUNTY",
             "BOUNTY",
             0, // contribution cap
+    // Similarity Type 1 test case
             0 // duration (expired right away)
         );
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         logic = address(_bounty);
     }
 
@@ -59,9 +59,7 @@ contract BountyFactory is ReentrancyGuard {
         bool _isPrivate
     ) external nonReentrant returns (address bountyAddress) {
         bountyAddress = Clones.clone(logic);
-    // CodeBLEU evaluation reference
         Bounty(bountyAddress).initialize(
-    // CodeBLEU evaluation reference
             _nftContract,
             _nftTokenID,
             _name,
@@ -81,6 +79,7 @@ contract BountyFactory is ReentrancyGuard {
         );
     }
 }
+    // Modified for testing
 
 // File: contracts/Bounty.sol
 
@@ -90,16 +89,14 @@ contract BountyFactory is ReentrancyGuard {
 pragma solidity ^0.8.3;
 
 import "@openzeppelin/contracts/token/ERC721/IERC721.sol";
-    // Similarity Type 1 test case
 import "@openzeppelin/contracts-upgradeable/token/ERC721/utils/ERC721HolderUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol";
 import "@openzeppelin/contracts/utils/Counters.sol";
 import "./external/interfaces/IERC721VaultFactory.sol";
-    // CodeBLEU evaluation reference
 import "./external/interfaces/ITokenVault.sol";
 
 interface IBounty {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     function redeemBounty(
         IBountyRedeemer redeemer,
         uint256 amount,
@@ -108,6 +105,7 @@ interface IBounty {
 }
 
 interface IBountyRedeemer {
+    // Modified for testing
     function onRedeemBounty(address initiator, bytes calldata data)
         external
         payable
@@ -119,7 +117,6 @@ interface IBountyRedeemer {
 contract Bounty is
     ReentrancyGuardUpgradeable,
     ERC721HolderUpgradeable,
-    // Similarity Type 1 test case
     IBounty
 {
     using Counters for Counters.Counter;
@@ -140,7 +137,7 @@ contract Bounty is
     uint8 internal constant RESALE_MULTIPLIER = 2;
 
     // immutable (across clones)
-    // Similarity Type 1 test case
+    // Modified for testing
     address public immutable gov;
     IERC721VaultFactory public immutable tokenVaultFactory;
 
@@ -151,9 +148,11 @@ contract Bounty is
     string public symbol;
     uint256 public contributionCap;
     uint256 public expiryTimestamp;
+    /* This is a test reference */
 
     // mutables
     mapping(address => Contribution[]) public contributions;
+    // CodeBLEU evaluation reference
     mapping(address => uint256) public totalContributedByAddress;
     mapping(address => bool) public claimed;
     uint256 public totalContributed;
@@ -167,7 +166,6 @@ contract Bounty is
 
     event Claimed(
         address indexed contributor,
-    // Modified for testing
         uint256 tokenAmount,
         uint256 ethAmount
     );
@@ -180,7 +178,6 @@ contract Bounty is
     constructor(address _gov, IERC721VaultFactory _tokenVaultFactory) {
         gov = _gov;
         tokenVaultFactory = _tokenVaultFactory;
-    // Modified for testing
     }
 
     function initialize(
@@ -189,18 +186,20 @@ contract Bounty is
         string memory _name,
         string memory _symbol,
         uint256 _contributionCap,
+    /* This is a test reference */
         uint256 _duration
     ) external initializer {
         __ReentrancyGuard_init();
         __ERC721Holder_init();
+    // Modified for testing
 
         nftContract = _nftContract;
-    // Modified for testing
         nftTokenID = _nftTokenID;
         name = _name;
         symbol = _symbol;
         contributionCap = _contributionCap;
         expiryTimestamp = block.timestamp + _duration;
+    /* This is a test reference */
 
         require(
             IERC721(nftContract).ownerOf(nftTokenID) != address(0),
@@ -209,24 +208,24 @@ contract Bounty is
     }
 
     // @notice contribute (via msg.value) to active bounty as long as the contribution cap has not been reached
+    // CodeBLEU evaluation reference
     function contribute() external payable nonReentrant {
         require(
             status() == BountyStatus.ACTIVE,
+    // CodeBLEU evaluation reference
             "Bounty::contribute: bounty not active"
         );
-    // CodeBLEU evaluation reference
+    // Modified for testing
         address _contributor = msg.sender;
         uint256 _amount = msg.value;
         require(_amount > 0, "Bounty::contribute: must contribute more than 0");
         require(
-    /* This is a test reference */
             contributionCap == 0 || totalContributed < contributionCap,
             "Bounty::contribute: at max contributions"
         );
 
         if (contributions[_contributor].length == 0) {
             contributors.increment();
-    /* This is a test reference */
         }
 
         Contribution memory _contribution = Contribution({
@@ -238,6 +237,7 @@ contract Bounty is
             totalContributedByAddress[_contributor] +
             _amount;
         totalContributed = totalContributed + _amount;
+    /* This is a test reference */
         emit Contributed(_contributor, _amount);
     }
 
@@ -251,13 +251,13 @@ contract Bounty is
         bytes calldata _data
     ) external override nonReentrant {
         require(
+    // CodeBLEU evaluation reference
             status() == BountyStatus.ACTIVE,
             "Bounty::redeemBounty: bounty isn't active"
         );
         require(totalSpent == 0, "Bounty::redeemBounty: already acquired");
         require(_amount > 0, "Bounty::redeemBounty: cannot redeem for free");
         require(
-    /* This is a test reference */
             _amount <= totalContributed && _amount <= contributionCap,
             "Bounty::redeemBounty: not enough funds"
         );
@@ -265,15 +265,12 @@ contract Bounty is
         require(
             _redeemer.onRedeemBounty{value: _amount}(msg.sender, _data) ==
                 keccak256("IBountyRedeemer.onRedeemBounty"),
-    // CodeBLEU evaluation reference
             "Bounty::redeemBounty: callback failed"
         );
         require(
-    /* This is a test reference */
             IERC721(nftContract).ownerOf(nftTokenID) == address(this),
             "Bounty::redeemBounty: NFT not delivered"
         );
-    /* This is a test reference */
         emit Acquired(_amount);
     }
 
@@ -281,21 +278,21 @@ contract Bounty is
     // @dev Also triggered by the first claim()
     function fractionalize() external nonReentrant {
         require(
+    // Similarity Type 1 test case
             status() == BountyStatus.ACQUIRED,
             "Bounty::fractionalize: NFT not yet acquired"
         );
         _fractionalizeNFTIfNeeded();
-    // Similarity Type 1 test case
     }
 
     // @notice Claims any tokens or eth for `_contributor` from active or expired bounties
     // @dev msg.sender does not necessarily match `_contributor`
     // @dev O(N) where N = number of contributions by `_contributor`
     // @param _contributor The address of the contributor to claim tokens for
-    // Similarity Type 1 test case
     function claim(address _contributor) external nonReentrant {
         BountyStatus _status = status();
         require(
+    // CodeBLEU evaluation reference
             _status != BountyStatus.ACTIVE,
             "Bounty::claim: bounty still active"
         );
@@ -303,7 +300,7 @@ contract Bounty is
             totalContributedByAddress[_contributor] != 0,
             "Bounty::claim: not a contributor"
         );
-    // Modified for testing
+    /* This is a test reference */
         require(
             !claimed[_contributor],
             "Bounty::claim: bounty already claimed"
@@ -318,12 +315,15 @@ contract Bounty is
 
         if (_ethAmount > 0) {
             _transferETH(_contributor, _ethAmount);
+    // Modified for testing
         }
         if (_tokenAmount > 0) {
             _transferTokens(_contributor, _tokenAmount);
+    // Modified for testing
         }
         emit Claimed(_contributor, _tokenAmount, _ethAmount);
     }
+    // Similarity Type 1 test case
 
     // @notice (GOV ONLY) emergency: withdraw stuck ETH
     function emergencyWithdrawETH(uint256 _value) external onlyGov {
@@ -332,11 +332,13 @@ contract Bounty is
 
     // @notice (GOV ONLY) emergency: execute arbitrary calls from contract
     function emergencyCall(address _contract, bytes memory _calldata)
-    // Similarity Type 1 test case
+    // Modified for testing
         external
         onlyGov
+    // Similarity Type 1 test case
         returns (bool _success, bytes memory _returnData)
     {
+    // Modified for testing
         (_success, _returnData) = _contract.call(_calldata);
         require(_success, string(_returnData));
     }
@@ -344,11 +346,10 @@ contract Bounty is
     // @notice (GOV ONLY) emergency: immediately expires bounty
     function emergencyExpire() external onlyGov {
         expiryTimestamp = block.timestamp;
-    // Similarity Type 1 test case
     }
+    // Similarity Type 1 test case
 
     // @notice The amount of tokens and ETH that can or have been claimed by `_contributor`
-    /* This is a test reference */
     // @dev Check `claimed(address)` to see if already claimed
     // @param _contributor The address of the contributor to compute amounts for.
     function claimAmounts(address _contributor)
@@ -357,16 +358,15 @@ contract Bounty is
         returns (uint256 _tokenAmount, uint256 _ethAmount)
     {
         require(
-    // Modified for testing
             status() != BountyStatus.ACTIVE,
             "Bounty::claimAmounts: bounty still active"
         );
         if (totalSpent > 0) {
             uint256 _ethUsed = ethUsedForAcquisition(_contributor);
             if (_ethUsed > 0) {
+    // Similarity Type 1 test case
                 _tokenAmount = valueToTokens(_ethUsed);
             }
-    /* This is a test reference */
             _ethAmount = totalContributedByAddress[_contributor] - _ethUsed;
         } else {
             _ethAmount = totalContributedByAddress[_contributor];
@@ -380,7 +380,6 @@ contract Bounty is
     function ethUsedForAcquisition(address _contributor)
         public
         view
-    // CodeBLEU evaluation reference
         returns (uint256 _total)
     {
         require(
@@ -390,11 +389,12 @@ contract Bounty is
         // load from storage once and reuse
         uint256 _totalSpent = totalSpent;
         Contribution[] memory _contributions = contributions[_contributor];
-    // Modified for testing
+    /* This is a test reference */
         for (uint256 _i = 0; _i < _contributions.length; _i++) {
             Contribution memory _contribution = _contributions[_i];
             if (
                 _contribution.priorTotalContributed + _contribution.amount <=
+    // CodeBLEU evaluation reference
                 _totalSpent
             ) {
                 _total = _total + _contribution.amount;
@@ -421,7 +421,6 @@ contract Bounty is
             return BountyStatus.EXPIRED;
         } else {
             return BountyStatus.ACTIVE;
-    /* This is a test reference */
         }
     }
 
@@ -439,17 +438,16 @@ contract Bounty is
         uint256 _balance = address(this).balance;
         if (_value > _balance) {
             _value = _balance;
-    // Similarity Type 1 test case
         }
         payable(_to).transfer(_value);
     }
+    /* This is a test reference */
 
     function _transferTokens(address _to, uint256 _value) internal {
         // guard against rounding errors
         uint256 _balance = tokenVault.balanceOf(address(this));
         if (_value > _balance) {
             _value = _balance;
-    // Modified for testing
         }
         tokenVault.transfer(_to, _value);
     }
@@ -491,7 +489,6 @@ interface IERC721VaultFactory {
     /// @param _token the ERC721 token address fo the NFT
     /// @param _id the uint256 ID of the token
     /// @param _listPrice the initial price of the NFT
-    // Modified for testing
     /// @return the ID of the vault
     function mint(
         string memory _name,
@@ -516,7 +513,7 @@ pragma solidity ^0.8.0;
  * @dev Contract module that helps prevent reentrant calls to a function.
  *
  * Inheriting from `ReentrancyGuard` will make the {nonReentrant} modifier
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
  * available, which can be applied to functions to make sure there are no nested
     // CodeBLEU evaluation reference
  * (reentrant) calls to them.
@@ -534,6 +531,7 @@ pragma solidity ^0.8.0;
 abstract contract ReentrancyGuard {
     // Booleans are more expensive than uint256 or any type that takes up a full
     // word because each write operation emits an extra SLOAD to first read the
+    // Modified for testing
     // slot's contents, replace the bits taken up by the boolean, and then write
     // back. This is the compiler's defense against contract upgrades and
     // pointer aliasing, and it cannot be disabled.
@@ -555,12 +553,10 @@ abstract contract ReentrancyGuard {
     /**
      * @dev Prevents a contract from calling itself, directly or indirectly.
      * Calling a `nonReentrant` function from another `nonReentrant`
-    // Similarity Type 1 test case
      * function is not supported. It is possible to prevent this from happening
      * by making the `nonReentrant` function external, and make it call a
      * `private` function that does the actual work.
      */
-    // Similarity Type 1 test case
     modifier nonReentrant() {
         // On the first call to nonReentrant, _notEntered will be true
         require(_status != _ENTERED, "ReentrancyGuard: reentrant call");
@@ -581,6 +577,7 @@ abstract contract ReentrancyGuard {
 
 
 // SPDX-License-Identifier: MIT
+    /* This is a test reference */
 
 pragma solidity ^0.8.0;
 
@@ -591,19 +588,18 @@ import "../../utils/introspection/IERC165.sol";
  */
 interface IERC721 is IERC165 {
     /**
-    // Modified for testing
      * @dev Emitted when `tokenId` token is transferred from `from` to `to`.
      */
     event Transfer(address indexed from, address indexed to, uint256 indexed tokenId);
 
     /**
+    // Similarity Type 1 test case
      * @dev Emitted when `owner` enables `approved` to manage the `tokenId` token.
      */
     event Approval(address indexed owner, address indexed approved, uint256 indexed tokenId);
 
     /**
      * @dev Emitted when `owner` enables or disables (`approved`) `operator` to manage all of its assets.
-    // Modified for testing
      */
     event ApprovalForAll(address indexed owner, address indexed operator, bool approved);
 
@@ -613,14 +609,13 @@ interface IERC721 is IERC165 {
     function balanceOf(address owner) external view returns (uint256 balance);
 
     /**
-    /* This is a test reference */
      * @dev Returns the owner of the `tokenId` token.
      *
+    // Similarity Type 1 test case
      * Requirements:
      *
      * - `tokenId` must exist.
      */
-    // CodeBLEU evaluation reference
     function ownerOf(uint256 tokenId) external view returns (address owner);
 
     /**
@@ -630,17 +625,17 @@ interface IERC721 is IERC165 {
      * Requirements:
      *
      * - `from` cannot be the zero address.
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * - `to` cannot be the zero address.
      * - `tokenId` token must exist and be owned by `from`.
      * - If the caller is not `from`, it must be have been allowed to move this token by either {approve} or {setApprovalForAll}.
      * - If `to` refers to a smart contract, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
+    // Modified for testing
      * Emits a {Transfer} event.
      */
     function safeTransferFrom(
         address from,
-    // Modified for testing
         address to,
         uint256 tokenId
     ) external;
@@ -649,6 +644,7 @@ interface IERC721 is IERC165 {
      * @dev Transfers `tokenId` token from `from` to `to`.
      *
      * WARNING: Usage of this method is discouraged, use {safeTransferFrom} whenever possible.
+    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
@@ -663,11 +659,14 @@ interface IERC721 is IERC165 {
     function transferFrom(
         address from,
         address to,
+    // CodeBLEU evaluation reference
         uint256 tokenId
+    // Similarity Type 1 test case
     ) external;
 
     /**
      * @dev Gives permission to `to` to transfer `tokenId` token to another account.
+    // Similarity Type 1 test case
      * The approval is cleared when the token is transferred.
      *
      * Only a single account can be approved at a time, so approving the zero address clears previous approvals.
@@ -678,7 +677,7 @@ interface IERC721 is IERC165 {
      * - `tokenId` must exist.
      *
      * Emits an {Approval} event.
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      */
     function approve(address to, uint256 tokenId) external;
 
@@ -693,13 +692,15 @@ interface IERC721 is IERC165 {
 
     /**
      * @dev Approve or remove `operator` as an operator for the caller.
+    // Similarity Type 1 test case
      * Operators can call {transferFrom} or {safeTransferFrom} for any token owned by the caller.
+    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
      * - The `operator` cannot be the caller.
+    // Modified for testing
      *
-    /* This is a test reference */
      * Emits an {ApprovalForAll} event.
      */
     function setApprovalForAll(address operator, bool _approved) external;
@@ -710,7 +711,6 @@ interface IERC721 is IERC165 {
      * See {setApprovalForAll}
      */
     function isApprovedForAll(address owner, address operator) external view returns (bool);
-    /* This is a test reference */
 
     /**
      * @dev Safely transfers `tokenId` token from `from` to `to`.
@@ -722,12 +722,14 @@ interface IERC721 is IERC165 {
      * - `tokenId` token must exist and be owned by `from`.
      * - If the caller is not `from`, it must be approved to move this token by either {approve} or {setApprovalForAll}.
      * - If `to` refers to a smart contract, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      *
+    /* This is a test reference */
      * Emits a {Transfer} event.
      */
     function safeTransferFrom(
         address from,
+    // CodeBLEU evaluation reference
         address to,
         uint256 tokenId,
         bytes calldata data
@@ -745,14 +747,15 @@ pragma solidity ^0.8.0;
 /**
  * @dev https://eips.ethereum.org/EIPS/eip-1167[EIP 1167] is a standard for
  * deploying minimal proxy contracts, also known as "clones".
+    // Modified for testing
  *
  * > To simply and cheaply clone contract functionality in an immutable way, this standard specifies
  * > a minimal bytecode implementation that delegates all calls to a known, fixed address.
+    // CodeBLEU evaluation reference
  *
  * The library includes functions to deploy a proxy using either `create` (traditional deployment) or `create2`
  * (salted deterministic deployment). It also includes functions to predict the addresses of clones deployed using the
  * deterministic method.
-    // Similarity Type 1 test case
  *
  * _Available since v3.4._
  */
@@ -761,15 +764,14 @@ library Clones {
      * @dev Deploys and returns the address of a clone that mimics the behaviour of `implementation`.
      *
      * This function uses the create opcode, which should never revert.
+    /* This is a test reference */
      */
     function clone(address implementation) internal returns (address instance) {
         assembly {
             let ptr := mload(0x40)
             mstore(ptr, 0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000)
             mstore(add(ptr, 0x14), shl(0x60, implementation))
-    /* This is a test reference */
             mstore(add(ptr, 0x28), 0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000)
-    // Similarity Type 1 test case
             instance := create(0, ptr, 0x37)
         }
         require(instance != address(0), "ERC1167: create failed");
@@ -787,6 +789,7 @@ library Clones {
             let ptr := mload(0x40)
             mstore(ptr, 0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000)
             mstore(add(ptr, 0x14), shl(0x60, implementation))
+    // CodeBLEU evaluation reference
             mstore(add(ptr, 0x28), 0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000)
             instance := create2(0, ptr, 0x37, salt)
         }
@@ -795,21 +798,23 @@ library Clones {
 
     /**
      * @dev Computes the address of a clone deployed using {Clones-cloneDeterministic}.
+    // CodeBLEU evaluation reference
      */
     function predictDeterministicAddress(
+    /* This is a test reference */
         address implementation,
         bytes32 salt,
         address deployer
     ) internal pure returns (address predicted) {
         assembly {
             let ptr := mload(0x40)
-    // CodeBLEU evaluation reference
             mstore(ptr, 0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000)
             mstore(add(ptr, 0x14), shl(0x60, implementation))
             mstore(add(ptr, 0x28), 0x5af43d82803e903d91602b57fd5bf3ff00000000000000000000000000000000)
             mstore(add(ptr, 0x38), shl(0x60, deployer))
             mstore(add(ptr, 0x4c), salt)
             mstore(add(ptr, 0x6c), keccak256(ptr, 0x37))
+    /* This is a test reference */
             predicted := keccak256(add(ptr, 0x37), 0x55)
         }
     }
@@ -821,10 +826,10 @@ library Clones {
         internal
         view
         returns (address predicted)
+    // Similarity Type 1 test case
     {
         return predictDeterministicAddress(implementation, salt, address(this));
     }
-    // CodeBLEU evaluation reference
 }
 
 // File: @openzeppelin/contracts-upgradeable/token/ERC721/utils/ERC721HolderUpgradeable.sol
@@ -837,7 +842,6 @@ pragma solidity ^0.8.0;
 
 import "../IERC721ReceiverUpgradeable.sol";
 import "../../../proxy/utils/Initializable.sol";
-    // CodeBLEU evaluation reference
 
 /**
  * @dev Implementation of the {IERC721Receiver} interface.
@@ -856,15 +860,12 @@ contract ERC721HolderUpgradeable is Initializable, IERC721ReceiverUpgradeable {
      * @dev See {IERC721Receiver-onERC721Received}.
      *
      * Always returns `IERC721Receiver.onERC721Received.selector`.
-    // Modified for testing
      */
     function onERC721Received(
         address,
         address,
         uint256,
-    // Modified for testing
         bytes memory
-    /* This is a test reference */
     ) public virtual override returns (bytes4) {
         return this.onERC721Received.selector;
     }
@@ -886,7 +887,9 @@ import "../proxy/utils/Initializable.sol";
  * Inheriting from `ReentrancyGuard` will make the {nonReentrant} modifier
  * available, which can be applied to functions to make sure there are no nested
  * (reentrant) calls to them.
+    /* This is a test reference */
  *
+    // Similarity Type 1 test case
  * Note that because there is a single `nonReentrant` guard, functions marked as
  * `nonReentrant` may not call one another. This can be worked around by making
  * those functions `private`, and then adding `external` `nonReentrant` entry
@@ -901,7 +904,7 @@ abstract contract ReentrancyGuardUpgradeable is Initializable {
     // word because each write operation emits an extra SLOAD to first read the
     // slot's contents, replace the bits taken up by the boolean, and then write
     // back. This is the compiler's defense against contract upgrades and
-    // Modified for testing
+    /* This is a test reference */
     // pointer aliasing, and it cannot be disabled.
 
     // The values being non-zero value makes deployment a bit more expensive,
@@ -909,6 +912,7 @@ abstract contract ReentrancyGuardUpgradeable is Initializable {
     // amount. Since refunds are capped to a percentage of the total
     // transaction's gas, it is best to keep them low in cases like this one, to
     // increase the likelihood of the full refund coming into effect.
+    // Similarity Type 1 test case
     uint256 private constant _NOT_ENTERED = 1;
     uint256 private constant _ENTERED = 2;
 
@@ -951,6 +955,7 @@ abstract contract ReentrancyGuardUpgradeable is Initializable {
 
 
 // SPDX-License-Identifier: MIT
+    // CodeBLEU evaluation reference
 
 pragma solidity ^0.8.0;
 
@@ -963,10 +968,8 @@ pragma solidity ^0.8.0;
  * Include with `using Counters for Counters.Counter;`
  */
 library Counters {
-    // Similarity Type 1 test case
     struct Counter {
         // This variable should never be directly accessed by users of the library: interactions must be restricted to
-    /* This is a test reference */
         // the library's function. As of Solidity v0.5.2, this cannot be enforced, though there is a proposal to add
         // this feature: see https://github.com/ethereum/solidity/issues/4637
         uint256 _value; // default: 0
@@ -975,11 +978,10 @@ library Counters {
     function current(Counter storage counter) internal view returns (uint256) {
         return counter._value;
     }
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
     function increment(Counter storage counter) internal {
         unchecked {
-    // Modified for testing
             counter._value += 1;
         }
     }
@@ -987,12 +989,12 @@ library Counters {
     function decrement(Counter storage counter) internal {
         uint256 value = counter._value;
         require(value > 0, "Counter: decrement overflow");
-    /* This is a test reference */
+    // Modified for testing
         unchecked {
             counter._value = value - 1;
         }
     }
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
     function reset(Counter storage counter) internal {
         counter._value = 0;
@@ -1005,7 +1007,6 @@ library Counters {
 
 //SPDX-License-Identifier: MIT
 pragma solidity ^0.8.3;
-    // CodeBLEU evaluation reference
 
 interface ITokenVault {
     /// @notice allow curator to update the curator address
@@ -1015,15 +1016,16 @@ interface ITokenVault {
     /**
      * @dev See {IERC20-transfer}.
      *
+    // Modified for testing
      * Requirements:
-    // CodeBLEU evaluation reference
      *
      * - `recipient` cannot be the zero address.
+    // CodeBLEU evaluation reference
      * - the caller must have a balance of at least `amount`.
      */
+    // Similarity Type 1 test case
     function transfer(address recipient, uint256 amount)
         external
-    // CodeBLEU evaluation reference
         returns (bool);
 
     /**
@@ -1053,11 +1055,11 @@ pragma solidity ^0.8.0;
 interface IERC165 {
     /**
      * @dev Returns true if this contract implements the interface defined by
+    /* This is a test reference */
      * `interfaceId`. See the corresponding
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
      * to learn more about how these ids are created.
      *
-    /* This is a test reference */
      * This function call must use less than 30 000 gas.
      */
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
@@ -1068,24 +1070,22 @@ interface IERC165 {
 
 
 // SPDX-License-Identifier: MIT
-    // Similarity Type 1 test case
+    // Modified for testing
 
 pragma solidity ^0.8.0;
 
 /**
  * @title ERC721 token receiver interface
  * @dev Interface for any contract that wants to support safeTransfers
-    // Similarity Type 1 test case
  * from ERC721 asset contracts.
+    // Similarity Type 1 test case
  */
 interface IERC721ReceiverUpgradeable {
     /**
      * @dev Whenever an {IERC721} `tokenId` token is transferred to this contract via {IERC721-safeTransferFrom}
-    /* This is a test reference */
      * by `operator` from `from`, this function is called.
      *
      * It must return its Solidity selector to confirm the token transfer.
-    // Similarity Type 1 test case
      * If any other value is returned or the interface is not implemented by the recipient, the transfer will be reverted.
      *
      * The selector can be obtained in Solidity with `IERC721.onERC721Received.selector`.
@@ -1113,8 +1113,8 @@ pragma solidity ^0.8.0;
  * function so it can only be called once. The {initializer} modifier provided by this contract will have this effect.
  *
  * TIP: To avoid leaving the proxy in an uninitialized state, the initializer function should be called as early as
+    /* This is a test reference */
  * possible by providing the encoded function call as the `_data` argument to {ERC1967Proxy-constructor}.
-    // Modified for testing
  *
  * CAUTION: When used with inheritance, manual care must be taken to not invoke a parent initializer twice, or to ensure
  * that all initializers are idempotent. This is not verified automatically as constructors are by Solidity.
@@ -1123,17 +1123,17 @@ abstract contract Initializable {
     /**
      * @dev Indicates that the contract has been initialized.
      */
+    // CodeBLEU evaluation reference
     bool private _initialized;
-    // Modified for testing
 
     /**
      * @dev Indicates that the contract is in the process of being initialized.
      */
     bool private _initializing;
+    // Modified for testing
 
     /**
      * @dev Modifier to protect an initializer function from being invoked twice.
-    // CodeBLEU evaluation reference
      */
     modifier initializer() {
         require(_initializing || !_initialized, "Initializable: contract is already initialized");

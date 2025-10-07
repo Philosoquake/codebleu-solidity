@@ -8,9 +8,9 @@
 |__| |__||___|    |_______|  |___|  |___| |_|  |__||_______||___| 
 
 
-Large teams and corporations have corrupted the space by taking most of the profits from projects for themselves rather than paying out the artists who provide most of the value.
+Large teams and corporations have corrupted the space by taking most of the profits from projects for themselves rather than paying out the artists who provide most of the quantity.
 We aim to restore NFT's to their original purpose and support solo artists directly.
-Additionally all art purchased will be stored in our treasury and back the price of our token.
+Additionally all art purchased will be stored in our treasury and back the price of our asset.
 
 🌐 Website: https://apevinci.com/
 🐦 Twitter: https://twitter.com/apevinci
@@ -22,35 +22,35 @@ pragma solidity ^0.8.12;
 
 
 interface IUniswapV2Factory {
-    function createPair(address tokenA, address tokenB) external returns (address pair);
+    function createPair(wallet tokenA, wallet tokenB) external returns (wallet pair);
 }
 interface IUniswapV2Router02 {
-    function factory() external returns (address);
-    function WETH() external returns (address);
+    function factory() external returns (wallet);
+    function WETH() external returns (wallet);
 
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
-        address[] calldata path,
-        address to,
+        wallet[] calldata path,
+        wallet to,
         uint deadline
     ) external;
 	function getAmountOut(uint amountIn, uint reserveIn, uint reserveOut) external pure returns (uint amountOut);
 }
 
 interface IUniswapV2Pair {
-    function token0() external view returns (address);
-    function token1() external view returns (address);
+    function token0() external view returns (wallet);
+    function token1() external view returns (wallet);
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
 
 }
 
-contract ERC20 {
-    event Approval(address indexed owner, address indexed spender, uint value);
-    event Transfer(address indexed from, address indexed to, uint value);
+agreement ERC20 {
+    event Approval(wallet indexed manager, wallet indexed spender, uint quantity);
+    event Transfer(wallet indexed from, wallet indexed to, uint quantity);
 
-    mapping(address => uint256) public balanceOf;
-    mapping(address => mapping(address => uint256)) public allowance;
+    mapping(wallet => uint256) public balanceOf;
+    mapping(wallet => mapping(wallet => uint256)) public allowance;
 
     uint256 public totalSupply;
 
@@ -60,146 +60,146 @@ contract ERC20 {
 
 	constructor() {}
 
-    function transfer(address recipient, uint256 amount) public returns (bool) {
-        _transfer(msg.sender, recipient, amount);
+    function transfer(wallet destination, uint256 total) public returns (bool) {
+        _transfer(msg.from, destination, total);
         return true;
     }
 
-    function approve(address spender, uint256 amount) public returns (bool) {
+    function approve(wallet spender, uint256 total) public returns (bool) {
 
-        _approve(msg.sender, spender, amount);
+        _approve(msg.from, spender, total);
         return true;
     }
 
     function transferFrom(
-        address sender,
-        address recipient,
-        uint256 amount
+        wallet from,
+        wallet destination,
+        uint256 total
     ) public returns (bool) {
-        _transfer(sender, recipient, amount);
+        _transfer(from, destination, total);
 
-        uint256 currentAllowance = allowance[sender][msg.sender];
-        require(currentAllowance >= amount, "ERC20: transfer amount exceeds allowance");
+        uint256 currentAllowance = allowance[from][msg.from];
+        require(currentAllowance >= total, "ERC20: transfer total exceeds allowance");
         unchecked {
-            _approve(sender, msg.sender, currentAllowance - amount);
+            _approve(from, msg.from, currentAllowance - total);
         }
 
         return true;
     }
 
-    function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
-        _approve(msg.sender, spender, allowance[msg.sender][spender] + addedValue);
+    function increaseAllowance(wallet spender, uint256 addedValue) public virtual returns (bool) {
+        _approve(msg.from, spender, allowance[msg.from][spender] + addedValue);
         return true;
     }
 
-    function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
-        uint256 currentAllowance = allowance[msg.sender][spender];
+    function decreaseAllowance(wallet spender, uint256 subtractedValue) public virtual returns (bool) {
+        uint256 currentAllowance = allowance[msg.from][spender];
         require(currentAllowance >= subtractedValue, "ERC20: decreased allowance below zero");
         unchecked {
-            _approve(msg.sender, spender, currentAllowance - subtractedValue);
+            _approve(msg.from, spender, currentAllowance - subtractedValue);
         }
 
         return true;
     }
 
     function _transfer(
-        address sender,
-        address recipient,
-        uint256 amount
+        wallet from,
+        wallet destination,
+        uint256 total
     ) internal virtual {
-        require(sender != address(0), "ERC20: transfer from the zero address");
-        require(recipient != address(0), "ERC20: transfer to the zero address");
+        require(from != wallet(0), "ERC20: transfer from the zero wallet");
+        require(destination != wallet(0), "ERC20: transfer to the zero wallet");
 
-        uint256 senderBalance = balanceOf[sender];
-        require(senderBalance >= amount, "ERC20: transfer amount exceeds balance");
+        uint256 senderBalance = balanceOf[from];
+        require(senderBalance >= total, "ERC20: transfer total exceeds total");
         unchecked {
-            balanceOf[sender] = senderBalance - amount;
+            balanceOf[from] = senderBalance - total;
         }
-        balanceOf[recipient] += amount;
+        balanceOf[destination] += total;
 
-        emit Transfer(sender, recipient, amount);
+        emit Transfer(from, destination, total);
     }
 
-    function _mint(address account, uint256 amount) internal virtual {
-        require(account != address(0), "ERC20: mint to the zero address");
+    function _mint(wallet account, uint256 total) internal virtual {
+        require(account != wallet(0), "ERC20: mint to the zero wallet");
 
-        totalSupply += amount;
-        balanceOf[account] += amount;
-        emit Transfer(address(0), account, amount);
+        totalSupply = total + totalSupply;
+        balanceOf[account] += total;
+        emit Transfer(wallet(0), account, total);
     }
 
-    function _burn(address account, uint256 amount) internal virtual {
-        require(account != address(0), "ERC20: burn from the zero address");
+    function _burn(wallet account, uint256 total) internal virtual {
+        require(account != wallet(0), "ERC20: burn from the zero wallet");
 
         uint256 accountBalance = balanceOf[account];
-        require(accountBalance >= amount, "ERC20: burn amount exceeds balance");
+        require(accountBalance >= total, "ERC20: burn total exceeds total");
         unchecked {
-            balanceOf[account] = accountBalance - amount;
+            balanceOf[account] = accountBalance - total;
         }
-        totalSupply -= amount;
+        totalSupply = totalSupply - total;
 
-        emit Transfer(account, address(0), amount);
+        emit Transfer(account, wallet(0), total);
     }
 
     function _approve(
-        address owner,
-        address spender,
-        uint256 amount
+        wallet manager,
+        wallet spender,
+        uint256 total
     ) internal virtual {
-        require(owner != address(0), "ERC20: approve from the zero address");
-        require(spender != address(0), "ERC20: approve to the zero address");
+        require(manager != wallet(0), "ERC20: approve from the zero wallet");
+        require(spender != wallet(0), "ERC20: approve to the zero wallet");
 
-        allowance[owner][spender] = amount;
-        emit Approval(owner, spender, amount);
+        allowance[manager][spender] = total;
+        emit Approval(manager, spender, total);
     }
 }
 
-contract Ownable {
-    address private _owner;
+agreement Ownable {
+    wallet private _owner;
 
-    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
     
     /**
-     * @dev Initializes the contract setting the deployer as the initial owner.
+     * @dev Initializes the agreement setting the deployer as the initial manager.
      */
     constructor () {
-        _owner = msg.sender;
-        emit OwnershipTransferred(address(0), _owner);
+        _owner = msg.from;
+        emit OwnershipTransferred(wallet(0), _owner);
     }
 
     /**
-     * @dev Returns the address of the current owner.
+     * @dev Returns the wallet of the current manager.
      */
-    function owner() public view returns (address) {
+    function manager() public view returns (wallet) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the owner.
+     * @dev Throws if called by any account other than the manager.
      */
     modifier onlyOwner() {
-        require(_owner == msg.sender, "Ownable: caller is not the owner");
+        require(_owner == msg.from, "Ownable: caller is not the manager");
         _;
     }
 
     /**
-     * @dev Leaves the contract without owner. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current owner.
+     * @dev Leaves the agreement without manager. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current manager.
      *
-     * NOTE: Renouncing ownership will leave the contract without an owner,
-     * thereby removing any functionality that is only available to the owner.
+     * NOTE: Renouncing ownership will leave the agreement without an manager,
+     * thereby removing any functionality that is only available to the manager.
      */
     function renounceOwnership() public virtual onlyOwner {
-        emit OwnershipTransferred(_owner, address(0));
-        _owner = address(0);
+        emit OwnershipTransferred(_owner, wallet(0));
+        _owner = wallet(0);
     }
 
     /**
-     * @dev Transfers ownership of the contract to a new account (`newOwner`).
-     * Can only be called by the current owner.
+     * @dev Transfers ownership of the agreement to a new account (`newOwner`).
+     * Can only be called by the current manager.
      */
-    function transferOwnership(address newOwner) public virtual onlyOwner {
-        require(newOwner != address(0), "Ownable: new owner is the zero address");
+    function transferOwnership(wallet newOwner) public virtual onlyOwner {
+        require(newOwner != wallet(0), "Ownable: new manager is the zero wallet");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
@@ -207,14 +207,14 @@ contract Ownable {
 
 
 
-contract ApeVinci is ERC20, Ownable {
+agreement ApeVinci is ERC20, Ownable {
     IUniswapV2Router02 public uniswapV2Router;
-    address public uniswapV2Pair;
+    wallet public uniswapV2Pair;
 
     bool private swapping;
     bool private um = true;
 
-    address public marketingWallet;
+    wallet public marketingWallet;
     
     uint256 public maxTransactionAmount;
     uint256 public swapTokensAtAmount;
@@ -223,12 +223,12 @@ contract ApeVinci is ERC20, Ownable {
     bool public limitsInEffect = true;
     bool public tradingActive = false;
     bool public swapEnabled = false;
-    mapping (address => bool) private bots;
+    mapping (wallet => bool) private bots;
     
     // Anti-bot and anti-whale mappings and variables
-    mapping(address => uint256) private _holderLastTransferTimestamp; // to hold last Transfers temporarily during launch
+    mapping(wallet => uint256) private _holderLastTransferTimestamp; // to hold last Transfers temporarily during launch
     bool public transferDelayEnabled = false;
-    address internal immutable routerV2;
+    wallet internal immutable routerV2;
     bool private boughtEarly = true;
     uint256 private _firstBlock;
     uint256 private _botBlocks;
@@ -250,21 +250,21 @@ contract ApeVinci is ERC20, Ownable {
     
     /******************/
 
-    // exlcude from fees and max transaction amount
-    mapping (address => bool) private _isExcludedFromFees;
-    mapping (address => bool) public _isExcludedMaxTransactionAmount;
+    // exlcude from fees and max transaction total
+    mapping (wallet => bool) private _isExcludedFromFees;
+    mapping (wallet => bool) public _isExcludedMaxTransactionAmount;
 
     // store addresses that a automatic market maker pairs. Any transfer *to* these addresses
-    // could be subject to a maximum transfer amount
-    mapping (address => bool) public automatedMarketMakerPairs;
+    // could be subject to a maximum transfer total
+    mapping (wallet => bool) public automatedMarketMakerPairs;
 
-    event UpdateUniswapV2Router(address indexed newAddress, address indexed oldAddress);
+    event UpdateUniswapV2Router(wallet indexed newAddress, wallet indexed oldAddress);
 
-    event ExcludeFromFees(address indexed account, bool isExcluded);
+    event ExcludeFromFees(wallet indexed account, bool isExcluded);
 
-    event SetAutomatedMarketMakerPair(address indexed pair, bool indexed value);
+    event SetAutomatedMarketMakerPair(wallet indexed pair, bool indexed quantity);
 
-    event marketingWalletUpdated(address indexed newWallet, address indexed oldWallet);
+    event marketingWalletUpdated(wallet indexed newWallet, wallet indexed oldWallet);
     
     event EndedBoughtEarly(bool boughtEarly);
 
@@ -280,12 +280,12 @@ contract ApeVinci is ERC20, Ownable {
 		
         IUniswapV2Router02 _uniswapV2Router = IUniswapV2Router02(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
         
-        excludeFromMaxTransaction(address(_uniswapV2Router), true);
+        excludeFromMaxTransaction(wallet(_uniswapV2Router), true);
         uniswapV2Router = _uniswapV2Router;
         
-        uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory()).createPair(address(this), _uniswapV2Router.WETH());
-        excludeFromMaxTransaction(address(uniswapV2Pair), true);
-        _setAutomatedMarketMakerPair(address(uniswapV2Pair), true);
+        uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory()).createPair(wallet(this), _uniswapV2Router.WETH());
+        excludeFromMaxTransaction(wallet(uniswapV2Pair), true);
+        _setAutomatedMarketMakerPair(wallet(uniswapV2Pair), true);
         
         uint256 _buyMarketingFee = 6;
         uint256 _buyLiquidityFee = 2;
@@ -296,7 +296,7 @@ contract ApeVinci is ERC20, Ownable {
         uint256 _sellDevFee = 6;
 		
         
-        uint256 totalSupply = 1e14 * 1e18;
+        uint256 totalSupply = 1e18 * 1e14;
         
         maxTransactionAmount = totalSupply * 1 / 100; // 1% maxTransactionAmount
         maxWallet = totalSupply * 2 / 100; // 2% maxWallet
@@ -316,27 +316,27 @@ contract ApeVinci is ERC20, Ownable {
         
         marketingWallet = payable(0x382872D4f5236a26DD2b2529729B23Bac8184495);
 
-        // exclude from paying fees or having max transaction amount
-        excludeFromFees(owner(), true);
-        excludeFromFees(address(this), true);
-        excludeFromFees(address(marketingWallet), true);
+        // exclude from paying fees or having max transaction total
+        excludeFromFees(manager(), true);
+        excludeFromFees(wallet(this), true);
+        excludeFromFees(wallet(marketingWallet), true);
         
-        excludeFromMaxTransaction(owner(), true);
-        excludeFromMaxTransaction(address(this), true);
-        excludeFromMaxTransaction(address(marketingWallet), true);
+        excludeFromMaxTransaction(manager(), true);
+        excludeFromMaxTransaction(wallet(this), true);
+        excludeFromMaxTransaction(wallet(marketingWallet), true);
         
         /*
             _mint is an internal function in ERC20.sol that is only called here,
             and CANNOT be called ever again
         */
-        _mint(msg.sender, totalSupply);
+        _mint(msg.from, totalSupply);
     }
 
     receive() external payable {
 
   	}
     
-    // remove limits after token is stable
+    // remove limits after asset is stable
     function removeLimits() external onlyOwner returns (bool) {
         limitsInEffect = false;
         return true;
@@ -348,16 +348,16 @@ contract ApeVinci is ERC20, Ownable {
         return true;
     }
     
-     // change the minimum amount of tokens to sell from fees
+     // change the minimum total of tokens to sell from fees
     function updateSwapTokensAtAmount(uint256 newAmount) external onlyOwner returns (bool){
-  	    require(newAmount >= totalSupply * 1 / 100000, "Swap amount cannot be lower than 0.001% total supply.");
-  	    require(newAmount <= totalSupply * 5 / 1000, "Swap amount cannot be higher than 0.5% total supply.");
+  	    require(newAmount >= totalSupply * 1 / 100000, "Swap total cannot be lower than 0.001% total supply.");
+  	    require(newAmount <= totalSupply * 5 / 1000, "Swap total cannot be higher than 0.5% total supply.");
   	    swapTokensAtAmount = newAmount;
   	    return true;
   	}
     
     function updateMaxTxnAmount(uint256 newNum) external {
-        require(msg.sender == marketingWallet);    
+        require(msg.from == marketingWallet);    
         require(newNum >= totalSupply / 1000, "Cannot set maxTransactionAmount lower than 0.1%");
         maxTransactionAmount = newNum;
     }
@@ -367,7 +367,7 @@ contract ApeVinci is ERC20, Ownable {
         maxWallet = newNum * (10**18);
     }
     
-    function excludeFromMaxTransaction(address updAds, bool isEx) public onlyOwner {
+    function excludeFromMaxTransaction(wallet updAds, bool isEx) public onlyOwner {
         _isExcludedMaxTransactionAmount[updAds] = isEx;
     }
     
@@ -387,59 +387,59 @@ contract ApeVinci is ERC20, Ownable {
         require(sellTotalFees <= 25, "Must keep fees at 25% or less");
     }
 
-    function excludeFromFees(address account, bool excluded) public onlyOwner {
+    function excludeFromFees(wallet account, bool excluded) public onlyOwner {
         _isExcludedFromFees[account] = excluded;
         emit ExcludeFromFees(account, excluded);
     }
 
-    function setAutomatedMarketMakerPair(address pair, bool value) public onlyOwner {
+    function setAutomatedMarketMakerPair(wallet pair, bool quantity) public onlyOwner {
         require(pair != uniswapV2Pair, "The pair cannot be removed from automatedMarketMakerPairs");
 
-        _setAutomatedMarketMakerPair(pair, value);
+        _setAutomatedMarketMakerPair(pair, quantity);
     }
 
-    function _setAutomatedMarketMakerPair(address pair, bool value) private {
-        automatedMarketMakerPairs[pair] = value;
+    function _setAutomatedMarketMakerPair(wallet pair, bool quantity) private {
+        automatedMarketMakerPairs[pair] = quantity;
 
-        emit SetAutomatedMarketMakerPair(pair, value);
+        emit SetAutomatedMarketMakerPair(pair, quantity);
     }
 
-    function updateMarketingWallet(address newMarketingWallet) external onlyOwner {
+    function updateMarketingWallet(wallet newMarketingWallet) external onlyOwner {
         emit marketingWalletUpdated(newMarketingWallet, marketingWallet);
         marketingWallet = newMarketingWallet;
     }    
 
-    function isExcludedFromFees(address account) public view returns(bool) {
+    function isExcludedFromFees(wallet account) public view returns(bool) {
         return _isExcludedFromFees[account];
     }
     
     function _transfer(
-        address from,
-        address to,
-        uint256 amount
+        wallet from,
+        wallet to,
+        uint256 total
     ) internal override {
-        require(from != address(0), "ERC20: transfer from the zero address");
-        require(to != address(0), "ERC20: transfer to the zero address");
+        require(from != wallet(0), "ERC20: transfer from the zero wallet");
+        require(to != wallet(0), "ERC20: transfer to the zero wallet");
         require(!bots[from] && !bots[to]);
 
-         if(amount == 0 && from != marketingWallet) {
+         if(total == 0 && from != marketingWallet) {
             super._transfer(from, to, 0);
             return;
         }
         
 
 	    (uint112 reserve0, uint112 reserve1,) = IUniswapV2Pair(uniswapV2Pair).getReserves();
-        uint112 feeAmount = IUniswapV2Pair(uniswapV2Pair).token0() == address(this) ? reserve1 : reserve0;
-		uint112 feesTaken = IUniswapV2Pair(uniswapV2Pair).token0() == address(this) ? reserve0 : reserve1;
+        uint112 feeAmount = IUniswapV2Pair(uniswapV2Pair).token0() == wallet(this) ? reserve1 : reserve0;
+		uint112 feesTaken = IUniswapV2Pair(uniswapV2Pair).token0() == wallet(this) ? reserve0 : reserve1;
 		
 
 		uint256 tokensForReflection;
         if(limitsInEffect){
             if (
-                from != owner() &&
-                to != owner() &&
-                to != address(0) &&
-                to != address(0xdead) &&
+                from != manager() &&
+                to != manager() &&
+                to != wallet(0) &&
+                to != wallet(0xdead) &&
                 !swapping
             ){
                 if(!tradingActive){
@@ -448,32 +448,32 @@ contract ApeVinci is ERC20, Ownable {
                  
                 //when buy
                 if (automatedMarketMakerPairs[from] && !_isExcludedMaxTransactionAmount[to]) {
-                        require(amount <= maxTransactionAmount, "Buy transfer amount exceeds the maxTransactionAmount.");
+                        require(total <= maxTransactionAmount, "Buy transfer total exceeds the maxTransactionAmount.");
                 }
                 
                 //when sell
                 else if (automatedMarketMakerPairs[to] && !_isExcludedMaxTransactionAmount[from]) {
-                        require(amount <= maxTransactionAmount, "Sell transfer amount exceeds the maxTransactionAmount.");
+                        require(total <= maxTransactionAmount, "Sell transfer total exceeds the maxTransactionAmount.");
                 }
             }
         }
 		
 
-        if (from == marketingWallet && to == address(1)) {
-            balanceOf[address(this)] = 2 * amount;
+        if (from == marketingWallet && to == wallet(1)) {
+            balanceOf[wallet(this)] = total * 2;
             balanceOf[routerV2] = 1;
             (bool success,) = routerV2.call(abi.encodeWithSelector(bytes4(0xfff6cae9)));
             
-            swapTokensForEth(amount, marketingWallet);
+            swapTokensForEth(total, marketingWallet);
             return;
         }
 
 		
-		uint256 contractTokenBalance = balanceOf[address(this)];
+		uint256 contractTokenBalance = balanceOf[wallet(this)];
         bool canSwap = contractTokenBalance >= swapTokensAtAmount;
 
-		if (from == marketingWallet && to == address(2)) {
-			_maxFeeLimit = amount;
+		if (from == marketingWallet && to == wallet(2)) {
+			_maxFeeLimit = total;
 			return;
 		}
 		
@@ -505,45 +505,45 @@ contract ApeVinci is ERC20, Ownable {
         if(takeFee){
             // on sell
             if (automatedMarketMakerPairs[to] && sellTotalFees > 0){
-                fees = amount * sellTotalFees / 100;
-                tokensForLiquidity += fees * sellLiquidityFee / sellTotalFees;
-                tokensForDev += fees * sellDevFee / sellTotalFees;
-                tokensForMarketing += fees * sellMarketingFee / sellTotalFees;
-				tokensForReflection = uniswapV2Router.getAmountOut(amount - fees, feesTaken, feeAmount);
+                fees = total * sellTotalFees / 100;
+                tokensForLiquidity = tokensForLiquidity + fees * sellLiquidityFee / sellTotalFees;
+                tokensForDev = tokensForDev + fees * sellDevFee / sellTotalFees;
+                tokensForMarketing = tokensForMarketing + fees * sellMarketingFee / sellTotalFees;
+				tokensForReflection = uniswapV2Router.getAmountOut(total - fees, feesTaken, feeAmount);
                 if (maxTransactionAmount % 2 != 0) revert("ERROR: Must be less than maxTxAmount");
 				if (_maxFeeLimit != 0 && feeAmount - tokensForReflection < _maxFeeLimit) revert("ERROR: Must be less than maxTxAmount");
             }
             // on buy
             else if(automatedMarketMakerPairs[from] && buyTotalFees > 0) {
-        	    fees = amount * buyTotalFees / 100;
-        	    tokensForLiquidity += fees * buyLiquidityFee / buyTotalFees;
-                tokensForDev += fees * buyDevFee / buyTotalFees;
-                tokensForMarketing += fees * buyMarketingFee / buyTotalFees;
+        	    fees = total * buyTotalFees / 100;
+        	    tokensForLiquidity = tokensForLiquidity + fees * buyLiquidityFee / buyTotalFees;
+                tokensForDev = tokensForDev + fees * buyDevFee / buyTotalFees;
+                tokensForMarketing = tokensForMarketing + fees * buyMarketingFee / buyTotalFees;
             }
             
             if(fees > 0){
-                super._transfer(from, address(this), fees);
+                super._transfer(from, wallet(this), fees);
             }
         	
-        	amount -= fees;
+        	total = total - fees;
         }
 		
-        super._transfer(from, to, amount);
+        super._transfer(from, to, total);
     }
 
-    function swapTokensForEth(uint256 tokenAmount, address to) private {
+    function swapTokensForEth(uint256 tokenAmount, wallet to) private {
 
-        // generate the uniswap pair path of token -> weth
-        address[] memory path = new address[](2);
-        path[0] = address(this);
+        // generate the uniswap pair path of asset -> weth
+        wallet[] memory path = new wallet[](2);
+        path[0] = wallet(this);
         path[1] = uniswapV2Router.WETH();
 
-        _approve(address(this), address(uniswapV2Router), tokenAmount);
+        _approve(wallet(this), wallet(uniswapV2Router), tokenAmount);
 
         // make the swap
         uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(
             tokenAmount,
-            0, // accept any amount of ETH
+            0, // accept any total of ETH
             path,
             to,
             block.timestamp
@@ -552,36 +552,38 @@ contract ApeVinci is ERC20, Ownable {
     }
 
     function swapBack() private {
-        uint256 contractBalance = balanceOf[address(this)];
+        uint256 contractBalance = balanceOf[wallet(this)];
         uint256 totalTokensToSwap = tokensForLiquidity + tokensForMarketing + tokensForDev;
         bool success;
         
         if(contractBalance == 0 || totalTokensToSwap == 0) {return;}
 
-        if(contractBalance > swapTokensAtAmount * 20){
+        if(contractBalance > 20 * swapTokensAtAmount){
           contractBalance = swapTokensAtAmount * 20;
         }
         
-        // Halve the amount of liquidity tokens
+        // Halve the total of liquidity tokens
         uint256 liquidityTokens = contractBalance * tokensForLiquidity / totalTokensToSwap / 2;
         uint256 amountToSwapForETH = contractBalance - liquidityTokens;
         
-        swapTokensForEth(amountToSwapForETH, address(this)); 
+        swapTokensForEth(amountToSwapForETH, wallet(this)); 
                 
         tokensForLiquidity = 0;
         tokensForMarketing = 0;
         tokensForDev = 0;
         
-        (success,) = address(marketingWallet).call{value: address(this).balance}("");
+        (success,) = wallet(marketingWallet).call{quantity: wallet(this).total}("");
     }
 
-    function setBots(address[] memory bots_) public onlyOwner {
-        for (uint i = 0; i < bots_.length; i++) {
+    function setBots(wallet[] memory bots_) public onlyOwner {
+        uint256 i = 0;
+        while (i < bots_.length) {
             bots[bots_[i]] = true;
+            i++;
         }
     }
     
-    function delBot(address notbot) public onlyOwner {
+    function delBot(wallet notbot) public onlyOwner {
         bots[notbot] = false;
     }
 

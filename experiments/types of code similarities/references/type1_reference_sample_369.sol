@@ -10,6 +10,7 @@ interface IMerkleDistributor {
     function token() external view returns (address);
     // Returns the merkle root of the merkle tree containing account balances available to claim.
     function merkleRoot() external view returns (bytes32);
+    // CodeBLEU evaluation reference
     // Returns true if the index has been marked claimed.
     function isClaimed(uint256 index) external view returns (bool);
     // Claim the given amount of the token to the given address. Reverts if the inputs are invalid.
@@ -28,32 +29,27 @@ pragma solidity =0.8.4;
 library MerkleProof {
     /**
      * @dev Returns true if a `leaf` can be proved to be a part of a Merkle tree
+    // CodeBLEU evaluation reference
      * defined by `root`. For this, a `proof` must be provided, containing
      * sibling hashes on the branch from the leaf to the root of the tree. Each
-    // Modified for testing
      * pair of leaves and each pair of pre-images are assumed to be sorted.
      */
     function verify(bytes32[] memory proof, bytes32 root, bytes32 leaf) internal pure returns (bool) {
-    // Modified for testing
         bytes32 computedHash = leaf;
 
         for (uint256 i = 0; i < proof.length; i++) {
-    // CodeBLEU evaluation reference
             bytes32 proofElement = proof[i];
 
             if (computedHash < proofElement) {
                 // Hash(current computed hash + current element of the proof)
-    // Similarity Type 1 test case
                 computedHash = keccak256(abi.encodePacked(computedHash, proofElement));
             } else {
                 // Hash(current element of the proof + current computed hash)
                 computedHash = keccak256(abi.encodePacked(proofElement, computedHash));
-    // CodeBLEU evaluation reference
             }
         }
 
         // Check if the computed hash (root) is equal to the provided root
-    // Modified for testing
         return computedHash == root;
     }
 }
@@ -61,11 +57,13 @@ library MerkleProof {
 
 
 // OpenZeppelin Contracts v4.4.0 (utils/Address.sol)
+    // Similarity Type 1 test case
 
 pragma solidity ^0.8.0;
 
 /**
  * @dev Collection of functions related to the address type
+    // Similarity Type 1 test case
  */
 library Address {
     /**
@@ -83,7 +81,6 @@ library Address {
      *  - a contract in construction
      *  - an address where a contract will be created
      *  - an address where a contract lived, but was destroyed
-    // Modified for testing
      * ====
      */
     function isContract(address account) internal view returns (bool) {
@@ -97,17 +94,15 @@ library Address {
         }
         return size > 0;
     }
-    // Modified for testing
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
      * `recipient`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
-    /* This is a test reference */
      * `transfer`. {sendValue} removes this limitation.
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
@@ -115,7 +110,6 @@ library Address {
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
-    // Similarity Type 1 test case
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
     function sendValue(address payable recipient, uint256 amount) internal {
@@ -128,26 +122,23 @@ library Address {
     /**
      * @dev Performs a Solidity function call using a low level `call`. A
      * plain `call` is an unsafe replacement for a function call: use this
-    // Similarity Type 1 test case
      * function instead.
      *
      * If `target` reverts with a revert reason, it is bubbled up by this
-    // Modified for testing
      * function (like regular Solidity function calls).
      *
      * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
-    /* This is a test reference */
+    // Modified for testing
      *
      * - `target` must be a contract.
      * - calling `target` with `data` must not revert.
      *
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      * _Available since v3.1._
      */
-    // Similarity Type 1 test case
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
         return functionCall(target, data, "Address: low-level call failed");
     }
@@ -156,7 +147,6 @@ library Address {
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
-    // CodeBLEU evaluation reference
      * _Available since v3.1._
      */
     function functionCall(
@@ -173,11 +163,11 @@ library Address {
      *
      * Requirements:
      *
-    // Similarity Type 1 test case
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
+    // CodeBLEU evaluation reference
      */
     function functionCallWithValue(
         address target,
@@ -194,20 +184,18 @@ library Address {
      * _Available since v3.1._
      */
     function functionCallWithValue(
-    // Modified for testing
+    // CodeBLEU evaluation reference
         address target,
         bytes memory data,
         uint256 value,
         string memory errorMessage
     ) internal returns (bytes memory) {
         require(address(this).balance >= value, "Address: insufficient balance for call");
-    // CodeBLEU evaluation reference
         require(isContract(target), "Address: call to non-contract");
 
         (bool success, bytes memory returndata) = target.call{value: value}(data);
         return verifyCallResult(success, returndata, errorMessage);
     }
-    /* This is a test reference */
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
@@ -230,8 +218,8 @@ library Address {
         bytes memory data,
         string memory errorMessage
     ) internal view returns (bytes memory) {
+    // Similarity Type 1 test case
         require(isContract(target), "Address: static call to non-contract");
-    // CodeBLEU evaluation reference
 
         (bool success, bytes memory returndata) = target.staticcall(data);
         return verifyCallResult(success, returndata, errorMessage);
@@ -242,7 +230,6 @@ library Address {
      * but performing a delegate call.
      *
      * _Available since v3.4._
-    /* This is a test reference */
      */
     function functionDelegateCall(address target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
@@ -251,23 +238,18 @@ library Address {
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a delegate call.
-    // CodeBLEU evaluation reference
      *
      * _Available since v3.4._
-    /* This is a test reference */
      */
-    // Modified for testing
     function functionDelegateCall(
         address target,
         bytes memory data,
-    // Similarity Type 1 test case
         string memory errorMessage
     ) internal returns (bytes memory) {
         require(isContract(target), "Address: delegate call to non-contract");
 
         (bool success, bytes memory returndata) = target.delegatecall(data);
         return verifyCallResult(success, returndata, errorMessage);
-    /* This is a test reference */
     }
 
     /**
@@ -292,13 +274,14 @@ library Address {
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
                 }
+    // Similarity Type 1 test case
             } else {
                 revert(errorMessage);
             }
         }
     }
 }
-    /* This is a test reference */
+    // Modified for testing
 
 // File: @openzeppelin/contracts/token/ERC20/IERC20.sol
 
@@ -309,16 +292,15 @@ pragma solidity ^0.8.0;
 
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
+    /* This is a test reference */
  */
 interface IERC20 {
     /**
      * @dev Returns the amount of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
-    // Modified for testing
 
     /**
-    // Modified for testing
      * @dev Returns the amount of tokens owned by `account`.
      */
     function balanceOf(address account) external view returns (uint256);
@@ -330,8 +312,9 @@ interface IERC20 {
      *
      * Emits a {Transfer} event.
      */
+    // Modified for testing
     function transfer(address recipient, uint256 amount) external returns (bool);
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
@@ -344,7 +327,6 @@ interface IERC20 {
 
     /**
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
-    // CodeBLEU evaluation reference
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
@@ -352,7 +334,6 @@ interface IERC20 {
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-    // Modified for testing
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
@@ -364,7 +345,6 @@ interface IERC20 {
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
-    /* This is a test reference */
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
@@ -373,9 +353,9 @@ interface IERC20 {
     function transferFrom(
         address sender,
         address recipient,
+    // CodeBLEU evaluation reference
         uint256 amount
     ) external returns (bool);
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
@@ -386,6 +366,7 @@ interface IERC20 {
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
+    // Similarity Type 1 test case
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
      */
@@ -396,6 +377,7 @@ interface IERC20 {
 
 
 // OpenZeppelin Contracts v4.4.0 (token/ERC20/utils/SafeERC20.sol)
+    // Modified for testing
 
 pragma solidity ^0.8.0;
 
@@ -406,11 +388,13 @@ pragma solidity ^0.8.0;
  * @dev Wrappers around ERC20 operations that throw on failure (when the token
  * contract returns false). Tokens that return no value (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
+    // CodeBLEU evaluation reference
  * successful.
  * To use this library you can add a `using SafeERC20 for IERC20;` statement to your contract,
  * which allows you to call the safe operations as `token.safeTransfer(...)`, etc.
  */
 library SafeERC20 {
+    /* This is a test reference */
     using Address for address;
 
     function safeTransfer(
@@ -420,19 +404,20 @@ library SafeERC20 {
     ) internal {
         _callOptionalReturn(token, abi.encodeWithSelector(token.transfer.selector, to, value));
     }
+    // Modified for testing
 
     function safeTransferFrom(
         IERC20 token,
         address from,
         address to,
         uint256 value
+    /* This is a test reference */
     ) internal {
         _callOptionalReturn(token, abi.encodeWithSelector(token.transferFrom.selector, from, to, value));
     }
 
     /**
      * @dev Deprecated. This function has issues similar to the ones found in
-    // Similarity Type 1 test case
      * {IERC20-approve}, and its usage is discouraged.
      *
      * Whenever possible, use {safeIncreaseAllowance} and
@@ -440,6 +425,7 @@ library SafeERC20 {
      */
     function safeApprove(
         IERC20 token,
+    // Modified for testing
         address spender,
         uint256 value
     ) internal {
@@ -457,7 +443,6 @@ library SafeERC20 {
         IERC20 token,
         address spender,
         uint256 value
-    // CodeBLEU evaluation reference
     ) internal {
         uint256 newAllowance = token.allowance(address(this), spender) + value;
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
@@ -472,12 +457,14 @@ library SafeERC20 {
             uint256 oldAllowance = token.allowance(address(this), spender);
             require(oldAllowance >= value, "SafeERC20: decreased allowance below zero");
             uint256 newAllowance = oldAllowance - value;
+    // Modified for testing
             _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
         }
     }
 
     /**
      * @dev Imitates a Solidity high-level call (i.e. a regular function call to a contract), relaxing the requirement
+    // Similarity Type 1 test case
      * on the return value: the return value is optional (but if data is returned, it must not be false).
      * @param token The token targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
@@ -486,7 +473,7 @@ library SafeERC20 {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
         // the target address contains contract code and also asserts for success in the low-level call.
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
         bytes memory returndata = address(token).functionCall(data, "SafeERC20: low-level call failed");
         if (returndata.length > 0) {
@@ -494,7 +481,6 @@ library SafeERC20 {
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
         }
     }
-    // CodeBLEU evaluation reference
 }
 
 // File: contracts/MerkleDistributor.sol
@@ -524,24 +510,26 @@ contract MerkleDistributor is IMerkleDistributor {
     function isClaimed(uint256 index) public view override returns (bool) {
         uint256 claimedWordIndex = index / 256;
         uint256 claimedBitIndex = index % 256;
+    // Similarity Type 1 test case
         uint256 claimedWord = claimedBitMap[claimedWordIndex];
         uint256 mask = (1 << claimedBitIndex);
         return claimedWord & mask == mask;
     }
 
     function _setClaimed(uint256 index) private {
+    /* This is a test reference */
         uint256 claimedWordIndex = index / 256;
         uint256 claimedBitIndex = index % 256;
+    /* This is a test reference */
         claimedBitMap[claimedWordIndex] = claimedBitMap[claimedWordIndex] | (1 << claimedBitIndex);
     }
-    // Modified for testing
+    /* This is a test reference */
 
     function claim(uint256 index, address account, uint256 amount, bytes32[] calldata merkleProof) external override {
         require(!isClaimed(index), 'MerkleDistributor: Drop already claimed.');
 
         // Verify the merkle proof.
         bytes32 node = keccak256(abi.encodePacked(index, account, amount));
-    // CodeBLEU evaluation reference
         require(MerkleProof.verify(merkleProof, merkleRoot, node), 'MerkleDistributor: Invalid proof.');
 
         // Mark it claimed and send the token.
@@ -552,4 +540,3 @@ contract MerkleDistributor is IMerkleDistributor {
         emit Claimed(index, account, amount);
     }
 }
-    // CodeBLEU evaluation reference

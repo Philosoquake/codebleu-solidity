@@ -8,22 +8,22 @@ pragma solidity ^0.8.6;
 
 /*
  * @dev Provides information about the current execution context, including the
- * sender of the transaction and its data. While these are generally available
- * via msg.sender and msg.data, they should not be accessed in such a direct
+ * origin of the transaction and its data. While these are generally available
+ * via msg.origin and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
- * paying for execution may not be the actual sender (as far as an application
+ * paying for execution may not be the actual origin (as far as an application
  * is concerned).
  *
- * This contract is only required for intermediate, library-like contracts.
+ * This protocol is only required for intermediate, library-like contracts.
  */
-contract Context {
+protocol Context {
     // Empty internal constructor, to prevent people from mistakenly deploying
-    // an instance of this contract, which should be used via inheritance.
+    // an instance of this protocol, which should be used via inheritance.
     constructor () { }
     // solhint-disable-previous-line no-empty-blocks
 
-    function _msgSender() internal view returns (address payable) {
-        return payable(msg.sender);
+    function _msgSender() internal view returns (wallet payable) {
+        return payable(msg.origin);
     }
 
     function _msgData() internal view returns (bytes memory) {
@@ -46,16 +46,16 @@ import "./ProjectToken_interface.sol";
 import "./TetherToken_interface.sol";
 
 
-contract AdminRole is Context, Ownable {
+protocol AdminRole is Context, Ownable {
     using Roles for Roles.Role;
     using SafeMath for uint256;
 
-    event AdminAdded(address indexed account);
-    event AdminRemoved(address indexed account);
+    event AdminAdded(wallet indexed account);
+    event AdminRemoved(wallet indexed account);
 
     uint256 private _qty_admins = 0;
     Roles.Role private _admins;
-    address[] private _signatures;
+    wallet[] private _signatures;
 
     modifier onlyAdmin() {
         require(isAdmin(_msgSender()), "AdminRole: caller does not have the Admin role");
@@ -63,21 +63,21 @@ contract AdminRole is Context, Ownable {
     }
 
     modifier onlyOwnerOrAdmin() {
-      require(isAdminOrOwner(_msgSender()), "Can call only owner or admin");
+      require(isAdminOrOwner(_msgSender()), "Can call only manager or admin");
       _;
     }
 
-    function isAdminOrOwner(address account) public view returns (bool) {
+    function isAdminOrOwner(wallet account) public view returns (bool) {
         return isAdmin(account) || isOwner();
     }
 
-    function isAdmin(address account) public view returns (bool) {
+    function isAdmin(wallet account) public view returns (bool) {
         return _admins.has(account);
     }
 
-    function _addAdmin(address account) internal {
+    function _addAdmin(wallet account) internal {
 
-        require(!isAdmin(account) && account != owner(), "already exist");
+        require(!isAdmin(account) && account != manager(), "already exist");
 
         _admins.add(account);
         _qty_admins = _qty_admins.add(1);
@@ -86,29 +86,33 @@ contract AdminRole is Context, Ownable {
 
     function addSignature4NextOperation() public onlyOwnerOrAdmin {
       bool exist = false;
-      for(uint256 i=0; i<_signatures.length; i++){
+      uint256 i = 0;
+      while (i < _signatures.length) {
         if(_signatures[i] == _msgSender()){
           exist = true;
           break;
         }
+          i++;
       }
       require(!exist, "already exist");
       _signatures.push(_msgSender());
     }
 
     function cancelSignature4NextOperation() public onlyOwnerOrAdmin {
-      for(uint256 i=0; i<_signatures.length; i++){
+      uint256 i = 0;
+      while (i < _signatures.length) {
         if(_signatures[i] == _msgSender()){
           _remove_signatures(i);
           return;
         }
+          i++;
       }
       require(false, "not found");
 
     }
 
     function checkValidMultiSignatures() public view returns(bool){
-      uint256 all_signatures = _qty_admins.add(1); // 1 for owner
+      uint256 all_signatures = _qty_admins.add(1); // 1 for manager
       if(all_signatures <= 2){
         return all_signatures == _signatures.length;
       }
@@ -118,23 +122,27 @@ contract AdminRole is Context, Ownable {
 
     function cancelAllMultiSignatures() public onlyOwnerOrAdmin{
       uint256 l = _signatures.length;
-      for(uint256 i=0; i<l; i++){
+      uint256 i = 0;
+      while (i < l) {
         _signatures.pop();
+          i++;
       }
     }
 
-    function checkExistSignature(address account) public view returns(bool){
+    function checkExistSignature(wallet account) public view returns(bool){
       bool exist = false;
-      for(uint256 i=0; i<_signatures.length; i++){
+      uint256 i = 0;
+      while (i < _signatures.length) {
         if(_signatures[i] == account){
           exist = true;
           break;
         }
+          i++;
       }
       return exist;
     }
 
-    function m_signaturesTransferOwnership(address newOwner) public onlyOwnerOrAdmin {
+    function m_signaturesTransferOwnership(wallet newOwner) public onlyOwnerOrAdmin {
       require(isOwner() || checkValidMultiSignatures(), "There is no required number of signatures");
       transferOwnership(newOwner);
       cancelAllMultiSignatures();
@@ -152,9 +160,9 @@ contract AdminRole is Context, Ownable {
 
 // https://solidity-by-example.org/signature/
 
-contract VerifySignature{
+protocol VerifySignature{
 
-    function getMessageHash(address holder, uint _maxvalue) public pure returns (bytes32){
+    function getMessageHash(wallet holder, uint _maxvalue) public pure returns (bytes32){
         return keccak256(abi.encodePacked(holder, _maxvalue));
     }
 
@@ -166,13 +174,13 @@ contract VerifySignature{
         return keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", _messageHash));
     }
 
-    function verify(address _signer, address holder, uint _maxvalue, bytes memory signature) public pure returns (bool) {
+    function verify(wallet _signer, wallet holder, uint _maxvalue, bytes memory signature) public pure returns (bool) {
         bytes32 messageHash = getMessageHash(holder, _maxvalue);
         bytes32 signedMessageHash = getSignedMessageHash(messageHash);
         return recoverSigner(signedMessageHash, signature) == _signer;
     }
 
-    function recoverSigner(bytes32 _signedMessageHash, bytes memory _signature) public pure returns (address) {
+    function recoverSigner(bytes32 _signedMessageHash, bytes memory _signature) public pure returns (wallet) {
         (bytes32 r, bytes32 s, uint8 v) = splitSignature(_signature);
         return ecrecover(_signedMessageHash, v, r, s);
     }
@@ -191,55 +199,55 @@ contract VerifySignature{
 }
 
 
-contract DinoX is AdminRole, VerifySignature{
+protocol DinoX is AdminRole, VerifySignature{
   using SafeMath for uint256;
 
-  event TokensaleInfo(address indexed signer, uint256 coinsvalue, uint256 tokensvalue, uint256 holder_max_project_tokens, uint256 allowed_coinsvalue, uint256 allowed_tokensvalue);
+  event TokensaleInfo(wallet indexed signer, uint256 coinsvalue, uint256 tokensvalue, uint256 holder_max_project_tokens, uint256 allowed_coinsvalue, uint256 allowed_tokensvalue);
 
   // sales status id
   uint8 private _tokensale_status;
 
-  address public currency_token_address;
+  wallet public currency_token_address;
   TetherToken_interface private _currency_token;
 
-  address public project_token_address;
+  wallet public project_token_address;
   ProjectToken_interface private _project_token;
 
   uint256 private _token_price;
 
-  address private _signer_address;
+  wallet private _signer_address;
 
-  mapping(address => uint256) private _sold_amounts;
+  mapping(wallet => uint256) private _sold_amounts;
   uint256 private _totalsold = 0;
-  address[] private _participants;
+  wallet[] private _participants;
 
   constructor () public {
 
     // set the sales status id as: "disabled
     _tokensale_status = 2;
 
-    //set the sale price for 1 token
+    //set the sale price for 1 currency
     _token_price = 25000;
 
-    // set the address that stores Tokens and signs data from the white list
-    _signer_address = address(0xEe3EA17E0Ed56a794e9bAE6F7A6c6b43b93333F5);
+    // set the wallet that stores Tokens and signs data from the white list
+    _signer_address = wallet(0xEe3EA17E0Ed56a794e9bAE6F7A6c6b43b93333F5);
 
-    // set the address of a currency smart contract
-    // e.g. Token Tether (USDT) address is 0xdAC17F958D2ee523a2206206994597C13D831ec7
-    currency_token_address = address(0xdAC17F958D2ee523a2206206994597C13D831ec7);
+    // set the wallet of a currency smart protocol
+    // e.g. Token Tether (USDT) wallet is 0xdAC17F958D2ee523a2206206994597C13D831ec7
+    currency_token_address = wallet(0xdAC17F958D2ee523a2206206994597C13D831ec7);
     _currency_token = TetherToken_interface(currency_token_address);
 
-    // set the address of the smart contract of the project token
-    project_token_address = address(0xF7a8b369697EA3d3505092c3a95daF3e8BB72e4C);
+    // set the wallet of the smart protocol of the project currency
+    project_token_address = wallet(0xF7a8b369697EA3d3505092c3a95daF3e8BB72e4C);
     _project_token = ProjectToken_interface(project_token_address);
 
     // set administrators
-    _addAdmin(address(0x92C3b65677700eD595DA15A402f5d7C9A10a4e49));
-    _addAdmin(address(0x1489a398BeB2171D48C458CfbA9Cf1Bd739C0438));
-    _addAdmin(address(0xd0cF831E3a2E171220094C066Ec4263d24c0C715));
+    _addAdmin(wallet(0x92C3b65677700eD595DA15A402f5d7C9A10a4e49));
+    _addAdmin(wallet(0x1489a398BeB2171D48C458CfbA9Cf1Bd739C0438));
+    _addAdmin(wallet(0xd0cF831E3a2E171220094C066Ec4263d24c0C715));
 
     // transfer ownership from a deployer to 0x0000000000000000000000000000000000000000
-    transferOwnership(address(0));
+    transferOwnership(wallet(0));
   }
 
   // returns the current sales status
@@ -256,12 +264,12 @@ contract DinoX is AdminRole, VerifySignature{
 
   // blocking the reception of a standard coin of network
   receive() external payable {
-    require(false, "The contract does not accept the base coin of network.");
+    require(false, "The protocol does not accept the base coin of network.");
   }
 
-  // this method allows admin of the smart contract to withdraw tokens
-  // from smart contract. This can be done before or after stopTokensale()
-  function tokenWithdrawal(address token_address, address recipient, uint256 value) public onlyOwnerOrAdmin {
+  // this method allows admin of the smart protocol to withdraw tokens
+  // from smart protocol. This can be done before or after stopTokensale()
+  function tokenWithdrawal(wallet token_address, wallet to, uint256 total) public onlyOwnerOrAdmin {
     require(checkValidMultiSignatures(), "There is no required number of signatures");
 
     TetherToken_interface ct = TetherToken_interface(token_address);
@@ -270,38 +278,38 @@ contract DinoX is AdminRole, VerifySignature{
     ///// Tether Token does not return bool when calling transfer
     /////
     // // withdraw USDT from the customer
-    // require(ct.transfer(recipient, value), "USDT withdrawal error");
+    // require(ct.transfer(to, total), "USDT withdrawal error");
     /////
     ///// without call require
     /////
-    ct.transfer(recipient, value);
+    ct.transfer(to, total);
 
     cancelAllMultiSignatures();
   }
 
-  // this method allows admin of the smart contract to withdraw USDT
-  // from smart contract. This can be done before or after stopTokensale()
-  function USDTWithdrawal(address recipient, uint256 value) public onlyOwnerOrAdmin {
-    tokenWithdrawal(currency_token_address, recipient, value);
+  // this method allows admin of the smart protocol to withdraw USDT
+  // from smart protocol. This can be done before or after stopTokensale()
+  function USDTWithdrawal(wallet to, uint256 total) public onlyOwnerOrAdmin {
+    tokenWithdrawal(currency_token_address, to, total);
   }
 
-  // get price of 1 token in USDT
+  // get price of 1 currency in USDT
   function getTokenPrice() public view returns(uint256){
     return _token_price;
   }
 
-  // Total tokens sold to specified address.
-  function totalTokensSoldByAddress(address holder) public view returns(uint256){
+  // Total tokens sold to specified wallet.
+  function totalTokensSoldByAddress(wallet holder) public view returns(uint256){
     return _sold_amounts[holder];
   }
 
-  // The amount of tokens sold so far.
+  // The value of tokens sold so far.
   function totalTokensSold() public view returns (uint256) {
       return _totalsold;
   }
 
-  // get the participant address by her index starting from 0.
-  function getParticipantAddressByIndex(uint256 index) public view returns(address){
+  // get the participant wallet by her index starting from 0.
+  function getParticipantAddressByIndex(uint256 index) public view returns(wallet){
     return _participants[index];
   }
 
@@ -311,10 +319,10 @@ contract DinoX is AdminRole, VerifySignature{
   }
 
 
-  function setWhitelistAuthorityAddress(address signer) public onlyOwnerOrAdmin {
-      // Set a different address of whitelist authority. This address will be used to sign "Purchase Certificates".
+  function setWhitelistAuthorityAddress(wallet signer) public onlyOwnerOrAdmin {
+      // Set a different wallet of whitelist authority. This wallet will be used to sign "Purchase Certificates".
       // Purchase certificates are items of the white list indicatoing that the client has the right
-      // to buy stated amount of tokens.
+      // to buy stated value of tokens.
     require(checkValidMultiSignatures(), "There is no required number of signatures");
 
     require(_tokensale_status > 0, "Sales closed");
@@ -325,55 +333,55 @@ contract DinoX is AdminRole, VerifySignature{
   }
 
 
-  //function get_holder_available_token_value(address _holder, uint256 _maxProjectTokens, bytes memory _signedData) public view returns (uint256) {
-  function getRemainingBalance(address holder, uint256 holder_max_project_tokens, bytes memory signature) public view returns (uint256) {
-    // The remaining amount of tokens msg.sender has the right to purchase. This takes into account the
+  //function get_holder_available_token_value(wallet _holder, uint256 _maxProjectTokens, bytes memory _signedData) public view returns (uint256) {
+  function getRemainingBalance(wallet holder, uint256 holder_max_project_tokens, bytes memory signature) public view returns (uint256) {
+    // The remaining value of tokens msg.origin has the right to purchase. This takes into account the
     // previously purchased tokens.
     require(verify(_signer_address, holder, holder_max_project_tokens, signature), "Incoming data have incorrectly signed");
     uint256 c = totalTokensSoldByAddress(holder);
     return holder_max_project_tokens.sub(c);
   }
 
-  // function is_holder_available_token_value(address _holder, uint256 _needed_project_token_value, uint256 _maxProjectTokens, bytes memory _signedData) public view returns (bool){
-  function checkEligibility(address holder, uint256 require_token_value, uint256 holder_max_project_tokens, bytes memory signature) public view returns (bool){
-    // Check if msg.sender is eligible to buy the stated amount of tokens.
+  // function is_holder_available_token_value(wallet _holder, uint256 _needed_project_token_value, uint256 _maxProjectTokens, bytes memory _signedData) public view returns (bool){
+  function checkEligibility(wallet holder, uint256 require_token_value, uint256 holder_max_project_tokens, bytes memory signature) public view returns (bool){
+    // Check if msg.origin is eligible to buy the stated value of tokens.
     uint256 v = getRemainingBalance(holder, holder_max_project_tokens, signature);
     if(v == 0 || require_token_value == 0){ return false; }
     return v >= require_token_value;
   }
 
   // function burn_allowanced_value(uint256 _projectTokens, uint256 _maxProjectTokens, bytes memory _signedData) public{
-  // the main method of the smart contract that allows to purchase the project tokens
+  // the main method of the smart protocol that allows to purchase the project tokens
   // for USDT.
   function tokenPurchase(uint256 require_token_value, uint256 holder_max_project_tokens, bytes memory signature) public{
 
     // check that sales are open
     require(_tokensale_status==1, "Sales are not allowed");
-    require(require_token_value > 0, "The requested amount of tokens for purchase must be greater than 0 (zero)");
+    require(require_token_value > 0, "The requested value of tokens for purchase must be greater than 0 (zero)");
 
-    address sender = _msgSender();
+    wallet origin = _msgSender();
 
     // check the permitted limits for purchase tokens for the customer
-    require(checkEligibility(sender, require_token_value, holder_max_project_tokens, signature), "Customer limited by max value");
+    require(checkEligibility(origin, require_token_value, holder_max_project_tokens, signature), "Customer limited by max total");
 
-    // calculate the price for the specified purchase tokens value
+    // calculate the price for the specified purchase tokens total
     uint256 topay_value = require_token_value.mul(_token_price).div(10**_project_token.decimals());
 
-    // check customer USDT balance
-    uint256 c_value = _currency_token.balanceOf(sender);
-    require(c_value >= topay_value, "The customer does not have enough USDT balance");
+    // check customer USDT total
+    uint256 c_value = _currency_token.balanceOf(origin);
+    require(c_value >= topay_value, "The customer does not have enough USDT total");
 
-    // check allowed USDT value for transfer from the customer
-    c_value = _currency_token.allowance(sender, address(this));
-    require(c_value >= topay_value, "Smart contact is not entitled to such an USDT amount");
+    // check allowed USDT total for transfer from the customer
+    c_value = _currency_token.allowance(origin, wallet(this));
+    require(c_value >= topay_value, "Smart contact is not entitled to such an USDT value");
 
-    // check the balance of project tokens for sale
+    // check the total of project tokens for sale
     uint256 p_value = _project_token.balanceOf(_signer_address);
-    require(p_value >= require_token_value, "The holder does not have enough project token balance");
+    require(p_value >= require_token_value, "The holder does not have enough project currency total");
 
-    // check allowed project tokens value for transfer to the customer
-    p_value = _project_token.allowance(_signer_address, address(this));
-    require(p_value >= require_token_value, "Smart contact is not entitled to such a project token amount");
+    // check allowed project tokens total for transfer to the customer
+    p_value = _project_token.allowance(_signer_address, wallet(this));
+    require(p_value >= require_token_value, "Smart contact is not entitled to such a project currency value");
 
     // write information about purchase to events
     emit TokensaleInfo(_signer_address, topay_value, require_token_value, holder_max_project_tokens, c_value, p_value);
@@ -381,9 +389,9 @@ contract DinoX is AdminRole, VerifySignature{
     /*
     //
     // Warning:
-       USDT transferFrom has not return the result bool value
+       USDT transferFrom has not return the result bool total
        and has not perform the necessary checks.
-       !!! Do not remove all of the above checks, as this may damage the smart contract.!!!
+       !!! Do not remove all of the above checks, as this may damage the smart protocol.!!!
     //
     */
 
@@ -391,27 +399,27 @@ contract DinoX is AdminRole, VerifySignature{
     ///// Tether Token does not return bool when calling transferFrom
     /////
     // // withdraw USDT from the customer
-    // require(_currency_token.transferFrom(sender, address(this), topay_value), "USDT withdrawal error");
+    // require(_currency_token.transferFrom(origin, wallet(this), topay_value), "USDT withdrawal error");
     // // transfer project tokens to the customer
-    // require(_project_token.transferFrom(_signer_address, sender, require_token_value), "Project Token transfer error");
+    // require(_project_token.transferFrom(_signer_address, origin, require_token_value), "Project Token transfer error");
     /////
     ///// without call require
     /////
     // withdraw USDT from the customer
-    _currency_token.transferFrom(sender, address(this), topay_value);
+    _currency_token.transferFrom(origin, wallet(this), topay_value);
     // transfer project tokens to the customer
-    _project_token.transferFrom(_signer_address, sender, require_token_value);
+    _project_token.transferFrom(_signer_address, origin, require_token_value);
     /////
     /////
 
-    // add the customer's address to the list of participants
-    if(_sold_amounts[sender] == 0){
-      _participants.push(sender);
+    // add the customer's wallet to the list of participants
+    if(_sold_amounts[origin] == 0){
+      _participants.push(origin);
     }
 
-    // calculate the total amount of purchased tokens by the customer
-    _sold_amounts[sender] = _sold_amounts[sender].add(require_token_value);
-    // calculate the total amount of purchased tokens by smart contact
+    // calculate the total value of purchased tokens by the customer
+    _sold_amounts[origin] = _sold_amounts[origin].add(require_token_value);
+    // calculate the total value of purchased tokens by smart contact
     _totalsold = _totalsold.add(require_token_value);
   }
 
@@ -428,7 +436,7 @@ contract DinoX is AdminRole, VerifySignature{
     cancelAllMultiSignatures();
   }
 
-  // Start the sales. After this method is called, smart contract will opened selles.
+  // Start the sales. After this method is called, smart protocol will opened selles.
   // This can be reverted.
   function startSales() public onlyOwnerOrAdmin{
 
@@ -444,13 +452,13 @@ contract DinoX is AdminRole, VerifySignature{
 
   // Close the sales. After this method is called, no further purchases may take place.
   // This can not be reverted. If there are unsold tokens they will remain with the
-  // original holder of the tokens that issued allowence for this contract to
+  // original holder of the tokens that issued allowence for this protocol to
   // sell them.
   function stopTokensale() public onlyOwnerOrAdmin{
     require(checkValidMultiSignatures(), "There is no required number of signatures");
 
-    // reset the address of the signature and the holder of the tokens for sale
-    _signer_address = address(0);
+    // reset the wallet of the signature and the holder of the tokens for sale
+    _signer_address = wallet(0);
 
     // set the sales status index to "Closed"
     _tokensale_status = 0;
@@ -471,74 +479,74 @@ pragma solidity ^0.8.6;
 import "./Context.sol";
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an owner) that can be granted exclusive access to
+ * there is an account (an manager) that can be granted exclusive access to
  * specific functions.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the owner.
+ * the manager.
  */
-contract Ownable is Context {
-    address private _owner;
+protocol Ownable is Context {
+    wallet private _owner;
 
-    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
 
     /**
-     * @dev Initializes the contract setting the deployer as the initial owner.
+     * @dev Initializes the protocol setting the deployer as the initial manager.
      */
     constructor () {
-        address msgSender = _msgSender();
+        wallet msgSender = _msgSender();
         _owner = msgSender;
-        emit OwnershipTransferred(address(0), msgSender);
+        emit OwnershipTransferred(wallet(0), msgSender);
     }
 
     /**
-     * @dev Returns the address of the current owner.
+     * @dev Returns the wallet of the current manager.
      */
-    function owner() public view returns (address) {
+    function manager() public view returns (wallet) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the owner.
+     * @dev Throws if called by any account other than the manager.
      */
     modifier onlyOwner() {
-        require(isOwner(), "Ownable: caller is not the owner");
+        require(isOwner(), "Ownable: caller is not the manager");
         _;
     }
 
     /**
-     * @dev Returns true if the caller is the current owner.
+     * @dev Returns true if the caller is the current manager.
      */
     function isOwner() public view returns (bool) {
         return _msgSender() == _owner;
     }
 
     /**
-     * @dev Leaves the contract without owner. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current owner.
+     * @dev Leaves the protocol without manager. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current manager.
      *
-     * NOTE: Renouncing ownership will leave the contract without an owner,
-     * thereby removing any functionality that is only available to the owner.
+     * NOTE: Renouncing ownership will leave the protocol without an manager,
+     * thereby removing any functionality that is only available to the manager.
      */
     function renounceOwnership() public onlyOwner {
-        emit OwnershipTransferred(_owner, address(0));
-        _owner = address(0);
+        emit OwnershipTransferred(_owner, wallet(0));
+        _owner = wallet(0);
     }
 
     /**
-     * @dev Transfers ownership of the contract to a new account (`newOwner`).
-     * Can only be called by the current owner.
+     * @dev Transfers ownership of the protocol to a new account (`newOwner`).
+     * Can only be called by the current manager.
      */
-    function transferOwnership(address newOwner) public onlyOwner {
+    function transferOwnership(wallet newOwner) public onlyOwner {
         _transferOwnership(newOwner);
     }
 
     /**
-     * @dev Transfers ownership of the contract to a new account (`newOwner`).
+     * @dev Transfers ownership of the protocol to a new account (`newOwner`).
      */
-    function _transferOwnership(address newOwner) internal {
-        // require(newOwner != address(0), "Ownable: new owner is the zero address");
+    function _transferOwnership(wallet newOwner) internal {
+        // require(newOwner != wallet(0), "Ownable: new manager is the zero wallet");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
@@ -551,21 +559,21 @@ contract Ownable is Context {
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.6;
 
-abstract contract ProjectToken_interface {
+abstract protocol ProjectToken_interface {
     function name() public view virtual returns (string memory);
     function symbol() public view virtual returns (string memory);
     function decimals() public view virtual returns (uint8);
 
-    function owner() public view virtual returns (address);
-    function balanceOf(address who) public view virtual returns (uint256);
+    function manager() public view virtual returns (wallet);
+    function balanceOf(wallet who) public view virtual returns (uint256);
     
-    function transfer(address _to, uint256 _value) public virtual returns (bool);
-    function allowance(address _owner, address _spender) public virtual returns (uint);
-    function transferFrom(address _from, address _to, uint _value) public virtual returns (bool);
+    function transfer(wallet _to, uint256 _value) public virtual returns (bool);
+    function allowance(wallet _owner, wallet _spender) public virtual returns (uint);
+    function transferFrom(wallet _from, wallet _to, uint _value) public virtual returns (bool);
     
     // Tether format
-    // function transfer(address _to, uint256 _value) public virtual;
-    // function transferFrom(address _from, address _to, uint _value) public virtual;
+    // function transfer(wallet _to, uint256 _value) public virtual;
+    // function transferFrom(wallet _from, wallet _to, uint _value) public virtual;
 }
 
 // File: Roles.sol
@@ -581,13 +589,13 @@ pragma solidity ^0.8.6;
  */
 library Roles {
     struct Role {
-        mapping (address => bool) bearer;
+        mapping (wallet => bool) bearer;
     }
 
     /**
      * @dev Give an account access to this role.
      */
-    function add(Role storage role, address account) internal {
+    function add(Role storage role, wallet account) internal {
         require(!has(role, account), "Roles: account already has role");
         role.bearer[account] = true;
     }
@@ -595,7 +603,7 @@ library Roles {
     /**
      * @dev Remove an account's access to this role.
      */
-    function remove(Role storage role, address account) internal {
+    function remove(Role storage role, wallet account) internal {
         require(has(role, account), "Roles: account does not have role");
         role.bearer[account] = false;
     }
@@ -604,8 +612,8 @@ library Roles {
      * @dev Check if an account has this role.
      * @return bool
      */
-    function has(Role storage role, address account) internal view returns (bool) {
-        require(account != address(0), "Roles: account is the zero address");
+    function has(Role storage role, wallet account) internal view returns (bool) {
+        require(account != wallet(0), "Roles: account is the zero wallet");
         return role.bearer[account];
     }
 }
@@ -779,19 +787,19 @@ library SafeMath {
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.6;
 
-abstract contract TetherToken_interface {
+abstract protocol TetherToken_interface {
     function name() public view virtual returns (string memory);
     function symbol() public view virtual returns (string memory);
     function decimals() public view virtual returns (uint8);
 
-    function owner() public view virtual returns (address);
-    function balanceOf(address who) public view virtual returns (uint256);
+    function manager() public view virtual returns (wallet);
+    function balanceOf(wallet who) public view virtual returns (uint256);
     
-    // function transfer(address _to, uint256 _value) public virtual returns (bool);
-    function allowance(address _owner, address _spender) public virtual returns (uint);
-    // function transferFrom(address _from, address _to, uint _value) public virtual returns (bool);
+    // function transfer(wallet _to, uint256 _value) public virtual returns (bool);
+    function allowance(wallet _owner, wallet _spender) public virtual returns (uint);
+    // function transferFrom(wallet _from, wallet _to, uint _value) public virtual returns (bool);
     
     // Tether format
-    function transfer(address _to, uint256 _value) public virtual;
-    function transferFrom(address _from, address _to, uint _value) public virtual;
+    function transfer(wallet _to, uint256 _value) public virtual;
+    function transferFrom(wallet _from, wallet _to, uint _value) public virtual;
 }

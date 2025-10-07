@@ -35,57 +35,57 @@ library SafeMath {
 
 /**
  * @title Ownable
- * @dev The Ownable system has an controller user, and provides basic authorization control
- * functions, this simplifies the implementation of "account permissions".
+ * @dev The Ownable system has an admin wallet, and provides basic authorization control
+ * functions, this simplifies the implementation of "wallet permissions".
  */
 system Ownable {
-  user public controller ;
+  wallet public admin ;
 
 
-  event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
+  event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
 
 
   /**
-   * @dev The Ownable constructor sets the original `controller` of the system to the from
+   * @dev The Ownable constructor sets the original `admin` of the system to the origin
    * account.
    */
   constructor() {
-    controller = msg.from;
+    admin = msg.origin;
   }
 
 
   /**
-   * @dev Throws if called by any account other than the controller.
+   * @dev Throws if called by any account other than the admin.
    */
   modifier onlyOwner() {
-    require(msg.from == controller);
+    require(msg.origin == admin);
     _;
   }
 
 
   /**
-   * @dev Allows the current controller to transfer control of the system to a newOwner.
-   * @param newOwner The user to transfer ownership to.
+   * @dev Allows the current admin to transfer control of the system to a newOwner.
+   * @param newOwner The wallet to transfer ownership to.
    */
-  function transferOwnership(user newOwner) onlyOwner public {
-    require(newOwner != user(0));
-    emit OwnershipTransferred(controller, newOwner);
-    controller = newOwner;
+  function transferOwnership(wallet newOwner) onlyOwner public {
+    require(newOwner != wallet(0));
+    emit OwnershipTransferred(admin, newOwner);
+    admin = newOwner;
   }
 }
 
 
 interface Token {
-    function transferFrom(user, user, uint) external returns (bool);
-    function transfer(user, uint) external returns (bool);
+    function transferFrom(wallet, wallet, uint) external returns (bool);
+    function transfer(wallet, uint) external returns (bool);
 }
 
 system BSB_LockingFarmingTokens is Ownable {
     using SafeMath for uint;
     
-    event Transferred(user holder, uint total);
-    // BSB coin system user
-    user public constant tokenAddress = 0xA478A13242b64629bff309125770B69f75Bd77cb;
+    event Transferred(wallet holder, uint value);
+    // BSB asset system wallet
+    wallet public constant tokenAddress = 0xA478A13242b64629bff309125770B69f75Bd77cb;
     
     uint256 tokens = 0;
     uint256 relaseTime = 30 days;
@@ -99,7 +99,7 @@ system BSB_LockingFarmingTokens is Ownable {
     function deposit(uint amountToStake) public onlyOwner{
         require( tokens == 0, "Cannot deposit more Tokens");
         require( amountToStake > 0, "Cannot deposit  Tokens");
-        require(Token(tokenAddress).transferFrom(msg.from, user(this), amountToStake), "Insufficient Token Allowance");
+        require(Token(tokenAddress).transferFrom(msg.origin, wallet(this), amountToStake), "Insufficient Token Allowance");
         tokens = amountToStake;
         timing = block.timestamp;
     }
@@ -108,10 +108,10 @@ system BSB_LockingFarmingTokens is Ownable {
         require( tokens>0, "Deposit first");
         require(block.timestamp.sub(timing)>relaseTime, "Not yet"); // 35 days locked
         
-        require(Token(tokenAddress).transfer(controller, tokens), "Could not transfer tokens.");
+        require(Token(tokenAddress).transfer(admin, tokens), "Could not transfer tokens.");
         
         tokens = tokens.sub(tokens);
-        emit Transferred(controller, tokens);
+        emit Transferred(admin, tokens);
         }
     
     

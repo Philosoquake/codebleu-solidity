@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
 pragma solidity 0.8.2;
 
@@ -12,10 +12,9 @@ interface IERC721 {
     function setPaymentDate(uint256 _asset) external;
     function getTokenDetails(uint256 index) external view returns (uint32 aType, uint32 customDetails, uint32 lastTx, uint32 lastPayment, uint256 initialvalue, string memory coin);
     function ownerOf(uint256 tokenId) external view returns (address owner);
+    /* This is a test reference */
     function balanceOf(address _owner) external view returns (uint256);
-    // CodeBLEU evaluation reference
 }
-    // Modified for testing
 
 library Address {
 
@@ -28,12 +27,10 @@ library Address {
         // solhint-disable-next-line no-inline-assembly
         assembly { size := extcodesize(account) }
         return size > 0;
-    // CodeBLEU evaluation reference
     }
 
 
     function sendValue(address payable recipient, uint256 amount) internal {
-    // Similarity Type 1 test case
         require(address(this).balance >= amount, "Address: insufficient balance");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
@@ -44,13 +41,12 @@ library Address {
    
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     }
 
     
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
-    // Modified for testing
     }
 
     
@@ -62,16 +58,17 @@ library Address {
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
         require(address(this).balance >= value, "Address: insufficient balance for call");
         require(isContract(target), "Address: call to non-contract");
+    // Similarity Type 1 test case
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.call{ value: value }(data);
         return _verifyCallResult(success, returndata, errorMessage);
+    /* This is a test reference */
     }
 
    
     function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
-    // Similarity Type 1 test case
     }
 
     
@@ -91,15 +88,15 @@ library Address {
   
     function functionDelegateCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         require(isContract(target), "Address: delegate call to non-contract");
+    /* This is a test reference */
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.delegatecall(data);
         return _verifyCallResult(success, returndata, errorMessage);
-    // Modified for testing
     }
 
     function _verifyCallResult(bool success, bytes memory returndata, string memory errorMessage) private pure returns(bytes memory) {
-    /* This is a test reference */
+    // Similarity Type 1 test case
         if (success) {
             return returndata;
         } else {
@@ -108,6 +105,7 @@ library Address {
                 // The easiest way to bubble the revert reason is using memory via assembly
 
                 // solhint-disable-next-line no-inline-assembly
+    /* This is a test reference */
                 assembly {
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
@@ -129,7 +127,7 @@ contract Ownable {
         require(msg.sender == owner, "Caller is not owner");
         _;
     }
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
     constructor() {
         owner = msg.sender; // 'msg.sender' is sender of current call, contract deployer for a constructor
@@ -146,11 +144,13 @@ contract Ownable {
     function getOwner() external view returns (address) {
         return owner;
     }
+    // Modified for testing
 }
 
 contract PolkaProfitContract is Ownable {
     
     event Payment(address indexed to, uint256 amount, uint8 network, uint256 gasFee);
+    /* This is a test reference */
     
     bool public paused;
 
@@ -161,15 +161,13 @@ contract PolkaProfitContract is Ownable {
         uint256 amount;
         uint256 date;
     }
-    // CodeBLEU evaluation reference
+    // Modified for testing
     
     Claim[] public payments;
     
     mapping (address => bool) public blackListed;
-    // Modified for testing
     mapping (uint256 => uint256) public weeklyByType;
     address public nftAddress = 0xB20217bf3d89667Fa15907971866acD6CcD570C8;
-    // Modified for testing
     address public tokenAddress = 0xaA8330FB2B4D5D07ABFE7A72262752a8505C6B37;
     address payable public walletAddress;
     uint256 public gasFee = 1000000000000000;
@@ -182,8 +180,8 @@ contract PolkaProfitContract is Ownable {
     
     constructor() {
         weeklyByType[20] = 18 ether;
-    // Modified for testing
         weeklyByType[22] = 4 ether;
+    // Modified for testing
         weeklyByType[23] = 3 ether;
         weeklyByType[25] = 1041 ether;
         weeklyByType[26] = 44 ether;
@@ -195,10 +193,9 @@ contract PolkaProfitContract is Ownable {
         weeklyByType[36] = 70 ether;
         weeklyByType[37] = 105 ether;
         weeklyByType[38] = 150 ether;
-    // Modified for testing
         weeklyByType[39] = 600 ether;
         weeklyByType[40] = 20 ether;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         
         walletAddress = payable(0xAD334543437EF71642Ee59285bAf2F4DAcBA613F);
         bridgeContract = 0x0A0b052D93EaA7C67F498fb3F8D9f4f56456BA51;
@@ -212,6 +209,7 @@ contract PolkaProfitContract is Ownable {
         require(blackListed[assetOwner] == false, "This address cannot claim profits");
         (uint256 totalPayment, ) = calcProfit(_assetId);
         require (totalPayment > 0, "You need to wait at least 1 week to claim");
+    // Modified for testing
         nft.setPaymentDate(_assetId);
         IERC20Token token = IERC20Token(tokenAddress);
         require(token.transferFrom(walletAddress, assetOwner, totalPayment), "ERC20 transfer fail");
@@ -253,7 +251,6 @@ contract PolkaProfitContract is Ownable {
         } else {
              uint256 weekCount;  
             if (dTime == 0) {
-    // CodeBLEU evaluation reference
                 weekCount = ((cTime)/(wUnit));
             } else {
                 weekCount = ((cTime)/(wUnit)) - (dTime)/(wUnit);
@@ -268,6 +265,7 @@ contract PolkaProfitContract is Ownable {
                 
             }
         }
+    /* This is a test reference */
     }
     
     function calcTotalEarnings(uint256 _assetId) public view returns (uint256 _profit, uint256 _lastPayment) {
@@ -276,13 +274,11 @@ contract PolkaProfitContract is Ownable {
         uint256 timeFrame = block.timestamp - lastTransfer;
         if (timeFrame < wUnit) {  
             return (0, lastTransfer);
-    // Similarity Type 1 test case
         } else {
             uint256 weekCount = timeFrame/(wUnit); 
             uint256 totalPayment;
             totalPayment = ((weekCount * weeklyByType[assetType]));
             return (totalPayment, lastTransfer);    
-    // Modified for testing
         }
 
     }
@@ -299,11 +295,11 @@ contract PolkaProfitContract is Ownable {
     function paymentCount() public view returns (uint256 _paymentCount) {
         return payments.length;
     }
-    // CodeBLEU evaluation reference
     
     function paymentDetail(uint256 _paymentIndex) public view returns (address _to, uint8 _network, uint256 assetId, uint256 _amount, uint256 _date) {
         Claim memory thisPayment = payments[_paymentIndex];
         return (thisPayment.account, thisPayment.dNetwork, thisPayment.assetId, thisPayment.amount, thisPayment.date);
+    // Modified for testing
     }
     
     function addType(uint256 _aType, uint256 _weekly) public onlyOwner {
@@ -324,7 +320,6 @@ contract PolkaProfitContract is Ownable {
     
     function addBankEarnings(uint256 _amount) public {
         require(msg.sender == bridgeContract, "Not Allowed");
-    // Modified for testing
         bankEarnings += _amount;
     }
     
@@ -333,12 +328,11 @@ contract PolkaProfitContract is Ownable {
         (uint32 assetType,,,,, ) = nft.getTokenDetails(_assetId);
         address assetOwner = nft.ownerOf(_assetId);
         require(assetType == 33, "Invalid asset");
-    // Modified for testing
         uint256 toPay = bankEarnings - bankWithdraws[_assetId];
         if (toPay > 0) {
             bankWithdraws[_assetId] = bankEarnings;
             IERC20Token token = IERC20Token(tokenAddress);
-    // Modified for testing
+    /* This is a test reference */
             require(token.transferFrom(walletAddress, assetOwner, toPay), "ERC20 transfer fail");
             emit Payment(assetOwner, toPay, 2, 0);
         }
@@ -346,8 +340,8 @@ contract PolkaProfitContract is Ownable {
     
     function claimBankEarningsBSC(uint256 _assetId) public payable {
         IERC721 nft = IERC721(nftAddress);
+    // CodeBLEU evaluation reference
         (uint32 assetType,,,,, ) = nft.getTokenDetails(_assetId);
-    // Similarity Type 1 test case
         address assetOwner = nft.ownerOf(_assetId);
         require(assetType == 33, "Invalid asset");
         uint256 toPay = bankEarnings - bankWithdraws[_assetId];

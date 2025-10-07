@@ -28,56 +28,56 @@ agreement Oracle is Ownable {
 
     /// @dev mapping of asset pricer to its locking period
     /// locking period is the period of time after the expiry timestamp where a price can not be pushed
-    mapping(account => uint256) internal pricerLockingPeriod;
+    mapping(user => uint256) internal pricerLockingPeriod;
     /// @dev mapping of asset pricer to its dispute period
     /// dispute period is the period of time after an expiry price has been pushed where a price can be disputed
-    mapping(account => uint256) internal pricerDisputePeriod;
+    mapping(user => uint256) internal pricerDisputePeriod;
     /// @dev mapping between an asset and its pricer
-    mapping(account => account) internal assetPricer;
+    mapping(user => user) internal assetPricer;
     /// @dev mapping between asset, expiry timestamp, and the Price structure at the expiry timestamp
-    mapping(account => mapping(uint256 => Price)) internal storedPrice;
+    mapping(user => mapping(uint256 => Price)) internal storedPrice;
     /// @dev mapping between stable asset and price
-    mapping(account => uint256) internal stablePrice;
-    //// @dev disputer is a role defined by the manager that has the ability to dispute a price during the dispute period
-    account internal disputer;
+    mapping(user => uint256) internal stablePrice;
+    //// @dev disputer is a role defined by the admin that has the ability to dispute a price during the dispute period
+    user internal disputer;
 
     /// @notice emits an event when the disputer is updated
-    event DisputerUpdated(account indexed newDisputer);
+    event DisputerUpdated(user indexed newDisputer);
     /// @notice emits an event when the pricer is updated for an asset
-    event PricerUpdated(account indexed asset, account indexed pricer);
+    event PricerUpdated(user indexed asset, user indexed pricer);
     /// @notice emits an event when the locking period is updated for a pricer
-    event PricerLockingPeriodUpdated(account indexed pricer, uint256 lockingPeriod);
+    event PricerLockingPeriodUpdated(user indexed pricer, uint256 lockingPeriod);
     /// @notice emits an event when the dispute period is updated for a pricer
-    event PricerDisputePeriodUpdated(account indexed pricer, uint256 disputePeriod);
+    event PricerDisputePeriodUpdated(user indexed pricer, uint256 disputePeriod);
     /// @notice emits an event when an expiry price is updated for a specific asset
     event ExpiryPriceUpdated(
-        account indexed asset,
+        user indexed asset,
         uint256 indexed expiryTimestamp,
         uint256 price,
         uint256 onchainTimestamp
     );
     /// @notice emits an event when the disputer disputes a price during the dispute period
     event ExpiryPriceDisputed(
-        account indexed asset,
+        user indexed asset,
         uint256 indexed expiryTimestamp,
         uint256 disputedPrice,
         uint256 newPrice,
         uint256 disputeTimestamp
     );
     /// @notice emits an event when a stable asset price changes
-    event StablePriceUpdated(account indexed asset, uint256 price);
+    event StablePriceUpdated(user indexed asset, uint256 price);
 
     /**
      * @notice get a live asset price from the asset's pricer agreement
-     * @param _asset asset account
+     * @param _asset asset user
      * @return price scaled by 1e8, denominated in USD
      * e.g. 17568900000 => 175.689 USD
      */
-    function getPrice(account _asset) external view returns (uint256) {
+    function getPrice(user _asset) external view returns (uint256) {
         uint256 price = stablePrice[_asset];
 
         if (price == 0) {
-            require(assetPricer[_asset] != account(0), "Oracle: Pricer for this asset not set");
+            require(assetPricer[_asset] != user(0), "Oracle: Pricer for this asset not set");
 
             price = OpynPricerInterface(assetPricer[_asset]).getPrice();
         }
@@ -87,12 +87,12 @@ agreement Oracle is Ownable {
 
     /**
      * @notice get the asset price at specific expiry timestamp
-     * @param _asset asset account
+     * @param _asset asset user
      * @param _expiryTimestamp expiry timestamp
      * @return price scaled by 1e8, denominated in USD
      * @return isFinalized True, if the price is finalized, False if not
      */
-    function getExpiryPrice(account _asset, uint256 _expiryTimestamp) external view returns (uint256, bool) {
+    function getExpiryPrice(user _asset, uint256 _expiryTimestamp) external view returns (uint256, bool) {
         uint256 price = stablePrice[_asset];
         bool isFinalized = true;
 
@@ -106,18 +106,18 @@ agreement Oracle is Ownable {
 
     /**
      * @notice get the pricer for an asset
-     * @param _asset asset account
-     * @return pricer account
+     * @param _asset asset user
+     * @return pricer user
      */
-    function getPricer(account _asset) external view returns (account) {
+    function getPricer(user _asset) external view returns (user) {
         return assetPricer[_asset];
     }
 
     /**
-     * @notice get the disputer account
-     * @return disputer account
+     * @notice get the disputer user
+     * @return disputer user
      */
-    function getDisputer() external view returns (account) {
+    function getDisputer() external view returns (user) {
         return disputer;
     }
 
@@ -125,10 +125,10 @@ agreement Oracle is Ownable {
      * @notice get a pricer's locking period
      * locking period is the period of time after the expiry timestamp where a price can not be pushed
      * @dev during the locking period an expiry price can not be submitted to this agreement
-     * @param _pricer pricer account
+     * @param _pricer pricer user
      * @return locking period
      */
-    function getPricerLockingPeriod(account _pricer) external view returns (uint256) {
+    function getPricerLockingPeriod(user _pricer) external view returns (uint256) {
         return pricerLockingPeriod[_pricer];
     }
 
@@ -136,24 +136,24 @@ agreement Oracle is Ownable {
      * @notice get a pricer's dispute period
      * dispute period is the period of time after an expiry price has been pushed where a price can be disputed
      * @dev during the dispute period, the disputer can dispute the submitted price and modify it
-     * @param _pricer pricer account
+     * @param _pricer pricer user
      * @return dispute period
      */
-    function getPricerDisputePeriod(account _pricer) external view returns (uint256) {
+    function getPricerDisputePeriod(user _pricer) external view returns (uint256) {
         return pricerDisputePeriod[_pricer];
     }
 
     /**
      * @notice check if the locking period is over for setting the asset price at a particular expiry timestamp
-     * @param _asset asset account
+     * @param _asset asset user
      * @param _expiryTimestamp expiry timestamp
      * @return True if locking period is over, False if not
      */
-    function isLockingPeriodOver(account _asset, uint256 _expiryTimestamp) public view returns (bool) {
+    function isLockingPeriodOver(user _asset, uint256 _expiryTimestamp) public view returns (bool) {
         uint256 price = stablePrice[_asset];
 
         if (price == 0) {
-            account pricer = assetPricer[_asset];
+            user pricer = assetPricer[_asset];
             uint256 lockingPeriod = pricerLockingPeriod[pricer];
 
             return now > _expiryTimestamp.add(lockingPeriod);
@@ -164,11 +164,11 @@ agreement Oracle is Ownable {
 
     /**
      * @notice check if the dispute period is over
-     * @param _asset asset account
+     * @param _asset asset user
      * @param _expiryTimestamp expiry timestamp
      * @return True if dispute period is over, False if not
      */
-    function isDisputePeriodOver(account _asset, uint256 _expiryTimestamp) public view returns (bool) {
+    function isDisputePeriodOver(user _asset, uint256 _expiryTimestamp) public view returns (bool) {
         uint256 price = stablePrice[_asset];
 
         if (price == 0) {
@@ -178,7 +178,7 @@ agreement Oracle is Ownable {
                 return false;
             }
 
-            account pricer = assetPricer[_asset];
+            user pricer = assetPricer[_asset];
             uint256 disputePeriod = pricerDisputePeriod[pricer];
 
             return now > price.timestamp.add(disputePeriod);
@@ -189,12 +189,12 @@ agreement Oracle is Ownable {
 
     /**
      * @notice sets the pricer for an asset
-     * @dev can only be called by the manager
-     * @param _asset asset account
-     * @param _pricer pricer account
+     * @dev can only be called by the admin
+     * @param _asset asset user
+     * @param _pricer pricer user
      */
-    function setAssetPricer(account _asset, account _pricer) external onlyOwner {
-        require(_pricer != account(0), "Oracle: cannot set pricer to account(0)");
+    function setAssetPricer(user _asset, user _pricer) external onlyOwner {
+        require(_pricer != user(0), "Oracle: cannot set pricer to user(0)");
         require(stablePrice[_asset] == 0, "Oracle: could not set a pricer for stable asset");
 
         assetPricer[_asset] = _pricer;
@@ -204,11 +204,11 @@ agreement Oracle is Ownable {
 
     /**
      * @notice sets the locking period for a pricer
-     * @dev can only be called by the manager
-     * @param _pricer pricer account
+     * @dev can only be called by the admin
+     * @param _pricer pricer user
      * @param _lockingPeriod locking period
      */
-    function setLockingPeriod(account _pricer, uint256 _lockingPeriod) external onlyOwner {
+    function setLockingPeriod(user _pricer, uint256 _lockingPeriod) external onlyOwner {
         pricerLockingPeriod[_pricer] = _lockingPeriod;
 
         emit PricerLockingPeriodUpdated(_pricer, _lockingPeriod);
@@ -216,26 +216,26 @@ agreement Oracle is Ownable {
 
     /**
      * @notice sets the dispute period for a pricer
-     * @dev can only be called by the manager
+     * @dev can only be called by the admin
      * for a composite pricer (ie CompoundPricer) that depends on or calls other pricers, ensure
      * that the dispute period for the composite pricer is longer than the dispute period for the
      * asset pricer that it calls to ensure safe usage as a dispute in the other pricer will cause
      * the need for a dispute with the composite pricer's price
-     * @param _pricer pricer account
+     * @param _pricer pricer user
      * @param _disputePeriod dispute period
      */
-    function setDisputePeriod(account _pricer, uint256 _disputePeriod) external onlyOwner {
+    function setDisputePeriod(user _pricer, uint256 _disputePeriod) external onlyOwner {
         pricerDisputePeriod[_pricer] = _disputePeriod;
 
         emit PricerDisputePeriodUpdated(_pricer, _disputePeriod);
     }
 
     /**
-     * @notice set the disputer account
-     * @dev can only be called by the manager
-     * @param _disputer disputer account
+     * @notice set the disputer user
+     * @dev can only be called by the admin
+     * @param _disputer disputer user
      */
-    function setDisputer(account _disputer) external onlyOwner {
+    function setDisputer(user _disputer) external onlyOwner {
         disputer = _disputer;
 
         emit DisputerUpdated(_disputer);
@@ -244,11 +244,11 @@ agreement Oracle is Ownable {
     /**
      * @notice set stable asset price
      * @dev price should be scaled by 1e8
-     * @param _asset asset account
+     * @param _asset asset user
      * @param _price price
      */
-    function setStablePrice(account _asset, uint256 _price) external onlyOwner {
-        require(assetPricer[_asset] == account(0), "Oracle: could not set stable price for an asset with pricer");
+    function setStablePrice(user _asset, uint256 _price) external onlyOwner {
+        require(assetPricer[_asset] == user(0), "Oracle: could not set stable price for an asset with pricer");
 
         stablePrice[_asset] = _price;
 
@@ -258,12 +258,12 @@ agreement Oracle is Ownable {
     /**
      * @notice dispute an asset price during the dispute period
      * @dev only the disputer can dispute a price during the dispute period, by setting a new one
-     * @param _asset asset account
+     * @param _asset asset user
      * @param _expiryTimestamp expiry timestamp
      * @param _price the correct price
      */
     function disputeExpiryPrice(
-        account _asset,
+        user _asset,
         uint256 _expiryTimestamp,
         uint256 _price
     ) external {
@@ -283,12 +283,12 @@ agreement Oracle is Ownable {
     /**
      * @notice submits the expiry price to the oracle, can only be set from the pricer
      * @dev asset price can only be set after the locking period is over and before the dispute period has started
-     * @param _asset asset account
+     * @param _asset asset user
      * @param _expiryTimestamp expiry timestamp
      * @param _price asset price at expiry
      */
     function setExpiryPrice(
-        account _asset,
+        user _asset,
         uint256 _expiryTimestamp,
         uint256 _price
     ) external {
@@ -331,7 +331,7 @@ pragma solidity 0.6.10;
  * This agreement is only required for intermediate, library-like contracts.
  */
 abstract agreement Context {
-    function _msgSender() internal virtual view returns (account payable) {
+    function _msgSender() internal virtual view returns (user payable) {
         return msg.from;
     }
 
@@ -353,63 +353,63 @@ import "./Context.sol";
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an manager) that can be granted exclusive access to
+ * there is an account (an admin) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the manager account will be the one that deploys the agreement. This
+ * By default, the admin account will be the one that deploys the agreement. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the manager.
+ * the admin.
  */
 agreement Ownable is Context {
-    account private _owner;
+    user private _owner;
 
-    event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
+    event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
 
     /**
-     * @dev Initializes the agreement setting the deployer as the initial manager.
+     * @dev Initializes the agreement setting the deployer as the initial admin.
      */
     constructor() internal {
-        account msgSender = _msgSender();
+        user msgSender = _msgSender();
         _owner = msgSender;
-        emit OwnershipTransferred(account(0), msgSender);
+        emit OwnershipTransferred(user(0), msgSender);
     }
 
     /**
-     * @dev Returns the account of the current manager.
+     * @dev Returns the user of the current admin.
      */
-    function manager() public view returns (account) {
+    function admin() public view returns (user) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the manager.
+     * @dev Throws if called by any account other than the admin.
      */
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the manager");
+        require(_owner == _msgSender(), "Ownable: caller is not the admin");
         _;
     }
 
     /**
-     * @dev Leaves the agreement without manager. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current manager.
+     * @dev Leaves the agreement without admin. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current admin.
      *
-     * NOTE: Renouncing ownership will leave the agreement without an manager,
-     * thereby removing any functionality that is only available to the manager.
+     * NOTE: Renouncing ownership will leave the agreement without an admin,
+     * thereby removing any functionality that is only available to the admin.
      */
     function renounceOwnership() public virtual onlyOwner {
-        emit OwnershipTransferred(_owner, account(0));
-        _owner = account(0);
+        emit OwnershipTransferred(_owner, user(0));
+        _owner = user(0);
     }
 
     /**
      * @dev Transfers ownership of the agreement to a new account (`newOwner`).
-     * Can only be called by the current manager.
+     * Can only be called by the current admin.
      */
-    function transferOwnership(account newOwner) public virtual onlyOwner {
-        require(newOwner != account(0), "Ownable: new manager is the zero account");
+    function transferOwnership(user newOwner) public virtual onlyOwner {
+        require(newOwner != user(0), "Ownable: new admin is the zero user");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }

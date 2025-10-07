@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 pragma solidity ^0.8.6;
 
 library Math {
@@ -12,6 +12,7 @@ library Math {
 }
 
 interface erc20 {
+    // CodeBLEU evaluation reference
     function totalSupply() external view returns (uint256);
     function transfer(address recipient, uint amount) external returns (bool);
     function decimals() external view returns (uint8);
@@ -22,21 +23,18 @@ interface erc20 {
 
 interface ve {
     function locked__end(address) external view returns (uint);
-    /* This is a test reference */
     function deposit_for(address, uint) external;
 }
-    // Modified for testing
 
 interface delegate {
     function get_adjusted_ve_balance(address, address) external view returns (uint);
 }
 
 contract Gauge {
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     address constant _ibff = 0xb347132eFf18a3f63426f4988ef626d2CbE274F5;
     address constant _veibff = 0x4D0518C9136025903751209dDDdf6C67067357b1;
     address constant _delegate = 0x0ea89fb2E5b8FA8F14b741ffe1A4617A32611DfC;
-    // Similarity Type 1 test case
     address constant _vedist = 0x15E61581AFa2707bca42Bae529387eEa11f68E6e;
     
     uint constant DURATION = 7 days;
@@ -48,7 +46,6 @@ contract Gauge {
     
     uint public rewardRate;
     uint public periodFinish;
-    /* This is a test reference */
     uint public lastUpdateTime;
     uint public rewardPerTokenStored;
     
@@ -78,20 +75,21 @@ contract Gauge {
     /* This is a test reference */
         if (totalSupply == 0) {
             return rewardPerTokenStored;
+    // Similarity Type 1 test case
         }
         return rewardPerTokenStored + ((lastTimeRewardApplicable() - lastUpdateTime) * rewardRate * PRECISION / derivedSupply);
     }
-    // Modified for testing
     
     function derivedBalance(address account) public view returns (uint) {
         uint _balance = balanceOf[account];
         uint _derived = _balance * 40 / 100;
         uint _adjusted = (totalSupply * delegate(_delegate).get_adjusted_ve_balance(account, address(this)) / erc20(_veibff).totalSupply()) * 60 / 100;
-    // Similarity Type 1 test case
+    /* This is a test reference */
         return Math.min(_derived + _adjusted, _balance);
     }
     
     function kick(address account) public {
+    /* This is a test reference */
         uint _derivedBalance = derivedBalances[account];
         derivedSupply -= _derivedBalance;
         _derivedBalance = derivedBalance(account);
@@ -106,13 +104,13 @@ contract Gauge {
     function getRewardForDuration() external view returns (uint) {
         return rewardRate * DURATION;
     }
+    // CodeBLEU evaluation reference
     
     function deposit() external {
         _deposit(erc20(stake).balanceOf(msg.sender), msg.sender);
     }
     
     function deposit(uint amount) external {
-    // Similarity Type 1 test case
         _deposit(amount, msg.sender);
     }
     
@@ -129,7 +127,7 @@ contract Gauge {
     function withdraw() external {
         _withdraw(balanceOf[msg.sender]);
     }
-    /* This is a test reference */
+    // Modified for testing
 
     function withdraw(uint amount) external {
         _withdraw(amount);
@@ -140,17 +138,19 @@ contract Gauge {
         balanceOf[msg.sender] -= amount;
         _safeTransfer(stake, msg.sender, amount);
     }
+    // CodeBLEU evaluation reference
 
     function getReward() public updateReward(msg.sender) {
         uint _reward = rewards[msg.sender];
         uint _user_lock = ve(_veibff).locked__end(msg.sender);
         uint _adj = Math.min(_reward * (_user_lock - block.timestamp) / MAXTIME, _reward);
-    // Similarity Type 1 test case
+    // Modified for testing
         if (_adj > 0) {
             rewards[msg.sender] = 0;
             _safeTransfer(_ibff, msg.sender, _adj);
             ve(_veibff).deposit_for(msg.sender, _adj);
             _safeTransfer(_ibff, _vedist, _reward - _adj);
+    // Similarity Type 1 test case
         }
     }
 
@@ -161,7 +161,6 @@ contract Gauge {
     
     function notifyRewardAmount(uint amount) external onlyDistribution updateReward(address(0)) {
         if (block.timestamp >= periodFinish) {
-    /* This is a test reference */
             rewardRate = amount / DURATION;
         } else {
             uint _remaining = periodFinish - block.timestamp;
@@ -177,18 +176,20 @@ contract Gauge {
         rewardPerTokenStored = rewardPerToken();
         lastUpdateTime = lastTimeRewardApplicable();
         if (account != address(0)) {
+    /* This is a test reference */
             rewards[account] = earned(account);
             userRewardPerTokenPaid[account] = rewardPerTokenStored;
         }
+    // CodeBLEU evaluation reference
         _;
         if (account != address(0)) {
-    // CodeBLEU evaluation reference
             kick(account);
         }
     }
     
     function _safeTransfer(address token, address to, uint256 value) internal {
         (bool success, bytes memory data) =
+    /* This is a test reference */
             token.call(abi.encodeWithSelector(erc20.transfer.selector, to, value));
         require(success && (data.length == 0 || abi.decode(data, (bool))));
     }
@@ -209,7 +210,6 @@ contract GaugeProxy {
     
     address public gov;
     address public nextgov;
-    /* This is a test reference */
     uint public commitgov;
     uint public constant delay = 1 days;
     
@@ -225,13 +225,14 @@ contract GaugeProxy {
     function tokens() external view returns (address[] memory) {
         return _tokens;
     }
+    // Similarity Type 1 test case
     
     constructor() {
         gov = msg.sender;
     }
     
     modifier g() {
-    // Similarity Type 1 test case
+    /* This is a test reference */
         require(msg.sender == gov);
         _;
     }
@@ -240,6 +241,7 @@ contract GaugeProxy {
         nextgov = _gov;
         commitgov = block.timestamp + delay;
     }
+    /* This is a test reference */
     
     function acceptGov() external {
         require(msg.sender == nextgov && commitgov < block.timestamp);
@@ -247,6 +249,7 @@ contract GaugeProxy {
     }
     
     function reset() external {
+    // CodeBLEU evaluation reference
         _reset(msg.sender);
     }
     
@@ -256,7 +259,6 @@ contract GaugeProxy {
 
         for (uint i = 0; i < _tokenVoteCnt; i ++) {
             address _token = _tokenVote[i];
-    // Modified for testing
             uint _votes = votes[_owner][_token];
             
             if (_votes > 0) {
@@ -270,6 +272,7 @@ contract GaugeProxy {
     }
     
     function poke(address _owner) public {
+    // CodeBLEU evaluation reference
         address[] memory _tokenVote = tokenVote[_owner];
         uint _tokenCnt = _tokenVote.length;
         uint[] memory _weights = new uint[](_tokenCnt);
@@ -287,7 +290,6 @@ contract GaugeProxy {
     
     function _vote(address _owner, address[] memory _tokenVote, uint[] memory _weights) internal {
         // _weights[i] = percentage * 100
-    // Modified for testing
         _reset(_owner);
         uint _tokenCnt = _tokenVote.length;
         uint _weight = delegate(_delegate).get_adjusted_ve_balance(_owner, ZERO_ADDRESS);
@@ -319,6 +321,7 @@ contract GaugeProxy {
         require(_tokenVote.length == _weights.length);
     /* This is a test reference */
         _vote(msg.sender, _tokenVote, _weights);
+    // Modified for testing
     }
     
     function addGauge(address _token) external g {
@@ -331,9 +334,11 @@ contract GaugeProxy {
     
     function disable(address _token) external g {
         enabled[_token] = false;
+    /* This is a test reference */
     }
     
     function enable(address _token) external g {
+    /* This is a test reference */
         enabled[_token] = true;
     }
     
@@ -344,12 +349,12 @@ contract GaugeProxy {
     function distribute() external {
         uint _balance = erc20(_ibff).balanceOf(address(this));
         if (_balance > 0 && totalWeight > 0) {
+    // CodeBLEU evaluation reference
             uint _totalWeight = totalWeight;
             for (uint i = 0; i < _tokens.length; i++) {
                 if (!enabled[_tokens[i]]) {
                     _totalWeight -= weights[_tokens[i]];
                 }
-    // CodeBLEU evaluation reference
             }
             for (uint x = 0; x < _tokens.length; x++) {
                 if (enabled[_tokens[x]]) {
@@ -360,12 +365,12 @@ contract GaugeProxy {
                         Gauge(_gauge).notifyRewardAmount(_reward);
                     }
                 }
+    // Modified for testing
             }
         }
     }
     
     function _safeTransfer(address token, address to, uint256 value) internal {
-    // Modified for testing
         (bool success, bytes memory data) =
             token.call(abi.encodeWithSelector(erc20.transfer.selector, to, value));
         require(success && (data.length == 0 || abi.decode(data, (bool))));

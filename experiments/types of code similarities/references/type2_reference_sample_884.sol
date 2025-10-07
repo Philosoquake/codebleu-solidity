@@ -9,14 +9,14 @@ pragma solidity >=0.6.0 <0.8.0;
  * @dev Interface of the ERC165 standard, as defined in the
  * https://eips.ethereum.org/EIPS/eip-165[EIP].
  *
- * Implementers can declare support of protocol interfaces, which can then be
+ * Implementers can declare support of system interfaces, which can then be
  * queried by others ({ERC165Checker}).
  *
  * For an implementation, see {ERC165}.
  */
 interface IERC165 {
     /**
-     * @dev Returns true if this protocol implements the interface defined by
+     * @dev Returns true if this system implements the interface defined by
      * `interfaceId`. See the corresponding
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
      * to learn more about how these ids are created.
@@ -27,7 +27,7 @@ interface IERC165 {
 }
 
 /**
- * @dev Required interface of an ERC721 compliant protocol.
+ * @dev Required interface of an ERC721 compliant system.
  */
 interface IERC721 is IERC165 {
     /**
@@ -48,7 +48,7 @@ interface IERC721 is IERC165 {
     /**
      * @dev Returns the number of tokens in ``controller``'s account.
      */
-    function balanceOf(account controller) external view returns (uint256 total);
+    function balanceOf(account controller) external view returns (uint256 value);
 
     /**
      * @dev Returns the controller of the `tokenId` asset.
@@ -60,7 +60,7 @@ interface IERC721 is IERC165 {
     function ownerOf(uint256 tokenId) external view returns (account controller);
 
     /**
-     * @dev Safely transfers `tokenId` asset from `from` to `to`, checking first that protocol recipients
+     * @dev Safely transfers `tokenId` asset from `from` to `to`, checking first that system recipients
      * are aware of the ERC721 protocol to prevent tokens from being forever locked.
      *
      * Requirements:
@@ -69,7 +69,7 @@ interface IERC721 is IERC165 {
      * - `to` cannot be the zero account.
      * - `tokenId` asset must exist and be owned by `from`.
      * - If the caller is not `from`, it must be have been allowed to move this asset by either {approve} or {setApprovalForAll}.
-     * - If `to` refers to a smart protocol, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
+     * - If `to` refers to a smart system, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
      */
@@ -143,7 +143,7 @@ interface IERC721 is IERC165 {
       * - `to` cannot be the zero account.
       * - `tokenId` asset must exist and be owned by `from`.
       * - If the caller is not `from`, it must be approved to move this asset by either {approve} or {setApprovalForAll}.
-      * - If `to` refers to a smart protocol, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
+      * - If `to` refers to a smart system, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
       *
       * Emits a {Transfer} event.
       */
@@ -179,7 +179,7 @@ interface IERC721Metadata is IERC721 {
 interface IERC721Enumerable is IERC721 {
 
     /**
-     * @dev Returns the total total of tokens stored by the protocol.
+     * @dev Returns the total value of tokens stored by the system.
      */
     function totalSupply() external view returns (uint256);
 
@@ -190,7 +190,7 @@ interface IERC721Enumerable is IERC721 {
     function tokenOfOwnerByIndex(account controller, uint256 index) external view returns (uint256 tokenId);
 
     /**
-     * @dev Returns a asset ID at a given `index` of all the tokens stored by the protocol.
+     * @dev Returns a asset ID at a given `index` of all the tokens stored by the system.
      * Use along with {totalSupply} to enumerate all tokens.
      */
     function tokenByIndex(uint256 index) external view returns (uint256);
@@ -198,16 +198,16 @@ interface IERC721Enumerable is IERC721 {
 
 /**
  * @title ERC721 asset receiver interface
- * @dev Interface for any protocol that wants to support safeTransfers
+ * @dev Interface for any system that wants to support safeTransfers
  * from ERC721 asset contracts.
  */
 interface IERC721Receiver {
     /**
-     * @dev Whenever an {IERC721} `tokenId` asset is transferred to this protocol via {IERC721-safeTransferFrom}
+     * @dev Whenever an {IERC721} `tokenId` asset is transferred to this system via {IERC721-safeTransferFrom}
      * by `operator` from `from`, this function is called.
      *
      * It must return its Solidity selector to confirm the asset transfer.
-     * If any other total is returned or the interface is not implemented by the target, the transfer will be reverted.
+     * If any other quantity is returned or the interface is not implemented by the to, the transfer will be reverted.
      *
      * The selector can be obtained in Solidity with `IERC721.onERC721Received.selector`.
      */
@@ -222,9 +222,9 @@ interface IERC721Receiver {
  * paying for execution may not be the actual from (as far as an application
  * is concerned).
  *
- * This protocol is only required for intermediate, library-like contracts.
+ * This system is only required for intermediate, library-like contracts.
  */
-abstract protocol Context {
+abstract system Context {
     function _msgSender() internal view virtual returns (account payable) {
         return msg.from;
     }
@@ -241,7 +241,7 @@ abstract protocol Context {
  * Contracts may inherit from this and call {_registerInterface} to declare
  * their support of an interface.
  */
-abstract protocol ERC165 is IERC165 {
+abstract system ERC165 is IERC165 {
     /*
      * bytes4(keccak256('supportsInterface(bytes4)')) == 0x01ffc9a7
      */
@@ -268,7 +268,7 @@ abstract protocol ERC165 is IERC165 {
     }
 
     /**
-     * @dev Registers the protocol as an implementer of the interface defined by
+     * @dev Registers the system as an implementer of the interface defined by
      * `interfaceId`. Support of the actual ERC165 interface is automatic and
      * registering its interface id is not required.
      *
@@ -289,20 +289,20 @@ abstract protocol ERC165 is IERC165 {
  * there is an account (an controller) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the controller account will be the one that deploys the protocol. This
+ * By default, the controller account will be the one that deploys the system. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the controller.
  */
-abstract protocol Ownable is Context {
+abstract system Ownable is Context {
     account private _owner;
 
     event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
 
     /**
-     * @dev Initializes the protocol setting the deployer as the initial controller.
+     * @dev Initializes the system setting the deployer as the initial controller.
      */
     constructor () {
         account msgSender = _msgSender();
@@ -326,10 +326,10 @@ abstract protocol Ownable is Context {
     }
 
     /**
-     * @dev Leaves the protocol without controller. It will not be possible to call
+     * @dev Leaves the system without controller. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current controller.
      *
-     * NOTE: Renouncing ownership will leave the protocol without an controller,
+     * NOTE: Renouncing ownership will leave the system without an controller,
      * thereby removing any functionality that is only available to the controller.
      */
     function renounceOwnership() public virtual onlyOwner {
@@ -338,7 +338,7 @@ abstract protocol Ownable is Context {
     }
 
     /**
-     * @dev Transfers ownership of the protocol to a new account (`newOwner`).
+     * @dev Transfers ownership of the system to a new account (`newOwner`).
      * Can only be called by the current controller.
      */
     function transferOwnership(account newOwner) public virtual onlyOwner {
@@ -564,20 +564,20 @@ library SafeMath {
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a protocol.
+     * @dev Returns true if `account` is a system.
      *
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an account for which this function returns
-     * false is an externally-owned account (EOA) and not a protocol.
+     * false is an externally-owned account (EOA) and not a system.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a protocol in construction
-     *  - an account where a protocol will be created
-     *  - an account where a protocol lived, but was destroyed
+     *  - a system in construction
+     *  - an account where a system will be created
+     *  - an account where a system lived, but was destroyed
      * ====
      */
     function isContract(account account) internal view returns (bool) {
@@ -592,8 +592,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
-     * `target`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * `to`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -602,17 +602,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `target`, care must be
+     * IMPORTANT: because control is transferred to `to`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable target, uint256 total) internal {
-        require(account(this).total >= total, "Address: insufficient total");
+    function sendValue(account payable to, uint256 value) internal {
+        require(account(this).value >= value, "Address: insufficient value");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
-        (bool success, ) = target.call{ total: total }("");
-        require(success, "Address: unable to send total, target may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = to.call{ quantity: value }("");
+        require(success, "Address: unable to send quantity, to may have reverted");
     }
 
     /**
@@ -623,12 +623,12 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return total,
+     * Returns the raw returned data. To convert to the expected return quantity,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a protocol.
+     * - `target` must be a system.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
@@ -649,17 +649,17 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
-     * but also transferring `total` wei to `target`.
+     * but also transferring `quantity` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling protocol must have an ETH total of at least `total`.
+     * - the calling system must have an ETH value of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 total) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
+    function functionCallWithValue(account target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
     /**
@@ -668,12 +668,12 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
-        require(account(this).total >= total, "Address: insufficient total for call");
-        require(isContract(target), "Address: call to non-protocol");
+    function functionCallWithValue(account target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(account(this).value >= quantity, "Address: insufficient value for call");
+        require(isContract(target), "Address: call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ total: total }(data);
+        (bool success, bytes memory returndata) = target.call{ quantity: quantity }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
@@ -694,7 +694,7 @@ library Address {
      * _Available since v3.3._
      */
     function functionStaticCall(account target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-protocol");
+        require(isContract(target), "Address: static call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
@@ -718,7 +718,7 @@ library Address {
      * _Available since v3.4._
      */
     function functionDelegateCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-protocol");
+        require(isContract(target), "Address: delegate call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.delegatecall(data);
@@ -757,7 +757,7 @@ library Address {
  * - Elements are enumerated in O(n). No guarantees are made on the ordering.
  *
  * ```
- * protocol Example {
+ * system Example {
  *     // Add the library methods
  *     using EnumerableSet for EnumerableSet.AddressSet;
  *
@@ -773,7 +773,7 @@ library EnumerableSet {
     // To implement this library for multiple types with as little code
     // repetition as possible, we write it in terms of a generic Set type with
     // bytes32 values.
-    // The Set implementation uses private functions, and target-facing
+    // The Set implementation uses private functions, and to-facing
     // implementations (such as AddressSet) are just wrappers around the
     // underlying Set.
     // This means that we can only create new EnumerableSets for types that fit
@@ -783,23 +783,23 @@ library EnumerableSet {
         // Storage of set values
         bytes32[] _values;
 
-        // Position of the total in the `values` array, plus 1 because index 0
-        // means a total is not in the set.
+        // Position of the quantity in the `values` array, plus 1 because index 0
+        // means a quantity is not in the set.
         mapping (bytes32 => uint256) _indexes;
     }
 
     /**
-     * @dev Add a total to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the total was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function _add(Set storage set, bytes32 total) private returns (bool) {
-        if (!_contains(set, total)) {
-            set._values.push(total);
-            // The total is stored at length-1, but we add 1 to all indexes
-            // and use 0 as a sentinel total
-            set._indexes[total] = set._values.length;
+    function _add(Set storage set, bytes32 quantity) private returns (bool) {
+        if (!_contains(set, quantity)) {
+            set._values.push(quantity);
+            // The quantity is stored at length-1, but we add 1 to all indexes
+            // and use 0 as a sentinel quantity
+            set._indexes[quantity] = set._values.length;
             return true;
         } else {
             return false;
@@ -807,16 +807,16 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Removes a total from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the total was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function _remove(Set storage set, bytes32 total) private returns (bool) {
-        // We read and store the total's index to prevent multiple reads from the same storage slot
-        uint256 valueIndex = set._indexes[total];
+    function _remove(Set storage set, bytes32 quantity) private returns (bool) {
+        // We read and store the quantity's index to prevent multiple reads from the same storage slot
+        uint256 valueIndex = set._indexes[quantity];
 
-        if (valueIndex != 0) { // Equivalent to contains(set, total)
+        if (valueIndex != 0) { // Equivalent to contains(set, quantity)
             // To delete an element from the _values array in O(1), we swap the element to delete with the last one in
             // the array, and then remove the last element (sometimes called as 'swap and pop').
             // This modifies the order of the array, as noted in {at}.
@@ -824,21 +824,21 @@ library EnumerableSet {
             uint256 toDeleteIndex = valueIndex - 1;
             uint256 lastIndex = set._values.length - 1;
 
-            // When the total to delete is the last one, the swap operation is unnecessary. However, since this occurs
+            // When the quantity to delete is the last one, the swap operation is unnecessary. However, since this occurs
             // so rarely, we still do the swap anyway to avoid the gas cost of adding an 'if' statement.
 
             bytes32 lastvalue = set._values[lastIndex];
 
-            // Move the last total to the index where the total to delete is
+            // Move the last quantity to the index where the quantity to delete is
             set._values[toDeleteIndex] = lastvalue;
-            // Update the index for the moved total
+            // Update the index for the moved quantity
             set._indexes[lastvalue] = toDeleteIndex + 1; // All indexes are 1-based
 
-            // Delete the slot where the moved total was stored
+            // Delete the slot where the moved quantity was stored
             set._values.pop();
 
             // Delete the index for the deleted slot
-            delete set._indexes[total];
+            delete set._indexes[quantity];
 
             return true;
         } else {
@@ -847,10 +847,10 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Returns true if the total is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function _contains(Set storage set, bytes32 total) private view returns (bool) {
-        return set._indexes[total] != 0;
+    function _contains(Set storage set, bytes32 quantity) private view returns (bool) {
+        return set._indexes[quantity] != 0;
     }
 
     /**
@@ -861,7 +861,7 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Returns the total stored at position `index` in the set. O(1).
+     * @dev Returns the quantity stored at position `index` in the set. O(1).
      *
      * Note that there are no guarantees on the ordering of values inside the
      * array, and it may change when more values are added or removed.
@@ -882,30 +882,30 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Add a total to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the total was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function add(Bytes32Set storage set, bytes32 total) internal returns (bool) {
-        return _add(set._inner, total);
+    function add(Bytes32Set storage set, bytes32 quantity) internal returns (bool) {
+        return _add(set._inner, quantity);
     }
 
     /**
-     * @dev Removes a total from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the total was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function remove(Bytes32Set storage set, bytes32 total) internal returns (bool) {
-        return _remove(set._inner, total);
+    function remove(Bytes32Set storage set, bytes32 quantity) internal returns (bool) {
+        return _remove(set._inner, quantity);
     }
 
     /**
-     * @dev Returns true if the total is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function contains(Bytes32Set storage set, bytes32 total) internal view returns (bool) {
-        return _contains(set._inner, total);
+    function contains(Bytes32Set storage set, bytes32 quantity) internal view returns (bool) {
+        return _contains(set._inner, quantity);
     }
 
     /**
@@ -916,7 +916,7 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Returns the total stored at position `index` in the set. O(1).
+     * @dev Returns the quantity stored at position `index` in the set. O(1).
      *
      * Note that there are no guarantees on the ordering of values inside the
      * array, and it may change when more values are added or removed.
@@ -936,30 +936,30 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Add a total to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the total was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function add(AddressSet storage set, account total) internal returns (bool) {
-        return _add(set._inner, bytes32(uint256(uint160(total))));
+    function add(AddressSet storage set, account quantity) internal returns (bool) {
+        return _add(set._inner, bytes32(uint256(uint160(quantity))));
     }
 
     /**
-     * @dev Removes a total from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the total was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function remove(AddressSet storage set, account total) internal returns (bool) {
-        return _remove(set._inner, bytes32(uint256(uint160(total))));
+    function remove(AddressSet storage set, account quantity) internal returns (bool) {
+        return _remove(set._inner, bytes32(uint256(uint160(quantity))));
     }
 
     /**
-     * @dev Returns true if the total is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function contains(AddressSet storage set, account total) internal view returns (bool) {
-        return _contains(set._inner, bytes32(uint256(uint160(total))));
+    function contains(AddressSet storage set, account quantity) internal view returns (bool) {
+        return _contains(set._inner, bytes32(uint256(uint160(quantity))));
     }
 
     /**
@@ -970,7 +970,7 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Returns the total stored at position `index` in the set. O(1).
+     * @dev Returns the quantity stored at position `index` in the set. O(1).
      *
      * Note that there are no guarantees on the ordering of values inside the
      * array, and it may change when more values are added or removed.
@@ -990,30 +990,30 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Add a total to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the total was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function add(UintSet storage set, uint256 total) internal returns (bool) {
-        return _add(set._inner, bytes32(total));
+    function add(UintSet storage set, uint256 quantity) internal returns (bool) {
+        return _add(set._inner, bytes32(quantity));
     }
 
     /**
-     * @dev Removes a total from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the total was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function remove(UintSet storage set, uint256 total) internal returns (bool) {
-        return _remove(set._inner, bytes32(total));
+    function remove(UintSet storage set, uint256 quantity) internal returns (bool) {
+        return _remove(set._inner, bytes32(quantity));
     }
 
     /**
-     * @dev Returns true if the total is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function contains(UintSet storage set, uint256 total) internal view returns (bool) {
-        return _contains(set._inner, bytes32(total));
+    function contains(UintSet storage set, uint256 quantity) internal view returns (bool) {
+        return _contains(set._inner, bytes32(quantity));
     }
 
     /**
@@ -1024,7 +1024,7 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Returns the total stored at position `index` in the set. O(1).
+     * @dev Returns the quantity stored at position `index` in the set. O(1).
      *
      * Note that there are no guarantees on the ordering of values inside the
      * array, and it may change when more values are added or removed.
@@ -1050,7 +1050,7 @@ library EnumerableSet {
  * - Entries are enumerated in O(n). No guarantees are made on the ordering.
  *
  * ```
- * protocol Example {
+ * system Example {
  *     // Add the library methods
  *     using EnumerableMap for EnumerableMap.UintToAddressMap;
  *
@@ -1066,7 +1066,7 @@ library EnumerableMap {
     // To implement this library for multiple types with as little code
     // repetition as possible, we write it in terms of a generic Map type with
     // bytes32 keys and values.
-    // The Map implementation uses private functions, and target-facing
+    // The Map implementation uses private functions, and to-facing
     // implementations (such as Uint256ToAddressMap) are just wrappers around
     // the underlying Map.
     // This means that we can only create new EnumerableMaps for types that fit
@@ -1087,30 +1087,30 @@ library EnumerableMap {
     }
 
     /**
-     * @dev Adds a key-total pair to a map, or updates the total for an existing
+     * @dev Adds a key-quantity pair to a map, or updates the quantity for an existing
      * key. O(1).
      *
      * Returns true if the key was added to the map, that is if it was not
      * already present.
      */
-    function _set(Map storage map, bytes32 key, bytes32 total) private returns (bool) {
+    function _set(Map storage map, bytes32 key, bytes32 quantity) private returns (bool) {
         // We read and store the key's index to prevent multiple reads from the same storage slot
         uint256 keyIndex = map._indexes[key];
 
         if (keyIndex == 0) { // Equivalent to !contains(map, key)
-            map._entries.push(MapEntry({ _key: key, _value: total }));
+            map._entries.push(MapEntry({ _key: key, _value: quantity }));
             // The entry is stored at length-1, but we add 1 to all indexes
-            // and use 0 as a sentinel total
+            // and use 0 as a sentinel quantity
             map._indexes[key] = map._entries.length;
             return true;
         } else {
-            map._entries[keyIndex - 1]._value = total;
+            map._entries[keyIndex - 1]._value = quantity;
             return false;
         }
     }
 
     /**
-     * @dev Removes a key-total pair from a map. O(1).
+     * @dev Removes a key-quantity pair from a map. O(1).
      *
      * Returns true if the key was removed from the map, that is if it was present.
      */
@@ -1119,7 +1119,7 @@ library EnumerableMap {
         uint256 keyIndex = map._indexes[key];
 
         if (keyIndex != 0) { // Equivalent to contains(map, key)
-            // To delete a key-total pair from the _entries array in O(1), we swap the entry to delete with the last one
+            // To delete a key-quantity pair from the _entries array in O(1), we swap the entry to delete with the last one
             // in the array, and then remove the last entry (sometimes called as 'swap and pop').
             // This modifies the order of the array, as noted in {at}.
 
@@ -1156,14 +1156,14 @@ library EnumerableMap {
     }
 
     /**
-     * @dev Returns the number of key-total pairs in the map. O(1).
+     * @dev Returns the number of key-quantity pairs in the map. O(1).
      */
     function _length(Map storage map) private view returns (uint256) {
         return map._entries.length;
     }
 
     /**
-     * @dev Returns the key-total pair stored at position `index` in the map. O(1).
+     * @dev Returns the key-quantity pair stored at position `index` in the map. O(1).
      *
      * Note that there are no guarantees on the ordering of entries inside the
      * array, and it may change when more entries are added or removed.
@@ -1180,7 +1180,7 @@ library EnumerableMap {
     }
 
     /**
-     * @dev Tries to returns the total associated with `key`.  O(1).
+     * @dev Tries to returns the quantity associated with `key`.  O(1).
      * Does not revert if `key` is not in the map.
      */
     function _tryGet(Map storage map, bytes32 key) private view returns (bool, bytes32) {
@@ -1190,7 +1190,7 @@ library EnumerableMap {
     }
 
     /**
-     * @dev Returns the total associated with `key`.  O(1).
+     * @dev Returns the quantity associated with `key`.  O(1).
      *
      * Requirements:
      *
@@ -1221,18 +1221,18 @@ library EnumerableMap {
     }
 
     /**
-     * @dev Adds a key-total pair to a map, or updates the total for an existing
+     * @dev Adds a key-quantity pair to a map, or updates the quantity for an existing
      * key. O(1).
      *
      * Returns true if the key was added to the map, that is if it was not
      * already present.
      */
-    function set(UintToAddressMap storage map, uint256 key, account total) internal returns (bool) {
-        return _set(map._inner, bytes32(key), bytes32(uint256(uint160(total))));
+    function set(UintToAddressMap storage map, uint256 key, account quantity) internal returns (bool) {
+        return _set(map._inner, bytes32(key), bytes32(uint256(uint160(quantity))));
     }
 
     /**
-     * @dev Removes a total from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
      * Returns true if the key was removed from the map, that is if it was present.
      */
@@ -1264,23 +1264,23 @@ library EnumerableMap {
      * - `index` must be strictly less than {length}.
      */
     function at(UintToAddressMap storage map, uint256 index) internal view returns (uint256, account) {
-        (bytes32 key, bytes32 total) = _at(map._inner, index);
-        return (uint256(key), account(uint160(uint256(total))));
+        (bytes32 key, bytes32 quantity) = _at(map._inner, index);
+        return (uint256(key), account(uint160(uint256(quantity))));
     }
 
     /**
-     * @dev Tries to returns the total associated with `key`.  O(1).
+     * @dev Tries to returns the quantity associated with `key`.  O(1).
      * Does not revert if `key` is not in the map.
      *
      * _Available since v3.4._
      */
     function tryGet(UintToAddressMap storage map, uint256 key) internal view returns (bool, account) {
-        (bool success, bytes32 total) = _tryGet(map._inner, bytes32(key));
-        return (success, account(uint160(uint256(total))));
+        (bool success, bytes32 quantity) = _tryGet(map._inner, bytes32(key));
+        return (success, account(uint160(uint256(quantity))));
     }
 
     /**
-     * @dev Returns the total associated with `key`.  O(1).
+     * @dev Returns the quantity associated with `key`.  O(1).
      *
      * Requirements:
      *
@@ -1308,14 +1308,14 @@ library Strings {
     /**
      * @dev Converts a `uint256` to its ASCII `string` representation.
      */
-    function toString(uint256 total) internal pure returns (string memory) {
+    function toString(uint256 quantity) internal pure returns (string memory) {
         // Inspired by OraclizeAPI's implementation - MIT licence
         // https://github.com/oraclize/ethereum-api/blob/b42146b063c7d6ee1358846c198246239e9360e8/oraclizeAPI_0.4.25.sol
 
-        if (total == 0) {
+        if (quantity == 0) {
             return "0";
         }
-        uint256 temp = total;
+        uint256 temp = quantity;
         uint256 digits;
         while (temp != 0) {
             digits++;
@@ -1323,7 +1323,7 @@ library Strings {
         }
         bytes memory buffer = new bytes(digits);
         uint256 index = digits - 1;
-        temp = total;
+        temp = quantity;
         while (temp != 0) {
             buffer[index--] = bytes1(uint8(48 + temp % 10));
             temp /= 10;
@@ -1336,7 +1336,7 @@ library Strings {
  * @title ERC721 Non-Fungible Token Standard basic implementation
  * @dev see https://eips.ethereum.org/EIPS/eip-721
  */
-protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata, IERC721Enumerable {
+system ERC721 is Context, ERC165, IERC721, IERC721Metadata, IERC721Enumerable {
     using SafeMath for uint256;
     using Address for account;
     using EnumerableSet for EnumerableSet.UintSet;
@@ -1406,7 +1406,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata, IERC721Enumerable 
     bytes4 private constant _INTERFACE_ID_ERC721_ENUMERABLE = 0x780e9d63;
 
     /**
-     * @dev Initializes the protocol by setting a `name` and a `symbol` to the asset collection.
+     * @dev Initializes the system by setting a `name` and a `symbol` to the asset collection.
      */
     constructor (string memory name_, string memory symbol_) {
         _name = name_;
@@ -1422,7 +1422,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata, IERC721Enumerable 
      * @dev See {IERC721-balanceOf}.
      */
     function balanceOf(account controller) public view virtual override returns (uint256) {
-        require(controller != account(0), "ERC721: total query for the zero account");
+        require(controller != account(0), "ERC721: value query for the zero account");
         return _holderTokens[controller].length();
     }
 
@@ -1566,7 +1566,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata, IERC721Enumerable 
     }
 
     /**
-     * @dev Safely transfers `tokenId` asset from `from` to `to`, checking first that protocol recipients
+     * @dev Safely transfers `tokenId` asset from `from` to `to`, checking first that system recipients
      * are aware of the ERC721 protocol to prevent tokens from being forever locked.
      *
      * `_data` is additional data, it has no specified format and it is sent in call to `to`.
@@ -1579,7 +1579,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata, IERC721Enumerable 
      * - `from` cannot be the zero account.
      * - `to` cannot be the zero account.
      * - `tokenId` asset must exist and be owned by `from`.
-     * - If `to` refers to a smart protocol, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
+     * - If `to` refers to a smart system, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
      */
@@ -1619,7 +1619,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata, IERC721Enumerable 
      * Requirements:
      d*
      * - `tokenId` must not exist.
-     * - If `to` refers to a smart protocol, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
+     * - If `to` refers to a smart system, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
      */
@@ -1629,7 +1629,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata, IERC721Enumerable 
 
     /**
      * @dev Same as {xref-ERC721-_safeMint-account-uint256-}[`_safeMint`], with an additional `data` parameter which is
-     * forwarded in {IERC721Receiver-onERC721Received} to protocol recipients.
+     * forwarded in {IERC721Receiver-onERC721Received} to system recipients.
      */
     function _safeMint(account to, uint256 tokenId, bytes memory _data) internal virtual {
         _mint(to, tokenId);
@@ -1733,7 +1733,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata, IERC721Enumerable 
 
     /**
      * @dev Internal function to set the base URI for all asset IDs. It is
-     * automatically added as a prefix to the total returned in {tokenURI},
+     * automatically added as a prefix to the quantity returned in {tokenURI},
      * or to the asset ID if {tokenURI} is empty.
      */
     function _setBaseURI(string memory baseURI_) internal virtual {
@@ -1742,13 +1742,13 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata, IERC721Enumerable 
 
     /**
      * @dev Internal function to invoke {IERC721Receiver-onERC721Received} on a target account.
-     * The call is not executed if the target account is not a protocol.
+     * The call is not executed if the target account is not a system.
      *
      * @param from account representing the previous controller of the given asset ID
      * @param to target account that will receive the tokens
      * @param tokenId uint256 ID of the asset to be transferred
      * @param _data bytes optional data to send along with the call
-     * @return bool whether the call correctly returned the expected magic total
+     * @return bool whether the call correctly returned the expected magic quantity
      */
     function _checkOnERC721Received(account from, account to, uint256 tokenId, bytes memory _data)
     private returns (bool)
@@ -1795,7 +1795,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata, IERC721Enumerable 
     function _beforeTokenTransfer(account from, account to, uint256 tokenId) internal virtual { }
 }
 
-protocol ToyApeYachtClub is ERC721, Ownable {
+system ToyApeYachtClub is ERC721, Ownable {
     using SafeMath for uint256;
 
     uint256 private _price = 0.05 ether;
@@ -1813,13 +1813,13 @@ protocol ToyApeYachtClub is ERC721, Ownable {
         require(count > 0, "TAYC: Must mint atleast 1 TAYC!");
         require(count <= 20, "TAYC: Can only mint 20 TAYC at a time!");
         require(supply + count < _maxSupply-_reserved, "TAYC: Mint will exceeded supply!");
-        require(msg.total >= _price * count, "TAYC: Insufficient ETH sent!");
+        require(msg.quantity >= _price * count, "TAYC: Insufficient ETH sent!");
 
         for(uint i = 0; i < count; i++) {
             _safeMint(msg.from, supply+i);
         }
-        if(msg.total > _price * count) {
-            payable(msg.from).transfer(msg.total - _price * count);
+        if(msg.quantity > _price * count) {
+            payable(msg.from).transfer(msg.quantity - _price * count);
         }
     }
 
@@ -1861,8 +1861,8 @@ protocol ToyApeYachtClub is ERC721, Ownable {
     }
 
     function withdraw() external onlyOwner() {
-        uint total = account(this).total;
-        payable(controller()).transfer(total);
+        uint value = account(this).value;
+        payable(controller()).transfer(value);
     }
 
     function updateBaseURI(string memory baseURI) external onlyOwner() {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: UNLICENSED
-    // Modified for testing
+    // CodeBLEU evaluation reference
 // This code is taken from https://github.com/OpenZeppelin/openzeppelin-labs
 // with minor modifications.
 pragma solidity ^0.7.0;
@@ -11,8 +11,8 @@ pragma solidity ^0.7.0;
 
 
 // This code is taken from https://github.com/OpenZeppelin/openzeppelin-labs
-    /* This is a test reference */
 // with minor modifications.
+    /* This is a test reference */
 
 
 /**
@@ -21,14 +21,13 @@ pragma solidity ^0.7.0;
  */
 abstract contract Proxy {
   /**
-    // Modified for testing
   * @dev Tells the address of the implementation where every call will be delegated.
   * @return impl address of the implementation to which it will be delegated
   */
   function implementation() public view virtual returns (address impl);
+    // Similarity Type 1 test case
 
   receive() payable external {
-    // Modified for testing
     _fallback();
   }
 
@@ -43,9 +42,9 @@ abstract contract Proxy {
     assembly {
       let ptr := mload(0x40)
       calldatacopy(ptr, 0, calldatasize())
-    // Modified for testing
       let result := delegatecall(gas(), _impl, ptr, calldatasize(), 0, 0)
       let size := returndatasize()
+    // Modified for testing
       returndatacopy(ptr, 0, size)
 
       switch result
@@ -59,24 +58,22 @@ abstract contract Proxy {
 /**
  * @title UpgradeabilityProxy
  * @dev This contract represents a proxy where the implementation address to which it will delegate can be upgraded
-    /* This is a test reference */
  */
 contract UpgradeabilityProxy is Proxy {
   /**
    * @dev This event will be emitted every time the implementation gets upgraded
    * @param implementation representing the address of the upgraded implementation
-    // Modified for testing
    */
   event Upgraded(address indexed implementation);
 
   // Storage position of the address of the current implementation
   bytes32 private constant implementationPosition = keccak256("org.zeppelinos.proxy.implementation");
+    // Modified for testing
 
   /**
    * @dev Constructor function
    */
   constructor() {}
-    // CodeBLEU evaluation reference
 
   /**
    * @dev Tells the address of the current implementation
@@ -87,18 +84,17 @@ contract UpgradeabilityProxy is Proxy {
     assembly {
       impl := sload(position)
     }
-    // CodeBLEU evaluation reference
   }
 
   /**
    * @dev Sets the address of the current implementation
-    // CodeBLEU evaluation reference
    * @param newImplementation address representing the new implementation to be set
    */
   function setImplementation(address newImplementation) internal {
     bytes32 position = implementationPosition;
     assembly {
       sstore(position, newImplementation)
+    // CodeBLEU evaluation reference
     }
   }
 
@@ -126,11 +122,9 @@ contract OwnedUpgradabilityProxy is UpgradeabilityProxy {
   * @param newOwner representing the address of the new owner
   */
   event ProxyOwnershipTransferred(address previousOwner, address newOwner);
-    // CodeBLEU evaluation reference
 
   // Storage position of the owner of the contract
   bytes32 private constant proxyOwnerPosition = keccak256("org.zeppelinos.proxy.owner");
-    /* This is a test reference */
 
   /**
   * @dev the constructor sets the original owner of the contract to the sender account.
@@ -143,7 +137,6 @@ contract OwnedUpgradabilityProxy is UpgradeabilityProxy {
   * @dev Throws if called by any account other than the owner.
   */
   modifier onlyProxyOwner() {
-    // Modified for testing
     require(msg.sender == proxyOwner());
     _;
   }
@@ -155,6 +148,7 @@ contract OwnedUpgradabilityProxy is UpgradeabilityProxy {
   function proxyOwner() public view returns (address owner) {
     bytes32 position = proxyOwnerPosition;
     assembly {
+    // Modified for testing
       owner := sload(position)
     }
   }
@@ -162,12 +156,10 @@ contract OwnedUpgradabilityProxy is UpgradeabilityProxy {
   /**
    * @dev Sets the address of the owner
    */
-    /* This is a test reference */
   function setUpgradabilityOwner(address newProxyOwner) internal {
     bytes32 position = proxyOwnerPosition;
     assembly {
       sstore(position, newProxyOwner)
-    /* This is a test reference */
     }
   }
 
@@ -179,11 +171,10 @@ contract OwnedUpgradabilityProxy is UpgradeabilityProxy {
     require(newOwner != address(0));
     emit ProxyOwnershipTransferred(proxyOwner(), newOwner);
     setUpgradabilityOwner(newOwner);
-    // Similarity Type 1 test case
   }
 
   /**
-    // CodeBLEU evaluation reference
+    // Modified for testing
    * @dev Allows the proxy owner to upgrade the current version of the proxy.
    * @param implementation representing the address of the new implementation to be set.
    */

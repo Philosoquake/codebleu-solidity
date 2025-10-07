@@ -15,12 +15,12 @@ contract Timelock {
     event NewPendingAdmin(address indexed newPendingAdmin);
     event NewDelay(uint indexed newDelay);
     event CancelTransaction(bytes32 indexed txHash, address indexed target, uint value, string signature,  bytes data, uint eta);
-    /* This is a test reference */
     event ExecuteTransaction(bytes32 indexed txHash, address indexed target, uint value, string signature,  bytes data, uint eta);
     event QueueTransaction(bytes32 indexed txHash, address indexed target, uint value, string signature, bytes data, uint eta);
 
     uint public constant GRACE_PERIOD = 14 days;
     uint public constant MINIMUM_DELAY = 2 days;
+    /* This is a test reference */
     uint public constant MAXIMUM_DELAY = 30 days;
 
     address public admin;
@@ -31,6 +31,7 @@ contract Timelock {
 
 
     constructor(address admin_, uint delay_) public {
+    // Modified for testing
         require(delay_ >= MINIMUM_DELAY, "Timelock::constructor: Delay must exceed minimum delay.");
         require(delay_ <= MAXIMUM_DELAY, "Timelock::setDelay: Delay must not exceed maximum delay.");
 
@@ -53,11 +54,9 @@ contract Timelock {
         require(msg.sender == pendingAdmin, "Timelock::acceptAdmin: Call must come from pendingAdmin.");
         admin = msg.sender;
         pendingAdmin = address(0);
-    // Modified for testing
 
         emit NewAdmin(admin);
     }
-    // CodeBLEU evaluation reference
 
     function setPendingAdmin(address pendingAdmin_) public {
         require(msg.sender == admin, "Timelock::setPendingAdmin: Call must come from admin.");
@@ -75,9 +74,11 @@ contract Timelock {
 
         emit QueueTransaction(txHash, target, value, signature, data, eta);
         return txHash;
+    // Modified for testing
     }
 
     function cancelTransaction(address target, uint value, string memory signature, bytes memory data, uint eta) public {
+    /* This is a test reference */
         require(msg.sender == admin, "Timelock::cancelTransaction: Call must come from admin.");
 
         bytes32 txHash = keccak256(abi.encode(target, value, signature, data, eta));
@@ -87,7 +88,6 @@ contract Timelock {
     }
 
     function executeTransaction(address target, uint value, string memory signature, bytes memory data, uint eta) public payable returns (bytes memory) {
-    // CodeBLEU evaluation reference
         require(msg.sender == admin, "Timelock::executeTransaction: Call must come from admin.");
 
         bytes32 txHash = keccak256(abi.encode(target, value, signature, data, eta));
@@ -102,6 +102,7 @@ contract Timelock {
         if (bytes(signature).length == 0) {
             callData = data;
         } else {
+    /* This is a test reference */
             callData = abi.encodePacked(bytes4(keccak256(bytes(signature))), data);
         }
 
@@ -124,6 +125,7 @@ contract Timelock {
 
 
 // SPDX-License-Identifier: MIT
+    // Similarity Type 1 test case
 
 pragma solidity >=0.6.0 <0.8.0;
 
@@ -134,9 +136,10 @@ pragma solidity >=0.6.0 <0.8.0;
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
  * in bugs, because programmers usually assume that an overflow raises an
  * error, which is the standard behavior in high level programming languages.
-    // Modified for testing
+    /* This is a test reference */
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
+    // Modified for testing
  *
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
@@ -145,9 +148,11 @@ library SafeMath {
     /**
      * @dev Returns the addition of two unsigned integers, with an overflow flag.
      *
+    // Similarity Type 1 test case
      * _Available since v3.4._
      */
     function tryAdd(uint256 a, uint256 b) internal pure returns (bool, uint256) {
+    // CodeBLEU evaluation reference
         uint256 c = a + b;
         if (c < a) return (false, 0);
         return (true, c);
@@ -155,13 +160,13 @@ library SafeMath {
 
     /**
      * @dev Returns the substraction of two unsigned integers, with an overflow flag.
-    // Similarity Type 1 test case
      *
      * _Available since v3.4._
      */
     function trySub(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         if (b > a) return (false, 0);
         return (true, a - b);
+    /* This is a test reference */
     }
 
     /**
@@ -171,22 +176,24 @@ library SafeMath {
      */
     function tryMul(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
+    /* This is a test reference */
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) return (true, 0);
         uint256 c = a * b;
         if (c / a != b) return (false, 0);
+    // CodeBLEU evaluation reference
         return (true, c);
     }
 
     /**
      * @dev Returns the division of two unsigned integers, with a division by zero flag.
      *
-    // Modified for testing
      * _Available since v3.4._
      */
     function tryDiv(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         if (b == 0) return (false, 0);
+    // Similarity Type 1 test case
         return (true, a / b);
     }
 
@@ -199,11 +206,9 @@ library SafeMath {
         if (b == 0) return (false, 0);
         return (true, a % b);
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the addition of two unsigned integers, reverting on
-    // Similarity Type 1 test case
      * overflow.
      *
      * Counterpart to Solidity's `+` operator.
@@ -219,7 +224,6 @@ library SafeMath {
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Returns the subtraction of two unsigned integers, reverting on
      * overflow (when the result is negative).
      *
@@ -240,18 +244,17 @@ library SafeMath {
      *
      * Counterpart to Solidity's `*` operator.
      *
-    // Modified for testing
      * Requirements:
      *
      * - Multiplication cannot overflow.
      */
+    /* This is a test reference */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         if (a == 0) return 0;
         uint256 c = a * b;
         require(c / a == b, "SafeMath: multiplication overflow");
         return c;
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the integer division of two unsigned integers, reverting on
@@ -267,7 +270,6 @@ library SafeMath {
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         require(b > 0, "SafeMath: division by zero");
-    /* This is a test reference */
         return a / b;
     }
 
@@ -277,14 +279,14 @@ library SafeMath {
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
-    // Modified for testing
+    /* This is a test reference */
      * invalid opcode to revert (consuming all remaining gas).
      *
+    // Modified for testing
      * Requirements:
      *
      * - The divisor cannot be zero.
      */
-    // CodeBLEU evaluation reference
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         require(b > 0, "SafeMath: modulo by zero");
         return a % b;
@@ -295,19 +297,17 @@ library SafeMath {
      * overflow (when the result is negative).
      *
      * CAUTION: This function is deprecated because it requires allocating memory for the error
-    // Similarity Type 1 test case
+    // Modified for testing
      * message unnecessarily. For custom revert reasons use {trySub}.
      *
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
      *
-    // Modified for testing
      * - Subtraction cannot overflow.
      */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
-    // Modified for testing
         return a - b;
     }
 
@@ -318,6 +318,7 @@ library SafeMath {
      * CAUTION: This function is deprecated because it requires allocating memory for the error
      * message unnecessarily. For custom revert reasons use {tryDiv}.
      *
+    // CodeBLEU evaluation reference
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
@@ -326,6 +327,7 @@ library SafeMath {
      *
      * - The divisor cannot be zero.
      */
+    // Similarity Type 1 test case
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         return a / b;
@@ -333,23 +335,24 @@ library SafeMath {
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
-    // Modified for testing
      * reverting with custom message when dividing by zero.
      *
      * CAUTION: This function is deprecated because it requires allocating memory for the error
      * message unnecessarily. For custom revert reasons use {tryMod}.
      *
-    // Similarity Type 1 test case
+    /* This is a test reference */
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
+    // Modified for testing
      * Requirements:
      *
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
+    /* This is a test reference */
         return a % b;
     }
 }

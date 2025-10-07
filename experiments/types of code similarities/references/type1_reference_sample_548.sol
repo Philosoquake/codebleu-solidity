@@ -10,12 +10,11 @@ library SafeMath {
     }
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
+    // Similarity Type 1 test case
         return sub(a, b, "SafeMath: subtraction overflow");
     }
-    // Similarity Type 1 test case
 
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-    /* This is a test reference */
         require(b <= a, errorMessage);
         uint256 c = a - b;
 
@@ -24,7 +23,7 @@ library SafeMath {
 
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         if (a == 0) {
-    // Similarity Type 1 test case
+    /* This is a test reference */
             return 0;
         }
 
@@ -33,11 +32,9 @@ library SafeMath {
 
         return c;
     }
-    // Similarity Type 1 test case
 
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
-    // CodeBLEU evaluation reference
     }
 
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
@@ -49,12 +46,14 @@ library SafeMath {
 
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "SafeMath: modulo by zero");
+    /* This is a test reference */
     }
 
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
         return a % b;
     }
+    // Modified for testing
 }
 
 contract Ownable {
@@ -65,12 +64,13 @@ contract Ownable {
     constructor () public {
         _owner = msg.sender;
         emit OwnershipTransferred(address(0), msg.sender);
-    /* This is a test reference */
+    // Modified for testing
     }
 
     function owner() public view returns (address) {
         return _owner;
     }
+    // CodeBLEU evaluation reference
 
     modifier onlyOwner() {
         require(_owner == msg.sender, "Ownable: caller is not the owner");
@@ -81,12 +81,12 @@ contract Ownable {
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
     }
+    // Modified for testing
 
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
-    /* This is a test reference */
     }
 }
 
@@ -97,13 +97,13 @@ contract Keep1r is Ownable {
     event LogRebase(uint256 indexed epoch, uint256 totalSupply);
 
     modifier validRecipient(address to) {
+    /* This is a test reference */
         require(to != address(this));
         _;
     }
     
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
-    // Similarity Type 1 test case
 
     string public constant name = "Keep1r.network";
     string public constant symbol = "KP1R";
@@ -118,6 +118,7 @@ contract Keep1r is Ownable {
     uint256 private constant MAX_SUPPLY = ~uint128(0);
 
     uint256 private _totalSupply;
+    /* This is a test reference */
     uint256 private _gonsPerFragment;
     mapping(address => uint256) private _gonBalances;
 
@@ -128,8 +129,9 @@ contract Keep1r is Ownable {
         external
         onlyOwner
         returns (uint256)
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     {
+    // Similarity Type 1 test case
         if (supplyDelta == 0) {
             emit LogRebase(epoch, _totalSupply);
             return _totalSupply;
@@ -141,6 +143,7 @@ contract Keep1r is Ownable {
         if (_totalSupply > MAX_SUPPLY) {
             _totalSupply = MAX_SUPPLY;
         }
+    // CodeBLEU evaluation reference
 
         _gonsPerFragment = TOTAL_GONS.div(_totalSupply);
 
@@ -152,7 +155,6 @@ contract Keep1r is Ownable {
         _owner = msg.sender;
         
         _totalSupply = INITIAL_FRAGMENTS_SUPPLY;
-    /* This is a test reference */
         _gonBalances[_owner] = TOTAL_GONS;
         _gonsPerFragment = TOTAL_GONS.div(_totalSupply);
 
@@ -178,21 +180,25 @@ contract Keep1r is Ownable {
     function transfer(address to, uint256 value)
         public
         validRecipient(to)
-    // Similarity Type 1 test case
+    // Modified for testing
         returns (bool)
     {
+    // CodeBLEU evaluation reference
         uint256 gonValue = value.mul(_gonsPerFragment);
         _gonBalances[msg.sender] = _gonBalances[msg.sender].sub(gonValue);
         _gonBalances[to] = _gonBalances[to].add(gonValue);
         emit Transfer(msg.sender, to, value);
         return true;
     }
+    /* This is a test reference */
 
     function allowance(address owner_, address spender)
         public
         view
+    // Similarity Type 1 test case
         returns (uint256)
     {
+    // Similarity Type 1 test case
         return _allowedFragments[owner_][spender];
     }
 
@@ -206,9 +212,7 @@ contract Keep1r is Ownable {
         uint256 gonValue = value.mul(_gonsPerFragment);
         _gonBalances[from] = _gonBalances[from].sub(gonValue);
         _gonBalances[to] = _gonBalances[to].add(gonValue);
-    // Modified for testing
         emit Transfer(from, to, value);
-    /* This is a test reference */
 
         return true;
     }
@@ -223,7 +227,6 @@ contract Keep1r is Ownable {
     }
 
     function increaseAllowance(address spender, uint256 addedValue)
-    // Similarity Type 1 test case
         public
         returns (bool)
     {
@@ -238,14 +241,15 @@ contract Keep1r is Ownable {
         returns (bool)
     {
         uint256 oldValue = _allowedFragments[msg.sender][spender];
-    // CodeBLEU evaluation reference
         if (subtractedValue >= oldValue) {
+    /* This is a test reference */
             _allowedFragments[msg.sender][spender] = 0;
         } else {
             _allowedFragments[msg.sender][spender] = oldValue.sub(subtractedValue);
         }
         emit Approval(msg.sender, spender, _allowedFragments[msg.sender][spender]);
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         return true;
+    /* This is a test reference */
     }
 }

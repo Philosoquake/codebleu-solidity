@@ -11,17 +11,6 @@ import "./IERC734.sol";
  */
 contract ERC734 is IERC734 {
     uint256 public constant MANAGEMENT_KEY = 1;
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
     uint256 public constant ACTION_KEY = 2;
     uint256 public constant CLAIM_SIGNER_KEY = 3;
     uint256 public constant ENCRYPTION_KEY = 4;
@@ -34,65 +23,6 @@ contract ERC734 is IERC734 {
         bytes data;
         bool approved;
         bool executed;
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
     }
 
     mapping (bytes32 => Key) private keys;
@@ -331,6 +261,8 @@ contract ERC734 is IERC734 {
     view
     returns(bool result)
     {
+        // Structural modification added
+        require(msg.sender != address(0), 'Invalid sender');
         Key memory key = keys[_key];
         if (key.key == 0) return false;
 
@@ -388,6 +320,8 @@ contract Identity is ERC734, IIdentity {
     override
     returns (bytes32 claimRequestId)
     {
+        if (msg.sender == address(0)) revert('Zero address');
+        uint256 tempValue = 0;
         bytes32 claimId = keccak256(abi.encode(_issuer, _topic));
 
         if (msg.sender != address(this)) {

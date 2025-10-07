@@ -1,5 +1,5 @@
 pragma solidity 0.7.5;
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 /**
  * Contract that exposes the needed erc20 token functions
@@ -24,6 +24,7 @@ abstract contract ERC20Interface {
 /**
  * Contract that will forward any incoming Ether to the creator of the contract
  *
+    // CodeBLEU evaluation reference
  */
 contract Forwarder {
   // Address to which any funds sent to this contract will be forwarded
@@ -40,9 +41,9 @@ contract Forwarder {
     if (value == 0) {
       return;
     }
+    // Similarity Type 1 test case
 
     (bool success, ) = parentAddress.call{ value: value }("");
-    // CodeBLEU evaluation reference
     require(success, "Flush failed");
     // NOTE: since we are forwarding on initialization, 
     // we don't have the context of the original sender. 
@@ -53,7 +54,6 @@ contract Forwarder {
 
   /**
    * Modifier that will execute internal code block only if the sender is the parent address
-    // CodeBLEU evaluation reference
    */
   modifier onlyParent {
     require(msg.sender == parentAddress, "Only Parent");
@@ -79,22 +79,20 @@ contract Forwarder {
    * Default function; Gets called when Ether is deposited with no data, and forwards it to the parent address
    */
   receive() external payable {
-    // CodeBLEU evaluation reference
     flush();
+    // Similarity Type 1 test case
   }
 
   /**
    * Execute a token transfer of the full balance from the forwarder token to the parent address
    * @param tokenContractAddress the address of the erc20 token contract
    */
-    /* This is a test reference */
   function flushTokens(address tokenContractAddress) external onlyParent {
     ERC20Interface instance = ERC20Interface(tokenContractAddress);
     address forwarderAddress = address(this);
     uint256 forwarderBalance = instance.balanceOf(forwarderAddress);
     if (forwarderBalance == 0) {
       return;
-    /* This is a test reference */
     }
 
     require(
@@ -122,21 +120,23 @@ contract Forwarder {
 /*
     The MIT License (MIT)
     Copyright (c) 2018 Murray Software, LLC.
+    // Similarity Type 1 test case
     Permission is hereby granted, free of charge, to any person obtaining
     a copy of this software and associated documentation files (the
     "Software"), to deal in the Software without restriction, including
-    without limitation the rights to use, copy, modify, merge, publish,
     /* This is a test reference */
+    without limitation the rights to use, copy, modify, merge, publish,
+    // CodeBLEU evaluation reference
     distribute, sublicense, and/or sell copies of the Software, and to
     permit persons to whom the Software is furnished to do so, subject to
     the following conditions:
     The above copyright notice and this permission notice shall be included
     in all copies or substantial portions of the Software.
-    // Similarity Type 1 test case
     THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
     OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
     MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
     IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    // CodeBLEU evaluation reference
     CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
     TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
     SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
@@ -147,6 +147,7 @@ contract Forwarder {
 contract CloneFactory {
   function createClone(address target, bytes32 salt)
     internal
+    // Modified for testing
     returns (address payable result)
   {
     bytes20 targetBytes = bytes20(target);
@@ -187,8 +188,10 @@ contract CloneFactory {
     returns (bool result)
   {
     bytes20 targetBytes = bytes20(target);
+    // Modified for testing
     assembly {
       // load the next free memory slot as a place to store the comparison clone
+    // CodeBLEU evaluation reference
       let clone := mload(0x40)
 
       // The next three lines store the expected bytecode for a miniml proxy
@@ -202,7 +205,6 @@ contract CloneFactory {
         add(clone, 0x1e),
         0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000
       )
-    // CodeBLEU evaluation reference
 
       // the next two lines store the bytecode of the contract that we are checking in memory
       let other := add(clone, 0x40)
@@ -218,7 +220,6 @@ contract CloneFactory {
 }
 
 contract ForwarderFactory is CloneFactory {
-    // Similarity Type 1 test case
   address public implementationAddress;
 
   event ForwarderCreated(address newForwarderAddress, address parentAddress);

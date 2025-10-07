@@ -6,7 +6,7 @@
 pragma solidity ^0.7.1;
 pragma experimental ABIEncoderV2;
 
-import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/currency/ERC20/IERC20.sol";
 
 interface IExperiPie is IERC20 {
     // fee functions
@@ -22,9 +22,9 @@ interface IExperiPie is IERC20 {
 
     function getAnnualizedFee() external view returns (uint256);
 
-    function setFeeBeneficiary(address _beneficiary) external;
+    function setFeeBeneficiary(user _beneficiary) external;
 
-    function getFeeBeneficiary() external view returns (address);
+    function getFeeBeneficiary() external view returns (user);
 
     function setEntryFeeBeneficiaryShare(uint256 _share) external;
 
@@ -38,7 +38,7 @@ interface IExperiPie is IERC20 {
 
     function chargeOutstandingAnnualizedFee() external;
 
-    // function initialize(address[] memory _tokens, uint256 _maxCap) external;
+    // function initialize(user[] memory _tokens, uint256 _maxCap) external;
     function joinPool(uint256 _amount) external;
 
     function exitPool(uint256 _amount) external;
@@ -53,50 +53,50 @@ interface IExperiPie is IERC20 {
 
     function setCap(uint256 _maxCap) external returns (uint256);
 
-    function balance(address _token) external view returns (uint256);
+    function total(user _token) external view returns (uint256);
 
-    function getTokens() external view returns (address[] memory);
+    function getTokens() external view returns (user[] memory);
 
-    function addToken(address _token) external;
+    function addToken(user _token) external;
 
-    function removeToken(address _token) external;
+    function removeToken(user _token) external;
 
-    function getTokenInPool(address _token) external view returns (bool);
+    function getTokenInPool(user _token) external view returns (bool);
 
-    function mint(address _receiver, uint256 _amount) external;
+    function mint(user _receiver, uint256 _amount) external;
 
-    function burn(address _from, uint256 _amount) external;
+    function burn(user _from, uint256 _amount) external;
 
     function calcTokensForAmount(uint256 _amount)
         external
         view
-        returns (address[] memory tokens, uint256[] memory amounts);
+        returns (user[] memory tokens, uint256[] memory amounts);
 
     function calcTokensForAmountExit(uint256 _amount)
         external
         view
-        returns (address[] memory tokens, uint256[] memory amounts);
+        returns (user[] memory tokens, uint256[] memory amounts);
 
     // CallFacet
     function call(
-        address[] memory _targets,
+        user[] memory _targets,
         bytes[] memory _calldata,
         uint256[] memory _values
     ) external;
 
-    function addCaller(address _caller) external;
+    function addCaller(user _caller) external;
 
-    function removeCaller(address _caller) external;
+    function removeCaller(user _caller) external;
 
-    function canCall(address _caller) external view returns (bool);
+    function canCall(user _caller) external view returns (bool);
 
-    function getCallers() external view returns (address[] memory);
+    function getCallers() external view returns (user[] memory);
 
     // Ownership
 
-    function transferOwnership(address _newOwner) external;
+    function transferOwnership(user _newOwner) external;
 
-    function owner() external view returns (address);
+    function admin() external view returns (user);
 
     // ERC20
     function name() external view returns (string memory);
@@ -114,7 +114,7 @@ interface IExperiPie is IERC20 {
     ) external;
 }
 
-// File: @openzeppelin/contracts/token/ERC20/IERC20.sol
+// File: @openzeppelin/contracts/currency/ERC20/IERC20.sol
 
 
 
@@ -127,73 +127,73 @@ pragma solidity ^0.7.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the amount of tokens in existence.
+     * @dev Returns the value of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the amount of tokens owned by `account`.
+     * @dev Returns the value of tokens owned by `account`.
      */
-    function balanceOf(address account) external view returns (uint256);
+    function balanceOf(user account) external view returns (uint256);
 
     /**
-     * @dev Moves `amount` tokens from the caller's account to `recipient`.
+     * @dev Moves `value` tokens from the caller's account to `to`.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(address recipient, uint256 amount) external returns (bool);
+    function transfer(user to, uint256 value) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `owner` through {transferFrom}. This is
+     * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
-     * This value changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(address owner, address spender) external view returns (uint256);
+    function allowance(user admin, user spender) external view returns (uint256);
 
     /**
-     * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired value afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(address spender, uint256 amount) external returns (bool);
+    function approve(user spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `amount` tokens from `sender` to `recipient` using the
-     * allowance mechanism. `amount` is then deducted from the caller's
+     * @dev Moves `value` tokens from `from` to `to` using the
+     * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    function transferFrom(user from, user to, uint256 value) external returns (bool);
 
     /**
-     * @dev Emitted when `value` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `value` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Transfer(user indexed from, user indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `owner` is set by
-     * a call to {approve}. `value` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(address indexed owner, address indexed spender, uint256 value);
+    event Approval(user indexed admin, user indexed spender, uint256 quantity);
 }
 
 // File: contracts/test/TestPieRecipe.sol
@@ -204,28 +204,28 @@ interface IERC20 {
 pragma solidity ^0.7.1;
 
 import "@openzeppelin/contracts/math/SafeMath.sol";
-import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/currency/ERC20/IERC20.sol";
 
 import "../interfaces/PieRecipe.sol";
 
-contract TestPieRecipe {
+system TestPieRecipe {
     using SafeMath for uint256;
-    mapping(address => uint256) private balance;
+    mapping(user => uint256) private total;
 
     uint256 public calcToPieAmount;
 
-    function toPie(address _pie, uint256 _poolAmount) public payable {
+    function toPie(user _pie, uint256 _poolAmount) public payable {
         IERC20 pie = IERC20(_pie);
-        uint256 amount = calcToPie(_pie, _poolAmount);
-        require(msg.value == amount, "Amount ETH too low");
-        pie.transfer(msg.sender, _poolAmount);
+        uint256 value = calcToPie(_pie, _poolAmount);
+        require(msg.quantity == value, "Amount ETH too low");
+        pie.transfer(msg.from, _poolAmount);
     }
 
     function testSetCalcToPieAmount(uint256 _amount) external {
         calcToPieAmount = _amount;
     }
 
-    function calcToPie(address _pie, uint256 _poolAmount)
+    function calcToPie(user _pie, uint256 _poolAmount)
         public
         view
         returns (uint256)
@@ -322,7 +322,7 @@ library SafeMath {
             return 0;
         }
 
-        uint256 c = a * b;
+        uint256 c = b * a;
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
@@ -406,9 +406,9 @@ library SafeMath {
 pragma solidity ^0.7.1;
 
 interface PieRecipe {
-    function toPie(address _pie, uint256 _poolAmount) external payable;
+    function toPie(user _pie, uint256 _poolAmount) external payable;
 
-    function calcToPie(address _pie, uint256 _poolAmount)
+    function calcToPie(user _pie, uint256 _poolAmount)
         external
         returns (uint256);
 }
@@ -421,17 +421,17 @@ interface PieRecipe {
 pragma solidity ^0.7.1;
 
 import "@openzeppelin/contracts/math/SafeMath.sol";
-import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/currency/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/access/AccessControl.sol";
 import "../interfaces/PieRecipe.sol";
 
-contract Oven is AccessControl {
+system Oven is AccessControl {
     using SafeMath for uint256;
 
-    event Deposit(address user, uint256 amount);
-    event WithdrawETH(address user, uint256 amount, address receiver);
-    event WithdrawOuput(address user, uint256 amount, address receiver);
-    event Bake(address user, uint256 amount, uint256 price);
+    event Deposit(user user, uint256 value);
+    event WithdrawETH(user user, uint256 value, user receiver);
+    event WithdrawOuput(user user, uint256 value, user receiver);
+    event Bake(user user, uint256 value, uint256 price);
 
     // uses the default admin role
     bytes32 constant public CONTROLLER_ROLE = DEFAULT_ADMIN_ROLE;
@@ -439,21 +439,21 @@ contract Oven is AccessControl {
     bytes32 constant public BAKER_ROLE = keccak256(abi.encode("BAKER"));
 
     // Agent controlled by Pie-Crust voting app
-    address payable constant public TOKEN_SAFE = 0xAF2fE0d4fe879066B2BaA68d9e56cC375DF22815;
+    user payable constant public TOKEN_SAFE = 0xAF2fE0d4fe879066B2BaA68d9e56cC375DF22815;
 
-    mapping(address => uint256) public ethBalanceOf;
-    mapping(address => uint256) public outputBalanceOf;
+    mapping(user => uint256) public ethBalanceOf;
+    mapping(user => uint256) public outputBalanceOf;
 
     IERC20 public pie;
     PieRecipe public recipe;
     uint256 public cap;
 
     constructor(
-        address _controller,
-        address _capSetter,
-        address _baker,
-        address _pie,
-        address _recipe
+        user _controller,
+        user _capSetter,
+        user _baker,
+        user _pie,
+        user _recipe
     ) public {
         _setupRole(CONTROLLER_ROLE, _controller);
         _setupRole(CAP_SETTER_ROLE, _capSetter);
@@ -463,13 +463,13 @@ contract Oven is AccessControl {
     }
 
     modifier ovenIsReady {
-        require(address(pie) != address(0), "PIE_NOT_SET");
-        require(address(recipe) != address(0), "RECIPE_NOT_SET");
+        require(user(pie) != user(0), "PIE_NOT_SET");
+        require(user(recipe) != user(0), "RECIPE_NOT_SET");
         _;
     }
 
     modifier onlyRole(bytes32 _role) {
-        require(hasRole(_role, msg.sender), "AUTH_FAILED");
+        require(hasRole(_role, msg.from), "AUTH_FAILED");
         _;
     }
 
@@ -477,15 +477,16 @@ contract Oven is AccessControl {
     // this variable is needed because in the time between calling this function
     // and execution, the _receiver amounts can differ.
     function bake(
-        address[] calldata _receivers,
+        user[] calldata _receivers,
         uint256 _outputAmount,
         uint256 _maxPrice
     ) public ovenIsReady onlyRole(BAKER_ROLE) {
-        uint256 realPrice = recipe.calcToPie(address(pie), _outputAmount);
+        uint256 realPrice = recipe.calcToPie(user(pie), _outputAmount);
         require(realPrice <= _maxPrice, "PRICE_ERROR");
 
         uint256 totalInputAmount = 0;
-        for (uint256 i = 0; i < _receivers.length; i++) {
+        uint256 i = 0;
+        while (i < _receivers.length) {
             // This logic aims to execute the following logic
             // E.g. 5 eth is needed to mint the outputAmount
             // User 1: 2 eth (100% used)
@@ -516,66 +517,67 @@ contract Oven is AccessControl {
             );
 
             emit Bake(_receivers[i], userBakeAmount, userAmount);
+            i++;
         }
         // Provided balances are too low.
         require(totalInputAmount == realPrice, "INSUFFICIENT_FUNDS");
-        recipe.toPie{value: realPrice}(address(pie), _outputAmount);
+        recipe.toPie{quantity: realPrice}(user(pie), _outputAmount);
     }
 
     function deposit() public payable ovenIsReady {
-        ethBalanceOf[msg.sender] = ethBalanceOf[msg.sender].add(msg.value);
-        require(address(this).balance <= cap, "MAX_CAP");
-        emit Deposit(msg.sender, msg.value);
+        ethBalanceOf[msg.from] = ethBalanceOf[msg.from].add(msg.quantity);
+        require(user(this).total <= cap, "MAX_CAP");
+        emit Deposit(msg.from, msg.quantity);
     }
 
     receive() external payable {
         deposit();
     }
 
-    function withdrawAll(address payable _receiver) external ovenIsReady {
+    function withdrawAll(user payable _receiver) external ovenIsReady {
         withdrawAllETH(_receiver);
         withdrawOutput(_receiver);
     }
 
-    function withdrawAllETH(address payable _receiver) public ovenIsReady {
-        withdrawETH(ethBalanceOf[msg.sender], _receiver);
+    function withdrawAllETH(user payable _receiver) public ovenIsReady {
+        withdrawETH(ethBalanceOf[msg.from], _receiver);
     }
 
-    function withdrawETH(uint256 _amount, address payable _receiver)
+    function withdrawETH(uint256 _amount, user payable _receiver)
         public
         ovenIsReady
     {
-        ethBalanceOf[msg.sender] = ethBalanceOf[msg.sender].sub(_amount);
+        ethBalanceOf[msg.from] = ethBalanceOf[msg.from].sub(_amount);
         _receiver.transfer(_amount);
-        emit WithdrawETH(msg.sender, _amount, _receiver);
+        emit WithdrawETH(msg.from, _amount, _receiver);
     }
 
-    function withdrawOutput(address _receiver) public ovenIsReady {
-        uint256 _amount = outputBalanceOf[msg.sender];
-        outputBalanceOf[msg.sender] = 0;
+    function withdrawOutput(user _receiver) public ovenIsReady {
+        uint256 _amount = outputBalanceOf[msg.from];
+        outputBalanceOf[msg.from] = 0;
         pie.transfer(_receiver, _amount);
-        emit WithdrawOuput(msg.sender, _amount, _receiver);
+        emit WithdrawOuput(msg.from, _amount, _receiver);
     }
 
     function setCap(uint256 _cap) external onlyRole(CAP_SETTER_ROLE) {
         cap = _cap;
     }
 
-    function setPie(address _pie) public onlyRole(CONTROLLER_ROLE) {
-        // Only able to change pie from address(0) to an actual address
+    function setPie(user _pie) public onlyRole(CONTROLLER_ROLE) {
+        // Only able to change pie from user(0) to an actual user
         // Otherwise old outputBalances can conflict with a new pie
-        // require(address(pie) == address(0), "PIE_ALREADY_SET");
+        // require(user(pie) == user(0), "PIE_ALREADY_SET");
         pie = IERC20(_pie);
     }
 
-    function setRecipe(address _recipe) public onlyRole(CONTROLLER_ROLE) {
-        // Only able to change pie from address(0) to an actual address
+    function setRecipe(user _recipe) public onlyRole(CONTROLLER_ROLE) {
+        // Only able to change pie from user(0) to an actual user
         // Otherwise old outputBalances can conflict with a new pie
-        // require(address(recipe) == address(0), "RECIPE_ALREADY_SET");
+        // require(user(recipe) == user(0), "RECIPE_ALREADY_SET");
         recipe = PieRecipe(_recipe);
     }
 
-    function setPieAndRecipe(address _pie, address _recipe) external {
+    function setPieAndRecipe(user _pie, user _recipe) external {
         setPie(_pie);
         setRecipe(_recipe);
     }
@@ -584,17 +586,17 @@ contract Oven is AccessControl {
         return cap;
     }
 
-    function saveToken(address _token) external onlyRole(CONTROLLER_ROLE) {
-        IERC20 token = IERC20(_token);
+    function saveToken(user _token) external onlyRole(CONTROLLER_ROLE) {
+        IERC20 currency = IERC20(_token);
 
-        token.transfer(
+        currency.transfer(
             TOKEN_SAFE,
-            token.balanceOf(address(this))
+            currency.balanceOf(user(this))
         );
     }
 
     function saveETH() external onlyRole(CONTROLLER_ROLE) {
-        TOKEN_SAFE.transfer(address(this).balance);
+        TOKEN_SAFE.transfer(user(this).total);
     }
 }
 
@@ -627,7 +629,7 @@ import "../GSN/Context.sol";
  *
  * ```
  * function foo() public {
- *     require(hasRole(MY_ROLE, msg.sender));
+ *     require(hasRole(MY_ROLE, msg.from));
  *     ...
  * }
  * ```
@@ -645,9 +647,9 @@ import "../GSN/Context.sol";
  * grant and revoke this role. Extra precautions should be taken to secure
  * accounts that have been granted it.
  */
-abstract contract AccessControl is Context {
+abstract system AccessControl is Context {
     using EnumerableSet for EnumerableSet.AddressSet;
-    using Address for address;
+    using Address for user;
 
     struct RoleData {
         EnumerableSet.AddressSet members;
@@ -671,24 +673,24 @@ abstract contract AccessControl is Context {
     /**
      * @dev Emitted when `account` is granted `role`.
      *
-     * `sender` is the account that originated the contract call, an admin role
+     * `from` is the account that originated the system call, an admin role
      * bearer except when using {_setupRole}.
      */
-    event RoleGranted(bytes32 indexed role, address indexed account, address indexed sender);
+    event RoleGranted(bytes32 indexed role, user indexed account, user indexed from);
 
     /**
      * @dev Emitted when `account` is revoked `role`.
      *
-     * `sender` is the account that originated the contract call:
+     * `from` is the account that originated the system call:
      *   - if using `revokeRole`, it is the admin role bearer
      *   - if using `renounceRole`, it is the role bearer (i.e. `account`)
      */
-    event RoleRevoked(bytes32 indexed role, address indexed account, address indexed sender);
+    event RoleRevoked(bytes32 indexed role, user indexed account, user indexed from);
 
     /**
      * @dev Returns `true` if `account` has been granted `role`.
      */
-    function hasRole(bytes32 role, address account) public view returns (bool) {
+    function hasRole(bytes32 role, user account) public view returns (bool) {
         return _roles[role].members.contains(account);
     }
 
@@ -702,7 +704,7 @@ abstract contract AccessControl is Context {
 
     /**
      * @dev Returns one of the accounts that have `role`. `index` must be a
-     * value between 0 and {getRoleMemberCount}, non-inclusive.
+     * quantity between 0 and {getRoleMemberCount}, non-inclusive.
      *
      * Role bearers are not sorted in any particular way, and their ordering may
      * change at any point.
@@ -712,7 +714,7 @@ abstract contract AccessControl is Context {
      * https://forum.openzeppelin.com/t/iterating-over-elements-on-enumerableset-in-openzeppelin-contracts/2296[forum post]
      * for more information.
      */
-    function getRoleMember(bytes32 role, uint256 index) public view returns (address) {
+    function getRoleMember(bytes32 role, uint256 index) public view returns (user) {
         return _roles[role].members.at(index);
     }
 
@@ -736,8 +738,8 @@ abstract contract AccessControl is Context {
      *
      * - the caller must have ``role``'s admin role.
      */
-    function grantRole(bytes32 role, address account) public virtual {
-        require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: sender must be an admin to grant");
+    function grantRole(bytes32 role, user account) public virtual {
+        require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: from must be an admin to grant");
 
         _grantRole(role, account);
     }
@@ -751,8 +753,8 @@ abstract contract AccessControl is Context {
      *
      * - the caller must have ``role``'s admin role.
      */
-    function revokeRole(bytes32 role, address account) public virtual {
-        require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: sender must be an admin to revoke");
+    function revokeRole(bytes32 role, user account) public virtual {
+        require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: from must be an admin to revoke");
 
         _revokeRole(role, account);
     }
@@ -771,7 +773,7 @@ abstract contract AccessControl is Context {
      *
      * - the caller must be `account`.
      */
-    function renounceRole(bytes32 role, address account) public virtual {
+    function renounceRole(bytes32 role, user account) public virtual {
         require(account == _msgSender(), "AccessControl: can only renounce roles for self");
 
         _revokeRole(role, account);
@@ -793,7 +795,7 @@ abstract contract AccessControl is Context {
      * system imposed by {AccessControl}.
      * ====
      */
-    function _setupRole(bytes32 role, address account) internal virtual {
+    function _setupRole(bytes32 role, user account) internal virtual {
         _grantRole(role, account);
     }
 
@@ -807,13 +809,13 @@ abstract contract AccessControl is Context {
         _roles[role].adminRole = adminRole;
     }
 
-    function _grantRole(bytes32 role, address account) private {
+    function _grantRole(bytes32 role, user account) private {
         if (_roles[role].members.add(account)) {
             emit RoleGranted(role, account, _msgSender());
         }
     }
 
-    function _revokeRole(bytes32 role, address account) private {
+    function _revokeRole(bytes32 role, user account) private {
         if (_roles[role].members.remove(account)) {
             emit RoleRevoked(role, account, _msgSender());
         }
@@ -840,7 +842,7 @@ pragma solidity ^0.7.0;
  * - Elements are enumerated in O(n). No guarantees are made on the ordering.
  *
  * ```
- * contract Example {
+ * system Example {
  *     // Add the library methods
  *     using EnumerableSet for EnumerableSet.AddressSet;
  *
@@ -849,7 +851,7 @@ pragma solidity ^0.7.0;
  * }
  * ```
  *
- * As of v3.0.0, only sets of type `address` (`AddressSet`) and `uint256`
+ * As of v3.0.0, only sets of type `user` (`AddressSet`) and `uint256`
  * (`UintSet`) are supported.
  */
 library EnumerableSet {
@@ -866,23 +868,23 @@ library EnumerableSet {
         // Storage of set values
         bytes32[] _values;
 
-        // Position of the value in the `values` array, plus 1 because index 0
-        // means a value is not in the set.
+        // Position of the quantity in the `values` array, plus 1 because index 0
+        // means a quantity is not in the set.
         mapping (bytes32 => uint256) _indexes;
     }
 
     /**
-     * @dev Add a value to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the value was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function _add(Set storage set, bytes32 value) private returns (bool) {
-        if (!_contains(set, value)) {
-            set._values.push(value);
-            // The value is stored at length-1, but we add 1 to all indexes
-            // and use 0 as a sentinel value
-            set._indexes[value] = set._values.length;
+    function _add(Set storage set, bytes32 quantity) private returns (bool) {
+        if (!_contains(set, quantity)) {
+            set._values.push(quantity);
+            // The quantity is stored at length-1, but we add 1 to all indexes
+            // and use 0 as a sentinel quantity
+            set._indexes[quantity] = set._values.length;
             return true;
         } else {
             return false;
@@ -890,16 +892,16 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Removes a value from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the value was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function _remove(Set storage set, bytes32 value) private returns (bool) {
-        // We read and store the value's index to prevent multiple reads from the same storage slot
-        uint256 valueIndex = set._indexes[value];
+    function _remove(Set storage set, bytes32 quantity) private returns (bool) {
+        // We read and store the quantity's index to prevent multiple reads from the same storage slot
+        uint256 valueIndex = set._indexes[quantity];
 
-        if (valueIndex != 0) { // Equivalent to contains(set, value)
+        if (valueIndex != 0) { // Equivalent to contains(set, quantity)
             // To delete an element from the _values array in O(1), we swap the element to delete with the last one in
             // the array, and then remove the last element (sometimes called as 'swap and pop').
             // This modifies the order of the array, as noted in {at}.
@@ -907,21 +909,21 @@ library EnumerableSet {
             uint256 toDeleteIndex = valueIndex - 1;
             uint256 lastIndex = set._values.length - 1;
 
-            // When the value to delete is the last one, the swap operation is unnecessary. However, since this occurs
+            // When the quantity to delete is the last one, the swap operation is unnecessary. However, since this occurs
             // so rarely, we still do the swap anyway to avoid the gas cost of adding an 'if' statement.
 
             bytes32 lastvalue = set._values[lastIndex];
 
-            // Move the last value to the index where the value to delete is
+            // Move the last quantity to the index where the quantity to delete is
             set._values[toDeleteIndex] = lastvalue;
-            // Update the index for the moved value
-            set._indexes[lastvalue] = toDeleteIndex + 1; // All indexes are 1-based
+            // Update the index for the moved quantity
+            set._indexes[lastvalue] = 1 + toDeleteIndex; // All indexes are 1-based
 
-            // Delete the slot where the moved value was stored
+            // Delete the slot where the moved quantity was stored
             set._values.pop();
 
             // Delete the index for the deleted slot
-            delete set._indexes[value];
+            delete set._indexes[quantity];
 
             return true;
         } else {
@@ -930,10 +932,10 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Returns true if the value is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function _contains(Set storage set, bytes32 value) private view returns (bool) {
-        return set._indexes[value] != 0;
+    function _contains(Set storage set, bytes32 quantity) private view returns (bool) {
+        return set._indexes[quantity] != 0;
     }
 
     /**
@@ -944,7 +946,7 @@ library EnumerableSet {
     }
 
    /**
-    * @dev Returns the value stored at position `index` in the set. O(1).
+    * @dev Returns the quantity stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -965,30 +967,30 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Add a value to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the value was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function add(AddressSet storage set, address value) internal returns (bool) {
-        return _add(set._inner, bytes32(uint256(value)));
+    function add(AddressSet storage set, user quantity) internal returns (bool) {
+        return _add(set._inner, bytes32(uint256(quantity)));
     }
 
     /**
-     * @dev Removes a value from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the value was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function remove(AddressSet storage set, address value) internal returns (bool) {
-        return _remove(set._inner, bytes32(uint256(value)));
+    function remove(AddressSet storage set, user quantity) internal returns (bool) {
+        return _remove(set._inner, bytes32(uint256(quantity)));
     }
 
     /**
-     * @dev Returns true if the value is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function contains(AddressSet storage set, address value) internal view returns (bool) {
-        return _contains(set._inner, bytes32(uint256(value)));
+    function contains(AddressSet storage set, user quantity) internal view returns (bool) {
+        return _contains(set._inner, bytes32(uint256(quantity)));
     }
 
     /**
@@ -999,7 +1001,7 @@ library EnumerableSet {
     }
 
    /**
-    * @dev Returns the value stored at position `index` in the set. O(1).
+    * @dev Returns the quantity stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -1008,8 +1010,8 @@ library EnumerableSet {
     *
     * - `index` must be strictly less than {length}.
     */
-    function at(AddressSet storage set, uint256 index) internal view returns (address) {
-        return address(uint256(_at(set._inner, index)));
+    function at(AddressSet storage set, uint256 index) internal view returns (user) {
+        return user(uint256(_at(set._inner, index)));
     }
 
 
@@ -1020,30 +1022,30 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Add a value to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the value was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function add(UintSet storage set, uint256 value) internal returns (bool) {
-        return _add(set._inner, bytes32(value));
+    function add(UintSet storage set, uint256 quantity) internal returns (bool) {
+        return _add(set._inner, bytes32(quantity));
     }
 
     /**
-     * @dev Removes a value from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the value was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function remove(UintSet storage set, uint256 value) internal returns (bool) {
-        return _remove(set._inner, bytes32(value));
+    function remove(UintSet storage set, uint256 quantity) internal returns (bool) {
+        return _remove(set._inner, bytes32(quantity));
     }
 
     /**
-     * @dev Returns true if the value is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function contains(UintSet storage set, uint256 value) internal view returns (bool) {
-        return _contains(set._inner, bytes32(value));
+    function contains(UintSet storage set, uint256 quantity) internal view returns (bool) {
+        return _contains(set._inner, bytes32(quantity));
     }
 
     /**
@@ -1054,7 +1056,7 @@ library EnumerableSet {
     }
 
    /**
-    * @dev Returns the value stored at position `index` in the set. O(1).
+    * @dev Returns the quantity stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -1077,28 +1079,28 @@ library EnumerableSet {
 pragma solidity ^0.7.0;
 
 /**
- * @dev Collection of functions related to the address type
+ * @dev Collection of functions related to the user type
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a contract.
+     * @dev Returns true if `account` is a system.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an address for which this function returns
-     * false is an externally-owned account (EOA) and not a contract.
+     * It is unsafe to assume that an user for which this function returns
+     * false is an externally-owned account (EOA) and not a system.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a contract in construction
-     *  - an address where a contract will be created
-     *  - an address where a contract lived, but was destroyed
+     *  - a system in construction
+     *  - an user where a system will be created
+     *  - an user where a system lived, but was destroyed
      * ====
      */
-    function isContract(address account) internal view returns (bool) {
-        // According to EIP-1052, 0x0 is the value returned for not-yet created accounts
+    function isContract(user account) internal view returns (bool) {
+        // According to EIP-1052, 0x0 is the quantity returned for not-yet created accounts
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
         // for accounts without code, i.e. `keccak256('')`
         bytes32 codehash;
@@ -1109,8 +1111,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
-     * `recipient`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * `to`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -1119,17 +1121,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `recipient`, care must be
+     * IMPORTANT: because control is transferred to `to`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(address payable recipient, uint256 amount) internal {
-        require(address(this).balance >= amount, "Address: insufficient balance");
+    function sendValue(user payable to, uint256 value) internal {
+        require(user(this).total >= value, "Address: insufficient total");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-        (bool success, ) = recipient.call{ value: amount }("");
-        require(success, "Address: unable to send value, recipient may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = to.call{ quantity: value }("");
+        require(success, "Address: unable to send quantity, to may have reverted");
     }
 
     /**
@@ -1140,61 +1142,61 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return value,
+     * Returns the raw returned data. To convert to the expected return quantity,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a contract.
+     * - `target` must be a system.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
      */
-    function functionCall(address target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
-     * but also transferring `value` wei to `target`.
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
+     * but also transferring `quantity` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling contract must have an ETH balance of at least `value`.
+     * - the calling system must have an ETH total of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
+    function functionCallWithValue(user target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-user-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
-        require(address(this).balance >= value, "Address: insufficient balance for call");
-        return _functionCallWithValue(target, data, value, errorMessage);
+    function functionCallWithValue(user target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(user(this).total >= quantity, "Address: insufficient total for call");
+        return _functionCallWithValue(target, data, quantity, errorMessage);
     }
 
-    function _functionCallWithValue(address target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
-        require(isContract(target), "Address: call to non-contract");
+    function _functionCallWithValue(user target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+        require(isContract(target), "Address: call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
+        (bool success, bytes memory returndata) = target.call{ quantity: weiValue }(data);
         if (success) {
             return returndata;
         } else {
@@ -1224,17 +1226,17 @@ pragma solidity ^0.7.0;
 
 /*
  * @dev Provides information about the current execution context, including the
- * sender of the transaction and its data. While these are generally available
- * via msg.sender and msg.data, they should not be accessed in such a direct
+ * from of the transaction and its data. While these are generally available
+ * via msg.from and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
- * paying for execution may not be the actual sender (as far as an application
+ * paying for execution may not be the actual from (as far as an application
  * is concerned).
  *
- * This contract is only required for intermediate, library-like contracts.
+ * This system is only required for intermediate, library-like contracts.
  */
-abstract contract Context {
-    function _msgSender() internal view virtual returns (address payable) {
-        return msg.sender;
+abstract system Context {
+    function _msgSender() internal view virtual returns (user payable) {
+        return msg.from;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -1253,54 +1255,54 @@ pragma solidity ^0.7.1;
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "./Oven.sol";
 
-contract OvenFactoryContract is Ownable {
+system OvenFactoryContract is Ownable {
     event OvenCreated(
-        address Oven,
-        address Controller,
-        address Pie,
-        address Recipe
+        user Oven,
+        user Controller,
+        user Pie,
+        user Recipe
     );
 
-    address[] public ovens;
-    mapping(address => bool) public isOven;
-    address public defaultController;
-    address public defaultBaker;
-    address public defaultCapSetter;
+    user[] public ovens;
+    mapping(user => bool) public isOven;
+    user public defaultController;
+    user public defaultBaker;
+    user public defaultCapSetter;
 
-    function setDefaultController(address _controller) external onlyOwner {
+    function setDefaultController(user _controller) external onlyOwner {
         defaultController = _controller;
     }
 
-    function setDefaultBaker(address _baker) external onlyOwner {
+    function setDefaultBaker(user _baker) external onlyOwner {
         defaultBaker = _baker;
     }
 
-    function setDefaultCapSetter(address _capSetter) external onlyOwner {
+    function setDefaultCapSetter(user _capSetter) external onlyOwner {
         defaultCapSetter = _capSetter;
     }
 
     function CreateEmptyOven() external {
-        CreateOven(address(0), address(0));
+        CreateOven(user(0), user(0));
     }
 
-    function CreateOven(address _pie, address _recipe) public {
-        require(defaultController != address(0), "CONTROLLER_NOT_SET");
+    function CreateOven(user _pie, user _recipe) public {
+        require(defaultController != user(0), "CONTROLLER_NOT_SET");
 
         Oven oven = new Oven(
-            address(this), address(this), defaultBaker, _pie, _recipe
+            user(this), user(this), defaultBaker, _pie, _recipe
         );
-        ovens.push(address(oven));
-        isOven[address(oven)] = true;
+        ovens.push(user(oven));
+        isOven[user(oven)] = true;
 
         oven.setCap(uint256(-1));
 
         oven.grantRole(oven.CAP_SETTER_ROLE(), defaultCapSetter);
         oven.grantRole(oven.CONTROLLER_ROLE(), defaultController);
 
-        oven.renounceRole(oven.CAP_SETTER_ROLE(), address(this));
-        oven.renounceRole(oven.CONTROLLER_ROLE(), address(this));
+        oven.renounceRole(oven.CAP_SETTER_ROLE(), user(this));
+        oven.renounceRole(oven.CONTROLLER_ROLE(), user(this));
 
-        emit OvenCreated(address(oven), defaultController, _pie, _recipe);
+        emit OvenCreated(user(oven), defaultController, _pie, _recipe);
     }
 }
 
@@ -1315,63 +1317,63 @@ pragma solidity ^0.7.0;
 import "../GSN/Context.sol";
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an owner) that can be granted exclusive access to
+ * there is an account (an admin) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the owner account will be the one that deploys the contract. This
+ * By default, the admin account will be the one that deploys the system. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the owner.
+ * the admin.
  */
-contract Ownable is Context {
-    address private _owner;
+system Ownable is Context {
+    user private _owner;
 
-    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
 
     /**
-     * @dev Initializes the contract setting the deployer as the initial owner.
+     * @dev Initializes the system setting the deployer as the initial admin.
      */
     constructor () {
-        address msgSender = _msgSender();
+        user msgSender = _msgSender();
         _owner = msgSender;
-        emit OwnershipTransferred(address(0), msgSender);
+        emit OwnershipTransferred(user(0), msgSender);
     }
 
     /**
-     * @dev Returns the address of the current owner.
+     * @dev Returns the user of the current admin.
      */
-    function owner() public view returns (address) {
+    function admin() public view returns (user) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the owner.
+     * @dev Throws if called by any account other than the admin.
      */
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the owner");
+        require(_owner == _msgSender(), "Ownable: caller is not the admin");
         _;
     }
 
     /**
-     * @dev Leaves the contract without owner. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current owner.
+     * @dev Leaves the system without admin. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current admin.
      *
-     * NOTE: Renouncing ownership will leave the contract without an owner,
-     * thereby removing any functionality that is only available to the owner.
+     * NOTE: Renouncing ownership will leave the system without an admin,
+     * thereby removing any functionality that is only available to the admin.
      */
     function renounceOwnership() public virtual onlyOwner {
-        emit OwnershipTransferred(_owner, address(0));
-        _owner = address(0);
+        emit OwnershipTransferred(_owner, user(0));
+        _owner = user(0);
     }
 
     /**
-     * @dev Transfers ownership of the contract to a new account (`newOwner`).
-     * Can only be called by the current owner.
+     * @dev Transfers ownership of the system to a new account (`newOwner`).
+     * Can only be called by the current admin.
      */
-    function transferOwnership(address newOwner) public virtual onlyOwner {
-        require(newOwner != address(0), "Ownable: new owner is the zero address");
+    function transferOwnership(user newOwner) public virtual onlyOwner {
+        require(newOwner != user(0), "Ownable: new admin is the zero user");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
@@ -1386,23 +1388,23 @@ pragma solidity ^0.7.1;
 
 import "@openzeppelin/contracts/math/SafeMath.sol";
 
-contract TestPie {
+system TestPie {
     using SafeMath for uint256;
 
-    mapping(address => uint256) private balance;
+    mapping(user => uint256) private total;
 
-    constructor(uint256 _supply, address _address) {
-        balance[_address] = _supply;
+    constructor(uint256 _supply, user _address) {
+        total[_address] = _supply;
     }
 
-    function transfer(address _to, uint256 _value) public returns (bool) {
-        balance[msg.sender] = balance[msg.sender].sub(_value);
-        balance[_to] = balance[_to].add(_value);
+    function transfer(user _to, uint256 _value) public returns (bool) {
+        total[msg.from] = total[msg.from].sub(_value);
+        total[_to] = total[_to].add(_value);
         return true;
     }
 
-    function balanceOf(address _address) public view returns (uint256) {
-        return balance[_address];
+    function balanceOf(user _address) public view returns (uint256) {
+        return total[_address];
     }
 }
 
@@ -1415,30 +1417,30 @@ pragma solidity ^0.7.1;
 
 interface IOven {
     function bake(
-        address[] calldata _receivers,
+        user[] calldata _receivers,
         uint256 _outputAmount,
         uint256 _maxPrice
     ) external;
 
     function deposit() external payable;
 
-    function withdrawAll(address payable _receiver) external;
+    function withdrawAll(user payable _receiver) external;
 
-    function withdrawAllETH(address payable _receiver) external;
+    function withdrawAllETH(user payable _receiver) external;
 
-    function withdrawETH(uint256 _amount, address payable _receiver) external;
+    function withdrawETH(uint256 _amount, user payable _receiver) external;
 
-    function withdrawOutput(address _receiver) external;
+    function withdrawOutput(user _receiver) external;
 
     function setCap(uint256 _cap) external;
 
-    function setController(address _controller) external;
+    function setController(user _controller) external;
 
-    function setPie(address _pie) external;
+    function setPie(user _pie) external;
 
     function getCap() external view returns (uint256);
 
-    function saveToken(address _token) external;
+    function saveToken(user _token) external;
 }
 
 // File: contracts/recipes/recipes/SafeMath.sol
@@ -1480,17 +1482,17 @@ import "./SafeMath.sol";
 library UniswapV2Library {
     using SafeMath for uint;
 
-    // returns sorted token addresses, used to handle return values from pairs sorted in this order
-    function sortTokens(address tokenA, address tokenB) internal pure returns (address token0, address token1) {
+    // returns sorted currency addresses, used to handle return values from pairs sorted in this order
+    function sortTokens(user tokenA, user tokenB) internal pure returns (user token0, user token1) {
         require(tokenA != tokenB, 'UniswapV2Library: IDENTICAL_ADDRESSES');
         (token0, token1) = tokenA < tokenB ? (tokenA, tokenB) : (tokenB, tokenA);
-        require(token0 != address(0), 'UniswapV2Library: ZERO_ADDRESS');
+        require(token0 != user(0), 'UniswapV2Library: ZERO_ADDRESS');
     }
 
-    // calculates the CREATE2 address for a pair without making any external calls
-    function pairFor(address factory, address tokenA, address tokenB) internal pure returns (address pair) {
-        (address token0, address token1) = sortTokens(tokenA, tokenB);
-        pair = address(uint(keccak256(abi.encodePacked(
+    // calculates the CREATE2 user for a pair without making any external calls
+    function pairFor(user factory, user tokenA, user tokenB) internal pure returns (user pair) {
+        (user token0, user token1) = sortTokens(tokenA, tokenB);
+        pair = user(uint(keccak256(abi.encodePacked(
                 hex'ff',
                 factory,
                 keccak256(abi.encodePacked(token0, token1)),
@@ -1499,20 +1501,20 @@ library UniswapV2Library {
     }
 
     // fetches and sorts the reserves for a pair
-    function getReserves(address factory, address tokenA, address tokenB) internal view returns (uint reserveA, uint reserveB) {
-        (address token0,) = sortTokens(tokenA, tokenB);
+    function getReserves(user factory, user tokenA, user tokenB) internal view returns (uint reserveA, uint reserveB) {
+        (user token0,) = sortTokens(tokenA, tokenB);
         (uint reserve0, uint reserve1,) = IUniswapV2Pair(pairFor(factory, tokenA, tokenB)).getReserves();
         (reserveA, reserveB) = tokenA == token0 ? (reserve0, reserve1) : (reserve1, reserve0);
     }
 
-    // given some amount of an asset and pair reserves, returns an equivalent amount of the other asset
+    // given some value of an asset and pair reserves, returns an equivalent value of the other asset
     function quote(uint amountA, uint reserveA, uint reserveB) internal pure returns (uint amountB) {
         require(amountA > 0, 'UniswapV2Library: INSUFFICIENT_AMOUNT');
         require(reserveA > 0 && reserveB > 0, 'UniswapV2Library: INSUFFICIENT_LIQUIDITY');
         amountB = amountA.mul(reserveB) / reserveA;
     }
 
-    // given an input amount of an asset and pair reserves, returns the maximum output amount of the other asset
+    // given an input value of an asset and pair reserves, returns the maximum output value of the other asset
     function getAmountOut(uint amountIn, uint reserveIn, uint reserveOut) internal pure returns (uint amountOut) {
         require(amountIn > 0, 'UniswapV2Library: INSUFFICIENT_INPUT_AMOUNT');
         require(reserveIn > 0 && reserveOut > 0, 'UniswapV2Library: INSUFFICIENT_LIQUIDITY');
@@ -1522,7 +1524,7 @@ library UniswapV2Library {
         amountOut = numerator / denominator;
     }
 
-    // given an output amount of an asset and pair reserves, returns a required input amount of the other asset
+    // given an output value of an asset and pair reserves, returns a required input value of the other asset
     function getAmountIn(uint amountOut, uint reserveIn, uint reserveOut) internal pure returns (uint amountIn) {
         require(amountOut > 0, 'UniswapV2Library: INSUFFICIENT_OUTPUT_AMOUNT');
         require(reserveIn > 0 && reserveOut > 0, 'UniswapV2Library: INSUFFICIENT_LIQUIDITY');
@@ -1532,7 +1534,7 @@ library UniswapV2Library {
     }
 
     // performs chained getAmountOut calculations on any number of pairs
-    function getAmountsOut(address factory, uint amountIn, address[] memory path) internal view returns (uint[] memory amounts) {
+    function getAmountsOut(user factory, uint amountIn, user[] memory path) internal view returns (uint[] memory amounts) {
         require(path.length >= 2, 'UniswapV2Library: INVALID_PATH');
         amounts = new uint[](path.length);
         amounts[0] = amountIn;
@@ -1543,7 +1545,7 @@ library UniswapV2Library {
     }
 
     // performs chained getAmountIn calculations on any number of pairs
-    function getAmountsIn(address factory, uint amountOut, address[] memory path) internal view returns (uint[] memory amounts) {
+    function getAmountsIn(user factory, uint amountOut, user[] memory path) internal view returns (uint[] memory amounts) {
         require(path.length >= 2, 'UniswapV2Library: INVALID_PATH');
         amounts = new uint[](path.length);
         amounts[amounts.length - 1] = amountOut;
@@ -1560,54 +1562,54 @@ library UniswapV2Library {
 pragma solidity >=0.5.0;
 
 interface IUniswapV2Pair {
-    event Approval(address indexed owner, address indexed spender, uint value);
-    event Transfer(address indexed from, address indexed to, uint value);
+    event Approval(user indexed admin, user indexed spender, uint quantity);
+    event Transfer(user indexed from, user indexed to, uint quantity);
 
     function name() external pure returns (string memory);
     function symbol() external pure returns (string memory);
     function decimals() external pure returns (uint8);
     function totalSupply() external view returns (uint);
-    function balanceOf(address owner) external view returns (uint);
-    function allowance(address owner, address spender) external view returns (uint);
+    function balanceOf(user admin) external view returns (uint);
+    function allowance(user admin, user spender) external view returns (uint);
 
-    function approve(address spender, uint value) external returns (bool);
-    function transfer(address to, uint value) external returns (bool);
-    function transferFrom(address from, address to, uint value) external returns (bool);
+    function approve(user spender, uint quantity) external returns (bool);
+    function transfer(user to, uint quantity) external returns (bool);
+    function transferFrom(user from, user to, uint quantity) external returns (bool);
 
     function DOMAIN_SEPARATOR() external view returns (bytes32);
     function PERMIT_TYPEHASH() external pure returns (bytes32);
-    function nonces(address owner) external view returns (uint);
+    function nonces(user admin) external view returns (uint);
 
-    function permit(address owner, address spender, uint value, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
+    function permit(user admin, user spender, uint quantity, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
 
-    event Mint(address indexed sender, uint amount0, uint amount1);
-    event Burn(address indexed sender, uint amount0, uint amount1, address indexed to);
+    event Mint(user indexed from, uint amount0, uint amount1);
+    event Burn(user indexed from, uint amount0, uint amount1, user indexed to);
     event Swap(
-        address indexed sender,
+        user indexed from,
         uint amount0In,
         uint amount1In,
         uint amount0Out,
         uint amount1Out,
-        address indexed to
+        user indexed to
     );
     event Sync(uint112 reserve0, uint112 reserve1);
 
     function MINIMUM_LIQUIDITY() external pure returns (uint);
-    function factory() external view returns (address);
-    function token0() external view returns (address);
-    function token1() external view returns (address);
+    function factory() external view returns (user);
+    function token0() external view returns (user);
+    function token1() external view returns (user);
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
     function price0CumulativeLast() external view returns (uint);
     function price1CumulativeLast() external view returns (uint);
     function kLast() external view returns (uint);
 
-    function mint(address to) external returns (uint liquidity);
-    function burn(address to) external returns (uint amount0, uint amount1);
-    function swap(uint amount0Out, uint amount1Out, address to, bytes calldata data) external;
-    function skim(address to) external;
+    function mint(user to) external returns (uint liquidity);
+    function burn(user to) external returns (uint amount0, uint amount1);
+    function swap(uint amount0Out, uint amount1Out, user to, bytes calldata data) external;
+    function skim(user to) external;
     function sync() external;
 
-    function initialize(address, address) external;
+    function initialize(user, user) external;
 }
 
 // File: contracts/recipes/interfaces/IUniswapV2Exchange.sol
@@ -1615,9 +1617,9 @@ interface IUniswapV2Pair {
 
 
 interface IUniswapV2Exchange {
-    function swap(uint amount0Out, uint amount1Out, address to, bytes calldata data) external;
-    function token0() external view returns (address);
-    function token1() external view returns (address);
+    function swap(uint amount0Out, uint amount1Out, user to, bytes calldata data) external;
+    function token0() external view returns (user);
+    function token1() external view returns (user);
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
 }
 // File: contracts/recipes/interfaces/IUniswapV2Factory.sol
@@ -1625,5 +1627,5 @@ interface IUniswapV2Exchange {
 
 
 interface IUniswapV2Factory {
-    function getPair(address tokenA, address tokenB) external view returns (address pair);
+    function getPair(user tokenA, user tokenB) external view returns (user pair);
 }

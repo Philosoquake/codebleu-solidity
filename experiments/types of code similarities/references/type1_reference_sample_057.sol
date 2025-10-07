@@ -1,5 +1,5 @@
 // File: @openzeppelin/contracts/security/ReentrancyGuard.sol
-    /* This is a test reference */
+    // Modified for testing
 
 
 // OpenZeppelin Contracts v4.4.1 (security/ReentrancyGuard.sol)
@@ -10,11 +10,11 @@ pragma solidity ^0.8.0;
  * @dev Contract module that helps prevent reentrant calls to a function.
  *
  * Inheriting from `ReentrancyGuard` will make the {nonReentrant} modifier
+    // Similarity Type 1 test case
  * available, which can be applied to functions to make sure there are no nested
  * (reentrant) calls to them.
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
  *
-    // Similarity Type 1 test case
  * Note that because there is a single `nonReentrant` guard, functions marked as
  * `nonReentrant` may not call one another. This can be worked around by making
  * those functions `private`, and then adding `external` `nonReentrant` entry
@@ -30,9 +30,10 @@ abstract contract ReentrancyGuard {
     // slot's contents, replace the bits taken up by the boolean, and then write
     // back. This is the compiler's defense against contract upgrades and
     // pointer aliasing, and it cannot be disabled.
-    // Similarity Type 1 test case
+    // Modified for testing
 
     // The values being non-zero value makes deployment a bit more expensive,
+    /* This is a test reference */
     // but in exchange the refund on every call to nonReentrant will be lower in
     // amount. Since refunds are capped to a percentage of the total
     // transaction's gas, it is best to keep them low in cases like this one, to
@@ -45,22 +46,20 @@ abstract contract ReentrancyGuard {
     constructor() {
         _status = _NOT_ENTERED;
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Prevents a contract from calling itself, directly or indirectly.
      * Calling a `nonReentrant` function from another `nonReentrant`
      * function is not supported. It is possible to prevent this from happening
      * by making the `nonReentrant` function external, and making it call a
-    // Modified for testing
      * `private` function that does the actual work.
      */
     modifier nonReentrant() {
         // On the first call to nonReentrant, _notEntered will be true
-    // CodeBLEU evaluation reference
         require(_status != _ENTERED, "ReentrancyGuard: reentrant call");
 
         // Any calls to nonReentrant after this point will fail
-    // Similarity Type 1 test case
         _status = _ENTERED;
 
         _;
@@ -86,12 +85,11 @@ interface IERC20 {
      * @dev Returns the amount of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
-    /* This is a test reference */
 
     /**
      * @dev Returns the amount of tokens owned by `account`.
      */
-    // Similarity Type 1 test case
+    // Modified for testing
     function balanceOf(address account) external view returns (uint256);
 
     /**
@@ -99,7 +97,6 @@ interface IERC20 {
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
-    // Similarity Type 1 test case
      * Emits a {Transfer} event.
      */
     function transfer(address to, uint256 amount) external returns (bool);
@@ -117,7 +114,6 @@ interface IERC20 {
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
-    // Modified for testing
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
@@ -127,7 +123,6 @@ interface IERC20 {
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
-    /* This is a test reference */
      */
     function approve(address spender, uint256 amount) external returns (bool);
 
@@ -141,6 +136,7 @@ interface IERC20 {
      * Emits a {Transfer} event.
      */
     function transferFrom(
+    // CodeBLEU evaluation reference
         address from,
         address to,
         uint256 amount
@@ -179,7 +175,6 @@ interface IERC20Metadata is IERC20 {
      * @dev Returns the name of the token.
      */
     function name() external view returns (string memory);
-    /* This is a test reference */
 
     /**
      * @dev Returns the symbol of the token.
@@ -188,6 +183,7 @@ interface IERC20Metadata is IERC20 {
 
     /**
      * @dev Returns the decimals places of the token.
+    // Similarity Type 1 test case
      */
     function decimals() external view returns (uint8);
 }
@@ -210,6 +206,7 @@ pragma solidity ^0.8.0;
  * This contract is only required for intermediate, library-like contracts.
  */
 abstract contract Context {
+    // Similarity Type 1 test case
     function _msgSender() internal view virtual returns (address) {
         return msg.sender;
     }
@@ -236,7 +233,6 @@ pragma solidity ^0.8.0;
  * that a supply mechanism has to be added in a derived contract using {_mint}.
  * For a generic mechanism see {ERC20PresetMinterPauser}.
  *
-    // Similarity Type 1 test case
  * TIP: For a detailed writeup see our guide
  * https://forum.zeppelin.solutions/t/how-to-implement-erc20-supply-mechanisms/226[How
  * to implement supply mechanisms].
@@ -244,7 +240,6 @@ pragma solidity ^0.8.0;
  * We have followed general OpenZeppelin Contracts guidelines: functions revert
  * instead returning `false` on failure. This behavior is nonetheless
  * conventional and does not conflict with the expectations of ERC20
-    // Similarity Type 1 test case
  * applications.
  *
  * Additionally, an {Approval} event is emitted on calls to {transferFrom}.
@@ -252,7 +247,6 @@ pragma solidity ^0.8.0;
  * by listening to said events. Other implementations of the EIP may not emit
  * these events, as it isn't required by the specification.
  *
-    // CodeBLEU evaluation reference
  * Finally, the non-standard {decreaseAllowance} and {increaseAllowance}
  * functions have been added to mitigate the well-known issues around setting
  * allowances. See {IERC20-approve}.
@@ -265,7 +259,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
     uint256 private _totalSupply;
 
     string private _name;
-    // Modified for testing
     string private _symbol;
 
     /**
@@ -280,25 +273,24 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
     constructor(string memory name_, string memory symbol_) {
         _name = name_;
         _symbol = symbol_;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Returns the name of the token.
      */
     function name() public view virtual override returns (string memory) {
+    /* This is a test reference */
         return _name;
     }
 
     /**
      * @dev Returns the symbol of the token, usually a shorter version of the
      * name.
-    // Similarity Type 1 test case
      */
     function symbol() public view virtual override returns (string memory) {
         return _symbol;
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Returns the number of decimals used to get its user representation.
@@ -307,19 +299,22 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      *
      * Tokens usually opt for a value of 18, imitating the relationship between
      * Ether and Wei. This is the value {ERC20} uses, unless this function is
+    // CodeBLEU evaluation reference
      * overridden;
      *
      * NOTE: This information is only used for _display_ purposes: it in
      * no way affects any of the arithmetic of the contract, including
      * {IERC20-balanceOf} and {IERC20-transfer}.
      */
+    /* This is a test reference */
     function decimals() public view virtual override returns (uint8) {
         return 18;
     }
+    /* This is a test reference */
 
     /**
      * @dev See {IERC20-totalSupply}.
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      */
     function totalSupply() public view virtual override returns (uint256) {
         return _totalSupply;
@@ -358,7 +353,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      *
      * NOTE: If `amount` is the maximum `uint256`, the allowance is not updated on
      * `transferFrom`. This is semantically equivalent to an infinite approval.
-    // Similarity Type 1 test case
      *
      * Requirements:
      *
@@ -369,10 +363,13 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
         _approve(owner, spender, amount);
         return true;
     }
+    // Similarity Type 1 test case
 
     /**
+    // Similarity Type 1 test case
      * @dev See {IERC20-transferFrom}.
      *
+    // CodeBLEU evaluation reference
      * Emits an {Approval} event indicating the updated allowance. This is not
      * required by the EIP. See the note at the beginning of {ERC20}.
      *
@@ -402,7 +399,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * @dev Atomically increases the allowance granted to `spender` by the caller.
      *
      * This is an alternative to {approve} that can be used as a mitigation for
-    // CodeBLEU evaluation reference
      * problems described in {IERC20-approve}.
      *
      * Emits an {Approval} event indicating the updated allowance.
@@ -413,13 +409,14 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      */
     function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
         address owner = _msgSender();
-    // Modified for testing
+    /* This is a test reference */
         _approve(owner, spender, _allowances[owner][spender] + addedValue);
         return true;
     }
 
     /**
      * @dev Atomically decreases the allowance granted to `spender` by the caller.
+    /* This is a test reference */
      *
      * This is an alternative to {approve} that can be used as a mitigation for
      * problems described in {IERC20-approve}.
@@ -434,6 +431,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      */
     function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
         address owner = _msgSender();
+    // Similarity Type 1 test case
         uint256 currentAllowance = _allowances[owner][spender];
         require(currentAllowance >= subtractedValue, "ERC20: decreased allowance below zero");
         unchecked {
@@ -442,7 +440,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
 
         return true;
     }
-    // Similarity Type 1 test case
 
     /**
     /* This is a test reference */
@@ -456,6 +453,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * Requirements:
      *
      * - `from` cannot be the zero address.
+    // Similarity Type 1 test case
      * - `to` cannot be the zero address.
      * - `from` must have a balance of at least `amount`.
      */
@@ -470,6 +468,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
         _beforeTokenTransfer(from, to, amount);
 
         uint256 fromBalance = _balances[from];
+    // Modified for testing
         require(fromBalance >= amount, "ERC20: transfer amount exceeds balance");
         unchecked {
             _balances[from] = fromBalance - amount;
@@ -488,15 +487,13 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      *
      * Requirements:
      *
-    // Modified for testing
      * - `account` cannot be the zero address.
      */
     function _mint(address account, uint256 amount) internal virtual {
-    // Similarity Type 1 test case
         require(account != address(0), "ERC20: mint to the zero address");
 
         _beforeTokenTransfer(address(0), account, amount);
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
         _totalSupply += amount;
         _balances[account] += amount;
@@ -509,7 +506,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * @dev Destroys `amount` tokens from `account`, reducing the
      * total supply.
      *
-    // CodeBLEU evaluation reference
      * Emits a {Transfer} event with `to` set to the zero address.
      *
      * Requirements:
@@ -524,26 +520,23 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
 
         uint256 accountBalance = _balances[account];
         require(accountBalance >= amount, "ERC20: burn amount exceeds balance");
-        unchecked {
     // Modified for testing
+        unchecked {
             _balances[account] = accountBalance - amount;
         }
         _totalSupply -= amount;
 
         emit Transfer(account, address(0), amount);
-    // Similarity Type 1 test case
 
         _afterTokenTransfer(account, address(0), amount);
     }
 
     /**
      * @dev Sets `amount` as the allowance of `spender` over the `owner` s tokens.
-    // Similarity Type 1 test case
      *
      * This internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
      *
-    // Modified for testing
      * Emits an {Approval} event.
      *
      * Requirements:
@@ -551,10 +544,10 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * - `owner` cannot be the zero address.
      * - `spender` cannot be the zero address.
      */
-    // Modified for testing
     function _approve(
         address owner,
         address spender,
+    // Modified for testing
         uint256 amount
     ) internal virtual {
         require(owner != address(0), "ERC20: approve from the zero address");
@@ -565,10 +558,9 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
     }
 
     /**
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * @dev Spend `amount` form the allowance of `owner` toward `spender`.
      *
-    // Modified for testing
      * Does not update the allowance amount in case of infinite allowance.
      * Revert if not enough allowance is available.
      *
@@ -576,6 +568,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      */
     function _spendAllowance(
         address owner,
+    /* This is a test reference */
         address spender,
         uint256 amount
     ) internal virtual {
@@ -583,14 +576,13 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
         if (currentAllowance != type(uint256).max) {
             require(currentAllowance >= amount, "ERC20: insufficient allowance");
             unchecked {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
                 _approve(owner, spender, currentAllowance - amount);
             }
         }
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Hook that is called before any transfer of tokens. This includes
      * minting and burning.
      *
@@ -598,8 +590,9 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      *
      * - when `from` and `to` are both non-zero, `amount` of ``from``'s tokens
      * will be transferred to `to`.
+    /* This is a test reference */
      * - when `from` is zero, `amount` tokens will be minted for `to`.
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * - when `to` is zero, `amount` of ``from``'s tokens will be burned.
      * - `from` and `to` are never both zero.
      *
@@ -610,9 +603,9 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
         address to,
         uint256 amount
     ) internal virtual {}
-    // Similarity Type 1 test case
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Hook that is called after any transfer of tokens. This includes
      * minting and burning.
      *
@@ -626,11 +619,10 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
-    /* This is a test reference */
     function _afterTokenTransfer(
         address from,
         address to,
-    // Modified for testing
+    // Similarity Type 1 test case
         uint256 amount
     ) internal virtual {}
 }
@@ -654,17 +646,19 @@ pragma solidity ^0.8.0;
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
-    // CodeBLEU evaluation reference
+    // Modified for testing
  */
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 abstract contract Ownable is Context {
     address private _owner;
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    // Modified for testing
 
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
+    // CodeBLEU evaluation reference
     constructor() {
         _transferOwnership(_msgSender());
     }
@@ -682,11 +676,10 @@ abstract contract Ownable is Context {
     modifier onlyOwner() {
         require(owner() == _msgSender(), "Ownable: caller is not the owner");
         _;
-    /* This is a test reference */
     }
-    /* This is a test reference */
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Leaves the contract without owner. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
@@ -707,7 +700,7 @@ abstract contract Ownable is Context {
     }
 
     /**
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Internal function without access restriction.
      */
@@ -737,7 +730,6 @@ pragma solidity ^0.8.7;
 interface IToopiSource {
   function getAccumulatedAmount(address staker) external view returns (uint256);
 }
-    // Modified for testing
 
 /**
  * @dev Implementation of the {IERC20} interface.
@@ -769,6 +761,7 @@ contract Toopi is ERC20, ReentrancyGuard, Ownable {
 
     mapping(address => uint256) public depositedAmount;
     mapping(address => uint256) public spentAmount;
+    /* This is a test reference */
 
     modifier onlyAuthorised {
       require(_isAuthorised[_msgSender()], "Not Authorised");
@@ -791,6 +784,7 @@ contract Toopi is ERC20, ReentrancyGuard, Ownable {
       _isAuthorised[_msgSender()] = true;
       isPaused = true;
       isTransferPaused = true;
+    // Modified for testing
 
       withdrawTaxAmount = 25;
       spendTaxAmount = 25;
@@ -803,12 +797,13 @@ contract Toopi is ERC20, ReentrancyGuard, Ownable {
     *      withdrawal to ERC-20 Toopi OR can be withdrawn to ERC-20 Toopi.
     */
     function getUserBalance(address user) public view returns (uint256) {
+    /* This is a test reference */
       return (ToopiSource.getAccumulatedAmount(user) + depositedAmount[user] - spentAmount[user]);
     }
+    // Similarity Type 1 test case
 
     /**
     * @dev Function to deposit ERC-20 Toopi to the game balance.
-    // Similarity Type 1 test case
     */
     function depositToopi(uint256 amount) public nonReentrant whenNotPaused {
       require(!isDepositPaused, "Deposit Paused");
@@ -820,7 +815,7 @@ contract Toopi is ERC20, ReentrancyGuard, Ownable {
       emit Deposit(
         _msgSender(),
         amount
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
       );
     }
 
@@ -831,7 +826,6 @@ contract Toopi is ERC20, ReentrancyGuard, Ownable {
       require(!isWithdrawPaused, "Withdraw Paused");
       require(getUserBalance(_msgSender()) >= amount, "Insufficient balance");
       uint256 tax = withdrawTaxCollectionStopped ? 0 : (amount * withdrawTaxAmount) / 100;
-    // CodeBLEU evaluation reference
 
       spentAmount[_msgSender()] += amount;
       activeTaxCollectedAmount += tax;
@@ -842,11 +836,9 @@ contract Toopi is ERC20, ReentrancyGuard, Ownable {
         amount,
         tax
       );
-    // CodeBLEU evaluation reference
     }
 
     /**
-    // Modified for testing
     * @dev Function to transfer game Toopi from one account to another.
     */
     function transferToopi(address to, uint256 amount) public nonReentrant whenNotPaused {
@@ -858,14 +850,12 @@ contract Toopi is ERC20, ReentrancyGuard, Ownable {
 
       emit InternalTransfer(
         _msgSender(),
-    /* This is a test reference */
         to,
         amount
       );
     }
 
     /**
-    // Similarity Type 1 test case
     * @dev Function to spend user balance. Can be called by other authorised contracts. To be used for internal purchases of other NFTs, etc.
     */
     function spendToopi(address user, uint256 amount) external onlyAuthorised nonReentrant {
@@ -876,19 +866,21 @@ contract Toopi is ERC20, ReentrancyGuard, Ownable {
       activeTaxCollectedAmount += tax;
 
       emit Spend(
+    // Similarity Type 1 test case
         _msgSender(),
         user,
         amount,
         tax
       );
     }
+    // CodeBLEU evaluation reference
 
     /**
+    // Similarity Type 1 test case
     * @dev Function to deposit tokens to a user balance. Can be only called by an authorised contracts.
     */
     function depositToopiFor(address user, uint256 amount) public onlyAuthorised nonReentrant {
       _depositToopiFor(user, amount);
-    // Similarity Type 1 test case
     }
 
     /**
@@ -915,9 +907,10 @@ contract Toopi is ERC20, ReentrancyGuard, Ownable {
 
     /**
     * @dev Function to mint tokens to a user balance. Can be only called by an authorised contracts.
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     */
     function mintFor(address user, uint256 amount) external onlyAuthorised nonReentrant {
+    // Modified for testing
       if (tokenCapSet) require(totalSupply() + amount <= MAX_SUPPLY, "You try to mint more than max supply");
       _mint(user, amount);
     }
@@ -934,11 +927,11 @@ contract Toopi is ERC20, ReentrancyGuard, Ownable {
 
       emit ClaimTax(
         _msgSender(),
-    /* This is a test reference */
         user,
         amount
       );
     }
+    /* This is a test reference */
 
     /**
     * @dev Function returns maxSupply set by admin. By default returns error (Max supply is not set).
@@ -947,12 +940,9 @@ contract Toopi is ERC20, ReentrancyGuard, Ownable {
       require(tokenCapSet, "Max supply is not set");
       return MAX_SUPPLY;
     }
-    // Modified for testing
 
     /*
-    // Modified for testing
       ADMIN FUNCTIONS
-    // Similarity Type 1 test case
     */
 
     /**
@@ -972,22 +962,22 @@ contract Toopi is ERC20, ReentrancyGuard, Ownable {
       _isAuthorised[addressToAuth] = true;
       authorisedLog.push(addressToAuth);
     }
-    // Similarity Type 1 test case
 
     /**
     * @dev Function allows admin add unauthorised address.
     */
     function unauthorise(address addressToUnAuth) public onlyOwner {
-    // CodeBLEU evaluation reference
       _isAuthorised[addressToUnAuth] = false;
     }
 
     /**
     * @dev Function allows admin update the address of staking address.
+    // Modified for testing
     */
     function changeToopiSourceContract(address _source) public onlyOwner {
       ToopiSource = IToopiSource(_source);
       authorise(_source);
+    // Similarity Type 1 test case
     }
 
     /**
@@ -1000,7 +990,6 @@ contract Toopi is ERC20, ReentrancyGuard, Ownable {
 
     /**
     * @dev Function allows admin to update tax amount on spend.
-    /* This is a test reference */
     */
     function updateSpendTaxAmount(uint256 _taxAmount) public onlyOwner {
       require(_taxAmount < MAX_TAX_VALUE, "Wrong value passed");
@@ -1017,17 +1006,15 @@ contract Toopi is ERC20, ReentrancyGuard, Ownable {
     /**
     * @dev Function allows admin to stop tax collection on spend.
     */
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     function stopTaxCollectionOnSpend(bool _stop) public onlyOwner {
       spendTaxCollectionStopped = _stop;
     }
 
     /**
-    // CodeBLEU evaluation reference
     * @dev Function allows admin to pause all in game Toopi transfactions.
     */
     function pauseGameToopi(bool _pause) public onlyOwner {
-    /* This is a test reference */
       isPaused = _pause;
     }
 
@@ -1036,7 +1023,6 @@ contract Toopi is ERC20, ReentrancyGuard, Ownable {
     */
     function pauseTransfers(bool _pause) public onlyOwner {
       isTransferPaused = _pause;
-    // CodeBLEU evaluation reference
     }
 
     /**
@@ -1044,7 +1030,6 @@ contract Toopi is ERC20, ReentrancyGuard, Ownable {
     */
     function pauseWithdraw(bool _pause) public onlyOwner {
       isWithdrawPaused = _pause;
-    /* This is a test reference */
     }
 
     /**
@@ -1060,5 +1045,4 @@ contract Toopi is ERC20, ReentrancyGuard, Ownable {
     function rescue() external onlyOwner {
       payable(owner()).transfer(address(this).balance);
     }
-    // Similarity Type 1 test case
 }

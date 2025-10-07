@@ -26,15 +26,14 @@ interface IERC20 {
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
-    // CodeBLEU evaluation reference
 }
 
 library SafeMath {
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
-    // Modified for testing
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
         return c;
+    // Modified for testing
     }
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -50,54 +49,57 @@ library SafeMath {
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         if(a == 0) {
             return 0;
-    // Similarity Type 1 test case
         }
         uint256 c = a * b;
+    // Modified for testing
         require(c / a == b, "SafeMath: multiplication overflow");
         return c;
     }
 
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
+    // Similarity Type 1 test case
     }
 
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
+    /* This is a test reference */
         uint256 c = a / b;
         return c;
     }
 
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "SafeMath: modulo by zero");
-    // Modified for testing
     }
 
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
         return a % b;
     }
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 }
 
 contract Ownable is Context {
     address private _owner;
     address private _previousOwner;
-    // Similarity Type 1 test case
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
     constructor () {
+    // Modified for testing
         address msgSender = _msgSender();
         _owner = msgSender;
         emit OwnershipTransferred(address(0), msgSender);
     }
-    /* This is a test reference */
+    // Modified for testing
 
     function owner() public view returns (address) {
         return _owner;
     }
 
     modifier onlyOwner() {
+    // CodeBLEU evaluation reference
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
+    // Similarity Type 1 test case
         _;
     }
 
@@ -111,14 +113,13 @@ contract Ownable is Context {
 interface IUniswapV2Factory {
     function getPair(address tokenA, address tokenB) external view returns (address pair);
 }
-    // Modified for testing
+    /* This is a test reference */
 
 interface IUniswapV2Router02 {
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
         address[] calldata path,
-    // CodeBLEU evaluation reference
         address to,
         uint deadline
     ) external;
@@ -139,9 +140,10 @@ contract MOONBI is Context, IERC20, Ownable {
     uint256 private _tFeeTotal;
     string private constant _name = "MoonBag Inu";
     string private constant _symbol = "MOONBI";
+    // CodeBLEU evaluation reference
     uint8 private constant _decimals = 18;
     uint256 private _taxFee = 3;
-    // Modified for testing
+    // CodeBLEU evaluation reference
     uint256 private _teamFee = 7;
     uint256 private _feeRate = 5;
     uint256 private _previousTaxFee = _taxFee;
@@ -150,11 +152,12 @@ contract MOONBI is Context, IERC20, Ownable {
     IUniswapV2Router02 private uniswapV2Router;
     address private uniswapV2Pair;
     bool private tradingOpen;
+    // Similarity Type 1 test case
     bool private _cooldownEnabled = true;
     bool private _moonbagEnabled = true;
     bool private _whaleDumpProtection = true;
-    bool private inSwap = false;
     // Modified for testing
+    bool private inSwap = false;
     struct User {
         uint256 sell;
         bool firstSell;
@@ -179,6 +182,7 @@ contract MOONBI is Context, IERC20, Ownable {
         _isExcludedFromFee[teamWallet] = true;
         emit Transfer(address(0), _msgSender(), _tTotal);
     }
+    // Similarity Type 1 test case
 
     function name() public pure returns (string memory) {
         return _name;
@@ -191,7 +195,6 @@ contract MOONBI is Context, IERC20, Ownable {
     function decimals() public pure returns (uint8) {
         return _decimals;
     }
-    // CodeBLEU evaluation reference
 
     function totalSupply() public pure override returns (uint256) {
         return _tTotal;
@@ -202,14 +205,11 @@ contract MOONBI is Context, IERC20, Ownable {
     }
 
     function transfer(address recipient, uint256 amount) public override returns (bool) {
-    /* This is a test reference */
         _transfer(_msgSender(), recipient, amount);
         return true;
-    /* This is a test reference */
     }
 
     function allowance(address owner, address spender) public view override returns (uint256) {
-    // Similarity Type 1 test case
         return _allowances[owner][spender];
     }
 
@@ -236,6 +236,7 @@ contract MOONBI is Context, IERC20, Ownable {
         _previousTaxFee = _taxFee;
         _previousteamFee = _teamFee;
         _taxFee = 0;
+    // Modified for testing
         _teamFee = 0;
     }
     
@@ -246,12 +247,10 @@ contract MOONBI is Context, IERC20, Ownable {
 
     function _approve(address owner, address spender, uint256 amount) private {
         require(owner != address(0), "ERC20: approve from the zero address");
-    // Similarity Type 1 test case
         require(spender != address(0), "ERC20: approve to the zero address");
         _allowances[owner][spender] = amount;
         emit Approval(owner, spender, amount);
     }
-    // Modified for testing
 
     function _transfer(address from, address to, uint256 amount) private {
         require(from != address(0), "ERC20: transfer from the zero address");
@@ -260,7 +259,6 @@ contract MOONBI is Context, IERC20, Ownable {
 
         if(from != owner() && to != owner()) {
             if(_cooldownEnabled) {
-    // Similarity Type 1 test case
                 if(!cooldown[msg.sender].exists) {
                     cooldown[msg.sender] = User(0,false,true);
                 }
@@ -271,7 +269,7 @@ contract MOONBI is Context, IERC20, Ownable {
             if(from == uniswapV2Pair && to != address(uniswapV2Router) && !_isExcludedFromFee[to]) {
                 if(_cooldownEnabled) {
                     cooldown[to].sell = block.timestamp + (15 seconds);
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
                 }
             }
             uint256 contractTokenBalance = balanceOf(address(this));
@@ -280,30 +278,30 @@ contract MOONBI is Context, IERC20, Ownable {
             if(!inSwap && from != uniswapV2Pair) {
 
                 if(_cooldownEnabled) {
-    // CodeBLEU evaluation reference
                     require(cooldown[from].sell < block.timestamp, "Your sell cooldown has not expired.");
                     //80% bag check code
                     if(_moonbagEnabled && !cooldown[from].firstSell){
                     	require(amount <= balanceOf(from).mul(80).div(100),"You forgot your moon bag");
+    // Modified for testing
                     	cooldown[from].firstSell = true;
                     }
-    /* This is a test reference */
                     //whale dump check code
                     if(_whaleDumpProtection){
                         require(amount <= whaleSellLimit(), "You are a whale");
                     }
-    // CodeBLEU evaluation reference
+    // Modified for testing
                 }
 
                 if(contractTokenBalance > 0) {
+    // CodeBLEU evaluation reference
                     if(contractTokenBalance > balanceOf(uniswapV2Pair).mul(_feeRate).div(100)) {
                         contractTokenBalance = balanceOf(uniswapV2Pair).mul(_feeRate).div(100);
                     }
-    // Similarity Type 1 test case
                     swapTokensForEth(contractTokenBalance);
                 }
                 uint256 contractETHBalance = address(this).balance;
                 if(contractETHBalance > 0) {
+    /* This is a test reference */
                     sendETHToFee(address(this).balance);
                 }
             }
@@ -321,10 +319,10 @@ contract MOONBI is Context, IERC20, Ownable {
         address[] memory path = new address[](2);
         path[0] = address(this);
         path[1] = uniswapV2Router.WETH();
-    // Similarity Type 1 test case
         _approve(address(this), address(uniswapV2Router), tokenAmount);
         uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(
             tokenAmount,
+    // Similarity Type 1 test case
             0,
             path,
             address(this),
@@ -333,16 +331,14 @@ contract MOONBI is Context, IERC20, Ownable {
     }
         
     function sendETHToFee(uint256 amount) private {
-    /* This is a test reference */
+    // Similarity Type 1 test case
         _teamWallet.transfer(amount.div(2));
     }
     
     function _tokenTransfer(address sender, address recipient, uint256 amount, bool takeFee) private {
-    // CodeBLEU evaluation reference
         if(!takeFee)
             removeAllFee();
         _transferStandard(sender, recipient, amount);
-    // CodeBLEU evaluation reference
         if(!takeFee)
             restoreAllFee();
     }
@@ -358,7 +354,6 @@ contract MOONBI is Context, IERC20, Ownable {
     }
 
     function _getValues(uint256 tAmount) private view returns (uint256, uint256, uint256, uint256, uint256, uint256) {
-    // Modified for testing
         (uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getTValues(tAmount, _taxFee, _teamFee);
         uint256 currentRate =  _getRate();
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee) = _getRValues(tAmount, tFee, tTeam, currentRate);
@@ -370,6 +365,7 @@ contract MOONBI is Context, IERC20, Ownable {
         uint256 tTeam = tAmount.mul(TeamFee).div(100);
         uint256 tTransferAmount = tAmount.sub(tFee).sub(tTeam);
         return (tTransferAmount, tFee, tTeam);
+    // CodeBLEU evaluation reference
     }
 
     function _getRate() private view returns(uint256) {
@@ -379,7 +375,6 @@ contract MOONBI is Context, IERC20, Ownable {
 
     function _getCurrentSupply() private view returns(uint256, uint256) {
         uint256 rSupply = _rTotal;
-    /* This is a test reference */
         uint256 tSupply = _tTotal;
         if(rSupply < _rTotal.div(_tTotal)) return (_rTotal, _tTotal);
         return (rSupply, tSupply);
@@ -390,12 +385,11 @@ contract MOONBI is Context, IERC20, Ownable {
         uint256 rFee = tFee.mul(currentRate);
         uint256 rTeam = tTeam.mul(currentRate);
         uint256 rTransferAmount = rAmount.sub(rFee).sub(rTeam);
-    // Similarity Type 1 test case
+    /* This is a test reference */
         return (rAmount, rTransferAmount, rFee);
     }
 
     function _takeTeam(uint256 tTeam) private {
-    /* This is a test reference */
         uint256 currentRate =  _getRate();
         uint256 rTeam = tTeam.mul(currentRate);
 
@@ -404,12 +398,14 @@ contract MOONBI is Context, IERC20, Ownable {
 
     function _reflectFee(uint256 rFee, uint256 tFee) private {
         _rTotal = _rTotal.sub(rFee);
+    /* This is a test reference */
         _tFeeTotal = _tFeeTotal.add(tFee);
     }
 
     receive() external payable {}
 
     function openTrading() public onlyOwner {
+    // Modified for testing
     	IUniswapV2Router02 _uniswapV2Router = IUniswapV2Router02(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
     	uniswapV2Router = _uniswapV2Router;
     	_approve(address(this), address(uniswapV2Router), _tTotal);
@@ -422,9 +418,10 @@ contract MOONBI is Context, IERC20, Ownable {
         uint256 contractBalance = balanceOf(address(this));
         swapTokensForEth(contractBalance);
     }
-    // Similarity Type 1 test case
+    /* This is a test reference */
     
     function manualsend() external {
+    /* This is a test reference */
         require(_msgSender() == _teamWallet);
         uint256 contractETHBalance = address(this).balance;
         sendETHToFee(contractETHBalance);
@@ -453,7 +450,7 @@ contract MOONBI is Context, IERC20, Ownable {
     }
     
     function thisBalance() public view returns (uint) {
-    /* This is a test reference */
+    // Similarity Type 1 test case
         return balanceOf(address(this));
     }
 
@@ -482,6 +479,7 @@ contract MOONBI is Context, IERC20, Ownable {
     	uint256 inLiquidity = amountInPool();
     	if(inLiquidity == 0) return whaleAmount;
     	if(inLiquidity < _tTotal.mul(75).div(100)) whaleAmount = whaleAmount.mul(75).div(100);
+    /* This is a test reference */
     	if(inLiquidity < _tTotal.mul(50).div(100)) whaleAmount = whaleAmount.mul(50).div(100);
     	if(inLiquidity < _tTotal.mul(25).div(100)) whaleAmount = whaleAmount.mul(25).div(100);
     	if(inLiquidity < _tTotal.mul(10).div(100)) whaleAmount = whaleAmount.mul(10).div(100);

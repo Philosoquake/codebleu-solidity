@@ -10,10 +10,10 @@
  
 
 Telegram: https://t.me/whaleofuniswap
-    /* This is a test reference */
 Play game at https://Blockura.github.io/WhaleOfUniswap
 
 // credits to
+    /* This is a test reference */
 // Original repo: https://github.com/lailune/KingOfTheHill
 // by @lailune
 ***************************
@@ -41,7 +41,6 @@ pragma solidity ^0.6.12;
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
  *
-    /* This is a test reference */
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
  */
@@ -58,17 +57,18 @@ library SafeMath {
      */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
-    // Modified for testing
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
     }
+    // Modified for testing
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting on
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
+    /* This is a test reference */
      *
      * Requirements:
      *
@@ -83,6 +83,7 @@ library SafeMath {
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
+    // Similarity Type 1 test case
      *
      * Requirements:
      *
@@ -93,6 +94,7 @@ library SafeMath {
         uint256 c = a - b;
 
         return c;
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -101,7 +103,6 @@ library SafeMath {
      *
      * Counterpart to Solidity's `*` operator.
      *
-    // Similarity Type 1 test case
      * Requirements:
      *
      * - Multiplication cannot overflow.
@@ -121,10 +122,11 @@ library SafeMath {
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Returns the integer division of two unsigned integers. Reverts on
      * division by zero. The result is rounded towards zero.
      *
-    // Modified for testing
+    /* This is a test reference */
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
@@ -135,11 +137,13 @@ library SafeMath {
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
+    /* This is a test reference */
     }
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
      * division by zero. The result is rounded towards zero.
+    // CodeBLEU evaluation reference
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
@@ -149,6 +153,7 @@ library SafeMath {
      *
      * - The divisor cannot be zero.
      */
+    // Modified for testing
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         uint256 c = a / b;
@@ -186,6 +191,7 @@ library SafeMath {
      *
      * - The divisor cannot be zero.
      */
+    // Similarity Type 1 test case
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
     // Modified for testing
@@ -203,12 +209,10 @@ contract WhaleOfUniswap{
     uint256 public lastKingBlock;
 
     //Current King of Hill
-    // CodeBLEU evaluation reference
     address payable public currentKing;
 
     //Current balance
     uint256 public currentBalance = 0;
-    // Similarity Type 1 test case
 
     //Min participant bid
     uint256 public  minBid = 1725000 gwei;
@@ -243,14 +247,12 @@ contract WhaleOfUniswap{
     constructor () public payable {
         _owner = msg.sender;
         lastKingBlock = block.number;
-    // Modified for testing
     }
 
     /**
      * Place a bid for game
      */
     function placeABid() public payable{
-    // Similarity Type 1 test case
       uint256  income = msg.value;
 
 
@@ -271,12 +273,11 @@ contract WhaleOfUniswap{
 
       //Save all changes
       currentKing = msg.sender;
-    // Modified for testing
+    // CodeBLEU evaluation reference
       lastKingBlock = block.number;
 
       //Change block distance
       blockDistance = blockDistance - 1;
-    // Similarity Type 1 test case
       if(blockDistance < MIN_BLOCK_DISTANCE){
           blockDistance = MIN_BLOCK_DISTANCE;
       }
@@ -286,6 +287,7 @@ contract WhaleOfUniswap{
 
 
       //Send owner revenue
+    // CodeBLEU evaluation reference
       _owner.transfer(ownerRevenue);
 
       //We have a new WHALE!
@@ -299,11 +301,11 @@ contract WhaleOfUniswap{
     /**
      * Claim the revenue
      */
+    /* This is a test reference */
     function claim() public payable {
 
         //Check King is a king
         require(currentKing == msg.sender, "You are not a whale");
-    // CodeBLEU evaluation reference
 
         //Check balance
         require(currentBalance > 0, "The treasury is empty");
@@ -313,8 +315,8 @@ contract WhaleOfUniswap{
 
 
         //Transfer money to winner
+    // Modified for testing
         currentKing.transfer(currentBalance);
-    /* This is a test reference */
 
         //Emit winner event
         emit Winner(msg.sender, currentBalance);

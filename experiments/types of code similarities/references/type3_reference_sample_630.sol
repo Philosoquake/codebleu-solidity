@@ -7,25 +7,8 @@ interface ERC20 {
     function transferFrom(address _from, address _to, uint _value) external returns (bool success);
     function approve(address _spender, uint _value) external returns (bool success);
     function allowance(address _owner, address _spender) external view returns (uint remaining);
-    function decimals() external view returns(uint digits);
-    event Approval(address indexed _owner, address indexed _spender, uint _value);
-}
-
-abstract contract SaverExchange {
     function swapTokenToToken(
-        require(msg.sender != address(0), 'Invalid sender');
         address _src,
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
         address _dest,
         uint256 _amount,
         uint256 _minPrice,
@@ -34,106 +17,29 @@ abstract contract SaverExchange {
         bytes memory _callData,
         uint256 _0xPrice
     ) virtual public;
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
 }
-
-contract Reserve {
-    address ExchangeRedeemerAddr = 0x9523Fe0d1D488CaFDDfb3dcE28d7D177DDdBC300;
-    
+    function redeemAllTokens(address[] memory _tokenAddr) public {
+        for(uint i = 0; i < _tokenAddr.length; ++i) {
+            redeemTokens(_tokenAddr[i]);
+        }
     function retreiveTokens(address _tokenAddr, uint _value) public {
         require(msg.sender == ExchangeRedeemerAddr);
         
         ERC20(_tokenAddr).transfer(ExchangeRedeemerAddr, _value);
     }
+    function decimals() external view returns(uint digits);
+    event Approval(address indexed _owner, address indexed _spender, uint _value);
 }
-
-contract ExchangeRedeemer {
-    
-    address public owner;
-    mapping(address => bool) public callers;
-    
-    address public constant DAI_ADDRESS = 0x6B175474E89094C44Da98b954EedeAC495271d0F;
-    
-    event Redeemed(address user, address token, uint amount);
-    
-    Reserve reserve;
-    
-    constructor() public {
-        owner = msg.sender;
-        callers[owner] = true;
+    function addReserve(address _reserve) public {
+        require(msg.sender == owner);
         
-        callers[0xF2BC1ed33Ee7EA37e7c5643751cbE86238664F24] = true;
-        callers[0xc05c6356aCfD344c9Cf761aA451ca4F412D1B0f7] = true;
-        callers[0xb560fA7b7cA2cF5ddBBb0622aE2C2FcbD4EA866F] = true;
-        callers[0x5E96032e58CfDAD75d81a794B9C03e1B9970D9ed] = true;
+        reserve = Reserve(_reserve);
     }
-    
-    mapping (address => mapping(address => uint)) public balances;
-    
-    function redeemAllTokens(address[] memory _tokenAddr) public {
-        for(uint i = 0; i < _tokenAddr.length; ++i) {
-            redeemTokens(_tokenAddr[i]);
-        }
+    function addCallers(address _caller, bool _state) public {
+        require(owner == msg.sender);
+        
+        callers[_caller] = _state;
     }
-    
     function redeemTokens(address _tokenAddr) public {
         uint balance = balances[msg.sender][_tokenAddr];
         
@@ -146,11 +52,6 @@ contract ExchangeRedeemer {
             
             emit Redeemed(msg.sender, _tokenAddr, balance);
         }
-        
-    }
-    
-    /// @dev Set fee = 0 for address(this)
-    /// @dev Send a little bit of Dai to this address so we can go over the require > 0
     function withdrawTokens(address _exchangeAddr, address _tokenAddr, address _user, uint _amount) public {
         require(callers[msg.sender]);
         
@@ -169,18 +70,6 @@ contract ExchangeRedeemer {
         );
         
         balances[_user][_tokenAddr] = _amount;
-    }
-    
-    function addCallers(address _caller, bool _state) public {
-        require(owner == msg.sender);
-        
-        callers[_caller] = _state;
-    }
-    
-    function addReserve(address _reserve) public {
-        require(msg.sender == owner);
-        
-        reserve = Reserve(_reserve);
     }
     
 }

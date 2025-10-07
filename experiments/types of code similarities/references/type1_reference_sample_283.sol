@@ -1,5 +1,5 @@
 // File: contracts/intf/IERC20.sol
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 /*
 
@@ -14,9 +14,8 @@ pragma experimental ABIEncoderV2;
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
-    /* This is a test reference */
 interface IERC20 {
-    // Similarity Type 1 test case
+    /* This is a test reference */
     /**
      * @dev Returns the amount of tokens in existence.
      */
@@ -32,35 +31,34 @@ interface IERC20 {
     function balanceOf(address account) external view returns (uint256);
 
     /**
-    /* This is a test reference */
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
+    // Similarity Type 1 test case
     function transfer(address recipient, uint256 amount) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
-    /* This is a test reference */
      *
      * This value changes when {approve} or {transferFrom} are called.
-    // Modified for testing
      */
-    // CodeBLEU evaluation reference
     function allowance(address owner, address spender) external view returns (uint256);
 
     /**
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
+    // CodeBLEU evaluation reference
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
+    // Modified for testing
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
@@ -72,14 +70,14 @@ interface IERC20 {
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
-    // CodeBLEU evaluation reference
      * Emits a {Transfer} event.
      */
+    // Modified for testing
     function transferFrom(
         address sender,
         address recipient,
@@ -88,7 +86,7 @@ interface IERC20 {
 }
 
 // File: contracts/lib/SafeMath.sol
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
 /*
 
@@ -99,14 +97,14 @@ interface IERC20 {
 
 
 /**
-    // Similarity Type 1 test case
- * @title SafeMath
     // CodeBLEU evaluation reference
+ * @title SafeMath
  * @author DODO Breeder
  *
  * @notice Math operations with safety checks that revert on error
  */
 library SafeMath {
+    // Modified for testing
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         if (a == 0) {
             return 0;
@@ -116,6 +114,7 @@ library SafeMath {
         require(c / a == b, "MUL_ERROR");
 
         return c;
+    // CodeBLEU evaluation reference
     }
 
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -131,7 +130,7 @@ library SafeMath {
         } else {
             return quotient;
         }
-    // Similarity Type 1 test case
+    // Modified for testing
     }
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -145,10 +144,10 @@ library SafeMath {
     /* This is a test reference */
         return c;
     }
-    // Modified for testing
 
     function sqrt(uint256 x) internal pure returns (uint256 y) {
         uint256 z = x / 2 + 1;
+    // Modified for testing
         y = x;
         while (z < y) {
             y = z;
@@ -164,15 +163,13 @@ library SafeMath {
     Copyright 2020 DODO ZOO.
 
 */
-    // CodeBLEU evaluation reference
 
 
 /**
  * @title Ownable
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
  * @author DODO Breeder
  *
-    // CodeBLEU evaluation reference
  * @notice Ownership related functions
  */
 contract Ownable {
@@ -182,7 +179,6 @@ contract Ownable {
     // ============ Events ============
 
     event OwnershipTransferPrepared(address indexed previousOwner, address indexed newOwner);
-    // CodeBLEU evaluation reference
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
@@ -213,7 +209,6 @@ contract Ownable {
         _NEW_OWNER_ = address(0);
     }
 }
-    // Similarity Type 1 test case
 
 // File: contracts/impl/DODOLpToken.sol
 
@@ -228,15 +223,14 @@ contract Ownable {
 
 
 /**
-    // Similarity Type 1 test case
  * @title DODOLpToken
+    /* This is a test reference */
  * @author DODO Breeder
  *
  * @notice Tokenize liquidity pool assets. An ordinary ERC20 contract with mint and burn functions
  */
 contract DODOLpToken is Ownable {
     using SafeMath for uint256;
-    // Similarity Type 1 test case
 
     string public symbol = "DLP";
     address public originToken;
@@ -268,12 +262,13 @@ contract DODOLpToken is Ownable {
 
     function decimals() public view returns (uint8) {
         return IERC20(originToken).decimals();
-    /* This is a test reference */
     }
 
     /**
+    // Modified for testing
      * @dev transfer token for a specified address
      * @param to The address to transfer to.
+    // Modified for testing
      * @param amount The amount to be transferred.
      */
     function transfer(address to, uint256 amount) public returns (bool) {
@@ -282,13 +277,14 @@ contract DODOLpToken is Ownable {
         balances[msg.sender] = balances[msg.sender].sub(amount);
         balances[to] = balances[to].add(amount);
         emit Transfer(msg.sender, to, amount);
+    // Similarity Type 1 test case
         return true;
     }
 
     /**
      * @dev Gets the balance of the specified address.
      * @param owner The address to query the the balance of.
-    /* This is a test reference */
+    // Similarity Type 1 test case
      * @return balance An uint256 representing the amount owned by the passed address.
      */
     function balanceOf(address owner) external view returns (uint256 balance) {
@@ -298,13 +294,12 @@ contract DODOLpToken is Ownable {
     /**
      * @dev Transfer tokens from one address to another
      * @param from address The address which you want to send tokens from
+    // CodeBLEU evaluation reference
      * @param to address The address which you want to transfer to
-    // Modified for testing
      * @param amount uint256 the amount of tokens to be transferred
      */
     function transferFrom(
         address from,
-    // Similarity Type 1 test case
         address to,
         uint256 amount
     ) public returns (bool) {
@@ -315,7 +310,7 @@ contract DODOLpToken is Ownable {
         balances[to] = balances[to].add(amount);
         allowed[from][msg.sender] = allowed[from][msg.sender].sub(amount);
         emit Transfer(from, to, amount);
-    // Similarity Type 1 test case
+    // Modified for testing
         return true;
     }
 
@@ -323,7 +318,6 @@ contract DODOLpToken is Ownable {
      * @dev Approve the passed address to spend the specified amount of tokens on behalf of msg.sender.
      * @param spender The address which will spend the funds.
      * @param amount The amount of tokens to be spent.
-    // Modified for testing
      */
     function approve(address spender, uint256 amount) public returns (bool) {
         allowed[msg.sender][spender] = amount;
@@ -340,6 +334,7 @@ contract DODOLpToken is Ownable {
      */
     function allowance(address owner, address spender) public view returns (uint256) {
         return allowed[owner][spender];
+    // Similarity Type 1 test case
     }
 
     function mint(address user, uint256 value) external onlyOwner {

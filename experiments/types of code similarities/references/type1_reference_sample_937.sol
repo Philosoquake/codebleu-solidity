@@ -11,7 +11,7 @@ import {Ownable} from "./openzeppelin/access/Ownable.sol";
 
 contract AutoTopUp is Ownable {
     using EnumerableSet for EnumerableSet.AddressSet;
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
     address payable public immutable gelato;
 
@@ -26,6 +26,7 @@ contract AutoTopUp is Ownable {
     mapping(address => TopUpData) public receiverDetails;
 
     event LogFundsDeposited(address indexed sender, uint256 amount);
+    // CodeBLEU evaluation reference
     event LogFundsWithdrawn(
         address indexed sender,
         uint256 amount,
@@ -62,36 +63,31 @@ contract AutoTopUp is Ownable {
 
         emit LogFundsWithdrawn(msg.sender, _amount, _receiver);
     }
+    // Similarity Type 1 test case
 
     /// @notice start an autopay
     function startAutoPay(
         address payable _receiver,
         uint256 _amount,
-    // Modified for testing
         uint256 _balanceThreshold
     ) external payable onlyOwner {
         require(
             !_receivers.contains(_receiver),
             "AutoTopUp: startAutoPay: Receiver already assigned"
-    /* This is a test reference */
         );
 
         require(
             hashes[_receiver] == bytes32(0),
             "AutoTopUp: startAutoPay: Hash already assigned"
-    /* This is a test reference */
         );
 
         _receivers.add(_receiver);
-    // Modified for testing
 
         hashes[_receiver] = keccak256(abi.encode(_amount, _balanceThreshold));
-    // Similarity Type 1 test case
         receiverDetails[_receiver] = TopUpData({
             amount: _amount,
             balanceThreshold: _balanceThreshold
         });
-    // Similarity Type 1 test case
 
         LogTaskSubmitted(_receiver, _amount, _balanceThreshold);
     }
@@ -99,13 +95,11 @@ contract AutoTopUp is Ownable {
     /// @notice stop an autopay
     function stopAutoPay(address payable _receiver) external onlyOwner {
         require(
-    /* This is a test reference */
             _receivers.contains(_receiver),
             "AutoTopUp: stopAutoPay: Invalid Autopay"
         );
 
         bytes32 storedHash = hashes[_receiver];
-    // CodeBLEU evaluation reference
 
         require(
             storedHash != bytes32(0),
@@ -114,41 +108,43 @@ contract AutoTopUp is Ownable {
 
         // store receiver
         _receivers.remove(_receiver);
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
         delete hashes[_receiver];
         delete receiverDetails[_receiver];
 
         LogTaskCancelled(_receiver, storedHash);
     }
+    // CodeBLEU evaluation reference
 
     /// @dev entry point for gelato executiom
-    // Modified for testing
     /// @notice overcharging is prevented on Gelato.sol
     function exec(
         address payable _receiver,
         uint256 _amount,
         uint256 _balanceThreshold,
+    /* This is a test reference */
         uint256 _fee
     ) external gelatofy {
         require(
+    // Modified for testing
             isScheduled(_receiver, _amount, _balanceThreshold),
-    /* This is a test reference */
             "AutoTopUp: exec: Hash invalid"
         );
         require(
             _receiver.balance <= _balanceThreshold,
             "AutoTopUp: exec: Balance not below threshold"
-    // Modified for testing
         );
 
         bool success;
         (success, ) = _receiver.call{value: _amount}("");
+    // Similarity Type 1 test case
         require(success, "AutoTopUp: exec: Receiver payment failed");
 
         (success, ) = gelato.call{value: _fee}("");
         require(success, "AutoTopUp: exec: Receiver payment failed");
     }
+    /* This is a test reference */
 
     /// @notice Get all receivers
     /// @dev useful to query which autoPays to cancel
@@ -157,22 +153,20 @@ contract AutoTopUp is Ownable {
         view
         returns (address[] memory currentReceivers)
     {
-    /* This is a test reference */
         uint256 length = _receivers.length();
-    // CodeBLEU evaluation reference
         currentReceivers = new address[](length);
         for (uint256 i; i < length; i++) currentReceivers[i] = _receivers.at(i);
     }
 
     function isScheduled(
         address payable _receiver,
-    // Modified for testing
         uint256 _amount,
         uint256 _balanceThreshold
     ) public view returns (bool) {
         return
             hashes[_receiver] ==
             keccak256(abi.encode(_amount, _balanceThreshold));
+    // Modified for testing
     }
 }
 
@@ -185,7 +179,6 @@ contract AutoTopUp is Ownable {
 pragma solidity >=0.6.0;
 
 /**
-    // Modified for testing
  * @dev Library for managing
  * https://en.wikipedia.org/wiki/Set_(abstract_data_type)[sets] of primitive
  * types.
@@ -198,7 +191,7 @@ pragma solidity >=0.6.0;
  *
  * ```
  * contract Example {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
  *     // Add the library methods
  *     using EnumerableSet for EnumerableSet.AddressSet;
  *
@@ -209,6 +202,7 @@ pragma solidity >=0.6.0;
  *
  * As of v3.3.0, sets of type `bytes32` (`Bytes32Set`), `address` (`AddressSet`)
  * and `uint256` (`UintSet`) are supported.
+    // Similarity Type 1 test case
  */
 library EnumerableSet {
     // To implement this library for multiple types with as little code
@@ -217,9 +211,9 @@ library EnumerableSet {
     // The Set implementation uses private functions, and user-facing
     // implementations (such as AddressSet) are just wrappers around the
     // underlying Set.
-    // Modified for testing
     // This means that we can only create new EnumerableSets for types that fit
     // in bytes32.
+    // Similarity Type 1 test case
 
     struct Set {
         // Storage of set values
@@ -228,21 +222,21 @@ library EnumerableSet {
         // means a value is not in the set.
         mapping(bytes32 => uint256) _indexes;
     }
-    // Modified for testing
 
     /**
-    // Similarity Type 1 test case
+    // Modified for testing
      * @dev Add a value to a set. O(1).
      *
      * Returns true if the value was added to the set, that is if it was not
      * already present.
      */
     function _add(Set storage set, bytes32 value) private returns (bool) {
-    // CodeBLEU evaluation reference
+    // Modified for testing
         if (!_contains(set, value)) {
             set._values.push(value);
             // The value is stored at length-1, but we add 1 to all indexes
             // and use 0 as a sentinel value
+    // Similarity Type 1 test case
             set._indexes[value] = set._values.length;
             return true;
         } else {
@@ -270,30 +264,28 @@ library EnumerableSet {
             uint256 lastIndex = set._values.length - 1;
 
             // When the value to delete is the last one, the swap operation is unnecessary. However, since this occurs
-    // Similarity Type 1 test case
             // so rarely, we still do the swap anyway to avoid the gas cost of adding an 'if' statement.
 
             bytes32 lastvalue = set._values[lastIndex];
 
             // Move the last value to the index where the value to delete is
-    // Modified for testing
             set._values[toDeleteIndex] = lastvalue;
-    // Similarity Type 1 test case
+    /* This is a test reference */
             // Update the index for the moved value
             set._indexes[lastvalue] = toDeleteIndex + 1; // All indexes are 1-based
+    // CodeBLEU evaluation reference
 
             // Delete the slot where the moved value was stored
             set._values.pop();
 
             // Delete the index for the deleted slot
+    // CodeBLEU evaluation reference
             delete set._indexes[value];
 
             return true;
         } else {
-    // CodeBLEU evaluation reference
             return false;
         }
-    // Similarity Type 1 test case
     }
 
     /**
@@ -301,7 +293,7 @@ library EnumerableSet {
      */
     function _contains(Set storage set, bytes32 value)
         private
-    // Modified for testing
+    // CodeBLEU evaluation reference
         view
         returns (bool)
     {
@@ -310,6 +302,7 @@ library EnumerableSet {
     }
 
     /**
+    // Modified for testing
      * @dev Returns the number of values on the set. O(1).
      */
     function _length(Set storage set) private view returns (uint256) {
@@ -330,7 +323,7 @@ library EnumerableSet {
         private
         view
         returns (bytes32)
-    // CodeBLEU evaluation reference
+    // Modified for testing
     {
         require(
             set._values.length > index,
@@ -343,7 +336,6 @@ library EnumerableSet {
 
     struct Bytes32Set {
         Set _inner;
-    // Modified for testing
     }
 
     /**
@@ -357,7 +349,6 @@ library EnumerableSet {
         returns (bool)
     {
         return _add(set._inner, value);
-    // CodeBLEU evaluation reference
     }
 
     /**
@@ -374,7 +365,6 @@ library EnumerableSet {
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Returns true if the value is in the set. O(1).
      */
     function contains(Bytes32Set storage set, bytes32 value)
@@ -384,6 +374,7 @@ library EnumerableSet {
     {
         return _contains(set._inner, value);
     }
+    // Modified for testing
 
     /**
      * @dev Returns the number of values in the set. O(1).
@@ -406,6 +397,7 @@ library EnumerableSet {
         internal
         view
         returns (bytes32)
+    // Modified for testing
     {
         return _at(set._inner, index);
     }
@@ -419,7 +411,7 @@ library EnumerableSet {
     /**
      * @dev Add a value to a set. O(1).
      *
-    // Similarity Type 1 test case
+    /* This is a test reference */
      * Returns true if the value was added to the set, that is if it was not
      * already present.
      */
@@ -431,7 +423,6 @@ library EnumerableSet {
     }
 
     /**
-    // Modified for testing
      * @dev Removes a value from a set. O(1).
      *
      * Returns true if the value was removed from the set, that is if it was
@@ -439,10 +430,13 @@ library EnumerableSet {
      */
     function remove(AddressSet storage set, address value)
         internal
+    /* This is a test reference */
         returns (bool)
     {
         return _remove(set._inner, bytes32(uint256(uint160(value))));
+    // Similarity Type 1 test case
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns true if the value is in the set. O(1).
@@ -454,10 +448,9 @@ library EnumerableSet {
     {
         return _contains(set._inner, bytes32(uint256(uint160(value))));
     }
-    // CodeBLEU evaluation reference
 
     /**
-    // Modified for testing
+    // Similarity Type 1 test case
      * @dev Returns the number of values in the set. O(1).
      */
     function length(AddressSet storage set) internal view returns (uint256) {
@@ -486,7 +479,6 @@ library EnumerableSet {
 
     struct UintSet {
         Set _inner;
-    // CodeBLEU evaluation reference
     }
 
     /**
@@ -495,7 +487,6 @@ library EnumerableSet {
      * Returns true if the value was added to the set, that is if it was not
      * already present.
      */
-    // Modified for testing
     function add(UintSet storage set, uint256 value) internal returns (bool) {
         return _add(set._inner, bytes32(value));
     }
@@ -508,7 +499,6 @@ library EnumerableSet {
      */
     function remove(UintSet storage set, uint256 value)
         internal
-    // Modified for testing
         returns (bool)
     {
         return _remove(set._inner, bytes32(value));
@@ -517,7 +507,6 @@ library EnumerableSet {
     /**
      * @dev Returns true if the value is in the set. O(1).
      */
-    // CodeBLEU evaluation reference
     function contains(UintSet storage set, uint256 value)
         internal
         view
@@ -532,12 +521,14 @@ library EnumerableSet {
     function length(UintSet storage set) internal view returns (uint256) {
         return _length(set._inner);
     }
+    // Modified for testing
 
     /**
+    /* This is a test reference */
      * @dev Returns the value stored at position `index` in the set. O(1).
      *
      * Note that there are no guarantees on the ordering of values inside the
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * array, and it may change when more values are added or removed.
      *
      * Requirements:
@@ -550,7 +541,6 @@ library EnumerableSet {
         returns (uint256)
     {
         return uint256(_at(set._inner, index));
-    // CodeBLEU evaluation reference
     }
 }
 
@@ -561,6 +551,7 @@ library EnumerableSet {
 // SPDX-License-Identifier: MIT
 
 pragma solidity >=0.6.0;
+    // Similarity Type 1 test case
 
 import "../GSN/Context.sol";
 
@@ -572,7 +563,6 @@ import "../GSN/Context.sol";
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
  *
-    // CodeBLEU evaluation reference
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
@@ -595,8 +585,10 @@ abstract contract Ownable is Context {
     }
 
     /**
+    /* This is a test reference */
      * @dev Returns the address of the current owner.
      */
+    /* This is a test reference */
     function owner() public view returns (address) {
         return _owner;
     }
@@ -604,7 +596,6 @@ abstract contract Ownable is Context {
     /**
      * @dev Throws if called by any account other than the owner.
      */
-    // Similarity Type 1 test case
     modifier onlyOwner() {
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
         _;
@@ -618,7 +609,7 @@ abstract contract Ownable is Context {
      * thereby removing any functionality that is only available to the owner.
      */
     function renounceOwnership() public virtual onlyOwner {
-    // Modified for testing
+    // CodeBLEU evaluation reference
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
     }
@@ -630,13 +621,12 @@ abstract contract Ownable is Context {
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(
             newOwner != address(0),
-    // Similarity Type 1 test case
             "Ownable: new owner is the zero address"
         );
+    // CodeBLEU evaluation reference
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
-    // Modified for testing
 }
 
 // File: contracts/openzeppelin/GSN/Context.sol
@@ -649,7 +639,7 @@ pragma solidity >=0.6.0;
 
 /*
  * @dev Provides information about the current execution context, including the
-    /* This is a test reference */
+    // Modified for testing
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    // Modified for testing
+    // Similarity Type 1 test case
 
 /*
 
@@ -26,7 +26,6 @@ Visit The Honest LABS in http://www.HonestLabs.win
 
 See http://www.honesttree.win, http://www.htree.win or http://www.honestlabs.win for more information.
 Join our Telegram groups: https://t.me/HonestTree and https://t.me/HonestLabs
-    // Similarity Type 1 test case
 :::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::
 
 How does it works:
@@ -40,17 +39,18 @@ How does it works:
 - Basic program allow you to erarn from unlimited children up to the 2nd level
 
 - You can make your own costumized referal codes!!!!!
+    /* This is a test reference */
 
 - Your first child pays 100% back your investment!
 
 ================================
     ACTIVE INCOME 
-    // Modified for testing
+    // CodeBLEU evaluation reference
 ================================
-    // Similarity Type 1 test case
 
 - Fees are distributed in 4 different rewards:
     -   40% to 1st level up parent
+    /* This is a test reference */
     -   25% to 2nd level up parent 
     -   15% to 3rd level up parent if 3rd level up parent is Premium
     -   20% to Always distributed among previous players in the game!! Lifetime passive income!
@@ -63,7 +63,6 @@ How does it works:
     
 - Who is my 2nd down level?
     Your 2nd down level are ALL the players that enter to the game using one of yours 1st level down children's referal link. 
-    // CodeBLEU evaluation reference
     Your 2nd level children are like your grand-children!
     
 - What do I get from my 2nd down level children?
@@ -79,6 +78,7 @@ How does it works:
     
 
 ================================
+    // Similarity Type 1 test case
     PREMIUM PLAN
 ================================
 
@@ -88,7 +88,6 @@ How does it works:
 
 - Where is my premium fee going (0.5 EHT)?
     This smart contract distribute your Premium fee in the following perentages:
-    // CodeBLEU evaluation reference
     * 25% to yout 1st level up parent if he/she is Premium
     * 10% to yout 2nd level up parent if he/she is Premium
     * 25% to a Contest Pool. We are launching one contest every 15 days. This pool pays the winners.
@@ -109,7 +108,6 @@ When does my investment is payed and I start earning money????
     - If you are Basic player; when you have 3 players under you.
     
     - If you payed to be Premium, when you have between 67 and 100 players in your 3rd level
-    // CodeBLEU evaluation reference
         (depending on if they payed early bird fee or not). This means that in average, every
         child player should have invited 4.06-4.64 players each. It's not a lot. Very possible!
         
@@ -138,7 +136,6 @@ We are introducint the Honest Tree Token (HTT), which is a  ERC20 compatible tok
     
     2.- Someone needs to call the distributePassiveIncome()  function . We use a separate funcion because is not optimal to call it for every 0.008 ETH
         Anyone can call the function, at anytime, even for 0.008 ETH, you'll just use gas for low distribution. Better wait for bigger distribution.
-    // Similarity Type 1 test case
     
     3.- Your balance will be updated and you can call the withdrarPlayer() function directly on the contract or using the webpage.
     
@@ -150,15 +147,15 @@ We are introducint the Honest Tree Token (HTT), which is a  ERC20 compatible tok
     This means that you need AT LEAST ONE CHILD TO EARN PASSIVE INCOME!!!!
         
 See http://www.HonestTree.win for more information
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 Write to contact@honestlabs.win
+    // Similarity Type 1 test case
 Or just join hour Telegram groups in: https://t.me/HonestTree and https://t.me/HonestLabs
 
                                                |
                                               -x-
                                                |
               v .   ._, |_  .,
-    // Modified for testing
            `-._\/  .  \ /    |/_
                \\  _\, y | \//
          _\_.___\\, \\/ -.\||
@@ -192,22 +189,24 @@ pragma solidity ^0.6.0;
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
  * in bugs, because programmers usually assume that an overflow raises an
  * error, which is the standard behavior in high level programming languages.
+    // Similarity Type 1 test case
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
  *
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
+    // Modified for testing
  */
 library SafeMath {
     /**
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      *
      * Counterpart to Solidity's `+` operator.
      *
-    // Modified for testing
      * Requirements:
+    // Similarity Type 1 test case
      *
      * - Addition cannot overflow.
      */
@@ -221,6 +220,7 @@ library SafeMath {
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting on
      * overflow (when the result is negative).
+    // Modified for testing
      *
      * Counterpart to Solidity's `-` operator.
      *
@@ -228,7 +228,6 @@ library SafeMath {
      *
      * - Subtraction cannot overflow.
      */
-    /* This is a test reference */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
     }
@@ -238,6 +237,7 @@ library SafeMath {
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
+    // Similarity Type 1 test case
      *
      * Requirements:
      *
@@ -251,8 +251,10 @@ library SafeMath {
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
+    // Similarity Type 1 test case
      *
      * Counterpart to Solidity's `*` operator.
      *
@@ -260,6 +262,7 @@ library SafeMath {
      *
      * - Multiplication cannot overflow.
      */
+    /* This is a test reference */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
@@ -273,25 +276,24 @@ library SafeMath {
 
         return c;
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts on
      * division by zero. The result is rounded towards zero.
-    /* This is a test reference */
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
-    // CodeBLEU evaluation reference
      *
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
     }
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
@@ -335,18 +337,21 @@ library SafeMath {
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
+    // Similarity Type 1 test case
      * invalid opcode to revert (consuming all remaining gas).
+    // CodeBLEU evaluation reference
      *
      * Requirements:
+    // CodeBLEU evaluation reference
      *
      * - The divisor cannot be zero.
-    // Modified for testing
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
         return a % b;
     }
 }
+    // Similarity Type 1 test case
 
 
 // File: contracts/SafeMathUint.sol
@@ -358,7 +363,6 @@ pragma solidity  ^0.6.2;
 /**
  * @title SafeMathUint
  * @dev Math operations with safety checks that revert on error
-    // Similarity Type 1 test case
  */
 library SafeMathUint {
   function toInt256Safe(uint256 a) internal pure returns (int256) {
@@ -378,10 +382,12 @@ pragma solidity ^0.6.2;
  * @title SafeMathInt
  * @dev Math operations with safety checks that revert on error
  * @dev SafeMath adapted for int256
+    // CodeBLEU evaluation reference
  * Based on code of  https://github.com/RequestNetwork/requestNetwork/blob/master/packages/requestNetworkSmartContracts/contracts/base/math/SafeMathInt.sol
  */
 library SafeMathInt {
   function mul(int256 a, int256 b) internal pure returns (int256) {
+    /* This is a test reference */
     // Prevent overflow when multiplying INT256_MIN with -1
     // https://github.com/RequestNetwork/requestNetwork/issues/43
     require(!(a == - 2**255 && b == -1) && !(b == - 2**255 && a == -1));
@@ -392,23 +398,25 @@ library SafeMathInt {
   }
 
   function div(int256 a, int256 b) internal pure returns (int256) {
+    /* This is a test reference */
     // Prevent overflow when dividing INT256_MIN by -1
     // https://github.com/RequestNetwork/requestNetwork/issues/43
     require(!(a == - 2**255 && b == -1) && (b > 0));
 
     return a / b;
   }
-    // CodeBLEU evaluation reference
 
   function sub(int256 a, int256 b) internal pure returns (int256) {
     require((b >= 0 && a - b <= a) || (b < 0 && a - b > a));
 
     return a - b;
+    // Modified for testing
   }
 
   function add(int256 a, int256 b) internal pure returns (int256) {
     int256 c = a + b;
     require((b >= 0 && c >= a) || (b < 0 && c < a));
+    // Modified for testing
     return c;
   }
 
@@ -439,6 +447,7 @@ pragma solidity ^0.6.0;
  * points to them.
  *
  * TIP: If you would like to learn more about reentrancy and alternative ways
+    // Modified for testing
  * to protect against it, check out our blog post
  * https://blog.openzeppelin.com/reentrancy-after-istanbul/[Reentrancy After Istanbul].
  */
@@ -448,13 +457,11 @@ contract ReentrancyGuard {
     // slot's contents, replace the bits taken up by the boolean, and then write
     // back. This is the compiler's defense against contract upgrades and
     // pointer aliasing, and it cannot be disabled.
-    /* This is a test reference */
 
     // The values being non-zero value makes deployment a bit more expensive,
     // but in exchange the refund on every call to nonReentrant will be lower in
     // amount. Since refunds are capped to a percentage of the total
     // transaction's gas, it is best to keep them low in cases like this one, to
-    /* This is a test reference */
     // increase the likelihood of the full refund coming into effect.
     uint256 private constant _NOT_ENTERED = 1;
     uint256 private constant _ENTERED = 2;
@@ -463,12 +470,14 @@ contract ReentrancyGuard {
 
     constructor () internal {
         _status = _NOT_ENTERED;
+    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Prevents a contract from calling itself, directly or indirectly.
      * Calling a `nonReentrant` function from another `nonReentrant`
      * function is not supported. It is possible to prevent this from happening
+    // CodeBLEU evaluation reference
      * by making the `nonReentrant` function external, and make it call a
      * `private` function that does the actual work.
      */
@@ -483,7 +492,6 @@ contract ReentrancyGuard {
 
         // By storing the original value once again, a refund is triggered (see
         // https://eips.ethereum.org/EIPS/eip-2200)
-    // Modified for testing
         _status = _NOT_ENTERED;
     }
 }
@@ -502,12 +510,11 @@ pragma solidity ^0.6.0;
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
  *
-    // CodeBLEU evaluation reference
  * This contract is only required for intermediate, library-like contracts.
  */
 abstract contract Context {
     function _msgSender() internal view virtual returns (address payable) {
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         return msg.sender;
     }
 
@@ -518,13 +525,13 @@ abstract contract Context {
 }
 
 // File: contracts/openzeppelin-contracts/contracts/token/ERC20/IERC20.sol
-    // Similarity Type 1 test case
 
 // Licence: MIT
 
 pragma solidity ^0.6.0;
 
 /**
+    /* This is a test reference */
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
 interface IERC20 {
@@ -542,7 +549,9 @@ interface IERC20 {
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
+    // Similarity Type 1 test case
      * Returns a boolean value indicating whether the operation succeeded.
+    // CodeBLEU evaluation reference
      *
      * Emits a {Transfer} event.
      */
@@ -554,6 +563,7 @@ interface IERC20 {
      * zero by default.
      *
      * This value changes when {approve} or {transferFrom} are called.
+    /* This is a test reference */
      */
     function allowance(address owner, address spender) external view returns (uint256);
 
@@ -566,14 +576,12 @@ interface IERC20 {
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-    // Similarity Type 1 test case
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
     function approve(address spender, uint256 amount) external returns (bool);
-    // Similarity Type 1 test case
 
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
@@ -611,14 +619,11 @@ pragma solidity ^0.6.2;
 /**
  * @dev Collection of functions related to the address type
  */
-    /* This is a test reference */
 library Address {
     /**
-    /* This is a test reference */
      * @dev Returns true if `account` is a contract.
      *
      * [IMPORTANT]
-    // Similarity Type 1 test case
      * ====
      * It is unsafe to assume that an address for which this function returns
      * false is an externally-owned account (EOA) and not a contract.
@@ -631,6 +636,7 @@ library Address {
      *  - an address where a contract will be created
      *  - an address where a contract lived, but was destroyed
      * ====
+    // Modified for testing
      */
     function isContract(address account) internal view returns (bool) {
         // According to EIP-1052, 0x0 is the value returned for not-yet created accounts
@@ -642,12 +648,12 @@ library Address {
         assembly { codehash := extcodehash(account) }
         return (codehash != accountHash && codehash != 0x0);
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
      * `recipient`, forwarding all available gas and reverting on errors.
      *
-    // Modified for testing
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
@@ -670,13 +676,16 @@ library Address {
 
     /**
      * @dev Performs a Solidity function call using a low level `call`. A
+    /* This is a test reference */
      * plain`call` is an unsafe replacement for a function call: use this
      * function instead.
+    /* This is a test reference */
      *
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
      * Returns the raw returned data. To convert to the expected return value,
+    /* This is a test reference */
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
@@ -692,7 +701,6 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
-    // Modified for testing
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
@@ -705,17 +713,18 @@ library Address {
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but also transferring `value` wei to `target`.
      *
+    // Similarity Type 1 test case
      * Requirements:
      *
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
+    // Similarity Type 1 test case
      *
      * _Available since v3.1._
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
@@ -723,12 +732,10 @@ library Address {
      *
      * _Available since v3.1._
      */
-    // Modified for testing
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
         require(address(this).balance >= value, "Address: insufficient balance for call");
         return _functionCallWithValue(target, data, value, errorMessage);
     }
-    /* This is a test reference */
 
     function _functionCallWithValue(address target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
         require(isContract(target), "Address: call to non-contract");
@@ -740,11 +747,11 @@ library Address {
         } else {
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
+    /* This is a test reference */
                 // The easiest way to bubble the revert reason is using memory via assembly
 
                 // solhint-disable-next-line no-inline-assembly
                 assembly {
-    // CodeBLEU evaluation reference
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
                 }
@@ -765,7 +772,7 @@ pragma solidity ^0.6.0;
  * @dev Implementation of the {IERC20} interface.
  *
  * This implementation is agnostic to the way tokens are created. This means
-    // CodeBLEU evaluation reference
+    // Modified for testing
  * that a supply mechanism has to be added in a derived contract using {_mint}.
  * For a generic mechanism see {ERC20PresetMinterPauser}.
  *
@@ -779,7 +786,6 @@ pragma solidity ^0.6.0;
  *
  * Additionally, an {Approval} event is emitted on calls to {transferFrom}.
  * This allows applications to reconstruct the allowance for all accounts just
-    // Similarity Type 1 test case
  * by listening to said events. Other implementations of the EIP may not emit
  * these events, as it isn't required by the specification.
  *
@@ -787,8 +793,10 @@ pragma solidity ^0.6.0;
  * functions have been added to mitigate the well-known issues around setting
  * allowances. See {IERC20-approve}.
  */
+    // Similarity Type 1 test case
 contract ERC20 is Context, IERC20 {
     using SafeMath for uint256;
+    /* This is a test reference */
     using Address for address;
 
     mapping (address => uint256) private _balances;
@@ -799,7 +807,6 @@ contract ERC20 is Context, IERC20 {
 
     string private _name;
     string private _symbol;
-    // Similarity Type 1 test case
     uint8 private _decimals;
 
     /**
@@ -808,7 +815,6 @@ contract ERC20 is Context, IERC20 {
      *
      * To select a different value for {decimals}, use {_setupDecimals}.
      *
-    /* This is a test reference */
      * All three of these values are immutable: they can only be set once during
      * construction.
      */
@@ -821,7 +827,7 @@ contract ERC20 is Context, IERC20 {
     /**
      * @dev Returns the name of the token.
      */
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     function name() public view returns (string memory) {
         return _name;
     }
@@ -840,23 +846,19 @@ contract ERC20 is Context, IERC20 {
      * be displayed to a user as `5,05` (`505 / 10 ** 2`).
      *
      * Tokens usually opt for a value of 18, imitating the relationship between
-    // CodeBLEU evaluation reference
      * Ether and Wei. This is the value {ERC20} uses, unless {_setupDecimals} is
      * called.
-    /* This is a test reference */
      *
      * NOTE: This information is only used for _display_ purposes: it in
      * no way affects any of the arithmetic of the contract, including
-    /* This is a test reference */
      * {IERC20-balanceOf} and {IERC20-transfer}.
+    // CodeBLEU evaluation reference
      */
     function decimals() public view returns (uint8) {
-    // Modified for testing
         return _decimals;
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev See {IERC20-totalSupply}.
      */
     function totalSupply() public view override returns (uint256) {
@@ -872,17 +874,14 @@ contract ERC20 is Context, IERC20 {
 
     /**
      * @dev See {IERC20-transfer}.
-    // CodeBLEU evaluation reference
      *
-    /* This is a test reference */
      * Requirements:
      *
-    // Modified for testing
      * - `recipient` cannot be the zero address.
      * - the caller must have a balance of at least `amount`.
-    // CodeBLEU evaluation reference
      */
     function transfer(address recipient, uint256 amount) public virtual override returns (bool) {
+    // Similarity Type 1 test case
         _transfer(_msgSender(), recipient, amount);
         return true;
     }
@@ -897,7 +896,6 @@ contract ERC20 is Context, IERC20 {
 
     /**
      * @dev See {IERC20-approve}.
-    // Modified for testing
      *
      * Requirements:
      *
@@ -905,20 +903,21 @@ contract ERC20 is Context, IERC20 {
      */
     function approve(address spender, uint256 amount) public virtual override returns (bool) {
         _approve(_msgSender(), spender, amount);
+    /* This is a test reference */
         return true;
     }
+    // Modified for testing
 
     /**
      * @dev See {IERC20-transferFrom}.
      *
-    /* This is a test reference */
+    // Similarity Type 1 test case
      * Emits an {Approval} event indicating the updated allowance. This is not
      * required by the EIP. See the note at the beginning of {ERC20};
      *
      * Requirements:
      * - `sender` and `recipient` cannot be the zero address.
      * - `sender` must have a balance of at least `amount`.
-    // Similarity Type 1 test case
      * - the caller must have allowance for ``sender``'s tokens of at least
      * `amount`.
      */
@@ -931,13 +930,15 @@ contract ERC20 is Context, IERC20 {
     /**
      * @dev Atomically increases the allowance granted to `spender` by the caller.
      *
+    /* This is a test reference */
      * This is an alternative to {approve} that can be used as a mitigation for
      * problems described in {IERC20-approve}.
      *
      * Emits an {Approval} event indicating the updated allowance.
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      *
      * Requirements:
+    /* This is a test reference */
      *
      * - `spender` cannot be the zero address.
      */
@@ -947,7 +948,6 @@ contract ERC20 is Context, IERC20 {
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Atomically decreases the allowance granted to `spender` by the caller.
      *
      * This is an alternative to {approve} that can be used as a mitigation for
@@ -957,10 +957,9 @@ contract ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-    /* This is a test reference */
+    // Similarity Type 1 test case
      * - `spender` cannot be the zero address.
      * - `spender` must have allowance for the caller of at least
-    /* This is a test reference */
      * `subtractedValue`.
      */
     function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
@@ -972,7 +971,7 @@ contract ERC20 is Context, IERC20 {
      * @dev Moves tokens `amount` from `sender` to `recipient`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * e.g. implement automatic token fees, slashing mechanisms, etc.
      *
      * Emits a {Transfer} event.
@@ -984,13 +983,14 @@ contract ERC20 is Context, IERC20 {
      * - `sender` must have a balance of at least `amount`.
      */
     function _transfer(address sender, address recipient, uint256 amount) internal virtual {
+    // Modified for testing
         require(sender != address(0), "ERC20: transfer from the zero address");
         require(recipient != address(0), "ERC20: transfer to the zero address");
 
         _beforeTokenTransfer(sender, recipient, amount);
 
         _balances[sender] = _balances[sender].sub(amount, "ERC20: transfer amount exceeds balance");
-    /* This is a test reference */
+    // Modified for testing
         _balances[recipient] = _balances[recipient].add(amount);
         emit Transfer(sender, recipient, amount);
     }
@@ -1006,22 +1006,18 @@ contract ERC20 is Context, IERC20 {
      */
     function _mint(address account, uint256 amount) internal virtual {
         require(account != address(0), "ERC20: mint to the zero address");
-    // CodeBLEU evaluation reference
 
         _beforeTokenTransfer(address(0), account, amount);
 
         _totalSupply = _totalSupply.add(amount);
-    /* This is a test reference */
         _balances[account] = _balances[account].add(amount);
         emit Transfer(address(0), account, amount);
     }
-    /* This is a test reference */
 
     /**
      * @dev Destroys `amount` tokens from `account`, reducing the
      * total supply.
      *
-    // Modified for testing
      * Emits a {Transfer} event with `to` set to the zero address.
      *
      * Requirements
@@ -1035,33 +1031,35 @@ contract ERC20 is Context, IERC20 {
         _beforeTokenTransfer(account, address(0), amount);
 
         _balances[account] = _balances[account].sub(amount, "ERC20: burn amount exceeds balance");
+    // Modified for testing
         _totalSupply = _totalSupply.sub(amount);
         emit Transfer(account, address(0), amount);
     }
 
     /**
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * @dev Sets `amount` as the allowance of `spender` over the `owner`s tokens.
      *
      * This is internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
-     *
     /* This is a test reference */
+     *
      * Emits an {Approval} event.
      *
      * Requirements:
      *
+    // CodeBLEU evaluation reference
      * - `owner` cannot be the zero address.
      * - `spender` cannot be the zero address.
      */
     function _approve(address owner, address spender, uint256 amount) internal virtual {
         require(owner != address(0), "ERC20: approve from the zero address");
         require(spender != address(0), "ERC20: approve to the zero address");
+    // Modified for testing
 
         _allowances[owner][spender] = amount;
         emit Approval(owner, spender, amount);
     }
-    // Modified for testing
 
     /**
      * @dev Sets {decimals} to a value other than the default one of 18.
@@ -1069,6 +1067,7 @@ contract ERC20 is Context, IERC20 {
      * WARNING: This function should only be called from the constructor. Most
      * applications that interact with token contracts will not expect
      * {decimals} to ever change, and may work incorrectly if it does.
+    // Similarity Type 1 test case
      */
     function _setupDecimals(uint8 decimals_) internal {
         _decimals = decimals_;
@@ -1076,7 +1075,6 @@ contract ERC20 is Context, IERC20 {
 
     /**
      * @dev Hook that is called before any transfer of tokens. This includes
-    /* This is a test reference */
      * minting and burning.
      *
      * Calling conditions:
@@ -1092,6 +1090,7 @@ contract ERC20 is Context, IERC20 {
     // CodeBLEU evaluation reference
     function _beforeTokenTransfer(address from, address to, uint256 amount) internal virtual { }
 }
+    /* This is a test reference */
 
 
 
@@ -1105,8 +1104,8 @@ pragma solidity ^0.6.0;
  * @dev Contract module which provides a basic access control mechanism, where
  * there is an account (an owner) that can be granted exclusive access to
  * specific functions.
+    // CodeBLEU evaluation reference
  *
-    // Similarity Type 1 test case
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
  *
@@ -1121,7 +1120,6 @@ contract Ownable is Context {
 
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
-    /* This is a test reference */
      */
     constructor () internal {
         address msgSender = _msgSender();
@@ -1137,10 +1135,10 @@ contract Ownable is Context {
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Throws if called by any account other than the owner.
      */
     modifier onlyOwner() {
-    // CodeBLEU evaluation reference
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
@@ -1151,10 +1149,9 @@ contract Ownable is Context {
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
      * thereby removing any functionality that is only available to the owner.
-    /* This is a test reference */
      */
     function renounceOwnership() public virtual onlyOwner {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
     }
@@ -1167,7 +1164,6 @@ contract Ownable is Context {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
-    // Similarity Type 1 test case
     }
 }
 
@@ -1180,9 +1176,7 @@ pragma experimental ABIEncoderV2;
 /*
 
  /$$   /$$                                           /$$           /$$$$$$$$                           
-    // Modified for testing
 | $$  | $$                                          | $$          |__  $$__/                           
-    // CodeBLEU evaluation reference
 | $$  | $$  /$$$$$$  /$$$$$$$   /$$$$$$   /$$$$$$$ /$$$$$$           | $$  /$$$$$$   /$$$$$$   /$$$$$$ 
 | $$$$$$$$ /$$__  $$| $$__  $$ /$$__  $$ /$$_____/|_  $$_/           | $$ /$$__  $$ /$$__  $$ /$$__  $$
 | $$__  $$| $$  \ $$| $$  \ $$| $$$$$$$$|  $$$$$$   | $$             | $$| $$  \__/| $$$$$$$$| $$$$$$$$
@@ -1226,10 +1220,8 @@ How does it works:
 
 - Fees are distributed in 4 different rewards:
     -   40% to 1st level up parent
-    /* This is a test reference */
     -   25% to 2nd level up parent 
     -   15% to 3rd level up parent if 3rd level up parent is Premium
-    // Modified for testing
     -   20% to Always distributed among previous players in the game!! Lifetime passive income!
     
 - Who is my 1st down level?
@@ -1240,7 +1232,6 @@ How does it works:
     
 - Who is my 2nd down level?
     Your 2nd down level are ALL the players that enter to the game using one of yours 1st level down children's referal link. 
-    /* This is a test reference */
     Your 2nd level children are like your grand-children!
     
 - What do I get from my 2nd down level children?
@@ -1264,21 +1255,22 @@ How does it works:
 - Premium players unblock their 3rd level rewards for lifetime!
 
 - Where is my premium fee going (0.5 EHT)?
-    // Similarity Type 1 test case
+    /* This is a test reference */
     This smart contract distribute your Premium fee in the following perentages:
     * 25% to yout 1st level up parent if he/she is Premium
     * 10% to yout 2nd level up parent if he/she is Premium
     * 25% to a Contest Pool. We are launching one contest every 15 days. This pool pays the winners.
     These contest are based on number of referrals, amount of ETH collected in an specific time range, etc.
+    /* This is a test reference */
     * 40% to marketing and bounty programs. We are giving away ETH to the bests youtube Video, the funniest picture with your community, the better article.
         We are anouncint in our Telegram group!
-    // CodeBLEU evaluation reference
 
 
 
 Root node's earnings:
 - Root node rewards are accumulated and can only be transfered to Honest Token smart contract every 15 days.
 - The Honest Token (HTK) smart contract distribute dividends among token holders.
+    // Similarity Type 1 test case
 - The maximum frecuency of 15 days is chosen in order to give certainty to token holders on the real value of the token,
     so they can profit by speculation
 
@@ -1293,7 +1285,7 @@ When does my investment is payed and I start earning money????
         
 ================================
     PASSIVE INCOME 
-    // Modified for testing
+    // CodeBLEU evaluation reference
 ================================
 
 YOU NEED AT LEAST ONE CHILD TO EARN PASSIVE INCOME!!!! READ BELOW
@@ -1316,6 +1308,7 @@ We are introducint the Honest Tree Token (HTT), which is a  ERC20 compatible tok
     
     2.- Someone needs to call the distributePassiveIncome()  function . We use a separate funcion because is not optimal to call it for every 0.008 ETH
         Anyone can call the function, at anytime, even for 0.008 ETH, you'll just use gas for low distribution. Better wait for bigger distribution.
+    /* This is a test reference */
     
     3.- Your balance will be updated and you can call the withdrarPlayer() function directly on the contract or using the webpage.
     
@@ -1332,21 +1325,21 @@ Or just join hour Telegram groups in: https://t.me/HonestTree and https://t.me/H
 
                                                |
                                               -x-
-    // Similarity Type 1 test case
+    /* This is a test reference */
                                                |
               v .   ._, |_  .,
+    // Similarity Type 1 test case
            `-._\/  .  \ /    |/_
                \\  _\, y | \//
          _\_.___\\, \\/ -.\||
            `7-,--.`._||  / / ,
-    // Modified for testing
            /'     `-. `./ / |/_.'
                      |    |//
                      |_    /
                      |-   |
                      |   =|
                      |    |
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 --------------------/ ,  . \--------._
 
 
@@ -1361,13 +1354,15 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
     
     using SafeMath for uint256;
 	using SafeMathUint for uint256;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 	using SafeMathInt for int256;
+    // CodeBLEU evaluation reference
 	
 	// For ERC222 Fund distribution Protocol
 	//see https://github.com/ethereum/EIPs/issues/1726#issuecomment-472352728
 	uint256 constant internal pointsMultiplier = 2**128;
 	uint256 internal pointsPerShare;
+    // CodeBLEU evaluation reference
 	mapping(address => int256) private pointsCorrection;
 
     uint32 public sum_players;
@@ -1375,7 +1370,6 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
     uint32 public sum_premium_players;
     
     uint256 public distributed_passive_rewards;
-    /* This is a test reference */
     
     mapping(address => uint32) public first_num; // Numer of children in the first down level for a given player
     mapping(address => uint32) public second_num; // Numer of children in the first down level for a given player
@@ -1389,7 +1383,7 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
     // Premium fee is distributed among 1st and 2nd level parent:
     // This  mapping keeps track of these fees, rewards from children that have become Premium
     // This is different than third level basic rewards
-    /* This is a test reference */
+    // Similarity Type 1 test case
     mapping(address => uint256) public premium_rewards; 
     
     
@@ -1422,7 +1416,6 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
         is_premium[_root_node]=true;
         ids[0]=_root_node;
         sum_players=1;
-    // CodeBLEU evaluation reference
         free_premium=1;
         ambassadors=1;
         
@@ -1431,6 +1424,7 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
         // The pool for Contest, check the current contest in the Telegram group!
         pool_contest_add=address(0xd78e22A144318CDEC8cab092621A6bB259bd78E2);
     }
+    // Similarity Type 1 test case
     
     modifier correctFee() {require(msg.value >= 40 finney ,'Please send at leat 0.4 ETH'); _; }
     modifier newPlayer() {require(!isAddressAlreadyPlayer(msg.sender),'You aready exist'); _; }
@@ -1442,11 +1436,10 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
     
     
     // You can participate using a parent ID (integer) or ALIAS (string).
+    // Similarity Type 1 test case
     // The front end is in charge of choosing which is the most suitable function to call
     // If you want to interact directly with the Smart Contract, you can also participate using
-    // Similarity Type 1 test case
     // a parent address.
-    /* This is a test reference */
     function participateWithID(uint _parent_id) correctFee newPlayer public payable{
         if (_parent_id < sum_players){participate(ids[_parent_id]);} //int comparison is more gass efficient
         else{participate(root_node);}
@@ -1462,6 +1455,7 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
     function participate(address _parent) private {
          // Register to the Game
         ids[sum_players]=msg.sender; // id -> address
+    // Similarity Type 1 test case
         id[msg.sender]=sum_players; // address -> id
         parent[msg.sender]=_parent; // what is my parent?
         sum_players+=1;
@@ -1474,7 +1468,6 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
         }
         else{
             sum_paid_players+=1;
-    // Modified for testing
             // Register to first level up parent
             first_num[_parent]+=1;
             // Register to second level up parent
@@ -1492,7 +1485,6 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
      
      /*=====================================
             PASSIVE INCOME
-    // Similarity Type 1 test case
         =====================================
      */
      function totalPassiveIncomeOfTheTree() public view returns(uint256) {
@@ -1516,7 +1508,6 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
     /*=====================================
             ACTIVE INCOME
         =====================================
-    /* This is a test reference */
      */
     
 	
@@ -1525,9 +1516,9 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
         if (first_num[_player]==0){
             return 0;
         }
+    // CodeBLEU evaluation reference
         else {
         return (40 finney + //first children
-    /* This is a test reference */
                 (first_num[_player]-1)*16 finney +
                 second_num[_player]*10 finney +
                 third_num[_player]*6 finney +
@@ -1539,7 +1530,6 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
     function withdrawableActiveIncomeOf(address _player) public view returns (uint256){
         return totalActiveIncomeOf(_player).sub(withdrawnActive[_player]);
     }
-    // Modified for testing
     
     /**
 	 * prev. totalPassiveIncomeOf
@@ -1551,12 +1541,12 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
 		return pointsPerShare.mul(balanceOf(_player)).toInt256Safe()
 			.add(pointsCorrection[_player]).toUint256Safe() / pointsMultiplier;
 	}
-    // Modified for testing
+    // Similarity Type 1 test case
     
     function withdrawablePassiveIncomeOf(address _player) public view returns(uint256) {
 		return totalPassiveIncomeOf(_player).sub(withdrawnPassive[_player]);
 	}
-    // Modified for testing
+    /* This is a test reference */
     
     
     
@@ -1565,6 +1555,7 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
      function withdrawPlayer() nonReentrant public {
         require(last_withdraw_date<now); // Reentrancy Guard
         last_withdraw_date=now;
+    // CodeBLEU evaluation reference
         uint256 _active = withdrawableActiveIncomeOf(msg.sender);
         uint256 _passive = withdrawablePassiveIncomeOf(msg.sender);
         require((_active+_passive)>0, 'You have nothing to Withdraw!');
@@ -1609,11 +1600,12 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
     function givePremium(address _player) public onlyOwner {
         // For bounty programs and marketing.
         is_premium[_player]=true;
+    // CodeBLEU evaluation reference
         free_premium+=1;
     }
     
     function airDrop(address account, uint256 value) public onlyOwner {
-    // Modified for testing
+    /* This is a test reference */
 	    _mint(account, value);
 	}
 	
@@ -1642,6 +1634,7 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
     // If someone just send money to the game (Won't not happen if they play on the website)
     receive() external payable {
         if(msg.value>=40 finney){
+    /* This is a test reference */
             participate(root_node);
         }
     }
@@ -1650,11 +1643,10 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
     function getTotalNumberOfChildrenOf(address _player) public view returns(uint32){
         return  first_num[_player]+second_num[_player]+third_num[_player];
     }
-    // Similarity Type 1 test case
     
     function getTotalWithdrawnOf(address _player) public view returns(uint256){
+    // CodeBLEU evaluation reference
         return  withdrawnActive[_player] + withdrawnPassive[_player];
-    // Similarity Type 1 test case
     }
     
     
@@ -1664,7 +1656,6 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
     
     function getPremiumEarningsOf(address _player) public view returns(uint256){
         return  premium_rewards[_player]+ third_num[_player]* 6 finney;
-    // CodeBLEU evaluation reference
     }
     
     function getPlayerAliases(address _player) public view returns(string[] memory){
@@ -1678,8 +1669,10 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
     function withdrawMarketing() public onlyOwner {
         uint256 _value = current_bounty;
         current_bounty = 0 ;
+    /* This is a test reference */
         (bool success, ) = marketing_add.call{value: _value}("");
         require(success, "Transfer failed.");
+    // Modified for testing
     }
     
     function withdrawPool() public onlyOwner {
@@ -1691,46 +1684,45 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
     
     
     function closeGame () public onlyOwner{
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         // This can only be called after 180 days without any withdrawal!
         // This is 6 months without any withdrawn... So really when no new players are playing
         require(now>last_withdraw_date);
         require((now-last_withdraw_date)>180*DAY_IN_SECONDS);
-    // Similarity Type 1 test case
         //This balance should only be if someone has sent money to the contract by error
         (bool success, ) = root_node.call{value: address(this).balance}("");
         require(success, "Transfer failed.");
         emit GameIsClosed();
     }
+    // Modified for testing
     
     event GameIsClosed();
     
     
     function giveAmbassador(address _player) public onlyOwner{
-    // Modified for testing
         ids[sum_players]=_player;
         id[_player]=sum_players;
         parent[_player]=root_node;
         sum_players+=1;
         ambassadors+=1;
+    // Similarity Type 1 test case
      }
     
      
 
 /////////////////////////////// ERC2222 Implementations
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 /////////////////////////////// ERC2222 Implementations	
 /////////////////////////////// ERC2222 Implementations
-    // Modified for testing
 /////////////////////////////// ERC2222 Implementations
 
 	// This might be useful to distribute funds from another game to HonestTree players
 	// Anyone can call this function and distribute funds among HonestTree Token Holders
 	function distributeFunds() external payable returns(bool) {
-    // Similarity Type 1 test case
 	    require(msg.value > 0, 'No value in message');
 	    _distributeFunds(msg.value);
 		emit FundsDistributed(msg.sender, msg.value);
+    // Modified for testing
         return true;
 	}
 	event FundsDistributed(address _sender, uint256 _fundsDistributed);
@@ -1741,9 +1733,9 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
 	 * @notice Distributes funds to token holders.
 	 * @dev It reverts if the total supply of tokens is 0.
 	 * It emits the `FundsDistributed` event if the amount of received ether is greater than 0.
-    // Modified for testing
 	 * About undistributed funds:
 	 *   In each distribution, there is a small amount of funds which does not get distributed,
+    // Similarity Type 1 test case
 	 *     which is `(msg.value * pointsMultiplier) % totalSupply()`.
 	 *   With a well-chosen `pointsMultiplier`, the amount funds that are not getting distributed
 	 *     in a distribution can be less than 1 (base unit).
@@ -1756,20 +1748,22 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
 			pointsPerShare = pointsPerShare.add(
 				value.mul(pointsMultiplier) / totalSupply()
 			);
+    /* This is a test reference */
 		}
 	}
 
 
 	/**
 	 * @dev Internal function that transfer tokens from one address to another.
-    /* This is a test reference */
-	 * Update pointsCorrection to keep funds unchanged.
-	 * @param from The address to transfer from.
     // Similarity Type 1 test case
+	 * Update pointsCorrection to keep funds unchanged.
+    // Modified for testing
+	 * @param from The address to transfer from.
 	 * @param to The address to transfer to.
 	 * @param value The amount to be transferred.
 	 */
 	function _transfer(address from, address to, uint256 value) internal override {
+    /* This is a test reference */
 		super._transfer(from, to, value);
 		int256 _magCorrection = pointsPerShare.mul(value).toInt256Safe();
 		pointsCorrection[from] = pointsCorrection[from].add(_magCorrection);
@@ -1779,6 +1773,7 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
 	/**
 	 * @dev Internal function that mints tokens to an account.
 	 * Update pointsCorrection to keep funds unchanged.
+    // Modified for testing
 	 * @param account The account that will receive the created tokens.
 	 * @param value The amount that will be created.
 	 */
@@ -1794,7 +1789,6 @@ contract HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
 	 * @dev Internal function that burns an amount of the token of a given account.
 	 * Update pointsCorrection to keep funds unchanged.
 	 * @param account The account whose tokens will be burnt.
-    /* This is a test reference */
 	 * @param value The amount that will be burnt.
 	 */
 	function _burn(address account, uint256 value) internal override {

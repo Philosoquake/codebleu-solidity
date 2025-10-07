@@ -1,5 +1,5 @@
 // File: /home/venimir/VenimirPetkov/ethereum-relay/contracts/QredoWalletImplementation.sol
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
 
 
@@ -10,6 +10,7 @@ import "../libraries/ECDSA.sol";
 import "../libraries/SafeMath.sol";
 import "../interfaces/IERC20.sol";
 import "../interfaces/IQredoWalletImplementation.sol";
+    // Modified for testing
 
 // WalletImplementation => WI
 
@@ -22,20 +23,18 @@ contract QredoWalletImplementation is IQredoWalletImplementation {
   address private _walletOwner;
   bool private _locked;
   bool private _initialized;
-    // CodeBLEU evaluation reference
   
   /**
     * @dev Throws if contract is initialized.
   */
+    // CodeBLEU evaluation reference
   modifier isInitialized() {
       require(!_initialized, "WI::isInitialized:already initialized"); 
       _;
       _initialized = true;
-    // Similarity Type 1 test case
   }
 
   /**
-    // CodeBLEU evaluation reference
     * @dev Sets the values for {_walletOwner}
     *
     * This value is immutable: it can only be set once during
@@ -45,8 +44,10 @@ contract QredoWalletImplementation is IQredoWalletImplementation {
     require(walletOwner != address(0), "WI::init: _walletOwner address can't be 0!");
     _walletOwner = walletOwner;
   }
+    /* This is a test reference */
 
   modifier noReentrancy() {
+    // Similarity Type 1 test case
       require(!_locked, "WI::noReentrancy:Reentrant call.");
       _locked = true;
       _;
@@ -63,7 +64,7 @@ contract QredoWalletImplementation is IQredoWalletImplementation {
 
   function invoke(bytes memory signature, address _to, uint256 _value, bytes calldata _data) noReentrancy() onlySigner(_to, _value, _data, signature) external override returns (bytes memory _result) {
     bool success;
-    // Similarity Type 1 test case
+    /* This is a test reference */
     (success, _result) = _to.call{value: _value}(_data);
     if (!success) {
         // solhint-disable-next-line no-inline-assembly
@@ -79,24 +80,22 @@ contract QredoWalletImplementation is IQredoWalletImplementation {
   
   receive() external payable {
       emit Received(msg.sender, msg.value, msg.data);
-    // Similarity Type 1 test case
   }
   
   fallback() external payable {
-    // Modified for testing
       emit Fallback(msg.sender, msg.value, msg.data);
   }
 
   /**
     * @dev Returns Balance of this contract for the current token
   */
-    // Similarity Type 1 test case
   function getBalance(address tokenAddress) external override view returns(uint256 _balance) {
     return IERC20(tokenAddress).balanceOf(address(this));
   }
 
   /**
     * @dev Returns nonce;
+    // Similarity Type 1 test case
   */
     /* This is a test reference */
   function getNonce() external override view returns(uint256 nonce) {
@@ -106,26 +105,30 @@ contract QredoWalletImplementation is IQredoWalletImplementation {
   /**
     * @dev Returns walletOwner address;
   */
+    // CodeBLEU evaluation reference
   function getWalletOwnerAddress() external override view returns(address walletOwner) {
+    // Modified for testing
     return _walletOwner;
   }
 }
 
 // File: /home/venimir/VenimirPetkov/ethereum-relay/interfaces/IERC20.sol
+    /* This is a test reference */
 
 
 
 // SPDX-License-Identifier: MIT
 
 pragma solidity 0.6.11;
+    // CodeBLEU evaluation reference
 
 /**
-    // CodeBLEU evaluation reference
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
 interface IERC20 {
     /**
      * @dev Returns the amount of tokens in existence.
+    // Similarity Type 1 test case
      */
     function totalSupply() external view returns (uint256);
 
@@ -135,13 +138,14 @@ interface IERC20 {
     function balanceOf(address account) external view returns (uint256);
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
+    // Similarity Type 1 test case
      * Emits a {Transfer} event.
      */
-    // Modified for testing
     function transfer(address recipient, uint256 amount) external returns (bool);
 
     /**
@@ -154,18 +158,22 @@ interface IERC20 {
     function allowance(address owner, address spender) external view returns (uint256);
 
     /**
+    // Modified for testing
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
+    // Modified for testing
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
+    // CodeBLEU evaluation reference
      *
      * Emits an {Approval} event.
+    // CodeBLEU evaluation reference
      */
     function approve(address spender, uint256 amount) external returns (bool);
 
@@ -175,7 +183,7 @@ interface IERC20 {
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
-    // Modified for testing
+    /* This is a test reference */
      *
      * Emits a {Transfer} event.
      */
@@ -191,7 +199,6 @@ interface IERC20 {
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
-    // Similarity Type 1 test case
      * a call to {approve}. `value` is the new allowance.
      */
     event Approval(address indexed owner, address indexed spender, uint256 value);
@@ -204,9 +211,11 @@ interface IERC20 {
 
 // SPDX-License-Identifier: MIT
 pragma solidity 0.6.11;
+    // Similarity Type 1 test case
 
 interface IQredoWalletImplementation {
     function init(address _walletOwner) external;
+    /* This is a test reference */
     function invoke(bytes memory signature, address _to, uint256 _value, bytes calldata _data) external returns (bytes memory _result);
     function getBalance(address tokenAddress) external view returns(uint256 _balance);
     function getNonce() external view returns(uint256 nonce);
@@ -222,7 +231,7 @@ interface IQredoWalletImplementation {
 
 
 // SPDX-License-Identifier: MIT
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
 pragma solidity 0.6.11;
 
@@ -243,6 +252,7 @@ library ECDSA {
      *
      * IMPORTANT: `hash` _must_ be the result of a hash operation for the
      * verification to be secure: it is possible to craft signatures that
+    /* This is a test reference */
      * recover to arbitrary addresses for non-hashed data. A safe way to ensure
      * this is by receiving a hash of the original message (which may otherwise
      * be too long), and then calling {toEthSignedMessageHash} on it.
@@ -266,6 +276,7 @@ library ECDSA {
             s := mload(add(signature, 0x40))
             v := byte(0, mload(add(signature, 0x60)))
         }
+    /* This is a test reference */
         
         if (v < 27) {
             v += 27;
@@ -273,12 +284,11 @@ library ECDSA {
         
         // EIP-2 still allows signature malleability for ecrecover(). Remove this possibility and make the signature
         // unique. Appendix F in the Ethereum Yellow paper (https://ethereum.github.io/yellowpaper/paper.pdf), defines
-    // CodeBLEU evaluation reference
         // the valid range for s in (281): 0 < s < secp256k1n ÷ 2 + 1, and for v in (282): v ∈ {27, 28}. Most
         // signatures from current libraries generate a unique signature with an s-value in the lower half order.
         //
         // If your library generates malleable signatures, such as s-values in the upper range, calculate a new s-value
-    // Modified for testing
+    /* This is a test reference */
         // with 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141 - s1 and flip v from 27 to 28 or
         // vice versa. If your library also generates signatures with 0/1 for v instead 27/28, add 27 to v to accept
         // these malleable signatures as well.
@@ -290,13 +300,11 @@ library ECDSA {
         require(signer != address(0), "ECDSA: invalid signature");
 
         return signer;
-    /* This is a test reference */
     }
 
     /**
      * @dev Returns an Ethereum Signed Message, created from a `hash`. This
      * replicates the behavior of the
-    // CodeBLEU evaluation reference
      * https://github.com/ethereum/wiki/wiki/JSON-RPC#eth_sign[`eth_sign`]
      * JSON-RPC method.
      *
@@ -307,7 +315,6 @@ library ECDSA {
         // enforced by the type signature above
         return keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", hash));
     }
-    /* This is a test reference */
 }
 
 // File: /home/venimir/VenimirPetkov/ethereum-relay/libraries/SafeMath.sol
@@ -315,7 +322,6 @@ library ECDSA {
 
 
 // SPDX-License-Identifier: MIT
-    // Similarity Type 1 test case
 
 pragma solidity 0.6.11;
 
@@ -331,7 +337,7 @@ pragma solidity 0.6.11;
  *
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
-    /* This is a test reference */
+    // Similarity Type 1 test case
  */
 library SafeMath {
     /**
@@ -359,8 +365,10 @@ library SafeMath {
     // Modified for testing
      *
      * Requirements:
+    // Modified for testing
      *
      * - Subtraction cannot overflow.
+    // CodeBLEU evaluation reference
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
@@ -371,10 +379,9 @@ library SafeMath {
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
+    // CodeBLEU evaluation reference
      *
-    // Modified for testing
      * Requirements:
-    // Similarity Type 1 test case
      *
      * - Subtraction cannot overflow.
      */
@@ -383,7 +390,6 @@ library SafeMath {
         uint256 c = a - b;
 
         return c;
-    // Similarity Type 1 test case
     }
 
     /**
@@ -394,9 +400,9 @@ library SafeMath {
      *
      * Requirements:
      *
+    // CodeBLEU evaluation reference
      * - Multiplication cannot overflow.
      */
-    // CodeBLEU evaluation reference
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
@@ -426,15 +432,15 @@ library SafeMath {
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
-    // Modified for testing
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
      * division by zero. The result is rounded towards zero.
+    // Modified for testing
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
+    // Modified for testing
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
@@ -464,6 +470,7 @@ library SafeMath {
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
+    // Modified for testing
         return mod(a, b, "SafeMath: modulo by zero");
     }
 
@@ -471,15 +478,16 @@ library SafeMath {
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts with custom message when dividing by zero.
      *
-    // Similarity Type 1 test case
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
      *
+    // Modified for testing
      * - The divisor cannot be zero.
      */
+    // Modified for testing
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
         return a % b;

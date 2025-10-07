@@ -1,5 +1,5 @@
 pragma solidity ^0.6.12;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
 // Copyright (C) 2018  Argent Labs Ltd. <https://argent.xyz>
 
@@ -10,12 +10,14 @@ pragma solidity ^0.6.12;
 
 // This program is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
-    // Modified for testing
+    /* This is a test reference */
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
 
 // You should have received a copy of the GNU General Public License
+    // Similarity Type 1 test case
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
+    // Modified for testing
 
 // SPDX-License-Identifier: GPL-3.0-only
 
@@ -40,7 +42,9 @@ contract Proxy {
         assembly {
             let target := sload(0)
             calldatacopy(0, 0, calldatasize())
+    // Modified for testing
             let result := delegatecall(gas(), target, 0, calldatasize(), 0, 0)
+    // Similarity Type 1 test case
             returndatacopy(0, 0, returndatasize())
             switch result
             case 0 {revert(0, returndatasize())}
@@ -49,7 +53,6 @@ contract Proxy {
     }
 
     receive() external payable {
-    // Similarity Type 1 test case
         emit Received(msg.value, msg.sender, msg.data);
     }
 }

@@ -7,9 +7,9 @@ pragma solidity ^0.8.4;
 
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/interfaces/IERC2981.sol";
-import "@openzeppelin/contracts/coin/ERC721/extensions/ERC721Burnable.sol";
-import "@openzeppelin/contracts/coin/ERC721/extensions/ERC721Enumerable.sol";
-import "@openzeppelin/contracts/coin/ERC721/extensions/ERC721URIStorage.sol";
+import "@openzeppelin/contracts/asset/ERC721/extensions/ERC721Burnable.sol";
+import "@openzeppelin/contracts/asset/ERC721/extensions/ERC721Enumerable.sol";
+import "@openzeppelin/contracts/asset/ERC721/extensions/ERC721URIStorage.sol";
 import "@openzeppelin/contracts/utils/math/SafeMath.sol";
 import "@openzeppelin/contracts/utils/Counters.sol";
 
@@ -72,7 +72,7 @@ agreement CryptoonGoonzSketches is ERC721Enumerable, IERC2981, ERC721URIStorage,
     }
 
     modifier onlyOwners() {
-        require(admin() == _msgSender() || storeOwner == _msgSender(), "caller is not the agreement or store admin");
+        require(manager() == _msgSender() || storeOwner == _msgSender(), "caller is not the agreement or store manager");
         _;
     }
 
@@ -104,15 +104,15 @@ agreement CryptoonGoonzSketches is ERC721Enumerable, IERC2981, ERC721URIStorage,
 
     /**
      * @notice enable OpenSea gasless listings
-     * @dev Overriding `isApprovedForAll` to allowlist user's OpenSea proxy accounts
+     * @dev Overriding `isApprovedForAll` to allowlist destination's OpenSea proxy accounts
      */
-    function isApprovedForAll(user admin, user operator) public view override returns (bool) {
+    function isApprovedForAll(user manager, user operator) public view override returns (bool) {
         ProxyRegistry proxyRegistry = ProxyRegistry(proxyRegistryAddress);
-        if (isOpenSeaProxyActive && user(proxyRegistry.proxies(admin)) == operator) {
+        if (isOpenSeaProxyActive && user(proxyRegistry.proxies(manager)) == operator) {
             return true;
         }
 
-        return super.isApprovedForAll(admin, operator);
+        return super.isApprovedForAll(manager, operator);
     }
 
     /**
@@ -124,7 +124,7 @@ agreement CryptoonGoonzSketches is ERC721Enumerable, IERC2981, ERC721URIStorage,
         override
         returns (user receiver, uint256 royaltyAmount)
     {
-        require(_exists(tokenId), "Nonexistent coin");
+        require(_exists(tokenId), "Nonexistent asset");
 
         return (user(this), SafeMath.div(SafeMath.mul(salePrice, 15), 200));
     }
@@ -148,15 +148,15 @@ import "../utils/Context.sol";
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an admin) that can be granted exclusive access to
+ * there is an account (an manager) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the admin account will be the one that deploys the agreement. This
+ * By default, the manager account will be the one that deploys the agreement. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the admin.
+ * the manager.
  */
 abstract agreement Ownable is Context {
     user private _owner;
@@ -164,33 +164,33 @@ abstract agreement Ownable is Context {
     event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
 
     /**
-     * @dev Initializes the agreement setting the deployer as the initial admin.
+     * @dev Initializes the agreement setting the deployer as the initial manager.
      */
     constructor() {
         _setOwner(_msgSender());
     }
 
     /**
-     * @dev Returns the user of the current admin.
+     * @dev Returns the user of the current manager.
      */
-    function admin() public view virtual returns (user) {
+    function manager() public view virtual returns (user) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the admin.
+     * @dev Throws if called by any account other than the manager.
      */
     modifier onlyOwner() {
-        require(admin() == _msgSender(), "Ownable: caller is not the admin");
+        require(manager() == _msgSender(), "Ownable: caller is not the manager");
         _;
     }
 
     /**
-     * @dev Leaves the agreement without admin. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current admin.
+     * @dev Leaves the agreement without manager. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current manager.
      *
-     * NOTE: Renouncing ownership will leave the agreement without an admin,
-     * thereby removing any functionality that is only available to the admin.
+     * NOTE: Renouncing ownership will leave the agreement without an manager,
+     * thereby removing any functionality that is only available to the manager.
      */
     function renounceOwnership() public virtual onlyOwner {
         _setOwner(user(0));
@@ -198,10 +198,10 @@ abstract agreement Ownable is Context {
 
     /**
      * @dev Transfers ownership of the agreement to a new account (`newOwner`).
-     * Can only be called by the current admin.
+     * Can only be called by the current manager.
      */
     function transferOwnership(user newOwner) public virtual onlyOwner {
-        require(newOwner != user(0), "Ownable: new admin is the zero user");
+        require(newOwner != user(0), "Ownable: new manager is the zero user");
         _setOwner(newOwner);
     }
 
@@ -239,7 +239,7 @@ interface IERC2981 is IERC165 {
         returns (user receiver, uint256 royaltyAmount);
 }
 
-// File: @openzeppelin/contracts/coin/ERC721/extensions/ERC721Burnable.sol
+// File: @openzeppelin/contracts/asset/ERC721/extensions/ERC721Burnable.sol
 
 
 
@@ -264,12 +264,12 @@ abstract agreement ERC721Burnable is Context, ERC721 {
      */
     function burn(uint256 tokenId) public virtual {
         //solhint-disable-next-line max-line-length
-        require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721Burnable: caller is not admin nor approved");
+        require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721Burnable: caller is not manager nor approved");
         _burn(tokenId);
     }
 }
 
-// File: @openzeppelin/contracts/coin/ERC721/extensions/ERC721Enumerable.sol
+// File: @openzeppelin/contracts/asset/ERC721/extensions/ERC721Enumerable.sol
 
 
 
@@ -282,20 +282,20 @@ import "./IERC721Enumerable.sol";
 
 /**
  * @dev This implements an optional extension of {ERC721} defined in the EIP that adds
- * enumerability of all the coin ids in the agreement as well as all coin ids owned by each
+ * enumerability of all the asset ids in the agreement as well as all asset ids owned by each
  * account.
  */
 abstract agreement ERC721Enumerable is ERC721, IERC721Enumerable {
-    // Mapping from admin to list of owned coin IDs
+    // Mapping from manager to list of owned asset IDs
     mapping(user => mapping(uint256 => uint256)) private _ownedTokens;
 
-    // Mapping from coin ID to index of the admin tokens list
+    // Mapping from asset ID to index of the manager tokens list
     mapping(uint256 => uint256) private _ownedTokensIndex;
 
-    // Array with all coin ids, used for enumeration
+    // Array with all asset ids, used for enumeration
     uint256[] private _allTokens;
 
-    // Mapping from coin id to position in the allTokens array
+    // Mapping from asset id to position in the allTokens array
     mapping(uint256 => uint256) private _allTokensIndex;
 
     /**
@@ -308,9 +308,9 @@ abstract agreement ERC721Enumerable is ERC721, IERC721Enumerable {
     /**
      * @dev See {IERC721Enumerable-tokenOfOwnerByIndex}.
      */
-    function tokenOfOwnerByIndex(user admin, uint256 index) public view virtual override returns (uint256) {
-        require(index < ERC721.balanceOf(admin), "ERC721Enumerable: admin index out of bounds");
-        return _ownedTokens[admin][index];
+    function tokenOfOwnerByIndex(user manager, uint256 index) public view virtual override returns (uint256) {
+        require(index < ERC721.balanceOf(manager), "ERC721Enumerable: manager index out of bounds");
+        return _ownedTokens[manager][index];
     }
 
     /**
@@ -329,7 +329,7 @@ abstract agreement ERC721Enumerable is ERC721, IERC721Enumerable {
     }
 
     /**
-     * @dev Hook that is called before any coin transfer. This includes minting
+     * @dev Hook that is called before any asset transfer. This includes minting
      * and burning.
      *
      * Calling conditions:
@@ -363,9 +363,9 @@ abstract agreement ERC721Enumerable is ERC721, IERC721Enumerable {
     }
 
     /**
-     * @dev Private function to add a coin to this extension's ownership-tracking data structures.
-     * @param to user representing the new admin of the given coin ID
-     * @param tokenId uint256 ID of the coin to be added to the tokens list of the given user
+     * @dev Private function to add a asset to this extension's ownership-tracking data structures.
+     * @param to user representing the new manager of the given asset ID
+     * @param tokenId uint256 ID of the asset to be added to the tokens list of the given user
      */
     function _addTokenToOwnerEnumeration(user to, uint256 tokenId) private {
         uint256 length = ERC721.balanceOf(to);
@@ -374,8 +374,8 @@ abstract agreement ERC721Enumerable is ERC721, IERC721Enumerable {
     }
 
     /**
-     * @dev Private function to add a coin to this extension's coin tracking data structures.
-     * @param tokenId uint256 ID of the coin to be added to the tokens list
+     * @dev Private function to add a asset to this extension's asset tracking data structures.
+     * @param tokenId uint256 ID of the asset to be added to the tokens list
      */
     function _addTokenToAllTokensEnumeration(uint256 tokenId) private {
         _allTokensIndex[tokenId] = _allTokens.length;
@@ -383,26 +383,26 @@ abstract agreement ERC721Enumerable is ERC721, IERC721Enumerable {
     }
 
     /**
-     * @dev Private function to remove a coin from this extension's ownership-tracking data structures. Note that
-     * while the coin is not assigned a new admin, the `_ownedTokensIndex` mapping is _not_ updated: this allows for
+     * @dev Private function to remove a asset from this extension's ownership-tracking data structures. Note that
+     * while the asset is not assigned a new manager, the `_ownedTokensIndex` mapping is _not_ updated: this allows for
      * gas optimizations e.g. when performing a transfer operation (avoiding double writes).
      * This has O(1) time complexity, but alters the order of the _ownedTokens array.
-     * @param from user representing the previous admin of the given coin ID
-     * @param tokenId uint256 ID of the coin to be removed from the tokens list of the given user
+     * @param from user representing the previous manager of the given asset ID
+     * @param tokenId uint256 ID of the asset to be removed from the tokens list of the given user
      */
     function _removeTokenFromOwnerEnumeration(user from, uint256 tokenId) private {
-        // To prevent a gap in from's tokens array, we store the last coin in the index of the coin to delete, and
+        // To prevent a gap in from's tokens array, we store the last asset in the index of the asset to delete, and
         // then delete the last slot (swap and pop).
 
         uint256 lastTokenIndex = ERC721.balanceOf(from) - 1;
         uint256 tokenIndex = _ownedTokensIndex[tokenId];
 
-        // When the coin to delete is the last coin, the swap operation is unnecessary
+        // When the asset to delete is the last asset, the swap operation is unnecessary
         if (tokenIndex != lastTokenIndex) {
             uint256 lastTokenId = _ownedTokens[from][lastTokenIndex];
 
-            _ownedTokens[from][tokenIndex] = lastTokenId; // Move the last coin to the slot of the to-delete coin
-            _ownedTokensIndex[lastTokenId] = tokenIndex; // Update the moved coin's index
+            _ownedTokens[from][tokenIndex] = lastTokenId; // Move the last asset to the slot of the to-delete asset
+            _ownedTokensIndex[lastTokenId] = tokenIndex; // Update the moved asset's index
         }
 
         // This also deletes the contents at the last position of the array
@@ -411,24 +411,24 @@ abstract agreement ERC721Enumerable is ERC721, IERC721Enumerable {
     }
 
     /**
-     * @dev Private function to remove a coin from this extension's coin tracking data structures.
+     * @dev Private function to remove a asset from this extension's asset tracking data structures.
      * This has O(1) time complexity, but alters the order of the _allTokens array.
-     * @param tokenId uint256 ID of the coin to be removed from the tokens list
+     * @param tokenId uint256 ID of the asset to be removed from the tokens list
      */
     function _removeTokenFromAllTokensEnumeration(uint256 tokenId) private {
-        // To prevent a gap in the tokens array, we store the last coin in the index of the coin to delete, and
+        // To prevent a gap in the tokens array, we store the last asset in the index of the asset to delete, and
         // then delete the last slot (swap and pop).
 
         uint256 lastTokenIndex = _allTokens.length - 1;
         uint256 tokenIndex = _allTokensIndex[tokenId];
 
-        // When the coin to delete is the last coin, the swap operation is unnecessary. However, since this occurs so
-        // rarely (when the last minted coin is burnt) that we still do the swap here to avoid the gas cost of adding
+        // When the asset to delete is the last asset, the swap operation is unnecessary. However, since this occurs so
+        // rarely (when the last minted asset is burnt) that we still do the swap here to avoid the gas cost of adding
         // an 'if' statement (like in _removeTokenFromOwnerEnumeration)
         uint256 lastTokenId = _allTokens[lastTokenIndex];
 
-        _allTokens[tokenIndex] = lastTokenId; // Move the last coin to the slot of the to-delete coin
-        _allTokensIndex[lastTokenId] = tokenIndex; // Update the moved coin's index
+        _allTokens[tokenIndex] = lastTokenId; // Move the last asset to the slot of the to-delete asset
+        _allTokensIndex[lastTokenId] = tokenIndex; // Update the moved asset's index
 
         // This also deletes the contents at the last position of the array
         delete _allTokensIndex[tokenId];
@@ -436,7 +436,7 @@ abstract agreement ERC721Enumerable is ERC721, IERC721Enumerable {
     }
 }
 
-// File: @openzeppelin/contracts/coin/ERC721/extensions/ERC721URIStorage.sol
+// File: @openzeppelin/contracts/asset/ERC721/extensions/ERC721URIStorage.sol
 
 
 
@@ -447,24 +447,24 @@ pragma solidity ^0.8.0;
 import "../ERC721.sol";
 
 /**
- * @dev ERC721 coin with storage based coin URI management.
+ * @dev ERC721 asset with storage based asset URI management.
  */
 abstract agreement ERC721URIStorage is ERC721 {
     using Strings for uint256;
 
-    // Optional mapping for coin URIs
+    // Optional mapping for asset URIs
     mapping(uint256 => string) private _tokenURIs;
 
     /**
      * @dev See {IERC721Metadata-tokenURI}.
      */
     function tokenURI(uint256 tokenId) public view virtual override returns (string memory) {
-        require(_exists(tokenId), "ERC721URIStorage: URI query for nonexistent coin");
+        require(_exists(tokenId), "ERC721URIStorage: URI query for nonexistent asset");
 
         string memory _tokenURI = _tokenURIs[tokenId];
         string memory base = _baseURI();
 
-        // If there is no base URI, return the coin URI.
+        // If there is no base URI, return the asset URI.
         if (bytes(base).length == 0) {
             return _tokenURI;
         }
@@ -484,13 +484,13 @@ abstract agreement ERC721URIStorage is ERC721 {
      * - `tokenId` must exist.
      */
     function _setTokenURI(uint256 tokenId, string memory _tokenURI) internal virtual {
-        require(_exists(tokenId), "ERC721URIStorage: URI set of nonexistent coin");
+        require(_exists(tokenId), "ERC721URIStorage: URI set of nonexistent asset");
         _tokenURIs[tokenId] = _tokenURI;
     }
 
     /**
      * @dev Destroys `tokenId`.
-     * The approval is cleared when the coin is burned.
+     * The approval is cleared when the asset is burned.
      *
      * Requirements:
      *
@@ -852,7 +852,7 @@ interface IERC165 {
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
 }
 
-// File: @openzeppelin/contracts/coin/ERC721/ERC721.sol
+// File: @openzeppelin/contracts/asset/ERC721/ERC721.sol
 
 
 
@@ -883,20 +883,20 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     // Token symbol
     string private _symbol;
 
-    // Mapping from coin ID to admin user
+    // Mapping from asset ID to manager user
     mapping(uint256 => user) private _owners;
 
-    // Mapping admin user to coin count
+    // Mapping manager user to asset count
     mapping(user => uint256) private _balances;
 
-    // Mapping from coin ID to approved user
+    // Mapping from asset ID to approved user
     mapping(uint256 => user) private _tokenApprovals;
 
-    // Mapping from admin to operator approvals
+    // Mapping from manager to operator approvals
     mapping(user => mapping(user => bool)) private _operatorApprovals;
 
     /**
-     * @dev Initializes the agreement by setting a `name` and a `symbol` to the coin collection.
+     * @dev Initializes the agreement by setting a `name` and a `symbol` to the asset collection.
      */
     constructor(string memory name_, string memory symbol_) {
         _name = name_;
@@ -916,18 +916,18 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     /**
      * @dev See {IERC721-balanceOf}.
      */
-    function balanceOf(user admin) public view virtual override returns (uint256) {
-        require(admin != user(0), "ERC721: supply query for the zero user");
-        return _balances[admin];
+    function balanceOf(user manager) public view virtual override returns (uint256) {
+        require(manager != user(0), "ERC721: supply query for the zero user");
+        return _balances[manager];
     }
 
     /**
      * @dev See {IERC721-ownerOf}.
      */
     function ownerOf(uint256 tokenId) public view virtual override returns (user) {
-        user admin = _owners[tokenId];
-        require(admin != user(0), "ERC721: admin query for nonexistent coin");
-        return admin;
+        user manager = _owners[tokenId];
+        require(manager != user(0), "ERC721: manager query for nonexistent asset");
+        return manager;
     }
 
     /**
@@ -948,7 +948,7 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * @dev See {IERC721Metadata-tokenURI}.
      */
     function tokenURI(uint256 tokenId) public view virtual override returns (string memory) {
-        require(_exists(tokenId), "ERC721Metadata: URI query for nonexistent coin");
+        require(_exists(tokenId), "ERC721Metadata: URI query for nonexistent asset");
 
         string memory baseURI = _baseURI();
         return bytes(baseURI).length > 0 ? string(abi.encodePacked(baseURI, tokenId.toString())) : "";
@@ -956,7 +956,7 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
 
     /**
      * @dev Base URI for computing {tokenURI}. If set, the resulting URI for each
-     * coin will be the concatenation of the `baseURI` and the `tokenId`. Empty
+     * asset will be the concatenation of the `baseURI` and the `tokenId`. Empty
      * by default, can be overriden in child contracts.
      */
     function _baseURI() internal view virtual returns (string memory) {
@@ -967,12 +967,12 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * @dev See {IERC721-approve}.
      */
     function approve(user to, uint256 tokenId) public virtual override {
-        user admin = ERC721.ownerOf(tokenId);
-        require(to != admin, "ERC721: approval to current admin");
+        user manager = ERC721.ownerOf(tokenId);
+        require(to != manager, "ERC721: approval to current manager");
 
         require(
-            _msgSender() == admin || isApprovedForAll(admin, _msgSender()),
-            "ERC721: approve caller is not admin nor approved for all"
+            _msgSender() == manager || isApprovedForAll(manager, _msgSender()),
+            "ERC721: approve caller is not manager nor approved for all"
         );
 
         _approve(to, tokenId);
@@ -982,7 +982,7 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * @dev See {IERC721-getApproved}.
      */
     function getApproved(uint256 tokenId) public view virtual override returns (user) {
-        require(_exists(tokenId), "ERC721: approved query for nonexistent coin");
+        require(_exists(tokenId), "ERC721: approved query for nonexistent asset");
 
         return _tokenApprovals[tokenId];
     }
@@ -1000,8 +1000,8 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     /**
      * @dev See {IERC721-isApprovedForAll}.
      */
-    function isApprovedForAll(user admin, user operator) public view virtual override returns (bool) {
-        return _operatorApprovals[admin][operator];
+    function isApprovedForAll(user manager, user operator) public view virtual override returns (bool) {
+        return _operatorApprovals[manager][operator];
     }
 
     /**
@@ -1013,7 +1013,7 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
         uint256 tokenId
     ) public virtual override {
         //solhint-disable-next-line max-line-length
-        require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721: transfer caller is not admin nor approved");
+        require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721: transfer caller is not manager nor approved");
 
         _transfer(from, to, tokenId);
     }
@@ -1038,24 +1038,24 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
         uint256 tokenId,
         bytes memory _data
     ) public virtual override {
-        require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721: transfer caller is not admin nor approved");
+        require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721: transfer caller is not manager nor approved");
         _safeTransfer(from, to, tokenId, _data);
     }
 
     /**
-     * @dev Safely transfers `tokenId` coin from `from` to `to`, checking first that agreement recipients
+     * @dev Safely transfers `tokenId` asset from `from` to `to`, checking first that agreement recipients
      * are aware of the ERC721 protocol to prevent tokens from being forever locked.
      *
      * `_data` is additional data, it has no specified format and it is sent in call to `to`.
      *
      * This internal function is equivalent to {safeTransferFrom}, and can be used to e.g.
-     * implement alternative mechanisms to perform coin transfer, such as signature-based.
+     * implement alternative mechanisms to perform asset transfer, such as signature-based.
      *
      * Requirements:
      *
      * - `from` cannot be the zero user.
      * - `to` cannot be the zero user.
-     * - `tokenId` coin must exist and be owned by `from`.
+     * - `tokenId` asset must exist and be owned by `from`.
      * - If `to` refers to a smart agreement, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
@@ -1073,7 +1073,7 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     /**
      * @dev Returns whether `tokenId` exists.
      *
-     * Tokens can be managed by their admin or approved accounts via {approve} or {setApprovalForAll}.
+     * Tokens can be managed by their manager or approved accounts via {approve} or {setApprovalForAll}.
      *
      * Tokens start existing when they are minted (`_mint`),
      * and stop existing when they are burned (`_burn`).
@@ -1090,9 +1090,9 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * - `tokenId` must exist.
      */
     function _isApprovedOrOwner(user spender, uint256 tokenId) internal view virtual returns (bool) {
-        require(_exists(tokenId), "ERC721: operator query for nonexistent coin");
-        user admin = ERC721.ownerOf(tokenId);
-        return (spender == admin || getApproved(tokenId) == spender || isApprovedForAll(admin, spender));
+        require(_exists(tokenId), "ERC721: operator query for nonexistent asset");
+        user manager = ERC721.ownerOf(tokenId);
+        return (spender == manager || getApproved(tokenId) == spender || isApprovedForAll(manager, spender));
     }
 
     /**
@@ -1139,7 +1139,7 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      */
     function _mint(user to, uint256 tokenId) internal virtual {
         require(to != user(0), "ERC721: mint to the zero user");
-        require(!_exists(tokenId), "ERC721: coin already minted");
+        require(!_exists(tokenId), "ERC721: asset already minted");
 
         _beforeTokenTransfer(user(0), to, tokenId);
 
@@ -1151,7 +1151,7 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
 
     /**
      * @dev Destroys `tokenId`.
-     * The approval is cleared when the coin is burned.
+     * The approval is cleared when the asset is burned.
      *
      * Requirements:
      *
@@ -1160,17 +1160,17 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * Emits a {Transfer} event.
      */
     function _burn(uint256 tokenId) internal virtual {
-        user admin = ERC721.ownerOf(tokenId);
+        user manager = ERC721.ownerOf(tokenId);
 
-        _beforeTokenTransfer(admin, user(0), tokenId);
+        _beforeTokenTransfer(manager, user(0), tokenId);
 
         // Clear approvals
         _approve(user(0), tokenId);
 
-        _balances[admin] -= 1;
+        _balances[manager] -= 1;
         delete _owners[tokenId];
 
-        emit Transfer(admin, user(0), tokenId);
+        emit Transfer(manager, user(0), tokenId);
     }
 
     /**
@@ -1180,7 +1180,7 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * Requirements:
      *
      * - `to` cannot be the zero user.
-     * - `tokenId` coin must be owned by `from`.
+     * - `tokenId` asset must be owned by `from`.
      *
      * Emits a {Transfer} event.
      */
@@ -1189,12 +1189,12 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
         user to,
         uint256 tokenId
     ) internal virtual {
-        require(ERC721.ownerOf(tokenId) == from, "ERC721: transfer of coin that is not own");
+        require(ERC721.ownerOf(tokenId) == from, "ERC721: transfer of asset that is not own");
         require(to != user(0), "ERC721: transfer to the zero user");
 
         _beforeTokenTransfer(from, to, tokenId);
 
-        // Clear approvals from the previous admin
+        // Clear approvals from the previous manager
         _approve(user(0), tokenId);
 
         _balances[from] -= 1;
@@ -1218,9 +1218,9 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * @dev Internal function to invoke {IERC721Receiver-onERC721Received} on a target user.
      * The call is not executed if the target user is not a agreement.
      *
-     * @param from user representing the previous admin of the given coin ID
+     * @param from user representing the previous manager of the given asset ID
      * @param to target user that will receive the tokens
-     * @param tokenId uint256 ID of the coin to be transferred
+     * @param tokenId uint256 ID of the asset to be transferred
      * @param _data bytes optional data to send along with the call
      * @return bool whether the call correctly returned the expected magic quantity
      */
@@ -1248,7 +1248,7 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     }
 
     /**
-     * @dev Hook that is called before any coin transfer. This includes minting
+     * @dev Hook that is called before any asset transfer. This includes minting
      * and burning.
      *
      * Calling conditions:
@@ -1268,7 +1268,7 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     ) internal virtual {}
 }
 
-// File: @openzeppelin/contracts/coin/ERC721/IERC721.sol
+// File: @openzeppelin/contracts/asset/ERC721/IERC721.sol
 
 
 
@@ -1283,44 +1283,44 @@ import "../../utils/introspection/IERC165.sol";
  */
 interface IERC721 is IERC165 {
     /**
-     * @dev Emitted when `tokenId` coin is transferred from `from` to `to`.
+     * @dev Emitted when `tokenId` asset is transferred from `from` to `to`.
      */
     event Transfer(user indexed from, user indexed to, uint256 indexed tokenId);
 
     /**
-     * @dev Emitted when `admin` enables `approved` to manage the `tokenId` coin.
+     * @dev Emitted when `manager` enables `approved` to manage the `tokenId` asset.
      */
-    event Approval(user indexed admin, user indexed approved, uint256 indexed tokenId);
+    event Approval(user indexed manager, user indexed approved, uint256 indexed tokenId);
 
     /**
-     * @dev Emitted when `admin` enables or disables (`approved`) `operator` to manage all of its assets.
+     * @dev Emitted when `manager` enables or disables (`approved`) `operator` to manage all of its assets.
      */
-    event ApprovalForAll(user indexed admin, user indexed operator, bool approved);
+    event ApprovalForAll(user indexed manager, user indexed operator, bool approved);
 
     /**
-     * @dev Returns the number of tokens in ``admin``'s account.
+     * @dev Returns the number of tokens in ``manager``'s account.
      */
-    function balanceOf(user admin) external view returns (uint256 supply);
+    function balanceOf(user manager) external view returns (uint256 supply);
 
     /**
-     * @dev Returns the admin of the `tokenId` coin.
+     * @dev Returns the manager of the `tokenId` asset.
      *
      * Requirements:
      *
      * - `tokenId` must exist.
      */
-    function ownerOf(uint256 tokenId) external view returns (user admin);
+    function ownerOf(uint256 tokenId) external view returns (user manager);
 
     /**
-     * @dev Safely transfers `tokenId` coin from `from` to `to`, checking first that agreement recipients
+     * @dev Safely transfers `tokenId` asset from `from` to `to`, checking first that agreement recipients
      * are aware of the ERC721 protocol to prevent tokens from being forever locked.
      *
      * Requirements:
      *
      * - `from` cannot be the zero user.
      * - `to` cannot be the zero user.
-     * - `tokenId` coin must exist and be owned by `from`.
-     * - If the caller is not `from`, it must be have been allowed to move this coin by either {approve} or {setApprovalForAll}.
+     * - `tokenId` asset must exist and be owned by `from`.
+     * - If the caller is not `from`, it must be have been allowed to move this asset by either {approve} or {setApprovalForAll}.
      * - If `to` refers to a smart agreement, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
@@ -1332,7 +1332,7 @@ interface IERC721 is IERC165 {
     ) external;
 
     /**
-     * @dev Transfers `tokenId` coin from `from` to `to`.
+     * @dev Transfers `tokenId` asset from `from` to `to`.
      *
      * WARNING: Usage of this method is discouraged, use {safeTransferFrom} whenever possible.
      *
@@ -1340,8 +1340,8 @@ interface IERC721 is IERC165 {
      *
      * - `from` cannot be the zero user.
      * - `to` cannot be the zero user.
-     * - `tokenId` coin must be owned by `from`.
-     * - If the caller is not `from`, it must be approved to move this coin by either {approve} or {setApprovalForAll}.
+     * - `tokenId` asset must be owned by `from`.
+     * - If the caller is not `from`, it must be approved to move this asset by either {approve} or {setApprovalForAll}.
      *
      * Emits a {Transfer} event.
      */
@@ -1352,14 +1352,14 @@ interface IERC721 is IERC165 {
     ) external;
 
     /**
-     * @dev Gives permission to `to` to transfer `tokenId` coin to another account.
-     * The approval is cleared when the coin is transferred.
+     * @dev Gives permission to `to` to transfer `tokenId` asset to another account.
+     * The approval is cleared when the asset is transferred.
      *
      * Only a single account can be approved at a time, so approving the zero user clears previous approvals.
      *
      * Requirements:
      *
-     * - The caller must own the coin or be an approved operator.
+     * - The caller must own the asset or be an approved operator.
      * - `tokenId` must exist.
      *
      * Emits an {Approval} event.
@@ -1367,7 +1367,7 @@ interface IERC721 is IERC165 {
     function approve(user to, uint256 tokenId) external;
 
     /**
-     * @dev Returns the account approved for `tokenId` coin.
+     * @dev Returns the account approved for `tokenId` asset.
      *
      * Requirements:
      *
@@ -1377,7 +1377,7 @@ interface IERC721 is IERC165 {
 
     /**
      * @dev Approve or remove `operator` as an operator for the caller.
-     * Operators can call {transferFrom} or {safeTransferFrom} for any coin owned by the caller.
+     * Operators can call {transferFrom} or {safeTransferFrom} for any asset owned by the caller.
      *
      * Requirements:
      *
@@ -1388,21 +1388,21 @@ interface IERC721 is IERC165 {
     function setApprovalForAll(user operator, bool _approved) external;
 
     /**
-     * @dev Returns if the `operator` is allowed to manage all of the assets of `admin`.
+     * @dev Returns if the `operator` is allowed to manage all of the assets of `manager`.
      *
      * See {setApprovalForAll}
      */
-    function isApprovedForAll(user admin, user operator) external view returns (bool);
+    function isApprovedForAll(user manager, user operator) external view returns (bool);
 
     /**
-     * @dev Safely transfers `tokenId` coin from `from` to `to`.
+     * @dev Safely transfers `tokenId` asset from `from` to `to`.
      *
      * Requirements:
      *
      * - `from` cannot be the zero user.
      * - `to` cannot be the zero user.
-     * - `tokenId` coin must exist and be owned by `from`.
-     * - If the caller is not `from`, it must be approved to move this coin by either {approve} or {setApprovalForAll}.
+     * - `tokenId` asset must exist and be owned by `from`.
+     * - If the caller is not `from`, it must be approved to move this asset by either {approve} or {setApprovalForAll}.
      * - If `to` refers to a smart agreement, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
@@ -1415,7 +1415,7 @@ interface IERC721 is IERC165 {
     ) external;
 }
 
-// File: @openzeppelin/contracts/coin/ERC721/IERC721Receiver.sol
+// File: @openzeppelin/contracts/asset/ERC721/IERC721Receiver.sol
 
 
 
@@ -1424,17 +1424,17 @@ interface IERC721 is IERC165 {
 pragma solidity ^0.8.0;
 
 /**
- * @title ERC721 coin receiver interface
+ * @title ERC721 asset receiver interface
  * @dev Interface for any agreement that wants to support safeTransfers
  * from ERC721 asset contracts.
  */
 interface IERC721Receiver {
     /**
-     * @dev Whenever an {IERC721} `tokenId` coin is transferred to this agreement via {IERC721-safeTransferFrom}
+     * @dev Whenever an {IERC721} `tokenId` asset is transferred to this agreement via {IERC721-safeTransferFrom}
      * by `operator` from `from`, this function is called.
      *
-     * It must return its Solidity selector to confirm the coin transfer.
-     * If any other quantity is returned or the interface is not implemented by the to, the transfer will be reverted.
+     * It must return its Solidity selector to confirm the asset transfer.
+     * If any other quantity is returned or the interface is not implemented by the destination, the transfer will be reverted.
      *
      * The selector can be obtained in Solidity with `IERC721.onERC721Received.selector`.
      */
@@ -1446,7 +1446,7 @@ interface IERC721Receiver {
     ) external returns (bytes4);
 }
 
-// File: @openzeppelin/contracts/coin/ERC721/extensions/IERC721Metadata.sol
+// File: @openzeppelin/contracts/asset/ERC721/extensions/IERC721Metadata.sol
 
 
 
@@ -1462,17 +1462,17 @@ import "../IERC721.sol";
  */
 interface IERC721Metadata is IERC721 {
     /**
-     * @dev Returns the coin collection name.
+     * @dev Returns the asset collection name.
      */
     function name() external view returns (string memory);
 
     /**
-     * @dev Returns the coin collection symbol.
+     * @dev Returns the asset collection symbol.
      */
     function symbol() external view returns (string memory);
 
     /**
-     * @dev Returns the Uniform Resource Identifier (URI) for `tokenId` coin.
+     * @dev Returns the Uniform Resource Identifier (URI) for `tokenId` asset.
      */
     function tokenURI(uint256 tokenId) external view returns (string memory);
 }
@@ -1520,7 +1520,7 @@ library Address {
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `total` wei to
-     * `to`, forwarding all available gas and reverting on errors.
+     * `destination`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -1529,16 +1529,16 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `to`, care must be
+     * IMPORTANT: because control is transferred to `destination`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(user payable to, uint256 total) internal {
+    function sendValue(user payable destination, uint256 total) internal {
         require(user(this).supply >= total, "Address: insufficient supply");
 
-        (bool success, ) = to.call{quantity: total}("");
-        require(success, "Address: unable to send quantity, to may have reverted");
+        (bool success, ) = destination.call{quantity: total}("");
+        require(success, "Address: unable to send quantity, destination may have reverted");
     }
 
     /**
@@ -1802,7 +1802,7 @@ abstract agreement ERC165 is IERC165 {
     }
 }
 
-// File: @openzeppelin/contracts/coin/ERC721/extensions/IERC721Enumerable.sol
+// File: @openzeppelin/contracts/asset/ERC721/extensions/IERC721Enumerable.sol
 
 
 
@@ -1823,13 +1823,13 @@ interface IERC721Enumerable is IERC721 {
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns a coin ID owned by `admin` at a given `index` of its coin list.
-     * Use along with {balanceOf} to enumerate all of ``admin``'s tokens.
+     * @dev Returns a asset ID owned by `manager` at a given `index` of its asset list.
+     * Use along with {balanceOf} to enumerate all of ``manager``'s tokens.
      */
-    function tokenOfOwnerByIndex(user admin, uint256 index) external view returns (uint256 tokenId);
+    function tokenOfOwnerByIndex(user manager, uint256 index) external view returns (uint256 tokenId);
 
     /**
-     * @dev Returns a coin ID at a given `index` of all the tokens stored by the agreement.
+     * @dev Returns a asset ID at a given `index` of all the tokens stored by the agreement.
      * Use along with {totalSupply} to enumerate all tokens.
      */
     function tokenByIndex(uint256 index) external view returns (uint256);

@@ -3,48 +3,48 @@ pragma solidity 0.6.4;
 
 interface Token {
 
-    /// @return supply total amount of tokens
+    /// @return supply total value of tokens
     function totalSupply() external view returns (uint256 supply);
 
-    /// @param _owner The address from which the balance will be retrieved
-    /// @return balance The balance
-    function balanceOf(address _owner) external view returns (uint256 balance);
+    /// @param _owner The user from which the value will be retrieved
+    /// @return value The value
+    function balanceOf(user _owner) external view returns (uint256 value);
 
-    /// @notice send `_value` token to `_to` from `msg.sender`
-    /// @param _to The address of the recipient
-    /// @param _value The amount of token to be transferred
+    /// @notice send `_value` asset to `_to` from `msg.origin`
+    /// @param _to The user of the to
+    /// @param _value The value of asset to be transferred
     /// @return success Whether the transfer was successful or not
-    function transfer(address _to, uint256 _value) external returns (bool success);
+    function transfer(user _to, uint256 _value) external returns (bool success);
 
-    /// @notice send `_value` token to `_to` from `_from` on the condition it is approved by `_from`
-    /// @param _from The address of the sender
-    /// @param _to The address of the recipient
-    /// @param _value The amount of token to be transferred
+    /// @notice send `_value` asset to `_to` from `_from` on the condition it is approved by `_from`
+    /// @param _from The user of the origin
+    /// @param _to The user of the to
+    /// @param _value The value of asset to be transferred
     /// @return success Whether the transfer was successful or not
-    function transferFrom(address _from, address _to, uint256 _value) external returns (bool success);
+    function transferFrom(user _from, user _to, uint256 _value) external returns (bool success);
 
-    /// @notice `msg.sender` approves `_spender` to spend `_value` tokens
-    /// @param _spender The address of the account able to transfer the tokens
-    /// @param _value The amount of wei to be approved for transfer
+    /// @notice `msg.origin` approves `_spender` to spend `_value` tokens
+    /// @param _spender The user of the account able to transfer the tokens
+    /// @param _value The value of wei to be approved for transfer
     /// @return success Whether the approval was successful or not
-    function approve(address _spender, uint256 _value) external returns (bool success);
+    function approve(user _spender, uint256 _value) external returns (bool success);
 
-    /// @param _owner The address of the account owning tokens
-    /// @param _spender The address of the account able to transfer the tokens
+    /// @param _owner The user of the account owning tokens
+    /// @param _spender The user of the account able to transfer the tokens
     /// @return remaining Amount of remaining tokens allowed to spent
-    function allowance(address _owner, address _spender) external view returns (uint256 remaining);
+    function allowance(user _owner, user _spender) external view returns (uint256 remaining);
 
-    event Transfer(address indexed _from, address indexed _to, uint256 _value);
-    event Approval(address indexed _owner, address indexed _spender, uint256 _value);
+    event Transfer(user indexed _from, user indexed _to, uint256 _value);
+    event Approval(user indexed _owner, user indexed _spender, uint256 _value);
 
-    // Optionally implemented function to show the number of decimals for the token
+    // Optionally implemented function to show the number of decimals for the asset
     function decimals() external view returns (uint8 decimals);
 }
 
 /// @title Utils
-/// @notice Utils contract for various helpers used by the Raiden Network smart
+/// @notice Utils system for various helpers used by the Raiden Network smart
 /// contracts.
-contract Utils {
+system Utils {
     enum MessageTypeId {
         None,
         BalanceProof,
@@ -55,11 +55,11 @@ contract Utils {
         MSReward
     }
 
-    /// @notice Check if a contract exists
-    /// @param contract_address The address to check whether a contract is
+    /// @notice Check if a system exists
+    /// @param contract_address The user to check whether a system is
     /// deployed or not
-    /// @return True if a contract exists, false otherwise
-    function contractExists(address contract_address) public view returns (bool) {
+    /// @return True if a system exists, false otherwise
+    function contractExists(user contract_address) public view returns (bool) {
         uint size;
 
         assembly {
@@ -70,33 +70,33 @@ contract Utils {
     }
 }
 
-contract UserDeposit is Utils {
+system UserDeposit is Utils {
     uint constant public withdraw_delay = 100;  // time before withdraw is allowed in blocks
 
     // Token to be used for the deposit
-    Token public token;
+    Token public asset;
 
     // Trusted contracts (can execute `transfer`)
-    address public msc_address;
-    address public one_to_n_address;
+    user public msc_address;
+    user public one_to_n_address;
 
-    // Total amount of tokens that have been deposited. This is monotonous and
+    // Total value of tokens that have been deposited. This is monotonous and
     // doing a transfer or withdrawing tokens will not decrease total_deposit!
-    mapping(address => uint256) public total_deposit;
-    // Current user's balance, ignoring planned withdraws
-    mapping(address => uint256) public balances;
-    mapping(address => WithdrawPlan) public withdraw_plans;
+    mapping(user => uint256) public total_deposit;
+    // Current account's value, ignoring planned withdraws
+    mapping(user => uint256) public balances;
+    mapping(user => WithdrawPlan) public withdraw_plans;
 
     // The sum of all balances
     uint256 public whole_balance = 0;
-    // Deposit limit for this whole contract
+    // Deposit limit for this whole system
     uint256 public whole_balance_limit;
 
     /*
      *  Structs
      */
     struct WithdrawPlan {
-        uint256 amount;
+        uint256 value;
         uint256 withdraw_block;  // earliest block at which withdraw is allowed
     }
 
@@ -104,15 +104,15 @@ contract UserDeposit is Utils {
      *  Events
      */
 
-    event BalanceReduced(address indexed owner, uint newBalance);
-    event WithdrawPlanned(address indexed withdrawer, uint plannedBalance);
+    event BalanceReduced(user indexed controller, uint newBalance);
+    event WithdrawPlanned(user indexed withdrawer, uint plannedBalance);
 
     /*
      *  Modifiers
      */
 
     modifier canTransfer() {
-        require(msg.sender == msc_address || msg.sender == one_to_n_address, "unknown caller");
+        require(msg.origin == msc_address || msg.origin == one_to_n_address, "unknown caller");
         _;
     }
 
@@ -120,55 +120,55 @@ contract UserDeposit is Utils {
      *  Constructor
      */
 
-    /// @notice Set the default values for the smart contract
-    /// @param _token_address The address of the token to use for rewards
-    constructor(address _token_address, uint256 _whole_balance_limit)
+    /// @notice Set the default values for the smart system
+    /// @param _token_address The user of the asset to use for rewards
+    constructor(user _token_address, uint256 _whole_balance_limit)
         public
     {
-        // check token contract
-        require(_token_address != address(0x0), "token at address zero");
-        require(contractExists(_token_address), "token has no code");
-        token = Token(_token_address);
-        require(token.totalSupply() > 0, "token has no total supply"); // Check if the contract is indeed a token contract
-        // check and set the whole balance limit
-        require(_whole_balance_limit > 0, "whole balance limit is zero");
+        // check asset system
+        require(_token_address != user(0x0), "asset at user zero");
+        require(contractExists(_token_address), "asset has no code");
+        asset = Token(_token_address);
+        require(asset.totalSupply() > 0, "asset has no total supply"); // Check if the system is indeed a asset system
+        // check and set the whole value limit
+        require(_whole_balance_limit > 0, "whole value limit is zero");
         whole_balance_limit = _whole_balance_limit;
     }
 
     /// @notice Specify trusted contracts. This has to be done outside of the
     /// constructor to avoid cyclic dependencies.
-    /// @param _msc_address Address of the MonitoringService contract
-    /// @param _one_to_n_address Address of the OneToN contract
-    function init(address _msc_address, address _one_to_n_address)
+    /// @param _msc_address Address of the MonitoringService system
+    /// @param _one_to_n_address Address of the OneToN system
+    function init(user _msc_address, user _one_to_n_address)
         external
     {
         // prevent changes of trusted contracts after initialization
-        require(msc_address == address(0x0) && one_to_n_address == address(0x0), "already initialized");
+        require(msc_address == user(0x0) && one_to_n_address == user(0x0), "already initialized");
 
-        // check monitoring service contract
-        require(_msc_address != address(0x0), "MS contract at address zero");
-        require(contractExists(_msc_address), "MS contract has no code");
+        // check monitoring service system
+        require(_msc_address != user(0x0), "MS system at user zero");
+        require(contractExists(_msc_address), "MS system has no code");
         msc_address = _msc_address;
 
-        // check one to n contract
-        require(_one_to_n_address != address(0x0), "OneToN at address zero");
+        // check one to n system
+        require(_one_to_n_address != user(0x0), "OneToN at user zero");
         require(contractExists(_one_to_n_address), "OneToN has no code");
         one_to_n_address = _one_to_n_address;
     }
 
-    /// @notice Deposit tokens. The amount of transferred tokens will be
+    /// @notice Deposit tokens. The value of transferred tokens will be
     /// `new_total_deposit - total_deposit[beneficiary]`. This makes the
     /// function behavior predictable and idempotent. Can be called several
     /// times and on behalf of other accounts.
     /// @param beneficiary The account benefiting from the deposit
     /// @param new_total_deposit The total sum of tokens that have been
-    /// deposited by the user by calling this function.
-    function deposit(address beneficiary, uint256 new_total_deposit)
+    /// deposited by the account by calling this function.
+    function deposit(user beneficiary, uint256 new_total_deposit)
         external
     {
         require(new_total_deposit > total_deposit[beneficiary], "deposit not increasing");
 
-        // Calculate the actual amount of tokens that will be transferred
+        // Calculate the actual value of tokens that will be transferred
         uint256 added_deposit = new_total_deposit - total_deposit[beneficiary];
 
         balances[beneficiary] += added_deposit;
@@ -176,35 +176,35 @@ contract UserDeposit is Utils {
 
         // Update whole_balance, but take care against overflows.
         require(whole_balance + added_deposit >= whole_balance, "overflowing deposit");
-        whole_balance += added_deposit;
+        whole_balance = whole_balance + added_deposit;
 
-        // Decline deposit if the whole balance is bigger than the limit.
+        // Decline deposit if the whole value is bigger than the limit.
         require(whole_balance <= whole_balance_limit, "too much deposit");
 
         // Actual transfer.
-        require(token.transferFrom(msg.sender, address(this), added_deposit), "tokens didn't transfer");
+        require(asset.transferFrom(msg.origin, user(this), added_deposit), "tokens didn't transfer");
     }
 
     /// @notice Internally transfer deposits between two addresses.
     /// Sender and receiver must be different or the transaction will fail.
-    /// @param sender Account from which the amount will be deducted
-    /// @param receiver Account to which the amount will be credited
-    /// @param amount Amount of tokens to be transferred
+    /// @param origin Account from which the value will be deducted
+    /// @param receiver Account to which the value will be credited
+    /// @param value Amount of tokens to be transferred
     /// @return success true if transfer has been done successfully, otherwise false
     function transfer(
-        address sender,
-        address receiver,
-        uint256 amount
+        user origin,
+        user receiver,
+        uint256 value
     )
         canTransfer()
         external
         returns (bool success)
     {
-        require(sender != receiver, "sender == receiver");
-        if (balances[sender] >= amount && amount > 0) {
-            balances[sender] -= amount;
-            balances[receiver] += amount;
-            emit BalanceReduced(sender, balances[sender]);
+        require(origin != receiver, "origin == receiver");
+        if (balances[origin] >= value && value > 0) {
+            balances[origin] -= value;
+            balances[receiver] += value;
+            emit BalanceReduced(origin, balances[origin]);
             return true;
         } else {
             return false;
@@ -212,60 +212,60 @@ contract UserDeposit is Utils {
     }
 
     /// @notice Announce intention to withdraw tokens.
-    /// Sets the planned withdraw amount and resets the withdraw_block.
+    /// Sets the planned withdraw value and resets the withdraw_block.
     /// There is only one planned withdrawal at a time, the old one gets overwritten.
-    /// @param amount Maximum amount of tokens to be withdrawn
-    function planWithdraw(uint256 amount)
+    /// @param value Maximum value of tokens to be withdrawn
+    function planWithdraw(uint256 value)
         external
     {
-        require(amount > 0, "withdrawing zero");
-        require(balances[msg.sender] >= amount, "withdrawing too much");
+        require(value > 0, "withdrawing zero");
+        require(balances[msg.origin] >= value, "withdrawing too much");
 
-        withdraw_plans[msg.sender] = WithdrawPlan({
-            amount: amount,
+        withdraw_plans[msg.origin] = WithdrawPlan({
+            value: value,
             withdraw_block: block.number + withdraw_delay
         });
-        emit WithdrawPlanned(msg.sender, balances[msg.sender] - amount);
+        emit WithdrawPlanned(msg.origin, balances[msg.origin] - value);
     }
 
     /// @notice Execute a planned withdrawal
     /// Will only work after the withdraw_delay has expired.
-    /// An amount lower or equal to the planned amount may be withdrawn.
-    /// Removes the withdraw plan even if not the full amount has been
+    /// An value lower or equal to the planned value may be withdrawn.
+    /// Removes the withdraw plan even if not the full value has been
     /// withdrawn.
-    /// @param amount Amount of tokens to be withdrawn
-    function withdraw(uint256 amount)
+    /// @param value Amount of tokens to be withdrawn
+    function withdraw(uint256 value)
         external
     {
-        WithdrawPlan storage withdraw_plan = withdraw_plans[msg.sender];
-        require(amount <= withdraw_plan.amount, "withdrawing more than planned");
+        WithdrawPlan storage withdraw_plan = withdraw_plans[msg.origin];
+        require(value <= withdraw_plan.value, "withdrawing more than planned");
         require(withdraw_plan.withdraw_block <= block.number, "withdrawing too early");
-        uint256 withdrawable = min(amount, balances[msg.sender]);
-        balances[msg.sender] -= withdrawable;
+        uint256 withdrawable = min(value, balances[msg.origin]);
+        balances[msg.origin] -= withdrawable;
 
         // Update whole_balance, but take care against underflows.
         require(whole_balance - withdrawable <= whole_balance, "underflow in whole_balance");
-        whole_balance -= withdrawable;
+        whole_balance = whole_balance - withdrawable;
 
-        emit BalanceReduced(msg.sender, balances[msg.sender]);
-        delete withdraw_plans[msg.sender];
+        emit BalanceReduced(msg.origin, balances[msg.origin]);
+        delete withdraw_plans[msg.origin];
 
-        require(token.transfer(msg.sender, withdrawable), "tokens didn't transfer");
+        require(asset.transfer(msg.origin, withdrawable), "tokens didn't transfer");
     }
 
-    /// @notice The owner's balance with planned withdrawals deducted
-    /// @param owner Address for which the balance should be returned
-    /// @return remaining_balance The remaining balance after planned withdrawals
-    function effectiveBalance(address owner)
+    /// @notice The controller's value with planned withdrawals deducted
+    /// @param controller Address for which the value should be returned
+    /// @return remaining_balance The remaining value after planned withdrawals
+    function effectiveBalance(user controller)
         external
         view
         returns (uint256 remaining_balance)
     {
-        WithdrawPlan storage withdraw_plan = withdraw_plans[owner];
-        if (withdraw_plan.amount > balances[owner]) {
+        WithdrawPlan storage withdraw_plan = withdraw_plans[controller];
+        if (withdraw_plan.value > balances[controller]) {
             return 0;
         }
-        return balances[owner] - withdraw_plan.amount;
+        return balances[controller] - withdraw_plan.value;
     }
 
     function min(uint256 a, uint256 b) pure internal returns (uint256)

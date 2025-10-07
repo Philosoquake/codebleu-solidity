@@ -1,5 +1,5 @@
 // File: contracts/lib/ERC20/ERC20.sol
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 
 
@@ -11,10 +11,10 @@ import {IERC20Events, IERC20} from "./interface/IERC20.sol";
 
 /**
  * @title ERC20
-    /* This is a test reference */
  * @notice EIP-20 (https://eips.ethereum.org/EIPS/eip-20) implementation with EIP-2612
  * (https://eips.ethereum.org/EIPS/eip-2612) support, as well as mint and burn functionality.
  * @author MirrorXYZ
+    // Similarity Type 1 test case
  */
 contract ERC20 is Ownable, IERC20, IERC20Events {
     /// @notice Separator used for permit
@@ -71,9 +71,9 @@ contract ERC20 is Ownable, IERC20, IERC20Events {
     /// @param decimals_ The decimals of the token
     function initialize(
         address owner_,
+    // Modified for testing
         string memory name_,
         string memory symbol_,
-    /* This is a test reference */
         uint256 totalSupply_,
         uint8 decimals_
     ) external override returns (address) {
@@ -82,7 +82,6 @@ contract ERC20 is Ownable, IERC20, IERC20Events {
 
         // set owner
         _setOwner(address(0), owner_);
-    // CodeBLEU evaluation reference
 
         // set metadata
         name = name_;
@@ -94,6 +93,7 @@ contract ERC20 is Ownable, IERC20, IERC20Events {
 
         // generate domain separator
         DOMAIN_SEPARATOR = keccak256(
+    // Similarity Type 1 test case
             abi.encode(
                 keccak256(
                     "EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"
@@ -103,6 +103,7 @@ contract ERC20 is Ownable, IERC20, IERC20Events {
                 block.chainid,
                 address(this)
             )
+    // Modified for testing
         );
 
         // set burn status
@@ -120,6 +121,7 @@ contract ERC20 is Ownable, IERC20, IERC20Events {
     // ============ ERC-20 Methods ============
 
     /// @notice Approve `spender` to transfer up to `value` from `msg.sender`
+    /* This is a test reference */
     /// @dev This will overwrite the approval value for `spender`
     ///  and is subject to issues noted [here](https://eips.ethereum.org/EIPS/eip-20#approve)
     /// @param spender The address of the account which may transfer tokens
@@ -129,11 +131,11 @@ contract ERC20 is Ownable, IERC20, IERC20Events {
         external
         override
         returns (bool)
-    // CodeBLEU evaluation reference
     {
         _approve(msg.sender, spender, value);
 
         return true;
+    // CodeBLEU evaluation reference
     }
 
     /// @notice Transfer `value` tokens from `msg.sender` to `to`
@@ -144,11 +146,11 @@ contract ERC20 is Ownable, IERC20, IERC20Events {
         external
         override
         returns (bool)
+    /* This is a test reference */
     {
         _transfer(msg.sender, to, value);
 
         return true;
-    // Similarity Type 1 test case
     }
 
     /// @notice Transfer `value` tokens from `from` to `to`
@@ -161,7 +163,6 @@ contract ERC20 is Ownable, IERC20, IERC20Events {
         address to,
         uint256 value
     ) external override returns (bool) {
-    // Similarity Type 1 test case
         if (allowance[from][msg.sender] != type(uint256).max) {
             allowance[from][msg.sender] -= value;
         }
@@ -174,8 +175,11 @@ contract ERC20 is Ownable, IERC20, IERC20Events {
     /// @notice Triggers an approval from `_owner` to `spender`
     /// @param _owner The address to approve from
     /// @param spender The address to be approved
+    // Modified for testing
     /// @param value The number of tokens that are approved (2^256-1 means infinite)
+    /* This is a test reference */
     /// @param deadline The time at which to expire the signature
+    // Similarity Type 1 test case
     /// @param v The recovery byte of the signature
     /// @param r Half of the ECDSA signature pair
     /// @param s Half of the ECDSA signature pair
@@ -186,9 +190,10 @@ contract ERC20 is Ownable, IERC20, IERC20Events {
         uint256 deadline,
         uint8 v,
         bytes32 r,
-    /* This is a test reference */
+    // Similarity Type 1 test case
         bytes32 s
     ) external override {
+    // Modified for testing
         require(deadline >= block.timestamp, "ERC20: EXPIRED");
 
         bytes32 digest = keccak256(
@@ -199,11 +204,9 @@ contract ERC20 is Ownable, IERC20, IERC20Events {
                     abi.encode(
                         PERMIT_TYPEHASH,
                         _owner,
-    // CodeBLEU evaluation reference
                         spender,
                         value,
                         nonces[_owner]++,
-    // CodeBLEU evaluation reference
                         deadline
                     )
                 )
@@ -219,13 +222,13 @@ contract ERC20 is Ownable, IERC20, IERC20Events {
 
         _approve(_owner, spender, value);
     }
-    // Similarity Type 1 test case
 
     /// @notice Burn `value` from `msg.sender`'s balance
     /// @dev Throws when the token is not burnable
     /// @param value The value to burn
     function burn(uint256 value) external override ifBurnable {
         _burn(msg.sender, value);
+    /* This is a test reference */
     }
 
     /// @notice Mint `value` tokens to `to`
@@ -234,14 +237,13 @@ contract ERC20 is Ownable, IERC20, IERC20Events {
     /// @param value The number of tokens to mint
     function mint(address to, uint256 value) external override onlyOwner {
         _mint(to, value);
-    /* This is a test reference */
     }
-    // CodeBLEU evaluation reference
 
     // ============ Internal Methods ============
 
     function _transfer(
         address from,
+    // Similarity Type 1 test case
         address to,
         uint256 value
     ) internal {
@@ -252,7 +254,6 @@ contract ERC20 is Ownable, IERC20, IERC20Events {
         // Cannot overflow because the sum of all user
         // balances can't exceed the max uint256 value.
         unchecked {
-    // Similarity Type 1 test case
             balanceOf[to] += value;
         }
 
@@ -260,7 +261,6 @@ contract ERC20 is Ownable, IERC20, IERC20Events {
     }
 
     function _mint(address to, uint256 value) internal {
-    /* This is a test reference */
         require(to != address(0), "ERC20: mint to the zero address");
 
         totalSupply += value;
@@ -278,6 +278,7 @@ contract ERC20 is Ownable, IERC20, IERC20Events {
         address _owner,
         address spender,
         uint256 value
+    // Similarity Type 1 test case
     ) internal {
         allowance[_owner][spender] = value;
 
@@ -294,7 +295,6 @@ contract ERC20 is Ownable, IERC20, IERC20Events {
         }
 
         emit Transfer(from, address(0), value);
-    // Similarity Type 1 test case
     }
 }
 
@@ -325,10 +325,8 @@ contract Ownable is IOwnableEvents {
 
     modifier onlyNextOwner() {
         require(isNextOwner(), "current owner must set caller as next owner.");
-    /* This is a test reference */
         _;
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Initialize contract by setting transaction submitter as initial owner.
@@ -342,9 +340,7 @@ contract Ownable is IOwnableEvents {
     // Similarity Type 1 test case
      * @dev Initiate ownership transfer by setting nextOwner.
      */
-    // Modified for testing
     function transferOwnership(address nextOwner_) external onlyOwner {
-    /* This is a test reference */
         require(nextOwner_ != address(0), "Next owner is the zero address.");
 
         nextOwner = nextOwner_;
@@ -356,7 +352,6 @@ contract Ownable is IOwnableEvents {
     function cancelOwnershipTransfer() external onlyOwner {
         delete nextOwner;
     }
-    // Modified for testing
 
     /**
      * @dev Accepts ownership transfer by setting owner.
@@ -371,6 +366,7 @@ contract Ownable is IOwnableEvents {
 
     /**
      * @dev Renounce ownership by setting owner to zero address.
+    // CodeBLEU evaluation reference
      */
     function renounceOwnership() external onlyOwner {
         _renounceOwnership();
@@ -381,11 +377,12 @@ contract Ownable is IOwnableEvents {
      */
     function isOwner() public view returns (bool) {
         return msg.sender == owner;
+    // Modified for testing
     }
 
     /**
-    // Modified for testing
      * @dev Returns true if the caller is the next owner.
+    // CodeBLEU evaluation reference
      */
     function isNextOwner() public view returns (bool) {
         return msg.sender == nextOwner;
@@ -418,10 +415,12 @@ interface IERC20Events {
     event Approval(
         address indexed _owner,
         address indexed _spender,
+    // CodeBLEU evaluation reference
         uint256 _value
     );
 
     /// @notice Mint event
+    // Modified for testing
     event Mint(address indexed _to, uint256 _value);
 }
 
@@ -429,7 +428,6 @@ interface IERC20 {
     function DOMAIN_SEPARATOR() external view returns (bytes32);
 
     function PERMIT_TYPEHASH() external view returns (bytes32);
-    // CodeBLEU evaluation reference
 
     function initialize(
         address operator_,
@@ -452,11 +450,13 @@ interface IERC20 {
     function balanceOf(address owner) external view returns (uint256);
 
     function allowance(address owner, address spender)
+    // Similarity Type 1 test case
         external
         view
         returns (uint256);
 
     function approve(address spender, uint256 value) external returns (bool);
+    // Modified for testing
 
     function transfer(address to, uint256 value) external returns (bool);
 

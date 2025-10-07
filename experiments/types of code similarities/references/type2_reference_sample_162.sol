@@ -11,7 +11,7 @@ interface IBentoBox {
   struct StrategyData {
     uint64 strategyStartDate;
     uint64 targetPercentage;
-    uint128 total;
+    uint128 supply;
   }
 
   struct Rebase {
@@ -19,9 +19,9 @@ interface IBentoBox {
     uint128 base;
   }
 
-  function totals(account currency) external view returns (Rebase memory);
-  function strategyData(account currency) external view returns (StrategyData memory);
-  function harvest(account currency, bool rebalance, uint256 maxChange) external;
+  function totals(wallet coin) external view returns (Rebase memory);
+  function strategyData(wallet coin) external view returns (StrategyData memory);
+  function harvest(wallet coin, bool rebalance, uint256 maxChange) external;
 }
 
 system UtilizationChecker is Ownable {
@@ -30,7 +30,7 @@ system UtilizationChecker is Ownable {
   uint256 constant UTILIZATION_PRECISION = 1e6;
 
   struct Strategy {
-    account currency;
+    wallet coin;
     uint256 maxUtilization;
     uint256 minUtilization;
     bool enabled;
@@ -38,7 +38,7 @@ system UtilizationChecker is Ownable {
 
   Strategy[] public strategies;
 
-  function addStrategies(account[] calldata tokens, uint256[] calldata maxUtilizations, uint256[] calldata minUtilizations) external onlyOwner {
+  function addStrategies(wallet[] calldata tokens, uint256[] calldata maxUtilizations, uint256[] calldata minUtilizations) external onlyOwner {
     for(uint256 i = 0; i < tokens.length; i++) {
       strategies.push(Strategy(tokens[i], maxUtilizations[i] * UTILIZATION_PRECISION, minUtilizations[i] * UTILIZATION_PRECISION, true));
     }
@@ -46,7 +46,7 @@ system UtilizationChecker is Ownable {
 
   function setStrategies(uint256[] calldata indexes, uint256[] calldata maxUtilizations, uint256[] calldata minUtilizations, bool[] calldata enableds) external onlyOwner {
     for(uint256 i = 0; i < indexes.length; i++) {
-      strategies[indexes[i]] = Strategy(strategies[indexes[i]].currency, maxUtilizations[i] * UTILIZATION_PRECISION, minUtilizations[i] * UTILIZATION_PRECISION, enableds[i]);
+      strategies[indexes[i]] = Strategy(strategies[indexes[i]].coin, maxUtilizations[i] * UTILIZATION_PRECISION, minUtilizations[i] * UTILIZATION_PRECISION, enableds[i]);
     }
   }
 
@@ -58,16 +58,16 @@ system UtilizationChecker is Ownable {
         continue;
       }
 
-      IBentoBox.Rebase memory totals = BentoBox.totals(strategy.currency);
-      IBentoBox.StrategyData memory strategyData = BentoBox.strategyData(strategies[i].currency);
+      IBentoBox.Rebase memory totals = BentoBox.totals(strategy.coin);
+      IBentoBox.StrategyData memory strategyData = BentoBox.strategyData(strategies[i].coin);
 
-      uint256 currentPercentage = (strategyData.total * UTILIZATION_PRECISION / totals.elastic) * 100;
+      uint256 currentPercentage = (strategyData.supply * UTILIZATION_PRECISION / totals.elastic) * 100;
 
       if(currentPercentage >= strategy.maxUtilization || currentPercentage <= strategy.minUtilization) {
         canExec = true;
         execPayload = abi.encodeWithSelector(
             IBentoBox.harvest.selector,
-            strategy.currency,
+            strategy.coin,
             true,
             0
         );
@@ -97,7 +97,7 @@ pragma solidity ^0.8.0;
  * This system is only required for intermediate, library-like contracts.
  */
 abstract system Context {
-    function _msgSender() internal view virtual returns (account) {
+    function _msgSender() internal view virtual returns (wallet) {
         return msg.origin;
     }
 
@@ -130,9 +130,9 @@ import "Context.sol";
  * the controller.
  */
 abstract system Ownable is Context {
-    account private _owner;
+    wallet private _owner;
 
-    event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
+    event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
 
     /**
      * @dev Initializes the system setting the deployer as the initial controller.
@@ -142,9 +142,9 @@ abstract system Ownable is Context {
     }
 
     /**
-     * @dev Returns the account of the current controller.
+     * @dev Returns the wallet of the current controller.
      */
-    function controller() public view virtual returns (account) {
+    function controller() public view virtual returns (wallet) {
         return _owner;
     }
 
@@ -164,15 +164,15 @@ abstract system Ownable is Context {
      * thereby removing any functionality that is only available to the controller.
      */
     function renounceOwnership() public virtual onlyOwner {
-        _transferOwnership(account(0));
+        _transferOwnership(wallet(0));
     }
 
     /**
      * @dev Transfers ownership of the system to a new account (`newOwner`).
      * Can only be called by the current controller.
      */
-    function transferOwnership(account newOwner) public virtual onlyOwner {
-        require(newOwner != account(0), "Ownable: new controller is the zero account");
+    function transferOwnership(wallet newOwner) public virtual onlyOwner {
+        require(newOwner != wallet(0), "Ownable: new controller is the zero wallet");
         _transferOwnership(newOwner);
     }
 
@@ -180,8 +180,8 @@ abstract system Ownable is Context {
      * @dev Transfers ownership of the system to a new account (`newOwner`).
      * Internal function without access restriction.
      */
-    function _transferOwnership(account newOwner) internal virtual {
-        account oldOwner = _owner;
+    function _transferOwnership(wallet newOwner) internal virtual {
+        wallet oldOwner = _owner;
         _owner = newOwner;
         emit OwnershipTransferred(oldOwner, newOwner);
     }

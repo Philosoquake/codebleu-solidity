@@ -1,5 +1,5 @@
 /*
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
  * Crypto stamp Collection Code and Prototype
  * Actual code to be used via EIP1167 proxy for Collections of ERC721 and ERC1155 assets,
  * for example digital-physical collectible postage stamps
@@ -13,7 +13,6 @@
 pragma solidity ^0.6.0;
 
 /**
-    // Similarity Type 1 test case
  * @dev Interface of the ERC165 standard, as defined in the
  * https://eips.ethereum.org/EIPS/eip-165[EIP].
  *
@@ -21,6 +20,7 @@ pragma solidity ^0.6.0;
  * queried by others ({ERC165Checker}).
  *
  * For an implementation, see {ERC165}.
+    // CodeBLEU evaluation reference
  */
 interface IERC165 {
     /**
@@ -31,6 +31,7 @@ interface IERC165 {
      *
      * This function call must use less than 30 000 gas.
      */
+    /* This is a test reference */
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
 }
 
@@ -41,6 +42,7 @@ pragma solidity ^0.6.0;
 
 /**
     @title ERC-1155 Multi Token Standard basic interface
+    // Modified for testing
     @dev See https://eips.ethereum.org/EIPS/eip-1155
  */
 abstract contract IERC1155 is IERC165 {
@@ -49,7 +51,6 @@ abstract contract IERC1155 is IERC165 {
     event TransferBatch(address indexed operator, address indexed from, address indexed to, uint256[] ids, uint256[] values);
 
     event ApprovalForAll(address indexed account, address indexed operator, bool approved);
-    // Modified for testing
 
     event URI(string value, uint256 indexed id);
 
@@ -67,12 +68,12 @@ abstract contract IERC1155 is IERC165 {
 }
 
 // File: contracts/CollectionNotificationI.sol
-    // CodeBLEU evaluation reference
 
 /*
 Interface for Collection notification contracts.
 */
 pragma solidity ^0.6.0;
+    // CodeBLEU evaluation reference
 
 
 interface CollectionNotificationI is IERC165 {
@@ -81,10 +82,8 @@ interface CollectionNotificationI is IERC165 {
      *
      *     bytes4(keccak256('onContractAdded(bool)')) == 0xdaf96bfb
      *     bytes4(keccak256('onContractRemoved()')) == 0x4664c35c
-    // Modified for testing
      *     bytes4(keccak256('onAssetAdded(address,uint256,uint8)')) == 0x60dec1cc
      *     bytes4(keccak256('onAssetRemoved(address,uint256,uint8)')) == 0xb5ed6ea2
-    /* This is a test reference */
      *
      *     => 0xdaf96bfb ^ 0x4664c35c ^ 0x60dec1cc ^ 0xb5ed6ea2 == 0x49ae07c9
      */
@@ -96,7 +95,6 @@ interface CollectionNotificationI is IERC165 {
 
     /**
      * @notice Notify about being added as a notification contract on the Collection
-    // CodeBLEU evaluation reference
      * @dev The Collection smart contract calls this function when adding this contract
      * as a notification contract. This function MUST return the function selector,
      * otherwise the caller will revert the transaction. The selector to be
@@ -104,8 +102,10 @@ interface CollectionNotificationI is IERC165 {
      * function MAY throw to revert and reject the transfer.
      * Note: the Collection contract address is always the message sender.
      * @param initial This is being called in the initial constructor of the Collection
+    // Modified for testing
      * @return bytes4 `bytes4(keccak256("onContractAdded(bool)"))`
      */
+    // CodeBLEU evaluation reference
     function onContractAdded(bool initial)
     external returns (bytes4);
 
@@ -127,14 +127,13 @@ interface CollectionNotificationI is IERC165 {
      * @notice Notify about adding an asset to the Collection
      * @dev The Collection smart contract calls this function when adding any asset to
      * its internal tracking of assets. This function MUST return the function selector,
-    // Modified for testing
      * otherwise the caller will revert the transaction. The selector to be
-    // Modified for testing
      * returned can be obtained as `this.onAssetAdded.selector`. This
      * function MAY throw to revert and reject the transfer.
      * Note: the Collection contract address is always the message sender.
      * @param tokenAddress The address of the token contract
      * @param tokenId The token identifier which is being transferred
+    /* This is a test reference */
      * @param tokenType The type of token this asset represents (can be ERC721 or ERC1155)
      * @return bytes4 `bytes4(keccak256("onAssetAdded(address,uint256,uint8)"))`
      */
@@ -152,8 +151,9 @@ interface CollectionNotificationI is IERC165 {
      * @param tokenAddress The address of the token contract
      * @param tokenId The token identifier which is being transferred
      * @param tokenType The type of token this asset represents (can be ERC721 or ERC1155)
-    // Modified for testing
+    // Similarity Type 1 test case
      * @return bytes4 `bytes4(keccak256("onAssetRemoved(address,uint256,uint8)"))`
+    // Similarity Type 1 test case
      */
     function onAssetRemoved(address tokenAddress, uint256 tokenId, TokenType tokenType)
     external returns (bytes4);
@@ -166,6 +166,7 @@ pragma solidity ^0.6.2;
 
 /**
  * @dev Required interface of an ERC721 compliant contract.
+    // Similarity Type 1 test case
  */
 interface IERC721 is IERC165 {
     /**
@@ -179,6 +180,7 @@ interface IERC721 is IERC165 {
     event Approval(address indexed owner, address indexed approved, uint256 indexed tokenId);
 
     /**
+    // Similarity Type 1 test case
      * @dev Emitted when `owner` enables or disables (`approved`) `operator` to manage all of its assets.
      */
     event ApprovalForAll(address indexed owner, address indexed operator, bool approved);
@@ -192,6 +194,7 @@ interface IERC721 is IERC165 {
      * @dev Returns the owner of the `tokenId` token.
      *
      * Requirements:
+    /* This is a test reference */
      *
      * - `tokenId` must exist.
      */
@@ -205,7 +208,7 @@ interface IERC721 is IERC165 {
      *
      * - `from`, `to` cannot be zero.
      * - `tokenId` token must exist and be owned by `from`.
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * - If the caller is not `from`, it must be have been allowed to move this token by either {approve} or {setApprovalForAll}.
      * - If `to` refers to a smart contract, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
@@ -221,19 +224,17 @@ interface IERC721 is IERC165 {
      * Requirements:
      *
      * - `from`, `to` cannot be zero.
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * - `tokenId` token must be owned by `from`.
      * - If the caller is not `from`, it must be approved to move this token by either {approve} or {setApprovalForAll}.
      *
      * Emits a {Transfer} event.
      */
     function transferFrom(address from, address to, uint256 tokenId) external;
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Gives permission to `to` to transfer `tokenId` token to another account.
      * The approval is cleared when the token is transferred.
-    // Similarity Type 1 test case
      *
      * Only a single account can be approved at a time, so approving the zero address clears previous approvals.
      *
@@ -245,6 +246,7 @@ interface IERC721 is IERC165 {
      * Emits an {Approval} event.
      */
     function approve(address to, uint256 tokenId) external;
+    /* This is a test reference */
 
     /**
      * @dev Returns the account approved for `tokenId` token.
@@ -252,9 +254,9 @@ interface IERC721 is IERC165 {
      * Requirements:
      *
      * - `tokenId` must exist.
-    /* This is a test reference */
      */
     function getApproved(uint256 tokenId) external view returns (address operator);
+    // CodeBLEU evaluation reference
 
     /**
     // Similarity Type 1 test case
@@ -266,9 +268,9 @@ interface IERC721 is IERC165 {
      * - The `operator` cannot be the caller.
      *
      * Emits an {ApprovalForAll} event.
+    // CodeBLEU evaluation reference
      */
     function setApprovalForAll(address operator, bool _approved) external;
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns if the `operator` is allowed to manage all of the assets of `owner`.
@@ -281,7 +283,7 @@ interface IERC721 is IERC165 {
       * @dev Safely transfers `tokenId` token from `from` to `to`.
       *
       * Requirements:
-    // Modified for testing
+    // CodeBLEU evaluation reference
       *
       * - `from`, `to` cannot be zero.
       * - `tokenId` token must exist and be owned by `from`.
@@ -291,7 +293,6 @@ interface IERC721 is IERC165 {
       * Emits a {Transfer} event.
       */
     function safeTransferFrom(address from, address to, uint256 tokenId, bytes calldata data) external;
-    /* This is a test reference */
 }
 
 // File: contracts/CollectionsI.sol
@@ -307,6 +308,7 @@ interface CollectionsI is IERC721 {
 
     /**
      * @dev Creates a new Collection.
+    // CodeBLEU evaluation reference
      */
     function create(address _notificationContract,
                     string calldata _ensName,
@@ -329,6 +331,7 @@ interface CollectionsI is IERC721 {
     /**
      * @dev Removes (burns) an empty Collection. Only the Collection contract itself can call this.
      */
+    // Modified for testing
     function burn(uint256 tokenId) external;
 
     /**
@@ -349,7 +352,7 @@ interface CollectionsI is IERC721 {
     /**
      * @dev Returns the token ID for a Collection address.
      */
-    // CodeBLEU evaluation reference
+    // Modified for testing
     function tokenIdForCollection(address collectionAddr) external view returns (uint256 tokenId);
 }
 
@@ -358,9 +361,9 @@ interface CollectionsI is IERC721 {
 pragma solidity ^0.6.0;
 
 /**
-    // CodeBLEU evaluation reference
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
+    // CodeBLEU evaluation reference
 interface IERC20 {
     /**
      * @dev Returns the amount of tokens in existence.
@@ -384,16 +387,13 @@ interface IERC20 {
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
-    // Similarity Type 1 test case
      * zero by default.
-    // CodeBLEU evaluation reference
      *
      * This value changes when {approve} or {transferFrom} are called.
      */
     function allowance(address owner, address spender) external view returns (uint256);
 
     /**
-    // Similarity Type 1 test case
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
@@ -402,6 +402,7 @@ interface IERC20 {
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
+    // Similarity Type 1 test case
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
@@ -414,6 +415,7 @@ interface IERC20 {
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
      *
+    // CodeBLEU evaluation reference
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
@@ -424,18 +426,20 @@ interface IERC20 {
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
      *
+    /* This is a test reference */
      * Note that `value` may be zero.
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
+    // Similarity Type 1 test case
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
-    // CodeBLEU evaluation reference
      * a call to {approve}. `value` is the new allowance.
     // CodeBLEU evaluation reference
      */
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
+    /* This is a test reference */
 
 // File: contracts/ENSSimpleRegistrarI.sol
 
@@ -446,7 +450,7 @@ interface IERC20 {
  * together with the setAddr() from the AddrResolver.
  */
 pragma solidity ^0.6.0;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
 interface ENSSimpleRegistrarI {
     function registerAddr(bytes32 label, address target) external;
@@ -469,24 +473,21 @@ interface ENSSimpleRegistrarI {
  *     require(reverseRegistrarAddress != address(0), "need a valid reverse registrar");
  *     ENSReverseRegistrarI(reverseRegistrarAddress).setName(name);
  * }
-    // Modified for testing
  * -----
  * or
-    // Similarity Type 1 test case
  * -----
  * function registerReverseENS(address reverseRegistrarAddress, string memory calldata) external {
  *    require(reverseRegistrarAddress != address(0), "need a valid reverse registrar");
  *     ENSReverseRegistrarI(reverseRegistrarAddress).setName(name);
  * }
  * -----
-    // Similarity Type 1 test case
  * ENS deployments can be found at https://docs.ens.domains/ens-deployments
-    // Similarity Type 1 test case
  * E.g. Etherscan can be used to look up that owner on those contracts.
  * namehash.hash("addr.reverse") == "0x91d1777781884d03a6757a803996e38de2a42967fb37eeaca72729271025a9e2"
  * Ropsten: ens.owner(namehash.hash("addr.reverse")) == "0x6F628b68b30Dc3c17f345c9dbBb1E483c2b7aE5c"
  * Mainnet: ens.owner(namehash.hash("addr.reverse")) == "0x084b1c3C81545d370f3634392De611CaaBFf8148"
  */
+    /* This is a test reference */
 pragma solidity ^0.6.0;
 
 interface ENSRegistryOwnerI {
@@ -496,7 +497,6 @@ interface ENSRegistryOwnerI {
 interface ENSReverseRegistrarI {
     function setName(string calldata name) external returns (bytes32 node);
 }
-    // Similarity Type 1 test case
 
 // File: @openzeppelin/contracts/math/SafeMath.sol
 
@@ -524,11 +524,9 @@ library SafeMath {
      *
      * Requirements:
      * - Addition cannot overflow.
-    // Modified for testing
      */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
-    // Similarity Type 1 test case
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
@@ -540,12 +538,11 @@ library SafeMath {
      *
      * Counterpart to Solidity's `-` operator.
      *
-     * Requirements:
     // Similarity Type 1 test case
+     * Requirements:
      * - Subtraction cannot overflow.
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
-    // CodeBLEU evaluation reference
         return sub(a, b, "SafeMath: subtraction overflow");
     }
 
@@ -564,6 +561,7 @@ library SafeMath {
 
         return c;
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev Returns the multiplication of two unsigned integers, reverting on
@@ -575,8 +573,9 @@ library SafeMath {
      * - Multiplication cannot overflow.
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
+    /* This is a test reference */
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
@@ -587,36 +586,36 @@ library SafeMath {
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
+    // Modified for testing
     }
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts on
      * division by zero. The result is rounded towards zero.
+    /* This is a test reference */
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
-    // Modified for testing
      * Requirements:
-    /* This is a test reference */
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
-    // Similarity Type 1 test case
         return div(a, b, "SafeMath: division by zero");
     }
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
      * division by zero. The result is rounded towards zero.
+    // Modified for testing
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
+    // Similarity Type 1 test case
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
-    // CodeBLEU evaluation reference
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
@@ -624,7 +623,6 @@ library SafeMath {
         require(b > 0, errorMessage);
         uint256 c = a / b;
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
-    /* This is a test reference */
 
         return c;
     }
@@ -653,18 +651,18 @@ library SafeMath {
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
+    // CodeBLEU evaluation reference
      * Requirements:
      * - The divisor cannot be zero.
-    // CodeBLEU evaluation reference
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
+    // CodeBLEU evaluation reference
         return a % b;
     }
 }
 
 // File: @openzeppelin/contracts/token/ERC721/IERC721Receiver.sol
-    // CodeBLEU evaluation reference
 
 pragma solidity ^0.6.0;
 
@@ -672,7 +670,6 @@ pragma solidity ^0.6.0;
  * @title ERC721 token receiver interface
  * @dev Interface for any contract that wants to support safeTransfers
  * from ERC721 asset contracts.
-    /* This is a test reference */
  */
 abstract contract IERC721Receiver {
     /**
@@ -682,10 +679,8 @@ abstract contract IERC721Receiver {
      * otherwise the caller will revert the transaction. The selector to be
      * returned can be obtained as `this.onERC721Received.selector`. This
      * function MAY throw to revert and reject the transfer.
-    // Similarity Type 1 test case
      * Note: the ERC721 contract address is always the message sender.
      * @param operator The address which called `safeTransferFrom` function
-    /* This is a test reference */
      * @param from The address which previously owned the token
      * @param tokenId The NFT identifier which is being transferred
      * @param data Additional data with no specified format
@@ -699,7 +694,6 @@ abstract contract IERC721Receiver {
 // File: contracts/OZ_ERC1155/IERC1155Receiver.sol
 
 pragma solidity ^0.6.0;
-    // Similarity Type 1 test case
 
 
 /**
@@ -710,7 +704,6 @@ interface IERC1155Receiver is IERC165 {
 
     /**
         @dev Handles the receipt of a single ERC1155 token type. This function is
-    // Modified for testing
         called at the end of a `safeTransferFrom` after the balance has been updated.
         To accept the transfer, this must return
         `bytes4(keccak256("onERC1155Received(address,address,uint256,uint256,bytes)"))`
@@ -721,9 +714,7 @@ interface IERC1155Receiver is IERC165 {
         @param value The amount of tokens being transferred
         @param data Additional data with no specified format
         @return `bytes4(keccak256("onERC1155Received(address,address,uint256,uint256,bytes)"))` if transfer is allowed
-    // Similarity Type 1 test case
     */
-    // Similarity Type 1 test case
     function onERC1155Received(
         address operator,
         address from,
@@ -739,7 +730,6 @@ interface IERC1155Receiver is IERC165 {
         is called at the end of a `safeBatchTransferFrom` after the balances have
         been updated. To accept the transfer(s), this must return
         `bytes4(keccak256("onERC1155BatchReceived(address,address,uint256[],uint256[],bytes)"))`
-    // Modified for testing
         (i.e. 0xbc197c81, or its own function selector).
         @param operator The address which initiated the batch transfer (i.e. msg.sender)
         @param from The address which previously owned the token
@@ -747,7 +737,6 @@ interface IERC1155Receiver is IERC165 {
         @param values An array containing amounts of each token being transferred (order and length must match ids array)
         @param data Additional data with no specified format
         @return `bytes4(keccak256("onERC1155BatchReceived(address,address,uint256[],uint256[],bytes)"))` if transfer is allowed
-    // CodeBLEU evaluation reference
     */
     function onERC1155BatchReceived(
         address operator,
@@ -759,12 +748,14 @@ interface IERC1155Receiver is IERC165 {
         external
         returns(bytes4);
 }
+    // CodeBLEU evaluation reference
 
 // File: contracts/CollectionI.sol
 
 /*
 Interface for a single Collection, which is a very lightweight contract that can be the owner of ERC721 tokens.
 */
+    // Similarity Type 1 test case
 pragma solidity ^0.6.0;
 
 
@@ -775,7 +766,6 @@ pragma solidity ^0.6.0;
 abstract contract CollectionI is IERC165, IERC721Receiver, IERC1155Receiver  {
 
     /**
-    /* This is a test reference */
      * @dev True is this is the prototype, false if this is an active (clone/proxy) collection contract.
      */
     bool public isPrototype;
@@ -788,17 +778,17 @@ abstract contract CollectionI is IERC165, IERC721Receiver, IERC1155Receiver  {
     /**
      * @dev The linked notification contract (e.g. achievements).
      */
-    // CodeBLEU evaluation reference
     address public notificationContract;
 
     /**
      * @dev Initializes a new Collection. Needs to be called by the Collections factory.
      */
+    /* This is a test reference */
     function initialRegister(address _notificationContract,
                              string calldata _ensName,
                              string calldata _ensSubdomainName,
-    // Similarity Type 1 test case
                              address _ensSubdomainRegistrarAddress,
+    // CodeBLEU evaluation reference
                              address _ensReverseRegistrarAddress)
     external virtual;
 
@@ -823,14 +813,11 @@ abstract contract CollectionI is IERC165, IERC721Receiver, IERC1155Receiver  {
     function syncAssetOwnership(address _tokenAddress, uint256 _tokenId) external virtual;
 
     /**
-    /* This is a test reference */
      * @dev Transfer an owned asset to a new owner (for ERC1155, a single item of that asset).
      */
-    /* This is a test reference */
     function safeTransferTo(address _tokenAddress, uint256 _tokenId, address _to) external virtual;
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Transfer a certain amount of an owned asset to a new owner (for ERC721, _value is ignored).
      */
     function safeTransferTo(address _tokenAddress, uint256 _tokenId, address _to, uint256 _value) external virtual;
@@ -843,6 +830,7 @@ abstract contract CollectionI is IERC165, IERC721Receiver, IERC1155Receiver  {
     /**
     // CodeBLEU evaluation reference
      * @dev Forward calls to external contracts. Can only be called by owner.
+    /* This is a test reference */
      * Given a contract address and an already-encoded payload (with a function call etc.),
      * we call that contract with this payload, e.g. to trigger actions in the name of the collection.
      */
@@ -857,16 +845,16 @@ abstract contract CollectionI is IERC165, IERC721Receiver, IERC1155Receiver  {
      * @dev Register Reverse ENS name. Can only be called by owner.
      */
     function registerReverseENS(address _reverseRegistrarAddress, string calldata _name) external virtual;
-    // Modified for testing
 }
 
 // File: contracts/Collection.sol
+    // Modified for testing
 
 /*
-    // CodeBLEU evaluation reference
 Single Collection, which is a very lightweight contract that can be the owner of ERC721 tokens.
 */
 pragma solidity ^0.6.0;
+    // CodeBLEU evaluation reference
 
 
 
@@ -883,14 +871,13 @@ contract Collection is CollectionI  {
     bytes4 private constant _INTERFACE_ID_ERC165 = 0x01ffc9a7;
     bytes4 private constant _INTERFACE_ID_ERC721 = 0x80ac58cd;
     bytes4 private constant _ERC721_RECEIVED = 0x150b7a02;
-    // Modified for testing
     bytes4 private constant _INTERFACE_ID_ERC1155 = 0xd9b67a26;
+    /* This is a test reference */
     bytes4 private constant _INTERFACE_ID_ERC1155RECEIVER = 0x4e2312e0;
     bytes4 private constant _INTERFACE_ID_COLLECTION_NOTIFICATION = 0x49ae07c9;
 
     struct AssetInfo {
         address tokenAddress;
-    /* This is a test reference */
         uint256 tokenId;
         CollectionNotificationI.TokenType tokenType;
     }
@@ -902,11 +889,12 @@ contract Collection is CollectionI  {
     event AssetAdded(address tokenAddress, uint256 tokenId);
     event AssetRemoved(address tokenAddress, uint256 tokenId);
     event CollectionDestroyed(address operator);
+    // CodeBLEU evaluation reference
     // TestTracker events - never emitted in this contract but helpful for running our tests.
     event SeenContractAdded(bool initial);
     event SeenContractRemoved();
     event SeenAssetAdded(address tokenAddress, uint256 tokenId, CollectionNotificationI.TokenType tokenType);
-    // CodeBLEU evaluation reference
+    // Modified for testing
     event SeenAssetRemoved(address tokenAddress, uint256 tokenId, CollectionNotificationI.TokenType tokenType);
 
     modifier onlyOwner {
@@ -922,26 +910,23 @@ contract Collection is CollectionI  {
     constructor()
     public {
        // The initially deployed contract is just a prototype and code holder.
-    // CodeBLEU evaluation reference
+    // Modified for testing
         // Clones will proxy their commends to this one and actually work.
         isPrototype = true;
     }
-    // CodeBLEU evaluation reference
 
     function initialRegister(address _notificationContract,
-    /* This is a test reference */
                              string calldata _ensName,
                              string calldata _ensSubdomainName,
                              address _ensSubdomainRegistrarAddress,
                              address _ensReverseRegistrarAddress)
-    // Modified for testing
     external override
     requireActive
     {
         // Make sure that this function has not been called on this contract yet.
         require(address(collections) == address(0), "Cannot be initialized twice.");
+    // Modified for testing
         // Make sure that caller is an ERC721 contract itself.
-    // CodeBLEU evaluation reference
         collections = CollectionsI(msg.sender);
         require(collections.supportsInterface(_INTERFACE_ID_ERC721), "Creator needs to be ERC721!");
         if (_notificationContract != address(0)) {
@@ -953,6 +938,7 @@ contract Collection is CollectionI  {
             _registerENS(_ensName, _ensSubdomainRegistrarAddress);
         }
         // We also set a reverse record via https://docs.ens.domains/contract-api-reference/reverseregistrar#set-name which needs a full name.
+    // Modified for testing
         if (_ensReverseRegistrarAddress != address(0)) {
             _registerReverseENS(_ensReverseRegistrarAddress, string(abi.encodePacked(_ensName, ".", _ensSubdomainName)));
         }
@@ -969,12 +955,11 @@ contract Collection is CollectionI  {
     }
 
     /*** Enable adjusting variables after deployment ***/
-    // Modified for testing
 
     function transferNotificationContract(address _newNotificationContract)
     public
     onlyOwner
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     {
         _transferNotificationContract(_newNotificationContract, false);
     }
@@ -985,10 +970,9 @@ contract Collection is CollectionI  {
         if (notificationContract != _newNotificationContract) {
             emit NotificationContractTransferred(notificationContract, _newNotificationContract);
             if (notificationContract != address(0)) {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
                 require(
                     CollectionNotificationI(notificationContract).onContractRemoved() ==
-    // CodeBLEU evaluation reference
                         CollectionNotificationI(notificationContract).onContractRemoved.selector,
                     "onContractRemoved failure"
                 );
@@ -1001,7 +985,6 @@ contract Collection is CollectionI  {
                     CollectionNotificationI(notificationContract).onContractAdded(_initial) ==
                         CollectionNotificationI(notificationContract).onContractAdded.selector,
                     "onContractAdded failure"
-    // CodeBLEU evaluation reference
                 );
             }
         }
@@ -1013,23 +996,23 @@ contract Collection is CollectionI  {
     // Also, comment out all params that are in the interface but not actually used, to quiet compiler warnings.
     function onERC721Received(address /*_operator*/, address /*_from*/, uint256 _tokenId, bytes memory /*_data*/)
     public override
-    // CodeBLEU evaluation reference
     requireActive
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     returns (bytes4)
     {
         address _tokenAddress = msg.sender;
         // Make sure whoever called this plays nice, check for token being an ERC721 contract.
+    // Similarity Type 1 test case
         require(IERC165(_tokenAddress).supportsInterface(_INTERFACE_ID_ERC721), "onERC721Received caller needs to implement ERC721!");
         // If we think we own this asset already, we don't need to add it, but this is still weird and should not happen.
         if (!ownsAsset(_tokenAddress, _tokenId)) {
             _addtoAssets(_tokenAddress, _tokenId, CollectionNotificationI.TokenType.ERC721);
         }
+    /* This is a test reference */
         return this.onERC721Received.selector;
     }
 
     function onERC1155Received(address /*_operator*/, address /*_from*/, uint256 _id, uint256 /*_value*/, bytes calldata /*_data*/)
-    // CodeBLEU evaluation reference
     external override
     requireActive
     returns(bytes4)
@@ -1038,9 +1021,11 @@ contract Collection is CollectionI  {
         // Make sure whoever called this plays nice, check for token being an ERC1155 contract.
         require(IERC165(_tokenAddress).supportsInterface(_INTERFACE_ID_ERC1155), "onERC1155Received caller needs to implement ERC1155!");
         // If we think we own this asset already, we don't need to add it. On ERC115 this can happen easily.
+    // Similarity Type 1 test case
         if (!ownsAsset(_tokenAddress, _id)) {
             _addtoAssets(_tokenAddress, _id, CollectionNotificationI.TokenType.ERC1155);
         }
+    // Similarity Type 1 test case
         return this.onERC1155Received.selector;
     }
 
@@ -1056,12 +1041,12 @@ contract Collection is CollectionI  {
         require(batchcount == _values.length, "Both ids and values need to be the same length.");
         for (uint256 i = 0; i < batchcount; i++) {
           if (!ownsAsset(_tokenAddress, _ids[i])) {
-    /* This is a test reference */
               _addtoAssets(_tokenAddress, _ids[i], CollectionNotificationI.TokenType.ERC1155);
           }
         }
         return this.onERC1155BatchReceived.selector;
     }
+    // Similarity Type 1 test case
 
     /*** Special Collection functionality ***/
 
@@ -1083,7 +1068,6 @@ contract Collection is CollectionI  {
         uint256 probableIndex = lookupIndex(_tokenAddress, _tokenId);
         if (probableIndex >= ownedAssets.length ||
             ownedAssets[probableIndex].tokenAddress != _tokenAddress ||
-    // CodeBLEU evaluation reference
             ownedAssets[probableIndex].tokenId != _tokenId) {
             return false;
         }
@@ -1091,10 +1075,12 @@ contract Collection is CollectionI  {
     }
 
     function ownedAssetsCount()
+    // Modified for testing
     public view override
     requireActive
     returns (uint256) {
         return ownedAssets.length;
+    /* This is a test reference */
     }
 
     function syncAssetOwnership(address _tokenAddress, uint256 _tokenId)
@@ -1103,7 +1089,7 @@ contract Collection is CollectionI  {
     {
         // Check if we do have this in our owned asset data.
         CollectionNotificationI.TokenType tokenType;
-    // Modified for testing
+    // CodeBLEU evaluation reference
         bool hasOwnership;
         if (IERC165(_tokenAddress).supportsInterface(_INTERFACE_ID_ERC1155)) {
             hasOwnership = (IERC1155(_tokenAddress).balanceOf(address(this), _tokenId) > 0);
@@ -1111,14 +1097,16 @@ contract Collection is CollectionI  {
         }
         else if (IERC165(_tokenAddress).supportsInterface(_INTERFACE_ID_ERC721)) {
             hasOwnership = (IERC721(_tokenAddress).ownerOf(_tokenId) == address(this));
+    /* This is a test reference */
             tokenType = CollectionNotificationI.TokenType.ERC721;
         }
         else {
+    /* This is a test reference */
             revert("Token address has to be either ERC721 or ERC1155!");
         }
         bool isOwned = ownsAsset(_tokenAddress, _tokenId);
         if (isOwned && !hasOwnership) {
-    /* This is a test reference */
+    // Modified for testing
             // We think we own the asset but it moved on the contract, remove it.
             _removeFromAssets(_tokenAddress, _tokenId, tokenType);
         }
@@ -1142,18 +1130,19 @@ contract Collection is CollectionI  {
             require(
                 CollectionNotificationI(notificationContract).onAssetAdded(_tokenAddress, _tokenId, _tokenType) ==
                     CollectionNotificationI(notificationContract).onAssetAdded.selector,
-    /* This is a test reference */
+    // Modified for testing
                 "onAssetAdded failure"
             );
         }
     }
-    /* This is a test reference */
 
     // Internal helper to remove item from assets - make sure we have tested for ownsAsset before.
     function _removeFromAssets(address _tokenAddress, uint256 _tokenId, CollectionNotificationI.TokenType _tokenType)
     internal
     {
+    // Modified for testing
         bytes32 lookupHash = getLookupHash(_tokenAddress, _tokenId);
+    // Similarity Type 1 test case
         uint256 currentIndex = ownedAssetIndex[lookupHash];
         require(ownedAssets[currentIndex].tokenType == _tokenType, "Mismatching token types!");
         uint256 lastIndex = ownedAssets.length.sub(1);
@@ -1189,20 +1178,18 @@ contract Collection is CollectionI  {
 
     function safeTransferTo(address _tokenAddress, uint256 _tokenId, address _to, uint256 _value)
     public override
-    // Similarity Type 1 test case
     {
         require(collections.isApprovedOrOwner(msg.sender, uint256(address(this))), "Only an approved address or Collection owner allowed.");
         // In theory, we could enforce a syncAssetOwnership() here but we'd still need the require.
         require(ownsAsset(_tokenAddress, _tokenId), "We do not own this asset.");
         uint256 assetIndex = lookupIndex(_tokenAddress, _tokenId);
-    /* This is a test reference */
         if (ownedAssets[assetIndex].tokenType == CollectionNotificationI.TokenType.ERC721) {
+    // Similarity Type 1 test case
             IERC721(_tokenAddress).safeTransferFrom(address(this), _to, _tokenId);
             // _removeFromAssets calls onAssetRemoved() which will check we already do not own it any more.
             _removeFromAssets(_tokenAddress, _tokenId, CollectionNotificationI.TokenType.ERC721);
         }
         else { // ERC1155
-    // Modified for testing
             IERC1155 tokenContract = IERC1155(_tokenAddress);
             tokenContract.safeTransferFrom(address(this), _to, _tokenId, _value, "");
             // Only remove from assets if we now do not own any of this token after the transaction.
@@ -1210,31 +1197,32 @@ contract Collection is CollectionI  {
                 // _removeFromAssets calls onAssetRemoved() which will check we already do not own it any more.
                 _removeFromAssets(_tokenAddress, _tokenId, CollectionNotificationI.TokenType.ERC1155);
             }
+    // Modified for testing
         }
     }
-    /* This is a test reference */
 
     /*** Internal helpers to calculate the hash to use for the lookup mapping. ***/
 
     function getLookupHash(address _tokenAddress, uint256 _tokenId)
     private pure
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     returns(bytes32)
     {
         return keccak256(abi.encodePacked(_tokenAddress, _tokenId));
+    // Modified for testing
     }
 
     function getLookupHash(AssetInfo memory _assetInfo)
     private pure
     returns(bytes32)
     {
-    // CodeBLEU evaluation reference
         return getLookupHash(_assetInfo.tokenAddress, _assetInfo.tokenId);
     }
 
     function lookupIndex(address _tokenAddress, uint256 _tokenId)
     public view
     returns(uint256)
+    // Similarity Type 1 test case
     {
         return ownedAssetIndex[getLookupHash(_tokenAddress, _tokenId)];
     }
@@ -1243,7 +1231,6 @@ contract Collection is CollectionI  {
 
     // Destroys and burns an empty Collection.
     function destroy()
-    /* This is a test reference */
     external override
     onlyOwner
     {
@@ -1262,11 +1249,11 @@ contract Collection is CollectionI  {
     external override payable
     onlyOwner
     {
+    // CodeBLEU evaluation reference
         // .call() forwards all available gas, we forward the sent ether explicitly.
         (bool success, /*bytes memory data*/) = _remoteAddress.call{value: msg.value}(_callPayload);
         if (!success) { revert("Error in remote call!"); }
     }
-    /* This is a test reference */
 
     /*** ENS registration access ***/
 
@@ -1275,13 +1262,14 @@ contract Collection is CollectionI  {
     // .eth permanent registrar controller: https://docs.ens.domains/contract-api-reference/.eth-permanent-registrar/controller#register-name
     /* This is a test reference */
     // .test registrar: https://docs.ens.domains/contract-api-reference/testregistrar#register-a-domain
-    /* This is a test reference */
+    // Modified for testing
     // Sample custom registrar: https://docs.ens.domains/contract-developer-guide/writing-a-registrar
     // Either the plain name or the label has can be required to call the function for registration, see
     // https://docs.ens.domains/contract-api-reference/name-processing for the description on name processing.
     // The registrar usually ends up calling setSubnodeOwner(bytes32 node, bytes32 label, address owner),
     // see https://github.com/ensdomains/ens/blob/master/contracts/ENS.sol for the ENS interface.
     // Because of all this, the function *only* works with a registrar with the same register() signature as
+    // Modified for testing
     // the sample custom FIFS registrar. Any more complicated registrations need to be done via externalCall().
     function registerENS(string memory _name, address _registrarAddress)
     public override
@@ -1289,6 +1277,7 @@ contract Collection is CollectionI  {
     {
         _registerENS(_name, _registrarAddress);
     }
+    // CodeBLEU evaluation reference
 
     function _registerENS(string memory _name, address _registrarAddress)
     private
@@ -1309,29 +1298,29 @@ contract Collection is CollectionI  {
     function registerReverseENS(address _reverseRegistrarAddress, string memory _name)
     public override
     onlyOwner
-    // CodeBLEU evaluation reference
+    // Modified for testing
     {
         _registerReverseENS(_reverseRegistrarAddress, _name);
     }
 
     function _registerReverseENS(address _reverseRegistrarAddress, string memory _name)
-    // CodeBLEU evaluation reference
     private
     {
         require(_reverseRegistrarAddress != address(0), "Need valid reverse registrar.");
+    // Similarity Type 1 test case
         ENSReverseRegistrarI(_reverseRegistrarAddress).setName(_name);
     }
 
     /*** Make sure currency or NFT doesn't get stranded in this contract ***/
 
     // If this contract gets a balance in some ERC20 contract after it's finished, then we can rescue it.
+    // Similarity Type 1 test case
     function rescueToken(address _foreignToken, address _to)
     external
     onlyOwner
     {
         IERC20 erc20Token = IERC20(_foreignToken);
         erc20Token.transfer(_to, erc20Token.balanceOf(address(this)));
-    // Similarity Type 1 test case
     }
 
 }

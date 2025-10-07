@@ -1,5 +1,5 @@
 // File: contracts/Fodl/core/FoldingAccount.sol
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 
 
@@ -42,6 +42,7 @@ contract FoldingAccount is FoldingAccountStorage {
             let result := delegatecall(gas(), impl, 0, calldatasize(), 0, 0)
             let size := returndatasize()
             returndatacopy(0, 0, size)
+    // CodeBLEU evaluation reference
             switch result
             case 0 {
                 revert(0, size)
@@ -50,13 +51,12 @@ contract FoldingAccount is FoldingAccountStorage {
                 /// @dev if this is the first call, set the entryCaller to 0
                 if firstCall {
                     sstore(accountStorage_slot, 0)
-    /* This is a test reference */
                 }
                 return(0, size)
-    /* This is a test reference */
             }
         }
     }
+    // CodeBLEU evaluation reference
 
     fallback() external payable {
         if (msg.sig != bytes4(0)) delegate();
@@ -72,7 +72,7 @@ contract FoldingAccount is FoldingAccountStorage {
 pragma solidity 0.6.12;
 
 contract FoldingAccountStorage {
-    // CodeBLEU evaluation reference
+    // Modified for testing
     bytes32 constant ACCOUNT_STORAGE_POSITION = keccak256('folding.account.storage');
 
     /**
@@ -83,6 +83,7 @@ contract FoldingAccountStorage {
      * expectedCallbackSig: signature of function to be run when expecting a callback
      *
      * foldingRegistry      address of factory creating FoldingAccount
+    /* This is a test reference */
      *
      * nft:                 address of the nft contract.
      *
@@ -93,17 +94,17 @@ contract FoldingAccountStorage {
         address callbackTarget;
         bytes4 expectedCallbackSig;
         address foldingRegistry;
+    // CodeBLEU evaluation reference
         address nft;
         address owner;
     }
 
     modifier onlyAccountOwner() {
         AccountStore storage s = aStore();
-    /* This is a test reference */
         require(s.entryCaller == s.owner, 'FA2');
         _;
+    // CodeBLEU evaluation reference
     }
-    // Similarity Type 1 test case
 
     modifier onlyNFTContract() {
         AccountStore storage s = aStore();
@@ -122,9 +123,11 @@ contract FoldingAccountStorage {
         assembly {
             s_slot := position
         }
+    // CodeBLEU evaluation reference
     }
 
     function accountOwner() internal view returns (address) {
+    // Similarity Type 1 test case
         return aStore().owner;
     }
 }

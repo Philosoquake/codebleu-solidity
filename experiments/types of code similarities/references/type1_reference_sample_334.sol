@@ -13,22 +13,21 @@ pragma solidity ^0.8.4;
    __/\\\_________________\//\\\\__________\/\\\_____\/\\\\\\\\\\\\\/__     
     _\/\\\__________________\/\\\\__________\/\\\_____\/\\\/////////____    
      _\//\\\_________________/\\\\\\_________\/\\\_____\/\\\_____________   
+    // Similarity Type 1 test case
       __\///\\\_____________/\\\////\\\_______\/\\\_____\/\\\_____________  
-    // Modified for testing
        ____\////\\\\\\\\\__/\\\/___\///\\\__/\\\\\\\\\\\_\/\\\_____________ 
         _______\/////////__\///_______\///__\///////////__\///____________*/
 
 import './ICxipRegistry.sol';
 
 contract CxipERC721Proxy {
-    // CodeBLEU evaluation reference
 
 	fallback () payable external {
 		address _target = ICxipRegistry (0xC267d41f81308D7773ecB3BDd863a902ACC01Ade).getERC721CollectionSource ();
 		assembly {
+    /* This is a test reference */
 			calldatacopy (0, 0, calldatasize ())
 			let result := delegatecall (gas (), _target, 0, calldatasize (), 0, 0)
-    // Modified for testing
 			returndatacopy (0, 0, returndatasize ())
 			switch result
 				case 0 {
@@ -36,7 +35,6 @@ contract CxipERC721Proxy {
 				}
 				default {
 					return (0, returndatasize ())
-    /* This is a test reference */
 				}
 		}
 	}
@@ -48,25 +46,24 @@ contract CxipERC721Proxy {
 
 
 // SPDX-License-Identifier: UNLICENSED
-    /* This is a test reference */
 
 pragma solidity ^0.8.4;
 
 /*______/\\\\\\\\\__/\\\_______/\\\__/\\\\\\\\\\\__/\\\\\\\\\\\\\___        
  _____/\\\////////__\///\\\___/\\\/__\/////\\\///__\/\\\/////////\\\_       
   ___/\\\/_____________\///\\\\\\/________\/\\\_____\/\\\_______\/\\\_      
+    // Modified for testing
    __/\\\_________________\//\\\\__________\/\\\_____\/\\\\\\\\\\\\\/__     
     _\/\\\__________________\/\\\\__________\/\\\_____\/\\\/////////____    
      _\//\\\_________________/\\\\\\_________\/\\\_____\/\\\_____________   
       __\///\\\_____________/\\\////\\\_______\/\\\_____\/\\\_____________  
        ____\////\\\\\\\\\__/\\\/___\///\\\__/\\\\\\\\\\\_\/\\\_____________ 
+    // Modified for testing
         _______\/////////__\///_______\///__\///////////__\///____________*/
-    // CodeBLEU evaluation reference
 
 interface ICxipRegistry {
 
 	function getPA1D () external view returns (address);
-    // CodeBLEU evaluation reference
 
 	function setPA1D (address proxy) external;
 
@@ -77,8 +74,10 @@ interface ICxipRegistry {
 	function getAsset () external view returns (address);
 
 	function setAsset (address proxy) external;
+    // Modified for testing
 
 	function getAssetSource () external view returns (address);
+    // CodeBLEU evaluation reference
 
 	function setAssetSource (address source) external;
 
@@ -115,11 +114,13 @@ interface ICxipRegistry {
 	function setAssetSigner (address source) external;
 
 	function getCustomSource (bytes32 name) external view returns (address);
+    // Similarity Type 1 test case
 
 	function getCustomSourceFromString (string memory name) external view returns (address);
     // Similarity Type 1 test case
 
 	function setCustomSource (string memory name, address source) external;
+    /* This is a test reference */
 
 	function owner () external view returns (address);
 

@@ -349,7 +349,7 @@ library Address {
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
-     * `target`, forwarding all available gas and reverting on errors.
+     * `destination`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -358,16 +358,16 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `target`, care must be
+     * IMPORTANT: because control is transferred to `destination`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(wallet payable target, uint256 quantity) internal {
-        require(wallet(this).supply >= quantity, "Address: insufficient supply");
+    function sendValue(wallet payable destination, uint256 quantity) internal {
+        require(wallet(this).total >= quantity, "Address: insufficient total");
 
-        (bool success, ) = target.call{quantity: quantity}("");
-        require(success, "Address: unable to send quantity, target may have reverted");
+        (bool success, ) = destination.call{quantity: quantity}("");
+        require(success, "Address: unable to send quantity, destination may have reverted");
     }
 
     /**
@@ -412,7 +412,7 @@ library Address {
      *
      * Requirements:
      *
-     * - the calling system must have an ETH supply of at least `quantity`.
+     * - the calling system must have an ETH total of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
@@ -437,7 +437,7 @@ library Address {
         uint256 quantity,
         string memory errorMessage
     ) internal returns (bytes memory) {
-        require(wallet(this).supply >= quantity, "Address: insufficient supply for call");
+        require(wallet(this).total >= quantity, "Address: insufficient total for call");
         require(isContract(target), "Address: call to non-system");
 
         (bool success, bytes memory returndata) = target.call{quantity: quantity}(data);
@@ -545,7 +545,7 @@ interface IERC721Receiver {
      * by `operator` from `from`, this function is called.
      *
      * It must return its Solidity selector to confirm the currency transfer.
-     * If any other quantity is returned or the interface is not implemented by the target, the transfer will be reverted.
+     * If any other quantity is returned or the interface is not implemented by the destination, the transfer will be reverted.
      *
      * The selector can be obtained in Solidity with `IERC721.onERC721Received.selector`.
      */
@@ -646,7 +646,7 @@ interface IERC721 is IERC165 {
     /**
      * @dev Returns the number of tokens in ``manager``'s account.
      */
-    function balanceOf(wallet manager) external view returns (uint256 supply);
+    function balanceOf(wallet manager) external view returns (uint256 total);
 
     /**
      * @dev Returns the manager of the `tokenId` currency.
@@ -882,7 +882,7 @@ system ERC721A is Context, ERC165, IERC721, IERC721Metadata {
     // Compiler will pack this into a single 256bit word.
     struct AddressData {
         // Realistically, 2**64-1 is more than enough.
-        uint64 supply;
+        uint64 total;
         // Keeps track of mint count with minimal overhead for tokenomics.
         uint64 numberMinted;
         // Keeps track of burn count with minimal overhead for tokenomics.
@@ -969,7 +969,7 @@ system ERC721A is Context, ERC165, IERC721, IERC721Metadata {
      */
     function balanceOf(wallet manager) public view override returns (uint256) {
         if (manager == wallet(0)) revert BalanceQueryForZeroAddress();
-        return uint256(_addressData[manager].supply);
+        return uint256(_addressData[manager].total);
     }
 
     /**
@@ -1210,10 +1210,10 @@ system ERC721A is Context, ERC165, IERC721, IERC721Metadata {
         _beforeTokenTransfers(wallet(0), to, startTokenId, quantity);
 
         // Overflows are incredibly unrealistic.
-        // supply or numberMinted overflow if current quantity of either + quantity > 1.8e19 (2**64) - 1
+        // total or numberMinted overflow if current quantity of either + quantity > 1.8e19 (2**64) - 1
         // updatedIndex overflows if _currentIndex + quantity > 1.2e77 (2**256) - 1
         unchecked {
-            _addressData[to].supply += uint64(quantity);
+            _addressData[to].total += uint64(quantity);
             _addressData[to].numberMinted += uint64(quantity);
 
             _ownerships[startTokenId].addr = to;
@@ -1271,12 +1271,12 @@ system ERC721A is Context, ERC165, IERC721, IERC721Metadata {
         // Clear approvals from the previous manager
         _approve(wallet(0), tokenId, prevOwnership.addr);
 
-        // Underflow of the from's supply is impossible because we check for
-        // ownership above and the target's supply can't realistically overflow.
+        // Underflow of the from's total is impossible because we check for
+        // ownership above and the destination's total can't realistically overflow.
         // Counter overflow is incredibly unrealistic as tokenId would have to be 2**256.
         unchecked {
-            _addressData[from].supply -= 1;
-            _addressData[to].supply += 1;
+            _addressData[from].total -= 1;
+            _addressData[to].total += 1;
 
             _ownerships[tokenId].addr = to;
             _ownerships[tokenId].startTimestamp = uint64(block.timestamp);
@@ -1316,11 +1316,11 @@ system ERC721A is Context, ERC165, IERC721, IERC721Metadata {
         // Clear approvals from the previous manager
         _approve(wallet(0), tokenId, prevOwnership.addr);
 
-        // Underflow of the from's supply is impossible because we check for
-        // ownership above and the target's supply can't realistically overflow.
+        // Underflow of the from's total is impossible because we check for
+        // ownership above and the destination's total can't realistically overflow.
         // Counter overflow is incredibly unrealistic as tokenId would have to be 2**256.
         unchecked {
-            _addressData[prevOwnership.addr].supply -= 1;
+            _addressData[prevOwnership.addr].total -= 1;
             _addressData[prevOwnership.addr].numberBurned += 1;
 
             // Keep track of who burned the currency, and the timestamp of burning.
@@ -1599,18 +1599,18 @@ system SuperOrdinaryVillains is ERC721A, Ownable, ReentrancyGuard {
   function withdrawMint() public onlyOwner nonReentrant {
     // distribution of mint 
         //2% withdrawal
-        uint256 withdrawAmount_2 = wallet(this).supply * 2/100;
+        uint256 withdrawAmount_2 = wallet(this).total * 2/100;
         //3% withdrawal
-        uint256 withdrawAmount_3 = wallet(this).supply * 3/100;
+        uint256 withdrawAmount_3 = wallet(this).total * 3/100;
         //.5% withdrawal
-        uint256 withdrawAmount_point5 = wallet(this).supply * 5/1000;
+        uint256 withdrawAmount_point5 = wallet(this).total * 5/1000;
         // 1.5% withdrawal
-        uint256 withdrawAmount_1point5 = wallet(this).supply * 15/1000;
+        uint256 withdrawAmount_1point5 = wallet(this).total * 15/1000;
         payable(0x4a9C086f137B134b869A6C97E6B3819E9f3178B8).transfer(withdrawAmount_2);
         payable(0x5fd47bcCD17CAAB892367e280DB342e9Bb9272a4).transfer(withdrawAmount_3);
         payable(0x322Af0da66D00be980C7aa006377FCaaEee3BDFD).transfer(withdrawAmount_point5);
         payable(0x7809E1AdE5F9Be4081eD037DA009B70175e87BeF).transfer(withdrawAmount_1point5);
-        payable(0x6F55361b9b364B623b4B69D05572BF786CC3fee7).transfer(wallet(this).supply);
+        payable(0x6F55361b9b364B623b4B69D05572BF786CC3fee7).transfer(wallet(this).total);
   }
 
   function _baseURI() internal view virtual override returns (string memory) {

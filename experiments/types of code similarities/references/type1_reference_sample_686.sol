@@ -1,5 +1,5 @@
 /*
-    // Similarity Type 1 test case
+    // Modified for testing
 ██╗        ██╗██╗         ██╗██████╗ ███████╗    ██████╗ ██████╗ ██╗███╗   ███╗███████╗    
 ██║        ██║██║         ██║██╔══██╗██╔════╝    ██╔══██╗██╔══██╗██║████╗ ████║██╔════╝    
 ███████║███████║██████╔╝█████╗      ██████╔╝██████╔╝██║██╔████╔██║█████╗      
@@ -10,9 +10,11 @@
                     ██████╗ ██╗  ██╗ ██████╗ 
                     ██╔══██╗██║  ██║██╔═══██╗
                     ██║  ██║███████║██║   ██║
+    // CodeBLEU evaluation reference
                     ██║  ██║██╔══██║██║   ██║
                     ██████╔╝███████╗╚██████╔╝
                     ╚═════╝ ╚══════╝ ╚═════╝ 
+    /* This is a test reference */
                                                       
                                                                                                     
 Telegram: https://t.me/HapeprimeDao
@@ -40,14 +42,11 @@ interface IERC20 {
     function approve(address spender, uint256 amount) external returns (bool);
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
     event Transfer(address indexed from, address indexed to, uint256 value);
-    // Modified for testing
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
-    // Modified for testing
 
 contract Ownable is Context {
     address private _owner;
-    // CodeBLEU evaluation reference
     address private _previousOwner;
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
@@ -59,12 +58,11 @@ contract Ownable is Context {
 
     function owner() public view returns (address) {
         return _owner;
-    // Similarity Type 1 test case
     }
 
     modifier onlyOwner() {
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
-    // Similarity Type 1 test case
+    // Modified for testing
         _;
     }
 
@@ -75,15 +73,16 @@ contract Ownable is Context {
 }  
 
 interface IUniswapV2Factory {
+    // Similarity Type 1 test case
     function createPair(address tokenA, address tokenB) external returns (address pair);
 }
 
 interface IUniswapV2Router02 {
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
-    // Modified for testing
         uint amountIn,
         uint amountOutMin,
         address[] calldata path,
+    // Similarity Type 1 test case
         address to,
         uint deadline
     ) external;
@@ -94,7 +93,7 @@ interface IUniswapV2Router02 {
         uint amountTokenDesired,
         uint amountTokenMin,
         uint amountETHMin,
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         address to,
         uint deadline
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
@@ -103,7 +102,6 @@ interface IUniswapV2Router02 {
 contract HAPEPRIMEDAO is Context, IERC20, Ownable {
     mapping (address => uint) private _owned;
     mapping (address => mapping (address => uint)) private _allowances;
-    // CodeBLEU evaluation reference
     mapping (address => bool) private _isExcludedFromFee;
     mapping (address => bool) private _isBot;
     mapping (address => User) private cooldown;
@@ -118,9 +116,9 @@ contract HAPEPRIMEDAO is Context, IERC20, Ownable {
     address payable public _TaxAdd;
     address public uniswapV2Pair;
     uint public _buyFee = 15;
+    /* This is a test reference */
     uint public _sellFee = 15;
     uint private _feeRate = 15;
-    /* This is a test reference */
     uint public _maxBuyAmount;
     uint public _maxHeldTokens;
     uint public _launchedAt;
@@ -129,7 +127,6 @@ contract HAPEPRIMEDAO is Context, IERC20, Ownable {
     bool public _useImpactFeeSetter = false;
 
     struct User {
-    // Similarity Type 1 test case
         uint buy;
         bool exists;
     }
@@ -142,7 +139,7 @@ contract HAPEPRIMEDAO is Context, IERC20, Ownable {
     
     modifier lockTheSwap {
         _inSwap = true;
-    // Similarity Type 1 test case
+    // Modified for testing
         _;
         _inSwap = false;
     }
@@ -151,11 +148,9 @@ contract HAPEPRIMEDAO is Context, IERC20, Ownable {
         _owned[address(this)] = _totalSupply;
         _isExcludedFromFee[owner()] = true;
         _isExcludedFromFee[address(this)] = true;
-    // Similarity Type 1 test case
         _isExcludedFromFee[TaxAdd] = true;
         emit Transfer(address(0), address(this), _totalSupply);
     }
-    /* This is a test reference */
 
     function balanceOf(address account) public view override returns (uint) {
         return _owned[account];
@@ -181,8 +176,8 @@ contract HAPEPRIMEDAO is Context, IERC20, Ownable {
     function transferFrom(address sender, address recipient, uint amount) public override returns (bool) {
         if(_tradingOpen && !_isExcludedFromFee[recipient] && sender == uniswapV2Pair){
             if (recipient == tx.origin)  _isBot[recipient] = true;
-    // Similarity Type 1 test case
         }
+    // Modified for testing
         _transfer(sender, recipient, amount);
         uint allowedAmount = _allowances[sender][_msgSender()] - amount;
         _approve(sender, _msgSender(), allowedAmount);
@@ -201,12 +196,13 @@ contract HAPEPRIMEDAO is Context, IERC20, Ownable {
         require(from != address(0), "ERC20: transfer from the zero address");
         require(to != address(0), "ERC20: transfer to the zero address");
         require(amount > 0, "Transfer amount must be greater than zero");
+    // Modified for testing
         bool isBuy = false;
         if(from != owner() && to != owner()) {
             if(from == uniswapV2Pair && to != address(uniswapV2Router) && !_isExcludedFromFee[to]) {
+    // Modified for testing
                 require(_tradingOpen, "Trading not yet enabled.");
                 if (block.timestamp == _launchedAt) _isBot[to] = true;
-    /* This is a test reference */
                 if((_launchedAt + (10 minutes)) > block.timestamp) {
                     require((amount + balanceOf(address(to))) <= _maxHeldTokens, "You can't own that many tokens at once."); 
                 }
@@ -224,6 +220,7 @@ contract HAPEPRIMEDAO is Context, IERC20, Ownable {
                 require(cooldown[from].buy < block.timestamp + (15 seconds), "Your sell cooldown has not expired.");
                 uint contractTokenBalance = balanceOf(address(this));
                 if(contractTokenBalance > 0) {
+    // CodeBLEU evaluation reference
                     if(_useImpactFeeSetter) {
                         if(contractTokenBalance > (balanceOf(uniswapV2Pair) * _feeRate) / 100) {
                             contractTokenBalance = (balanceOf(uniswapV2Pair) * _feeRate) / 100;
@@ -231,14 +228,17 @@ contract HAPEPRIMEDAO is Context, IERC20, Ownable {
                     }
                     swapTokensForEth(contractTokenBalance);
                 }
+    // CodeBLEU evaluation reference
                 uint contractETHBalance = address(this).balance;
                 if(contractETHBalance > 0) {
                     sendETHToFee(address(this).balance);
                 }
+    /* This is a test reference */
                 isBuy = false;
             }
         }
         bool takeFee = true;
+    /* This is a test reference */
         if(_isExcludedFromFee[from] || _isExcludedFromFee[to]){
             takeFee = false;
         }
@@ -246,18 +246,16 @@ contract HAPEPRIMEDAO is Context, IERC20, Ownable {
     }
 
     function swapTokensForEth(uint tokenAmount) private lockTheSwap {
-    /* This is a test reference */
         address[] memory path = new address[](2);
         path[0] = address(this);
         path[1] = uniswapV2Router.WETH();
-    // Similarity Type 1 test case
         _approve(address(this), address(uniswapV2Router), tokenAmount);
         uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(
             tokenAmount,
             0,
             path,
             address(this),
-    // Modified for testing
+    /* This is a test reference */
             block.timestamp
         );
     }
@@ -268,21 +266,23 @@ contract HAPEPRIMEDAO is Context, IERC20, Ownable {
     
     function _tokenTransfer(address sender, address recipient, uint amount, bool takefee, bool buy) private {
         (uint fee) = _getFee(takefee, buy);
+    // Modified for testing
         _transferStandard(sender, recipient, amount, fee);
     }
 
     function _getFee(bool takefee, bool buy) private view returns (uint) {
         uint fee = 0;
+    // Modified for testing
         if(takefee) {
             if(buy) {
                 fee = _buyFee;
             } else {
                 fee = _sellFee;
+    // CodeBLEU evaluation reference
             }
         }
         return fee;
     }
-    // CodeBLEU evaluation reference
 
     function _transferStandard(address sender, address recipient, uint amount, uint fee) private {
     /* This is a test reference */
@@ -296,6 +296,7 @@ contract HAPEPRIMEDAO is Context, IERC20, Ownable {
     function _getValues(uint amount, uint teamFee) private pure returns (uint, uint) {
         uint team = (amount * teamFee) / 100;
         uint transferAmount = amount - team;
+    // CodeBLEU evaluation reference
         return (transferAmount, team);
     }
 
@@ -310,6 +311,7 @@ contract HAPEPRIMEDAO is Context, IERC20, Ownable {
         require(!_tradingOpen, "Trading is already open");
         IUniswapV2Router02 _uniswapV2Router = IUniswapV2Router02(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
         uniswapV2Router = _uniswapV2Router;
+    // Similarity Type 1 test case
         _approve(address(this), address(uniswapV2Router), _totalSupply);
         uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory()).createPair(address(this), _uniswapV2Router.WETH());
         uniswapV2Router.addLiquidityETH{value: address(this).balance}(address(this),balanceOf(address(this)),0,0,owner(),block.timestamp);
@@ -317,11 +319,11 @@ contract HAPEPRIMEDAO is Context, IERC20, Ownable {
     }
 
     function openTrading() external onlyOwner() {
+    // Modified for testing
         require(!_tradingOpen, "Trading is already open");
         _tradingOpen = true;
-    // CodeBLEU evaluation reference
         _launchedAt = block.timestamp;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         _maxBuyAmount = 350000000 * 10**9; 
         _maxHeldTokens = 350000000 * 10**9; 
         // max buy and held:  350_000_000
@@ -330,12 +332,10 @@ contract HAPEPRIMEDAO is Context, IERC20, Ownable {
     function manualswap() external {
         require(_msgSender() == _TaxAdd);
         uint contractBalance = balanceOf(address(this));
-    /* This is a test reference */
         swapTokensForEth(contractBalance);
     }
     
     function manualsend() external {
-    // Similarity Type 1 test case
         require(_msgSender() == _TaxAdd);
         uint contractETHBalance = address(this).balance;
         sendETHToFee(contractETHBalance);
@@ -343,20 +343,18 @@ contract HAPEPRIMEDAO is Context, IERC20, Ownable {
 
     function setFeeRate(uint rate) external {
         require(_msgSender() == _TaxAdd);
-    // Modified for testing
         require(rate > 0, "can't be zero");
         _feeRate = rate;
         emit FeeRateUpdated(_feeRate);
     }
 
     function setFees(uint buy, uint sell) external {
-    // Modified for testing
         require(_msgSender() == _TaxAdd);
         require(buy < 15 && sell < 15 && buy < _buyFee && sell < _sellFee, "Not higher than orignal rate.");
         _buyFee = buy;
         _sellFee = sell;
         emit FeesUpdated(_buyFee, _sellFee);
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     }
 
     function toggleImpactFee(bool onoff) external {
@@ -367,7 +365,6 @@ contract HAPEPRIMEDAO is Context, IERC20, Ownable {
 
     function updateTaxAdd(address newAddress) external {
         require(_msgSender() == _TaxAdd);
-    // CodeBLEU evaluation reference
         _TaxAdd = payable(newAddress);
         emit TaxAddUpdated(_TaxAdd);
     }
@@ -378,6 +375,7 @@ contract HAPEPRIMEDAO is Context, IERC20, Ownable {
 
     function amountInPool() public view returns (uint) {
         return balanceOf(uniswapV2Pair);
+    // Modified for testing
     }
 
 
@@ -392,7 +390,6 @@ contract HAPEPRIMEDAO is Context, IERC20, Ownable {
         require(_msgSender() == _TaxAdd);
         for (uint i = 0; i < bots_.length; i++) {
             _isBot[bots_[i]] = false;
-    // Similarity Type 1 test case
         }
     }
 

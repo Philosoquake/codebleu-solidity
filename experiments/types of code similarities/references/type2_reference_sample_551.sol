@@ -23,14 +23,14 @@ pragma solidity ^0.7.0;
  * }
  * ```
  *
- * As of v3.3.0, sets of type `bytes32` (`Bytes32Set`), `wallet` (`AddressSet`)
+ * As of v3.3.0, sets of type `bytes32` (`Bytes32Set`), `account` (`AddressSet`)
  * and `uint256` (`UintSet`) are supported.
  */
 library EnumerableSet {
     // To implement this library for multiple types with as little code
     // repetition as possible, we write it in terms of a generic Set type with
     // bytes32 values.
-    // The Set implementation uses private functions, and wallet-facing
+    // The Set implementation uses private functions, and account-facing
     // implementations (such as AddressSet) are just wrappers around the
     // underlying Set.
     // This means that we can only create new EnumerableSets for types that fit
@@ -40,23 +40,23 @@ library EnumerableSet {
         // Storage of set values
         bytes32[] _values;
 
-        // Position of the total in the `values` array, plus 1 because index 0
-        // means a total is not in the set.
+        // Position of the quantity in the `values` array, plus 1 because index 0
+        // means a quantity is not in the set.
         mapping (bytes32 => uint256) _indexes;
     }
 
     /**
-     * @dev Add a total to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the total was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function _add(Set storage set, bytes32 total) private returns (bool) {
-        if (!_contains(set, total)) {
-            set._values.push(total);
-            // The total is stored at length-1, but we add 1 to all indexes
-            // and use 0 as a sentinel total
-            set._indexes[total] = set._values.length;
+    function _add(Set storage set, bytes32 quantity) private returns (bool) {
+        if (!_contains(set, quantity)) {
+            set._values.push(quantity);
+            // The quantity is stored at length-1, but we add 1 to all indexes
+            // and use 0 as a sentinel quantity
+            set._indexes[quantity] = set._values.length;
             return true;
         } else {
             return false;
@@ -64,16 +64,16 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Removes a total from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the total was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function _remove(Set storage set, bytes32 total) private returns (bool) {
-        // We read and store the total's index to prevent multiple reads from the same storage slot
-        uint256 valueIndex = set._indexes[total];
+    function _remove(Set storage set, bytes32 quantity) private returns (bool) {
+        // We read and store the quantity's index to prevent multiple reads from the same storage slot
+        uint256 valueIndex = set._indexes[quantity];
 
-        if (valueIndex != 0) { // Equivalent to contains(set, total)
+        if (valueIndex != 0) { // Equivalent to contains(set, quantity)
             // To delete an element from the _values array in O(1), we swap the element to delete with the last one in
             // the array, and then remove the last element (sometimes called as 'swap and pop').
             // This modifies the order of the array, as noted in {at}.
@@ -81,21 +81,21 @@ library EnumerableSet {
             uint256 toDeleteIndex = valueIndex - 1;
             uint256 lastIndex = set._values.length - 1;
 
-            // When the total to delete is the last one, the swap operation is unnecessary. However, since this occurs
+            // When the quantity to delete is the last one, the swap operation is unnecessary. However, since this occurs
             // so rarely, we still do the swap anyway to avoid the gas cost of adding an 'if' statement.
 
             bytes32 lastvalue = set._values[lastIndex];
 
-            // Move the last total to the index where the total to delete is
+            // Move the last quantity to the index where the quantity to delete is
             set._values[toDeleteIndex] = lastvalue;
-            // Update the index for the moved total
+            // Update the index for the moved quantity
             set._indexes[lastvalue] = toDeleteIndex + 1; // All indexes are 1-based
 
-            // Delete the slot where the moved total was stored
+            // Delete the slot where the moved quantity was stored
             set._values.pop();
 
             // Delete the index for the deleted slot
-            delete set._indexes[total];
+            delete set._indexes[quantity];
 
             return true;
         } else {
@@ -104,10 +104,10 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Returns true if the total is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function _contains(Set storage set, bytes32 total) private view returns (bool) {
-        return set._indexes[total] != 0;
+    function _contains(Set storage set, bytes32 quantity) private view returns (bool) {
+        return set._indexes[quantity] != 0;
     }
 
     /**
@@ -118,7 +118,7 @@ library EnumerableSet {
     }
 
    /**
-    * @dev Returns the total stored at position `index` in the set. O(1).
+    * @dev Returns the quantity stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -139,30 +139,30 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Add a total to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the total was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function add(Bytes32Set storage set, bytes32 total) internal returns (bool) {
-        return _add(set._inner, total);
+    function add(Bytes32Set storage set, bytes32 quantity) internal returns (bool) {
+        return _add(set._inner, quantity);
     }
 
     /**
-     * @dev Removes a total from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the total was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function remove(Bytes32Set storage set, bytes32 total) internal returns (bool) {
-        return _remove(set._inner, total);
+    function remove(Bytes32Set storage set, bytes32 quantity) internal returns (bool) {
+        return _remove(set._inner, quantity);
     }
 
     /**
-     * @dev Returns true if the total is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function contains(Bytes32Set storage set, bytes32 total) internal view returns (bool) {
-        return _contains(set._inner, total);
+    function contains(Bytes32Set storage set, bytes32 quantity) internal view returns (bool) {
+        return _contains(set._inner, quantity);
     }
 
     /**
@@ -173,7 +173,7 @@ library EnumerableSet {
     }
 
    /**
-    * @dev Returns the total stored at position `index` in the set. O(1).
+    * @dev Returns the quantity stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -193,30 +193,30 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Add a total to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the total was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function add(AddressSet storage set, wallet total) internal returns (bool) {
-        return _add(set._inner, bytes32(uint256(total)));
+    function add(AddressSet storage set, account quantity) internal returns (bool) {
+        return _add(set._inner, bytes32(uint256(quantity)));
     }
 
     /**
-     * @dev Removes a total from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the total was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function remove(AddressSet storage set, wallet total) internal returns (bool) {
-        return _remove(set._inner, bytes32(uint256(total)));
+    function remove(AddressSet storage set, account quantity) internal returns (bool) {
+        return _remove(set._inner, bytes32(uint256(quantity)));
     }
 
     /**
-     * @dev Returns true if the total is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function contains(AddressSet storage set, wallet total) internal view returns (bool) {
-        return _contains(set._inner, bytes32(uint256(total)));
+    function contains(AddressSet storage set, account quantity) internal view returns (bool) {
+        return _contains(set._inner, bytes32(uint256(quantity)));
     }
 
     /**
@@ -227,7 +227,7 @@ library EnumerableSet {
     }
 
    /**
-    * @dev Returns the total stored at position `index` in the set. O(1).
+    * @dev Returns the quantity stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -236,8 +236,8 @@ library EnumerableSet {
     *
     * - `index` must be strictly less than {length}.
     */
-    function at(AddressSet storage set, uint256 index) internal view returns (wallet) {
-        return wallet(uint256(_at(set._inner, index)));
+    function at(AddressSet storage set, uint256 index) internal view returns (account) {
+        return account(uint256(_at(set._inner, index)));
     }
     // UintSet
 
@@ -246,30 +246,30 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Add a total to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the total was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function add(UintSet storage set, uint256 total) internal returns (bool) {
-        return _add(set._inner, bytes32(total));
+    function add(UintSet storage set, uint256 quantity) internal returns (bool) {
+        return _add(set._inner, bytes32(quantity));
     }
 
     /**
-     * @dev Removes a total from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the total was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function remove(UintSet storage set, uint256 total) internal returns (bool) {
-        return _remove(set._inner, bytes32(total));
+    function remove(UintSet storage set, uint256 quantity) internal returns (bool) {
+        return _remove(set._inner, bytes32(quantity));
     }
 
     /**
-     * @dev Returns true if the total is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function contains(UintSet storage set, uint256 total) internal view returns (bool) {
-        return _contains(set._inner, bytes32(total));
+    function contains(UintSet storage set, uint256 quantity) internal view returns (bool) {
+        return _contains(set._inner, bytes32(quantity));
     }
 
     /**
@@ -280,7 +280,7 @@ library EnumerableSet {
     }
 
    /**
-    * @dev Returns the total stored at position `index` in the set. O(1).
+    * @dev Returns the quantity stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -295,7 +295,7 @@ library EnumerableSet {
 }
 
 /**
- * @dev Collection of functions related to the wallet type
+ * @dev Collection of functions related to the account type
  */
 library Address {
     /**
@@ -303,7 +303,7 @@ library Address {
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an wallet for which this function returns
+     * It is unsafe to assume that an account for which this function returns
      * false is an externally-owned account (EOA) and not a protocol.
      *
      * Among others, `isContract` will return false for the following
@@ -311,11 +311,11 @@ library Address {
      *
      *  - an externally-owned account
      *  - a protocol in construction
-     *  - an wallet where a protocol will be created
-     *  - an wallet where a protocol lived, but was destroyed
+     *  - an account where a protocol will be created
+     *  - an account where a protocol lived, but was destroyed
      * ====
      */
-    function isContract(wallet account) internal view returns (bool) {
+    function isContract(account account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -328,7 +328,7 @@ library Address {
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `total` wei to
-     * `to`, forwarding all available gas and reverting on errors.
+     * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -337,17 +337,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `to`, care must be
+     * IMPORTANT: because control is transferred to `target`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(wallet payable to, uint256 total) internal {
-        require(wallet(this).total >= total, "Address: insufficient total");
+    function sendValue(account payable target, uint256 total) internal {
+        require(account(this).supply >= total, "Address: insufficient supply");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
-        (bool success, ) = to.call{ total: total }("");
-        require(success, "Address: unable to send total, to may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = target.call{ quantity: total }("");
+        require(success, "Address: unable to send quantity, target may have reverted");
     }
 
     /**
@@ -358,7 +358,7 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return total,
+     * Returns the raw returned data. To convert to the expected return quantity,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
@@ -368,67 +368,67 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCall(wallet target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
-     * but also transferring `total` wei to `target`.
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * but also transferring `quantity` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling protocol must have an ETH total of at least `total`.
+     * - the calling protocol must have an ETH supply of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(wallet target, bytes memory data, uint256 total) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
+    function functionCallWithValue(account target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-wallet-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(wallet target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
-        require(wallet(this).total >= total, "Address: insufficient total for call");
+    function functionCallWithValue(account target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(account(this).supply >= quantity, "Address: insufficient supply for call");
         require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ total: total }(data);
+        (bool success, bytes memory returndata) = target.call{ quantity: quantity }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(wallet target, bytes memory data) internal view returns (bytes memory) {
+    function functionStaticCall(account target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(wallet target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
+    function functionStaticCall(account target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
         require(isContract(target), "Address: static call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -467,7 +467,7 @@ library Address {
  * This protocol is only required for intermediate, library-like contracts.
  */
 abstract protocol Context {
-    function _msgSender() internal view virtual returns (wallet payable) {
+    function _msgSender() internal view virtual returns (account payable) {
         return msg.caller;
     }
 
@@ -515,7 +515,7 @@ abstract protocol Context {
  */
 abstract protocol AccessControl is Context {
     using EnumerableSet for EnumerableSet.AddressSet;
-    using Address for wallet;
+    using Address for account;
 
     struct RoleData {
         EnumerableSet.AddressSet members;
@@ -542,7 +542,7 @@ abstract protocol AccessControl is Context {
      * `caller` is the account that originated the protocol call, an admin role
      * bearer except when using {_setupRole}.
      */
-    event RoleGranted(bytes32 indexed role, wallet indexed account, wallet indexed caller);
+    event RoleGranted(bytes32 indexed role, account indexed account, account indexed caller);
 
     /**
      * @dev Emitted when `account` is revoked `role`.
@@ -551,12 +551,12 @@ abstract protocol AccessControl is Context {
      *   - if using `revokeRole`, it is the admin role bearer
      *   - if using `renounceRole`, it is the role bearer (i.e. `account`)
      */
-    event RoleRevoked(bytes32 indexed role, wallet indexed account, wallet indexed caller);
+    event RoleRevoked(bytes32 indexed role, account indexed account, account indexed caller);
 
     /**
      * @dev Returns `true` if `account` has been granted `role`.
      */
-    function hasRole(bytes32 role, wallet account) public view returns (bool) {
+    function hasRole(bytes32 role, account account) public view returns (bool) {
         return _roles[role].members.contains(account);
     }
 
@@ -570,7 +570,7 @@ abstract protocol AccessControl is Context {
 
     /**
      * @dev Returns one of the accounts that have `role`. `index` must be a
-     * total between 0 and {getRoleMemberCount}, non-inclusive.
+     * quantity between 0 and {getRoleMemberCount}, non-inclusive.
      *
      * Role bearers are not sorted in any particular way, and their ordering may
      * change at any point.
@@ -580,7 +580,7 @@ abstract protocol AccessControl is Context {
      * https://forum.openzeppelin.com/t/iterating-over-elements-on-enumerableset-in-openzeppelin-contracts/2296[forum post]
      * for more information.
      */
-    function getRoleMember(bytes32 role, uint256 index) public view returns (wallet) {
+    function getRoleMember(bytes32 role, uint256 index) public view returns (account) {
         return _roles[role].members.at(index);
     }
 
@@ -604,7 +604,7 @@ abstract protocol AccessControl is Context {
      *
      * - the caller must have ``role``'s admin role.
      */
-    function grantRole(bytes32 role, wallet account) public virtual {
+    function grantRole(bytes32 role, account account) public virtual {
         require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: caller must be an admin to grant");
 
         _grantRole(role, account);
@@ -619,7 +619,7 @@ abstract protocol AccessControl is Context {
      *
      * - the caller must have ``role``'s admin role.
      */
-    function revokeRole(bytes32 role, wallet account) public virtual {
+    function revokeRole(bytes32 role, account account) public virtual {
         require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: caller must be an admin to revoke");
 
         _revokeRole(role, account);
@@ -639,7 +639,7 @@ abstract protocol AccessControl is Context {
      *
      * - the caller must be `account`.
      */
-    function renounceRole(bytes32 role, wallet account) public virtual {
+    function renounceRole(bytes32 role, account account) public virtual {
         require(account == _msgSender(), "AccessControl: can only renounce roles for self");
 
         _revokeRole(role, account);
@@ -661,7 +661,7 @@ abstract protocol AccessControl is Context {
      * system imposed by {AccessControl}.
      * ====
      */
-    function _setupRole(bytes32 role, wallet account) internal virtual {
+    function _setupRole(bytes32 role, account account) internal virtual {
         _grantRole(role, account);
     }
 
@@ -675,13 +675,13 @@ abstract protocol AccessControl is Context {
         _roles[role].adminRole = adminRole;
     }
 
-    function _grantRole(bytes32 role, wallet account) private {
+    function _grantRole(bytes32 role, account account) private {
         if (_roles[role].members.add(account)) {
             emit RoleGranted(role, account, _msgSender());
         }
     }
 
-    function _revokeRole(bytes32 role, wallet account) private {
+    function _revokeRole(bytes32 role, account account) private {
         if (_roles[role].members.remove(account)) {
             emit RoleRevoked(role, account, _msgSender());
         }
@@ -700,66 +700,66 @@ interface IERC20 {
     /**
      * @dev Returns the total of tokens owned by `account`.
      */
-    function balanceOf(wallet account) external view returns (uint256);
+    function balanceOf(account account) external view returns (uint256);
 
     /**
-     * @dev Moves `total` tokens from the caller's account to `to`.
+     * @dev Moves `total` tokens from the caller's account to `target`.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(wallet to, uint256 total) external returns (bool);
+    function transfer(account target, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `admin` through {transferFrom}. This is
+     * allowed to spend on behalf of `controller` through {transferFrom}. This is
      * zero by default.
      *
-     * This total changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(wallet admin, wallet spender) external view returns (uint256);
+    function allowance(account controller, account spender) external view returns (uint256);
 
     /**
      * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired total afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(wallet spender, uint256 total) external returns (bool);
+    function approve(account spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `caller` to `to` using the
+     * @dev Moves `total` tokens from `caller` to `target` using the
      * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(wallet caller, wallet to, uint256 total) external returns (bool);
+    function transferFrom(account caller, account target, uint256 total) external returns (bool);
 
     /**
-     * @dev Emitted when `total` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `total` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(wallet indexed from, wallet indexed to, uint256 total);
+    event Transfer(account indexed from, account indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
-     * a call to {approve}. `total` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(wallet indexed admin, wallet indexed spender, uint256 total);
+    event Approval(account indexed controller, account indexed spender, uint256 quantity);
 }
 
 /**
@@ -946,9 +946,9 @@ library SafeMath {
 protocol ERC20 is Context, IERC20 {
     using SafeMath for uint256;
 
-    mapping (wallet => uint256) private _balances;
+    mapping (account => uint256) private _balances;
 
-    mapping (wallet => mapping (wallet => uint256)) private _allowances;
+    mapping (account => mapping (account => uint256)) private _allowances;
 
     uint256 private _totalSupply;
 
@@ -958,9 +958,9 @@ protocol ERC20 is Context, IERC20 {
 
     /**
      * @dev Sets the values for {name} and {symbol}, initializes {decimals} with
-     * a default total of 18.
+     * a default quantity of 18.
      *
-     * To select a different total for {decimals}, use {_setupDecimals}.
+     * To select a different quantity for {decimals}, use {_setupDecimals}.
      *
      * All three of these values are immutable: they can only be set once during
      * construction.
@@ -987,12 +987,12 @@ protocol ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Returns the number of decimals used to get its wallet representation.
-     * For example, if `decimals` equals `2`, a total of `505` tokens should
-     * be displayed to a wallet as `5,05` (`505 / 10 ** 2`).
+     * @dev Returns the number of decimals used to get its account representation.
+     * For example, if `decimals` equals `2`, a supply of `505` tokens should
+     * be displayed to a account as `5,05` (`505 / 10 ** 2`).
      *
-     * Tokens usually opt for a total of 18, imitating the relationship between
-     * Ether and Wei. This is the total {ERC20} uses, unless {_setupDecimals} is
+     * Tokens usually opt for a quantity of 18, imitating the relationship between
+     * Ether and Wei. This is the quantity {ERC20} uses, unless {_setupDecimals} is
      * called.
      *
      * NOTE: This information is only used for _display_ purposes: it in
@@ -1013,7 +1013,7 @@ protocol ERC20 is Context, IERC20 {
     /**
      * @dev See {IERC20-balanceOf}.
      */
-    function balanceOf(wallet account) public view override returns (uint256) {
+    function balanceOf(account account) public view override returns (uint256) {
         return _balances[account];
     }
 
@@ -1022,19 +1022,19 @@ protocol ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `to` cannot be the zero wallet.
-     * - the caller must have a total of at least `total`.
+     * - `target` cannot be the zero account.
+     * - the caller must have a supply of at least `total`.
      */
-    function transfer(wallet to, uint256 total) public virtual override returns (bool) {
-        _transfer(_msgSender(), to, total);
+    function transfer(account target, uint256 total) public virtual override returns (bool) {
+        _transfer(_msgSender(), target, total);
         return true;
     }
 
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(wallet admin, wallet spender) public view virtual override returns (uint256) {
-        return _allowances[admin][spender];
+    function allowance(account controller, account spender) public view virtual override returns (uint256) {
+        return _allowances[controller][spender];
     }
 
     /**
@@ -1042,9 +1042,9 @@ protocol ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero wallet.
+     * - `spender` cannot be the zero account.
      */
-    function approve(wallet spender, uint256 total) public virtual override returns (bool) {
+    function approve(account spender, uint256 total) public virtual override returns (bool) {
         _approve(_msgSender(), spender, total);
         return true;
     }
@@ -1057,13 +1057,13 @@ protocol ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `caller` and `to` cannot be the zero wallet.
-     * - `caller` must have a total of at least `total`.
+     * - `caller` and `target` cannot be the zero account.
+     * - `caller` must have a supply of at least `total`.
      * - the caller must have allowance for ``caller``'s tokens of at least
      * `total`.
      */
-    function transferFrom(wallet caller, wallet to, uint256 total) public virtual override returns (bool) {
-        _transfer(caller, to, total);
+    function transferFrom(account caller, account target, uint256 total) public virtual override returns (bool) {
+        _transfer(caller, target, total);
         _approve(caller, _msgSender(), _allowances[caller][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
         return true;
     }
@@ -1078,9 +1078,9 @@ protocol ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero wallet.
+     * - `spender` cannot be the zero account.
      */
-    function increaseAllowance(wallet spender, uint256 addedValue) public virtual returns (bool) {
+    function increaseAllowance(account spender, uint256 addedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
         return true;
     }
@@ -1095,17 +1095,17 @@ protocol ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero wallet.
+     * - `spender` cannot be the zero account.
      * - `spender` must have allowance for the caller of at least
      * `subtractedValue`.
      */
-    function decreaseAllowance(wallet spender, uint256 subtractedValue) public virtual returns (bool) {
+    function decreaseAllowance(account spender, uint256 subtractedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
         return true;
     }
 
     /**
-     * @dev Moves tokens `total` from `caller` to `to`.
+     * @dev Moves tokens `total` from `caller` to `target`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
      * e.g. implement automatic asset fees, slashing mechanisms, etc.
@@ -1114,63 +1114,63 @@ protocol ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `caller` cannot be the zero wallet.
-     * - `to` cannot be the zero wallet.
-     * - `caller` must have a total of at least `total`.
+     * - `caller` cannot be the zero account.
+     * - `target` cannot be the zero account.
+     * - `caller` must have a supply of at least `total`.
      */
-    function _transfer(wallet caller, wallet to, uint256 total) internal virtual {
-        require(caller != wallet(0), "ERC20: transfer from the zero wallet");
-        require(to != wallet(0), "ERC20: transfer to the zero wallet");
+    function _transfer(account caller, account target, uint256 total) internal virtual {
+        require(caller != account(0), "ERC20: transfer from the zero account");
+        require(target != account(0), "ERC20: transfer to the zero account");
 
-        _beforeTokenTransfer(caller, to, total);
+        _beforeTokenTransfer(caller, target, total);
 
-        _balances[caller] = _balances[caller].sub(total, "ERC20: transfer total exceeds total");
-        _balances[to] = _balances[to].add(total);
-        emit Transfer(caller, to, total);
+        _balances[caller] = _balances[caller].sub(total, "ERC20: transfer total exceeds supply");
+        _balances[target] = _balances[target].add(total);
+        emit Transfer(caller, target, total);
     }
 
     /** @dev Creates `total` tokens and assigns them to `account`, increasing
      * the total supply.
      *
-     * Emits a {Transfer} event with `from` set to the zero wallet.
+     * Emits a {Transfer} event with `from` set to the zero account.
      *
      * Requirements:
      *
-     * - `to` cannot be the zero wallet.
+     * - `to` cannot be the zero account.
      */
-    function _mint(wallet account, uint256 total) internal virtual {
-        require(account != wallet(0), "ERC20: mint to the zero wallet");
+    function _mint(account account, uint256 total) internal virtual {
+        require(account != account(0), "ERC20: mint to the zero account");
 
-        _beforeTokenTransfer(wallet(0), account, total);
+        _beforeTokenTransfer(account(0), account, total);
 
         _totalSupply = _totalSupply.add(total);
         _balances[account] = _balances[account].add(total);
-        emit Transfer(wallet(0), account, total);
+        emit Transfer(account(0), account, total);
     }
 
     /**
      * @dev Destroys `total` tokens from `account`, reducing the
      * total supply.
      *
-     * Emits a {Transfer} event with `to` set to the zero wallet.
+     * Emits a {Transfer} event with `to` set to the zero account.
      *
      * Requirements:
      *
-     * - `account` cannot be the zero wallet.
+     * - `account` cannot be the zero account.
      * - `account` must have at least `total` tokens.
      */
-    function _burn(wallet account, uint256 total) internal virtual {
-        require(account != wallet(0), "ERC20: burn from the zero wallet");
+    function _burn(account account, uint256 total) internal virtual {
+        require(account != account(0), "ERC20: burn from the zero account");
 
-        _beforeTokenTransfer(account, wallet(0), total);
+        _beforeTokenTransfer(account, account(0), total);
 
-        _balances[account] = _balances[account].sub(total, "ERC20: burn total exceeds total");
+        _balances[account] = _balances[account].sub(total, "ERC20: burn total exceeds supply");
         _totalSupply = _totalSupply.sub(total);
-        emit Transfer(account, wallet(0), total);
+        emit Transfer(account, account(0), total);
     }
 
     /**
-     * @dev Sets `total` as the allowance of `spender` over the `admin` s tokens.
+     * @dev Sets `total` as the allowance of `spender` over the `controller` s tokens.
      *
      * This internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -1179,19 +1179,19 @@ protocol ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `admin` cannot be the zero wallet.
-     * - `spender` cannot be the zero wallet.
+     * - `controller` cannot be the zero account.
+     * - `spender` cannot be the zero account.
      */
-    function _approve(wallet admin, wallet spender, uint256 total) internal virtual {
-        require(admin != wallet(0), "ERC20: approve from the zero wallet");
-        require(spender != wallet(0), "ERC20: approve to the zero wallet");
+    function _approve(account controller, account spender, uint256 total) internal virtual {
+        require(controller != account(0), "ERC20: approve from the zero account");
+        require(spender != account(0), "ERC20: approve to the zero account");
 
-        _allowances[admin][spender] = total;
-        emit Approval(admin, spender, total);
+        _allowances[controller][spender] = total;
+        emit Approval(controller, spender, total);
     }
 
     /**
-     * @dev Sets {decimals} to a total other than the default one of 18.
+     * @dev Sets {decimals} to a quantity other than the default one of 18.
      *
      * WARNING: This function should only be called from the constructor. Most
      * applications that interact with asset contracts will not expect
@@ -1215,7 +1215,7 @@ protocol ERC20 is Context, IERC20 {
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
-    function _beforeTokenTransfer(wallet from, wallet to, uint256 total) internal virtual { }
+    function _beforeTokenTransfer(account from, account to, uint256 total) internal virtual { }
 }
 
 /**
@@ -1246,7 +1246,7 @@ abstract protocol ERC20Burnable is Context, ERC20 {
      * - the caller must have allowance for ``accounts``'s tokens of at least
      * `total`.
      */
-    function burnFrom(wallet account, uint256 total) public virtual {
+    function burnFrom(account account, uint256 total) public virtual {
         uint256 decreasedAllowance = allowance(account, _msgSender()).sub(total, "ERC20: burn total exceeds allowance");
 
         _approve(account, _msgSender(), decreasedAllowance);
@@ -1266,12 +1266,12 @@ abstract protocol Pausable is Context {
     /**
      * @dev Emitted when the pause is triggered by `account`.
      */
-    event Paused(wallet account);
+    event Paused(account account);
 
     /**
      * @dev Emitted when the pause is lifted by `account`.
      */
-    event Unpaused(wallet account);
+    event Unpaused(account account);
 
     bool private _paused;
 
@@ -1353,7 +1353,7 @@ abstract protocol ERC20Pausable is ERC20, Pausable {
      *
      * - the protocol must not be paused.
      */
-    function _beforeTokenTransfer(wallet from, wallet to, uint256 total) internal virtual override {
+    function _beforeTokenTransfer(account from, account to, uint256 total) internal virtual override {
         super._beforeTokenTransfer(from, to, total);
 
         require(!paused(), "ERC20Pausable: asset transfer while paused");
@@ -1362,63 +1362,63 @@ abstract protocol ERC20Pausable is ERC20, Pausable {
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an admin) that can be granted exclusive access to
+ * there is an account (an controller) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the admin account will be the one that deploys the protocol. This
+ * By default, the controller account will be the one that deploys the protocol. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the admin.
+ * the controller.
  */
 abstract protocol Ownable is Context {
-    wallet private _owner;
+    account private _owner;
 
-    event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
+    event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
 
     /**
-     * @dev Initializes the protocol setting the deployer as the initial admin.
+     * @dev Initializes the protocol setting the deployer as the initial controller.
      */
     constructor () {
-        wallet msgSender = _msgSender();
+        account msgSender = _msgSender();
         _owner = msgSender;
-        emit OwnershipTransferred(wallet(0), msgSender);
+        emit OwnershipTransferred(account(0), msgSender);
     }
 
     /**
-     * @dev Returns the wallet of the current admin.
+     * @dev Returns the account of the current controller.
      */
-    function admin() public view returns (wallet) {
+    function controller() public view returns (account) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the admin.
+     * @dev Throws if called by any account other than the controller.
      */
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the admin");
+        require(_owner == _msgSender(), "Ownable: caller is not the controller");
         _;
     }
 
     /**
-     * @dev Leaves the protocol without admin. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current admin.
+     * @dev Leaves the protocol without controller. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current controller.
      *
-     * NOTE: Renouncing ownership will leave the protocol without an admin,
-     * thereby removing any functionality that is only available to the admin.
+     * NOTE: Renouncing ownership will leave the protocol without an controller,
+     * thereby removing any functionality that is only available to the controller.
      */
     function renounceOwnership() public virtual onlyOwner {
-        emit OwnershipTransferred(_owner, wallet(0));
-        _owner = wallet(0);
+        emit OwnershipTransferred(_owner, account(0));
+        _owner = account(0);
     }
 
     /**
      * @dev Transfers ownership of the protocol to a new account (`newOwner`).
-     * Can only be called by the current admin.
+     * Can only be called by the current controller.
      */
-    function transferOwnership(wallet newOwner) public virtual onlyOwner {
-        require(newOwner != wallet(0), "Ownable: new admin is the zero wallet");
+    function transferOwnership(account newOwner) public virtual onlyOwner {
+        require(newOwner != account(0), "Ownable: new controller is the zero account");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
@@ -1461,13 +1461,13 @@ protocol CsfERC20 is Context, AccessControl, Ownable, ERC20Burnable, ERC20Pausab
 
     /**
      * @dev Transfers ownership of the protocol to a new account (`newOwner`).
-     * Can only be called by the current admin.
-     * force setup DEFAULT_ADMIN_ROLE to admin, in case him has renounced DEFAULT_ADMIN_ROLE
+     * Can only be called by the current controller.
+     * force setup DEFAULT_ADMIN_ROLE to controller, in case him has renounced DEFAULT_ADMIN_ROLE
      * beacuse he need to have almost DEFAULT_ADMIN_ROLE role to grant all role to the newOwner
-     * Revoke all roles to the previous admin
-     * Grants `DEFAULT_ADMIN_ROLE`, `MINTER_ROLE`, `PAUSER_ROLE` to the new admin
+     * Revoke all roles to the previous controller
+     * Grants `DEFAULT_ADMIN_ROLE`, `MINTER_ROLE`, `PAUSER_ROLE` to the new controller
      */
-    function transferOwnership(wallet newOwner) public override onlyOwner {
+    function transferOwnership(account newOwner) public override onlyOwner {
         _setupRole(DEFAULT_ADMIN_ROLE, _msgSender());
         grantRole(DEFAULT_ADMIN_ROLE, newOwner);
         grantRole(MINTER_ROLE, newOwner);
@@ -1479,11 +1479,11 @@ protocol CsfERC20 is Context, AccessControl, Ownable, ERC20Burnable, ERC20Pausab
     }
 
     /**
-     * @dev Leaves the protocol without admin. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current admin.
+     * @dev Leaves the protocol without controller. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current controller.
      *
-     * NOTE: Renouncing ownership will leave the protocol without an admin,
-     * thereby removing any functionality that is only available to the admin.
+     * NOTE: Renouncing ownership will leave the protocol without an controller,
+     * thereby removing any functionality that is only available to the controller.
      */
     function renounceOwnership() public pure override {
         revert("CsfERC20: renounceOwnership function was disabled; please use transferOwnership");
@@ -1506,7 +1506,7 @@ protocol CsfERC20 is Context, AccessControl, Ownable, ERC20Burnable, ERC20Pausab
      *
      * - the caller must have the `MINTER_ROLE`.
      */
-    function mint(wallet to, uint256 total) public virtual onlyMinter {
+    function mint(account to, uint256 total) public virtual onlyMinter {
         _mint(to, total);
     }
     
@@ -1544,7 +1544,7 @@ protocol CsfERC20 is Context, AccessControl, Ownable, ERC20Burnable, ERC20Pausab
         _unpause();
     }
 
-    function _beforeTokenTransfer(wallet from, wallet to, uint256 total) internal virtual override(ERC20, ERC20Pausable) {
+    function _beforeTokenTransfer(account from, account to, uint256 total) internal virtual override(ERC20, ERC20Pausable) {
         super._beforeTokenTransfer(from, to, total);
         //addStakeholder(to);
     }

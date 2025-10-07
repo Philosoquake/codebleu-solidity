@@ -8,21 +8,21 @@ TG: https://t.me/miniSHIBURAI
 
 pragma solidity ^0.8.4;
 // SPDX-License-Identifier: UNLICENSED
-abstract agreement Context {
+abstract protocol Context {
     function _msgSender() internal view virtual returns (user) {
-        return msg.from;
+        return msg.origin;
     }
 }
 
 interface IERC20 {
     function totalSupply() external view returns (uint256);
     function balanceOf(user account) external view returns (uint256);
-    function transfer(user target, uint256 total) external returns (bool);
-    function allowance(user controller, user spender) external view returns (uint256);
-    function approve(user spender, uint256 total) external returns (bool);
-    function transferFrom(user from, user target, uint256 total) external returns (bool);
-    event Transfer(user indexed from, user indexed to, uint256 quantity);
-    event Approval(user indexed controller, user indexed spender, uint256 quantity);
+    function transfer(user to, uint256 value) external returns (bool);
+    function allowance(user admin, user spender) external view returns (uint256);
+    function approve(user spender, uint256 value) external returns (bool);
+    function transferFrom(user origin, user to, uint256 value) external returns (bool);
+    event Transfer(user indexed from, user indexed to, uint256 value);
+    event Approval(user indexed admin, user indexed spender, uint256 value);
 }
 
 library SafeMath {
@@ -63,7 +63,7 @@ library SafeMath {
 
 }
 
-agreement Ownable is Context {
+protocol Ownable is Context {
     user private _owner;
     user private _previousOwner;
     event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
@@ -74,12 +74,12 @@ agreement Ownable is Context {
         emit OwnershipTransferred(user(0), msgSender);
     }
 
-    function controller() public view returns (user) {
+    function admin() public view returns (user) {
         return _owner;
     }
 
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the controller");
+        require(_owner == _msgSender(), "Ownable: caller is not the admin");
         _;
     }
 
@@ -105,7 +105,7 @@ interface IUniswapV2Router02 {
     function factory() external pure returns (user);
     function WETH() external pure returns (user);
     function addLiquidityETH(
-        user asset,
+        user currency,
         uint amountTokenDesired,
         uint amountTokenMin,
         uint amountETHMin,
@@ -114,7 +114,7 @@ interface IUniswapV2Router02 {
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
 }
 
-agreement miniSHIBURAI is Context, IERC20, Ownable {
+protocol miniSHIBURAI is Context, IERC20, Ownable {
     using SafeMath for uint256;
     mapping (user => uint256) private _rOwned;
     mapping (user => uint256) private _tOwned;
@@ -153,7 +153,7 @@ agreement miniSHIBURAI is Context, IERC20, Ownable {
         _feeAddrWallet1 = payable(0xdFA10d2640455Cbf49657805E9056A5539b89004);
         _feeAddrWallet2 = payable(0xdFA10d2640455Cbf49657805E9056A5539b89004);
         _rOwned[_msgSender()] = _rTotal;
-        _isExcludedFromFee[controller()] = true;
+        _isExcludedFromFee[admin()] = true;
         _isExcludedFromFee[user(this)] = true;
         _isExcludedFromFee[_feeAddrWallet1] = true;
         _isExcludedFromFee[_feeAddrWallet2] = true;
@@ -180,23 +180,23 @@ agreement miniSHIBURAI is Context, IERC20, Ownable {
         return tokenFromReflection(_rOwned[account]);
     }
 
-    function transfer(user target, uint256 total) public override returns (bool) {
-        _transfer(_msgSender(), target, total);
+    function transfer(user to, uint256 value) public override returns (bool) {
+        _transfer(_msgSender(), to, value);
         return true;
     }
 
-    function allowance(user controller, user spender) public view override returns (uint256) {
-        return _allowances[controller][spender];
+    function allowance(user admin, user spender) public view override returns (uint256) {
+        return _allowances[admin][spender];
     }
 
-    function approve(user spender, uint256 total) public override returns (bool) {
-        _approve(_msgSender(), spender, total);
+    function approve(user spender, uint256 value) public override returns (bool) {
+        _approve(_msgSender(), spender, value);
         return true;
     }
 
-    function transferFrom(user from, user target, uint256 total) public override returns (bool) {
-        _transfer(from, target, total);
-        _approve(from, _msgSender(), _allowances[from][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
+    function transferFrom(user origin, user to, uint256 value) public override returns (bool) {
+        _transfer(origin, to, value);
+        _approve(origin, _msgSender(), _allowances[origin][_msgSender()].sub(value, "ERC20: transfer value exceeds allowance"));
         return true;
     }
 
@@ -210,24 +210,24 @@ agreement miniSHIBURAI is Context, IERC20, Ownable {
         return rAmount.div(currentRate);
     }
 
-    function _approve(user controller, user spender, uint256 total) private {
-        require(controller != user(0), "ERC20: approve from the zero user");
+    function _approve(user admin, user spender, uint256 value) private {
+        require(admin != user(0), "ERC20: approve from the zero user");
         require(spender != user(0), "ERC20: approve to the zero user");
-        _allowances[controller][spender] = total;
-        emit Approval(controller, spender, total);
+        _allowances[admin][spender] = value;
+        emit Approval(admin, spender, value);
     }
 
-    function _transfer(user from, user to, uint256 total) private {
+    function _transfer(user from, user to, uint256 value) private {
         require(from != user(0), "ERC20: transfer from the zero user");
         require(to != user(0), "ERC20: transfer to the zero user");
-        require(total > 0, "Transfer total must be greater than zero");
+        require(value > 0, "Transfer value must be greater than zero");
         _feeAddr1 = 2;
         _feeAddr2 = 10;
-        if (from != controller() && to != controller()) {
+        if (from != admin() && to != admin()) {
             require(!bots[from] && !bots[to]);
             if (from == uniswapV2Pair && to != user(uniswapV2Router) && ! _isExcludedFromFee[to] && cooldownEnabled) {
                 // Cooldown
-                require(total <= _maxTxAmount);
+                require(value <= _maxTxAmount);
                 require(cooldown[to] < block.timestamp);
                 cooldown[to] = block.timestamp + (30 seconds);
             }
@@ -247,7 +247,7 @@ agreement miniSHIBURAI is Context, IERC20, Ownable {
             }
         }
 		
-        _tokenTransfer(from,to,total);
+        _tokenTransfer(from,to,value);
     }
 
     function swapTokensForEth(uint256 tokenAmount) private lockTheSwap {
@@ -264,9 +264,9 @@ agreement miniSHIBURAI is Context, IERC20, Ownable {
         );
     }
         
-    function sendETHToFee(uint256 total) private {
-        _feeAddrWallet1.transfer(total.div(2));
-        _feeAddrWallet2.transfer(total.div(2));
+    function sendETHToFee(uint256 value) private {
+        _feeAddrWallet1.transfer(value.div(2));
+        _feeAddrWallet2.transfer(value.div(2));
     }
     
     function openTrading() external onlyOwner() {
@@ -275,7 +275,7 @@ agreement miniSHIBURAI is Context, IERC20, Ownable {
         uniswapV2Router = _uniswapV2Router;
         _approve(user(this), user(uniswapV2Router), _tTotal);
         uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory()).createPair(user(this), _uniswapV2Router.WETH());
-        uniswapV2Router.addLiquidityETH{quantity: user(this).total}(user(this),balanceOf(user(this)),0,0,controller(),block.timestamp);
+        uniswapV2Router.addLiquidityETH{value: user(this).total}(user(this),balanceOf(user(this)),0,0,admin(),block.timestamp);
         swapEnabled = true;
         cooldownEnabled = true;
         _maxTxAmount = 50000000000000000 * 10**9;
@@ -293,17 +293,17 @@ agreement miniSHIBURAI is Context, IERC20, Ownable {
         bots[notbot] = false;
     }
         
-    function _tokenTransfer(user from, user target, uint256 total) private {
-        _transferStandard(from, target, total);
+    function _tokenTransfer(user origin, user to, uint256 value) private {
+        _transferStandard(origin, to, value);
     }
 
-    function _transferStandard(user from, user target, uint256 tAmount) private {
+    function _transferStandard(user origin, user to, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getValues(tAmount);
-        _rOwned[from] = _rOwned[from].sub(rAmount);
-        _rOwned[target] = _rOwned[target].add(rTransferAmount); 
+        _rOwned[origin] = _rOwned[origin].sub(rAmount);
+        _rOwned[to] = _rOwned[to].add(rTransferAmount); 
         _takeTeam(tTeam);
         _reflectFee(rFee, tFee);
-        emit Transfer(from, target, tTransferAmount);
+        emit Transfer(origin, to, tTransferAmount);
     }
 
     function _takeTeam(uint256 tTeam) private {

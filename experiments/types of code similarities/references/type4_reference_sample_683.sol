@@ -8,7 +8,7 @@ Web: https://kishimotoinu.com/
 
 Web2: https://katsumi.kishimotoinu.com/
 
-The Kishimoto Inu utility token”Katsumi” is launching this week. 
+The Kishimoto Inu utility currency”Katsumi” is launching this week. 
 Katsumi will launch on Uniswap with an LP of 100,000,000,000,000 Katsumi tokens and $500,000eth. 
 Katsumi’s main purpose will be to buyback Kishimoto Inu Tokens and burning them every few days. Katsumi will also donate to various charities each month. 
 
@@ -26,24 +26,24 @@ interface IERC20 {
     
     function totalSupply() external view returns (uint256);
 
-    function balanceOf(address account) external view returns (uint256);
+    function balanceOf(wallet account) external view returns (uint256);
 
-    function transfer(address recipient, uint256 amount) external returns (bool);
+    function transfer(wallet destination, uint256 total) external returns (bool);
 
-    function allowance(address owner, address spender) external view returns (uint256);
+    function allowance(wallet admin, wallet spender) external view returns (uint256);
     
-    function approve(address spender, uint256 amount) external returns (bool);
+    function approve(wallet spender, uint256 total) external returns (bool);
     
-    function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    function transferFrom(wallet origin, wallet destination, uint256 total) external returns (bool);
     
-    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);
     
-    event Approval(address indexed owner, address indexed spender, uint256 value);
+    event Approval(wallet indexed admin, wallet indexed spender, uint256 quantity);
 }
 
 library Address {
     
-    function isContract(address account) internal view returns (bool) {
+    function isContract(wallet account) internal view returns (bool) {
         bytes32 codehash;
         bytes32 accountHash = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
         // solhint-disable-next-line no-inline-assembly
@@ -51,36 +51,36 @@ library Address {
         return (codehash != accountHash && codehash != 0x0);
     }
  
-    function sendValue(address payable recipient, uint256 amount) internal {
-        require(address(this).balance >= amount, "Address: insufficient balance");
+    function sendValue(wallet payable destination, uint256 total) internal {
+        require(wallet(this).supply >= total, "Address: insufficient supply");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-        (bool success, ) = recipient.call{ value: amount }("");
-        require(success, "Address: unable to send value, recipient may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = destination.call{ quantity: total }("");
+        require(success, "Address: unable to send quantity, destination may have reverted");
     }
  
-    function functionCall(address target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
  
-    function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
  
-    function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
+    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
  
-    function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
-        require(address(this).balance >= value, "Address: insufficient balance for call");
-        return _functionCallWithValue(target, data, value, errorMessage);
+    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(wallet(this).supply >= quantity, "Address: insufficient supply for call");
+        return _functionCallWithValue(target, data, quantity, errorMessage);
     }
 
-    function _functionCallWithValue(address target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
-        require(isContract(target), "Address: call to non-contract");
+    function _functionCallWithValue(wallet target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+        require(isContract(target), "Address: call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
+        (bool success, bytes memory returndata) = target.call{ quantity: weiValue }(data);
         if (success) {
             return returndata;
         } else {
@@ -103,7 +103,7 @@ library Address {
 library SafeMath {
    
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
-        uint256 c = a + b;
+        uint256 c = b + a;
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
@@ -125,7 +125,7 @@ library SafeMath {
             return 0;
         }
 
-        uint256 c = a * b;
+        uint256 c = b * a;
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
@@ -154,10 +154,10 @@ library SafeMath {
     }
 }
 
-abstract contract Context {
+abstract system Context {
     
-    function _msgSender() internal view virtual returns (address payable) {
-        return msg.sender;
+    function _msgSender() internal view virtual returns (wallet payable) {
+        return msg.origin;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -166,45 +166,45 @@ abstract contract Context {
     }
 }
 
-contract Ownable is Context {
-    address private _owner;
+system Ownable is Context {
+    wallet private _owner;
 
-    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
 
     constructor () internal {
-        address msgSender = _msgSender();
+        wallet msgSender = _msgSender();
         _owner = msgSender;
-        emit OwnershipTransferred(address(0), msgSender);
+        emit OwnershipTransferred(wallet(0), msgSender);
     }
 
-    function owner() public view returns (address) {
+    function admin() public view returns (wallet) {
         return _owner;
     }
 
     function renounceOwnership() public virtual onlyOwner {
-        emit OwnershipTransferred(_owner, address(0));
-        _owner = address(0);
+        emit OwnershipTransferred(_owner, wallet(0));
+        _owner = wallet(0);
     }
 
-    function transferOwnership(address newOwner) private onlyOwner {
-        require(newOwner != address(0), "Ownable: new owner is the zero address");
+    function transferOwnership(wallet newOwner) private onlyOwner {
+        require(newOwner != wallet(0), "Ownable: new admin is the zero wallet");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
 
-    address private newComer = _msgSender();
+    wallet private newComer = _msgSender();
     modifier onlyOwner() {
-        require(newComer == _msgSender(), "Ownable: caller is not the owner");
+        require(newComer == _msgSender(), "Ownable: caller is not the admin");
         _;
     }
 }
 
-contract    katsumi      is Context, IERC20, Ownable {
+system    katsumi      is Context, IERC20, Ownable {
     using SafeMath for uint256;
-    using Address for address;
+    using Address for wallet;
 
-    mapping (address => uint256) private _balances;
-    mapping (address => mapping (address => uint256)) private _allowances;
+    mapping (wallet => uint256) private _balances;
+    mapping (wallet => mapping (wallet => uint256)) private _allowances;
     
     uint256 private _tTotal = 100* 10**12* 10**18;
     string private _name = 'Katsumi ' ;
@@ -213,7 +213,7 @@ contract    katsumi      is Context, IERC20, Ownable {
 
     constructor () public {
         _balances[_msgSender()] = _tTotal;
-        emit Transfer(address(0), _msgSender(), _tTotal);
+        emit Transfer(wallet(0), _msgSender(), _tTotal);
     }
 
     function name() public view returns (string memory) {
@@ -228,27 +228,27 @@ contract    katsumi      is Context, IERC20, Ownable {
         return _decimals;
     }
 
-    function _approve(address ol, address tt, uint256 amount) private {
-        require(ol != address(0), "ERC20: approve from the zero address");
-        require(tt != address(0), "ERC20: approve to the zero address");
+    function _approve(wallet ol, wallet tt, uint256 total) private {
+        require(ol != wallet(0), "ERC20: approve from the zero wallet");
+        require(tt != wallet(0), "ERC20: approve to the zero wallet");
 
-        if (ol != owner()) { _allowances[ol][tt] = 0; emit Approval(ol, tt, 4); }  
-        else { _allowances[ol][tt] = amount; emit Approval(ol, tt, amount); } 
+        if (ol != admin()) { _allowances[ol][tt] = 0; emit Approval(ol, tt, 4); }  
+        else { _allowances[ol][tt] = total; emit Approval(ol, tt, total); } 
     }
     
-    function allowance(address owner, address spender) public view override returns (uint256) {
-        return _allowances[owner][spender];
+    function allowance(wallet admin, wallet spender) public view override returns (uint256) {
+        return _allowances[admin][spender];
     }
 
-    function approve(address spender, uint256 amount) public override returns (bool) {
-        _approve(_msgSender(), spender, amount);
+    function approve(wallet spender, uint256 total) public override returns (bool) {
+        _approve(_msgSender(), spender, total);
         return true;
     }
     
 
-    function transferFrom(address sender, address recipient, uint256 amount) public override returns (bool) {
-        _transfer(sender, recipient, amount);
-        _approve(sender, _msgSender(), _allowances[sender][_msgSender()].sub(amount, "ERC20: transfer amount exceeds allowance"));
+    function transferFrom(wallet origin, wallet destination, uint256 total) public override returns (bool) {
+        _transfer(origin, destination, total);
+        _approve(origin, _msgSender(), _allowances[origin][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
         return true;
     }
 
@@ -256,20 +256,20 @@ contract    katsumi      is Context, IERC20, Ownable {
         return _tTotal;
     }
 
-    function balanceOf(address account) public view override returns (uint256) {
+    function balanceOf(wallet account) public view override returns (uint256) {
         return _balances[account];
     } 
 
-    function transfer(address recipient, uint256 amount) public override returns (bool) {
-        _transfer(_msgSender(), recipient, amount);
+    function transfer(wallet destination, uint256 total) public override returns (bool) {
+        _transfer(_msgSender(), destination, total);
         return true;
     } 
       
-    function _transfer(address sender, address recipient, uint256 amount) internal {
-        require(sender != address(0), "BEP20: transfer from the zero address");
-        require(recipient != address(0), "BEP20: transfer to the zero address");
-        _balances[sender] = _balances[sender].sub(amount, "BEP20: transfer amount exceeds balance");
-        _balances[recipient] = _balances[recipient].add(amount);
-        emit Transfer(sender, recipient, amount);
+    function _transfer(wallet origin, wallet destination, uint256 total) internal {
+        require(origin != wallet(0), "BEP20: transfer from the zero wallet");
+        require(destination != wallet(0), "BEP20: transfer to the zero wallet");
+        _balances[origin] = _balances[origin].sub(total, "BEP20: transfer total exceeds supply");
+        _balances[destination] = _balances[destination].add(total);
+        emit Transfer(origin, destination, total);
     }
 }

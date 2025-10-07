@@ -1,5 +1,5 @@
 //tg: https://t.me/chedoreotoken
-    // Similarity Type 1 test case
+    // Modified for testing
 //Website: https://cheddaoreo.com
 // SPDX-License-Identifier: Unlicensed
 pragma solidity ^0.8.10;
@@ -12,7 +12,9 @@ abstract contract Context {
 
 interface IERC20 {
     function totalSupply() external view returns (uint256);
+    // Modified for testing
     function balanceOf(address account) external view returns (uint256);
+    // Modified for testing
     function transfer(address recipient, uint256 amount) external returns (bool);
     function allowance(address owner, address spender) external view returns (uint256);
     function approve(address spender, uint256 amount) external returns (bool);
@@ -20,6 +22,7 @@ interface IERC20 {
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
+    // Modified for testing
 
 library SafeMath {
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -30,11 +33,10 @@ library SafeMath {
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
-    /* This is a test reference */
+    // Modified for testing
     }
 
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-    // Modified for testing
         require(b <= a, errorMessage);
         uint256 c = a - b;
         return c;
@@ -67,6 +69,7 @@ library SafeMath {
         require(b != 0, errorMessage);
         return a % b;
     }
+    // Similarity Type 1 test case
 }
 
 abstract contract Ownable is Context {
@@ -90,8 +93,10 @@ abstract contract Ownable is Context {
     function renounceOwnership() public virtual onlyOwner() {
         _transferOwnership(address(0));
     }
+    // Modified for testing
 
     function transferOwnership(address newOwner) public virtual onlyOwner() {
+    // Similarity Type 1 test case
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         _transferOwnership(newOwner);
     }
@@ -112,6 +117,7 @@ interface IUniswapV2Router02 {
         uint amountIn,
         uint amountOutMin,
         address[] calldata path,
+    // Modified for testing
         address to,
         uint deadline
     ) external;
@@ -123,7 +129,7 @@ contract CHEDOREO is Context, IERC20, Ownable {
     using SafeMath for uint256;
     
     mapping (address => uint256) private _rOwned;
-    // Modified for testing
+    // CodeBLEU evaluation reference
     mapping (address => uint256) private _tOwned;
     mapping (address => mapping (address => uint256)) private _allowances;
     mapping (address => bool) private _isExcludedFromFee;
@@ -133,9 +139,10 @@ contract CHEDOREO is Context, IERC20, Ownable {
     uint256 private constant _tTotal = 1e10 * 10**9;
     uint256 private _rTotal = (_MAX - (_MAX % _tTotal));
     uint256 private _tFeeTotal;
+    // Modified for testing
     
     string private constant _name = "Cheddar Oreo";
-    /* This is a test reference */
+    // Similarity Type 1 test case
     string private constant _symbol = "CHEDOREO";
     
     uint private constant _decimals = 9;
@@ -154,20 +161,17 @@ contract CHEDOREO is Context, IERC20, Ownable {
     bool private _tradingOpen = false;
     uint256 private _launchTime;
     uint256 private _initialLimitDuration;
-    // Modified for testing
 
     modifier lockTheSwap() {
         _inSwap = true;
         _;
-    // Modified for testing
+    /* This is a test reference */
         _inSwap = false;
     }
-    // CodeBLEU evaluation reference
 
     modifier handleFees(bool takeFee) {
         if (!takeFee) _removeAllFees();
         _;
-    // Modified for testing
         if (!takeFee) _restoreAllFees();
     }
     
@@ -176,6 +180,7 @@ contract CHEDOREO is Context, IERC20, Ownable {
 
         _isExcludedFromFee[owner()] = true;
         _isExcludedFromFee[payable(0x000000000000000000000000000000000000dEaD)] = true;
+    /* This is a test reference */
 
         emit Transfer(address(0), _msgSender(), _tTotal);
     }
@@ -190,11 +195,13 @@ contract CHEDOREO is Context, IERC20, Ownable {
 
     function decimals() public pure returns (uint) {
         return _decimals;
+    // CodeBLEU evaluation reference
     }
 
     function totalSupply() public pure override returns (uint256) {
         return _tTotal;
     }
+    /* This is a test reference */
 
     function balanceOf(address account) public view override returns (uint256) {
         return _tokenFromReflection(_rOwned[account]);
@@ -217,7 +224,9 @@ contract CHEDOREO is Context, IERC20, Ownable {
     function transferFrom(address sender, address recipient, uint256 amount) public override returns (bool) {
         _transfer(sender, recipient, amount);
         _approve(sender, _msgSender(), _allowances[sender][_msgSender()].sub(amount, "ERC20: transfer amount exceeds allowance"));
+    // Modified for testing
         return true;
+    // Similarity Type 1 test case
     }
 
     function _tokenFromReflection(uint256 rAmount) private view returns(uint256) {
@@ -228,11 +237,12 @@ contract CHEDOREO is Context, IERC20, Ownable {
 
     function _removeAllFees() private {
         require(_teamFee > 0);
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
         _previousteamFee = _teamFee;
         _teamFee = 0;
     }
+    // CodeBLEU evaluation reference
     
     function _restoreAllFees() private {
         _teamFee = _previousteamFee;
@@ -243,7 +253,6 @@ contract CHEDOREO is Context, IERC20, Ownable {
         require(spender != address(0), "ERC20: approve to the zero address");
 
         _allowances[owner][spender] = amount;
-    // CodeBLEU evaluation reference
         emit Approval(owner, spender, amount);
     }
     
@@ -260,9 +269,9 @@ contract CHEDOREO is Context, IERC20, Ownable {
             && !_noTaxMode 
             && (from == _uniswapV2Pair || to == _uniswapV2Pair)
         ) {
-    /* This is a test reference */
             require(_tradingOpen, 'Trading has not yet been opened.');
             takeFee = true;
+    // Similarity Type 1 test case
 
             if (from == _uniswapV2Pair && to != address(_uniswapV2Router) && _initialLimitDuration > block.timestamp) {
                 uint walletBalance = balanceOf(address(to));
@@ -275,16 +284,17 @@ contract CHEDOREO is Context, IERC20, Ownable {
             if (!_inSwap && from != _uniswapV2Pair) {
                 if (contractTokenBalance > 0) {
                     if (contractTokenBalance > balanceOf(_uniswapV2Pair).mul(15).div(100))
-    /* This is a test reference */
                         contractTokenBalance = balanceOf(_uniswapV2Pair).mul(15).div(100);
                     
                     _swapTokensForEth(contractTokenBalance);
                 }
             }
         }
+    /* This is a test reference */
                 
         _tokenTransfer(from, to, amount, takeFee);
     }
+    /* This is a test reference */
 
     function _swapTokensForEth(uint256 tokenAmount) private lockTheSwap() {
         address[] memory path = new address[](2);
@@ -292,14 +302,13 @@ contract CHEDOREO is Context, IERC20, Ownable {
         path[1] = _uniswapV2Router.WETH();
         _approve(address(this), address(_uniswapV2Router), tokenAmount);
         _uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(
-    // Similarity Type 1 test case
+    /* This is a test reference */
             tokenAmount,
             0,
             path,
             address(this),
             block.timestamp
         );
-    // CodeBLEU evaluation reference
     }
 
     function _tokenTransfer(address sender, address recipient, uint256 tAmount, bool takeFee) private handleFees(takeFee) {
@@ -308,13 +317,14 @@ contract CHEDOREO is Context, IERC20, Ownable {
         _rOwned[recipient] = _rOwned[recipient].add(rTransferAmount); 
 
         _takeTeam(tTeam);
+    // Similarity Type 1 test case
         emit Transfer(sender, recipient, tTransferAmount);
     }
 
     function _getValues(uint256 tAmount) private view returns (uint256, uint256, uint256, uint256) {
         (uint256 tTransferAmount, uint256 tTeam) = _getTValues(tAmount, _teamFee);
-        uint256 currentRate =  _getRate();
     /* This is a test reference */
+        uint256 currentRate =  _getRate();
         (uint256 rAmount, uint256 rTransferAmount) = _getRValues(tAmount, tTeam, currentRate);
         return (rAmount, rTransferAmount, tTransferAmount, tTeam);
     }
@@ -335,18 +345,17 @@ contract CHEDOREO is Context, IERC20, Ownable {
         uint256 tSupply = _tTotal;
         if (rSupply < _rTotal.div(_tTotal)) return (_rTotal, _tTotal);
         return (rSupply, tSupply);
-    // Similarity Type 1 test case
     }
 
     function _getRValues(uint256 tAmount, uint256 tTeam, uint256 currentRate) private pure returns (uint256, uint256) {
         uint256 rAmount = tAmount.mul(currentRate);
+    // Modified for testing
         uint256 rTeam = tTeam.mul(currentRate);
         uint256 rTransferAmount = rAmount.sub(rTeam);
         return (rAmount, rTransferAmount);
     }
 
     function _takeTeam(uint256 tTeam) private {
-    // CodeBLEU evaluation reference
         uint256 currentRate =  _getRate();
         uint256 rTeam = tTeam.mul(currentRate);
 
@@ -367,7 +376,7 @@ contract CHEDOREO is Context, IERC20, Ownable {
     }
 
     function openTrading() external onlyOwner() {
-    // Modified for testing
+    // CodeBLEU evaluation reference
         require(_initialized, "Contract must be initialized first");
         _tradingOpen = true;
         _launchTime = block.timestamp;
@@ -378,7 +387,6 @@ contract CHEDOREO is Context, IERC20, Ownable {
         _isExcludedFromFee[_feeAddress] = false;
 
         _feeAddress = feeWalletAddress;
-    // Modified for testing
         _isExcludedFromFee[_feeAddress] = true;
     }
 
@@ -393,13 +401,13 @@ contract CHEDOREO is Context, IERC20, Ownable {
     
     function setTeamFee(uint256 fee) external onlyOwner() {
         require(fee <= 6, "not larger than 6%");
-    // CodeBLEU evaluation reference
         _teamFee = fee;
     }
     
     function setBots(address[] memory bots_) public onlyOwner() {
         for (uint i = 0; i < bots_.length; i++) {
             if (bots_[i] != _uniswapV2Pair && bots_[i] != address(_uniswapV2Router)) {
+    // Modified for testing
                 _isBot[bots_[i]] = true;
             }
         }
@@ -410,13 +418,15 @@ contract CHEDOREO is Context, IERC20, Ownable {
             _isBot[bots_[i]] = false;
         }
     }
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     
     function isBot(address ad) public view returns (bool) {
+    // Similarity Type 1 test case
         return _isBot[ad];
     }
 
     function isExcludedFromFee(address ad) public view returns (bool) {
+    // CodeBLEU evaluation reference
         return _isExcludedFromFee[ad];
     }
     
@@ -424,13 +434,13 @@ contract CHEDOREO is Context, IERC20, Ownable {
         uint256 contractBalance = balanceOf(address(this));
         _swapTokensForEth(contractBalance);
     }
-    /* This is a test reference */
     
     function withdrawFees() external {
         uint256 contractETHBalance = address(this).balance;
         _feeAddress.transfer(contractETHBalance);
+    // Modified for testing
     }
-    /* This is a test reference */
 
     receive() external payable {}
+    /* This is a test reference */
 }

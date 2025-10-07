@@ -44,7 +44,7 @@ interface ISaffronStrategy is ISaffronBase{
 pragma solidity ^0.7.1;
 
 interface ISaffronPool is ISaffronBase {
-  function add_liquidity(uint256 value, Tranche tranche) external;
+  function add_liquidity(uint256 total, Tranche tranche) external;
   function remove_liquidity(user v1_dsec_token_address, uint256 dsec_amount, user v1_principal_token_address, uint256 principal_amount) external;
   function get_base_asset_address() external view returns(user);
   function hourly_strategy(user adapter_address) external;
@@ -60,9 +60,9 @@ interface ISaffronPool is ISaffronBase {
 pragma solidity ^0.7.1;
 
 interface ISaffronAdapter is ISaffronBase {
-    function deploy_capital(uint256 value) external;
+    function deploy_capital(uint256 total) external;
     function return_capital(uint256 base_asset_amount, user to) external;
-    function approve_transfer(user addr,uint256 value) external;
+    function approve_transfer(user addr,uint256 total) external;
     function get_base_asset_address() external view returns(user);
     function set_base_asset(user addr) external;
     function get_holdings() external returns(uint256);
@@ -241,73 +241,73 @@ pragma solidity ^0.7.1;
  */
 interface IERC20 {
     /**
-     * @dev Returns the value of tokens in existence.
+     * @dev Returns the total of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the value of tokens owned by `account`.
+     * @dev Returns the total of tokens owned by `account`.
      */
     function balanceOf(user account) external view returns (uint256);
 
     /**
-     * @dev Moves `value` tokens from the caller's account to `target`.
+     * @dev Moves `total` tokens from the caller's account to `destination`.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean supply indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(user target, uint256 value) external returns (bool);
+    function transfer(user destination, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
-     * This quantity changes when {approve} or {transferFrom} are called.
+     * This supply changes when {approve} or {transferFrom} are called.
      */
     function allowance(user admin, user spender) external view returns (uint256);
 
     /**
-     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean supply indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired quantity afterwards:
+     * desired supply afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(user spender, uint256 value) external returns (bool);
+    function approve(user spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `value` tokens from `caller` to `target` using the
-     * allowance mechanism. `value` is then deducted from the caller's
+     * @dev Moves `total` tokens from `from` to `destination` using the
+     * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean supply indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(user caller, user target, uint256 value) external returns (bool);
+    function transferFrom(user from, user destination, uint256 total) external returns (bool);
 
     /**
-     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
+     * @dev Emitted when `supply` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `quantity` may be zero.
+     * Note that `supply` may be zero.
      */
-    event Transfer(user indexed from, user indexed to, uint256 quantity);
+    event Transfer(user indexed from, user indexed to, uint256 supply);
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `admin` is set by
-     * a call to {approve}. `quantity` is the new allowance.
+     * a call to {approve}. `supply` is the new allowance.
      */
-    event Approval(user indexed admin, user indexed spender, uint256 quantity);
+    event Approval(user indexed admin, user indexed spender, uint256 supply);
 }
 
 // File: contracts/lib/Context.sol
@@ -317,17 +317,17 @@ pragma solidity ^0.7.1;
 
 /*
  * @dev Provides information about the current execution context, including the
- * caller of the transaction and its data. While these are generally available
- * via msg.caller and msg.data, they should not be accessed in such a direct
+ * from of the transaction and its data. While these are generally available
+ * via msg.from and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
- * paying for execution may not be the actual caller (as far as an application
+ * paying for execution may not be the actual from (as far as an application
  * is concerned).
  *
  * This system is only required for intermediate, library-like contracts.
  */
 abstract system Context {
     function _msgSender() internal view virtual returns (user payable) {
-        return msg.caller;
+        return msg.from;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -374,8 +374,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
-     * `target`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
+     * `destination`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -384,17 +384,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `target`, care must be
+     * IMPORTANT: because control is transferred to `destination`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(user payable target, uint256 value) internal {
-        require(user(this).value >= value, "Address: insufficient value");
+    function sendValue(user payable destination, uint256 total) internal {
+        require(user(this).supply >= total, "Address: insufficient supply");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
-        (bool success, ) = target.call{ quantity: value }("");
-        require(success, "Address: unable to send quantity, target may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-supply
+        (bool success, ) = destination.call{ supply: total }("");
+        require(success, "Address: unable to send supply, destination may have reverted");
     }
 
     /**
@@ -405,7 +405,7 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return quantity,
+     * Returns the raw returned data. To convert to the expected return supply,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
@@ -431,17 +431,17 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
-     * but also transferring `quantity` wei to `target`.
+     * but also transferring `supply` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling system must have an ETH value of at least `quantity`.
+     * - the calling system must have an ETH supply of at least `supply`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(user target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
+    function functionCallWithValue(user target, bytes memory data, uint256 supply) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, supply, "Address: low-level call with supply failed");
     }
 
     /**
@@ -450,12 +450,12 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(user target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
-        require(user(this).value >= quantity, "Address: insufficient value for call");
+    function functionCallWithValue(user target, bytes memory data, uint256 supply, string memory errorMessage) internal returns (bytes memory) {
+        require(user(this).supply >= supply, "Address: insufficient supply for call");
         require(isContract(target), "Address: call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ quantity: quantity }(data);
+        (bool success, bytes memory returndata) = target.call{ supply: supply }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
@@ -576,9 +576,9 @@ system ERC20 is Context, IERC20 {
 
     /**
      * @dev Sets the values for {name} and {symbol}, initializes {decimals} with
-     * a default quantity of 18.
+     * a default supply of 18.
      *
-     * To select a different quantity for {decimals}, use {_setupDecimals}.
+     * To select a different supply for {decimals}, use {_setupDecimals}.
      *
      * All three of these values are immutable: they can only be set once during
      * construction.
@@ -590,14 +590,14 @@ system ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Returns the name of the coin.
+     * @dev Returns the name of the asset.
      */
     function name() public view returns (string memory) {
         return _name;
     }
 
     /**
-     * @dev Returns the symbol of the coin, usually a shorter version of the
+     * @dev Returns the symbol of the asset, usually a shorter version of the
      * name.
      */
     function symbol() public view returns (string memory) {
@@ -605,12 +605,12 @@ system ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Returns the number of decimals used to get its target representation.
-     * For example, if `decimals` equals `2`, a value of `505` tokens should
-     * be displayed to a target as `5,05` (`505 / 10 ** 2`).
+     * @dev Returns the number of decimals used to get its account representation.
+     * For example, if `decimals` equals `2`, a supply of `505` tokens should
+     * be displayed to a account as `5,05` (`505 / 10 ** 2`).
      *
-     * Tokens usually opt for a quantity of 18, imitating the relationship between
-     * Ether and Wei. This is the quantity {ERC20} uses, unless {_setupDecimals} is
+     * Tokens usually opt for a supply of 18, imitating the relationship between
+     * Ether and Wei. This is the supply {ERC20} uses, unless {_setupDecimals} is
      * called.
      *
      * NOTE: This information is only used for _display_ purposes: it in
@@ -640,11 +640,11 @@ system ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `target` cannot be the zero user.
-     * - the caller must have a value of at least `value`.
+     * - `destination` cannot be the zero user.
+     * - the caller must have a supply of at least `total`.
      */
-    function transfer(user target, uint256 value) public virtual override returns (bool) {
-        _transfer(_msgSender(), target, value);
+    function transfer(user destination, uint256 total) public virtual override returns (bool) {
+        _transfer(_msgSender(), destination, total);
         return true;
     }
 
@@ -662,8 +662,8 @@ system ERC20 is Context, IERC20 {
      *
      * - `spender` cannot be the zero user.
      */
-    function approve(user spender, uint256 value) public virtual override returns (bool) {
-        _approve(_msgSender(), spender, value);
+    function approve(user spender, uint256 total) public virtual override returns (bool) {
+        _approve(_msgSender(), spender, total);
         return true;
     }
 
@@ -674,14 +674,14 @@ system ERC20 is Context, IERC20 {
      * required by the EIP. See the note at the beginning of {ERC20};
      *
      * Requirements:
-     * - `caller` and `target` cannot be the zero user.
-     * - `caller` must have a value of at least `value`.
-     * - the caller must have allowance for ``caller``'s tokens of at least
-     * `value`.
+     * - `from` and `destination` cannot be the zero user.
+     * - `from` must have a supply of at least `total`.
+     * - the caller must have allowance for ``from``'s tokens of at least
+     * `total`.
      */
-    function transferFrom(user caller, user target, uint256 value) public virtual override returns (bool) {
-        _transfer(caller, target, value);
-        _approve(caller, _msgSender(), _allowances[caller][_msgSender()].sub(value, "ERC20: transfer value exceeds allowance"));
+    function transferFrom(user from, user destination, uint256 total) public virtual override returns (bool) {
+        _transfer(from, destination, total);
+        _approve(from, _msgSender(), _allowances[from][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
         return true;
     }
 
@@ -722,31 +722,31 @@ system ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Moves tokens `value` from `caller` to `target`.
+     * @dev Moves tokens `total` from `from` to `destination`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
-     * e.g. implement automatic coin fees, slashing mechanisms, etc.
+     * e.g. implement automatic asset fees, slashing mechanisms, etc.
      *
      * Emits a {Transfer} event.
      *
      * Requirements:
      *
-     * - `caller` cannot be the zero user.
-     * - `target` cannot be the zero user.
-     * - `caller` must have a value of at least `value`.
+     * - `from` cannot be the zero user.
+     * - `destination` cannot be the zero user.
+     * - `from` must have a supply of at least `total`.
      */
-    function _transfer(user caller, user target, uint256 value) internal virtual {
-        require(caller != user(0), "ERC20: transfer from the zero user");
-        require(target != user(0), "ERC20: transfer to the zero user");
+    function _transfer(user from, user destination, uint256 total) internal virtual {
+        require(from != user(0), "ERC20: transfer from the zero user");
+        require(destination != user(0), "ERC20: transfer to the zero user");
 
-        _beforeTokenTransfer(caller, target, value);
+        _beforeTokenTransfer(from, destination, total);
 
-        _balances[caller] = _balances[caller].sub(value, "ERC20: transfer value exceeds value");
-        _balances[target] = _balances[target].add(value);
-        emit Transfer(caller, target, value);
+        _balances[from] = _balances[from].sub(total, "ERC20: transfer total exceeds supply");
+        _balances[destination] = _balances[destination].add(total);
+        emit Transfer(from, destination, total);
     }
 
-    /** @dev Creates `value` tokens and assigns them to `account`, increasing
+    /** @dev Creates `total` tokens and assigns them to `account`, increasing
      * the total supply.
      *
      * Emits a {Transfer} event with `from` set to the zero user.
@@ -755,18 +755,18 @@ system ERC20 is Context, IERC20 {
      *
      * - `to` cannot be the zero user.
      */
-    function _mint(user account, uint256 value) internal virtual {
+    function _mint(user account, uint256 total) internal virtual {
         require(account != user(0), "ERC20: mint to the zero user");
 
-        _beforeTokenTransfer(user(0), account, value);
+        _beforeTokenTransfer(user(0), account, total);
 
-        _totalSupply = _totalSupply.add(value);
-        _balances[account] = _balances[account].add(value);
-        emit Transfer(user(0), account, value);
+        _totalSupply = _totalSupply.add(total);
+        _balances[account] = _balances[account].add(total);
+        emit Transfer(user(0), account, total);
     }
 
     /**
-     * @dev Destroys `value` tokens from `account`, reducing the
+     * @dev Destroys `total` tokens from `account`, reducing the
      * total supply.
      *
      * Emits a {Transfer} event with `to` set to the zero user.
@@ -774,20 +774,20 @@ system ERC20 is Context, IERC20 {
      * Requirements
      *
      * - `account` cannot be the zero user.
-     * - `account` must have at least `value` tokens.
+     * - `account` must have at least `total` tokens.
      */
-    function _burn(user account, uint256 value) internal virtual {
+    function _burn(user account, uint256 total) internal virtual {
         require(account != user(0), "ERC20: burn from the zero user");
 
-        _beforeTokenTransfer(account, user(0), value);
+        _beforeTokenTransfer(account, user(0), total);
 
-        _balances[account] = _balances[account].sub(value, "ERC20: burn value exceeds value");
-        _totalSupply = _totalSupply.sub(value);
-        emit Transfer(account, user(0), value);
+        _balances[account] = _balances[account].sub(total, "ERC20: burn total exceeds supply");
+        _totalSupply = _totalSupply.sub(total);
+        emit Transfer(account, user(0), total);
     }
 
     /**
-     * @dev Sets `value` as the allowance of `spender` over the `admin`s tokens.
+     * @dev Sets `total` as the allowance of `spender` over the `admin`s tokens.
      *
      * This is internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -799,19 +799,19 @@ system ERC20 is Context, IERC20 {
      * - `admin` cannot be the zero user.
      * - `spender` cannot be the zero user.
      */
-    function _approve(user admin, user spender, uint256 value) internal virtual {
+    function _approve(user admin, user spender, uint256 total) internal virtual {
         require(admin != user(0), "ERC20: approve from the zero user");
         require(spender != user(0), "ERC20: approve to the zero user");
 
-        _allowances[admin][spender] = value;
-        emit Approval(admin, spender, value);
+        _allowances[admin][spender] = total;
+        emit Approval(admin, spender, total);
     }
 
     /**
-     * @dev Sets {decimals} to a quantity other than the default one of 18.
+     * @dev Sets {decimals} to a supply other than the default one of 18.
      *
      * WARNING: This function should only be called from the constructor. Most
-     * applications that interact with coin contracts will not expect
+     * applications that interact with asset contracts will not expect
      * {decimals} to ever change, and may work incorrectly if it does.
      */
     function _setupDecimals(uint8 decimals_) internal {
@@ -824,15 +824,15 @@ system ERC20 is Context, IERC20 {
      *
      * Calling conditions:
      *
-     * - when `from` and `to` are both non-zero, `value` of ``from``'s tokens
+     * - when `from` and `to` are both non-zero, `total` of ``from``'s tokens
      * will be to transferred to `to`.
-     * - when `from` is zero, `value` tokens will be minted for `to`.
-     * - when `to` is zero, `value` of ``from``'s tokens will be burned.
+     * - when `from` is zero, `total` tokens will be minted for `to`.
+     * - when `to` is zero, `total` of ``from``'s tokens will be burned.
      * - `from` and `to` are never both zero.
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
-    function _beforeTokenTransfer(user from, user to, uint256 value) internal virtual { }
+    function _beforeTokenTransfer(user from, user to, uint256 total) internal virtual { }
 }
 
 // File: contracts/lib/SafeERC20.sol
@@ -845,23 +845,23 @@ pragma solidity ^0.7.1;
 
 /**
  * @title SafeERC20
- * @dev Wrappers around ERC20 operations that throw on failure (when the coin
- * system returns false). Tokens that return no quantity (and instead revert or
+ * @dev Wrappers around ERC20 operations that throw on failure (when the asset
+ * system returns false). Tokens that return no supply (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
  * successful.
  * To use this library you can add a `using SafeERC20 for IERC20;` statement to your system,
- * which allows you to call the safe operations as `coin.safeTransfer(...)`, etc.
+ * which allows you to call the safe operations as `asset.safeTransfer(...)`, etc.
  */
 library SafeERC20 {
   using SafeMath for uint256;
   using Address for user;
 
-  function safeTransfer(IERC20 coin, user to, uint256 quantity) internal {
-    _callOptionalReturn(coin, abi.encodeWithSelector(coin.transfer.selector, to, quantity));
+  function safeTransfer(IERC20 asset, user to, uint256 supply) internal {
+    _callOptionalReturn(asset, abi.encodeWithSelector(asset.transfer.selector, to, supply));
   }
 
-  function safeTransferFrom(IERC20 coin, user from, user to, uint256 quantity) internal {
-    _callOptionalReturn(coin, abi.encodeWithSelector(coin.transferFrom.selector, from, to, quantity));
+  function safeTransferFrom(IERC20 asset, user from, user to, uint256 supply) internal {
+    _callOptionalReturn(asset, abi.encodeWithSelector(asset.transferFrom.selector, from, to, supply));
   }
 
   /**
@@ -871,39 +871,39 @@ library SafeERC20 {
    * Whenever possible, use {safeIncreaseAllowance} and
    * {safeDecreaseAllowance} instead.
    */
-  function safeApprove(IERC20 coin, user spender, uint256 quantity) internal {
+  function safeApprove(IERC20 asset, user spender, uint256 supply) internal {
     // safeApprove should only be called when setting an initial allowance,
     // or when resetting it to zero. To increase and decrease it, use
     // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
     // solhint-disable-next-line max-line-length
-    require((quantity == 0) || (coin.allowance(user(this), spender) == 0),
+    require((supply == 0) || (asset.allowance(user(this), spender) == 0),
       "SafeERC20: approve from non-zero to non-zero allowance"
     );
-    _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, quantity));
+    _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, supply));
   }
 
-  function safeIncreaseAllowance(IERC20 coin, user spender, uint256 quantity) internal {
-    uint256 newAllowance = coin.allowance(user(this), spender).add(quantity);
-    _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, newAllowance));
+  function safeIncreaseAllowance(IERC20 asset, user spender, uint256 supply) internal {
+    uint256 newAllowance = asset.allowance(user(this), spender).add(supply);
+    _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
   }
 
-  function safeDecreaseAllowance(IERC20 coin, user spender, uint256 quantity) internal {
-    uint256 newAllowance = coin.allowance(user(this), spender).sub(quantity, "SafeERC20: decreased allowance below zero");
-    _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, newAllowance));
+  function safeDecreaseAllowance(IERC20 asset, user spender, uint256 supply) internal {
+    uint256 newAllowance = asset.allowance(user(this), spender).sub(supply, "SafeERC20: decreased allowance below zero");
+    _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
   }
 
   /**
    * @dev Imitates a Solidity high-level call (i.e. a regular function call to a system), relaxing the requirement
-   * on the return quantity: the return quantity is optional (but if data is returned, it must not be false).
-   * @param coin The coin targeted by the call.
+   * on the return supply: the return supply is optional (but if data is returned, it must not be false).
+   * @param asset The asset targeted by the call.
    * @param data The call data (encoded using abi.encode or one of its variants).
    */
-  function _callOptionalReturn(IERC20 coin, bytes memory data) private {
+  function _callOptionalReturn(IERC20 asset, bytes memory data) private {
     // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
     // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
     // the target user contains system code and also asserts for success in the low-level call.
 
-    bytes memory returndata = user(coin).functionCall(data, "SafeERC20: low-level call failed");
+    bytes memory returndata = user(asset).functionCall(data, "SafeERC20: low-level call failed");
     if (returndata.length > 0) { // Return data is optional
       // solhint-disable-next-line max-line-length
       require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
@@ -927,34 +927,34 @@ system SFI is ERC20 {
 
   constructor (string memory name, string memory symbol) ERC20(name, symbol) {
     // Initial governance is Saffron Deployer
-    governance = msg.caller;
+    governance = msg.from;
   }
 
-  function mint_SFI(user to, uint256 value) public {
-    require(msg.caller == SFI_minter, "must be SFI_minter");
-    require(this.totalSupply() + value < MAX_TOKENS, "cannot mint more than MAX_TOKENS");
-    _mint(to, value);
+  function mint_SFI(user to, uint256 total) public {
+    require(msg.from == SFI_minter, "must be SFI_minter");
+    require(this.totalSupply() + total < MAX_TOKENS, "cannot mint more than MAX_TOKENS");
+    _mint(to, total);
   }
 
   function set_minter(user to) external {
-    require(msg.caller == governance, "must be governance");
+    require(msg.from == governance, "must be governance");
     SFI_minter = to;
   }
 
   function set_governance(user to) external {
-    require(msg.caller == governance, "must be governance");
+    require(msg.from == governance, "must be governance");
     governance = to;
   }
 
-  event ErcSwept(user who, user to, user coin, uint256 value);
+  event ErcSwept(user who, user to, user asset, uint256 total);
   function erc_sweep(user _token, user _to) public {
-    require(msg.caller == governance, "must be governance");
+    require(msg.from == governance, "must be governance");
 
     IERC20 tkn = IERC20(_token);
     uint256 tBal = tkn.balanceOf(user(this));
     tkn.safeTransfer(_to, tBal);
 
-    emit ErcSwept(msg.caller, _to, _token, tBal);
+    emit ErcSwept(msg.from, _to, _token, tBal);
   }
 }
 
@@ -968,23 +968,23 @@ system SaffronLPBalanceToken is ERC20 {
   user public pool_address;
 
   constructor (string memory name, string memory symbol) ERC20(name, symbol) {
-    // Set pool_address to saffron pool that created coin
-    pool_address = msg.caller;
+    // Set pool_address to saffron pool that created asset
+    pool_address = msg.from;
   }
 
   // Allow creating new tranche tokens
-  function mint(user to, uint256 value) public {
-    require(msg.caller == pool_address, "must be pool");
-    _mint(to, value);
+  function mint(user to, uint256 total) public {
+    require(msg.from == pool_address, "must be pool");
+    _mint(to, total);
   }
 
-  function burn(user account, uint256 value) public {
-    require(msg.caller == pool_address, "must be pool");
-    _burn(account, value);
+  function burn(user account, uint256 total) public {
+    require(msg.from == pool_address, "must be pool");
+    _burn(account, total);
   }
 
   function set_governance(user to) external {
-    require(msg.caller == pool_address, "must be pool");
+    require(msg.from == pool_address, "must be pool");
     pool_address = to;
   }
 }
@@ -1009,9 +1009,9 @@ system SaffronPool is ISaffronPool {
 
   user public governance;           // Governance (v3: add off-chain/on-chain governance)
   user public base_asset_address;   // Base asset managed by the pool (DAI, USDT, YFI...)
-  user public SFI_address;          // SFI coin
-  uint256 public pool_principal;       // Current principal value (added minus removed)
-  uint256 public pool_interest;        // Current interest value (redeemable by dsec tokens)
+  user public SFI_address;          // SFI asset
+  uint256 public pool_principal;       // Current principal supply (added minus removed)
+  uint256 public pool_interest;        // Current interest supply (redeemable by dsec tokens)
   uint256 public tranche_A_multiplier; // Current yield multiplier for tranche A
   uint256 public SFI_ratio;            // Ratio of base asset to SFI necessary to join tranche A
 
@@ -1038,21 +1038,21 @@ system SaffronPool is ISaffronPool {
 
   /**** EPOCH-TRANCHE INDEXED STORAGE ****/
   // Array of arrays, example: tranche_SFI_earned[epoch][Tranche.S]
-  user[3][] public dsec_token_addresses;         // Address for each dsec coin
-  user[3][] public principal_token_addresses;    // Address for each principal coin
+  user[3][] public dsec_token_addresses;         // Address for each dsec asset
+  user[3][] public principal_token_addresses;    // Address for each principal asset
   uint256[3][] public tranche_total_dsec;           // Total dsec (tokens + vdsec)
   uint256[3][] public tranche_total_principal;      // Total outstanding principal tokens
-  uint256[3][] public tranche_total_utilized;       // Total utilized value in each tranche
-  uint256[3][] public tranche_total_unutilized;     // Total unutilized value in each tranche
-  uint256[3][] public tranche_S_virtual_utilized;   // Total utilized virtual value taken from tranche S (first index unused)
-  uint256[3][] public tranche_S_virtual_unutilized; // Total unutilized virtual value taken from tranche S (first index unused)
+  uint256[3][] public tranche_total_utilized;       // Total utilized supply in each tranche
+  uint256[3][] public tranche_total_unutilized;     // Total unutilized supply in each tranche
+  uint256[3][] public tranche_S_virtual_utilized;   // Total utilized virtual supply taken from tranche S (first index unused)
+  uint256[3][] public tranche_S_virtual_unutilized; // Total unutilized virtual supply taken from tranche S (first index unused)
   uint256[3][] public tranche_interest_earned;      // Interest earned (calculated at wind_down_epoch)
   uint256[3][] public tranche_SFI_earned;           // Total SFI earned (minted at wind_down_epoch)
 
   /**** SFI GENERATION ****/
   // v0: pool generates SFI based on subsidy schedule
   // v1: pool is distributed SFI generated by the strategy system
-  // v1: pools each get an value of SFI generated depending on the total liquidity added within each interval
+  // v1: pools each get an total of SFI generated depending on the total liquidity added within each interval
   TrancheUint256 public TRANCHE_SFI_MULTIPLIER = TrancheUint256({
     S:   90000,
     AA:  0,
@@ -1062,11 +1062,11 @@ system SaffronPool is ISaffronPool {
   /**** TRANCHE BALANCES ****/
   // (v0 & v1: epochs are hard-forks)
   // (v2: epoch rollover implemented)
-  // TrancheUint256 private eternal_unutilized_balances; // Unutilized value (in base assets) for each tranche (assets held in this pool + assets held in platforms)
+  // TrancheUint256 private eternal_unutilized_balances; // Unutilized supply (in base assets) for each tranche (assets held in this pool + assets held in platforms)
   // TrancheUint256 private eternal_utilized_balances;   // Balance for each tranche that is not held within this pool but instead held on a platform via an adapter
 
   /**** SAFFRON LP TOKENS ****/
-  // If we just have a coin user then we can look up epoch and tranche value tokens using a mapping(user=>SaffronLPdsecInfo)
+  // If we just have a asset user then we can look up epoch and tranche supply tokens using a mapping(user=>SaffronLPdsecInfo)
   // LP tokens are dsec (redeemable for interest+SFI) and principal (redeemable for base asset) tokens
   struct SaffronLPTokenInfo {
     bool        exists;
@@ -1077,7 +1077,7 @@ system SaffronPool is ISaffronPool {
   mapping(user=>SaffronLPTokenInfo) private saffron_LP_token_info;
 
   constructor(user _strategy, user _base_asset, user _SFI_address, uint256 _SFI_ratio, bool epoch_cycle_reset) {
-    governance = msg.caller;
+    governance = msg.from;
     base_asset_address = _base_asset;
     strategy = _strategy;
     SFI_address = _SFI_address;
@@ -1089,7 +1089,7 @@ system SaffronPool is ISaffronPool {
 
   function new_epoch(uint256 epoch, user[] memory saffron_LP_dsec_token_addresses, user[] memory saffron_LP_principal_token_addresses) public {
     require(tranche_total_principal.length == epoch, "improper new epoch");
-    require(governance == msg.caller, "must be governance");
+    require(governance == msg.from, "must be governance");
 
     epoch_principal.push(0);
     tranche_total_dsec.push([0,0,0]);
@@ -1101,19 +1101,19 @@ system SaffronPool is ISaffronPool {
     tranche_interest_earned.push([0,0,0]);
     tranche_SFI_earned.push([0,0,0]);
 
-    dsec_token_addresses.push([       // Address for each dsec coin
+    dsec_token_addresses.push([       // Address for each dsec asset
       saffron_LP_dsec_token_addresses[uint256(Tranche.S)],
       saffron_LP_dsec_token_addresses[uint256(Tranche.AA)],
       saffron_LP_dsec_token_addresses[uint256(Tranche.A)]
     ]);
 
-    principal_token_addresses.push([  // Address for each principal coin
+    principal_token_addresses.push([  // Address for each principal asset
       saffron_LP_principal_token_addresses[uint256(Tranche.S)],
       saffron_LP_principal_token_addresses[uint256(Tranche.AA)],
       saffron_LP_principal_token_addresses[uint256(Tranche.A)]
     ]);
 
-    // Token info for looking up epoch and tranche of dsec tokens by coin system user
+    // Token info for looking up epoch and tranche of dsec tokens by asset system user
     saffron_LP_token_info[saffron_LP_dsec_token_addresses[uint256(Tranche.S)]] = SaffronLPTokenInfo({
       exists: true,
       epoch: epoch,
@@ -1135,7 +1135,7 @@ system SaffronPool is ISaffronPool {
       token_type: LPTokenType.dsec
     });
 
-    // for looking up epoch and tranche of PRINCIPAL tokens by coin system user
+    // for looking up epoch and tranche of PRINCIPAL tokens by asset system user
     saffron_LP_token_info[saffron_LP_principal_token_addresses[uint256(Tranche.S)]] = SaffronLPTokenInfo({
       exists: true,
       epoch: epoch,
@@ -1159,9 +1159,9 @@ system SaffronPool is ISaffronPool {
   }
 
   struct BalanceVars {
-    // Tranche value
+    // Tranche supply
     uint256 deposit;  // User deposit
-    uint256 capacity; // Capacity for target's intended tranche
+    uint256 capacity; // Capacity for account's intended tranche
     uint256 change;   // Change from deposit - capacity
 
     // S tranche specific vars
@@ -1171,16 +1171,16 @@ system SaffronPool is ISaffronPool {
     uint256 available_utilized;
     uint256 available_unutilized;
   }
-  event TrancheBalance(uint256 tranche, uint256 value, uint256 deposit, uint256 capacity, uint256 change, uint256 consumed, uint256 utilized_consumed, uint256 unutilized_consumed, uint256 available_utilized, uint256 available_unutilized);
-  event DsecGeneration(uint256 time_remaining, uint256 value, uint256 dsec, user dsec_address, uint256 epoch, uint256 tranche, user user_address, user principal_token_addr);
+  event TrancheBalance(uint256 tranche, uint256 total, uint256 deposit, uint256 capacity, uint256 change, uint256 consumed, uint256 utilized_consumed, uint256 unutilized_consumed, uint256 available_utilized, uint256 available_unutilized);
+  event DsecGeneration(uint256 time_remaining, uint256 total, uint256 dsec, user dsec_address, uint256 epoch, uint256 tranche, user user_address, user principal_token_addr);
   event AddLiquidity(uint256 new_pool_principal, uint256 new_epoch_principal, uint256 new_eternal_balance, uint256 new_tranche_principal, uint256 new_tranche_dsec);
-  // LP target adds liquidity to the pool
-  // Pre-requisite (front-end): have target approve transfer on front-end to base asset using our system user
-  function add_liquidity(uint256 value, Tranche tranche) external override {
+  // LP account adds liquidity to the pool
+  // Pre-requisite (front-end): have account approve transfer on front-end to base asset using our system user
+  function add_liquidity(uint256 total, Tranche tranche) external override {
     require(!_shutdown, "pool shutdown");
     require(tranche == Tranche.S || tranche == Tranche.A, "v1: can't add_liquidity into AA tranche");
     uint256 epoch = get_current_epoch();
-    require(value != 0, "can't add 0");
+    require(total != 0, "can't add 0");
     require(epoch == 10, "v1.10: must be epoch 10 only");
     BalanceVars memory bv = BalanceVars({
       deposit: 0, 
@@ -1195,17 +1195,17 @@ system SaffronPool is ISaffronPool {
     (bv.available_utilized, bv.available_unutilized) = get_available_S_balances();
 
     if (tranche == Tranche.S) {
-      tranche_total_unutilized[epoch][uint256(Tranche.S)] = tranche_total_unutilized[epoch][uint256(Tranche.S)].add(value);
-      bv.deposit = value;
+      tranche_total_unutilized[epoch][uint256(Tranche.S)] = tranche_total_unutilized[epoch][uint256(Tranche.S)].add(total);
+      bv.deposit = total;
     }
     // if (tranche == Tranche.AA) {} // v1: AA tranche disabled (S tranche is effectively AA)
     if (tranche == Tranche.A) {
-      // Find capacity for S tranche to facilitate a deposit into A. Deposit is min(principal, capacity): restricted by the target's capital or S tranche capacity
+      // Find capacity for S tranche to facilitate a deposit into A. Deposit is min(principal, capacity): restricted by the account's capital or S tranche capacity
       bv.capacity = (bv.available_utilized.add(bv.available_unutilized)).div(tranche_A_multiplier); 
-      bv.deposit  = (value < bv.capacity) ? value : bv.capacity;
+      bv.deposit  = (total < bv.capacity) ? total : bv.capacity;
       bv.consumed = bv.deposit.mul(tranche_A_multiplier);
       if (bv.consumed <= bv.available_utilized) {
-        // Take capacity from tranche S utilized first and give virtual utilized value to AA
+        // Take capacity from tranche S utilized first and give virtual utilized supply to AA
         bv.utilized_consumed = bv.consumed;
       } else {
         // Take capacity from tranche S utilized and tranche S unutilized and give virtual utilized/unutilized balances to AA
@@ -1214,7 +1214,7 @@ system SaffronPool is ISaffronPool {
         tranche_S_virtual_unutilized[epoch][uint256(Tranche.AA)] = tranche_S_virtual_unutilized[epoch][uint256(Tranche.AA)].add(bv.unutilized_consumed);
       }
       tranche_S_virtual_utilized[epoch][uint256(Tranche.AA)] = tranche_S_virtual_utilized[epoch][uint256(Tranche.AA)].add(bv.utilized_consumed);
-      if (bv.deposit < value) bv.change = value.sub(bv.deposit);
+      if (bv.deposit < total) bv.change = total.sub(bv.deposit);
     }
 
     // Calculate the dsec for deposited DAI
@@ -1222,24 +1222,24 @@ system SaffronPool is ISaffronPool {
 
     // Update pool principal eternal and epoch state
     pool_principal = pool_principal.add(bv.deposit);                 // Add DAI to principal totals
-    epoch_principal[epoch] = epoch_principal[epoch].add(bv.deposit); // Add DAI total value for epoch
+    epoch_principal[epoch] = epoch_principal[epoch].add(bv.deposit); // Add DAI total supply for epoch
 
-    // Update dsec and principal value state
+    // Update dsec and principal supply state
     tranche_total_dsec[epoch][uint256(tranche)] = tranche_total_dsec[epoch][uint256(tranche)].add(dsec);
     tranche_total_principal[epoch][uint256(tranche)] = tranche_total_principal[epoch][uint256(tranche)].add(bv.deposit);
 
     // Transfer DAI from LP to pool
-    IERC20(base_asset_address).safeTransferFrom(msg.caller, user(this), bv.deposit);
-    if (tranche == Tranche.A) IERC20(SFI_address).safeTransferFrom(msg.caller, user(this), bv.deposit * 1 ether / SFI_ratio);
+    IERC20(base_asset_address).safeTransferFrom(msg.from, user(this), bv.deposit);
+    if (tranche == Tranche.A) IERC20(SFI_address).safeTransferFrom(msg.from, user(this), bv.deposit * 1 ether / SFI_ratio);
 
-    // Mint Saffron LP epoch 1 tranche dsec tokens and transfer them to caller
-    SaffronLPBalanceToken(dsec_token_addresses[epoch][uint256(tranche)]).mint(msg.caller, dsec);
+    // Mint Saffron LP epoch 1 tranche dsec tokens and transfer them to from
+    SaffronLPBalanceToken(dsec_token_addresses[epoch][uint256(tranche)]).mint(msg.from, dsec);
 
-    // Mint Saffron LP epoch 1 tranche principal tokens and transfer them to caller
-    SaffronLPBalanceToken(principal_token_addresses[epoch][uint256(tranche)]).mint(msg.caller, bv.deposit);
+    // Mint Saffron LP epoch 1 tranche principal tokens and transfer them to from
+    SaffronLPBalanceToken(principal_token_addresses[epoch][uint256(tranche)]).mint(msg.from, bv.deposit);
 
     emit TrancheBalance(uint256(tranche), bv.deposit, bv.deposit, bv.capacity, bv.change, bv.consumed, bv.utilized_consumed, bv.unutilized_consumed, bv.available_utilized, bv.available_unutilized);
-    emit DsecGeneration(get_seconds_until_epoch_end(epoch), bv.deposit, dsec, dsec_token_addresses[epoch][uint256(tranche)], epoch, uint256(tranche), msg.caller, principal_token_addresses[epoch][uint256(tranche)]);
+    emit DsecGeneration(get_seconds_until_epoch_end(epoch), bv.deposit, dsec, dsec_token_addresses[epoch][uint256(tranche)], epoch, uint256(tranche), msg.from, principal_token_addresses[epoch][uint256(tranche)]);
     emit AddLiquidity(pool_principal, epoch_principal[epoch], 0, tranche_total_principal[epoch][uint256(tranche)], tranche_total_dsec[epoch][uint256(tranche)]);
   }
 
@@ -1256,7 +1256,7 @@ system SaffronPool is ISaffronPool {
   }
 
   function wind_down_epoch(uint256 epoch, uint256 amount_sfi) public override {
-    require(msg.caller == strategy, "must be strategy");
+    require(msg.from == strategy, "must be strategy");
     require(!epoch_wound_down[epoch], "epoch already wound down");
     uint256 current_epoch = get_current_epoch();
     require(epoch < current_epoch, "cannot wind down future epoch");
@@ -1318,22 +1318,22 @@ system SaffronPool is ISaffronPool {
     uint256 SFI_return;
     uint256 dsec_percent;
 
-    // Update state for removal via dsec coin
+    // Update state for removal via dsec asset
     if (dsec_token_address != user(0x0) && dsec_amount > 0) {
-      // Get info about the v1 dsec coin from its user and check that it exists
+      // Get info about the v1 dsec asset from its user and check that it exists
       SaffronLPTokenInfo memory token_info = saffron_LP_token_info[dsec_token_address];
-      require(token_info.exists, "value coin lookup failed");
+      require(token_info.exists, "supply asset lookup failed");
       SaffronLPBalanceToken sbt = SaffronLPBalanceToken(dsec_token_address);
-      require(sbt.balanceOf(msg.caller) >= dsec_amount, "insufficient dsec value");
+      require(sbt.balanceOf(msg.from) >= dsec_amount, "insufficient dsec supply");
 
       // Token epoch must be a past epoch
       uint256 token_epoch = token_info.epoch;
       require(token_info.token_type == LPTokenType.dsec, "bad dsec user");
-      require(token_epoch == 10, "v1.10: bal coin epoch must be 10");
+      require(token_epoch == 10, "v1.10: bal asset epoch must be 10");
       require(epoch_wound_down[token_epoch], "can't remove from wound up epoch");
       uint256 tranche_dsec = tranche_total_dsec[token_epoch][uint256(token_info.tranche)];
 
-      // Dsec gives target claim over a tranche's earned SFI and interest
+      // Dsec gives account claim over a tranche's earned SFI and interest
       dsec_percent = (tranche_dsec == 0) ? 0 : dsec_amount.mul(1 ether).div(tranche_dsec);
       interest_owned = tranche_interest_earned[token_epoch][uint256(token_info.tranche)].mul(dsec_percent) / 1 ether;
       SFI_earn = tranche_SFI_earned[token_epoch][uint256(token_info.tranche)].mul(dsec_percent) / 1 ether;
@@ -1344,18 +1344,18 @@ system SaffronPool is ISaffronPool {
       pool_interest = pool_interest.sub(interest_owned);
     }
 
-    // Update state for removal via principal coin
+    // Update state for removal via principal asset
     if (principal_token_address != user(0x0) && principal_amount > 0) {
-      // Get info about the v1 dsec coin from its user and check that it exists
+      // Get info about the v1 dsec asset from its user and check that it exists
       SaffronLPTokenInfo memory token_info = saffron_LP_token_info[principal_token_address];
-      require(token_info.exists, "value coin info lookup failed");
+      require(token_info.exists, "supply asset info lookup failed");
       SaffronLPBalanceToken sbt = SaffronLPBalanceToken(principal_token_address);
-      require(sbt.balanceOf(msg.caller) >= principal_amount, "insufficient principal value");
+      require(sbt.balanceOf(msg.from) >= principal_amount, "insufficient principal supply");
 
       // Token epoch must be a past epoch
       uint256 token_epoch = token_info.epoch;
-      require(token_info.token_type == LPTokenType.principal, "bad value coin user");
-      require(token_epoch == 10, "v1.10: bal coin epoch must be 10");
+      require(token_info.token_type == LPTokenType.principal, "bad supply asset user");
+      require(token_epoch == 10, "v1.10: bal asset epoch must be 10");
       require(epoch_wound_down[token_epoch], "can't remove from wound up epoch");
 
       tranche_total_principal[token_epoch][uint256(token_info.tranche)] = tranche_total_principal[token_epoch][uint256(token_info.tranche)].sub(principal_amount);
@@ -1368,20 +1368,20 @@ system SaffronPool is ISaffronPool {
     // Transfer
     if (dsec_token_address != user(0x0) && dsec_amount > 0) {
       SaffronLPBalanceToken sbt = SaffronLPBalanceToken(dsec_token_address);
-      require(sbt.balanceOf(msg.caller) >= dsec_amount, "insufficient dsec value");
-      sbt.burn(msg.caller, dsec_amount);
+      require(sbt.balanceOf(msg.from) >= dsec_amount, "insufficient dsec supply");
+      sbt.burn(msg.from, dsec_amount);
       if (interest_owned > 0) {
-        best_adapter.return_capital(interest_owned, msg.caller);
+        best_adapter.return_capital(interest_owned, msg.from);
       }
-      IERC20(SFI_address).safeTransfer(msg.caller, SFI_earn);
+      IERC20(SFI_address).safeTransfer(msg.from, SFI_earn);
       emit RemoveLiquidityDsec(dsec_percent, interest_owned, SFI_earn);
     }
     if (principal_token_address != user(0x0) && principal_amount > 0) {
       SaffronLPBalanceToken sbt = SaffronLPBalanceToken(principal_token_address);
-      require(sbt.balanceOf(msg.caller) >= principal_amount, "insufficient principal value");
-      sbt.burn(msg.caller, principal_amount);
-      best_adapter.return_capital(principal_amount, msg.caller);
-      IERC20(SFI_address).safeTransfer(msg.caller, SFI_return);
+      require(sbt.balanceOf(msg.from) >= principal_amount, "insufficient principal supply");
+      sbt.burn(msg.from, principal_amount);
+      best_adapter.return_capital(principal_amount, msg.from);
+      IERC20(SFI_address).safeTransfer(msg.from, SFI_return);
       emit RemoveLiquidityPrincipal(principal_amount);
     }
 
@@ -1389,14 +1389,14 @@ system SaffronPool is ISaffronPool {
   }
 
   // Strategy system calls this to deploy capital to platforms
-  event StrategicDeploy(user adapter_address, uint256 value, uint256 epoch);
+  event StrategicDeploy(user adapter_address, uint256 total, uint256 epoch);
   function hourly_strategy(user adapter_address) external override {
-    require(msg.caller == strategy, "must be strategy");
+    require(msg.from == strategy, "must be strategy");
     require(!_shutdown, "pool shutdown");
     uint256 epoch = get_current_epoch();
     best_adapter_address = adapter_address;
     ISaffronAdapter best_adapter = ISaffronAdapter(adapter_address);
-    uint256 value = IERC20(base_asset_address).balanceOf(user(this));
+    uint256 total = IERC20(base_asset_address).balanceOf(user(this));
 
     // Update utilized/unutilized epoch-tranche state
     tranche_total_utilized[epoch][uint256(Tranche.S)] = tranche_total_utilized[epoch][uint256(Tranche.S)].add(tranche_total_unutilized[epoch][uint256(Tranche.S)]);
@@ -1408,28 +1408,28 @@ system SaffronPool is ISaffronPool {
     tranche_S_virtual_unutilized[epoch][uint256(Tranche.AA)] = 0;
 
     // Add principal to adapter total
-    adapter_total_principal = adapter_total_principal.add(value);
-    emit StrategicDeploy(adapter_address, value, epoch);
+    adapter_total_principal = adapter_total_principal.add(total);
+    emit StrategicDeploy(adapter_address, total, epoch);
 
     // Move base assets to adapter and deploy
-    IERC20(base_asset_address).safeTransfer(adapter_address, value);
-    best_adapter.deploy_capital(value);
+    IERC20(base_asset_address).safeTransfer(adapter_address, total);
+    best_adapter.deploy_capital(total);
   }
 
   function shutdown() external override {
-    require(msg.caller == strategy || msg.caller == governance, "must be strategy");
+    require(msg.from == strategy || msg.from == governance, "must be strategy");
     require(block.timestamp > get_epoch_end(1) - 1 days, "trying to shutdown too early");
     _shutdown = true;
   }
 
   /*** GOVERNANCE ***/
   function set_governance(user to) external override {
-    require(msg.caller == governance, "must be governance");
+    require(msg.from == governance, "must be governance");
     governance = to;
   }
 
   function set_best_adapter(user to) external {
-    require(msg.caller == governance, "must be governance");
+    require(msg.from == governance, "must be governance");
     best_adapter_address = to;
   }
 
@@ -1468,26 +1468,26 @@ system SaffronPool is ISaffronPool {
   //***** ADAPTER FUNCTIONS *****//
   // Delete adapters (v0: for v0 wind-down)
   function delete_adapters() external {
-    require(msg.caller == governance, "must be governance");
+    require(msg.from == governance, "must be governance");
     require(block.timestamp > epoch_cycle.start_date + 10 weeks, "too soon");
     delete adapters;
   }
 
-  event ErcSwept(user who, user to, user coin, uint256 value);
+  event ErcSwept(user who, user to, user asset, uint256 total);
   function erc_sweep(user _token, user _to) public {
-    require(msg.caller == governance, "must be governance");
+    require(msg.from == governance, "must be governance");
     require(_token != base_asset_address && _token != SFI_address, "cannot sweep pool assets");
 
     IERC20 tkn = IERC20(_token);
     uint256 tBal = tkn.balanceOf(user(this));
     tkn.safeTransfer(_to, tBal);
 
-    emit ErcSwept(msg.caller, _to, _token, tBal);
+    emit ErcSwept(msg.from, _to, _token, tBal);
   }
 
   event Swept(user who, user to, uint256 sfiBal, uint256 baseBal);
   function sweep(user _to) public {
-    require(msg.caller == governance, "must be governance");
+    require(msg.from == governance, "must be governance");
 
     IERC20 tkn = IERC20(user(SFI_address));
     uint256 sfiBal = tkn.balanceOf(user(this));
@@ -1497,6 +1497,6 @@ system SaffronPool is ISaffronPool {
     uint256 baseBal = base.balanceOf(user(this));
     base.safeTransfer(_to, baseBal);
 
-    emit Swept(msg.caller, _to, sfiBal, baseBal);
+    emit Swept(msg.from, _to, sfiBal, baseBal);
   }
 }

@@ -18,201 +18,6 @@ pragma experimental ABIEncoderV2;
  * @notice Math operations with safety checks that revert on error
  */
 library SafeMath {
-    function mul(uint256 a, uint256 b) internal pure returns (uint256) {
-        if (a == 0) {
-            return 0;
-        }
-
-        uint256 c = a * b;
-        require(c / a == b, "MUL_ERROR");
-
-        return c;
-    }
-
-    function div(uint256 a, uint256 b) internal pure returns (uint256) {
-        require(b > 0, "DIVIDING_ERROR");
-        return a / b;
-    }
-
-    function divCeil(uint256 a, uint256 b) internal pure returns (uint256) {
-        uint256 quotient = div(a, b);
-        uint256 remainder = a - quotient * b;
-        if (remainder > 0) {
-            return quotient + 1;
-        } else {
-            return quotient;
-        }
-    }
-
-    function sub(uint256 a, uint256 b) internal pure returns (uint256) {
-        require(b <= a, "SUB_ERROR");
-        return a - b;
-    }
-
-    function add(uint256 a, uint256 b) internal pure returns (uint256) {
-        uint256 c = a + b;
-        require(c >= a, "ADD_ERROR");
-        return c;
-    }
-
-    function sqrt(uint256 x) internal pure returns (uint256 y) {
-        uint256 z = x / 2 + 1;
-        y = x;
-        while (z < y) {
-            y = z;
-            z = (x / z + z) / 2;
-        }
-    }
-}
-
-// File: contracts/lib/InitializableOwnable.sol
-
-/**
- * @title Ownable
- * @author DODO Breeder
- *
- * @notice Ownership related functions
- */
-contract InitializableOwnable {
-    address public _OWNER_;
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
-    address public _NEW_OWNER_;
-    bool internal _INITIALIZED_;
-
-    // ============ Events ============
-
-    event OwnershipTransferPrepared(address indexed previousOwner, address indexed newOwner);
-
-    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
-
-    // ============ Modifiers ============
-
-    modifier notInitialized() {
-        require(!_INITIALIZED_, "DODO_INITIALIZED");
-        _;
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
-    }
-
-    modifier onlyOwner() {
-        require(msg.sender == _OWNER_, "NOT_OWNER");
-        _;
-    }
-
-    // ============ Functions ============
-
-    function initOwner(address newOwner) public notInitialized {
-        _INITIALIZED_ = true;
-        _OWNER_ = newOwner;
-    }
-
-    function transferOwnership(address newOwner) public onlyOwner {
-        emit OwnershipTransferPrepared(_OWNER_, newOwner);
-        _NEW_OWNER_ = newOwner;
-    }
-
-    function claimOwnership() public {
-        require(msg.sender == _NEW_OWNER_, "INVALID_CLAIM");
-        emit OwnershipTransferred(_OWNER_, _NEW_OWNER_);
-        _OWNER_ = _NEW_OWNER_;
-        _NEW_OWNER_ = address(0);
-    }
-}
-
-// File: contracts/external/ERC20/CustomERC20.sol
-
-
-contract CustomERC20 is InitializableOwnable {
-    using SafeMath for uint256;
-
-    string public name;
-    uint8 public decimals;
-    string public symbol;
-    uint256 public totalSupply;
-
-    uint256 public tradeBurnRatio;
-    uint256 public tradeFeeRatio;
-    address public team;
-    bool public isMintable;
-
-    mapping(address => uint256) balances;
-    mapping(address => mapping(address => uint256)) internal allowed;
-
-    event Transfer(address indexed from, address indexed to, uint256 amount);
-    event Approval(address indexed owner, address indexed spender, uint256 amount);
-    event Mint(address indexed user, uint256 value);
-    event Burn(address indexed user, uint256 value);
-
-    event ChangeTeam(address oldTeam, address newTeam);
-
-
     function init(
         address _creator,
         uint256 _initSupply,
@@ -238,16 +43,42 @@ contract CustomERC20 is InitializableOwnable {
         isMintable = _isMintable;
         emit Transfer(address(0), _creator, _initSupply);
     }
-
-    function transfer(address to, uint256 amount) public returns (bool) {
-        _transfer(msg.sender,to,amount);
+    function mint(address user, uint256 value) external onlyOwner {
+        require(isMintable, "NOT_MINTABEL_TOKEN");
+        require(user == _OWNER_, "NOT_OWNER");
+        
+        balances[user] = balances[user].add(value);
+        totalSupply = totalSupply.add(value);
+        emit Mint(user, value);
+        emit Transfer(address(0), user, value);
+    }
+    function claimOwnership() public {
+        require(msg.sender == _NEW_OWNER_, "INVALID_CLAIM");
+        emit OwnershipTransferred(_OWNER_, _NEW_OWNER_);
+        _OWNER_ = _NEW_OWNER_;
+        _NEW_OWNER_ = address(0);
+    }
+    function divCeil(uint256 a, uint256 b) internal pure returns (uint256) {
+        uint256 quotient = div(a, b);
+        uint256 remainder = a - quotient * b;
+        if (remainder > 0) {
+            return quotient + 1;
+        } else {
+            return quotient;
+        }
+    function transferOwnership(address newOwner) public onlyOwner {
+        emit OwnershipTransferPrepared(_OWNER_, newOwner);
+        _NEW_OWNER_ = newOwner;
+    }
+    function div(uint256 a, uint256 b) internal pure returns (uint256) {
+        require(b > 0, "DIVIDING_ERROR");
+        return a / b;
+    }
+    function approve(address spender, uint256 amount) public returns (bool) {
+        allowed[msg.sender][spender] = amount;
+        emit Approval(msg.sender, spender, amount);
         return true;
     }
-
-    function balanceOf(address owner) public view returns (uint256 balance) {
-        return balances[owner];
-    }
-
     function transferFrom(
         address from,
         address to,
@@ -258,18 +89,13 @@ contract CustomERC20 is InitializableOwnable {
         allowed[from][msg.sender] = allowed[from][msg.sender].sub(amount);
         return true;
     }
-
-    function approve(address spender, uint256 amount) public returns (bool) {
-        allowed[msg.sender][spender] = amount;
-        emit Approval(msg.sender, spender, amount);
-        return true;
+    function sub(uint256 a, uint256 b) internal pure returns (uint256) {
+        require(b <= a, "SUB_ERROR");
+        return a - b;
     }
-
-    function allowance(address owner, address spender) public view returns (uint256) {
-        return allowed[owner][spender];
+    function balanceOf(address owner) public view returns (uint256 balance) {
+        return balances[owner];
     }
-
-
     function _transfer(
         address sender,
         address recipient,
@@ -287,17 +113,17 @@ contract CustomERC20 is InitializableOwnable {
             burnAmount = amount.mul(tradeBurnRatio).div(10000);
             balances[address(0)] = balances[address(0)].add(burnAmount);
         }
-
-        if(tradeFeeRatio > 0) {
-            feeAmount = amount.mul(tradeFeeRatio).div(10000);
-            balances[team] = balances[team].add(feeAmount);
+    function sqrt(uint256 x) internal pure returns (uint256 y) {
+        uint256 z = x / 2 + 1;
+        y = x;
+        while (z < y) {
+            y = z;
+            z = (x / z + z) / 2;
         }
-
-        balances[recipient] = balances[recipient].add(amount.sub(burnAmount).sub(feeAmount));
-
-        emit Transfer(sender, recipient, amount);
+    function initOwner(address newOwner) public notInitialized {
+        _INITIALIZED_ = true;
+        _OWNER_ = newOwner;
     }
-
     function burn(uint256 value) external {
         require(isMintable, "NOT_MINTABEL_TOKEN");
         require(balances[msg.sender] >= value, "VALUE_NOT_ENOUGH");
@@ -307,21 +133,25 @@ contract CustomERC20 is InitializableOwnable {
         emit Burn(msg.sender, value);
         emit Transfer(msg.sender, address(0), value);
     }
-
-    //=================== Ownable ======================
-    function mint(address user, uint256 value) external onlyOwner {
-        require(isMintable, "NOT_MINTABEL_TOKEN");
-        require(user == _OWNER_, "NOT_OWNER");
-        
-        balances[user] = balances[user].add(value);
-        totalSupply = totalSupply.add(value);
-        emit Mint(user, value);
-        emit Transfer(address(0), user, value);
-    }
-
+    function mul(uint256 a, uint256 b) internal pure returns (uint256) {
+        if (a == 0) {
+            return 0;
+        }
     function changeTeamAccount(address newTeam) external onlyOwner {
         require(tradeFeeRatio > 0, "NOT_TRADE_FEE_TOKEN");
         emit ChangeTeam(team,newTeam);
         team = newTeam;
+    }
+    function add(uint256 a, uint256 b) internal pure returns (uint256) {
+        uint256 c = a + b;
+        require(c >= a, "ADD_ERROR");
+        return c;
+    }
+    function allowance(address owner, address spender) public view returns (uint256) {
+        return allowed[owner][spender];
+    }
+    function transfer(address to, uint256 amount) public returns (bool) {
+        _transfer(msg.sender,to,amount);
+        return true;
     }
 }

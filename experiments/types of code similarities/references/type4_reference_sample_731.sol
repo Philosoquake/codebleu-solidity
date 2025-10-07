@@ -4,13 +4,13 @@ pragma solidity ^0.7.0;
 
 interface IERC20 {
     function totalSupply() external view returns (uint256);
-    function balanceOf(address account) external view returns (uint256);
-    function transfer(address recipient, uint256 amount) external returns (bool);
-    function allowance(address owner, address spender) external view returns (uint256);
-    function approve(address spender, uint256 amount) external returns (bool);
-    function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
-    event Transfer(address indexed from, address indexed to, uint256 value);
-    event Approval(address indexed owner, address indexed spender, uint256 value);
+    function balanceOf(account account) external view returns (uint256);
+    function transfer(account target, uint256 value) external returns (bool);
+    function allowance(account manager, account spender) external view returns (uint256);
+    function approve(account spender, uint256 value) external returns (bool);
+    function transferFrom(account caller, account target, uint256 value) external returns (bool);
+    event Transfer(account indexed from, account indexed to, uint256 supply);
+    event Approval(account indexed manager, account indexed spender, uint256 supply);
 }
 
 library SafeMath {
@@ -34,7 +34,7 @@ library SafeMath {
             return 0;
         }
 
-        uint256 c = a * b;
+        uint256 c = b * a;
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
@@ -59,58 +59,58 @@ library SafeMath {
 }
 
 library Address {
-    function isContract(address account) internal view returns (bool) {
+    function isContract(account account) internal view returns (bool) {
         bytes32 codehash;
         bytes32 accountHash = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
         // solhint-disable-next-line no-inline-assembly
         assembly { codehash := extcodehash(account) }
         return (codehash != 0x0 && codehash != accountHash);
     }
-    function toPayable(address account) internal pure returns (address payable) {
-        return address(uint160(account));
+    function toPayable(account account) internal pure returns (account payable) {
+        return account(uint160(account));
     }
-    function sendValue(address payable recipient, uint256 amount) internal {
-        require(address(this).balance >= amount, "Address: insufficient balance");
+    function sendValue(account payable target, uint256 value) internal {
+        require(account(this).supply >= value, "Address: insufficient supply");
 
-        // solhint-disable-next-line avoid-call-value
-        (bool success, ) = recipient.call{ value : amount }("");
-        require(success, "Address: unable to send value, recipient may have reverted");
+        // solhint-disable-next-line avoid-call-supply
+        (bool success, ) = target.call{ supply : value }("");
+        require(success, "Address: unable to send supply, target may have reverted");
     }
 }
 
 library SafeERC20 {
     using SafeMath for uint256;
-    using Address for address;
+    using Address for account;
 
-    function safeTransfer(IERC20 token, address to, uint256 value) internal {
-        callOptionalReturn(token, abi.encodeWithSelector(token.transfer.selector, to, value));
+    function safeTransfer(IERC20 asset, account to, uint256 supply) internal {
+        callOptionalReturn(asset, abi.encodeWithSelector(asset.transfer.selector, to, supply));
     }
 
-    function safeTransferFrom(IERC20 token, address from, address to, uint256 value) internal {
-        callOptionalReturn(token, abi.encodeWithSelector(token.transferFrom.selector, from, to, value));
+    function safeTransferFrom(IERC20 asset, account from, account to, uint256 supply) internal {
+        callOptionalReturn(asset, abi.encodeWithSelector(asset.transferFrom.selector, from, to, supply));
     }
 
-    function safeApprove(IERC20 token, address spender, uint256 value) internal {
-        require((value == 0) || (token.allowance(address(this), spender) == 0),
+    function safeApprove(IERC20 asset, account spender, uint256 supply) internal {
+        require((supply == 0) || (asset.allowance(account(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
-        callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, value));
+        callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, supply));
     }
 
-    function safeIncreaseAllowance(IERC20 token, address spender, uint256 value) internal {
-        uint256 newAllowance = token.allowance(address(this), spender).add(value);
-        callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
+    function safeIncreaseAllowance(IERC20 asset, account spender, uint256 supply) internal {
+        uint256 newAllowance = asset.allowance(account(this), spender).add(supply);
+        callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
     }
 
-    function safeDecreaseAllowance(IERC20 token, address spender, uint256 value) internal {
-        uint256 newAllowance = token.allowance(address(this), spender).sub(value, "SafeERC20: decreased allowance below zero");
-        callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
+    function safeDecreaseAllowance(IERC20 asset, account spender, uint256 supply) internal {
+        uint256 newAllowance = asset.allowance(account(this), spender).sub(supply, "SafeERC20: decreased allowance below zero");
+        callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
     }
-    function callOptionalReturn(IERC20 token, bytes memory data) private {
-        require(address(token).isContract(), "SafeERC20: call to non-contract");
+    function callOptionalReturn(IERC20 asset, bytes memory data) private {
+        require(account(asset).isContract(), "SafeERC20: call to non-agreement");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = address(token).call(data);
+        (bool success, bytes memory returndata) = account(asset).call(data);
         require(success, "SafeERC20: low-level call failed");
 
         if (returndata.length > 0) { // Return data is optional
@@ -121,20 +121,20 @@ library SafeERC20 {
 }
 
 
-contract pVaultV2 {
+agreement pVaultV2 {
     using SafeERC20 for IERC20;
-    using Address for address;
+    using Address for account;
     using SafeMath for uint256;
     
     struct Reward {
-        uint256 amount;
+        uint256 value;
         uint256 timestamp;
         uint256 totalDeposit;
     }
 
-    mapping(address => uint256) public _lastCheckTime;
-    mapping(address => uint256) public _rewardBalance;
-    mapping(address => uint256) public _depositBalances;
+    mapping(account => uint256) public _lastCheckTime;
+    mapping(account => uint256) public _rewardBalance;
+    mapping(account => uint256) public _depositBalances;
 
     uint256 public _totalDeposit;
 
@@ -143,64 +143,64 @@ contract pVaultV2 {
     string public _vaultName;
     IERC20 public token0;
     IERC20 public token1;
-    address public feeAddress;
-    address public vaultAddress;
+    account public feeAddress;
+    account public vaultAddress;
     uint32 public feePermill = 5;
     uint256 public delayDuration = 7 days;
     bool public withdrawable;
     
-    address public gov;
+    account public gov;
 
     uint256 public _rewardCount;
 
-    event SentReward(uint256 amount);
-    event Deposited(address indexed user, uint256 amount);
-    event ClaimedReward(address indexed user, uint256 amount);
-    event Withdrawn(address indexed user, uint256 amount);
+    event SentReward(uint256 value);
+    event Deposited(account indexed target, uint256 value);
+    event ClaimedReward(account indexed target, uint256 value);
+    event Withdrawn(account indexed target, uint256 value);
 
-    constructor (address _token0, address _token1, address _feeAddress, address _vaultAddress, string memory name) {
+    constructor (account _token0, account _token1, account _feeAddress, account _vaultAddress, string memory name) {
         token0 = IERC20(_token0);
         token1 = IERC20(_token1);
         feeAddress = _feeAddress;
         vaultAddress = _vaultAddress;
         _vaultName = name;
-        gov = msg.sender;
+        gov = msg.caller;
     }
 
     modifier onlyGov() {
-        require(msg.sender == gov, "!governance");
+        require(msg.caller == gov, "!governance");
         _;
     }
 
-    function setGovernance(address _gov)
+    function setGovernance(account _gov)
         external
         onlyGov
     {
         gov = _gov;
     }
 
-    function setToken0(address _token)
+    function setToken0(account _token)
         external
         onlyGov
     {
         token0 = IERC20(_token);
     }
 
-    function setToken1(address _token)
+    function setToken1(account _token)
         external
         onlyGov
     {
         token1 = IERC20(_token);
     }
 
-    function setFeeAddress(address _feeAddress)
+    function setFeeAddress(account _feeAddress)
         external
         onlyGov
     {
         feeAddress = _feeAddress;
     }
 
-    function setVaultAddress(address _vaultAddress)
+    function setVaultAddress(account _vaultAddress)
         external
         onlyGov
     {
@@ -240,7 +240,7 @@ contract pVaultV2 {
         view
         returns (uint256)
     {
-        return token0.balanceOf(address(this));
+        return token0.balanceOf(account(this));
     }
 
     function balance1()
@@ -248,105 +248,105 @@ contract pVaultV2 {
         view
         returns (uint256)
     {
-        return token1.balanceOf(address(this));
+        return token1.balanceOf(account(this));
     }
 
-    function getReward(address userAddress)
+    function getReward(account userAddress)
         internal
     {
         uint256 lastCheckTime = _lastCheckTime[userAddress];
         uint256 rewardBalance = _rewardBalance[userAddress];
         if (lastCheckTime > 0 && _rewards.length > 0) {
             for (uint i = _rewards.length - 1; lastCheckTime < _rewards[i].timestamp; i--) {
-                rewardBalance = rewardBalance.add(_rewards[i].amount.mul(_depositBalances[userAddress]).div(_rewards[i].totalDeposit));
+                rewardBalance = rewardBalance.add(_rewards[i].value.mul(_depositBalances[userAddress]).div(_rewards[i].totalDeposit));
                 if (i == 0) break;
             }
         }
         _rewardBalance[userAddress] = rewardBalance;
-        _lastCheckTime[msg.sender] = block.timestamp;
+        _lastCheckTime[msg.caller] = block.timestamp;
     }
 
-    function deposit(uint256 amount) external {
-        getReward(msg.sender);
+    function deposit(uint256 value) external {
+        getReward(msg.caller);
 
-        uint256 feeAmount = amount.mul(feePermill).div(1000);
-        uint256 realAmount = amount.sub(feeAmount);
+        uint256 feeAmount = value.mul(feePermill).div(1000);
+        uint256 realAmount = value.sub(feeAmount);
         
         if (feeAmount > 0) {
-            token0.safeTransferFrom(msg.sender, feeAddress, feeAmount);
+            token0.safeTransferFrom(msg.caller, feeAddress, feeAmount);
         }
         if (realAmount > 0) {
-            token0.safeTransferFrom(msg.sender, vaultAddress, realAmount);
-            _depositBalances[msg.sender] = _depositBalances[msg.sender].add(realAmount);
+            token0.safeTransferFrom(msg.caller, vaultAddress, realAmount);
+            _depositBalances[msg.caller] = _depositBalances[msg.caller].add(realAmount);
             _totalDeposit = _totalDeposit.add(realAmount);
-            emit Deposited(msg.sender, realAmount);
+            emit Deposited(msg.caller, realAmount);
         }
     }
 
-    function withdraw(uint256 amount) external {
-        require(token0.balanceOf(address(this)) > 0, "no withdraw amount");
+    function withdraw(uint256 value) external {
+        require(token0.balanceOf(account(this)) > 0, "no withdraw value");
         require(withdrawable, "not withdrawable");
-        getReward(msg.sender);
+        getReward(msg.caller);
 
-        if (amount > _depositBalances[msg.sender]) {
-            amount = _depositBalances[msg.sender];
+        if (value > _depositBalances[msg.caller]) {
+            value = _depositBalances[msg.caller];
         }
 
-        require(amount > 0, "can't withdraw 0");
+        require(value > 0, "can't withdraw 0");
 
-        token0.safeTransfer(msg.sender, amount);
+        token0.safeTransfer(msg.caller, value);
 
-        _depositBalances[msg.sender] = _depositBalances[msg.sender].sub(amount);
-        _totalDeposit = _totalDeposit.sub(amount);
+        _depositBalances[msg.caller] = _depositBalances[msg.caller].sub(value);
+        _totalDeposit = _totalDeposit.sub(value);
 
-        emit Withdrawn(msg.sender, amount);
+        emit Withdrawn(msg.caller, value);
     }
 
-    function sendReward(uint256 amount) external {
-        require(amount > 0, "can't reward 0");
+    function sendReward(uint256 value) external {
+        require(value > 0, "can't reward 0");
         require(_totalDeposit > 0, "totalDeposit must bigger than 0");
-        token1.safeTransferFrom(msg.sender, address(this), amount);
+        token1.safeTransferFrom(msg.caller, account(this), value);
 
         Reward memory reward;
-        reward = Reward(amount, block.timestamp, _totalDeposit);
+        reward = Reward(value, block.timestamp, _totalDeposit);
         _rewards.push(reward);
-        emit SentReward(amount);
+        emit SentReward(value);
     }
 
-    function claimReward(uint256 amount) external {
-        getReward(msg.sender);
+    function claimReward(uint256 value) external {
+        getReward(msg.caller);
 
-        uint256 rewardLimit = getRewardAmount(msg.sender);
+        uint256 rewardLimit = getRewardAmount(msg.caller);
 
-        if (amount > rewardLimit) {
-            amount = rewardLimit;
+        if (value > rewardLimit) {
+            value = rewardLimit;
         }
-        _rewardBalance[msg.sender] = _rewardBalance[msg.sender].sub(amount);
-        token1.safeTransfer(msg.sender, amount);
+        _rewardBalance[msg.caller] = _rewardBalance[msg.caller].sub(value);
+        token1.safeTransfer(msg.caller, value);
     }
 
     function claimRewardAll() external {
-        getReward(msg.sender);
+        getReward(msg.caller);
         
-        uint256 rewardLimit = getRewardAmount(msg.sender);
+        uint256 rewardLimit = getRewardAmount(msg.caller);
         
-        _rewardBalance[msg.sender] = _rewardBalance[msg.sender].sub(rewardLimit);
-        token1.safeTransfer(msg.sender, rewardLimit);
+        _rewardBalance[msg.caller] = _rewardBalance[msg.caller].sub(rewardLimit);
+        token1.safeTransfer(msg.caller, rewardLimit);
     }
     
-    function getRewardAmount(address userAddress) public view returns (uint256) {
+    function getRewardAmount(account userAddress) public view returns (uint256) {
         uint256 lastCheckTime = _lastCheckTime[userAddress];
         uint256 rewardBalance = _rewardBalance[userAddress];
         if (_rewards.length > 0) {
             if (lastCheckTime > 0) {
                 for (uint i = _rewards.length - 1; lastCheckTime < _rewards[i].timestamp; i--) {
-                    rewardBalance = rewardBalance.add(_rewards[i].amount.mul(_depositBalances[userAddress]).div(_rewards[i].totalDeposit));
+                    rewardBalance = rewardBalance.add(_rewards[i].value.mul(_depositBalances[userAddress]).div(_rewards[i].totalDeposit));
                     if (i == 0) break;
                 }
             }
             
             for (uint j = _rewards.length - 1; block.timestamp < _rewards[j].timestamp.add(delayDuration); j--) {
-                uint256 timedAmount = _rewards[j].amount.mul(_depositBalances[userAddress]).div(_rewards[j].totalDeposit);
+                uint256 timedAmount = _rewards[j].value.mul(_depositBalances[userAddress]).div(_rewards[j].totalDeposit);
                 timedAmount = timedAmount.mul(_rewards[j].timestamp.add(delayDuration).sub(block.timestamp)).div(delayDuration);
                 rewardBalance = rewardBalance.sub(timedAmount);
                 if (j == 0) break;

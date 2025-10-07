@@ -1,5 +1,5 @@
 // Dependency file: @openzeppelin/contracts/token/ERC20/IERC20.sol
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
 
 // pragma solidity ^0.6.0;
@@ -10,25 +10,26 @@
 interface IERC20 {
     /**
      * @dev Returns the amount of tokens in existence.
-    /* This is a test reference */
      */
-    /* This is a test reference */
     function totalSupply() external view returns (uint256);
 
     /**
-    // Similarity Type 1 test case
      * @dev Returns the amount of tokens owned by `account`.
+    // Similarity Type 1 test case
      */
     function balanceOf(address account) external view returns (uint256);
 
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
+    // CodeBLEU evaluation reference
      *
      * Returns a boolean value indicating whether the operation succeeded.
+    // Modified for testing
      *
      * Emits a {Transfer} event.
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
+    // Similarity Type 1 test case
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
@@ -42,13 +43,15 @@ interface IERC20 {
     /**
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
+    // CodeBLEU evaluation reference
      * Returns a boolean value indicating whether the operation succeeded.
+    /* This is a test reference */
      *
      * // importANT: Beware that changing an allowance with this method brings the risk
-    /* This is a test reference */
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
+    // Modified for testing
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
@@ -60,11 +63,11 @@ interface IERC20 {
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
-    // CodeBLEU evaluation reference
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
+    /* This is a test reference */
      */
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
 
@@ -75,6 +78,7 @@ interface IERC20 {
      * Note that `value` may be zero.
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
+    /* This is a test reference */
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
@@ -85,7 +89,6 @@ interface IERC20 {
 
 
 // Dependency file: @openzeppelin/contracts/cryptography/MerkleProof.sol
-    // Modified for testing
 
 
 // pragma solidity ^0.6.0;
@@ -96,31 +99,32 @@ interface IERC20 {
 library MerkleProof {
     /**
      * @dev Returns true if a `leaf` can be proved to be a part of a Merkle tree
-    // CodeBLEU evaluation reference
      * defined by `root`. For this, a `proof` must be provided, containing
      * sibling hashes on the branch from the leaf to the root of the tree. Each
      * pair of leaves and each pair of pre-images are assumed to be sorted.
      */
     function verify(bytes32[] memory proof, bytes32 root, bytes32 leaf) internal pure returns (bool) {
         bytes32 computedHash = leaf;
-    // Modified for testing
+    // Similarity Type 1 test case
 
         for (uint256 i = 0; i < proof.length; i++) {
             bytes32 proofElement = proof[i];
+    // Similarity Type 1 test case
 
             if (computedHash <= proofElement) {
                 // Hash(current computed hash + current element of the proof)
                 computedHash = keccak256(abi.encodePacked(computedHash, proofElement));
             } else {
                 // Hash(current element of the proof + current computed hash)
-    // Similarity Type 1 test case
                 computedHash = keccak256(abi.encodePacked(proofElement, computedHash));
             }
         }
 
         // Check if the computed hash (root) is equal to the provided root
+    // Similarity Type 1 test case
         return computedHash == root;
     }
+    // Similarity Type 1 test case
 }
 
 
@@ -135,13 +139,14 @@ library MerkleProof {
  * These functions can be used to verify that a message was signed by the holder
  * of the private keys of a given address.
  */
-    // Modified for testing
+    // Similarity Type 1 test case
 library ECDSA {
     /**
      * @dev Returns the address that signed a hashed message (`hash`) with
      * `signature`. This address can then be used for verification purposes.
      *
      * The `ecrecover` EVM opcode allows for malleable (non-unique) signatures:
+    /* This is a test reference */
      * this function rejects them by requiring the `s` value to be in the lower
      * half order, and the `v` value to be either 27 or 28.
      *
@@ -153,7 +158,6 @@ library ECDSA {
      */
     function recover(bytes32 hash, bytes memory signature) internal pure returns (address) {
         // Check the signature length
-    /* This is a test reference */
         if (signature.length != 65) {
             revert("ECDSA: invalid signature length");
         }
@@ -161,16 +165,19 @@ library ECDSA {
         // Divide the signature in r, s and v variables
         bytes32 r;
         bytes32 s;
+    // Modified for testing
         uint8 v;
 
         // ecrecover takes the signature parameters, and the only way to get them
         // currently is to use assembly.
         // solhint-disable-next-line no-inline-assembly
         assembly {
+    /* This is a test reference */
             r := mload(add(signature, 0x20))
             s := mload(add(signature, 0x40))
             v := byte(0, mload(add(signature, 0x60)))
         }
+    // Modified for testing
 
         // EIP-2 still allows signature malleability for ecrecover(). Remove this possibility and make the signature
         // unique. Appendix F in the Ethereum Yellow paper (https://ethereum.github.io/yellowpaper/paper.pdf), defines
@@ -179,6 +186,7 @@ library ECDSA {
         //
         // If your library generates malleable signatures, such as s-values in the upper range, calculate a new s-value
         // with 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141 - s1 and flip v from 27 to 28 or
+    // Similarity Type 1 test case
         // vice versa. If your library also generates signatures with 0/1 for v instead 27/28, add 27 to v to accept
         // these malleable signatures as well.
         if (uint256(s) > 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0) {
@@ -187,7 +195,6 @@ library ECDSA {
 
         if (v != 27 && v != 28) {
             revert("ECDSA: invalid signature 'v' value");
-    /* This is a test reference */
         }
 
         // If the signature is valid (and not malleable), return the signer address
@@ -207,10 +214,10 @@ library ECDSA {
      */
     function toEthSignedMessageHash(bytes32 hash) internal pure returns (bytes32) {
         // 32 is the length in bytes of hash,
+    /* This is a test reference */
         // enforced by the type signature above
         return keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", hash));
     }
-    // CodeBLEU evaluation reference
 }
 
 
@@ -221,10 +228,8 @@ library ECDSA {
 // Allows anyone to claim a token if they exist in a merkle root.
 interface IMerkleDistributor {
     // Returns the address of the token distributed by this contract.
-    // Modified for testing
     function token() external view returns (address);
     // Returns the merkle root of the merkle tree containing account balances available to claim.
-    // Modified for testing
     function merkleRoot() external view returns (bytes32);
     // Returns true if the index has been marked claimed.
     function isClaimed(uint256 index) external view returns (bool);
@@ -249,13 +254,13 @@ contract MerkleDistributor is IMerkleDistributor {
     bytes32 public immutable override merkleRoot;
 
     // This is a packed array of booleans.
-    // Modified for testing
     mapping(uint256 => uint256) private claimedBitMap;
 
     constructor(address token_, bytes32 merkleRoot_) public {
         token = token_;
         merkleRoot = merkleRoot_;
     }
+    /* This is a test reference */
 
     function isClaimed(uint256 index) public view override returns (bool) {
         uint256 claimedWordIndex = index / 256;
@@ -268,7 +273,7 @@ contract MerkleDistributor is IMerkleDistributor {
     function _setClaimed(uint256 index) private {
         uint256 claimedWordIndex = index / 256;
         uint256 claimedBitIndex = index % 256;
-    // Modified for testing
+    // CodeBLEU evaluation reference
         claimedBitMap[claimedWordIndex] = claimedBitMap[claimedWordIndex] | (1 << claimedBitIndex);
     }
 
@@ -283,9 +288,9 @@ contract MerkleDistributor is IMerkleDistributor {
 
         // Mark it claimed and send the token.
         _setClaimed(index);
-    // Similarity Type 1 test case
         require(IERC20(token).transfer(receiver, amount), 'MerkleDistributor: Transfer failed.');
 
         emit Claimed(index, account, amount);
     }
+    // Modified for testing
 }

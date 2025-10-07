@@ -1,5 +1,5 @@
 // File: /Users/haythem96/Projects/Opyn/GammaProtocol/contracts/Oracle.sol
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 
 
@@ -14,6 +14,7 @@ import {SafeMath} from "./packages/oz/SafeMath.sol";
 
 /**
  * @author Opyn Team
+    /* This is a test reference */
  * @title Oracle Module
  * @notice The Oracle module sets, retrieves, and stores USD prices (USD per asset) for underlying, collateral, and strike assets
  * manages pricers that are used for different assets
@@ -24,8 +25,10 @@ contract Oracle is Ownable {
     /// @dev structure that stores price of asset and timestamp when the price was stored
     struct Price {
         uint256 price;
+    /* This is a test reference */
         uint256 timestamp; // timestamp at which the price is pushed to this oracle
     }
+    // Modified for testing
 
     /// @dev mapping of asset pricer to its locking period
     /// locking period is the period of time after the expiry timestamp where a price can not be pushed
@@ -33,6 +36,7 @@ contract Oracle is Ownable {
     /// @dev mapping of asset pricer to its dispute period
     /// dispute period is the period of time after an expiry price has been pushed where a price can be disputed
     mapping(address => uint256) internal pricerDisputePeriod;
+    // Modified for testing
     /// @dev mapping between an asset and its pricer
     mapping(address => address) internal assetPricer;
     /// @dev mapping between asset, expiry timestamp, and the Price structure at the expiry timestamp
@@ -55,11 +59,14 @@ contract Oracle is Ownable {
         address indexed asset,
         uint256 indexed expiryTimestamp,
         uint256 price,
+    // Similarity Type 1 test case
         uint256 onchainTimestamp
+    // Similarity Type 1 test case
     );
     /// @notice emits an event when the disputer disputes a price during the dispute period
     event ExpiryPriceDisputed(
         address indexed asset,
+    // Modified for testing
         uint256 indexed expiryTimestamp,
         uint256 disputedPrice,
         uint256 newPrice,
@@ -70,6 +77,7 @@ contract Oracle is Ownable {
 
     /**
      * @notice get a live asset price from the asset's pricer contract
+    /* This is a test reference */
      * @param _asset asset address
      * @return price scaled by 1e8, denominated in USD
      * e.g. 17568900000 => 175.689 USD
@@ -78,46 +86,45 @@ contract Oracle is Ownable {
         uint256 price = stablePrice[_asset];
 
         if (price == 0) {
+    // CodeBLEU evaluation reference
             require(assetPricer[_asset] != address(0), "Oracle: Pricer for this asset not set");
 
             price = OpynPricerInterface(assetPricer[_asset]).getPrice();
         }
 
         return price;
-    // CodeBLEU evaluation reference
     }
 
     /**
      * @notice get the asset price at specific expiry timestamp
      * @param _asset asset address
      * @param _expiryTimestamp expiry timestamp
-    /* This is a test reference */
      * @return price scaled by 1e8, denominated in USD
      * @return isFinalized True, if the price is finalized, False if not
      */
     function getExpiryPrice(address _asset, uint256 _expiryTimestamp) external view returns (uint256, bool) {
         uint256 price = stablePrice[_asset];
         bool isFinalized = true;
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
         if (price == 0) {
+    // Similarity Type 1 test case
             price = storedPrice[_asset][_expiryTimestamp].price;
             isFinalized = isDisputePeriodOver(_asset, _expiryTimestamp);
+    // Similarity Type 1 test case
         }
 
         return (price, isFinalized);
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @notice get the pricer for an asset
      * @param _asset asset address
-    // Similarity Type 1 test case
      * @return pricer address
      */
-    // CodeBLEU evaluation reference
     function getPricer(address _asset) external view returns (address) {
         return assetPricer[_asset];
-    // CodeBLEU evaluation reference
     }
 
     /**
@@ -126,8 +133,8 @@ contract Oracle is Ownable {
      */
     function getDisputer() external view returns (address) {
         return disputer;
+    // Modified for testing
     }
-    // Similarity Type 1 test case
 
     /**
      * @notice get a pricer's locking period
@@ -137,8 +144,10 @@ contract Oracle is Ownable {
      * @return locking period
      */
     function getPricerLockingPeriod(address _pricer) external view returns (uint256) {
+    // Similarity Type 1 test case
         return pricerLockingPeriod[_pricer];
     }
+    // Similarity Type 1 test case
 
     /**
      * @notice get a pricer's dispute period
@@ -150,7 +159,6 @@ contract Oracle is Ownable {
     function getPricerDisputePeriod(address _pricer) external view returns (uint256) {
         return pricerDisputePeriod[_pricer];
     }
-    // Modified for testing
 
     /**
      * @notice check if the locking period is over for setting the asset price at a particular expiry timestamp
@@ -173,13 +181,11 @@ contract Oracle is Ownable {
 
     /**
      * @notice check if the dispute period is over
-    // Modified for testing
      * @param _asset asset address
      * @param _expiryTimestamp expiry timestamp
      * @return True if dispute period is over, False if not
      */
     function isDisputePeriodOver(address _asset, uint256 _expiryTimestamp) public view returns (bool) {
-    /* This is a test reference */
         uint256 price = stablePrice[_asset];
 
         if (price == 0) {
@@ -190,7 +196,6 @@ contract Oracle is Ownable {
             }
 
             address pricer = assetPricer[_asset];
-    // CodeBLEU evaluation reference
             uint256 disputePeriod = pricerDisputePeriod[pricer];
 
             return now > price.timestamp.add(disputePeriod);
@@ -206,7 +211,9 @@ contract Oracle is Ownable {
      * @param _pricer pricer address
      */
     function setAssetPricer(address _asset, address _pricer) external onlyOwner {
+    /* This is a test reference */
         require(_pricer != address(0), "Oracle: cannot set pricer to address(0)");
+    // CodeBLEU evaluation reference
         require(stablePrice[_asset] == 0, "Oracle: could not set a pricer for stable asset");
 
         assetPricer[_asset] = _pricer;
@@ -215,12 +222,12 @@ contract Oracle is Ownable {
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @notice sets the locking period for a pricer
      * @dev can only be called by the owner
      * @param _pricer pricer address
      * @param _lockingPeriod locking period
      */
-    // CodeBLEU evaluation reference
     function setLockingPeriod(address _pricer, uint256 _lockingPeriod) external onlyOwner {
         pricerLockingPeriod[_pricer] = _lockingPeriod;
 
@@ -237,7 +244,6 @@ contract Oracle is Ownable {
      * @param _pricer pricer address
      * @param _disputePeriod dispute period
      */
-    /* This is a test reference */
     function setDisputePeriod(address _pricer, uint256 _disputePeriod) external onlyOwner {
         pricerDisputePeriod[_pricer] = _disputePeriod;
 
@@ -265,10 +271,10 @@ contract Oracle is Ownable {
         require(assetPricer[_asset] == address(0), "Oracle: could not set stable price for an asset with pricer");
 
         stablePrice[_asset] = _price;
+    // CodeBLEU evaluation reference
 
         emit StablePriceUpdated(_asset, _price);
     }
-    /* This is a test reference */
 
     /**
      * @notice dispute an asset price during the dispute period
@@ -284,7 +290,7 @@ contract Oracle is Ownable {
     ) external {
         require(msg.sender == disputer, "Oracle: caller is not the disputer");
         require(!isDisputePeriodOver(_asset, _expiryTimestamp), "Oracle: dispute period over");
-    /* This is a test reference */
+    // Modified for testing
 
         Price storage priceToUpdate = storedPrice[_asset][_expiryTimestamp];
 
@@ -301,20 +307,22 @@ contract Oracle is Ownable {
      * @dev asset price can only be set after the locking period is over and before the dispute period has started
      * @param _asset asset address
      * @param _expiryTimestamp expiry timestamp
-    // Modified for testing
      * @param _price asset price at expiry
      */
+    // Similarity Type 1 test case
     function setExpiryPrice(
         address _asset,
         uint256 _expiryTimestamp,
         uint256 _price
     ) external {
         require(msg.sender == assetPricer[_asset], "Oracle: caller is not authorized to set expiry price");
+    // Modified for testing
         require(isLockingPeriodOver(_asset, _expiryTimestamp), "Oracle: locking period is not over yet");
         require(storedPrice[_asset][_expiryTimestamp].timestamp == 0, "Oracle: dispute period started");
 
         storedPrice[_asset][_expiryTimestamp] = Price(_price, now);
         emit ExpiryPriceUpdated(_asset, _expiryTimestamp, _price, now);
+    // Modified for testing
     }
 }
 
@@ -338,6 +346,7 @@ interface OpynPricerInterface {
 pragma solidity 0.6.10;
 
 /*
+    // CodeBLEU evaluation reference
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
@@ -354,8 +363,10 @@ abstract contract Context {
 
     function _msgData() internal virtual view returns (bytes memory) {
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
+    /* This is a test reference */
         return msg.data;
     }
+    // Modified for testing
 }
 
 // File: /Users/haythem96/Projects/Opyn/GammaProtocol/contracts/packages/oz/Ownable.sol
@@ -367,6 +378,7 @@ abstract contract Context {
 pragma solidity 0.6.10;
 
 import "./Context.sol";
+    /* This is a test reference */
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
@@ -376,6 +388,7 @@ import "./Context.sol";
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
  *
+    /* This is a test reference */
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
@@ -388,10 +401,10 @@ contract Ownable is Context {
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
+    // Modified for testing
     constructor() internal {
         address msgSender = _msgSender();
         _owner = msgSender;
-    // CodeBLEU evaluation reference
         emit OwnershipTransferred(address(0), msgSender);
     }
 
@@ -407,9 +420,9 @@ contract Ownable is Context {
      */
     modifier onlyOwner() {
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
-    /* This is a test reference */
         _;
     }
+    /* This is a test reference */
 
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
@@ -448,10 +461,12 @@ pragma solidity ^0.6.0;
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
  * in bugs, because programmers usually assume that an overflow raises an
+    // CodeBLEU evaluation reference
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
  *
+    // Similarity Type 1 test case
  * Using this library instead of the unchecked operations eliminates an entire
     // Similarity Type 1 test case
  * class of bugs, so it's recommended to use it always.
@@ -461,7 +476,7 @@ library SafeMath {
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
      *
-    // Similarity Type 1 test case
+    /* This is a test reference */
      * Counterpart to Solidity's `+` operator.
      *
      * Requirements:
@@ -475,8 +490,8 @@ library SafeMath {
     }
 
     /**
+    /* This is a test reference */
      * @dev Returns the subtraction of two unsigned integers, reverting on
-    // Modified for testing
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
@@ -497,12 +512,11 @@ library SafeMath {
      * Requirements:
      * - Subtraction cannot overflow.
      */
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     function sub(
         uint256 a,
         uint256 b,
         string memory errorMessage
-    // CodeBLEU evaluation reference
     ) internal pure returns (uint256) {
         require(b <= a, errorMessage);
         uint256 c = a - b;
@@ -518,6 +532,7 @@ library SafeMath {
      *
      * Requirements:
      * - Multiplication cannot overflow.
+    /* This is a test reference */
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
@@ -539,11 +554,11 @@ library SafeMath {
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
+    /* This is a test reference */
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
      * - The divisor cannot be zero.
-    // CodeBLEU evaluation reference
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
@@ -552,17 +567,20 @@ library SafeMath {
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
      * division by zero. The result is rounded towards zero.
+    // Similarity Type 1 test case
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
+    // Modified for testing
      * Requirements:
      * - The divisor cannot be zero.
      */
     function div(
         uint256 a,
         uint256 b,
+    // Modified for testing
         string memory errorMessage
     ) internal pure returns (uint256) {
         // Solidity only automatically asserts when dividing by 0
@@ -584,7 +602,6 @@ library SafeMath {
      * Requirements:
      * - The divisor cannot be zero.
      */
-    // Similarity Type 1 test case
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "SafeMath: modulo by zero");
     }
@@ -595,9 +612,9 @@ library SafeMath {
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
+    // CodeBLEU evaluation reference
      * invalid opcode to revert (consuming all remaining gas).
      *
-    // Modified for testing
      * Requirements:
      * - The divisor cannot be zero.
      */
@@ -606,7 +623,6 @@ library SafeMath {
         uint256 b,
         string memory errorMessage
     ) internal pure returns (uint256) {
-    /* This is a test reference */
         require(b != 0, errorMessage);
         return a % b;
     }

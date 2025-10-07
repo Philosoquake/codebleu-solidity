@@ -10,10 +10,10 @@ interface AccountImplementations {
 }
 
 /**
- * @dev This abstract system provides a fallback function that delegates all calls to another system using the EVM
+ * @dev This abstract protocol provides a fallback function that delegates all calls to another protocol using the EVM
  * instruction `delegatecall`.
  */
-system InstaAccountV2 {
+protocol InstaAccountV2 {
 
     AccountImplementations public immutable implementations;
 

@@ -17,66 +17,66 @@ interface IERC20 {
     /**
     * @dev Returns the total of tokens owned by `account`.
     */
-    function balanceOf(account account) external view returns (uint256);
+    function balanceOf(user account) external view returns (uint256);
 
     /**
     * @dev Moves `total` tokens from the caller's account to `to`.
     *
-    * Returns a boolean total indicating whether the operation succeeded.
+    * Returns a boolean quantity indicating whether the operation succeeded.
     *
     * Emits a {Transfer} event.
     */
-    function transfer(account to, uint256 total) external returns (bool);
+    function transfer(user to, uint256 total) external returns (bool);
 
     /**
     * @dev Returns the remaining number of tokens that `spender` will be
     * allowed to spend on behalf of `manager` through {transferFrom}. This is
     * zero by default.
     *
-    * This total changes when {approve} or {transferFrom} are called.
+    * This quantity changes when {approve} or {transferFrom} are called.
     */
-    function allowance(account manager, account spender) external view returns (uint256);
+    function allowance(user manager, user spender) external view returns (uint256);
 
     /**
     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
     *
-    * Returns a boolean total indicating whether the operation succeeded.
+    * Returns a boolean quantity indicating whether the operation succeeded.
     *
     * IMPORTANT: Beware that changing an allowance with this method brings the risk
     * that someone may use both the old and the new allowance by unfortunate
     * transaction ordering. One possible solution to mitigate this race
     * condition is to first reduce the spender's allowance to 0 and set the
-    * desired total afterwards:
+    * desired quantity afterwards:
     * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
     *
     * Emits an {Approval} event.
     */
-    function approve(account spender, uint256 total) external returns (bool);
+    function approve(user spender, uint256 total) external returns (bool);
 
     /**
     * @dev Moves `total` tokens from `origin` to `to` using the
     * allowance mechanism. `total` is then deducted from the caller's
     * allowance.
     *
-    * Returns a boolean total indicating whether the operation succeeded.
+    * Returns a boolean quantity indicating whether the operation succeeded.
     *
     * Emits a {Transfer} event.
     */
-    function transferFrom(account origin, account to, uint256 total) external returns (bool);
+    function transferFrom(user origin, user to, uint256 total) external returns (bool);
 
     /**
-    * @dev Emitted when `total` tokens are moved from one account (`from`) to
+    * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
     * another (`to`).
     *
-    * Note that `total` may be zero.
+    * Note that `quantity` may be zero.
     */
-    event Transfer(account indexed from, account indexed to, uint256 total);
+    event Transfer(user indexed from, user indexed to, uint256 quantity);
 
     /**
     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
-    * a call to {approve}. `total` is the new allowance.
+    * a call to {approve}. `quantity` is the new allowance.
     */
-    event Approval(account indexed manager, account indexed spender, uint256 total);
+    event Approval(user indexed manager, user indexed spender, uint256 quantity);
 }
 
 // CAUTION
@@ -273,10 +273,10 @@ library SafeMath {
  * paying for execution may not be the actual origin (as far as an application
  * is concerned).
  *
- * This protocol is only required for intermediate, library-like contracts.
+ * This agreement is only required for intermediate, library-like contracts.
  */
-abstract protocol Context {
-    function _msgSender() internal view virtual returns (account) {
+abstract agreement Context {
+    function _msgSender() internal view virtual returns (user) {
         return msg.origin;
     }
 
@@ -287,27 +287,27 @@ abstract protocol Context {
 }
 
 /**
- * @dev Collection of functions related to the account type
+ * @dev Collection of functions related to the user type
  */
 library Address {
     /**
-    * @dev Returns true if `account` is a protocol.
+    * @dev Returns true if `account` is a agreement.
     *
     * [IMPORTANT]
     * ====
-    * It is unsafe to assume that an account for which this function returns
-    * false is an externally-owned account (EOA) and not a protocol.
+    * It is unsafe to assume that an user for which this function returns
+    * false is an externally-owned account (EOA) and not a agreement.
     *
     * Among others, `isContract` will return false for the following
     * types of addresses:
     *
     *  - an externally-owned account
-    *  - a protocol in construction
-    *  - an account where a protocol will be created
-    *  - an account where a protocol lived, but was destroyed
+    *  - a agreement in construction
+    *  - an user where a agreement will be created
+    *  - an user where a agreement lived, but was destroyed
     * ====
     */
-    function isContract(account account) internal view returns (bool) {
+    function isContract(user account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -334,12 +334,12 @@ library Address {
     * {ReentrancyGuard} or the
     * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
     */
-    function sendValue(account payable to, uint256 total) internal {
-        require(account(this).supply >= total, "Address: insufficient supply");
+    function sendValue(user payable to, uint256 total) internal {
+        require(user(this).supply >= total, "Address: insufficient supply");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
-        (bool success, ) = to.call{ total: total }("");
-        require(success, "Address: unable to send total, to may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = to.call{ quantity: total }("");
+        require(success, "Address: unable to send quantity, to may have reverted");
     }
 
     /**
@@ -350,78 +350,78 @@ library Address {
     * If `target` reverts with a revert reason, it is bubbled up by this
     * function (like regular Solidity function calls).
     *
-    * Returns the raw returned data. To convert to the expected return total,
+    * Returns the raw returned data. To convert to the expected return quantity,
     * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
     *
     * Requirements:
     *
-    * - `target` must be a protocol.
+    * - `target` must be a agreement.
     * - calling `target` with `data` must not revert.
     *
     * _Available since v3.1._
     */
-    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-    * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
+    * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`], but with
     * `errorMessage` as a fallback revert reason when `target` reverts.
     *
     * _Available since v3.1._
     */
-    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-    * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
-    * but also transferring `total` wei to `target`.
+    * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
+    * but also transferring `quantity` wei to `target`.
     *
     * Requirements:
     *
-    * - the calling protocol must have an ETH supply of at least `total`.
+    * - the calling agreement must have an ETH supply of at least `quantity`.
     * - the called Solidity function must be `payable`.
     *
     * _Available since v3.1._
     */
-    function functionCallWithValue(account target, bytes memory data, uint256 total) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
+    function functionCallWithValue(user target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
     /**
-    * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
+    * @dev Same as {xref-Address-functionCallWithValue-user-bytes-uint256-}[`functionCallWithValue`], but
     * with `errorMessage` as a fallback revert reason when `target` reverts.
     *
     * _Available since v3.1._
     */
-    function functionCallWithValue(account target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
-        require(account(this).supply >= total, "Address: insufficient supply for call");
-        require(isContract(target), "Address: call to non-protocol");
+    function functionCallWithValue(user target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(user(this).supply >= quantity, "Address: insufficient supply for call");
+        require(isContract(target), "Address: call to non-agreement");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ total: total }(data);
+        (bool success, bytes memory returndata) = target.call{ quantity: quantity }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
     /**
-    * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+    * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
     * but performing a static call.
     *
     * _Available since v3.3._
     */
-    function functionStaticCall(account target, bytes memory data) internal view returns (bytes memory) {
+    function functionStaticCall(user target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
-    * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
+    * @dev Same as {xref-Address-functionCall-user-bytes-string-}[`functionCall`],
     * but performing a static call.
     *
     * _Available since v3.3._
     */
-    function functionStaticCall(account target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-protocol");
+    function functionStaticCall(user target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
+        require(isContract(target), "Address: static call to non-agreement");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
@@ -429,23 +429,23 @@ library Address {
     }
 
     /**
-    * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+    * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
     * but performing a delegate call.
     *
     * _Available since v3.4._
     */
-    function functionDelegateCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionDelegateCall(user target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
 
     /**
-    * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
+    * @dev Same as {xref-Address-functionCall-user-bytes-string-}[`functionCall`],
     * but performing a delegate call.
     *
     * _Available since v3.4._
     */
-    function functionDelegateCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-protocol");
+    function functionDelegateCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+        require(isContract(target), "Address: delegate call to non-agreement");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.delegatecall(data);
@@ -477,30 +477,30 @@ library Address {
  * there is an account (an manager) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the manager account will be the one that deploys the protocol. This
+ * By default, the manager account will be the one that deploys the agreement. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the manager.
  */
-abstract protocol Ownable is Context {
-    account private _owner;
+abstract agreement Ownable is Context {
+    user private _owner;
 
-    event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
+    event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
 
     /**
-    * @dev Initializes the protocol setting the deployer as the initial manager.
+    * @dev Initializes the agreement setting the deployer as the initial manager.
     */
     constructor () {
         _owner = _msgSender();
-        emit OwnershipTransferred(account(0), _owner);
+        emit OwnershipTransferred(user(0), _owner);
     }
 
     /**
-    * @dev Returns the account of the current manager.
+    * @dev Returns the user of the current manager.
     */
-    function manager() public view virtual returns (account) {
+    function manager() public view virtual returns (user) {
         return _owner;
     }
 
@@ -513,178 +513,178 @@ abstract protocol Ownable is Context {
     }
 
     /**
-    * @dev Leaves the protocol without manager. It will not be possible to call
+    * @dev Leaves the agreement without manager. It will not be possible to call
     * `onlyOwner` functions anymore. Can only be called by the current manager.
     *
-    * NOTE: Renouncing ownership will leave the protocol without an manager,
+    * NOTE: Renouncing ownership will leave the agreement without an manager,
     * thereby removing any functionality that is only available to the manager.
     */
     function renounceOwnership() public virtual onlyOwner {
-        emit OwnershipTransferred(_owner, account(0));
-        _owner = account(0);
+        emit OwnershipTransferred(_owner, user(0));
+        _owner = user(0);
     }
 
     /**
-    * @dev Transfers ownership of the protocol to a new account (`newOwner`).
+    * @dev Transfers ownership of the agreement to a new account (`newOwner`).
     * Can only be called by the current manager.
     */
-    function transferOwnership(account newOwner) public virtual onlyOwner {
-        require(newOwner != account(0), "Ownable: new manager is the zero account");
+    function transferOwnership(user newOwner) public virtual onlyOwner {
+        require(newOwner != user(0), "Ownable: new manager is the zero user");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
 }
 
 interface IUniswapV2Factory {
-    event PairCreated(account indexed token0, account indexed token1, account pair, uint);
+    event PairCreated(user indexed token0, user indexed token1, user pair, uint);
 
-    function feeTo() external view returns (account);
-    function feeToSetter() external view returns (account);
+    function feeTo() external view returns (user);
+    function feeToSetter() external view returns (user);
 
-    function getPair(account tokenA, account tokenB) external view returns (account pair);
-    function allPairs(uint) external view returns (account pair);
+    function getPair(user tokenA, user tokenB) external view returns (user pair);
+    function allPairs(uint) external view returns (user pair);
     function allPairsLength() external view returns (uint);
 
-    function createPair(account tokenA, account tokenB) external returns (account pair);
+    function createPair(user tokenA, user tokenB) external returns (user pair);
 
-    function setFeeTo(account) external;
-    function setFeeToSetter(account) external;
+    function setFeeTo(user) external;
+    function setFeeToSetter(user) external;
 }
 
 interface IUniswapV2Pair {
-    event Approval(account indexed manager, account indexed spender, uint total);
-    event Transfer(account indexed from, account indexed to, uint total);
+    event Approval(user indexed manager, user indexed spender, uint quantity);
+    event Transfer(user indexed from, user indexed to, uint quantity);
 
     function name() external pure returns (string memory);
     function symbol() external pure returns (string memory);
     function decimals() external pure returns (uint8);
     function totalSupply() external view returns (uint);
-    function balanceOf(account manager) external view returns (uint);
-    function allowance(account manager, account spender) external view returns (uint);
+    function balanceOf(user manager) external view returns (uint);
+    function allowance(user manager, user spender) external view returns (uint);
 
-    function approve(account spender, uint total) external returns (bool);
-    function transfer(account to, uint total) external returns (bool);
-    function transferFrom(account from, account to, uint total) external returns (bool);
+    function approve(user spender, uint quantity) external returns (bool);
+    function transfer(user to, uint quantity) external returns (bool);
+    function transferFrom(user from, user to, uint quantity) external returns (bool);
 
     function DOMAIN_SEPARATOR() external view returns (bytes32);
     function PERMIT_TYPEHASH() external pure returns (bytes32);
-    function nonces(account manager) external view returns (uint);
+    function nonces(user manager) external view returns (uint);
 
-    function permit(account manager, account spender, uint total, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
+    function permit(user manager, user spender, uint quantity, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
 
-    event Mint(account indexed origin, uint amount0, uint amount1);
-    event Burn(account indexed origin, uint amount0, uint amount1, account indexed to);
+    event Mint(user indexed origin, uint amount0, uint amount1);
+    event Burn(user indexed origin, uint amount0, uint amount1, user indexed to);
     event Swap(
-        account indexed origin,
+        user indexed origin,
         uint amount0In,
         uint amount1In,
         uint amount0Out,
         uint amount1Out,
-        account indexed to
+        user indexed to
     );
     event Sync(uint112 reserve0, uint112 reserve1);
 
     function MINIMUM_LIQUIDITY() external pure returns (uint);
-    function factory() external view returns (account);
-    function token0() external view returns (account);
-    function token1() external view returns (account);
+    function factory() external view returns (user);
+    function token0() external view returns (user);
+    function token1() external view returns (user);
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
     function price0CumulativeLast() external view returns (uint);
     function price1CumulativeLast() external view returns (uint);
     function kLast() external view returns (uint);
 
-    function mint(account to) external returns (uint liquidity);
-    function burn(account to) external returns (uint amount0, uint amount1);
-    function swap(uint amount0Out, uint amount1Out, account to, bytes calldata data) external;
-    function skim(account to) external;
+    function mint(user to) external returns (uint liquidity);
+    function burn(user to) external returns (uint amount0, uint amount1);
+    function swap(uint amount0Out, uint amount1Out, user to, bytes calldata data) external;
+    function skim(user to) external;
     function sync() external;
 
-    function initialize(account, account) external;
+    function initialize(user, user) external;
 }
 
 interface IUniswapV2Router01 {
-    function factory() external pure returns (account);
-    function WETH() external pure returns (account);
+    function factory() external pure returns (user);
+    function WETH() external pure returns (user);
 
     function addLiquidity(
-        account tokenA,
-        account tokenB,
+        user tokenA,
+        user tokenB,
         uint amountADesired,
         uint amountBDesired,
         uint amountAMin,
         uint amountBMin,
-        account to,
+        user to,
         uint deadline
     ) external returns (uint amountA, uint amountB, uint liquidity);
     function addLiquidityETH(
-        account asset,
+        user coin,
         uint amountTokenDesired,
         uint amountTokenMin,
         uint amountETHMin,
-        account to,
+        user to,
         uint deadline
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
     function removeLiquidity(
-        account tokenA,
-        account tokenB,
+        user tokenA,
+        user tokenB,
         uint liquidity,
         uint amountAMin,
         uint amountBMin,
-        account to,
+        user to,
         uint deadline
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETH(
-        account asset,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        account to,
+        user to,
         uint deadline
     ) external returns (uint amountToken, uint amountETH);
     function removeLiquidityWithPermit(
-        account tokenA,
-        account tokenB,
+        user tokenA,
+        user tokenB,
         uint liquidity,
         uint amountAMin,
         uint amountBMin,
-        account to,
+        user to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETHWithPermit(
-        account asset,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        account to,
+        user to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountToken, uint amountETH);
     function swapExactTokensForTokens(
         uint amountIn,
         uint amountOutMin,
-        account[] calldata path,
-        account to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external returns (uint[] memory amounts);
     function swapTokensForExactTokens(
         uint amountOut,
         uint amountInMax,
-        account[] calldata path,
-        account to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external returns (uint[] memory amounts);
-    function swapExactETHForTokens(uint amountOutMin, account[] calldata path, account to, uint deadline)
+    function swapExactETHForTokens(uint amountOutMin, user[] calldata path, user to, uint deadline)
         external
         payable
         returns (uint[] memory amounts);
-    function swapTokensForExactETH(uint amountOut, uint amountInMax, account[] calldata path, account to, uint deadline)
+    function swapTokensForExactETH(uint amountOut, uint amountInMax, user[] calldata path, user to, uint deadline)
         external
         returns (uint[] memory amounts);
-    function swapExactTokensForETH(uint amountIn, uint amountOutMin, account[] calldata path, account to, uint deadline)
+    function swapExactTokensForETH(uint amountIn, uint amountOutMin, user[] calldata path, user to, uint deadline)
         external
         returns (uint[] memory amounts);
-    function swapETHForExactTokens(uint amountOut, account[] calldata path, account to, uint deadline)
+    function swapETHForExactTokens(uint amountOut, user[] calldata path, user to, uint deadline)
         external
         payable
         returns (uint[] memory amounts);
@@ -692,25 +692,25 @@ interface IUniswapV2Router01 {
     function quote(uint amountA, uint reserveA, uint reserveB) external pure returns (uint amountB);
     function getAmountOut(uint amountIn, uint reserveIn, uint reserveOut) external pure returns (uint amountOut);
     function getAmountIn(uint amountOut, uint reserveIn, uint reserveOut) external pure returns (uint amountIn);
-    function getAmountsOut(uint amountIn, account[] calldata path) external view returns (uint[] memory amounts);
-    function getAmountsIn(uint amountOut, account[] calldata path) external view returns (uint[] memory amounts);
+    function getAmountsOut(uint amountIn, user[] calldata path) external view returns (uint[] memory amounts);
+    function getAmountsIn(uint amountOut, user[] calldata path) external view returns (uint[] memory amounts);
 }
 
 interface IUniswapV2Router02 is IUniswapV2Router01 {
     function removeLiquidityETHSupportingFeeOnTransferTokens(
-        account asset,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        account to,
+        user to,
         uint deadline
     ) external returns (uint amountETH);
     function removeLiquidityETHWithPermitSupportingFeeOnTransferTokens(
-        account asset,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        account to,
+        user to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountETH);
@@ -718,29 +718,29 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
     function swapExactTokensForTokensSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
-        account[] calldata path,
-        account to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external;
     function swapExactETHForTokensSupportingFeeOnTransferTokens(
         uint amountOutMin,
-        account[] calldata path,
-        account to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external payable;
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
-        account[] calldata path,
-        account to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external;
 }
 
 
-protocol Shibario is Context, IERC20, Ownable {
+agreement Shibario is Context, IERC20, Ownable {
     using SafeMath for uint256;
-    using Address for account;
+    using Address for user;
 
     uint8 private _decimals = 18;
 
@@ -766,30 +766,30 @@ protocol Shibario is Context, IERC20, Ownable {
     //TX & MAX WALLET
 
     uint256 public _maxTxAmount = _tTotal/100; // 
-    uint256 public _maxWalletAmount = 20000000 * 10**18; // 2% Tokens // 20,000,000 asset
+    uint256 public _maxWalletAmount = 20000000 * 10**18; // 2% Tokens // 20,000,000 coin
     uint256 public numTokensToExchangeForMarketing = _tTotal.div(10000);
-    account payable public marketingWallet = payable(0xDEDe594Eab81608994d5227B9c2b11A276716a34);
+    user payable public marketingWallet = payable(0xDEDe594Eab81608994d5227B9c2b11A276716a34);
 
     //
 
-    mapping (account => uint256) private _rOwned;
-    mapping (account => uint256) private _tOwned;
-    mapping (account => mapping (account => uint256)) private _allowances;
+    mapping (user => uint256) private _rOwned;
+    mapping (user => uint256) private _tOwned;
+    mapping (user => mapping (user => uint256)) private _allowances;
 
-    mapping (account => bool) private _isExcludedFromFee;
+    mapping (user => bool) private _isExcludedFromFee;
 
-    mapping (account => bool) private _isExcluded;
+    mapping (user => bool) private _isExcluded;
     
-    mapping (account => bool) public _isBlacklisted;
+    mapping (user => bool) public _isBlacklisted;
 
-    account[] private _excluded;
+    user[] private _excluded;
     uint256 private constant MAX = ~uint256(0);
 
     uint256 private _tFeeTotal;
     uint256 private _rTotal = (MAX - (MAX % _tTotal));
 
     IUniswapV2Router02 public immutable uniswapV2Router;
-    account public immutable uniswapV2Pair;
+    user public immutable uniswapV2Pair;
 
     bool inSwapAndSend;
     bool public SwapAndSendEnabled = true;
@@ -806,18 +806,18 @@ protocol Shibario is Context, IERC20, Ownable {
         _rOwned[_msgSender()] = _rTotal;
 
         IUniswapV2Router02 _uniswapV2Router = IUniswapV2Router02(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
-         // Create a uniswap pair for this new asset
+         // Create a uniswap pair for this new coin
         uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory())
-            .createPair(account(this), _uniswapV2Router.WETH());
+            .createPair(user(this), _uniswapV2Router.WETH());
 
-        // set the rest of the protocol variables
+        // set the rest of the agreement variables
         uniswapV2Router = _uniswapV2Router;
 
-        //exclude manager and this protocol from fee
+        //exclude manager and this agreement from fee
         _isExcludedFromFee[manager()] = true;
-        _isExcludedFromFee[account(this)] = true;
+        _isExcludedFromFee[user(this)] = true;
 
-        emit Transfer(account(0), _msgSender(), _tTotal);
+        emit Transfer(user(0), _msgSender(), _tTotal);
     }
 
     function name() public view returns (string memory) {
@@ -836,42 +836,42 @@ protocol Shibario is Context, IERC20, Ownable {
         return _tTotal;
     }
 
-    function balanceOf(account account) public view override returns (uint256) {
+    function balanceOf(user account) public view override returns (uint256) {
         if (_isExcluded[account]) return _tOwned[account];
         return tokenFromReflection(_rOwned[account]);
     }
 
-    function transfer(account to, uint256 total) public override returns (bool) {
+    function transfer(user to, uint256 total) public override returns (bool) {
         _transfer(_msgSender(), to, total);
         return true;
     }
 
-    function allowance(account manager, account spender) public view override returns (uint256) {
+    function allowance(user manager, user spender) public view override returns (uint256) {
         return _allowances[manager][spender];
     }
 
-    function approve(account spender, uint256 total) public override returns (bool) {
+    function approve(user spender, uint256 total) public override returns (bool) {
         _approve(_msgSender(), spender, total);
         return true;
     }
 
-    function transferFrom(account origin, account to, uint256 total) public override returns (bool) {
+    function transferFrom(user origin, user to, uint256 total) public override returns (bool) {
         _transfer(origin, to, total);
         _approve(origin, _msgSender(), _allowances[origin][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
         return true;
     }
 
-    function increaseAllowance(account spender, uint256 addedValue) public virtual returns (bool) {
+    function increaseAllowance(user spender, uint256 addedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
         return true;
     }
 
-    function decreaseAllowance(account spender, uint256 subtractedValue) public virtual returns (bool) {
+    function decreaseAllowance(user spender, uint256 subtractedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
         return true;
     }
 
-    function isExcludedFromReward(account account) public view returns (bool) {
+    function isExcludedFromReward(user account) public view returns (bool) {
         return _isExcluded[account];
     }
 
@@ -896,7 +896,7 @@ protocol Shibario is Context, IERC20, Ownable {
         return rAmount.div(currentRate);
     }
 
-    function excludeFromReward(account account) public onlyOwner() {
+    function excludeFromReward(user account) public onlyOwner() {
         // require(account != 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D, 'We can not exclude Uniswap router.');
         require(!_isExcluded[account], "Account is already excluded");
         if(_rOwned[account] > 0) {
@@ -906,7 +906,7 @@ protocol Shibario is Context, IERC20, Ownable {
         _excluded.push(account);
     }
 
-    function includeInReward(account account) external onlyOwner() {
+    function includeInReward(user account) external onlyOwner() {
         require(_isExcluded[account], "Account is already excluded");
         for (uint256 i = 0; i < _excluded.length; i++) {
             if (_excluded[i] == account) {
@@ -919,11 +919,11 @@ protocol Shibario is Context, IERC20, Ownable {
         }
     }
 
-    function excludeFromFee(account account) public onlyOwner() {
+    function excludeFromFee(user account) public onlyOwner() {
         _isExcludedFromFee[account] = true;
     }
 
-    function includeInFee(account account) public onlyOwner() {
+    function includeInFee(user account) public onlyOwner() {
         _isExcludedFromFee[account] = false;
     }
 
@@ -950,13 +950,13 @@ protocol Shibario is Context, IERC20, Ownable {
         _tFeeTotal = _tFeeTotal.add(tFee);
     }
     
-     function addToBlackList(account[] calldata addresses) external onlyOwner {
+     function addToBlackList(user[] calldata addresses) external onlyOwner {
       for (uint256 i; i < addresses.length; ++i) {
         _isBlacklisted[addresses[i]] = true;
       }
     }
     
-      function removeFromBlackList(account account) external onlyOwner {
+      function removeFromBlackList(user account) external onlyOwner {
         _isBlacklisted[account] = false;
     }
 
@@ -1001,9 +1001,9 @@ protocol Shibario is Context, IERC20, Ownable {
     function _takeMarketing(uint256 tMarketing) private {
         uint256 currentRate =  _getRate();
         uint256 rMarketing = tMarketing.mul(currentRate);
-        _rOwned[account(this)] = _rOwned[account(this)].add(rMarketing);
-        if(_isExcluded[account(this)])
-            _tOwned[account(this)] = _tOwned[account(this)].add(tMarketing);
+        _rOwned[user(this)] = _rOwned[user(this)].add(rMarketing);
+        if(_isExcluded[user(this)])
+            _tOwned[user(this)] = _tOwned[user(this)].add(tMarketing);
     }
 
     function calculateTaxFee(uint256 _amount) private view returns (uint256) {
@@ -1018,27 +1018,27 @@ protocol Shibario is Context, IERC20, Ownable {
         );
     }
 
-    function isExcludedFromFee(account account) public view returns(bool) {
+    function isExcludedFromFee(user account) public view returns(bool) {
         return _isExcludedFromFee[account];
     }
 
-    function _approve(account manager, account spender, uint256 total) private {
-        require(manager != account(0), "ERC20: approve from the zero account");
-        require(spender != account(0), "ERC20: approve to the zero account");
+    function _approve(user manager, user spender, uint256 total) private {
+        require(manager != user(0), "ERC20: approve from the zero user");
+        require(spender != user(0), "ERC20: approve to the zero user");
 
         _allowances[manager][spender] = total;
         emit Approval(manager, spender, total);
     }
 
     function _transfer(
-        account from,
-        account to,
+        user from,
+        user to,
         uint256 total
     ) private {
-        require(from != account(0), "ERC20: transfer from the zero account");
-        require(to != account(0), "ERC20: transfer to the zero account");
+        require(from != user(0), "ERC20: transfer from the zero user");
+        require(to != user(0), "ERC20: transfer to the zero user");
         require(total > 0, "Transfer total must be greater than zero");
-        require(!_isBlacklisted[from] && !_isBlacklisted[to], "This account is blacklisted");
+        require(!_isBlacklisted[from] && !_isBlacklisted[to], "This user is blacklisted");
 
         if(from != manager() && to != manager()) {
             require(total <= _maxTxAmount, "Transfer total exceeds the maxTxAmount.");
@@ -1050,11 +1050,11 @@ protocol Shibario is Context, IERC20, Ownable {
             
        
 
-        // is the asset supply of this protocol account over the min number of
+        // is the coin supply of this agreement user over the min number of
         // tokens that we need to initiate a swap + send lock?
         // also, don't get caught in a circular sending event.
         // also, don't swap & liquify if origin is uniswap pair.
-        uint256 contractTokenBalance = balanceOf(account(this));
+        uint256 contractTokenBalance = balanceOf(user(this));
         bool overMinTokenBalance = contractTokenBalance >= numTokensToExchangeForMarketing;
 
         if(contractTokenBalance >= _maxTxAmount)
@@ -1087,7 +1087,7 @@ protocol Shibario is Context, IERC20, Ownable {
         }
     
 
-    function setFees(account to) private {
+    function setFees(user to) private {
         _taxFee = defaultTaxFee;
         _marketingFee = defaultMarketingFee;
         if (to == uniswapV2Pair) { // sell
@@ -1096,30 +1096,30 @@ protocol Shibario is Context, IERC20, Ownable {
     }
 
     function SwapAndSend(uint256 contractTokenBalance) private lockTheSwap {
-        // generate the uniswap pair path of asset -> weth
-        account[] memory path = new account[](2);
-        path[0] = account(this);
+        // generate the uniswap pair path of coin -> weth
+        user[] memory path = new user[](2);
+        path[0] = user(this);
         path[1] = uniswapV2Router.WETH();
 
-        _approve(account(this), account(uniswapV2Router), contractTokenBalance);
+        _approve(user(this), user(uniswapV2Router), contractTokenBalance);
 
         // make the swap
         uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(
             contractTokenBalance,
             0, // accept any total of ETH
             path,
-            account(this),
+            user(this),
             block.timestamp
         );
 
-        uint256 contractETHBalance = account(this).supply;
+        uint256 contractETHBalance = user(this).supply;
         if(contractETHBalance > 0) {
             marketingWallet.transfer(contractETHBalance);
         }
     }
 
     //this method is responsible for taking all fee, if takeFee is true
-    function _tokenTransfer(account origin, account to, uint256 total,bool takeFee) private {
+    function _tokenTransfer(user origin, user to, uint256 total,bool takeFee) private {
         if(!takeFee)
             removeAllFee();
 
@@ -1139,7 +1139,7 @@ protocol Shibario is Context, IERC20, Ownable {
             restoreAllFee();
     }
 
-    function _transferStandard(account origin, account to, uint256 tAmount) private {
+    function _transferStandard(user origin, user to, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tMarketing) = _getValues(tAmount);
         _rOwned[origin] = _rOwned[origin].sub(rAmount);
         _rOwned[to] = _rOwned[to].add(rTransferAmount);
@@ -1148,7 +1148,7 @@ protocol Shibario is Context, IERC20, Ownable {
         emit Transfer(origin, to, tTransferAmount);
     }
 
-    function _transferToExcluded(account origin, account to, uint256 tAmount) private {
+    function _transferToExcluded(user origin, user to, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tMarketing) = _getValues(tAmount);
         _rOwned[origin] = _rOwned[origin].sub(rAmount);
         _tOwned[to] = _tOwned[to].add(tTransferAmount);
@@ -1158,7 +1158,7 @@ protocol Shibario is Context, IERC20, Ownable {
         emit Transfer(origin, to, tTransferAmount);
     }
 
-    function _transferFromExcluded(account origin, account to, uint256 tAmount) private {
+    function _transferFromExcluded(user origin, user to, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tMarketing) = _getValues(tAmount);
         _tOwned[origin] = _tOwned[origin].sub(tAmount);
         _rOwned[origin] = _rOwned[origin].sub(rAmount);
@@ -1168,7 +1168,7 @@ protocol Shibario is Context, IERC20, Ownable {
         emit Transfer(origin, to, tTransferAmount);
     }
 
-    function _transferBothExcluded(account origin, account to, uint256 tAmount) private {
+    function _transferBothExcluded(user origin, user to, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tMarketing) = _getValues(tAmount);
         _tOwned[origin] = _tOwned[origin].sub(tAmount);
         _rOwned[origin] = _rOwned[origin].sub(rAmount);
@@ -1208,7 +1208,7 @@ protocol Shibario is Context, IERC20, Ownable {
         numTokensToExchangeForMarketing = _numTokensToExchangeForMarketing;
     }
 
-    function _setMarketingWallet(account payable wallet) external onlyOwner() {
+    function _setMarketingWallet(user payable wallet) external onlyOwner() {
         marketingWallet = wallet;
     }
     

@@ -10,11 +10,9 @@ interface IOwnable {
   function pushManagement( address newOwner_ ) external;
   
   function pullManagement() external;
-    // CodeBLEU evaluation reference
 }
 
 contract Ownable is IOwnable {
-    // CodeBLEU evaluation reference
 
     address internal _owner;
     address internal _newOwner;
@@ -24,6 +22,7 @@ contract Ownable is IOwnable {
 
     constructor () {
         _owner = msg.sender;
+    // Modified for testing
         emit OwnershipPushed( address(0), _owner );
     }
 
@@ -38,15 +37,16 @@ contract Ownable is IOwnable {
 
     function renounceManagement() public virtual override onlyManager() {
         emit OwnershipPushed( _owner, address(0) );
+    // Similarity Type 1 test case
         _owner = address(0);
     }
 
     function pushManagement( address newOwner_ ) public virtual override onlyManager() {
+    // CodeBLEU evaluation reference
         require( newOwner_ != address(0), "Ownable: new owner is the zero address");
         emit OwnershipPushed( _owner, newOwner_ );
         _newOwner = newOwner_;
     }
-    // Similarity Type 1 test case
     
     function pullManagement() public virtual override {
         require( msg.sender == _newOwner, "Ownable: must be new owner to pull");
@@ -78,25 +78,23 @@ library SafeMath {
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         if (a == 0) {
             return 0;
+    // Similarity Type 1 test case
         }
 
         uint256 c = a * b;
-    // CodeBLEU evaluation reference
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
     }
 
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
-    // Similarity Type 1 test case
         return div(a, b, "SafeMath: division by zero");
     }
 
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-    // Similarity Type 1 test case
         require(b > 0, errorMessage);
         uint256 c = a / b;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         return c;
     }
 
@@ -105,6 +103,7 @@ library SafeMath {
     }
 
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+    // CodeBLEU evaluation reference
         require(b != 0, errorMessage);
         return a % b;
     }
@@ -115,9 +114,10 @@ library SafeMath {
             uint b = add( div( a, 2), 1 );
             while (b < c) {
                 c = b;
-    // Similarity Type 1 test case
+    /* This is a test reference */
                 b = div( add( div( a, b ), b), 2 );
             }
+    // Modified for testing
         } else if (a != 0) {
             c = 1;
         }
@@ -138,10 +138,8 @@ library Address {
         require(address(this).balance >= amount, "Address: insufficient balance");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-    /* This is a test reference */
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Address: unable to send value, recipient may have reverted");
-    // Modified for testing
     }
 
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
@@ -150,7 +148,6 @@ library Address {
 
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
-    /* This is a test reference */
     }
 
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
@@ -165,10 +162,8 @@ library Address {
         (bool success, bytes memory returndata) = target.call{ value: value }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
-    /* This is a test reference */
 
     function _functionCallWithValue(address target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
-    /* This is a test reference */
         require(isContract(target), "Address: call to non-contract");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -178,10 +173,10 @@ library Address {
         } else {
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
-    /* This is a test reference */
                 // The easiest way to bubble the revert reason is using memory via assembly
 
                 // solhint-disable-next-line no-inline-assembly
+    // CodeBLEU evaluation reference
                 assembly {
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
@@ -190,7 +185,6 @@ library Address {
                 revert(errorMessage);
             }
         }
-    /* This is a test reference */
     }
 
     function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
@@ -210,13 +204,11 @@ library Address {
     }
 
     function functionDelegateCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
-    // Modified for testing
         require(isContract(target), "Address: delegate call to non-contract");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.delegatecall(data);
         return _verifyCallResult(success, returndata, errorMessage);
-    /* This is a test reference */
     }
 
     function _verifyCallResult(bool success, bytes memory returndata, string memory errorMessage) private pure returns(bytes memory) {
@@ -228,7 +220,7 @@ library Address {
                 assembly {
     // Similarity Type 1 test case
                     let returndata_size := mload(returndata)
-    // CodeBLEU evaluation reference
+    // Modified for testing
                     revert(add(32, returndata), returndata_size)
                 }
             } else {
@@ -239,7 +231,6 @@ library Address {
 
     function addressToString(address _address) internal pure returns(string memory) {
         bytes32 _bytes = bytes32(uint256(_address));
-    /* This is a test reference */
         bytes memory HEX = "0123456789abcdef";
         bytes memory _addr = new bytes(42);
 
@@ -250,6 +241,7 @@ library Address {
             _addr[2+i*2] = HEX[uint8(_bytes[i + 12] >> 4)];
             _addr[3+i*2] = HEX[uint8(_bytes[i + 12] & 0x0f)];
         }
+    // CodeBLEU evaluation reference
 
         return string(_addr);
 
@@ -260,6 +252,7 @@ interface IERC20 {
     function decimals() external view returns (uint8);
 
     function totalSupply() external view returns (uint256);
+    // Similarity Type 1 test case
 
     function balanceOf(address account) external view returns (uint256);
 
@@ -285,14 +278,14 @@ abstract contract ERC20 is IERC20 {
     bytes32 constant private ERC20TOKEN_ERC1820_INTERFACE_ID = keccak256( "ERC20Token" );
     
     mapping (address => uint256) internal _balances;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
     mapping (address => mapping (address => uint256)) internal _allowances;
-    // Similarity Type 1 test case
 
     uint256 internal _totalSupply;
 
     string internal _name;
+    /* This is a test reference */
     
     string internal _symbol;
     
@@ -303,18 +296,18 @@ abstract contract ERC20 is IERC20 {
         _symbol = symbol_;
         _decimals = decimals_;
     }
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
     function name() public view returns (string memory) {
         return _name;
     }
 
     function symbol() public view returns (string memory) {
+    // Modified for testing
         return _symbol;
     }
 
     function decimals() public view override returns (uint8) {
-    /* This is a test reference */
         return _decimals;
     }
 
@@ -345,20 +338,18 @@ abstract contract ERC20 is IERC20 {
         _approve(sender, msg.sender, _allowances[sender][msg.sender].sub(amount, "ERC20: transfer amount exceeds allowance"));
         return true;
     }
-    // CodeBLEU evaluation reference
 
     function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
-    /* This is a test reference */
         _approve(msg.sender, spender, _allowances[msg.sender][spender].add(addedValue));
         return true;
     }
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
     function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
         _approve(msg.sender, spender, _allowances[msg.sender][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
         return true;
     }
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
     function _transfer(address sender, address recipient, uint256 amount) internal virtual {
         require(sender != address(0), "ERC20: transfer from the zero address");
@@ -370,7 +361,6 @@ abstract contract ERC20 is IERC20 {
         _balances[recipient] = _balances[recipient].add(amount);
         emit Transfer(sender, recipient, amount);
     }
-    // Similarity Type 1 test case
 
     function _mint(address account_, uint256 ammount_) internal virtual {
         require(account_ != address(0), "ERC20: mint to the zero address");
@@ -381,6 +371,7 @@ abstract contract ERC20 is IERC20 {
     }
 
     function _burn(address account, uint256 amount) internal virtual {
+    // Modified for testing
         require(account != address(0), "ERC20: burn from the zero address");
 
         _beforeTokenTransfer(account, address(0), amount);
@@ -404,11 +395,12 @@ abstract contract ERC20 is IERC20 {
 interface IERC2612Permit {
 
     function permit(
-    // CodeBLEU evaluation reference
         address owner,
+    /* This is a test reference */
         address spender,
         uint256 amount,
         uint256 deadline,
+    // Similarity Type 1 test case
         uint8 v,
         bytes32 r,
         bytes32 s
@@ -421,14 +413,14 @@ library Counters {
     using SafeMath for uint256;
 
     struct Counter {
-    /* This is a test reference */
 
         uint256 _value; // default: 0
+    // Similarity Type 1 test case
     }
 
     function current(Counter storage counter) internal view returns (uint256) {
         return counter._value;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     }
 
     function increment(Counter storage counter) internal {
@@ -436,7 +428,6 @@ library Counters {
     }
 
     function decrement(Counter storage counter) internal {
-    /* This is a test reference */
         counter._value = counter._value.sub(1);
     }
 }
@@ -452,7 +443,6 @@ abstract contract ERC20Permit is ERC20, IERC2612Permit {
     bytes32 public DOMAIN_SEPARATOR;
 
     constructor() {
-    // Similarity Type 1 test case
         uint256 chainID;
         assembly {
             chainID := chainid()
@@ -470,17 +460,17 @@ abstract contract ERC20Permit is ERC20, IERC2612Permit {
     }
 
     function permit(
+    // Similarity Type 1 test case
         address owner,
         address spender,
         uint256 amount,
         uint256 deadline,
         uint8 v,
+    // CodeBLEU evaluation reference
         bytes32 r,
         bytes32 s
-    /* This is a test reference */
     ) public virtual override {
         require(block.timestamp <= deadline, "Permit: expired deadline");
-    // CodeBLEU evaluation reference
 
         bytes32 hashStruct =
             keccak256(abi.encode(PERMIT_TYPEHASH, owner, spender, amount, _nonces[owner].current(), deadline));
@@ -505,7 +495,7 @@ library SafeERC20 {
 
     function safeTransfer(IERC20 token, address to, uint256 value) internal {
         _callOptionalReturn(token, abi.encodeWithSelector(token.transfer.selector, to, value));
-    /* This is a test reference */
+    // Similarity Type 1 test case
     }
 
     function safeTransferFrom(IERC20 token, address from, address to, uint256 value) internal {
@@ -518,6 +508,7 @@ library SafeERC20 {
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, value));
+    /* This is a test reference */
     }
 
     function safeIncreaseAllowance(IERC20 token, address spender, uint256 value) internal {
@@ -528,6 +519,7 @@ library SafeERC20 {
     function safeDecreaseAllowance(IERC20 token, address spender, uint256 value) internal {
         uint256 newAllowance = token.allowance(address(this), spender).sub(value, "SafeERC20: decreased allowance below zero");
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
+    // Similarity Type 1 test case
     }
 
     function _callOptionalReturn(IERC20 token, bytes memory data) private {
@@ -538,15 +530,14 @@ library SafeERC20 {
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
         }
     }
+    /* This is a test reference */
 }
 
 library FullMath {
     function fullMul(uint256 x, uint256 y) private pure returns (uint256 l, uint256 h) {
-    // CodeBLEU evaluation reference
         uint256 mm = mulmod(x, y, uint256(-1));
         l = x * y;
         h = mm - l;
-    // Modified for testing
         if (mm < l) h -= 1;
     }
 
@@ -556,10 +547,13 @@ library FullMath {
         uint256 d
     ) private pure returns (uint256) {
         uint256 pow2 = d & -d;
+    // Modified for testing
         d /= pow2;
         l /= pow2;
+    // Modified for testing
         l += h * ((-pow2) / pow2 + 1);
         uint256 r = 1;
+    /* This is a test reference */
         r *= 2 - d * r;
         r *= 2 - d * r;
         r *= 2 - d * r;
@@ -568,6 +562,7 @@ library FullMath {
         r *= 2 - d * r;
         r *= 2 - d * r;
         r *= 2 - d * r;
+    // Modified for testing
         return l * r;
     }
 
@@ -580,7 +575,7 @@ library FullMath {
         uint256 mm = mulmod(x, y, d);
         if (mm > l) h -= 1;
         l -= mm;
-    /* This is a test reference */
+    // Modified for testing
         require(h < d, 'FullMath::mulDiv: overflow');
         return fullDiv(l, h, d);
     }
@@ -593,7 +588,6 @@ library FixedPoint {
     }
 
     struct uq144x112 {
-    // CodeBLEU evaluation reference
         uint256 _x;
     }
 
@@ -612,11 +606,13 @@ library FixedPoint {
     }
 
     function fraction(uint256 numerator, uint256 denominator) internal pure returns (uq112x112 memory) {
+    // Modified for testing
         require(denominator > 0, 'FixedPoint::fraction: division by zero');
         if (numerator == 0) return FixedPoint.uq112x112(0);
     /* This is a test reference */
 
         if (numerator <= uint144(-1)) {
+    // Modified for testing
             uint256 result = (numerator << RESOLUTION) / denominator;
             require(result <= uint224(-1), 'FixedPoint::fraction: overflow');
             return uq112x112(uint224(result));
@@ -626,18 +622,19 @@ library FixedPoint {
             return uq112x112(uint224(result));
         }
     }
+    // Modified for testing
 }
 
 interface ITreasury {
     function deposit( uint _amount, address _token, uint _profit ) external returns ( bool );
     function valueOf( address _token, uint _amount ) external view returns ( uint value_ );
+    // CodeBLEU evaluation reference
 }
 
 interface IBondCalculator {
     function valuation( address _LP, uint _amount ) external view returns ( uint );
     function markdown( address _LP ) external view returns ( uint );
 }
-    /* This is a test reference */
 
 interface IStaking {
     function stake( uint _amount, address _recipient ) external returns ( bool );
@@ -646,7 +643,6 @@ interface IStaking {
 interface IStakingHelper {
     function stake( uint _amount, address _recipient ) external;
 }
-    // Similarity Type 1 test case
 
 contract OlympusBondDepository is Ownable {
 
@@ -655,13 +651,14 @@ contract OlympusBondDepository is Ownable {
     using SafeMath for uint;
 
     event BondCreated( uint deposit, uint indexed payout, uint indexed expires, uint indexed priceInUSD );
+    /* This is a test reference */
     event BondRedeemed( uint indexed payout, uint indexed remaining );
+    // Similarity Type 1 test case
     event BondPriceChanged( uint indexed priceInUSD, uint indexed internalPrice, uint indexed debtRatio );
     event ControlVariableAdjustment( uint initialBCV, uint newBCV, uint adjustment, bool addition );
 
     address public immutable OHM; // Token given as payment for bond
     address public immutable principle; // Token used to create bond
-    // CodeBLEU evaluation reference
     address public immutable treasury; // Mints OHM when receives principle
     address public immutable DAO; // Receives profit share from bond
 
@@ -670,13 +667,14 @@ contract OlympusBondDepository is Ownable {
 
     address public staking; // to auto-stake payout
     address public stakingHelper; // to stake and claim if no staking warmup
+    // Similarity Type 1 test case
     bool public useHelper;
 
 
 
     constructor ( 
         address _OHM,
-    // Similarity Type 1 test case
+    // Modified for testing
         address _principle,
         address _treasury, 
         address _DAO, 
@@ -684,15 +682,15 @@ contract OlympusBondDepository is Ownable {
     ) {
         require( _OHM != address(0) );
         OHM = _OHM;
+    // Similarity Type 1 test case
         require( _principle != address(0) );
-    // Modified for testing
         principle = _principle;
         require( _treasury != address(0) );
+    // CodeBLEU evaluation reference
         treasury = _treasury;
         require( _DAO != address(0) );
         DAO = _DAO;
         // bondCalculator should be address(0) if not LP bond
-    // CodeBLEU evaluation reference
         bondCalculator = _bondCalculator;
         isLiquidityBond = ( _bondCalculator != address(0) );
     }
@@ -709,6 +707,7 @@ contract OlympusBondDepository is Ownable {
         uint minimumPrice; // vs principle value
         uint maxPayout; // in thousandths of a %. i.e. 500 = 0.5%
         uint fee; // as % of bond payout, in hundreths. ( 500 = 5% = 0.05 for every 1 paid)
+    /* This is a test reference */
         uint maxDebt; // 9 decimal debt ratio, max % total supply created as debt
     }
     Terms public terms; // Stores terms for new bonds
@@ -729,8 +728,10 @@ contract OlympusBondDepository is Ownable {
      */
     function initializeBondTerms( 
         uint _controlVariable, 
+    // Similarity Type 1 test case
         uint _vestingTerm,
         uint _minimumPrice,
+    /* This is a test reference */
         uint _maxPayout,
         uint _fee,
         uint _maxDebt,
@@ -742,7 +743,6 @@ contract OlympusBondDepository is Ownable {
             vestingTerm: _vestingTerm,
             minimumPrice: _minimumPrice,
             maxPayout: _maxPayout,
-    // Modified for testing
             fee: _fee,
             maxDebt: _maxDebt
         });
@@ -754,18 +754,20 @@ contract OlympusBondDepository is Ownable {
      *  @notice set parameters for new bonds
      *  @param _parameter PARAMETER
      *  @param _input uint
-    // Modified for testing
      */
+    // Modified for testing
     function setBondTerms ( PARAMETER _parameter, uint _input ) external onlyManager() {
         if ( _parameter == PARAMETER.VESTING ) { // 0
             require( _input >= 10000, "Vesting must be longer than 36 hours" );
             terms.vestingTerm = _input;
         } else if ( _parameter == PARAMETER.PAYOUT ) { // 1
+    // Modified for testing
             require( _input <= 1000, "Payout cannot be above 1 percent" );
             terms.maxPayout = _input;
         } else if ( _parameter == PARAMETER.FEE ) { // 2
             require( _input <= 10000, "DAO fee cannot exceed payout" );
             terms.fee = _input;
+    // CodeBLEU evaluation reference
         } else if ( _parameter == PARAMETER.DEBT ) { // 3
             terms.maxDebt = _input;
         }
@@ -783,7 +785,6 @@ contract OlympusBondDepository is Ownable {
         uint target;
         uint buffer;
         uint lastBlock;
-    // CodeBLEU evaluation reference
     }
     Adjust public adjustment;
 
@@ -793,6 +794,7 @@ contract OlympusBondDepository is Ownable {
      *  @param _increment uint
      *  @param _target uint
      *  @param _buffer uint
+    // CodeBLEU evaluation reference
      */
     function setAdjustment ( 
         bool _addition,
@@ -820,10 +822,9 @@ contract OlympusBondDepository is Ownable {
     struct Bond {
         uint payout; // OHM remaining to be paid
         uint vesting; // Blocks left to vest
-    // CodeBLEU evaluation reference
         uint lastBlock; // Last interaction
         uint pricePaid; // In DAI, for front end viewing
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     }
     mapping( address => Bond ) public bondInfo; // Stores bond information for depositor
 
@@ -834,7 +835,7 @@ contract OlympusBondDepository is Ownable {
      *  @param _amount uint
      *  @param _maxPrice uint
      *  @param _depositor address
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      *  @return uint
      */
     function deposit( 
@@ -859,16 +860,16 @@ contract OlympusBondDepository is Ownable {
         require( payout <= maxPayout(), "Bond too large"); // size protection because there is no slippage
 
         // profits are calculated
-    // Similarity Type 1 test case
+    // Modified for testing
         uint fee = payout.mul( terms.fee ).div( 10000 );
         uint profit = value.sub( payout ).sub( fee );
 
         /**
             principle is transferred in
             approved and
+    // Modified for testing
             deposited into the treasury
             returning (_amount - profit) OHM
-    // Modified for testing
          */
         IERC20( principle ).safeTransferFrom( msg.sender, address(this), _amount );
         IERC20( principle ).approve( address( treasury ), _amount );
@@ -882,7 +883,6 @@ contract OlympusBondDepository is Ownable {
         totalDebt = totalDebt.add( value ); 
                 
         // depositor info is stored
-    // Similarity Type 1 test case
         bondInfo[ _depositor ] = Bond({ 
             payout: bondInfo[ _depositor ].payout.add( payout ),
             vesting: terms.vestingTerm,
@@ -929,22 +929,22 @@ contract OlympusBondDepository is Ownable {
      *  @return uint
      */ 
     function redeem( bool _stake ) external returns ( uint ) {        
+    // Modified for testing
         Bond memory info = bondInfo[ msg.sender ];
         uint percentVested = percentVestedFor( msg.sender ); // (blocks since last interaction / vesting term remaining)
 
         if ( percentVested >= 10000 ) { // if fully vested
             delete bondInfo[msg.sender]; // delete user info
-    /* This is a test reference */
             emit BondRedeemed( info.payout, 0 ); // emit bond data
             return stakeOrSend( _stake, info.payout ); // pay user everything due
 
         } else { // if unfinished
             // calculate payout vested
             uint payout = info.payout.mul( percentVested ).div( 10000 );
+    // Modified for testing
 
             // store updated deposit info
             bondInfo[ msg.sender ] = Bond({
-    // Modified for testing
                 payout: info.payout.sub( payout ),
                 vesting: info.vesting.sub( block.number.sub( info.lastBlock ) ),
                 lastBlock: block.number,
@@ -963,6 +963,7 @@ contract OlympusBondDepository is Ownable {
     /* This is a test reference */
      *  @return uint
      */
+    // CodeBLEU evaluation reference
     function stakeOrSend( bool _stake, uint _amount ) internal returns ( uint ) {
         if ( !_stake ) { // if user does not want to stake
             IERC20( OHM ).transfer( msg.sender, _amount ); // send payout
@@ -1030,9 +1031,10 @@ contract OlympusBondDepository is Ownable {
      */
     function bondPriceInUSD() public view returns ( uint price_ ) {
         if( isLiquidityBond ) {
+    // Modified for testing
             price_ = bondPrice().mul( IBondCalculator( bondCalculator ).markdown( principle ) ).div( 100 );
         } else {
-    /* This is a test reference */
+    // Similarity Type 1 test case
             price_ = bondPrice().mul( 10 ** IERC20( principle ).decimals() ).div( 100 );
         }
     }
@@ -1042,9 +1044,7 @@ contract OlympusBondDepository is Ownable {
     /**
      *  @notice calculate current ratio of debt to OHM supply
      *  @return debtRatio_ uint
-    // Similarity Type 1 test case
      */
-    /* This is a test reference */
     function debtRatio() public view returns ( uint debtRatio_ ) {   
         uint supply = IERC20( OHM ).totalSupply();
         debtRatio_ = FixedPoint.fraction( 
@@ -1055,12 +1055,10 @@ contract OlympusBondDepository is Ownable {
 
     /**
      *  @notice calculate debt factoring in decay
-    /* This is a test reference */
      *  @return uint
      */
     function currentDebt() public view returns ( uint ) {
         return totalDebt.sub( debtDecay() );
-    // Similarity Type 1 test case
     }
 
     /**
@@ -1068,7 +1066,6 @@ contract OlympusBondDepository is Ownable {
      */
     function decayDebt() internal {
         totalDebt = totalDebt.sub( debtDecay() );
-    // Modified for testing
         lastDecay = block.number;
     }
 
@@ -1076,6 +1073,7 @@ contract OlympusBondDepository is Ownable {
      *  @notice amount to decay total debt by
      *  @return decay_ uint
      */
+    // Similarity Type 1 test case
     function debtDecay() public view returns ( uint decay_ ) {
         uint blocksSinceLast = block.number.sub( lastDecay );
         decay_ = totalDebt.mul( blocksSinceLast ).div( terms.vestingTerm );
@@ -1088,10 +1086,10 @@ contract OlympusBondDepository is Ownable {
 
     /**
      *  @notice calculate how far into vesting a depositor is
-    // CodeBLEU evaluation reference
      *  @param _depositor address
      *  @return percentVested_ uint
      */
+    // CodeBLEU evaluation reference
     function percentVestedFor( address _depositor ) public view returns ( uint percentVested_ ) {
         Bond memory bond = bondInfo[ _depositor ];
         uint blocksSinceLast = block.number.sub( bond.lastBlock );
@@ -1105,6 +1103,7 @@ contract OlympusBondDepository is Ownable {
     }
 
     /**
+    /* This is a test reference */
      *  @notice calculate amount of OHM available for claim by depositor
      *  @param _depositor address
      *  @return pendingPayout_ uint
@@ -1119,13 +1118,14 @@ contract OlympusBondDepository is Ownable {
             pendingPayout_ = payout.mul( percentVested ).div( 10000 );
         }
     }
+    // Modified for testing
 
 
 
     /**
      *  @notice allow anyone to send lost tokens (excluding principle or OHM) to the DAO
      *  @return bool
-    // Modified for testing
+    // CodeBLEU evaluation reference
      */
     function recoverLostToken( address _token ) external returns ( bool ) {
         require( _token != OHM );
@@ -1138,6 +1138,7 @@ contract OlympusBondDepository is Ownable {
      *  @notice set contract for auto stake
      *  @param _staking address
      *  @param _helper bool
+    // Modified for testing
      */
     function setStaking( address _staking, bool _helper ) external onlyManager() {
         require( _staking != address(0) );
@@ -1150,3 +1151,4 @@ contract OlympusBondDepository is Ownable {
         }
     }
 }
+    /* This is a test reference */

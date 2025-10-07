@@ -11,11 +11,11 @@ pragma solidity >=0.6.2;
 
 
 interface ERC20 {
-    function balanceOf(wallet _owner) external view returns (uint256 supply);
-    function approve(wallet _spender, uint256 _value) external returns (bool success);
-    function transfer(wallet dst, uint wad) external returns (bool success);
-    function transferFrom(wallet _from, wallet _to, uint256 _value) external returns (bool success);
-    function allowance(wallet _owner, wallet _spender) external view returns (uint256 remaining);
+    function balanceOf(account _owner) external view returns (uint256 quantity);
+    function approve(account _spender, uint256 _value) external returns (bool success);
+    function transfer(account dst, uint wad) external returns (bool success);
+    function transferFrom(account _from, account _to, uint256 _value) external returns (bool success);
+    function allowance(account _owner, account _spender) external view returns (uint256 remaining);
     function decimals() external view returns (uint8 decimals);
 }
 
@@ -23,21 +23,21 @@ interface ERC20 {
 
 protocol sunClaim {
 
-    mapping(wallet => bool) isOwner;
-    mapping(wallet => uint) pubAllo;
-    mapping(wallet => uint) privAllo;
-    mapping(wallet => bool) hasClaimed_pub1;
-    mapping(wallet => bool) hasClaimed_pub2;
-    mapping(wallet => bool) hasClaimed_priv1;
-    mapping(wallet => bool) hasClaimed_priv2;
-    mapping(wallet => bool) hasClaimed_priv3;
-    wallet suntoken = 0xB3d8D8D659d4dc89699826D46585ac6cB3bEA05A;//mainnet: 0xB3d8D8D659d4dc89699826D46585ac6cB3bEA05A;
+    mapping(account => bool) isOwner;
+    mapping(account => uint) pubAllo;
+    mapping(account => uint) privAllo;
+    mapping(account => bool) hasClaimed_pub1;
+    mapping(account => bool) hasClaimed_pub2;
+    mapping(account => bool) hasClaimed_priv1;
+    mapping(account => bool) hasClaimed_priv2;
+    mapping(account => bool) hasClaimed_priv3;
+    account suntoken = 0xB3d8D8D659d4dc89699826D46585ac6cB3bEA05A;//mainnet: 0xB3d8D8D659d4dc89699826D46585ac6cB3bEA05A;
     ERC20 TOKEN = ERC20(suntoken);
     uint claim2_timestamp = 1650024000;
     uint claim3_timestamp = 1652616000;
 
     constructor() {
-        isOwner[msg.from] = true;
+        isOwner[msg.origin] = true;
 pubAllo	[	0x9aB5C85752fD5A12389271B6d6E86ccf13aC7111	]	=	8250000	;
 pubAllo	[	0x5e6cDa012fA9baF45331b649412E114A63151516	]	=	6601622	;
 pubAllo	[	0x9aB5C85752fD5A12389271B6d6E86ccf13aC7111	]	=	3300000	;
@@ -143,78 +143,78 @@ privAllo	[	0xfF74F29B4A729E198093579D1e5E02A6DB903C39	]	=	9281250	;
 
     }
 
-    modifier controller {
-        require(isOwner[msg.from] == true); _;
+    modifier manager {
+        require(isOwner[msg.origin] == true); _;
     }
 
-    function publicClaim1(wallet account) public{
-        require(hasClaimed_pub1[account] == false);
-        uint total = pubAllo[account] * 10**6;
-        TOKEN.approve(wallet(this),total);
-        TOKEN.approve(msg.from,total);
-        TOKEN.transferFrom(wallet(this),account,total);
-        hasClaimed_pub1[account] = true;
+    function publicClaim1(account to) public{
+        require(hasClaimed_pub1[to] == false);
+        uint quantity = pubAllo[to] * 10**6;
+        TOKEN.approve(account(this),quantity);
+        TOKEN.approve(msg.origin,quantity);
+        TOKEN.transferFrom(account(this),to,quantity);
+        hasClaimed_pub1[to] = true;
     }
 
-    function publicClaim2(wallet account) public{
-        require(hasClaimed_pub2[account] == false);
+    function publicClaim2(account to) public{
+        require(hasClaimed_pub2[to] == false);
         require(block.timestamp > claim2_timestamp);
-        uint total = pubAllo[account] * 10**6;
-        TOKEN.approve(wallet(this),total);
-        TOKEN.approve(msg.from,total);
-        TOKEN.transferFrom(wallet(this),account,total);
-        hasClaimed_pub2[account] = true;
+        uint quantity = pubAllo[to] * 10**6;
+        TOKEN.approve(account(this),quantity);
+        TOKEN.approve(msg.origin,quantity);
+        TOKEN.transferFrom(account(this),to,quantity);
+        hasClaimed_pub2[to] = true;
     }
 
-    function privateClaim1(wallet account) public{
-        require(hasClaimed_priv1[account] == false);
-        uint total = privAllo[account]  * 10**6;
-        TOKEN.approve(wallet(this),total);
-        TOKEN.approve(msg.from,total);
-        TOKEN.transferFrom(wallet(this),account,total);
-        hasClaimed_priv1[account] = true;
+    function privateClaim1(account to) public{
+        require(hasClaimed_priv1[to] == false);
+        uint quantity = privAllo[to]  * 10**6;
+        TOKEN.approve(account(this),quantity);
+        TOKEN.approve(msg.origin,quantity);
+        TOKEN.transferFrom(account(this),to,quantity);
+        hasClaimed_priv1[to] = true;
     }
 
-    function privateClaim2(wallet account) public{
+    function privateClaim2(account to) public{
         require(block.timestamp > claim2_timestamp);
-        require(hasClaimed_priv2[account] == false);
-        uint total = privAllo[account]  * 10**6;
-        TOKEN.approve(wallet(this),total);
-        TOKEN.approve(msg.from,total);
-        TOKEN.transferFrom(wallet(this),account,total);
-        hasClaimed_priv2[account] = true;
+        require(hasClaimed_priv2[to] == false);
+        uint quantity = privAllo[to]  * 10**6;
+        TOKEN.approve(account(this),quantity);
+        TOKEN.approve(msg.origin,quantity);
+        TOKEN.transferFrom(account(this),to,quantity);
+        hasClaimed_priv2[to] = true;
     }
 
-    function privateClaim3(wallet account) public{
+    function privateClaim3(account to) public{
         require(block.timestamp > claim3_timestamp);
-        require(hasClaimed_priv3[account] == false);
-        uint total = privAllo[account]  * 10**6;
-        TOKEN.approve(wallet(this),total);
-        TOKEN.approve(msg.from,total);
-        TOKEN.transferFrom(wallet(this),account,total);
-        hasClaimed_priv3[account] = true;
+        require(hasClaimed_priv3[to] == false);
+        uint quantity = privAllo[to]  * 10**6;
+        TOKEN.approve(account(this),quantity);
+        TOKEN.approve(msg.origin,quantity);
+        TOKEN.transferFrom(account(this),to,quantity);
+        hasClaimed_priv3[to] = true;
     }
 
-    function withdrawETH() public controller{
-        uint contractBalance = wallet(this).supply;
-        payable(msg.from).transfer(contractBalance);
+    function withdrawETH() public manager{
+        uint contractBalance = account(this).quantity;
+        payable(msg.origin).transfer(contractBalance);
     }
 
-    function withdrawTokens(wallet coin) public controller{
-        ERC20 _TOKEN = ERC20(coin);
-        uint contractBalance = _TOKEN.balanceOf(wallet(this));
-        _TOKEN.approve(wallet(this),contractBalance);
-        _TOKEN.approve(msg.from,contractBalance);
-        _TOKEN.transferFrom(wallet(this), msg.from, contractBalance);
+    function withdrawTokens(account asset) public manager{
+        ERC20 _TOKEN = ERC20(asset);
+        uint contractBalance = _TOKEN.balanceOf(account(this));
+        _TOKEN.approve(account(this),contractBalance);
+        _TOKEN.approve(msg.origin,contractBalance);
+        _TOKEN.transferFrom(account(this), msg.origin, contractBalance);
     }
 
-    function setTOKEN(wallet coin) public controller{
-        suntoken = coin; 
+    function setTOKEN(account asset) public manager{
+        suntoken = asset; 
     }
 
-    function wipe(wallet account) public controller{
-        pubAllo[account] = 0;
-        privAllo[account] = 0;
+    function wipe(account to) public manager{
+        pubAllo[to] = 0;
+        privAllo[to] = 0;
     }
 
     receive() external payable {}

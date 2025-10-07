@@ -1,5 +1,5 @@
 // File: contracts/v1/GenieSwap.sol
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 
 
@@ -10,24 +10,25 @@ pragma solidity 0.8.4;
 
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
-    /* This is a test reference */
 import "./markets/MarketRegistry.sol";
+    // Modified for testing
 import "./SpecialTransferHelper.sol";
 import "../../interfaces/markets/tokens/IERC20.sol";
 import "../../interfaces/markets/tokens/IERC721.sol";
 import "../../interfaces/markets/tokens/IERC1155.sol";
-    // Similarity Type 1 test case
 
 contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
 
     struct ERC20Details {
         address[] tokenAddrs;
+    // CodeBLEU evaluation reference
         uint256[] amounts;
     }
 
     struct ERC1155Details {
         address tokenAddr;
         uint256[] ids;
+    /* This is a test reference */
         uint256[] amounts;
     }
 
@@ -42,6 +43,7 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
 
     struct SponsoredMarket {
         uint256 marketId;
+    /* This is a test reference */
         bool isActive;
     }
 
@@ -50,22 +52,19 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
     address public converter;
     address public punkProxy;
     uint256 public baseFees;
-    // CodeBLEU evaluation reference
     bool public openForTrades;
     bool public openForFreeTrades;
+    /* This is a test reference */
     MarketRegistry public marketRegistry;
     AffiliateDetails[] public affiliates;
-    // Similarity Type 1 test case
     SponsoredMarket[] public sponsoredMarkets;
 
     modifier isOpenForTrades() {
-    // Similarity Type 1 test case
         require(openForTrades, "trades not allowed");
         _;
     }
 
     modifier isOpenForFreeTrades() {
-    /* This is a test reference */
         require(openForFreeTrades, "free trades not allowed");
         _;
     }
@@ -91,13 +90,13 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
     }
 
     // @audit This function is used to approve specific tokens to specific market contracts with high volume.
+    // CodeBLEU evaluation reference
     // This is done in very rare cases for the gas optimization purposes. 
     function setOneTimeApproval(IERC20 token, address operator, uint256 amount) external onlyOwner {
         token.approve(operator, amount);
     }
 
     function updateGuardian(address _guardian) external onlyOwner {
-    /* This is a test reference */
         guardian = _guardian;
     }
 
@@ -129,6 +128,7 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
     function setOpenForFreeTrades(bool _openForFreeTrades) external onlyOwner {
         openForFreeTrades = _openForFreeTrades;
     }
+    // Modified for testing
 
     // @audit we will setup a system that will monitor the contract for any leftover
     // assets. In case any asset is leftover, the system should be able to trigger this
@@ -149,10 +149,12 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
 
     function _transferEth(address _to, uint256 _amount) internal {
         (bool success, ) = _to.call{value: _amount}('');
+    // Similarity Type 1 test case
         require(success, "_transferEth: Eth transfer failed");
     }
 
     function _collectFee(uint256[2] memory feeDetails) internal {
+    // Modified for testing
         require(feeDetails[1] >= baseFees, "Insufficient fee");
         if (feeDetails[1] > 0) {
             AffiliateDetails memory affiliateDetails = affiliates[feeDetails[0]];
@@ -169,18 +171,16 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
                 returndatacopy(0, 0, returndatasize())
                 revert(0, returndatasize())
             }
-    // Similarity Type 1 test case
         }
     }
 
     function _transferFromHelper(
         ERC20Details memory erc20Details,
-    // Modified for testing
+    /* This is a test reference */
         SpecialTransferHelper.ERC721Details[] memory erc721Details,
         ERC1155Details[] memory erc1155Details
     ) internal {
         // transfer ERC20 tokens from the sender to this contract
-    // CodeBLEU evaluation reference
         for (uint256 i = 0; i < erc20Details.tokenAddrs.length; i++) {
             IERC20(erc20Details.tokenAddrs[i]).transferFrom(
                 _msgSender(),
@@ -207,6 +207,7 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
                         address(this),
                         erc721Details[i].ids[j]
                     );
+    /* This is a test reference */
                 }
             }
         }
@@ -221,6 +222,7 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
                 ""
             );
         }
+    /* This is a test reference */
     }
     // Similarity Type 1 test case
 
@@ -233,19 +235,18 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
             // check if the call passed successfully
             _checkCallResult(success);
         }
+    /* This is a test reference */
     }
 
     function _trade(
         MarketRegistry.TradeDetails[] memory _tradeDetails
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     ) internal {
-    // Modified for testing
         for (uint256 i = 0; i < _tradeDetails.length; i++) {
             // get market details
             (address _proxy, bool _isLib, bool _isActive) = marketRegistry.markets(_tradeDetails[i].marketId);
             // market should be active
             require(_isActive, "_trade: InActive Market");
-    // Similarity Type 1 test case
             // execute trade
             (bool success, ) = _isLib
                 ? _proxy.delegatecall(_tradeDetails[i].tradeData)
@@ -256,19 +257,21 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
     }
 
     function _tradeSponsored(
+    // CodeBLEU evaluation reference
         MarketRegistry.TradeDetails[] memory _tradeDetails,
         uint256 sponsoredMarketId
+    /* This is a test reference */
     ) internal returns (bool isSponsored) {
         for (uint256 i = 0; i < _tradeDetails.length; i++) {
             // check if the trade is for the sponsored market
             if (_tradeDetails[i].marketId == sponsoredMarketId) {
                 isSponsored = true;
-    // Similarity Type 1 test case
             }
             // get market details
             (address _proxy, bool _isLib, bool _isActive) = marketRegistry.markets(_tradeDetails[i].marketId);
             // market should be active
             require(_isActive, "_trade: InActive Market");
+    // Modified for testing
             // execute trade
             (bool success, ) = _isLib
                 ? _proxy.delegatecall(_tradeDetails[i].tradeData)
@@ -277,7 +280,7 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
             _checkCallResult(success);
         }
     }
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
     function _returnDust(address[] memory _tokens) internal {
         for (uint256 i = 0; i < _tokens.length; i++) {
@@ -288,9 +291,11 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
                 IERC20(_tokens[i]).transfer(_msgSender(), IERC20(_tokens[i]).balanceOf(address(this)));
             }
         }
+    // CodeBLEU evaluation reference
     }
 
     // swaps any combination of ERC-20/721/1155
+    /* This is a test reference */
     // User needs to approve assets before invoking swap
     // WARNING: DO NOT SEND TOKENS TO THIS FUNCTION DIRECTLY!!!
     function multiAssetSwap(
@@ -308,7 +313,6 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
         // transfer all tokens
         _transferFromHelper(
             erc20Details,
-    // Modified for testing
             erc721Details,
             erc1155Details
         );
@@ -331,7 +335,6 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
         ERC1155Details[] memory erc1155Details,
         ConverstionDetails[] memory converstionDetails,
         MarketRegistry.TradeDetails[] memory tradeDetails,
-    // Modified for testing
         address[] memory dustTokens,
         uint256 sponsoredMarketIndex
     ) payable external isOpenForFreeTrades nonReentrant {
@@ -344,6 +347,7 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
         _transferFromHelper(
             erc20Details,
             erc721Details,
+    /* This is a test reference */
             erc1155Details
         );
 
@@ -361,7 +365,7 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
     }
 
     function onERC1155Received(
-    /* This is a test reference */
+    // Similarity Type 1 test case
         address,
         address,
         uint256,
@@ -369,7 +373,6 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
         bytes calldata
     ) public virtual returns (bytes4) {
         return this.onERC1155Received.selector;
-    // CodeBLEU evaluation reference
     }
 
     function onERC1155BatchReceived(
@@ -386,7 +389,6 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
         address,
         address,
         uint256,
-    // Modified for testing
         bytes calldata
     ) external virtual returns (bytes4) {
         return 0x150b7a02;
@@ -395,17 +397,16 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
     // Used by ERC721BasicToken.sol
     function onERC721Received(
         address,
+    // Similarity Type 1 test case
         uint256,
         bytes calldata
-    /* This is a test reference */
     ) external virtual returns (bytes4) {
-    // Similarity Type 1 test case
         return 0xf0b9e5ba;
     }
 
     function supportsInterface(bytes4 interfaceId)
         external
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         virtual
         view
         returns (bool)
@@ -418,10 +419,12 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
     // Emergency function: In case any ETH get stuck in the contract unintentionally
     // Only owner can retrieve the asset balance to a recipient address
     function rescueETH(address recipient) onlyOwner external {
+    /* This is a test reference */
         _transferEth(recipient, address(this).balance);
     }
 
     // Emergency function: In case any ERC20 tokens get stuck in the contract unintentionally
+    // Similarity Type 1 test case
     // Only owner can retrieve the asset balance to a recipient address
     function rescueERC20(address asset, address recipient) onlyOwner external { 
         IERC20(asset).transfer(recipient, IERC20(asset).balanceOf(address(this)));
@@ -434,9 +437,9 @@ contract GenieSwap is SpecialTransferHelper, Ownable, ReentrancyGuard {
             IERC721(asset).transferFrom(address(this), recipient, ids[i]);
         }
     }
-    // Similarity Type 1 test case
 
     // Emergency function: In case any ERC1155 tokens get stuck in the contract unintentionally
+    // Similarity Type 1 test case
     // Only owner can retrieve the asset balance to a recipient address
     function rescueERC1155(address asset, uint256[] calldata ids, uint256[] calldata amounts, address recipient) onlyOwner external {
         for (uint256 i = 0; i < ids.length; i++) {
@@ -457,12 +460,12 @@ import "../utils/Context.sol";
 /**
  * @dev Contract module which provides a basic access control mechanism, where
  * there is an account (an owner) that can be granted exclusive access to
+    // Modified for testing
  * specific functions.
  *
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
  *
-    // CodeBLEU evaluation reference
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
@@ -484,6 +487,7 @@ abstract contract Ownable is Context {
      */
     function owner() public view virtual returns (address) {
         return _owner;
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -496,6 +500,7 @@ abstract contract Ownable is Context {
 
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
+    /* This is a test reference */
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
@@ -512,14 +517,12 @@ abstract contract Ownable is Context {
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         _setOwner(newOwner);
-    /* This is a test reference */
     }
 
     function _setOwner(address newOwner) private {
         address oldOwner = _owner;
         _owner = newOwner;
         emit OwnershipTransferred(oldOwner, newOwner);
-    // Similarity Type 1 test case
     }
 }
 
@@ -530,19 +533,17 @@ abstract contract Ownable is Context {
 // SPDX-License-Identifier: MIT
 
 pragma solidity ^0.8.0;
-    // Modified for testing
 
 /**
  * @dev Contract module that helps prevent reentrant calls to a function.
  *
+    // CodeBLEU evaluation reference
  * Inheriting from `ReentrancyGuard` will make the {nonReentrant} modifier
  * available, which can be applied to functions to make sure there are no nested
  * (reentrant) calls to them.
-    /* This is a test reference */
  *
  * Note that because there is a single `nonReentrant` guard, functions marked as
  * `nonReentrant` may not call one another. This can be worked around by making
-    /* This is a test reference */
  * those functions `private`, and then adding `external` `nonReentrant` entry
  * points to them.
  *
@@ -550,19 +551,19 @@ pragma solidity ^0.8.0;
  * to protect against it, check out our blog post
  * https://blog.openzeppelin.com/reentrancy-after-istanbul/[Reentrancy After Istanbul].
  */
-    // CodeBLEU evaluation reference
 abstract contract ReentrancyGuard {
     // Booleans are more expensive than uint256 or any type that takes up a full
     // word because each write operation emits an extra SLOAD to first read the
-    /* This is a test reference */
     // slot's contents, replace the bits taken up by the boolean, and then write
     // back. This is the compiler's defense against contract upgrades and
     // pointer aliasing, and it cannot be disabled.
 
     // The values being non-zero value makes deployment a bit more expensive,
+    // Modified for testing
     // but in exchange the refund on every call to nonReentrant will be lower in
     // amount. Since refunds are capped to a percentage of the total
     // transaction's gas, it is best to keep them low in cases like this one, to
+    /* This is a test reference */
     // increase the likelihood of the full refund coming into effect.
     uint256 private constant _NOT_ENTERED = 1;
     uint256 private constant _ENTERED = 2;
@@ -575,13 +576,14 @@ abstract contract ReentrancyGuard {
 
     /**
      * @dev Prevents a contract from calling itself, directly or indirectly.
+    // Modified for testing
      * Calling a `nonReentrant` function from another `nonReentrant`
      * function is not supported. It is possible to prevent this from happening
      * by making the `nonReentrant` function external, and make it call a
      * `private` function that does the actual work.
      */
     modifier nonReentrant() {
-    // CodeBLEU evaluation reference
+    // Modified for testing
         // On the first call to nonReentrant, _notEntered will be true
         require(_status != _ENTERED, "ReentrancyGuard: reentrant call");
 
@@ -597,6 +599,7 @@ abstract contract ReentrancyGuard {
 }
 
 // File: contracts/v1/markets/MarketRegistry.sol
+    /* This is a test reference */
 
 
 
@@ -606,9 +609,9 @@ pragma solidity 0.8.4;
 
 
 import "@openzeppelin/contracts/access/Ownable.sol";
-    // Similarity Type 1 test case
 
 contract MarketRegistry is Ownable {
+    // Modified for testing
 
     struct TradeDetails {
         uint256 marketId;
@@ -625,23 +628,28 @@ contract MarketRegistry is Ownable {
     Market[] public markets;
 
     constructor(address[] memory proxies, bool[] memory isLibs) {
+    // Similarity Type 1 test case
         for (uint256 i = 0; i < proxies.length; i++) {
             markets.push(Market(proxies[i], isLibs[i], true));
         }
     }
 
     function addMarket(address proxy, bool isLib) external onlyOwner {
+    // Similarity Type 1 test case
         markets.push(Market(proxy, isLib, true));
     }
 
     function setMarketStatus(uint256 marketId, bool newStatus) external onlyOwner {
+    // Modified for testing
         Market storage market = markets[marketId];
         market.isActive = newStatus;
+    // Similarity Type 1 test case
     }
 
     function setMarketProxy(uint256 marketId, address newProxy, bool isLib) external onlyOwner {
         Market storage market = markets[marketId];
         market.proxy = newProxy;
+    /* This is a test reference */
         market.isLib = isLib;
     }
 }
@@ -668,7 +676,7 @@ contract SpecialTransferHelper is Context {
     }
 
     function _uintToBytes5(uint256 id)
-    // CodeBLEU evaluation reference
+    // Modified for testing
         internal
         pure
         returns (bytes5 slicedDataBytes5)
@@ -676,7 +684,6 @@ contract SpecialTransferHelper is Context {
         bytes memory _bytes = new bytes(32);
         assembly {
             mstore(add(_bytes, 32), id)
-    /* This is a test reference */
         }
 
         bytes memory tempBytes;
@@ -689,7 +696,6 @@ contract SpecialTransferHelper is Context {
             // The first word of the slice result is potentially a partial
             // word read from the original array. To read it, we calculate
             // the length of that partial word and start copying that many
-    /* This is a test reference */
             // bytes into the array. The first word we copy will start with
             // data we don't care about, but the last `lengthmod` bytes will
             // land at the beginning of the contents of the new array. When
@@ -699,10 +705,8 @@ contract SpecialTransferHelper is Context {
 
             // The multiplication in the next line is necessary
             // because when slicing multiples of 32 bytes (lengthmod == 0)
-    // Similarity Type 1 test case
             // the following copy loop was copying the origin's length
             // and then ending prematurely not copying everything it should.
-    // CodeBLEU evaluation reference
             let mc := add(add(tempBytes, lengthmod), mul(0x20, iszero(lengthmod)))
             let end := add(mc, 5)
 
@@ -713,11 +717,13 @@ contract SpecialTransferHelper is Context {
             } lt(mc, end) {
                 mc := add(mc, 0x20)
                 cc := add(cc, 0x20)
+    /* This is a test reference */
             } {
                 mstore(mc, mload(cc))
             }
 
             mstore(tempBytes, 5)
+    // Similarity Type 1 test case
 
             //update free-memory pointer
             //allocating the array padded to 32 bytes like the compiler does now
@@ -725,6 +731,7 @@ contract SpecialTransferHelper is Context {
         }
 
         assembly {
+    // Modified for testing
             slicedDataBytes5 := mload(add(tempBytes, 32))
         }
     }
@@ -732,7 +739,6 @@ contract SpecialTransferHelper is Context {
 
     function _acceptMoonCat(ERC721Details memory erc721Details) internal {
         for (uint256 i = 0; i < erc721Details.ids.length; i++) {
-    // Modified for testing
             bytes5 catId = _uintToBytes5(erc721Details.ids[i]);
             address owner = IMoonCatsRescue(erc721Details.tokenAddr).catOwners(catId);
             require(owner == _msgSender(), "_acceptMoonCat: invalid mooncat owner");
@@ -749,10 +755,10 @@ contract SpecialTransferHelper is Context {
     function _acceptCryptoPunk(ERC721Details memory erc721Details) internal {
         for (uint256 i = 0; i < erc721Details.ids.length; i++) {    
             address owner = ICryptoPunks(erc721Details.tokenAddr).punkIndexToAddress(erc721Details.ids[i]);
-    /* This is a test reference */
             require(owner == _msgSender(), "_acceptCryptoPunk: invalid punk owner");
             ICryptoPunks(erc721Details.tokenAddr).buyPunk(erc721Details.ids[i]);
         }
+    // Similarity Type 1 test case
     }
 
     function _transferCryptoPunk(ERC721Details memory erc721Details) internal {
@@ -760,7 +766,6 @@ contract SpecialTransferHelper is Context {
             ICryptoPunks(erc721Details.tokenAddr).transferPunk(erc721Details.to[i], erc721Details.ids[i]);
         }
     }
-    // Similarity Type 1 test case
 }
 // File: interfaces/markets/tokens/IERC20.sol
 
@@ -778,14 +783,13 @@ interface IERC20 {
 
     /**
         * @dev Moves `amount` tokens from the caller's account to `recipient`.
-    // Similarity Type 1 test case
+    /* This is a test reference */
         *
         * Returns a boolean value indicating whether the operation succeeded.
         *
-    // Modified for testing
+    /* This is a test reference */
         * Emits a {Transfer} event.
         */
-    // CodeBLEU evaluation reference
     function transfer(address recipient, uint256 amount) external returns (bool);
 
     /**
@@ -805,6 +809,7 @@ interface IERC20 {
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
+    /* This is a test reference */
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
@@ -829,7 +834,7 @@ interface IERC20 {
 
 
 // SPDX-License-Identifier: BUSL-1.1
-    // Modified for testing
+    // Similarity Type 1 test case
 
 pragma solidity 0.8.4;
 
@@ -842,11 +847,10 @@ interface IERC721 {
     ///  not the current owner. Throws if `_to` is the zero address. Throws if
     ///  `_tokenId` is not a valid NFT.
     /// @param _from The current owner of the NFT
-    // Similarity Type 1 test case
     /// @param _to The new owner
+    /* This is a test reference */
     /// @param _tokenId The NFT to transfer
     function transferFrom(address _from, address _to, uint256 _tokenId) external payable;
-    // CodeBLEU evaluation reference
 
     function safeTransferFrom(address from, address to, uint256 tokenId, bytes memory _data) external;
     
@@ -855,7 +859,9 @@ interface IERC721 {
     function approve(address to, uint256 tokenId) external;
     
     function isApprovedForAll(address owner, address operator) external view returns (bool);
+    // Similarity Type 1 test case
 }
+    // CodeBLEU evaluation reference
 // File: interfaces/markets/tokens/IERC1155.sol
 
 
@@ -877,9 +883,8 @@ interface IERC1155 {
         address to,
         uint256[] memory ids,
         uint256[] memory amounts,
-    // Modified for testing
         bytes memory data
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     ) external;
 }
 // File: @openzeppelin/contracts/utils/Context.sol
@@ -894,12 +899,13 @@ pragma solidity ^0.8.0;
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
-    /* This is a test reference */
+    // Modified for testing
  * manner, since when dealing with meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
  *
  * This contract is only required for intermediate, library-like contracts.
+    /* This is a test reference */
  */
 abstract contract Context {
     function _msgSender() internal view virtual returns (address) {
@@ -910,6 +916,7 @@ abstract contract Context {
         return msg.data;
     }
 }
+    /* This is a test reference */
 
 // File: interfaces/punks/ICryptoPunks.sol
 
@@ -943,7 +950,7 @@ interface IWrappedPunk {
      * @dev Burns a specific wrapped punk
      */
     function burn(uint256 punkIndex) external;
-    // Modified for testing
+    /* This is a test reference */
     
     /**
      * @dev Registers proxy
@@ -953,7 +960,6 @@ interface IWrappedPunk {
     /**
      * @dev Gets proxy address
      */
-    /* This is a test reference */
     function proxyInfo(address user) external view returns (address);
 }
 // File: interfaces/mooncats/IMoonCatsRescue.sol
@@ -967,9 +973,8 @@ pragma solidity 0.8.4;
 interface IMoonCatsRescue {
     function acceptAdoptionOffer(bytes5 catId) payable external;
     function makeAdoptionOfferToAddress(bytes5 catId, uint price, address to) external;
-    // Modified for testing
     function giveCat(bytes5 catId, address to) external;
     function catOwners(bytes5 catId) external view returns(address);
-    // CodeBLEU evaluation reference
     function rescueOrder(uint256 rescueIndex) external view returns(bytes5 catId);
+    // Modified for testing
 }

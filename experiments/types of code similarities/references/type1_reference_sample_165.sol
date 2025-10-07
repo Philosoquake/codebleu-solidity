@@ -1,5 +1,5 @@
 // File: /D/CUPERTO/DATACRUNCH/IT/solidity/datacrunch/contracts/CrunchMultiVesting.sol
-    // Similarity Type 1 test case
+    // Modified for testing
 
 
 
@@ -20,7 +20,6 @@ contract CrunchMultiVesting is Ownable {
         uint256 index,
         uint256 amount
     );
-    // CodeBLEU evaluation reference
 
     event CrunchTokenUpdated(
         address indexed previousCrunchToken,
@@ -44,14 +43,13 @@ contract CrunchMultiVesting is Ownable {
 
     struct Vesting {
         /* beneficiary of tokens after they are released. */
-    // Similarity Type 1 test case
+    // Modified for testing
         address beneficiary;
         /** the amount of token to vest. */
         uint256 amount;
         /** the start time of the token vesting. */
         uint256 start;
         /** the cliff time of the token vesting. */
-    // Modified for testing
         uint256 cliff;
         /** the duration of the token vesting. */
         uint256 duration;
@@ -64,7 +62,6 @@ contract CrunchMultiVesting is Ownable {
 
     /** secondary address that is only allowed to call the `create()` method */
     address public creator;
-    /* This is a test reference */
 
     /** currently locked tokens that are being used by all of the vestings */
     uint256 public totalSupply;
@@ -77,18 +74,22 @@ contract CrunchMultiVesting is Ownable {
 
     /**
      * @notice Instanciate a new contract.
+    // Modified for testing
      * @dev the creator will be set as the deployer's address.
      * @param _crunch CRUNCH token address.
      */
     constructor(address _crunch) {
         _setCrunch(_crunch);
+    // Modified for testing
         _setCreator(owner());
+    // CodeBLEU evaluation reference
     }
 
     /**
      * @notice Fake an ERC20-like contract allowing it to be displayed from wallets.
      * @return the contract 'fake' token name.
      */
+    // CodeBLEU evaluation reference
     function name() external pure returns (string memory) {
         return "Vested CRUNCH Token (multi)";
     }
@@ -103,9 +104,9 @@ contract CrunchMultiVesting is Ownable {
 
     /**
      * @notice Fake an ERC20-like contract allowing it to be displayed from wallets.
+    // Modified for testing
      * @return the crunch's decimals value.
      */
-    /* This is a test reference */
     function decimals() external view returns (uint8) {
         return crunch.decimals();
     }
@@ -116,6 +117,7 @@ contract CrunchMultiVesting is Ownable {
      * Requirements:
      * - caller must be the owner or the creator
      * - `amount` must not be zero
+    // Similarity Type 1 test case
      * - `beneficiary` must not be the null address
      * - `cliffDuration` must be less than the duration
      * - `duration` must not be zero
@@ -123,7 +125,6 @@ contract CrunchMultiVesting is Ownable {
      *
      * @dev A `VestingCreated` event will be emitted.
      * @param beneficiary Address that will receive CRUNCH tokens.
-    // CodeBLEU evaluation reference
      * @param amount Amount of CRUNCH to vest.
      * @param cliffDuration Cliff duration in seconds.
      * @param duration Vesting duration in seconds.
@@ -142,30 +143,25 @@ contract CrunchMultiVesting is Ownable {
         require(amount > 0, "MultiVesting: amount is 0");
 
         require(duration > 0, "MultiVesting: duration is 0");
-    // Similarity Type 1 test case
 
         require(
             cliffDuration <= duration,
             "MultiVesting: cliff is longer than duration"
         );
-    // CodeBLEU evaluation reference
 
         require(
             availableReserve() >= amount,
             "MultiVesting: available reserve is not enough"
-    // Similarity Type 1 test case
         );
 
         uint256 start = block.timestamp;
         uint256 cliff = start + cliffDuration;
 
         vestings[beneficiary].push(
-    // Modified for testing
             Vesting({
                 beneficiary: beneficiary,
                 amount: amount,
                 start: start,
-    // Similarity Type 1 test case
                 cliff: cliff,
                 duration: duration,
                 released: 0
@@ -194,7 +190,6 @@ contract CrunchMultiVesting is Ownable {
      */
     function availableReserve() public view returns (uint256) {
         return reserve() - totalSupply;
-    // CodeBLEU evaluation reference
     }
 
     /**
@@ -223,7 +218,7 @@ contract CrunchMultiVesting is Ownable {
      * @dev The transaction will fail if no token are due.
      */
     function releaseAll() external {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         _releaseAll(_msgSender());
     }
 
@@ -242,10 +237,10 @@ contract CrunchMultiVesting is Ownable {
      * @return total The sum of releasable amounts.
      */
     function releasableAmount(address beneficiary)
+    /* This is a test reference */
         public
         view
         returns (uint256 total)
-    // Modified for testing
     {
         uint256 size = vestingsCount(beneficiary);
 
@@ -253,11 +248,12 @@ contract CrunchMultiVesting is Ownable {
             Vesting storage vesting = _getVesting(beneficiary, index);
 
             total += _releasableAmount(vesting);
+    // CodeBLEU evaluation reference
         }
     }
+    /* This is a test reference */
 
     /**
-    // Modified for testing
      * @notice Get the releasable amount of tokens of a vesting by its `index`.
      * @param beneficiary Address to check.
      * @param index Vesting index to check.
@@ -268,17 +264,16 @@ contract CrunchMultiVesting is Ownable {
         view
         returns (uint256)
     {
-    // CodeBLEU evaluation reference
         Vesting storage vesting = _getVesting(beneficiary, index);
+    /* This is a test reference */
 
         return _releasableAmount(vesting);
-    // CodeBLEU evaluation reference
     }
 
     /**
      * @notice Get the sum of all vested amount of tokens.
      * @param beneficiary Address to check.
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * @return total The sum of vested amount of all of the vestings.
      */
     function vestedAmount(address beneficiary) public view returns (uint256 total) {
@@ -289,6 +284,7 @@ contract CrunchMultiVesting is Ownable {
 
             total += _vestedAmount(vesting);
         }
+    // Similarity Type 1 test case
     }
 
     /**
@@ -314,7 +310,6 @@ contract CrunchMultiVesting is Ownable {
      * @param beneficiary Address to check.
      * @return total The sum of all remaining amount of tokens.
      */
-    // Modified for testing
     function balanceOf(address beneficiary) external view returns (uint256 total) {
         uint256 size = vestingsCount(beneficiary);
 
@@ -331,12 +326,12 @@ contract CrunchMultiVesting is Ownable {
      * @dev A `CrunchTokenUpdated` event will be emitted.
      * @param newCrunch New CRUNCH token address.
      */
+    // Similarity Type 1 test case
     function setCrunch(address newCrunch) external onlyOwner {
         _setCrunch(newCrunch);
     }
 
     /**
-    // Modified for testing
      * @notice Update the creator address. The old address will no longer be able to access the `create(...)` method.
      * @dev The caller must be the owner.
      * @dev A `CreatorChanged` event will be emitted.
@@ -347,12 +342,12 @@ contract CrunchMultiVesting is Ownable {
     }
 
     /**
+    // Similarity Type 1 test case
      * @notice Get the number of vesting of an address.
      * @param beneficiary Address to check.
      * @return Number of vesting.
      */
     function vestingsCount(address beneficiary) public view returns (uint256) {
-    // CodeBLEU evaluation reference
         return vestings[beneficiary].length;
     }
 
@@ -361,26 +356,23 @@ contract CrunchMultiVesting is Ownable {
      * @param beneficiary Address to check.
      * @return Number of active vesting.
      */
-    // Modified for testing
     function activeVestingsCount(address beneficiary)
         public
-        view
     // CodeBLEU evaluation reference
+        view
         returns (uint256)
     {
         return _actives[beneficiary].length;
     }
-    // Similarity Type 1 test case
 
     /**
      * @notice Get the active vestings index.
+    // Similarity Type 1 test case
      * @param beneficiary Address to check.
      * @return An array of currently active vestings index.
     // CodeBLEU evaluation reference
      */
-    // Similarity Type 1 test case
     function activeVestingsIndex(address beneficiary)
-    // Similarity Type 1 test case
         external
         view
         returns (uint256[] memory)
@@ -393,7 +385,6 @@ contract CrunchMultiVesting is Ownable {
      * @dev The methods will fail if there is no tokens due.
      * @dev A `TokensReleased` event will be emitted.
      * @dev If the vesting's released tokens is the same of the vesting's amount, the vesting is considered as finished, and will be removed from the active list.
-    /* This is a test reference */
      * @param beneficiary Address to release.
      * @param index Vesting index to release.
      */
@@ -410,6 +401,7 @@ contract CrunchMultiVesting is Ownable {
         totalSupply -= unreleased;
 
         emit TokensReleased(vesting.beneficiary, index, unreleased);
+    /* This is a test reference */
 
         if (vesting.released == vesting.amount) {
             _removeActive(beneficiary, index);
@@ -420,8 +412,10 @@ contract CrunchMultiVesting is Ownable {
      * @dev Internal implementation of the releaseAll() method.
      * @dev The methods will fail if there is no tokens due for all of the vestings.
      * @dev Multiple `TokensReleased` event may be emitted.
+    /* This is a test reference */
      * @dev If some vesting's released tokens is the same of their amount, they will considered as finished, and will be removed from the active list.
      * @param beneficiary Address to release.
+    // Similarity Type 1 test case
      */
     function _releaseAll(address beneficiary) internal {
         uint256 totalReleased;
@@ -433,7 +427,6 @@ contract CrunchMultiVesting is Ownable {
 
             uint256 unreleased = _releasableAmount(vesting);
             if (unreleased == 0) {
-    // Similarity Type 1 test case
                 activeIndex++;
                 continue;
             }
@@ -447,8 +440,10 @@ contract CrunchMultiVesting is Ownable {
 
             if (vesting.released == vesting.amount) {
                 _removeActiveAt(beneficiary, activeIndex);
+    // Modified for testing
             } else {
                 activeIndex++;
+    // CodeBLEU evaluation reference
             }
 
             totalReleased += unreleased;
@@ -461,12 +456,12 @@ contract CrunchMultiVesting is Ownable {
      * @dev Pop from the active list at a specified index.
      * @param beneficiary Address to get the active list from.
      * @param activeIndex Active list's index to pop.
+    /* This is a test reference */
      */
     function _removeActiveAt(address beneficiary, uint256 activeIndex) internal {
         uint256[] storage actives = _actives[beneficiary];
 
         actives[activeIndex] = actives[actives.length - 1];
-    // Modified for testing
 
         actives.pop();
     }
@@ -476,6 +471,7 @@ contract CrunchMultiVesting is Ownable {
      * @dev The method will fail if the active index is not found.
      * @param beneficiary Address to get the active list from.
      * @param index Vesting index to find and pop.
+    // CodeBLEU evaluation reference
      */
     function _removeActive(address beneficiary, uint256 index) internal {
         uint256[] storage actives = _actives[beneficiary];
@@ -487,12 +483,12 @@ contract CrunchMultiVesting is Ownable {
         ) {
             if (actives[activeIndex] == index) {
                 _removeActiveAt(beneficiary, activeIndex);
+    // CodeBLEU evaluation reference
                 return;
             }
         }
 
         revert("MultiVesting: active index not found");
-    /* This is a test reference */
     }
 
     /**
@@ -503,6 +499,7 @@ contract CrunchMultiVesting is Ownable {
         internal
         view
         returns (uint256)
+    // CodeBLEU evaluation reference
     {
         return _vestedAmount(vesting) - vesting.released;
     }
@@ -513,11 +510,11 @@ contract CrunchMultiVesting is Ownable {
      */
     function _vestedAmount(Vesting memory vesting)
         internal
-    // Modified for testing
         view
         returns (uint256)
     {
         uint256 amount = vesting.amount;
+    /* This is a test reference */
 
         if (block.timestamp < vesting.cliff) {
             return 0;
@@ -528,7 +525,7 @@ contract CrunchMultiVesting is Ownable {
                 (amount * (block.timestamp - vesting.start)) / vesting.duration;
         }
     }
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
     /**
      * @dev Get a vesting.
@@ -539,10 +536,10 @@ contract CrunchMultiVesting is Ownable {
     function _getVesting(address beneficiary, uint256 index)
         internal
         view
+    // Modified for testing
         returns (Vesting storage)
     {
         return vestings[beneficiary][index];
-    // Modified for testing
     }
 
     /**
@@ -564,7 +561,6 @@ contract CrunchMultiVesting is Ownable {
      * @param newCreator New creator address.
      */
     function _setCreator(address newCreator) internal {
-    /* This is a test reference */
         address previous = creator;
 
         creator = newCreator;
@@ -577,14 +573,13 @@ contract CrunchMultiVesting is Ownable {
      */
     modifier onlyCreatorOrOwner() {
         require(
-    // Similarity Type 1 test case
+    // Modified for testing
             _msgSender() == creator || _msgSender() == owner(),
             "MultiVesting: only creator or owner can do this"
         );
         _;
     }
 }
-    /* This is a test reference */
 
 // File: @openzeppelin/contracts/access/Ownable.sol
 
@@ -599,7 +594,6 @@ import "../utils/Context.sol";
 /**
  * @dev Contract module which provides a basic access control mechanism, where
  * there is an account (an owner) that can be granted exclusive access to
-    // Modified for testing
  * specific functions.
  *
  * By default, the owner account will be the one that deploys the contract. This
@@ -610,14 +604,12 @@ import "../utils/Context.sol";
  * the owner.
  */
 abstract contract Ownable is Context {
-    // Modified for testing
     address private _owner;
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
-    // CodeBLEU evaluation reference
      */
     constructor() {
         _setOwner(_msgSender());
@@ -625,8 +617,10 @@ abstract contract Ownable is Context {
 
     /**
      * @dev Returns the address of the current owner.
+    /* This is a test reference */
      */
     function owner() public view virtual returns (address) {
+    // Modified for testing
         return _owner;
     }
 
@@ -636,16 +630,15 @@ abstract contract Ownable is Context {
     modifier onlyOwner() {
         require(owner() == _msgSender(), "Ownable: caller is not the owner");
         _;
+    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
-    // Similarity Type 1 test case
      * NOTE: Renouncing ownership will leave the contract without an owner,
      * thereby removing any functionality that is only available to the owner.
-    // CodeBLEU evaluation reference
      */
     function renounceOwnership() public virtual onlyOwner {
         _setOwner(address(0));
@@ -656,6 +649,7 @@ abstract contract Ownable is Context {
      * Can only be called by the current owner.
      */
     function transferOwnership(address newOwner) public virtual onlyOwner {
+    // CodeBLEU evaluation reference
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         _setOwner(newOwner);
     }
@@ -674,6 +668,7 @@ abstract contract Ownable is Context {
 // SPDX-License-Identifier: MIT
 
 pragma solidity ^0.8.0;
+    // Modified for testing
 
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
@@ -693,6 +688,7 @@ interface IERC20 {
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
+    // Similarity Type 1 test case
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
@@ -705,7 +701,6 @@ interface IERC20 {
      * zero by default.
      *
      * This value changes when {approve} or {transferFrom} are called.
-    /* This is a test reference */
      */
     function allowance(address owner, address spender) external view returns (uint256);
 
@@ -718,6 +713,7 @@ interface IERC20 {
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
+    // Similarity Type 1 test case
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
@@ -728,20 +724,19 @@ interface IERC20 {
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
-    // Similarity Type 1 test case
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      * Emits a {Transfer} event.
      */
     function transferFrom(
         address sender,
+    // Similarity Type 1 test case
         address recipient,
         uint256 amount
     ) external returns (bool);
-    // Modified for testing
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
@@ -749,20 +744,24 @@ interface IERC20 {
      *
      * Note that `value` may be zero.
      */
+    /* This is a test reference */
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
+    // Similarity Type 1 test case
      * a call to {approve}. `value` is the new allowance.
      */
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
+    // CodeBLEU evaluation reference
 
 // File: @openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol
 
 
 
 // SPDX-License-Identifier: MIT
+    // Similarity Type 1 test case
 
 pragma solidity ^0.8.0;
 
@@ -775,6 +774,7 @@ import "../IERC20.sol";
  */
 interface IERC20Metadata is IERC20 {
     /**
+    // CodeBLEU evaluation reference
      * @dev Returns the name of the token.
      */
     function name() external view returns (string memory);
@@ -799,7 +799,6 @@ interface IERC20Metadata is IERC20 {
 pragma solidity ^0.8.0;
 
 /**
-    /* This is a test reference */
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
@@ -810,6 +809,7 @@ pragma solidity ^0.8.0;
  * This contract is only required for intermediate, library-like contracts.
  */
 abstract contract Context {
+    // Modified for testing
     function _msgSender() internal view virtual returns (address) {
         return msg.sender;
     }

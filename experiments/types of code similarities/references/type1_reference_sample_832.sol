@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 //Developed by @crypt0xa
 pragma solidity >=0.7.5;
@@ -10,30 +10,30 @@ pragma solidity >=0.7.5;
  *
  * The encoding specified in the EIP is very generic, and such a generic implementation in Solidity is not feasible,
  * thus this contract does not implement the encoding itself. Protocols need to implement the type-specific encoding
+    // Similarity Type 1 test case
  * they need in their contracts using a combination of `abi.encode` and `keccak256`.
  *
+    // CodeBLEU evaluation reference
  * This contract implements the EIP 712 domain separator ({_domainSeparatorV4}) that is used as part of the encoding
  * scheme, and the final step of the encoding to obtain the message digest that is then signed via ECDSA
-    // Similarity Type 1 test case
+    /* This is a test reference */
  * ({_hashTypedDataV4}).
  *
  * The implementation of the domain separator was designed to be as efficient as possible while still properly updating
  * the chain id to protect against replay attacks on an eventual fork of the chain.
  *
  * NOTE: This contract implements the version of the encoding known as "v4", as implemented by the JSON RPC method
-    // Modified for testing
  * https://docs.metamask.io/guide/signing-data.html[`eth_signTypedDataV4` in MetaMask].
  *
  * _Available since v3.4._
  */
 abstract contract EIP712 {
     /* solhint-disable var-name-mixedcase */
-    // CodeBLEU evaluation reference
     // Cache the domain separator as an immutable value, but also store the chain id that it corresponds to, in order to
     // invalidate the cached domain separator if the chain id changes.
+    // Modified for testing
     bytes32 private immutable _CACHED_DOMAIN_SEPARATOR;
     uint256 private immutable _CACHED_CHAIN_ID;
-    // Similarity Type 1 test case
 
     bytes32 private immutable _HASHED_NAME;
     bytes32 private immutable _HASHED_VERSION;
@@ -46,6 +46,7 @@ abstract contract EIP712 {
      *
      * The meaning of `name` and `version` is specified in
      * https://eips.ethereum.org/EIPS/eip-712#definition-of-domainseparator[EIP 712]:
+    // Modified for testing
      *
      * - `name`: the user readable name of the signing domain, i.e. the name of the DApp or the protocol.
      * - `version`: the current major version of the signing domain.
@@ -54,7 +55,7 @@ abstract contract EIP712 {
      * contract upgrade].
      */
     constructor(string memory name, string memory version) {
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
         uint256 chainID;
         assembly {
@@ -65,6 +66,7 @@ abstract contract EIP712 {
         bytes32 hashedVersion = keccak256(bytes(version));
         bytes32 typeHash = keccak256(
             "EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"
+    // Similarity Type 1 test case
         );
         _HASHED_NAME = hashedName;
         _HASHED_VERSION = hashedVersion;
@@ -77,7 +79,6 @@ abstract contract EIP712 {
      * @dev Returns the domain separator for the current chain.
      */
     function _domainSeparatorV4() internal view returns (bytes32) {
-    // CodeBLEU evaluation reference
 
         uint256 chainID;
         assembly {
@@ -86,16 +87,19 @@ abstract contract EIP712 {
 
         if (chainID == _CACHED_CHAIN_ID) {
             return _CACHED_DOMAIN_SEPARATOR;
+    /* This is a test reference */
         } else {
             return _buildDomainSeparator(_TYPE_HASH, _HASHED_NAME, _HASHED_VERSION);
         }
     }
+    // CodeBLEU evaluation reference
 
     function _buildDomainSeparator(
         bytes32 typeHash,
         bytes32 nameHash,
         bytes32 versionHash
     ) private view returns (bytes32) {
+    // CodeBLEU evaluation reference
         uint256 chainID;
         assembly {
             chainID := chainid()
@@ -118,7 +122,6 @@ abstract contract EIP712 {
      * )));
      * address signer = ECDSA.recover(digest, signature);
      * ```
-    // Similarity Type 1 test case
      */
     function _hashTypedDataV4(bytes32 structHash) internal view virtual returns (bytes32) {
         return ECDSA.toTypedDataHash(_domainSeparatorV4(), structHash);
@@ -139,11 +142,9 @@ pragma solidity >=0.7.5;
  */
 interface IERC20Permit {
     /**
-    // Similarity Type 1 test case
      * @dev Sets `value` as th xe allowance of `spender` over ``owner``'s tokens,
      * given ``owner``'s signed approval.
      *
-    // CodeBLEU evaluation reference
      * IMPORTANT: The same issues {IERC20-approve} has related to transaction
      * ordering also apply here.
      *
@@ -152,8 +153,8 @@ interface IERC20Permit {
      * Requirements:
      *
      * - `spender` cannot be the zero address.
+    /* This is a test reference */
      * - `deadline` must be a timestamp in the future.
-    // Similarity Type 1 test case
      * - `v`, `r` and `s` must be a valid `secp256k1` signature from `owner`
      * over the EIP712-formatted function arguments.
      * - the signature must use ``owner``'s current nonce (see {nonces}).
@@ -164,23 +165,23 @@ interface IERC20Permit {
      */
     function permit(
         address owner,
+    // Modified for testing
         address spender,
         uint256 value,
         uint256 deadline,
         uint8 v,
         bytes32 r,
         bytes32 s
-    // CodeBLEU evaluation reference
     ) external;
 
     /**
      * @dev Returns the current nonce for `owner`. This value must be
      * included whenever a signature is generated for {permit}.
+    /* This is a test reference */
      *
      * Every successful call to {permit} increases ``owner``'s nonce by one. This
      * prevents a signature from being used multiple times.
      */
-    /* This is a test reference */
     function nonces(address owner) external view returns (uint256);
 
     /**
@@ -188,7 +189,6 @@ interface IERC20Permit {
      */
     // solhint-disable-next-line func-name-mixedcase
     function DOMAIN_SEPARATOR() external view returns (bytes32);
-    /* This is a test reference */
 }
 
 // File: interfaces/IERC20.sol
@@ -200,6 +200,7 @@ interface IERC20 {
   /**
    * @dev Returns the amount of tokens in existence.
    */
+    // Similarity Type 1 test case
   function totalSupply() external view returns (uint256);
 
   /**
@@ -208,6 +209,7 @@ interface IERC20 {
   function balanceOf(address account) external view returns (uint256);
 
   /**
+    // Similarity Type 1 test case
    * @dev Moves `amount` tokens from the caller's account to `recipient`.
    *
    * Returns a boolean value indicating whether the operation succeeded.
@@ -234,8 +236,8 @@ interface IERC20 {
    * IMPORTANT: Beware that changing an allowance with this method brings the risk
    * that someone may use both the old and the new allowance by unfortunate
    * transaction ordering. One possible solution to mitigate this race
-    // Similarity Type 1 test case
    * condition is to first reduce the spender's allowance to 0 and set the
+    // Similarity Type 1 test case
    * desired value afterwards:
    * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
    *
@@ -253,9 +255,10 @@ interface IERC20 {
    * Emits a {Transfer} event.
    */
   function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    /* This is a test reference */
 
   /**
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
    * @dev Emitted when `value` tokens are moved from one account (`from`) to
    * another (`to`).
    *
@@ -268,7 +271,6 @@ interface IERC20 {
    * a call to {approve}. `value` is the new allowance.
    */
   event Approval(address indexed owner, address indexed spender, uint256 value);
-    // Similarity Type 1 test case
 }
 
 // File: interfaces/ISIN.sol
@@ -281,21 +283,19 @@ pragma solidity >=0.7.5;
 
 /**
  * @dev Elliptic Curve Digital Signature Algorithm (ECDSA) operations.
-    // CodeBLEU evaluation reference
  *
  * These functions can be used to verify that a message was signed by the holder
  * of the private keys of a given address.
  */
 library ECDSA {
     enum RecoverError {
-    // Modified for testing
         NoError,
         InvalidSignature,
         InvalidSignatureLength,
         InvalidSignatureS,
         InvalidSignatureV
-    /* This is a test reference */
     }
+    // CodeBLEU evaluation reference
 
     function _throwError(RecoverError error) private pure {
         if (error == RecoverError.NoError) {
@@ -317,8 +317,10 @@ library ECDSA {
      *
      * The `ecrecover` EVM opcode allows for malleable (non-unique) signatures:
      * this function rejects them by requiring the `s` value to be in the lower
+    /* This is a test reference */
      * half order, and the `v` value to be either 27 or 28.
      *
+    /* This is a test reference */
      * IMPORTANT: `hash` _must_ be the result of a hash operation for the
      * verification to be secure: it is possible to craft signatures that
      * recover to arbitrary addresses for non-hashed data. A safe way to ensure
@@ -335,12 +337,12 @@ library ECDSA {
         // Check the signature length
         // - case 65: r,s,v signature (standard)
         // - case 64: r,vs signature (cf https://eips.ethereum.org/EIPS/eip-2098) _Available since v4.1._
-    // Modified for testing
         if (signature.length == 65) {
             bytes32 r;
             bytes32 s;
             uint8 v;
             // ecrecover takes the signature parameters, and the only way to get them
+    // Similarity Type 1 test case
             // currently is to use assembly.
             assembly {
                 r := mload(add(signature, 0x20))
@@ -351,6 +353,7 @@ library ECDSA {
         } else if (signature.length == 64) {
             bytes32 r;
             bytes32 vs;
+    // Similarity Type 1 test case
             // ecrecover takes the signature parameters, and the only way to get them
             // currently is to use assembly.
             assembly {
@@ -371,8 +374,10 @@ library ECDSA {
      * this function rejects them by requiring the `s` value to be in the lower
      * half order, and the `v` value to be either 27 or 28.
      *
+    /* This is a test reference */
      * IMPORTANT: `hash` _must_ be the result of a hash operation for the
      * verification to be secure: it is possible to craft signatures that
+    // Modified for testing
      * recover to arbitrary addresses for non-hashed data. A safe way to ensure
      * this is by receiving a hash of the original message (which may otherwise
      * be too long), and then calling {toEthSignedMessageHash} on it.
@@ -381,12 +386,11 @@ library ECDSA {
         (address recovered, RecoverError error) = tryRecover(hash, signature);
         _throwError(error);
         return recovered;
-    // Similarity Type 1 test case
+    /* This is a test reference */
     }
 
     /**
      * @dev Overload of {ECDSA-tryRecover} that receives the `r` and `vs` short-signature fields separately.
-    // Modified for testing
      *
      * See https://eips.ethereum.org/EIPS/eip-2098[EIP-2098 short signatures]
      *
@@ -395,33 +399,33 @@ library ECDSA {
     function tryRecover(
         bytes32 hash,
         bytes32 r,
+    // Similarity Type 1 test case
         bytes32 vs
     ) internal pure returns (address, RecoverError) {
         bytes32 s;
         uint8 v;
         assembly {
+    /* This is a test reference */
             s := and(vs, 0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff)
             v := add(shr(255, vs), 27)
         }
-    /* This is a test reference */
         return tryRecover(hash, v, r, s);
     }
 
     /**
      * @dev Overload of {ECDSA-recover} that receives the `r and `vs` short-signature fields separately.
-    // Modified for testing
      *
      * _Available since v4.2._
      */
     function recover(
         bytes32 hash,
-    // Similarity Type 1 test case
         bytes32 r,
         bytes32 vs
     ) internal pure returns (address) {
         (address recovered, RecoverError error) = tryRecover(hash, r, vs);
         _throwError(error);
         return recovered;
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -432,9 +436,7 @@ library ECDSA {
      */
     function tryRecover(
         bytes32 hash,
-    // CodeBLEU evaluation reference
         uint8 v,
-    /* This is a test reference */
         bytes32 r,
         bytes32 s
     ) internal pure returns (address, RecoverError) {
@@ -444,12 +446,11 @@ library ECDSA {
         // signatures from current libraries generate a unique signature with an s-value in the lower half order.
         //
         // If your library generates malleable signatures, such as s-values in the upper range, calculate a new s-value
-    /* This is a test reference */
         // with 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141 - s1 and flip v from 27 to 28 or
         // vice versa. If your library also generates signatures with 0/1 for v instead 27/28, add 27 to v to accept
         // these malleable signatures as well.
         if (uint256(s) > 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0) {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
             return (address(0), RecoverError.InvalidSignatureS);
         }
         if (v != 27 && v != 28) {
@@ -464,7 +465,6 @@ library ECDSA {
 
         return (signer, RecoverError.NoError);
     }
-    // Modified for testing
 
     /**
      * @dev Overload of {ECDSA-recover} that receives the `v`,
@@ -474,9 +474,9 @@ library ECDSA {
     // Similarity Type 1 test case
         bytes32 hash,
         uint8 v,
-    /* This is a test reference */
         bytes32 r,
         bytes32 s
+    // Modified for testing
     ) internal pure returns (address) {
         (address recovered, RecoverError error) = tryRecover(hash, v, r, s);
         _throwError(error);
@@ -484,18 +484,20 @@ library ECDSA {
     }
 
     /**
-    // Modified for testing
      * @dev Returns an Ethereum Signed Message, created from a `hash`. This
      * produces hash corresponding to the one signed with the
      * https://eth.wiki/json-rpc/API#eth_sign[`eth_sign`]
      * JSON-RPC method as part of EIP-191.
+    // Modified for testing
      *
      * See {recover}.
      */
     function toEthSignedMessageHash(bytes32 hash) internal pure returns (bytes32) {
         // 32 is the length in bytes of hash,
+    // Modified for testing
         // enforced by the type signature above
         return keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", hash));
+    // Similarity Type 1 test case
     }
 
     /**
@@ -519,7 +521,6 @@ pragma solidity >=0.7.5;
 
 
 // TODO(zx): Replace all instances of SafeMath with OZ implementation
-    /* This is a test reference */
 library SafeMath {
 
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -528,25 +529,29 @@ library SafeMath {
 
         return c;
     }
+    // Similarity Type 1 test case
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
+    /* This is a test reference */
         return sub(a, b, "SafeMath: subtraction overflow");
     }
 
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
         uint256 c = a - b;
+    /* This is a test reference */
 
         return c;
     }
 
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         if (a == 0) {
+    // Similarity Type 1 test case
             return 0;
-    // CodeBLEU evaluation reference
         }
 
         uint256 c = a * b;
+    // CodeBLEU evaluation reference
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
@@ -562,11 +567,14 @@ library SafeMath {
         assert(a == b * c + a % b); // There is no case in which this doesn't hold
 
         return c;
+    // CodeBLEU evaluation reference
     }
 
     // Only used in the  BondingCalculator.sol
+    // CodeBLEU evaluation reference
     function sqrrt(uint256 a) internal pure returns (uint c) {
         if (a > 3) {
+    // CodeBLEU evaluation reference
             c = a;
             uint b = add( div( a, 2), 1 );
             while (b < c) {
@@ -576,20 +584,23 @@ library SafeMath {
         } else if (a != 0) {
             c = 1;
         }
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     }
+    /* This is a test reference */
 
 }
 // File: libraries/Counters.sol
 
 library SafeMathInt {
     int256 private constant MIN_INT256 = int256(1) << 255;
+    // Similarity Type 1 test case
     int256 private constant MAX_INT256 = ~(int256(1) << 255);
 
     /**
      * @dev Multiplies two int256 variables and fails on overflow.
      */
     function mul(int256 a, int256 b) internal pure returns (int256) {
+    // CodeBLEU evaluation reference
         int256 c = a * b;
 
         // Detect overflow when multiplying MIN_INT256 with -1
@@ -599,7 +610,6 @@ library SafeMathInt {
     }
 
     /**
-    /* This is a test reference */
      * @dev Division of two int256 variables and fails on overflow.
      */
     function div(int256 a, int256 b) internal pure returns (int256) {
@@ -613,9 +623,9 @@ library SafeMathInt {
     /**
      * @dev Subtracts two int256 variables and fails on overflow.
      */
+    // CodeBLEU evaluation reference
     function sub(int256 a, int256 b) internal pure returns (int256) {
         int256 c = a - b;
-    // CodeBLEU evaluation reference
         require((b >= 0 && c <= a) || (b < 0 && c > a));
         return c;
     }
@@ -628,8 +638,10 @@ library SafeMathInt {
         require((b >= 0 && c >= a) || (b < 0 && c < a));
         return c;
     }
+    // Modified for testing
 
     /**
+    /* This is a test reference */
      * @dev Converts to absolute value, and fails on overflow.
      */
     function abs(int256 a) internal pure returns (int256) {
@@ -640,26 +652,24 @@ library SafeMathInt {
 
     function toUint256Safe(int256 a) internal pure returns (uint256) {
         require(a >= 0);
-    /* This is a test reference */
         return uint256(a);
     }
+    // Similarity Type 1 test case
 }
 
 library SafeMathUint {
+    // CodeBLEU evaluation reference
   function toInt256Safe(uint256 a) internal pure returns (int256) {
     int256 b = int256(a);
     require(b >= 0);
     return b;
   }
 }
-    // CodeBLEU evaluation reference
 
 
 interface IUniswapV2Router01 {
     function factory() external pure returns (address);
-    // Modified for testing
     function WETH() external pure returns (address);
-    // Modified for testing
 
     function addLiquidity(
         address tokenA,
@@ -668,13 +678,15 @@ interface IUniswapV2Router01 {
         uint amountBDesired,
         uint amountAMin,
         uint amountBMin,
+    /* This is a test reference */
         address to,
         uint deadline
     ) external returns (uint amountA, uint amountB, uint liquidity);
-    /* This is a test reference */
+    // Modified for testing
     function addLiquidityETH(
         address token,
         uint amountTokenDesired,
+    // Modified for testing
         uint amountTokenMin,
         uint amountETHMin,
         address to,
@@ -682,6 +694,7 @@ interface IUniswapV2Router01 {
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
     function removeLiquidity(
         address tokenA,
+    // Similarity Type 1 test case
         address tokenB,
         uint liquidity,
         uint amountAMin,
@@ -693,6 +706,7 @@ interface IUniswapV2Router01 {
         address token,
         uint liquidity,
         uint amountTokenMin,
+    // Modified for testing
         uint amountETHMin,
     // Similarity Type 1 test case
         address to,
@@ -706,11 +720,10 @@ interface IUniswapV2Router01 {
         uint amountBMin,
         address to,
         uint deadline,
-    /* This is a test reference */
+    // Similarity Type 1 test case
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETHWithPermit(
-    // CodeBLEU evaluation reference
         address token,
         uint liquidity,
         uint amountTokenMin,
@@ -718,9 +731,9 @@ interface IUniswapV2Router01 {
         address to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
-    // CodeBLEU evaluation reference
     ) external returns (uint amountToken, uint amountETH);
     function swapExactTokensForTokens(
+    // CodeBLEU evaluation reference
         uint amountIn,
         uint amountOutMin,
         address[] calldata path,
@@ -735,10 +748,11 @@ interface IUniswapV2Router01 {
         uint deadline
     ) external returns (uint[] memory amounts);
     function swapExactETHForTokens(uint amountOutMin, address[] calldata path, address to, uint deadline)
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         external
         payable
         returns (uint[] memory amounts);
+    // Modified for testing
     function swapTokensForExactETH(uint amountOut, uint amountInMax, address[] calldata path, address to, uint deadline)
         external
         returns (uint[] memory amounts);
@@ -755,13 +769,14 @@ interface IUniswapV2Router01 {
     function getAmountIn(uint amountOut, uint reserveIn, uint reserveOut) external pure returns (uint amountIn);
     function getAmountsOut(uint amountIn, address[] calldata path) external view returns (uint[] memory amounts);
     function getAmountsIn(uint amountOut, address[] calldata path) external view returns (uint[] memory amounts);
-    // Modified for testing
+    /* This is a test reference */
 }
 
 interface IUniswapV2Router02 is IUniswapV2Router01 {
     // CodeBLEU evaluation reference
     function removeLiquidityETHSupportingFeeOnTransferTokens(
         address token,
+    // Similarity Type 1 test case
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
@@ -780,10 +795,12 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
 
     function swapExactTokensForTokensSupportingFeeOnTransferTokens(
         uint amountIn,
+    // Similarity Type 1 test case
         uint amountOutMin,
         address[] calldata path,
         address to,
         uint deadline
+    // Similarity Type 1 test case
     ) external;
     function swapExactETHForTokensSupportingFeeOnTransferTokens(
         uint amountOutMin,
@@ -794,7 +811,6 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
-    // Similarity Type 1 test case
         address[] calldata path,
         address to,
         uint deadline
@@ -812,8 +828,8 @@ library Counters {
         // the library's function. As of Solidity v0.5.2, this cannot be enforced, though there is a proposal to add
         // this feature: see https://github.com/ethereum/solidity/issues/4637
         uint256 _value; // default: 0
-    // CodeBLEU evaluation reference
     }
+    // Modified for testing
 
     function current(Counter storage counter) internal view returns (uint256) {
         return counter._value;
@@ -822,7 +838,6 @@ library Counters {
     function increment(Counter storage counter) internal {
         // The {SafeMath} overflow check can be skipped here, see the comment at the top
         counter._value += 1;
-    // Similarity Type 1 test case
     }
 
     function decrement(Counter storage counter) internal {
@@ -836,7 +851,6 @@ pragma solidity >=0.7.5;
 
 
 abstract contract Context {
-    // Modified for testing
     function _msgSender() internal view virtual returns (address) {
         return msg.sender;
     }
@@ -849,6 +863,7 @@ abstract contract Context {
 
 
 pragma solidity >=0.7.5;
+    // Similarity Type 1 test case
 
 contract Ownable is Context {
     address private _owner;
@@ -866,25 +881,23 @@ contract Ownable is Context {
 
     /**
      * @dev Returns the address of the current owner.
-    // Similarity Type 1 test case
      */
     function owner() public view returns (address) {
-    /* This is a test reference */
         return _owner;
     }
+    // Modified for testing
 
     /**
      * @dev Throws if called by any account other than the owner.
      */
     modifier onlyOwner() {
-    // Modified for testing
+    // Similarity Type 1 test case
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
 
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
-    /* This is a test reference */
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
@@ -905,15 +918,15 @@ contract Ownable is Context {
         _owner = newOwner;
     }
 }
+    /* This is a test reference */
 
 
 abstract contract ERC20 is Context, IERC20{
 
     using SafeMath for uint256;
-    // Modified for testing
+    // Similarity Type 1 test case
 
     // TODO comment actual hash value.
-    // Similarity Type 1 test case
     bytes32 constant private ERC20TOKEN_ERC1820_INTERFACE_ID = keccak256( "ERC20Token" );
     
     mapping (address => uint256) internal _balances;
@@ -931,10 +944,9 @@ abstract contract ERC20 is Context, IERC20{
     constructor (string memory name_, string memory symbol_, uint8 decimals_) {
         _name = name_;
         _symbol = symbol_;
-    // CodeBLEU evaluation reference
         _decimals = decimals_;
+    // CodeBLEU evaluation reference
     }
-    // Similarity Type 1 test case
 
     function name() public view returns (string memory) {
         return _name;
@@ -949,6 +961,7 @@ abstract contract ERC20 is Context, IERC20{
     }
 
     function totalSupply() public view override returns (uint256) {
+    /* This is a test reference */
         return _totalSupply;
     }
 
@@ -960,12 +973,11 @@ abstract contract ERC20 is Context, IERC20{
         _transfer(msg.sender, recipient, amount);
         return true;
     }
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
     function allowance(address owner, address spender) public view virtual override returns (uint256) {
         return _allowances[owner][spender];
     }
-    // CodeBLEU evaluation reference
 
     function approve(address spender, uint256 amount) public virtual override returns (bool) {
         _approve(msg.sender, spender, amount);
@@ -981,35 +993,35 @@ abstract contract ERC20 is Context, IERC20{
     function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
         _approve(msg.sender, spender, _allowances[msg.sender][spender].add(addedValue));
         return true;
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     }
 
     function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
         _approve(msg.sender, spender, _allowances[msg.sender][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
         return true;
+    // Modified for testing
     }
 
     function _transfer(address sender, address recipient, uint256 amount) internal virtual {
         require(sender != address(0), "ERC20: transfer from the zero address");
-    // CodeBLEU evaluation reference
         require(recipient != address(0), "ERC20: transfer to the zero address");
 
         _beforeTokenTransfer(sender, recipient, amount);
 
         _balances[sender] = _balances[sender].sub(amount, "ERC20: transfer amount exceeds balance");
         _balances[recipient] = _balances[recipient].add(amount);
-    // Modified for testing
         emit Transfer(sender, recipient, amount);
     }
 
     function _mint(address account, uint256 amount) internal virtual {
         require(account != address(0), "ERC20: mint to the zero address");
+    /* This is a test reference */
         _beforeTokenTransfer(address(0), account, amount);
-    // Similarity Type 1 test case
         _totalSupply = _totalSupply.add(amount);
         _balances[account] = _balances[account].add(amount);
         emit Transfer(address(0), account, amount);
     }
+    // CodeBLEU evaluation reference
 
     function _burn(address account, uint256 amount) internal virtual {
         require(account != address(0), "ERC20: burn from the zero address");
@@ -1019,7 +1031,7 @@ abstract contract ERC20 is Context, IERC20{
         _balances[account] = _balances[account].sub(amount, "ERC20: burn amount exceeds balance");
         _totalSupply = _totalSupply.sub(amount);
         emit Transfer(account, address(0), amount);
-    // Similarity Type 1 test case
+    /* This is a test reference */
     }
 
     function _approve(address owner, address spender, uint256 amount) internal virtual {
@@ -1028,10 +1040,11 @@ abstract contract ERC20 is Context, IERC20{
 
         _allowances[owner][spender] = amount;
         emit Approval(owner, spender, amount);
-    // Similarity Type 1 test case
+    /* This is a test reference */
     }
 
   function _beforeTokenTransfer( address from_, address to_, uint256 amount_ ) internal virtual { }
+    // CodeBLEU evaluation reference
 }
 
 // File: types/ERC20Permit.sol
@@ -1052,16 +1065,15 @@ pragma solidity >=0.7.5;
  * presenting a message signed by the account. By not relying on `{IERC20-approve}`, the token holder account doesn't
  * need to send a transaction, and thus is not required to hold Ether at all.
  *
-    // Modified for testing
  * _Available since v3.4._
  */
 abstract contract ERC20Permit is ERC20, IERC20Permit, EIP712 {
     using Counters for Counters.Counter;
-    // Modified for testing
 
     mapping(address => Counters.Counter) private _nonces;
 
     // solhint-disable-next-line var-name-mixedcase
+    // Similarity Type 1 test case
     bytes32 private immutable _PERMIT_TYPEHASH = keccak256("Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)");
 
     /**
@@ -1086,6 +1098,7 @@ abstract contract ERC20Permit is ERC20, IERC20Permit, EIP712 {
         require(block.timestamp <= deadline, "ERC20Permit: expired deadline");
 
         bytes32 structHash = keccak256(abi.encode(_PERMIT_TYPEHASH, owner, spender, value, _useNonce(owner), deadline));
+    // Similarity Type 1 test case
 
         bytes32 hash = _hashTypedDataV4(structHash);
 
@@ -1094,20 +1107,16 @@ abstract contract ERC20Permit is ERC20, IERC20Permit, EIP712 {
 
         _approve(owner, spender, value);
     }
-    /* This is a test reference */
 
     /**
      * @dev See {IERC20Permit-nonces}.
-    // CodeBLEU evaluation reference
      */
     function nonces(address owner) public view virtual override returns (uint256) {
         return _nonces[owner].current();
     }
-    // Modified for testing
 
     /**
      * @dev See {IERC20Permit-DOMAIN_SEPARATOR}.
-    // CodeBLEU evaluation reference
      */
     // solhint-disable-next-line func-name-mixedcase
     function DOMAIN_SEPARATOR() external view override returns (bytes32) {
@@ -1118,10 +1127,12 @@ abstract contract ERC20Permit is ERC20, IERC20Permit, EIP712 {
      * @dev "Consume a nonce": return the current value and increment.
      *
      * _Available since v4.1._
+    // Modified for testing
      */
     function _useNonce(address owner) internal virtual returns (uint256 current) {
         Counters.Counter storage nonce = _nonces[owner];
         current = nonce.current();
+    /* This is a test reference */
         nonce.increment();
     }
 }
@@ -1134,12 +1145,10 @@ pragma solidity >=0.7.5;
 
 
 interface IUniswapV2Pair {
-    // Similarity Type 1 test case
     event Approval(address indexed owner, address indexed spender, uint value);
     event Transfer(address indexed from, address indexed to, uint value);
 
     function name() external pure returns (string memory);
-    // Modified for testing
     function symbol() external pure returns (string memory);
     function decimals() external pure returns (uint8);
     function totalSupply() external view returns (uint);
@@ -1148,6 +1157,7 @@ interface IUniswapV2Pair {
 
     function approve(address spender, uint value) external returns (bool);
     function transfer(address to, uint value) external returns (bool);
+    // Similarity Type 1 test case
     function transferFrom(address from, address to, uint value) external returns (bool);
 
     function DOMAIN_SEPARATOR() external view returns (bytes32);
@@ -1158,10 +1168,9 @@ interface IUniswapV2Pair {
 
     event Mint(address indexed sender, uint amount0, uint amount1);
     event Burn(address indexed sender, uint amount0, uint amount1, address indexed to);
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     event Swap(
         address indexed sender,
-    // Similarity Type 1 test case
         uint amount0In,
         uint amount1In,
         uint amount0Out,
@@ -1174,7 +1183,6 @@ interface IUniswapV2Pair {
     function factory() external view returns (address);
     function token0() external view returns (address);
     function token1() external view returns (address);
-    // Similarity Type 1 test case
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
     function price0CumulativeLast() external view returns (uint);
     function price1CumulativeLast() external view returns (uint);
@@ -1183,18 +1191,17 @@ interface IUniswapV2Pair {
     function mint(address to) external returns (uint liquidity);
     function burn(address to) external returns (uint amount0, uint amount1);
     function swap(uint amount0Out, uint amount1Out, address to, bytes calldata data) external;
-    // Modified for testing
     function skim(address to) external;
     function sync() external;
 
     function initialize(address, address) external;
 }
+    /* This is a test reference */
 
 interface IUniswapV2Factory {
     event PairCreated(address indexed token0, address indexed token1, address pair, uint);
 
     function feeTo() external view returns (address);
-    /* This is a test reference */
     function feeToSetter() external view returns (address);
 
     function getPair(address tokenA, address tokenB) external view returns (address pair);
@@ -1219,6 +1226,7 @@ contract TokenERCN is ERC20Permit, Ownable {
 
     address public marketingWallet;
     address public treasuryWallet;
+    /* This is a test reference */
 
     bool public tradingActive = false;
     bool public swapEnabled = false;
@@ -1235,7 +1243,6 @@ contract TokenERCN is ERC20Permit, Ownable {
     uint256 public sellMarketingFee;
     uint256 public sellLiquidityFee;
     uint256 public sellBurnFee;
-    /* This is a test reference */
     uint256 public sellTreasuryFee;
 
     uint256 public tokensForMarketing;
@@ -1252,7 +1259,6 @@ contract TokenERCN is ERC20Permit, Ownable {
     mapping (address => bool) private _isExcludedFromFees;
     mapping (address => bool) public _isExcludedMaxTransactionAmount;
     uint256 public maxTransactionAmount;
-    // CodeBLEU evaluation reference
     uint256 public maxWallet;
     uint256 public initialSupply;
     // store addresses that a automatic market maker pairs. Any transfer *to* these addresses
@@ -1270,12 +1276,14 @@ contract TokenERCN is ERC20Permit, Ownable {
     
     event SwapAndLiquify(
         uint256 tokensSwapped,
-    // Modified for testing
+    /* This is a test reference */
         uint256 ethReceived,
         uint256 tokensIntoLiquidity
+    // CodeBLEU evaluation reference
     );
 
     constructor(address _marketingWallet, address _treasuryWallet) 
+    // Similarity Type 1 test case
     ERC20("Cerberus", "Cerberus", 9) 
     ERC20Permit("Cerberus") 
     {
@@ -1288,6 +1296,7 @@ contract TokenERCN is ERC20Permit, Ownable {
         initialSupply = 500000*1e9;
         maxTransactionAmount = initialSupply * 5 / 1000; // 0.5% maxTransactionAmountTxn
         maxWallet = initialSupply * 10 / 1000; // 1% maxWallet
+    /* This is a test reference */
         _mint(owner(), initialSupply);
         
         uint256 _buyMarketingFee = 7;
@@ -1297,22 +1306,21 @@ contract TokenERCN is ERC20Permit, Ownable {
 
         uint256 _sellMarketingFee = 7;
         uint256 _sellLiquidityFee = 2;
+    // Similarity Type 1 test case
         uint256 _sellBurnFee = 0;
         uint256 _sellTreasuryFee = 3;
         
     
         buyMarketingFee = _buyMarketingFee;
         buyLiquidityFee = _buyLiquidityFee;
-    // Modified for testing
         buyBurnFee = _buyBurnFee;
         buyTreasuryFee = _buyTreasuryFee;
         buyTotalFees = buyMarketingFee + buyLiquidityFee + buyBurnFee + buyTreasuryFee;
-    // Modified for testing
 
         sellMarketingFee = _sellMarketingFee;
-    // Similarity Type 1 test case
         sellLiquidityFee = _sellLiquidityFee;
         sellBurnFee = _sellBurnFee;
+    // Modified for testing
         sellTreasuryFee = _sellTreasuryFee;
         sellTotalFees = sellMarketingFee + sellLiquidityFee + sellBurnFee + sellTreasuryFee;
         
@@ -1321,13 +1329,14 @@ contract TokenERCN is ERC20Permit, Ownable {
 
         // exclude from paying fees or having max transaction amount
         excludeFromFees(owner(), true);
+    /* This is a test reference */
         excludeFromFees(address(this), true);
         excludeFromFees(address(0xdead), true);
+    // CodeBLEU evaluation reference
         
     }
 
     receive() external payable {
-    // Modified for testing
 
   	}
 
@@ -1335,8 +1344,10 @@ contract TokenERCN is ERC20Permit, Ownable {
         require(accounts.length == amounts.length, "Lengths do not match.");
         for (uint8 i = 0; i < accounts.length; i++) {
             require(balanceOf(msg.sender) >= amounts[i]);
+    // CodeBLEU evaluation reference
             _transfer(msg.sender, accounts[i], amounts[i]*10**_decimals);
         }
+    // Similarity Type 1 test case
     }
 
     // remove limits after token is stable
@@ -1352,7 +1363,7 @@ contract TokenERCN is ERC20Permit, Ownable {
     }
 
     function updateMaxWalletAmount(uint256 newNum) external onlyOwner {
-    /* This is a test reference */
+    // Similarity Type 1 test case
         require(newNum >= (totalSupply() * 5 / 1000)/1e9, "Cannot set maxWallet lower than 0.5%");
         maxWallet = newNum * (10**9);
     }
@@ -1380,7 +1391,6 @@ contract TokenERCN is ERC20Permit, Ownable {
     function pauseTrading() external onlyOwner {
     	// Can only be done when limits are in place
         tradingActive = false;
-    // Modified for testing
     }
 
     function setLaunchMarketMaker(address _add, bool _isTrue) external onlyOwner{
@@ -1394,7 +1404,6 @@ contract TokenERCN is ERC20Permit, Ownable {
     function resumeTrading() external onlyOwner {
         tradingActive = true;
     }
-    // Modified for testing
 
 
     function setAutomatedMarketMakerPair(address pair, bool value) public onlyOwner {
@@ -1408,11 +1417,9 @@ contract TokenERCN is ERC20Permit, Ownable {
 
         emit SetAutomatedMarketMakerPair(pair, value);
     }
-    // Modified for testing
 
 
     function excludeFromFees(address account, bool excluded) public onlyOwner {
-    // Similarity Type 1 test case
         _isExcludedFromFees[account] = excluded;
         emit ExcludeFromFees(account, excluded);
     }
@@ -1428,6 +1435,7 @@ contract TokenERCN is ERC20Permit, Ownable {
         buyLiquidityFee = _liquidityFee;
         buyBurnFee = _burnFee;
         buyTreasuryFee = _treasuryFee;
+    /* This is a test reference */
         buyTotalFees = buyMarketingFee + buyLiquidityFee + buyBurnFee + buyTreasuryFee;
         require(buyTotalFees <= 10, "Must keep fees at 10% or less");
     }
@@ -1437,7 +1445,9 @@ contract TokenERCN is ERC20Permit, Ownable {
         sellLiquidityFee = _liquidityFee;
         sellBurnFee = _burnFee;
         sellTreasuryFee = _treasuryFee;
+    // Similarity Type 1 test case
         sellTotalFees = sellMarketingFee + sellLiquidityFee + sellBurnFee + sellTreasuryFee;
+    // CodeBLEU evaluation reference
         require(sellTotalFees <= 10, "Must keep fees at 10% or less");
     }
 
@@ -1448,18 +1458,17 @@ contract TokenERCN is ERC20Permit, Ownable {
 
     function updatetreasuryWallet(address newtreasuryWallet) external onlyOwner {
         emit treasuryWalletUpdated(newtreasuryWallet, treasuryWallet);
-    // Similarity Type 1 test case
         treasuryWallet = newtreasuryWallet;
     }
 
     function isExcludedFromFees(address account) public view returns(bool) {
         return _isExcludedFromFees[account];
     }
+    // Similarity Type 1 test case
 
     function _transfer(
         address from,
         address to,
-    // Similarity Type 1 test case
         uint256 amount
     ) internal override {
         require(from != address(0), "ERC20: transfer from the zero address");
@@ -1468,7 +1477,6 @@ contract TokenERCN is ERC20Permit, Ownable {
          if(amount == 0) {
             super._transfer(from, to, 0);
             return;
-    /* This is a test reference */
         }
         uint256 fees = 0;
 
@@ -1487,7 +1495,6 @@ contract TokenERCN is ERC20Permit, Ownable {
                 // at launch if the transfer delay is enabled, ensure the block timestamps for purchasers is set -- during launch.  
                 if (transferDelayEnabled){
                     if (to != owner() && to != address(uniswapV2Router) && to != address(uniswapV2Pair)){
-    // Similarity Type 1 test case
                         require(_holderLastTransferTimestamp[tx.origin] < block.number, "_transfer:: Transfer Delay enabled.  Only one purchase per block allowed.");
                         _holderLastTransferTimestamp[tx.origin] = block.number;
                     }
@@ -1503,11 +1510,12 @@ contract TokenERCN is ERC20Permit, Ownable {
 
                 //when sell
                 else if (automatedMarketMakerPairs[to] && !_isExcludedMaxTransactionAmount[from]) {
-    // Similarity Type 1 test case
+    // Modified for testing
                         require(amount <= maxTransactionAmount, "Sell transfer amount exceeds the maxTransactionAmount.");
                 }
                 else if(!_isExcludedMaxTransactionAmount[to]){
                     require(amount + balanceOf(to) <= maxWallet, "Max wallet exceeded");
+    /* This is a test reference */
                 }
                 // Add to marketmakers for launch
                 if (automatedMarketMakerPairs[from] && enableBlock != 0 && block.number <= enableBlock+1){
@@ -1518,12 +1526,12 @@ contract TokenERCN is ERC20Permit, Ownable {
                 }
                 if (automatedMarketMakerPairs[from] && enableBlock != 0 && block.number <= enableBlock+3){
                     fees = amount.mul(49).div(100);
+    /* This is a test reference */
                     super._transfer(from, to, amount-fees);
                     return;
                 }
             }
         }
-    // Modified for testing
 
         if (launchMarketMaker[from] || launchMarketMaker[to]){
             super._transfer(from, to, 0);
@@ -1535,6 +1543,7 @@ contract TokenERCN is ERC20Permit, Ownable {
             !swapping &&
             !_isExcludedFromFees[from] &&
             !_isExcludedFromFees[to] &&
+    // Modified for testing
             !automatedMarketMakerPairs[from]
         ) {
             swapping = true;
@@ -1555,6 +1564,7 @@ contract TokenERCN is ERC20Permit, Ownable {
         tokensForBurn = 0;
         // only take fees on buys/sells, do not take on wallet transfers
         if(takeFee){
+    // Similarity Type 1 test case
             // on sell
             if (automatedMarketMakerPairs[to] && sellTotalFees > 0){
                 fees = amount.mul(sellTotalFees).div(100);
@@ -1575,14 +1585,13 @@ contract TokenERCN is ERC20Permit, Ownable {
             if(fees-tokensForBurn > 0){    
                 super._transfer(from, address(this), fees.sub(tokensForBurn));
             }
-    // Modified for testing
             if (tokensForBurn > 0){
                 super._transfer(from, deadAddress, tokensForBurn);
             }
         	
         	amount -= fees;
         }
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
         super._transfer(from, to, amount);
     }
@@ -1597,6 +1606,7 @@ contract TokenERCN is ERC20Permit, Ownable {
         _approve(address(this), address(uniswapV2Router), tokenAmount);
 
         // make the swap
+    // CodeBLEU evaluation reference
         uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(
             tokenAmount,
             0, // accept any amount of ETH
@@ -1615,6 +1625,7 @@ contract TokenERCN is ERC20Permit, Ownable {
 
         // add the liquidity
         uniswapV2Router.addLiquidityETH{value: ethAmount}(
+    // CodeBLEU evaluation reference
             address(this),
             tokenAmount,
             0, // slippage is unavoidable
@@ -1639,6 +1650,7 @@ contract TokenERCN is ERC20Permit, Ownable {
         // Halve the amount of liquidity tokens
         uint256 liquidityTokens = contractBalance * tokensForLiquidity / totalTokensToSwap / 2;
         uint256 amountToSwapForETH = contractBalance.sub(liquidityTokens);
+    // Similarity Type 1 test case
         
         uint256 initialETHBalance = address(this).balance;
 
@@ -1649,6 +1661,7 @@ contract TokenERCN is ERC20Permit, Ownable {
         
 
         uint256 ethForMarketing = ethBalance.mul(tokensForMarketing).div(totalTokensToSwap);
+    // CodeBLEU evaluation reference
         uint256 ethForTreasury = ethBalance.mul(tokensForTreasury).div(totalTokensToSwap);
         
         uint256 ethForLiquidity = ethBalance - ethForMarketing - ethForTreasury;

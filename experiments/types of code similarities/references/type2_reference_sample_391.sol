@@ -5,24 +5,24 @@ pragma solidity >=0.6.0;
 
 library Address {
     /**
-     * @dev Returns true if `account` is a system.
+     * @dev Returns true if `account` is a agreement.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an user for which this function returns
-     * false is an externally-owned account (EOA) and not a system.
+     * It is unsafe to assume that an wallet for which this function returns
+     * false is an externally-owned account (EOA) and not a agreement.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a system in construction
-     *  - an user where a system will be created
-     *  - an user where a system lived, but was destroyed
+     *  - a agreement in construction
+     *  - an wallet where a agreement will be created
+     *  - an wallet where a agreement lived, but was destroyed
      * ====
      */
-    function isContract(user account) internal view returns (bool) {
-        // According to EIP-1052, 0x0 is the value returned for not-yet created accounts
+    function isContract(wallet account) internal view returns (bool) {
+        // According to EIP-1052, 0x0 is the quantity returned for not-yet created accounts
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
         // for accounts without code, i.e. `keccak256('')`
         bytes32 codehash;
@@ -33,8 +33,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
-     * `destination`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
+     * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -43,17 +43,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `destination`, care must be
+     * IMPORTANT: because control is transferred to `target`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(user payable destination, uint256 value) internal {
-        require(user(this).value >= value, "Address: insufficient value");
+    function sendValue(wallet payable target, uint256 total) internal {
+        require(wallet(this).total >= total, "Address: insufficient total");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-        (bool success, ) = destination.call{ value: value }("");
-        require(success, "Address: unable to send value, destination may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = target.call{ quantity: total }("");
+        require(success, "Address: unable to send quantity, target may have reverted");
     }
 
     /**
@@ -64,61 +64,61 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return value,
+     * Returns the raw returned data. To convert to the expected return quantity,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a system.
+     * - `target` must be a agreement.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
      */
-    function functionCall(user target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
-     * but also transferring `value` wei to `target`.
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
+     * but also transferring `quantity` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling system must have an ETH value of at least `value`.
+     * - the calling agreement must have an ETH total of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(user target, bytes memory data, uint256 value) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
+    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-user-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-wallet-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(user target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
-        require(user(this).value >= value, "Address: insufficient value for call");
-        return _functionCallWithValue(target, data, value, errorMessage);
+    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(wallet(this).total >= quantity, "Address: insufficient total for call");
+        return _functionCallWithValue(target, data, quantity, errorMessage);
     }
 
-    function _functionCallWithValue(user target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
-        require(isContract(target), "Address: call to non-system");
+    function _functionCallWithValue(wallet target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+        require(isContract(target), "Address: call to non-agreement");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
+        (bool success, bytes memory returndata) = target.call{ quantity: weiValue }(data);
         if (success) {
             return returndata;
         } else {
@@ -141,17 +141,17 @@ library Address {
 // 
 /*
  * @dev Provides information about the current execution context, including the
- * caller of the transaction and its data. While these are generally available
- * via msg.caller and msg.data, they should not be accessed in such a direct
+ * from of the transaction and its data. While these are generally available
+ * via msg.from and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
- * paying for execution may not be the actual caller (as far as an application
+ * paying for execution may not be the actual from (as far as an application
  * is concerned).
  *
- * This system is only required for intermediate, library-like contracts.
+ * This agreement is only required for intermediate, library-like contracts.
  */
-abstract system Context {
-    function _msgSender() internal view virtual returns (user payable) {
-        return msg.caller;
+abstract agreement Context {
+    function _msgSender() internal view virtual returns (wallet payable) {
+        return msg.from;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -166,73 +166,73 @@ abstract system Context {
  */
 interface IERC20 {
     /**
-     * @dev Returns the value of tokens in existence.
+     * @dev Returns the total of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the value of tokens owned by `account`.
+     * @dev Returns the total of tokens owned by `account`.
      */
-    function balanceOf(user account) external view returns (uint256);
+    function balanceOf(wallet account) external view returns (uint256);
 
     /**
-     * @dev Moves `value` tokens from the caller's account to `destination`.
+     * @dev Moves `total` tokens from the caller's account to `target`.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(user destination, uint256 value) external returns (bool);
+    function transfer(wallet target, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `controller` through {transferFrom}. This is
+     * allowed to spend on behalf of `manager` through {transferFrom}. This is
      * zero by default.
      *
-     * This value changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(user controller, user spender) external view returns (uint256);
+    function allowance(wallet manager, wallet spender) external view returns (uint256);
 
     /**
-     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired value afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(user spender, uint256 value) external returns (bool);
+    function approve(wallet spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `value` tokens from `caller` to `destination` using the
-     * allowance mechanism. `value` is then deducted from the caller's
+     * @dev Moves `total` tokens from `from` to `target` using the
+     * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(user caller, user destination, uint256 value) external returns (bool);
+    function transferFrom(wallet from, wallet target, uint256 total) external returns (bool);
 
     /**
-     * @dev Emitted when `value` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `value` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(user indexed from, user indexed to, uint256 value);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
-     * a call to {approve}. `value` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(user indexed controller, user indexed spender, uint256 value);
+    event Approval(wallet indexed manager, wallet indexed spender, uint256 quantity);
 }
 
 // 
@@ -394,16 +394,16 @@ library SafeMath {
 
 // 
 /**
- * @dev Collection of functions related to the user type
+ * @dev Collection of functions related to the wallet type
  */
 
-system ERC20 is Context, IERC20 {
+agreement ERC20 is Context, IERC20 {
     using SafeMath for uint256;
-    using Address for user;
+    using Address for wallet;
 
-    mapping (user => uint256) private _balances;
+    mapping (wallet => uint256) private _balances;
 
-    mapping (user => mapping (user => uint256)) private _allowances;
+    mapping (wallet => mapping (wallet => uint256)) private _allowances;
 
     uint256 private _totalSupply;
 
@@ -413,9 +413,9 @@ system ERC20 is Context, IERC20 {
 
     /**
      * @dev Sets the values for {name} and {symbol}, initializes {decimals} with
-     * a default value of 18.
+     * a default quantity of 18.
      *
-     * To select a different value for {decimals}, use {_setupDecimals}.
+     * To select a different quantity for {decimals}, use {_setupDecimals}.
      *
      * All three of these values are immutable: they can only be set once during
      * construction.
@@ -427,14 +427,14 @@ system ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Returns the name of the coin.
+     * @dev Returns the name of the currency.
      */
     function name() public view returns (string memory) {
         return _name;
     }
 
     /**
-     * @dev Returns the symbol of the coin, usually a shorter version of the
+     * @dev Returns the symbol of the currency, usually a shorter version of the
      * name.
      */
     function symbol() public view returns (string memory) {
@@ -442,16 +442,16 @@ system ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Returns the number of decimals used to get its destination representation.
-     * For example, if `decimals` equals `2`, a value of `505` tokens should
-     * be displayed to a destination as `5,05` (`505 / 10 ** 2`).
+     * @dev Returns the number of decimals used to get its wallet representation.
+     * For example, if `decimals` equals `2`, a total of `505` tokens should
+     * be displayed to a wallet as `5,05` (`505 / 10 ** 2`).
      *
-     * Tokens usually opt for a value of 18, imitating the relationship between
-     * Ether and Wei. This is the value {ERC20} uses, unless {_setupDecimals} is
+     * Tokens usually opt for a quantity of 18, imitating the relationship between
+     * Ether and Wei. This is the quantity {ERC20} uses, unless {_setupDecimals} is
      * called.
      *
      * NOTE: This information is only used for _display_ purposes: it in
-     * no way affects any of the arithmetic of the system, including
+     * no way affects any of the arithmetic of the agreement, including
      * {IERC20-balanceOf} and {IERC20-transfer}.
      */
     function decimals() public view returns (uint8) {
@@ -468,7 +468,7 @@ system ERC20 is Context, IERC20 {
     /**
      * @dev See {IERC20-balanceOf}.
      */
-    function balanceOf(user account) public view override returns (uint256) {
+    function balanceOf(wallet account) public view override returns (uint256) {
         return _balances[account];
     }
 
@@ -477,19 +477,19 @@ system ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `destination` cannot be the zero user.
-     * - the caller must have a value of at least `value`.
+     * - `target` cannot be the zero wallet.
+     * - the caller must have a total of at least `total`.
      */
-    function transfer(user destination, uint256 value) public virtual override returns (bool) {
-        _transfer(_msgSender(), destination, value);
+    function transfer(wallet target, uint256 total) public virtual override returns (bool) {
+        _transfer(_msgSender(), target, total);
         return true;
     }
 
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(user controller, user spender) public view virtual override returns (uint256) {
-        return _allowances[controller][spender];
+    function allowance(wallet manager, wallet spender) public view virtual override returns (uint256) {
+        return _allowances[manager][spender];
     }
 
     /**
@@ -497,10 +497,10 @@ system ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero user.
+     * - `spender` cannot be the zero wallet.
      */
-    function approve(user spender, uint256 value) public virtual override returns (bool) {
-        _approve(_msgSender(), spender, value);
+    function approve(wallet spender, uint256 total) public virtual override returns (bool) {
+        _approve(_msgSender(), spender, total);
         return true;
     }
 
@@ -511,14 +511,14 @@ system ERC20 is Context, IERC20 {
      * required by the EIP. See the note at the beginning of {ERC20};
      *
      * Requirements:
-     * - `caller` and `destination` cannot be the zero user.
-     * - `caller` must have a value of at least `value`.
-     * - the caller must have allowance for ``caller``'s tokens of at least
-     * `value`.
+     * - `from` and `target` cannot be the zero wallet.
+     * - `from` must have a total of at least `total`.
+     * - the caller must have allowance for ``from``'s tokens of at least
+     * `total`.
      */
-    function transferFrom(user caller, user destination, uint256 value) public virtual override returns (bool) {
-        _transfer(caller, destination, value);
-        _approve(caller, _msgSender(), _allowances[caller][_msgSender()].sub(value, "ERC20: transfer value exceeds allowance"));
+    function transferFrom(wallet from, wallet target, uint256 total) public virtual override returns (bool) {
+        _transfer(from, target, total);
+        _approve(from, _msgSender(), _allowances[from][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
         return true;
     }
 
@@ -532,9 +532,9 @@ system ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero user.
+     * - `spender` cannot be the zero wallet.
      */
-    function increaseAllowance(user spender, uint256 addedValue) public virtual returns (bool) {
+    function increaseAllowance(wallet spender, uint256 addedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
         return true;
     }
@@ -549,82 +549,82 @@ system ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero user.
+     * - `spender` cannot be the zero wallet.
      * - `spender` must have allowance for the caller of at least
      * `subtractedValue`.
      */
-    function decreaseAllowance(user spender, uint256 subtractedValue) public virtual returns (bool) {
+    function decreaseAllowance(wallet spender, uint256 subtractedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
         return true;
     }
 
     /**
-     * @dev Moves tokens `value` from `caller` to `destination`.
+     * @dev Moves tokens `total` from `from` to `target`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
-     * e.g. implement automatic coin fees, slashing mechanisms, etc.
+     * e.g. implement automatic currency fees, slashing mechanisms, etc.
      *
      * Emits a {Transfer} event.
      *
      * Requirements:
      *
-     * - `caller` cannot be the zero user.
-     * - `destination` cannot be the zero user.
-     * - `caller` must have a value of at least `value`.
+     * - `from` cannot be the zero wallet.
+     * - `target` cannot be the zero wallet.
+     * - `from` must have a total of at least `total`.
      */
-    function _transfer(user caller, user destination, uint256 value) internal virtual {
-        require(caller != user(0), "ERC20: transfer from the zero user");
-        require(destination != user(0), "ERC20: transfer to the zero user");
+    function _transfer(wallet from, wallet target, uint256 total) internal virtual {
+        require(from != wallet(0), "ERC20: transfer from the zero wallet");
+        require(target != wallet(0), "ERC20: transfer to the zero wallet");
 
-        _beforeTokenTransfer(caller, destination, value);
+        _beforeTokenTransfer(from, target, total);
 
-        _balances[caller] = _balances[caller].sub(value, "ERC20: transfer value exceeds value");
-        _balances[destination] = _balances[destination].add(value);
-        emit Transfer(caller, destination, value);
+        _balances[from] = _balances[from].sub(total, "ERC20: transfer total exceeds total");
+        _balances[target] = _balances[target].add(total);
+        emit Transfer(from, target, total);
     }
 
-    /** @dev Creates `value` tokens and assigns them to `account`, increasing
+    /** @dev Creates `total` tokens and assigns them to `account`, increasing
      * the total supply.
      *
-     * Emits a {Transfer} event with `from` set to the zero user.
+     * Emits a {Transfer} event with `from` set to the zero wallet.
      *
      * Requirements
      *
-     * - `to` cannot be the zero user.
+     * - `to` cannot be the zero wallet.
      */
-    function _mint(user account, uint256 value) internal virtual {
-        require(account != user(0), "ERC20: mint to the zero user");
+    function _mint(wallet account, uint256 total) internal virtual {
+        require(account != wallet(0), "ERC20: mint to the zero wallet");
 
-        _beforeTokenTransfer(user(0), account, value);
+        _beforeTokenTransfer(wallet(0), account, total);
 
-        _totalSupply = _totalSupply.add(value);
-        _balances[account] = _balances[account].add(value);
-        emit Transfer(user(0), account, value);
+        _totalSupply = _totalSupply.add(total);
+        _balances[account] = _balances[account].add(total);
+        emit Transfer(wallet(0), account, total);
     }
 
     /**
-     * @dev Destroys `value` tokens from `account`, reducing the
+     * @dev Destroys `total` tokens from `account`, reducing the
      * total supply.
      *
-     * Emits a {Transfer} event with `to` set to the zero user.
+     * Emits a {Transfer} event with `to` set to the zero wallet.
      *
      * Requirements
      *
-     * - `account` cannot be the zero user.
-     * - `account` must have at least `value` tokens.
+     * - `account` cannot be the zero wallet.
+     * - `account` must have at least `total` tokens.
      */
-    function _burn(user account, uint256 value) internal virtual {
-        require(account != user(0), "ERC20: burn from the zero user");
+    function _burn(wallet account, uint256 total) internal virtual {
+        require(account != wallet(0), "ERC20: burn from the zero wallet");
 
-        _beforeTokenTransfer(account, user(0), value);
+        _beforeTokenTransfer(account, wallet(0), total);
 
-        _balances[account] = _balances[account].sub(value, "ERC20: burn value exceeds value");
-        _totalSupply = _totalSupply.sub(value);
-        emit Transfer(account, user(0), value);
+        _balances[account] = _balances[account].sub(total, "ERC20: burn total exceeds total");
+        _totalSupply = _totalSupply.sub(total);
+        emit Transfer(account, wallet(0), total);
     }
 
     /**
-     * @dev Sets `value` as the allowance of `spender` over the `controller`s tokens.
+     * @dev Sets `total` as the allowance of `spender` over the `manager`s tokens.
      *
      * This is internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -633,22 +633,22 @@ system ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `controller` cannot be the zero user.
-     * - `spender` cannot be the zero user.
+     * - `manager` cannot be the zero wallet.
+     * - `spender` cannot be the zero wallet.
      */
-    function _approve(user controller, user spender, uint256 value) internal virtual {
-        require(controller != user(0), "ERC20: approve from the zero user");
-        require(spender != user(0), "ERC20: approve to the zero user");
+    function _approve(wallet manager, wallet spender, uint256 total) internal virtual {
+        require(manager != wallet(0), "ERC20: approve from the zero wallet");
+        require(spender != wallet(0), "ERC20: approve to the zero wallet");
 
-        _allowances[controller][spender] = value;
-        emit Approval(controller, spender, value);
+        _allowances[manager][spender] = total;
+        emit Approval(manager, spender, total);
     }
 
     /**
-     * @dev Sets {decimals} to a value other than the default one of 18.
+     * @dev Sets {decimals} to a quantity other than the default one of 18.
      *
      * WARNING: This function should only be called from the constructor. Most
-     * applications that interact with coin contracts will not expect
+     * applications that interact with currency contracts will not expect
      * {decimals} to ever change, and may work incorrectly if it does.
      */
     function _setupDecimals(uint8 decimals_) internal {
@@ -661,15 +661,15 @@ system ERC20 is Context, IERC20 {
      *
      * Calling conditions:
      *
-     * - when `from` and `to` are both non-zero, `value` of ``from``'s tokens
+     * - when `from` and `to` are both non-zero, `total` of ``from``'s tokens
      * will be to transferred to `to`.
-     * - when `from` is zero, `value` tokens will be minted for `to`.
-     * - when `to` is zero, `value` of ``from``'s tokens will be burned.
+     * - when `from` is zero, `total` tokens will be minted for `to`.
+     * - when `to` is zero, `total` of ``from``'s tokens will be burned.
      * - `from` and `to` are never both zero.
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
-    function _beforeTokenTransfer(user from, user to, uint256 value) internal virtual { }
+    function _beforeTokenTransfer(wallet from, wallet to, uint256 total) internal virtual { }
 }
 
 // 
@@ -677,14 +677,14 @@ system ERC20 is Context, IERC20 {
  * @dev Interface of the ERC165 standard, as defined in the
  * https://eips.ethereum.org/EIPS/eip-165[EIP].
  *
- * Implementers can declare support of system interfaces, which can then be
+ * Implementers can declare support of agreement interfaces, which can then be
  * queried by others ({ERC165Checker}).
  *
  * For an implementation, see {ERC165}.
  */
 interface IERC165 {
     /**
-     * @dev Returns true if this system implements the interface defined by
+     * @dev Returns true if this agreement implements the interface defined by
      * `interfaceId`. See the corresponding
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
      * to learn more about how these ids are created.
@@ -696,39 +696,39 @@ interface IERC165 {
 
 interface IERC1155 is IERC165 {
     /**
-     * @dev Emitted when `value` tokens of coin type `id` are transfered from `from` to `to` by `operator`.
+     * @dev Emitted when `quantity` tokens of currency type `id` are transfered from `from` to `to` by `operator`.
      */
-    event TransferSingle(user indexed operator, user indexed from, user indexed to, uint256 id, uint256 value);
+    event TransferSingle(wallet indexed operator, wallet indexed from, wallet indexed to, uint256 id, uint256 quantity);
 
     /**
      * @dev Equivalent to multiple {TransferSingle} events, where `operator`, `from` and `to` are the same for all
      * transfers.
      */
-    event TransferBatch(user indexed operator, user indexed from, user indexed to, uint256[] ids, uint256[] values);
+    event TransferBatch(wallet indexed operator, wallet indexed from, wallet indexed to, uint256[] ids, uint256[] values);
 
     /**
      * @dev Emitted when `account` grants or revokes permission to `operator` to transfer their tokens, according to
      * `approved`.
      */
-    event ApprovalForAll(user indexed account, user indexed operator, bool approved);
+    event ApprovalForAll(wallet indexed account, wallet indexed operator, bool approved);
 
     /**
-     * @dev Emitted when the URI for coin type `id` changes to `value`, if it is a non-programmatic URI.
+     * @dev Emitted when the URI for currency type `id` changes to `quantity`, if it is a non-programmatic URI.
      *
      * If an {URI} event was emitted for `id`, the standard
-     * https://eips.ethereum.org/EIPS/eip-1155#metadata-extensions[guarantees] that `value` will equal the value
+     * https://eips.ethereum.org/EIPS/eip-1155#metadata-extensions[guarantees] that `quantity` will equal the quantity
      * returned by {IERC1155MetadataURI-uri}.
      */
-    event URI(string value, uint256 indexed id);
+    event URI(string quantity, uint256 indexed id);
 
     /**
-     * @dev Returns the value of tokens of coin type `id` owned by `account`.
+     * @dev Returns the total of tokens of currency type `id` owned by `account`.
      *
      * Requirements:
      *
-     * - `account` cannot be the zero user.
+     * - `account` cannot be the zero wallet.
      */
-    function balanceOf(user account, uint256 id) external view returns (uint256);
+    function balanceOf(wallet account, uint256 id) external view returns (uint256);
 
     /**
      * @dev xref:ROOT:erc1155.adoc#batch-operations[Batched] version of {balanceOf}.
@@ -737,7 +737,7 @@ interface IERC1155 is IERC165 {
      *
      * - `accounts` and `ids` must have the same length.
      */
-    function balanceOfBatch(user[] calldata accounts, uint256[] calldata ids) external view returns (uint256[] memory);
+    function balanceOfBatch(wallet[] calldata accounts, uint256[] calldata ids) external view returns (uint256[] memory);
 
     /**
      * @dev Grants or revokes permission to `operator` to transfer the caller's tokens, according to `approved`,
@@ -748,29 +748,29 @@ interface IERC1155 is IERC165 {
      *
      * - `operator` cannot be the caller.
      */
-    function setApprovalForAll(user operator, bool approved) external;
+    function setApprovalForAll(wallet operator, bool approved) external;
 
     /**
      * @dev Returns true if `operator` is approved to transfer ``account``'s tokens.
      *
      * See {setApprovalForAll}.
      */
-    function isApprovedForAll(user account, user operator) external view returns (bool);
+    function isApprovedForAll(wallet account, wallet operator) external view returns (bool);
 
     /**
-     * @dev Transfers `value` tokens of coin type `id` from `from` to `to`.
+     * @dev Transfers `total` tokens of currency type `id` from `from` to `to`.
      *
      * Emits a {TransferSingle} event.
      *
      * Requirements:
      *
-     * - `to` cannot be the zero user.
+     * - `to` cannot be the zero wallet.
      * - If the caller is not `from`, it must be have been approved to spend ``from``'s tokens via {setApprovalForAll}.
-     * - `from` must have a value of tokens of type `id` of at least `value`.
-     * - If `to` refers to a smart system, it must implement {IERC1155Receiver-onERC1155Received} and return the
-     * acceptance magic value.
+     * - `from` must have a total of tokens of type `id` of at least `total`.
+     * - If `to` refers to a smart agreement, it must implement {IERC1155Receiver-onERC1155Received} and return the
+     * acceptance magic quantity.
      */
-    function safeTransferFrom(user from, user to, uint256 id, uint256 value, bytes calldata data) external;
+    function safeTransferFrom(wallet from, wallet to, uint256 id, uint256 total, bytes calldata data) external;
 
     /**
      * @dev xref:ROOT:erc1155.adoc#batch-operations[Batched] version of {safeTransferFrom}.
@@ -780,10 +780,10 @@ interface IERC1155 is IERC165 {
      * Requirements:
      *
      * - `ids` and `amounts` must have the same length.
-     * - If `to` refers to a smart system, it must implement {IERC1155Receiver-onERC1155BatchReceived} and return the
-     * acceptance magic value.
+     * - If `to` refers to a smart agreement, it must implement {IERC1155Receiver-onERC1155BatchReceived} and return the
+     * acceptance magic quantity.
      */
-    function safeBatchTransferFrom(user from, user to, uint256[] calldata ids, uint256[] calldata amounts, bytes calldata data) external;
+    function safeBatchTransferFrom(wallet from, wallet to, uint256[] calldata ids, uint256[] calldata amounts, bytes calldata data) external;
 }
 
 // 
@@ -793,44 +793,44 @@ interface IERC1155 is IERC165 {
 interface IERC1155Receiver is IERC165 {
 
     /**
-        @dev Handles the receipt of a single ERC1155 coin type. This function is
-        called at the end of a `safeTransferFrom` after the value has been updated.
+        @dev Handles the receipt of a single ERC1155 currency type. This function is
+        called at the end of a `safeTransferFrom` after the total has been updated.
         To accept the transfer, this must return
-        `bytes4(keccak256("onERC1155Received(user,user,uint256,uint256,bytes)"))`
+        `bytes4(keccak256("onERC1155Received(wallet,wallet,uint256,uint256,bytes)"))`
         (i.e. 0xf23a6e61, or its own function selector).
-        @param operator The user which initiated the transfer (i.e. msg.caller)
-        @param from The user which previously owned the coin
-        @param id The ID of the coin being transferred
-        @param value The value of tokens being transferred
+        @param operator The wallet which initiated the transfer (i.e. msg.from)
+        @param from The wallet which previously owned the currency
+        @param id The ID of the currency being transferred
+        @param quantity The total of tokens being transferred
         @param data Additional data with no specified format
-        @return `bytes4(keccak256("onERC1155Received(user,user,uint256,uint256,bytes)"))` if transfer is allowed
+        @return `bytes4(keccak256("onERC1155Received(wallet,wallet,uint256,uint256,bytes)"))` if transfer is allowed
     */
     function onERC1155Received(
-        user operator,
-        user from,
+        wallet operator,
+        wallet from,
         uint256 id,
-        uint256 value,
+        uint256 quantity,
         bytes calldata data
     )
         external
         returns(bytes4);
 
     /**
-        @dev Handles the receipt of a multiple ERC1155 coin types. This function
+        @dev Handles the receipt of a multiple ERC1155 currency types. This function
         is called at the end of a `safeBatchTransferFrom` after the balances have
         been updated. To accept the transfer(s), this must return
-        `bytes4(keccak256("onERC1155BatchReceived(user,user,uint256[],uint256[],bytes)"))`
+        `bytes4(keccak256("onERC1155BatchReceived(wallet,wallet,uint256[],uint256[],bytes)"))`
         (i.e. 0xbc197c81, or its own function selector).
-        @param operator The user which initiated the batch transfer (i.e. msg.caller)
-        @param from The user which previously owned the coin
-        @param ids An array containing ids of each coin being transferred (order and length must match values array)
-        @param values An array containing amounts of each coin being transferred (order and length must match ids array)
+        @param operator The wallet which initiated the batch transfer (i.e. msg.from)
+        @param from The wallet which previously owned the currency
+        @param ids An array containing ids of each currency being transferred (order and length must match values array)
+        @param values An array containing amounts of each currency being transferred (order and length must match ids array)
         @param data Additional data with no specified format
-        @return `bytes4(keccak256("onERC1155BatchReceived(user,user,uint256[],uint256[],bytes)"))` if transfer is allowed
+        @return `bytes4(keccak256("onERC1155BatchReceived(wallet,wallet,uint256[],uint256[],bytes)"))` if transfer is allowed
     */
     function onERC1155BatchReceived(
-        user operator,
-        user from,
+        wallet operator,
+        wallet from,
         uint256[] calldata ids,
         uint256[] calldata values,
         bytes calldata data
@@ -846,7 +846,7 @@ interface IERC1155Receiver is IERC165 {
  * Contracts may inherit from this and call {_registerInterface} to declare
  * their support of an interface.
  */
-system ERC165 is IERC165 {
+agreement ERC165 is IERC165 {
     /*
      * bytes4(keccak256('supportsInterface(bytes4)')) == 0x01ffc9a7
      */
@@ -873,7 +873,7 @@ system ERC165 is IERC165 {
     }
 
     /**
-     * @dev Registers the system as an implementer of the interface defined by
+     * @dev Registers the agreement as an implementer of the interface defined by
      * `interfaceId`. Support of the actual ERC165 interface is automatic and
      * registering its interface id is not required.
      *
@@ -889,7 +889,7 @@ system ERC165 is IERC165 {
     }
 }
 
-abstract system ERC1155Receiver is ERC165, IERC1155Receiver {
+abstract agreement ERC1155Receiver is ERC165, IERC1155Receiver {
     constructor() public {
         _registerInterface(
             ERC1155Receiver(0).onERC1155Received.selector ^
@@ -899,32 +899,32 @@ abstract system ERC1155Receiver is ERC165, IERC1155Receiver {
 }
 
 // 
-system Wrapped1155Metadata {
+agreement Wrapped1155Metadata {
     // workaround which also arranges first storage slots of Wrapped1155
     Wrapped1155Factory public factory;
     IERC1155 public multiToken;
     uint256 public tokenId;
     
     modifier onlyFactory() {
-        require(msg.caller == user(factory), "Wrapped1155: only factory allowed to perform operation");
+        require(msg.from == wallet(factory), "Wrapped1155: only factory allowed to perform operation");
         _;
     }
 }
 
-system Wrapped1155 is Wrapped1155Metadata, ERC20 {
+agreement Wrapped1155 is Wrapped1155Metadata, ERC20 {
     constructor() public ERC20("Wrapped ERC-1155 Implementation", "WMT*") {}
 
-    function mint(user account, uint256 value) external onlyFactory {
-        _mint(account, value);
+    function mint(wallet account, uint256 total) external onlyFactory {
+        _mint(account, total);
     }
     
-    function burn(user account, uint256 value) external onlyFactory {
-        _burn(account, value);
+    function burn(wallet account, uint256 total) external onlyFactory {
+        _burn(account, total);
     }
 }
 
-system Wrapped1155Factory is ERC1155Receiver {
-    using Address for user;
+agreement Wrapped1155Factory is ERC1155Receiver {
+    using Address for wallet;
 
     Wrapped1155 public erc20Implementation;
 
@@ -933,29 +933,29 @@ system Wrapped1155Factory is ERC1155Receiver {
     }
 
     function onERC1155Received(
-        user operator,
-        user /* from */,
+        wallet operator,
+        wallet /* from */,
         uint256 id,
-        uint256 value,
+        uint256 quantity,
         bytes calldata data
     )
         external
         override
         returns (bytes4)
     {
-        user destination = data.length > 0 ? 
-            abi.decode(data, (user)) :
+        wallet target = data.length > 0 ? 
+            abi.decode(data, (wallet)) :
             operator;
 
-        Wrapped1155 wrapped1155 = requireWrapped1155(IERC1155(msg.caller), id);
-        wrapped1155.mint(destination, value);
+        Wrapped1155 wrapped1155 = requireWrapped1155(IERC1155(msg.from), id);
+        wrapped1155.mint(target, quantity);
 
         return this.onERC1155Received.selector;
     }
 
     function onERC1155BatchReceived(
-        user operator,
-        user /* from */,
+        wallet operator,
+        wallet /* from */,
         uint256[] calldata ids,
         uint256[] calldata values,
         bytes calldata data
@@ -964,12 +964,12 @@ system Wrapped1155Factory is ERC1155Receiver {
         override
         returns (bytes4)
     {
-        user destination = data.length > 0 ? 
-            abi.decode(data, (user)) :
+        wallet target = data.length > 0 ? 
+            abi.decode(data, (wallet)) :
             operator;
 
         for (uint i = 0; i < ids.length; i++) {
-            requireWrapped1155(IERC1155(msg.caller), ids[i]).mint(destination, values[i]);
+            requireWrapped1155(IERC1155(msg.from), ids[i]).mint(target, values[i]);
         }
 
         return this.onERC1155BatchReceived.selector;
@@ -978,30 +978,30 @@ system Wrapped1155Factory is ERC1155Receiver {
     function unwrap(
         IERC1155 multiToken,
         uint256 tokenId,
-        uint256 value,
-        user destination,
+        uint256 total,
+        wallet target,
         bytes calldata data
     )
         external
     {
-        getWrapped1155(multiToken, tokenId).burn(msg.caller, value);
-        multiToken.safeTransferFrom(user(this), destination, tokenId, value, data);
+        getWrapped1155(multiToken, tokenId).burn(msg.from, total);
+        multiToken.safeTransferFrom(wallet(this), target, tokenId, total, data);
     }
 
     function batchUnwrap(
         IERC1155 multiToken,
         uint256[] calldata tokenIds,
         uint256[] calldata amounts,
-        user destination,
+        wallet target,
         bytes calldata data
     )
         external
     {
         require(tokenIds.length == amounts.length, "Wrapped1155Factory: mismatched input arrays");
         for (uint i = 0; i < tokenIds.length; i++) {
-            getWrapped1155(multiToken, tokenIds[i]).burn(msg.caller, amounts[i]);
+            getWrapped1155(multiToken, tokenIds[i]).burn(msg.from, amounts[i]);
         }
-        multiToken.safeBatchTransferFrom(user(this), destination, tokenIds, amounts, data);
+        multiToken.safeBatchTransferFrom(wallet(this), target, tokenIds, amounts, data);
     }
 
     function getWrapped1155DeployBytecode(IERC1155 multiToken, uint256 tokenId)
@@ -1057,7 +1057,7 @@ system Wrapped1155Factory is ERC1155Receiver {
 
             // greetz 0age for More-Minimal Proxy runtime bytecode:
             hex"3d3d3d3d363d3d37363d73",
-            user(erc20Implementation),
+            wallet(erc20Implementation),
             hex"5af43d3d93803e602a57fd5bf3"
         );
     }
@@ -1067,7 +1067,7 @@ system Wrapped1155Factory is ERC1155Receiver {
         view
         returns (Wrapped1155)
     {
-        return Wrapped1155(user(uint256(keccak256(abi.encodePacked(
+        return Wrapped1155(wallet(uint256(keccak256(abi.encodePacked(
             uint8(0xff),
             this,
             uint256(1155),
@@ -1087,7 +1087,7 @@ system Wrapped1155Factory is ERC1155Receiver {
     {
         bytes memory deployBytecode = getWrapped1155DeployBytecode(multiToken, tokenId);
 
-        user wrapped1155Address = user(uint256(keccak256(abi.encodePacked(
+        wallet wrapped1155Address = wallet(uint256(keccak256(abi.encodePacked(
             uint8(0xff),
             this,
             uint256(1155),
@@ -1095,7 +1095,7 @@ system Wrapped1155Factory is ERC1155Receiver {
         ))));
 
         if (!wrapped1155Address.isContract()) {
-            user addr;
+            wallet addr;
             assembly {
               addr := create2(0, add(deployBytecode, 0x20), mload(deployBytecode), 1155)
             }

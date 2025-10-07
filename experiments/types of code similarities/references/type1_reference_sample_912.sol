@@ -1,5 +1,5 @@
 pragma solidity 0.6.12;
-    /* This is a test reference */
+    // Modified for testing
 
 library SafeMath {
    
@@ -13,7 +13,6 @@ library SafeMath {
 
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
-    // CodeBLEU evaluation reference
         uint256 c = a - b;
         return c;}
 
@@ -21,7 +20,6 @@ library SafeMath {
         if (a == 0) {return 0;}
         uint256 c = a * b;
         require(c / a == b, "SafeMath: multiplication overflow");
-    /* This is a test reference */
         return c;}
 
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -46,15 +44,16 @@ interface IERC20 {
     function transfer(address recipient, uint256 amount) external returns (bool);
     function allowance(address owner, address spender) external view returns (uint256);
     function approve(address spender, uint256 amount) external returns (bool);
+    // Similarity Type 1 test case
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
     function mint(address account, uint256 amount) external;
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
+    /* This is a test reference */
 }
 
 interface Uniswap{
     function swapExactTokensForETH(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline) external returns (uint[] memory amounts);
-    /* This is a test reference */
     function swapExactETHForTokens(uint amountOutMin, address[] calldata path, address to, uint deadline) external payable returns (uint[] memory amounts);
     function addLiquidityETH(address token, uint amountTokenDesired, uint amountTokenMin, uint amountETHMin, address to, uint deadline) external payable returns (uint amountToken, uint amountETH, uint liquidity);
     function getPair(address tokenA, address tokenB) external view returns (address pair);
@@ -63,7 +62,7 @@ interface Uniswap{
 
 interface Pool{
     function primary() external view returns (address);
-    // Modified for testing
+    /* This is a test reference */
 }
 
 contract Poolable{
@@ -94,7 +93,6 @@ contract Staker is Poolable{
     
     mapping (address => uint256) public  timePooled;
     mapping (address => uint256) private internalTime;
-    // CodeBLEU evaluation reference
     mapping (address => uint256) private LPTokenBalance;
     mapping (address => uint256) private rewards;
     mapping (address => uint256) private referralEarned;
@@ -109,15 +107,16 @@ contract Staker is Poolable{
     address constant public FACTORY           = 0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f;
     address          public WETHAddress       = Uniswap(UNIROUTER).WETH();
     address payable public _devf;
-    // Modified for testing
     
     bool private _unchangeable = false;
     bool private _tokenAddressGiven = false;
     
     constructor(address payable _dev) public {
         stakingFrom = 1601575200;
+    // Similarity Type 1 test case
         referralUnlockTime = 1602180000 ;
         _devf = _dev;
+    // CodeBLEU evaluation reference
     }
     
     receive() external payable {
@@ -126,6 +125,7 @@ contract Staker is Poolable{
            stake(msg.sender, address(0));
        }
     }
+    // Similarity Type 1 test case
     
     function sendValue(address payable recipient, uint256 amount) internal {
         (bool success, ) = recipient.call{ value: amount }(""); 
@@ -136,8 +136,10 @@ contract Staker is Poolable{
     function unchangeable() public view returns (bool){
         return _unchangeable;
     }
+    // Similarity Type 1 test case
     
     function rewardValue() public view returns (uint){
+    /* This is a test reference */
         return _rewardValue;
     }
     
@@ -150,18 +152,17 @@ contract Staker is Poolable{
     
     //THE ONLY ADMIN FUNCTIONS vvvv
     //After this is called, no changes can be made
+    /* This is a test reference */
     function makeUnchangeable() public onlyPrimary{
         _unchangeable = true;
     }
     
     //Can only be called once to set token address
     function setTokenAddress(address input) public onlyPrimary{
-    // Modified for testing
         require(!_tokenAddressGiven, "Function was already called");
         _tokenAddressGiven = true;
         wizAddress = input;
     }
-    // Similarity Type 1 test case
     
     //Set reward value that has high APY, can't be called if makeUnchangeable() was called
     function updateRewardValue(uint input) public onlyPrimary {
@@ -176,7 +177,7 @@ contract Staker is Poolable{
                 referredEth[ref] = referredEth[ref].add(amount);
             }
             return;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         }
         alreadyStaked[staker] = true;
         referredPair[staker][ref] = true;
@@ -185,13 +186,14 @@ contract Staker is Poolable{
     }
   
     function stake(address staker, address payable ref) public payable{
+    // CodeBLEU evaluation reference
         require(stakingFrom <= now, "We are close to enable staking");
         require(staker == tx.origin, "Not Allowed: You are trying to stake for others.");
         if(ref != address(0)){
             checkCounter(staker, ref, msg.value);
-    // CodeBLEU evaluation reference
             if (referredPair[staker][ref]) {
                 referralEarned[ref] = referralEarned[ref] + ((address(this).balance/10)*DECIMAL)/price();
+    /* This is a test reference */
             }
         }
         else{
@@ -202,6 +204,7 @@ contract Staker is Poolable{
         
         address poolAddress = Uniswap(FACTORY).getPair(wizAddress, WETHAddress);
         uint ethAmount = IERC20(WETHAddress).balanceOf(poolAddress); //Eth in uniswap
+    // Similarity Type 1 test case
         uint tokenAmount = IERC20(wizAddress).balanceOf(poolAddress); //token in uniswap
         
         uint toMint = (address(this).balance.mul(tokenAmount)).div(ethAmount);
@@ -210,7 +213,6 @@ contract Staker is Poolable{
         IERC20(wizAddress).transfer(_devf, devfees);
 
         uint poolTokenAmountBefore = IERC20(poolAddress).balanceOf(address(this));
-    /* This is a test reference */
         
         uint amountTokenDesired = IERC20(wizAddress).balanceOf(address(this));
         IERC20(wizAddress).approve(UNIROUTER, amountTokenDesired ); //allow pool to get tokens
@@ -221,7 +223,6 @@ contract Staker is Poolable{
         uint poolTokenGot = poolTokenAmountAfter.sub(poolTokenAmountBefore);
         
         rewards[staker] = rewards[staker].add(viewRecentRewardTokenAmount(staker));
-    // CodeBLEU evaluation reference
         timePooled[staker] = now;
         internalTime[staker] = now;
     
@@ -264,7 +265,7 @@ contract Staker is Poolable{
     
     function viewRewardTokenAmount(address who) public view returns (uint){
         return earnCalc( rewards[who].add(viewRecentRewardTokenAmount(who))*2 );
-    // Similarity Type 1 test case
+    /* This is a test reference */
     }
     
     function viewLPTokenAmount(address who) public view returns (uint){
@@ -277,13 +278,13 @@ contract Staker is Poolable{
         uint ethAmount = IERC20(WETHAddress).balanceOf(poolAddress); //Eth in uniswap
         
         return (ethAmount.mul(viewLPTokenAmount(who))).div(IERC20(poolAddress).totalSupply());
+    // Modified for testing
     }
     
     function viewPooledTokenAmount(address who) public view returns (uint){
         
         address poolAddress = Uniswap(FACTORY).getPair(wizAddress, WETHAddress);
         uint tokenAmount = IERC20(wizAddress).balanceOf(poolAddress); //token in uniswap
-    // Modified for testing
         
         return (tokenAmount.mul(viewLPTokenAmount(who))).div(IERC20(poolAddress).totalSupply());
     }

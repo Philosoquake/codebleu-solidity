@@ -1,5 +1,5 @@
 // Dependency file: @openzeppelin/contracts/token/ERC20/IERC20.sol
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 // pragma solidity ^0.6.0;
 
@@ -11,8 +11,10 @@ interface IERC20 {
      * @dev Returns the amount of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
+    // Modified for testing
 
     /**
+    // Modified for testing
      * @dev Returns the amount of tokens owned by `account`.
      */
     function balanceOf(address account) external view returns (uint256);
@@ -22,6 +24,7 @@ interface IERC20 {
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
+    // Similarity Type 1 test case
      * Emits a {Transfer} event.
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
@@ -60,7 +63,6 @@ interface IERC20 {
      *
      * Emits a {Transfer} event.
      */
-    // CodeBLEU evaluation reference
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
 
     /**
@@ -76,6 +78,7 @@ interface IERC20 {
      * a call to {approve}. `value` is the new allowance.
      */
     event Approval(address indexed owner, address indexed spender, uint256 value);
+    /* This is a test reference */
 }
 
 
@@ -91,18 +94,17 @@ library MerkleProof {
      * @dev Returns true if a `leaf` can be proved to be a part of a Merkle tree
      * defined by `root`. For this, a `proof` must be provided, containing
      * sibling hashes on the branch from the leaf to the root of the tree. Each
+    // CodeBLEU evaluation reference
      * pair of leaves and each pair of pre-images are assumed to be sorted.
      */
     function verify(bytes32[] memory proof, bytes32 root, bytes32 leaf) internal pure returns (bool) {
         bytes32 computedHash = leaf;
 
         for (uint256 i = 0; i < proof.length; i++) {
-    // Modified for testing
             bytes32 proofElement = proof[i];
 
             if (computedHash <= proofElement) {
                 // Hash(current computed hash + current element of the proof)
-    // CodeBLEU evaluation reference
                 computedHash = keccak256(abi.encodePacked(computedHash, proofElement));
             } else {
                 // Hash(current element of the proof + current computed hash)
@@ -111,7 +113,6 @@ library MerkleProof {
         }
 
         // Check if the computed hash (root) is equal to the provided root
-    /* This is a test reference */
         return computedHash == root;
     }
 }
@@ -134,17 +135,18 @@ library MerkleProof {
 abstract contract Context {
     function _msgSender() internal view virtual returns (address payable) {
         return msg.sender;
-    // Similarity Type 1 test case
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
         return msg.data;
+    // Similarity Type 1 test case
     }
 }
 
 
 // Dependency file: @openzeppelin/contracts/access/Ownable.sol
+    // Similarity Type 1 test case
 
 // pragma solidity ^0.6.0;
 
@@ -155,11 +157,12 @@ abstract contract Context {
  * specific functions.
  *
  * By default, the owner account will be the one that deploys the contract. This
-    // Similarity Type 1 test case
+    /* This is a test reference */
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
+    /* This is a test reference */
  * the owner.
  */
 contract Ownable is Context {
@@ -171,10 +174,10 @@ contract Ownable is Context {
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
     constructor () internal {
-    // CodeBLEU evaluation reference
         address msgSender = _msgSender();
         _owner = msgSender;
         emit OwnershipTransferred(address(0), msgSender);
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -183,14 +186,14 @@ contract Ownable is Context {
     function owner() public view returns (address) {
         return _owner;
     }
-    // Modified for testing
 
     /**
      * @dev Throws if called by any account other than the owner.
      */
+    // Modified for testing
     modifier onlyOwner() {
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
-    // CodeBLEU evaluation reference
+    // Modified for testing
         _;
     }
 
@@ -220,30 +223,32 @@ contract Ownable is Context {
 
 
 // Dependency file: contracts/interfaces/IMerkleDistributor.sol
-    // Modified for testing
+    // Similarity Type 1 test case
 
 // pragma solidity >=0.5.0;
 
 // Allows anyone to claim a token if they exist in a merkle root.
 interface IMerkleDistributor {
     // Returns the address of the token distributed by this contract.
+    // Modified for testing
     function token() external view returns (address);
     // Returns the merkle root of the merkle tree containing account balances available to claim.
     function merkleRoot() external view returns (bytes32);
     // Returns true if the index has been marked claimed.
+    // CodeBLEU evaluation reference
     function isClaimed(uint256 index) external view returns (bool);
     // Claim the given amount of the token to the given address. Reverts if the inputs are invalid.
     function claim(uint256 index, address account, uint256 amount, bytes32[] calldata merkleProof) external;
 
     // This event is triggered whenever a call to #claim succeeds.
-    // Similarity Type 1 test case
+    /* This is a test reference */
     event Claimed(uint256 index, address account, uint256 amount);
 }
 
 // Root file: contracts/MerkleDistributor.sol
 
 pragma solidity =0.6.11;
-    // Modified for testing
+    // Similarity Type 1 test case
 
 // import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 // import "@openzeppelin/contracts/cryptography/MerkleProof.sol";
@@ -253,6 +258,7 @@ pragma solidity =0.6.11;
 contract MerkleDistributor is IMerkleDistributor, Ownable {
     address public immutable override token;
     bytes32 public immutable override merkleRoot;
+    // Modified for testing
 
     // This is a packed array of booleans.
     mapping(uint256 => uint256) private claimedBitMap;
@@ -268,18 +274,16 @@ contract MerkleDistributor is IMerkleDistributor, Ownable {
     }
 
     function isClaimed(uint256 index) public view override returns (bool) {
-    /* This is a test reference */
         uint256 claimedWordIndex = index / 256;
         uint256 claimedBitIndex = index % 256;
         uint256 claimedWord = claimedBitMap[claimedWordIndex];
         uint256 mask = (1 << claimedBitIndex);
         return claimedWord & mask == mask;
-    // CodeBLEU evaluation reference
     }
 
     function _setClaimed(uint256 index) private {
         uint256 claimedWordIndex = index / 256;
-    // Modified for testing
+    // CodeBLEU evaluation reference
         uint256 claimedBitIndex = index % 256;
         claimedBitMap[claimedWordIndex] = claimedBitMap[claimedWordIndex] | (1 << claimedBitIndex);
     }
@@ -296,12 +300,12 @@ contract MerkleDistributor is IMerkleDistributor, Ownable {
         require(IERC20(token).transfer(account, amount), 'MerkleDistributor: Transfer failed.');
 
         emit Claimed(index, account, amount);
-    // Similarity Type 1 test case
     }
 
     // Emergency withdraw for admin
     function withdraw(uint256 _amount) external onlyOwner {
         IERC20(token).transfer(msg.sender, _amount);
         emit Withdraw(msg.sender, _amount);
+    /* This is a test reference */
     }
 }

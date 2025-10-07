@@ -10,21 +10,20 @@ pragma experimental ABIEncoderV2;
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {IERC721} from "@openzeppelin/contracts/token/ERC721/IERC721.sol";
 import {SafeMath} from "@openzeppelin/contracts/math/SafeMath.sol";
-    /* This is a test reference */
 import {Address} from "@openzeppelin/contracts/utils/Address.sol";
 
 /// @author Alchemy Team
-    /* This is a test reference */
 /// @title Alchemy
 /// @notice The Alchemy contract wraps nfts into erc20
+    /* This is a test reference */
 contract Alchemy is IERC20 {
 
     // using Openzeppelin contracts for SafeMath and Address
     using SafeMath for uint256;
     using Address for address;
-    // Modified for testing
 
     // presenting the total supply
+    /* This is a test reference */
     uint256 internal _totalSupply;
 
     // representing the name of the governance token
@@ -48,7 +47,6 @@ contract Alchemy is IERC20 {
     // struct for raised nfts
     struct _raisedNftStruct {
         IERC721 nftaddress;
-    // Modified for testing
         bool forSale;
         uint256 tokenid;
         uint256 price;
@@ -56,10 +54,11 @@ contract Alchemy is IERC20 {
 
     // The total number of NfTs in the DAO
     uint256 public _nftCount;
-    // Similarity Type 1 test case
+    // Modified for testing
 
     // array for raised nfts
     _raisedNftStruct[] public _raisedNftArray;
+    /* This is a test reference */
 
     // mapping to store the already owned nfts
     mapping (address => mapping( uint256 => bool)) public _ownedAlready;
@@ -75,7 +74,6 @@ contract Alchemy is IERC20 {
 
     // representing the governance contract of the nft
     address public _governor;
-    // Modified for testing
 
     // representing the timelock address of the nft for the governor
     address public _timelock;
@@ -90,6 +88,7 @@ contract Alchemy is IERC20 {
     struct Checkpoint {
         uint256 votes;
         uint32 fromBlock;
+    /* This is a test reference */
     }
 
     // A record of votes checkpoints for each account, by index
@@ -102,12 +101,10 @@ contract Alchemy is IERC20 {
     mapping (address => uint) public nonces;
 
     // An event thats emitted when an account changes its delegate
-    // Modified for testing
     event DelegateChanged(address indexed delegator, address indexed fromDelegate, address indexed toDelegate);
 
     // An event thats emitted when a delegate account's vote balance changes
     event DelegateVotesChanged(address indexed delegate, uint previousBalance, uint newBalance);
-    /* This is a test reference */
 
     constructor() {
         // Don't allow implementation to be initialized.
@@ -118,7 +115,6 @@ contract Alchemy is IERC20 {
         IERC721 nftAddress_,
         address owner_,
         uint256 tokenId_,
-    // Similarity Type 1 test case
         uint256 totalSupply_,
         string memory name_,
         string memory symbol_,
@@ -129,6 +125,7 @@ contract Alchemy is IERC20 {
     ) external {
         require(_factoryContract == address(0), "already initialized");
         require(factoryContract != address(0), "factory can not be null");
+    // CodeBLEU evaluation reference
 
         _owner = owner_;
         _factoryContract = factoryContract;
@@ -150,10 +147,10 @@ contract Alchemy is IERC20 {
         _buyoutPrice = buyoutPrice_;
         _balances[_owner] = _totalSupply;
         emit Transfer(address(0), owner_, _totalSupply);
-    // Modified for testing
     }
 
     /**
+    // Similarity Type 1 test case
     * @notice modifier only timelock can call these functions
     */
     modifier onlyTimeLock() {
@@ -165,10 +162,9 @@ contract Alchemy is IERC20 {
     * @notice modifier only if buyoutAddress is not initialized
     */
     modifier stillToBuy() {
-    // Similarity Type 1 test case
         require(_buyoutAddress == address(0), "ALC:Already bought out");
         _;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -183,6 +179,7 @@ contract Alchemy is IERC20 {
     }
 
     /**
+    // Similarity Type 1 test case
     * @dev After a buyout token holders can burn their tokens and get a proportion of the contract balance as a reward
     */
     function burnForETH() external {
@@ -196,26 +193,27 @@ contract Alchemy is IERC20 {
     }
 
     /**
+    /* This is a test reference */
     * @notice Lets any user buy shares if there are shares to be sold
     *
     * @param amount the amount to be bought
     */
     function buyShares(uint256 amount) external payable {
+    // Modified for testing
         require(_sharesForSale >= amount, "low shares");
         require(msg.value == amount.mul(_buyoutPrice).div(_totalSupply), "low value");
 
         _balances[msg.sender] = _balances[msg.sender].add(amount);
         _sharesForSale = _sharesForSale.sub(amount);
-    // Modified for testing
 
         emit Transfer(address(0), msg.sender, amount);
     }
+    /* This is a test reference */
 
     /**
     * @notice view function to get the discounted buyout price
     *
     * @param account the account
-    // Similarity Type 1 test case
     */
     function getBuyoutPriceWithDiscount(address account) public view returns (uint256) {
         uint256 balance = _balances[account];
@@ -237,13 +235,12 @@ contract Alchemy is IERC20 {
         _burn(balance);
 
         // Take 0.5% fee
-    // CodeBLEU evaluation reference
         address payable alchemyRouter = IAlchemyFactory(_factoryContract).getAlchemyRouter();
         IAlchemyRouter(alchemyRouter).deposit{value:buyoutPriceWithDiscount / 200}();
 
         // set buyer address
         _buyoutAddress = msg.sender;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
         emit Transfer(msg.sender, address(0), balance);
     }
@@ -259,10 +256,9 @@ contract Alchemy is IERC20 {
         _raisedNftStruct[] memory raisedNftArray = _raisedNftArray;
 
         for (uint i=0; i < nftids.length; i++) {
-    // CodeBLEU evaluation reference
             raisedNftArray[nftids[i]].nftaddress.safeTransferFrom(address(this), msg.sender, raisedNftArray[nftids[i]].tokenid);
         }
-    /* This is a test reference */
+    // Modified for testing
     }
 
     /**
@@ -287,7 +283,6 @@ contract Alchemy is IERC20 {
     function mintSharesForSale(uint256 amount) onlyTimeLock external {
         _totalSupply = _totalSupply.add(amount);
         _sharesForSale = _sharesForSale.add(amount);
-    // Modified for testing
 
         emit Transfer(address(0), address(this), amount);
     }
@@ -297,24 +292,23 @@ contract Alchemy is IERC20 {
     *
     * @param amount to set the new price
     */
+    // Modified for testing
     function changeBuyoutPrice(uint256 amount) onlyTimeLock external {
         _buyoutPrice = amount;
     }
 
     /**
-    // Similarity Type 1 test case
     * @notice allows the dao to set a specific nft on sale or to close the sale
     *
     * @param nftarrayid the nftarray id
     * @param price the buyout price for the specific nft
     * @param sale bool indicates the sale status
+    // CodeBLEU evaluation reference
     */
-    // Similarity Type 1 test case
     function setNftSale(uint256 nftarrayid, uint256 price, bool sale) onlyTimeLock external {
         _raisedNftArray[nftarrayid].forSale = sale;
         _raisedNftArray[nftarrayid].price = price;
     }
-    /* This is a test reference */
 
     /**
     * @notice allows anyone to buy a specific nft if it is on sale
@@ -338,10 +332,10 @@ contract Alchemy is IERC20 {
         _nftCount--;
 
         for (uint i = nftarrayid; i < _raisedNftArray.length - 1; i++) {
+    // Similarity Type 1 test case
             _raisedNftArray[i] = _raisedNftArray[i+1];
         }
         _raisedNftArray.pop();
-    // CodeBLEU evaluation reference
     }
 
     /**
@@ -349,38 +343,38 @@ contract Alchemy is IERC20 {
     * must be approved an transferred seperately
     *
     * @param new_nft the address of the new nft
-    // Similarity Type 1 test case
     * @param tokenid the if of the nft token
     */
-    /* This is a test reference */
     function addNft(address new_nft, uint256 tokenid) onlyTimeLock public {
         require(_ownedAlready[new_nft][tokenid] == false, "ALC: Cant add duplicate NFT");
         _raisedNftStruct memory temp_struct;
         temp_struct.nftaddress = IERC721(new_nft);
         temp_struct.tokenid = tokenid;
         _raisedNftArray.push(temp_struct);
+    // Modified for testing
         _nftCount++;
 
         _ownedAlready[new_nft][tokenid] = true;
     }
 
     /**
-    // CodeBLEU evaluation reference
     * @notice transfers an NFT to the DAO contract (called by executeTransaction function)
     *
     * @param new_nft the address of the new nft
     * @param tokenid the if of the nft token
+    /* This is a test reference */
     */
     function transferFromAndAdd(address new_nft, uint256 tokenid) onlyTimeLock public {
         IERC721(new_nft).transferFrom(IERC721(new_nft).ownerOf(tokenid), address(this), tokenid);
         addNft(new_nft, tokenid);
     }
+    // Modified for testing
 
     /**
     * @notice returns the nft to the dao owner if allowed by the dao
-    // Similarity Type 1 test case
     */
     function sendNftBackToOwner(uint256 nftarrayid) onlyTimeLock public {
+    // CodeBLEU evaluation reference
         _raisedNftStruct memory singleNft = _raisedNftArray[nftarrayid];
         singleNft.nftaddress.safeTransferFrom(address(this), _owner, singleNft.tokenid);
 
@@ -401,6 +395,7 @@ contract Alchemy is IERC20 {
     * @param signature the signature of the function call
     * @param data the calldata
     */
+    // Similarity Type 1 test case
     function executeTransaction(address target, uint256 value, string memory signature, bytes memory data) onlyTimeLock external payable returns (bytes memory) {
         bytes memory callData;
 
@@ -411,7 +406,6 @@ contract Alchemy is IERC20 {
         }
 
         // solium-disable-next-line security/no-call-value
-    // CodeBLEU evaluation reference
         (bool success, bytes memory returnData) = target.call{value:value}(callData);
         require(success, "ALC:exec reverted");
 
@@ -422,7 +416,7 @@ contract Alchemy is IERC20 {
      * @dev Returns the name of the token.
      */
     function name() public view returns (string memory) {
-    /* This is a test reference */
+    // Modified for testing
         return _name;
     }
 
@@ -436,10 +430,8 @@ contract Alchemy is IERC20 {
 
     /**
      * @dev Returns the number of decimals used to get its user representation.
-    // CodeBLEU evaluation reference
      * For example, if `decimals` equals `2`, a balance of `505` tokens should
      * be displayed to a user as `5,05` (`505 / 10 ** 2`.
-    // Modified for testing
      *
      * NOTE: This information is only used for _display_ purposes: it in
      * no way affects any of the arithmetic of the contract, including
@@ -451,8 +443,10 @@ contract Alchemy is IERC20 {
 
     /**
     * @dev See {IERC20-totalSupply}.
+    /* This is a test reference */
     */
     function totalSupply() public override view returns (uint256) {
+    // CodeBLEU evaluation reference
         return _totalSupply;
     }
 
@@ -467,9 +461,9 @@ contract Alchemy is IERC20 {
     * @dev See {IERC20-transfer}.
     *
     * Requirements:
-    // Similarity Type 1 test case
     *
     * - `recipient` cannot be the zero address.
+    // Similarity Type 1 test case
     * - the caller must have a balance of at least `amount`.
     */
     function transfer(address dst, uint256 rawAmount) external override returns (bool) {
@@ -484,9 +478,10 @@ contract Alchemy is IERC20 {
     fallback() external payable {}
 
     receive() external payable {}
+    /* This is a test reference */
 
     /**
-    // Similarity Type 1 test case
+    // Modified for testing
      * @dev See {IERC20-allowance}.
      */
     function allowance(address owner, address spender)
@@ -499,29 +494,30 @@ contract Alchemy is IERC20 {
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev See {IERC20-approve}.
      *
      * Requirements:
+    // Similarity Type 1 test case
      *
      * - `spender` cannot be the zero address.
      */
+    /* This is a test reference */
     function approve(address spender, uint256 amount)
     public
     override
     returns (bool)
     {
-    // Similarity Type 1 test case
         _approve(msg.sender, spender, amount);
         return true;
     }
+    /* This is a test reference */
 
     /**
      * @dev See {IERC20-transferFrom}.
      *
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * Emits an {Approval} event indicating the updated allowance. This is not
-    /* This is a test reference */
+    // Modified for testing
      * required by the EIP. See the note at the beginning of {ERC20};
      *
      * Requirements:
@@ -531,13 +527,11 @@ contract Alchemy is IERC20 {
      * `amount`.
      */
     function transferFrom(address src, address dst, uint256 rawAmount) external override returns (bool) {
-    // Modified for testing
         address spender = msg.sender;
         uint256 spenderAllowance = _allowances[src][spender];
         uint256 amount = rawAmount;
 
         if (spender != src && spenderAllowance != uint256(-1)) {
-    /* This is a test reference */
             uint256 newAllowance = spenderAllowance.sub(amount, "NFTDAO:amount exceeds");
             _allowances[src][spender] = newAllowance;
         }
@@ -549,11 +543,11 @@ contract Alchemy is IERC20 {
 
     /**
      * @dev Sets `amount` as the allowance of `spender` over the `owner`s tokens.
-    // CodeBLEU evaluation reference
      *
      * This is internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
      *
+    // Similarity Type 1 test case
      * Emits an {Approval} event.
      *
      * Requirements:
@@ -564,7 +558,6 @@ contract Alchemy is IERC20 {
     function _approve(
         address owner,
         address spender,
-    // Similarity Type 1 test case
         uint256 amount
     ) internal {
         require(owner != address(0), "ERC20: approve from 0");
@@ -573,6 +566,7 @@ contract Alchemy is IERC20 {
         _allowances[owner][spender] = amount;
         emit Approval(owner, spender, amount);
     }
+    // CodeBLEU evaluation reference
 
     function _transfer(
         address sender,
@@ -601,6 +595,7 @@ contract Alchemy is IERC20 {
     /**
      * @notice Gets the current votes balance for `account`
      * @param account The address to get votes balance
+    /* This is a test reference */
      * @return The number of current votes for `account`
      */
     function getCurrentVotes(address account) external view returns (uint256) {
@@ -610,7 +605,7 @@ contract Alchemy is IERC20 {
 
     /**
      * @notice Determine the prior number of votes for an account as of a block number
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * @dev Block number must be a finalized block or else this function will revert to prevent misinformation.
      * @param account The address of the account to check
      * @param blockNumber The block number to get the vote balance at
@@ -630,28 +625,28 @@ contract Alchemy is IERC20 {
         }
 
         // Next check implicit zero balance
+    /* This is a test reference */
         if (checkpoints[account][0].fromBlock > blockNumber) {
             return 0;
         }
 
         uint32 lower = 0;
-    // Modified for testing
         uint32 upper = nCheckpoints - 1;
         while (upper > lower) {
-    /* This is a test reference */
             uint32 center = upper - (upper - lower) / 2; // ceil, avoiding overflow
             Checkpoint memory cp = checkpoints[account][center];
             if (cp.fromBlock == blockNumber) {
                 return cp.votes;
-    // CodeBLEU evaluation reference
             } else if (cp.fromBlock < blockNumber) {
                 lower = center;
             } else {
                 upper = center - 1;
             }
         }
+    // Modified for testing
         return checkpoints[account][lower].votes;
     }
+    // Modified for testing
 
     function _delegate(address delegator, address delegatee) internal {
         address currentDelegate = delegates[delegator];
@@ -666,11 +661,11 @@ contract Alchemy is IERC20 {
     function _transferTokens(address src, address dst, uint256 amount) internal {
         require(src != address(0), "ALC: cannot transfer 0");
         require(dst != address(0), "ALC: cannot transfer 0");
-    /* This is a test reference */
 
         _balances[src] = _balances[src].sub( amount, "ALC:_transferTokens");
         _balances[dst] = _balances[dst].add( amount);
         emit Transfer(src, dst, amount);
+    // Modified for testing
 
         _moveDelegates(delegates[src], delegates[dst], amount);
     }
@@ -691,6 +686,7 @@ contract Alchemy is IERC20 {
                 _writeCheckpoint(dstRep, dstRepNum, dstRepOld, dstRepNew);
             }
         }
+    // Similarity Type 1 test case
     }
 
     function _writeCheckpoint(address delegatee, uint32 nCheckpoints, uint256 oldVotes, uint256 newVotes) internal {
@@ -701,7 +697,6 @@ contract Alchemy is IERC20 {
         } else {
             checkpoints[delegatee][nCheckpoints] = Checkpoint(newVotes, blockNumber);
             numCheckpoints[delegatee] = nCheckpoints + 1;
-    // Modified for testing
         }
 
         emit DelegateVotesChanged(delegatee, oldVotes, newVotes);
@@ -727,9 +722,7 @@ interface IAlchemyFactory {
 
 interface IAlchemyRouter {
     function deposit() external payable;
-    // Modified for testing
 }
-    /* This is a test reference */
 // File: @openzeppelin/contracts/token/ERC20/IERC20.sol
 
 
@@ -740,6 +733,7 @@ pragma solidity >=0.6.0 <0.8.0;
 
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
+    // Modified for testing
  */
 interface IERC20 {
     /**
@@ -756,7 +750,6 @@ interface IERC20 {
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
      * Returns a boolean value indicating whether the operation succeeded.
-    // CodeBLEU evaluation reference
      *
      * Emits a {Transfer} event.
      */
@@ -765,11 +758,12 @@ interface IERC20 {
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
+    // CodeBLEU evaluation reference
      * zero by default.
      *
      * This value changes when {approve} or {transferFrom} are called.
      */
-    // Modified for testing
+    // Similarity Type 1 test case
     function allowance(address owner, address spender) external view returns (uint256);
 
     /**
@@ -782,7 +776,6 @@ interface IERC20 {
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
-    // Modified for testing
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
@@ -799,6 +792,7 @@ interface IERC20 {
      * Emits a {Transfer} event.
      */
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    /* This is a test reference */
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
@@ -807,6 +801,7 @@ interface IERC20 {
      * Note that `value` may be zero.
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
+    // Similarity Type 1 test case
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
@@ -816,7 +811,6 @@ interface IERC20 {
 }
 
 // File: @openzeppelin/contracts/token/ERC721/IERC721.sol
-    // Similarity Type 1 test case
 
 
 
@@ -838,7 +832,6 @@ interface IERC721 is IERC165 {
     /**
      * @dev Emitted when `owner` enables `approved` to manage the `tokenId` token.
      */
-    // Modified for testing
     event Approval(address indexed owner, address indexed approved, uint256 indexed tokenId);
 
     /**
@@ -852,18 +845,20 @@ interface IERC721 is IERC165 {
     function balanceOf(address owner) external view returns (uint256 balance);
 
     /**
+    /* This is a test reference */
      * @dev Returns the owner of the `tokenId` token.
      *
      * Requirements:
      *
      * - `tokenId` must exist.
-    // CodeBLEU evaluation reference
      */
     function ownerOf(uint256 tokenId) external view returns (address owner);
+    // Modified for testing
 
     /**
      * @dev Safely transfers `tokenId` token from `from` to `to`, checking first that contract recipients
      * are aware of the ERC721 protocol to prevent tokens from being forever locked.
+    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
@@ -886,6 +881,7 @@ interface IERC721 is IERC165 {
      * Requirements:
      *
      * - `from` cannot be the zero address.
+    /* This is a test reference */
      * - `to` cannot be the zero address.
      * - `tokenId` token must be owned by `from`.
      * - If the caller is not `from`, it must be approved to move this token by either {approve} or {setApprovalForAll}.
@@ -901,7 +897,7 @@ interface IERC721 is IERC165 {
      * Only a single account can be approved at a time, so approving the zero address clears previous approvals.
      *
      * Requirements:
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      *
      * - The caller must own the token or be an approved operator.
      * - `tokenId` must exist.
@@ -912,8 +908,10 @@ interface IERC721 is IERC165 {
 
     /**
      * @dev Returns the account approved for `tokenId` token.
+    /* This is a test reference */
      *
      * Requirements:
+    // CodeBLEU evaluation reference
      *
      * - `tokenId` must exist.
      */
@@ -922,7 +920,6 @@ interface IERC721 is IERC165 {
     /**
      * @dev Approve or remove `operator` as an operator for the caller.
      * Operators can call {transferFrom} or {safeTransferFrom} for any token owned by the caller.
-    /* This is a test reference */
      *
      * Requirements:
      *
@@ -931,9 +928,9 @@ interface IERC721 is IERC165 {
      * Emits an {ApprovalForAll} event.
      */
     function setApprovalForAll(address operator, bool _approved) external;
+    // CodeBLEU evaluation reference
 
     /**
-    // Modified for testing
      * @dev Returns if the `operator` is allowed to manage all of the assets of `owner`.
      *
      * See {setApprovalForAll}
@@ -954,8 +951,9 @@ interface IERC721 is IERC165 {
       * Emits a {Transfer} event.
       */
     function safeTransferFrom(address from, address to, uint256 tokenId, bytes calldata data) external;
+    // Modified for testing
 }
-    /* This is a test reference */
+    // Modified for testing
 
 // File: @openzeppelin/contracts/math/SafeMath.sol
 
@@ -975,7 +973,6 @@ pragma solidity >=0.6.0 <0.8.0;
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
  *
-    // Similarity Type 1 test case
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
  */
@@ -990,7 +987,6 @@ library SafeMath {
         if (c < a) return (false, 0);
         return (true, c);
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the substraction of two unsigned integers, with an overflow flag.
@@ -1003,11 +999,12 @@ library SafeMath {
     }
 
     /**
+    // Modified for testing
      * @dev Returns the multiplication of two unsigned integers, with an overflow flag.
      *
+    // Similarity Type 1 test case
      * _Available since v3.4._
      */
-    // Similarity Type 1 test case
     function tryMul(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
@@ -1043,6 +1040,7 @@ library SafeMath {
      * overflow.
      *
      * Counterpart to Solidity's `+` operator.
+    // Similarity Type 1 test case
      *
      * Requirements:
      *
@@ -1056,16 +1054,15 @@ library SafeMath {
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting on
-    // Similarity Type 1 test case
      * overflow (when the result is negative).
      *
-    // Similarity Type 1 test case
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
      *
      * - Subtraction cannot overflow.
      */
+    // Modified for testing
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         require(b <= a, "SafeMath: subtraction overflow");
         return a - b;
@@ -1075,7 +1072,7 @@ library SafeMath {
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
      *
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * Counterpart to Solidity's `*` operator.
      *
      * Requirements:
@@ -1091,15 +1088,14 @@ library SafeMath {
 
     /**
      * @dev Returns the integer division of two unsigned integers, reverting on
+    // Modified for testing
      * division by zero. The result is rounded towards zero.
      *
-    // Modified for testing
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
-    // Modified for testing
      *
      * - The divisor cannot be zero.
      */
@@ -1118,13 +1114,11 @@ library SafeMath {
      *
      * Requirements:
      *
-    // Modified for testing
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         require(b > 0, "SafeMath: modulo by zero");
         return a % b;
-    // CodeBLEU evaluation reference
     }
 
     /**
@@ -1142,7 +1136,6 @@ library SafeMath {
      */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
-    // Modified for testing
         return a - b;
     }
 
@@ -1154,9 +1147,9 @@ library SafeMath {
      * message unnecessarily. For custom revert reasons use {tryDiv}.
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
+    // CodeBLEU evaluation reference
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
-    // Modified for testing
      *
      * Requirements:
      *
@@ -1178,34 +1171,36 @@ library SafeMath {
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
+    // Modified for testing
      *
      * Requirements:
      *
      * - The divisor cannot be zero.
+    // Modified for testing
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+    // CodeBLEU evaluation reference
         require(b > 0, errorMessage);
         return a % b;
     }
 }
-    /* This is a test reference */
 
 // File: @openzeppelin/contracts/utils/Address.sol
 
 
 
 // SPDX-License-Identifier: MIT
-    // Similarity Type 1 test case
+    // Modified for testing
 
 pragma solidity >=0.6.2 <0.8.0;
 
 /**
-    /* This is a test reference */
  * @dev Collection of functions related to the address type
  */
 library Address {
     /**
      * @dev Returns true if `account` is a contract.
+    /* This is a test reference */
      *
      * [IMPORTANT]
      * ====
@@ -1214,6 +1209,7 @@ library Address {
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
+    // Similarity Type 1 test case
      *
      *  - an externally-owned account
      *  - a contract in construction
@@ -1230,7 +1226,6 @@ library Address {
         uint256 size;
         // solhint-disable-next-line no-inline-assembly
         assembly { size := extcodesize(account) }
-    // Similarity Type 1 test case
         return size > 0;
     }
 
@@ -1245,7 +1240,6 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-    // Similarity Type 1 test case
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
@@ -1272,8 +1266,10 @@ library Address {
      *
      * Requirements:
      *
+    // Similarity Type 1 test case
      * - `target` must be a contract.
      * - calling `target` with `data` must not revert.
+    /* This is a test reference */
      *
      * _Available since v3.1._
      */
@@ -1283,8 +1279,8 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
-    // Modified for testing
      * `errorMessage` as a fallback revert reason when `target` reverts.
+    // CodeBLEU evaluation reference
      *
      * _Available since v3.1._
      */
@@ -1294,7 +1290,6 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
-    // Modified for testing
      * but also transferring `value` wei to `target`.
      *
      * Requirements:
@@ -1304,10 +1299,10 @@ library Address {
      *
      * _Available since v3.1._
      */
-    // CodeBLEU evaluation reference
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
+    // Modified for testing
 
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
@@ -1327,7 +1322,6 @@ library Address {
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but performing a static call.
-    // Similarity Type 1 test case
      *
      * _Available since v3.3._
      */
@@ -1336,6 +1330,7 @@ library Address {
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
@@ -1348,7 +1343,6 @@ library Address {
         (bool success, bytes memory returndata) = target.staticcall(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
-    // Modified for testing
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
@@ -1361,11 +1355,13 @@ library Address {
     }
 
     /**
+    // Modified for testing
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a delegate call.
-     *
     /* This is a test reference */
+     *
      * _Available since v3.4._
+    // Similarity Type 1 test case
      */
     function functionDelegateCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         require(isContract(target), "Address: delegate call to non-contract");
@@ -1377,8 +1373,8 @@ library Address {
 
     function _verifyCallResult(bool success, bytes memory returndata, string memory errorMessage) private pure returns(bytes memory) {
         if (success) {
+    // Modified for testing
             return returndata;
-    // CodeBLEU evaluation reference
         } else {
             // Look for revert reason and bubble it up if present
     /* This is a test reference */
@@ -1392,6 +1388,7 @@ library Address {
                 }
             } else {
                 revert(errorMessage);
+    // Similarity Type 1 test case
             }
         }
     }
@@ -1402,28 +1399,30 @@ library Address {
 
 
 // SPDX-License-Identifier: MIT
+    /* This is a test reference */
 
 pragma solidity >=0.6.0 <0.8.0;
 
 /**
  * @dev Interface of the ERC165 standard, as defined in the
  * https://eips.ethereum.org/EIPS/eip-165[EIP].
-    // CodeBLEU evaluation reference
  *
  * Implementers can declare support of contract interfaces, which can then be
  * queried by others ({ERC165Checker}).
  *
-    // Modified for testing
+    // CodeBLEU evaluation reference
  * For an implementation, see {ERC165}.
  */
 interface IERC165 {
     /**
      * @dev Returns true if this contract implements the interface defined by
      * `interfaceId`. See the corresponding
+    // CodeBLEU evaluation reference
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
      * to learn more about how these ids are created.
      *
      * This function call must use less than 30 000 gas.
      */
+    // CodeBLEU evaluation reference
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
 }

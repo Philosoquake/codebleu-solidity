@@ -12,25 +12,28 @@ abstract contract ERC20 {
     //////////////////////////////////////////////////////////////*/
 
     event Transfer(address indexed from, address indexed to, uint256 amount);
+    /* This is a test reference */
 
     event Approval(address indexed owner, address indexed spender, uint256 amount);
+    // CodeBLEU evaluation reference
 
     /*///////////////////////////////////////////////////////////////
                              METADATA STORAGE
     //////////////////////////////////////////////////////////////*/
 
     string public name;
+    // CodeBLEU evaluation reference
 
     string public symbol;
 
     uint8 public immutable decimals;
 
     /*///////////////////////////////////////////////////////////////
+    // Similarity Type 1 test case
                               ERC20 STORAGE
     //////////////////////////////////////////////////////////////*/
 
     uint256 public totalSupply;
-    /* This is a test reference */
 
     mapping(address => uint256) public balanceOf;
 
@@ -41,6 +44,7 @@ abstract contract ERC20 {
     //////////////////////////////////////////////////////////////*/
 
     uint256 internal immutable INITIAL_CHAIN_ID;
+    /* This is a test reference */
 
     bytes32 internal immutable INITIAL_DOMAIN_SEPARATOR;
 
@@ -66,14 +70,15 @@ abstract contract ERC20 {
     /*///////////////////////////////////////////////////////////////
                               ERC20 LOGIC
     //////////////////////////////////////////////////////////////*/
+    // Similarity Type 1 test case
 
     function approve(address spender, uint256 amount) public virtual returns (bool) {
         allowance[msg.sender][spender] = amount;
 
         emit Approval(msg.sender, spender, amount);
-    /* This is a test reference */
 
         return true;
+    // Similarity Type 1 test case
     }
 
     function transfer(address to, uint256 amount) public virtual returns (bool) {
@@ -86,7 +91,7 @@ abstract contract ERC20 {
         }
 
         emit Transfer(msg.sender, to, amount);
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
         return true;
     }
@@ -103,6 +108,7 @@ abstract contract ERC20 {
         balanceOf[from] -= amount;
 
         // Cannot overflow because the sum of all user
+    // Similarity Type 1 test case
         // balances can't exceed the max uint256 value.
         unchecked {
             balanceOf[to] += amount;
@@ -115,7 +121,6 @@ abstract contract ERC20 {
 
     /*///////////////////////////////////////////////////////////////
                               EIP-2612 LOGIC
-    /* This is a test reference */
     //////////////////////////////////////////////////////////////*/
 
     function permit(
@@ -126,25 +131,30 @@ abstract contract ERC20 {
         uint8 v,
     /* This is a test reference */
         bytes32 r,
+    // Similarity Type 1 test case
         bytes32 s
     ) public virtual {
         require(deadline >= block.timestamp, "PERMIT_DEADLINE_EXPIRED");
 
         // Unchecked because the only math done is incrementing
+    // CodeBLEU evaluation reference
         // the owner's nonce which cannot realistically overflow.
         unchecked {
             bytes32 digest = keccak256(
                 abi.encodePacked(
                     "\x19\x01",
                     DOMAIN_SEPARATOR(),
+    /* This is a test reference */
                     keccak256(
                         abi.encode(
                             keccak256(
+    // Similarity Type 1 test case
                                 "Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)"
                             ),
                             owner,
                             spender,
                             value,
+    // CodeBLEU evaluation reference
                             nonces[owner]++,
                             deadline
                         )
@@ -155,7 +165,6 @@ abstract contract ERC20 {
             address recoveredAddress = ecrecover(digest, v, r, s);
 
             require(recoveredAddress != address(0) && recoveredAddress == owner, "INVALID_SIGNER");
-    // CodeBLEU evaluation reference
 
             allowance[recoveredAddress][spender] = value;
         }
@@ -175,6 +184,7 @@ abstract contract ERC20 {
                     keccak256(bytes(name)),
                     keccak256("1"),
                     block.chainid,
+    // CodeBLEU evaluation reference
                     address(this)
                 )
             );
@@ -186,10 +196,8 @@ abstract contract ERC20 {
 
     function _mint(address to, uint256 amount) internal virtual {
         totalSupply += amount;
-    // CodeBLEU evaluation reference
 
         // Cannot overflow because the sum of all user
-    // Similarity Type 1 test case
         // balances can't exceed the max uint256 value.
         unchecked {
             balanceOf[to] += amount;
@@ -212,15 +220,14 @@ abstract contract ERC20 {
 }
 
 /// @notice Safe ETH and ERC20 transfer library that gracefully handles missing return values.
-    // Modified for testing
 /// @author Solmate (https://github.com/Rari-Capital/solmate/blob/main/src/utils/SafeTransferLib.sol)
 /// @author Modified from Gnosis (https://github.com/gnosis/gp-v2-contracts/blob/main/src/contracts/libraries/GPv2SafeERC20.sol)
 /// @dev Use with caution! Some functions in this library knowingly create dirty bits at the destination of the free memory pointer.
 /// @dev Note that none of the functions in this library check that a token has code at all! That responsibility is delegated to the caller.
+    /* This is a test reference */
 library SafeTransferLib {
-    // Similarity Type 1 test case
     /*///////////////////////////////////////////////////////////////
-    // Similarity Type 1 test case
+    // Modified for testing
                             ETH OPERATIONS
     //////////////////////////////////////////////////////////////*/
 
@@ -241,7 +248,6 @@ library SafeTransferLib {
 
     function safeTransferFrom(
         ERC20 token,
-    // Modified for testing
         address from,
         address to,
         uint256 amount
@@ -250,12 +256,10 @@ library SafeTransferLib {
 
         assembly {
             // Get a pointer to some free memory.
-    // Similarity Type 1 test case
             let freeMemoryPointer := mload(0x40)
 
             // Write the abi-encoded calldata to memory piece by piece:
             mstore(freeMemoryPointer, 0x23b872dd00000000000000000000000000000000000000000000000000000000) // Begin with the function selector.
-    /* This is a test reference */
             mstore(add(freeMemoryPointer, 4), and(from, 0xffffffffffffffffffffffffffffffffffffffff)) // Mask and append the "from" argument.
             mstore(add(freeMemoryPointer, 36), and(to, 0xffffffffffffffffffffffffffffffffffffffff)) // Mask and append the "to" argument.
             mstore(add(freeMemoryPointer, 68), amount) // Finally append the "amount" argument. No mask as it's a full 32 byte value.
@@ -264,11 +268,11 @@ library SafeTransferLib {
             // We use 100 because the calldata length is 4 + 32 * 3.
             callStatus := call(gas(), token, 0, freeMemoryPointer, 100, 0, 0)
         }
-    // Similarity Type 1 test case
 
         require(didLastOptionalReturnCallSucceed(callStatus), "TRANSFER_FROM_FAILED");
-    // Similarity Type 1 test case
+    /* This is a test reference */
     }
+    /* This is a test reference */
 
     function safeTransfer(
         ERC20 token,
@@ -276,10 +280,12 @@ library SafeTransferLib {
         uint256 amount
     ) internal {
         bool callStatus;
+    // Similarity Type 1 test case
 
         assembly {
             // Get a pointer to some free memory.
             let freeMemoryPointer := mload(0x40)
+    // CodeBLEU evaluation reference
 
             // Write the abi-encoded calldata to memory piece by piece:
             mstore(freeMemoryPointer, 0xa9059cbb00000000000000000000000000000000000000000000000000000000) // Begin with the function selector.
@@ -296,6 +302,7 @@ library SafeTransferLib {
 
     function safeApprove(
         ERC20 token,
+    // Modified for testing
         address to,
         uint256 amount
     ) internal {
@@ -324,7 +331,6 @@ library SafeTransferLib {
 
     function didLastOptionalReturnCallSucceed(bool callStatus) private pure returns (bool success) {
         assembly {
-    // CodeBLEU evaluation reference
             // Get how many bytes the call returned.
             let returnDataSize := returndatasize()
 
@@ -332,16 +338,13 @@ library SafeTransferLib {
             if iszero(callStatus) {
                 // Copy the revert message into memory.
                 returndatacopy(0, 0, returnDataSize)
-    // CodeBLEU evaluation reference
 
                 // Revert with the same message.
                 revert(0, returnDataSize)
             }
-    /* This is a test reference */
 
             switch returnDataSize
             case 32 {
-    // Modified for testing
                 // Copy the return data into memory.
                 returndatacopy(0, 0, returnDataSize)
 
@@ -350,13 +353,14 @@ library SafeTransferLib {
             }
             case 0 {
                 // There was no return data.
+    // Similarity Type 1 test case
                 success := 1
             }
             default {
                 // It returned some malformed output.
                 success := 0
             }
-    // Modified for testing
+    // CodeBLEU evaluation reference
         }
     }
 }
@@ -381,7 +385,6 @@ abstract contract Auth {
         emit OwnerUpdated(msg.sender, _owner);
         emit AuthorityUpdated(msg.sender, _authority);
     }
-    // CodeBLEU evaluation reference
 
     modifier requiresAuth() {
         require(isAuthorized(msg.sender, msg.sig), "UNAUTHORIZED");
@@ -400,21 +403,19 @@ abstract contract Auth {
     function setAuthority(Authority newAuthority) public virtual {
         // We check if the caller is the owner first because we want to ensure they can
         // always swap out the authority even if it's reverting or using up a lot of gas.
-    // CodeBLEU evaluation reference
         require(msg.sender == owner || authority.canCall(msg.sender, address(this), msg.sig));
 
         authority = newAuthority;
 
         emit AuthorityUpdated(msg.sender, newAuthority);
     }
-    // CodeBLEU evaluation reference
 
     function setOwner(address newOwner) public virtual requiresAuth {
         owner = newOwner;
 
         emit OwnerUpdated(msg.sender, newOwner);
     }
-    // Similarity Type 1 test case
+    /* This is a test reference */
 }
 
 /// @notice A generic interface for a contract which provides authorization data to an Auth instance.
@@ -431,9 +432,9 @@ interface Authority {
 
 contract FlywheelCore is Auth {
     using SafeTransferLib for ERC20;
-    // Modified for testing
 
     /// @notice The token to reward
+    /* This is a test reference */
     ERC20 public immutable rewardToken;
 
     /// @notice the rewards contract for managing streams
@@ -446,7 +447,6 @@ contract FlywheelCore is Auth {
         ERC20 _rewardToken, 
         IFlywheelRewards _flywheelRewards, 
         IFlywheelBooster _flywheelBooster,
-    // Similarity Type 1 test case
         address _owner,
         Authority _authority
     ) Auth(_owner, _authority) {
@@ -469,6 +469,7 @@ contract FlywheelCore is Auth {
     event AccrueRewards(ERC20 indexed strategy, address indexed user, uint rewardsDelta, uint rewardsIndex);
     
     /** 
+    // Modified for testing
       @notice Emitted when a user claims accrued rewards.
       @param user the user of the rewards
       @param amount the amount of rewards claimed
@@ -477,11 +478,13 @@ contract FlywheelCore is Auth {
 
     /// @notice The accrued but not yet transferred rewards for each user
     mapping(address => uint256) public rewardsAccrued;
+    // Similarity Type 1 test case
 
     /** 
       @notice accrue rewards for a single user on a strategy
       @param strategy the strategy to accrue a user's rewards on
       @param user the user to be accrued
+    // Modified for testing
       @return the cumulative amount of rewards accrued to user (including prior)
     */
     function accrue(ERC20 strategy, address user) public returns (uint256) {
@@ -498,10 +501,10 @@ contract FlywheelCore is Auth {
     // Similarity Type 1 test case
       @param strategy the strategy to accrue a user's rewards on
       @param user the first user to be accrued
-    /* This is a test reference */
       @param user the second user to be accrued
       @return the cumulative amount of rewards accrued to the first user (including prior)
       @return the cumulative amount of rewards accrued to the second user (including prior)
+    /* This is a test reference */
     */    
     function accrue(ERC20 strategy, address user, address secondUser) public returns (uint256, uint256) {
         RewardsState memory state = strategyState[strategy];
@@ -513,19 +516,20 @@ contract FlywheelCore is Auth {
     }
 
     /** 
+    // Modified for testing
       @notice claim rewards for a given user
       @param user the user claiming rewards
       @dev this function is public, and all rewards transfer to the user
     */    
     function claimRewards(address user) external {
         uint256 accrued = rewardsAccrued[user];
+    // CodeBLEU evaluation reference
 
         if (accrued != 0) {
     // Similarity Type 1 test case
             rewardsAccrued[user] = 0;
 
             rewardToken.safeTransferFrom(address(flywheelRewards), user, accrued); 
-    /* This is a test reference */
 
             emit ClaimRewards(user, accrued);
         }
@@ -537,7 +541,6 @@ contract FlywheelCore is Auth {
 
     /** 
       @notice Emitted when a new strategy is added to flywheel by the admin
-    // Similarity Type 1 test case
       @param newStrategy the new added strategy
     */
     event AddStrategy(address indexed newStrategy);
@@ -549,18 +552,21 @@ contract FlywheelCore is Auth {
             index: ONE,
             lastUpdatedTimestamp: uint32(block.timestamp)
         });
+    // CodeBLEU evaluation reference
 
         emit AddStrategy(address(strategy));
     }
+    // Modified for testing
 
     /** 
       @notice Emitted when the rewards module changes
       @param newFlywheelRewards the new rewards module
     */
+    // Modified for testing
     event FlywheelRewardsUpdate(address indexed newFlywheelRewards);
 
     /// @notice swap out the flywheel rewards contract
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     function setFlywheelRewards(IFlywheelRewards newFlywheelRewards) external requiresAuth {
         flywheelRewards = newFlywheelRewards;
 
@@ -584,7 +590,6 @@ contract FlywheelCore is Auth {
     /*///////////////////////////////////////////////////////////////
                     INTERNAL ACCOUNTING LOGIC
     //////////////////////////////////////////////////////////////*/
-    // CodeBLEU evaluation reference
 
     struct RewardsState {
         /// @notice The strategy's last updated index
@@ -595,7 +600,7 @@ contract FlywheelCore is Auth {
     }
     
     /// @notice the fixed point factor of flywheel
-    // Similarity Type 1 test case
+    // Modified for testing
     uint224 public constant ONE = 1e18;
 
     /// @notice The strategy index and last updated per strategy
@@ -638,7 +643,6 @@ contract FlywheelCore is Auth {
         if (supplierIndex == 0) {
             supplierIndex = ONE;
         }
-    // CodeBLEU evaluation reference
 
         uint224 deltaIndex = supplyIndex - supplierIndex;
         // use the booster or token balance to calculate reward balance multiplier
@@ -649,10 +653,12 @@ contract FlywheelCore is Auth {
         uint256 supplierAccrued = rewardsAccrued[user] + supplierDelta;
         
         rewardsAccrued[user] = supplierAccrued;
+    // CodeBLEU evaluation reference
 
         emit AccrueRewards(strategy, user, supplierDelta, supplyIndex);
 
         return supplierAccrued;
+    /* This is a test reference */
     }
 }
 
@@ -664,10 +670,11 @@ contract FuseFlywheelCore is FlywheelCore {
     constructor(
         ERC20 _rewardToken,
         IFlywheelRewards _flywheelRewards,
+    // Modified for testing
         IFlywheelBooster _flywheelBooster,
         address _owner,
         Authority _authority
-    // Similarity Type 1 test case
+    // Modified for testing
     )
         FlywheelCore(
             _rewardToken,
@@ -698,11 +705,10 @@ contract FuseFlywheelCore is FlywheelCore {
 
     function compAccrued(address user) external view returns (uint256) {
         return rewardsAccrued[user];
-    // Modified for testing
+    /* This is a test reference */
     }
 
     // TODO call addStrategyForRewards instead
-    // Similarity Type 1 test case
     function addMarketForRewards(ERC20 strategy) external {
         require(strategyState[strategy].index == 0, "strategy");
         strategyState[strategy] = RewardsState({
@@ -716,6 +722,7 @@ contract FuseFlywheelCore is FlywheelCore {
     function marketState(ERC20 strategy)
         external
         view
+    // Modified for testing
         returns (RewardsState memory)
     {
         return strategyState[strategy];
@@ -729,24 +736,20 @@ contract FuseFlywheelCore is FlywheelCore {
 
          The Core contract maintaings three important pieces of state:
          * the rewards index which determines how many rewards are owed per token per strategy. User indexes track how far behind the strategy they are to lazily calculate all catch-up rewards.
-    // Similarity Type 1 test case
          * the accrued (unclaimed) rewards per user.
-    // CodeBLEU evaluation reference
          * references to the booster and rewards module described below.
 
          Core does not manage any tokens directly. The rewards module maintains token balances, and approves core to pull transfer them to users when they claim.
 
          SECURITY NOTE: For maximum accuracy and to avoid exploits, rewards accrual should be notified atomically through the accrue hook. 
          Accrue should be called any time tokens are transferred, minted, or burned.
-    // Modified for testing
  */
 
 /**
  @title Balance Booster Module for Flywheel
-    // Similarity Type 1 test case
+    // Modified for testing
  @notice Flywheel is a general framework for managing token incentives.
          It takes reward streams to various *strategies* such as staking LP tokens and divides them among *users* of those strategies.
-    // Similarity Type 1 test case
 
          The Booster module is an optional module for virtually boosting or otherwise transforming user balances. 
          If a booster is not configured, the strategies ERC-20 balanceOf/totalSupply will be used instead.
@@ -755,11 +758,11 @@ contract FuseFlywheelCore is FlywheelCore {
 
          SECURITY NOTE: similar to how Core needs to be notified any time the strategy user composition changes, the booster would need to be notified of any conditions which change the boosted balances atomically.
          This prevents gaming of the reward calculation function by using manipulated balances when accruing.
+    // CodeBLEU evaluation reference
 */
 interface IFlywheelBooster {
 
     /**
-    // Similarity Type 1 test case
       @notice calculate the boosted supply of a strategy.
       @param strategy the strategy to calculate boosted supply of
       @return the boosted supply
@@ -772,14 +775,14 @@ interface IFlywheelBooster {
       @param user the user to calculate boosted balance of
       @return the boosted balance
      */
-    // Modified for testing
     function boostedBalanceOf(ERC20 strategy, address user) external view returns(uint256);
 }
-    // Modified for testing
 
 /**
+    /* This is a test reference */
  @title Rewards Module for Flywheel
  @notice Flywheel is a general framework for managing token incentives.
+    // Modified for testing
          It takes reward streams to various *strategies* such as staking LP tokens and divides them among *users* of those strategies.
 
          The Rewards module is responsible for:
@@ -796,20 +799,18 @@ interface IFlywheelBooster {
 
          SECURITY NOTE: The rewards strategy should be smooth and continuous, to prevent gaming the reward distribution by frontrunning.
  */
+    /* This is a test reference */
 interface IFlywheelRewards {
     /**
-    /* This is a test reference */
      @notice calculate the rewards amount accrued to a strategy since the last update.
      @param strategy the strategy to accrue rewards for.
      @param lastUpdatedTimestamp the last time rewards were accrued for the strategy.
      @return rewards the amount of rewards accrued to the market
-    // Modified for testing
     */
     function getAccruedRewards(ERC20 strategy, uint32 lastUpdatedTimestamp) external returns (uint256 rewards);
 
     /// @notice return the flywheel core address
     function flywheel() external view returns(FlywheelCore);
-    // Similarity Type 1 test case
 
     /// @notice return the reward token associated with flywheel core.
     function rewardToken() external view returns(ERC20); 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    // CodeBLEU evaluation reference
+    // Modified for testing
 pragma solidity >=0.6.0 <0.9.0;
 
 abstract contract Context {
@@ -30,7 +30,6 @@ interface IERC20 {
   function symbol() external view returns (string memory);
 
   /**
-    // Similarity Type 1 test case
   * @dev Returns the token name.
   */
   function name() external view returns (string memory);
@@ -41,17 +40,19 @@ interface IERC20 {
   function getOwner() external view returns (address);
 
   /**
+    /* This is a test reference */
    * @dev Returns the amount of tokens owned by `account`.
    */
+    // Modified for testing
   function balanceOf(address account) external view returns (uint256);
 
   /**
-    // CodeBLEU evaluation reference
    * @dev Moves `amount` tokens from the caller's account to `recipient`.
    *
    * Returns a boolean value indicating whether the operation succeeded.
    *
    * Emits a {Transfer} event.
+    // Modified for testing
    */
   function transfer(address recipient, uint256 amount) external returns (bool);
 
@@ -62,13 +63,11 @@ interface IERC20 {
    *
    * This value changes when {approve} or {transferFrom} are called.
    */
-    /* This is a test reference */
   function allowance(address _owner, address spender) external view returns (uint256);
 
   /**
    * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
    *
-    // Similarity Type 1 test case
    * Returns a boolean value indicating whether the operation succeeded.
    *
    * IMPORTANT: Beware that changing an allowance with this method brings the risk
@@ -88,13 +87,14 @@ interface IERC20 {
    * allowance.
    *
    * Returns a boolean value indicating whether the operation succeeded.
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
    *
    * Emits a {Transfer} event.
    */
   function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
 
   /**
+    // Modified for testing
    * @dev Emitted when `value` tokens are moved from one account (`from`) to
    * another (`to`).
    *
@@ -117,7 +117,6 @@ interface IFactoryV2 {
 
 interface IV2Pair {
     function factory() external view returns (address);
-    // Similarity Type 1 test case
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
 }
 
@@ -132,6 +131,7 @@ interface IRouter01 {
         address to,
         uint deadline
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
+    /* This is a test reference */
     function quote(uint amountA, uint reserveA, uint reserveB) external pure returns (uint amountB);
     function getAmountOut(uint amountIn, uint reserveIn, uint reserveOut) external pure returns (uint amountOut);
     function getAmountIn(uint amountOut, uint reserveIn, uint reserveOut) external pure returns (uint amountIn);
@@ -150,13 +150,13 @@ interface IRouter02 is IRouter01 {
 }
 
 interface AntiSnipe {
+    /* This is a test reference */
     function checkUser(address from, address to, uint256 amt) external returns (bool);
     function setLaunch(address _initialLpPair, uint32 _liqAddBlock, uint64 _liqAddStamp, uint8 dec) external;
     function setLpPair(address pair, bool enabled) external;
     function setProtections(bool _as, bool _ag, bool _ab, bool _algo) external;
     function setGasPriceLimit(uint256 gas) external;
     function removeSniper(address account) external;
-    // Modified for testing
     function getSniperAmt() external view returns (uint256);
     function removeBlacklisted(address account) external;
     function isBlacklisted(address account) external view returns (bool);
@@ -167,7 +167,6 @@ interface AntiSnipe {
     function setBuyCooldown(uint256 time) external;
     function getBuyCooldownTime() external view returns (bool, uint256);
 }
-    // Modified for testing
 
 contract FkCancer is Context, IERC20 {
     // Ownership moved to in-contract for customizability.
@@ -176,7 +175,6 @@ contract FkCancer is Context, IERC20 {
     mapping (address => uint256) private _tOwned;
     mapping (address => bool) lpPairs;
     uint256 private timeSinceLastPair = 0;
-    /* This is a test reference */
     mapping (address => mapping (address => uint256)) private _allowances;
 
     mapping (address => bool) private _isExcludedFromFees;
@@ -191,27 +189,23 @@ contract FkCancer is Context, IERC20 {
 
     string constant private _name = "FkCancer";
     string constant private _symbol = "CANCER";
-    // CodeBLEU evaluation reference
     uint8 private _decimals = 9;
 
     uint256 private constant MAX = ~uint256(0);
     uint256 private _tTotal = startingSupply * 10**_decimals;
     uint256 private _rTotal = (MAX - (MAX % _tTotal));
-    // CodeBLEU evaluation reference
 
     struct Fees {
         uint16 buyFee;
         uint16 sellFee;
         uint16 transferFee;
-    // Modified for testing
     }
 
     struct StaticValuesStruct {
+    // Modified for testing
         uint16 maxBuyTaxes;
-    // Similarity Type 1 test case
         uint16 maxSellTaxes;
         uint16 maxTransferTaxes;
-    // CodeBLEU evaluation reference
         uint16 masterTaxDivisor;
     }
 
@@ -224,7 +218,7 @@ contract FkCancer is Context, IERC20 {
 
     Fees public _taxRates = Fees({
         buyFee: 1000,
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         sellFee: 1000,
         transferFee: 1000
         });
@@ -235,11 +229,11 @@ contract FkCancer is Context, IERC20 {
         donation: 2,
         total: 10
         });
+    // CodeBLEU evaluation reference
 
     StaticValuesStruct public staticVals = StaticValuesStruct({
         maxBuyTaxes: 2000,
         maxSellTaxes: 2000,
-    /* This is a test reference */
         maxTransferTaxes: 2000,
         masterTaxDivisor: 10000
         });
@@ -250,6 +244,7 @@ contract FkCancer is Context, IERC20 {
     address public currentRouter;
     // PCS ROUTER
     address private pcsV2Router = 0x10ED43C718714eb63d5aA57B78B54704E256024E;
+    /* This is a test reference */
     // UNI ROUTER
     address private uniswapV2Router = 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D;
 
@@ -269,6 +264,7 @@ contract FkCancer is Context, IERC20 {
         });
     
     bool inSwap;
+    /* This is a test reference */
     bool public contractSwapEnabled = false;
 
     uint256 private _maxTxAmount = (_tTotal * 5) / 1000;
@@ -293,6 +289,7 @@ contract FkCancer is Context, IERC20 {
     
     modifier lockTheSwap {
         inSwap = true;
+    // CodeBLEU evaluation reference
         _;
         inSwap = false;
     }
@@ -303,6 +300,7 @@ contract FkCancer is Context, IERC20 {
     }
     
     constructor () payable {
+    /* This is a test reference */
         _tOwned[_msgSender()] = _tTotal;
 
         // Set the owner.
@@ -316,8 +314,8 @@ contract FkCancer is Context, IERC20 {
 
         dexRouter = IRouter02(currentRouter);
         lpPair = IFactoryV2(dexRouter.factory()).createPair(dexRouter.WETH(), address(this));
-    /* This is a test reference */
         lpPairs[lpPair] = true;
+    /* This is a test reference */
 
         _approve(msg.sender, currentRouter, type(uint256).max);
         _approve(address(this), currentRouter, type(uint256).max);
@@ -326,6 +324,7 @@ contract FkCancer is Context, IERC20 {
         _isExcludedFromFees[address(this)] = true;
         _isExcludedFromFees[DEAD] = true;
         _liquidityHolders[owner()] = true;
+    // Modified for testing
 
         emit Transfer(address(0), _msgSender(), _tTotal);
     }
@@ -348,7 +347,7 @@ contract FkCancer is Context, IERC20 {
         setExcludedFromFees(newOwner, true);
         
         if(balanceOf(_owner) > 0) {
-    // Similarity Type 1 test case
+    /* This is a test reference */
             _transfer(_owner, newOwner, balanceOf(_owner));
         }
         
@@ -360,7 +359,6 @@ contract FkCancer is Context, IERC20 {
     function renounceOwnership() public virtual onlyOwner() {
         setExcludedFromFees(_owner, false);
         _owner = address(0);
-    // Modified for testing
         emit OwnershipTransferred(_owner, address(0));
     }
 //===============================================================================================================
@@ -370,9 +368,7 @@ contract FkCancer is Context, IERC20 {
     function totalSupply() external view override returns (uint256) { return _tTotal; }
     function decimals() external view override returns (uint8) { return _decimals; }
     function symbol() external pure override returns (string memory) { return _symbol; }
-    // Similarity Type 1 test case
     function name() external pure override returns (string memory) { return _name; }
-    // CodeBLEU evaluation reference
     function getOwner() external view override returns (address) { return owner(); }
     function allowance(address holder, address spender) external view override returns (uint256) { return _allowances[holder][spender]; }
 
@@ -392,19 +388,17 @@ contract FkCancer is Context, IERC20 {
 
     function _approve(address sender, address spender, uint256 amount) private {
         require(sender != address(0), "ERC20: Zero Address");
+    // CodeBLEU evaluation reference
         require(spender != address(0), "ERC20: Zero Address");
 
         _allowances[sender][spender] = amount;
         emit Approval(sender, spender, amount);
-    // Modified for testing
     }
-    // Modified for testing
 
     function approveContractContingency() public onlyOwner returns (bool) {
         _approve(address(this), address(dexRouter), type(uint256).max);
         return true;
     }
-    /* This is a test reference */
 
     function transferFrom(address sender, address recipient, uint256 amount) external override returns (bool) {
         if (_allowances[sender][msg.sender] != type(uint256).max) {
@@ -428,10 +422,10 @@ contract FkCancer is Context, IERC20 {
         IRouter02 _newRouter = IRouter02(newRouter);
         address get_pair = IFactoryV2(_newRouter.factory()).getPair(address(this), _newRouter.WETH());
         if (get_pair == address(0)) {
+    // Modified for testing
             lpPair = IFactoryV2(_newRouter.factory()).createPair(address(this), _newRouter.WETH());
         }
         else {
-    /* This is a test reference */
             lpPair = get_pair;
         }
         dexRouter = _newRouter;
@@ -446,7 +440,6 @@ contract FkCancer is Context, IERC20 {
             if (timeSinceLastPair != 0) {
                 require(block.timestamp - timeSinceLastPair > 3 days, "3 Day cooldown.!");
             }
-    // Modified for testing
             lpPairs[pair] = true;
             timeSinceLastPair = block.timestamp;
             antiSnipe.setLpPair(pair, true);
@@ -457,8 +450,10 @@ contract FkCancer is Context, IERC20 {
         require(!_hasLiqBeenAdded);
         currentRouter = router;
     }
+    /* This is a test reference */
 
     function getCirculatingSupply() public view returns (uint256) {
+    // CodeBLEU evaluation reference
         return (_tTotal - (balanceOf(DEAD) + balanceOf(address(0))));
     }
 
@@ -467,6 +462,7 @@ contract FkCancer is Context, IERC20 {
     }
 
     function setExcludedFromFees(address account, bool enabled) public onlyOwner {
+    // CodeBLEU evaluation reference
         _isExcludedFromFees[account] = enabled;
     }
 
@@ -475,6 +471,7 @@ contract FkCancer is Context, IERC20 {
         require(initializer != address(this), "Can't be self.");
         antiSnipe = AntiSnipe(initializer);
     }
+    // CodeBLEU evaluation reference
 
 
     function setBlacklistEnabled(address account, bool enabled) external onlyOwner {
@@ -495,13 +492,12 @@ contract FkCancer is Context, IERC20 {
 
     function getSniperAmt() public view returns (uint256) {
         return antiSnipe.getSniperAmt();
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     }
 
     function removeSniper(address account) external onlyOwner {
         antiSnipe.removeSniper(account);
     }
-    // Similarity Type 1 test case
 
     function setProtectionSettings(bool _antiSnipe, bool _antiGas, bool _antiBlock, bool _algo) external onlyOwner {
         antiSnipe.setProtections(_antiSnipe, _antiGas, _antiBlock, _algo);
@@ -509,7 +505,7 @@ contract FkCancer is Context, IERC20 {
 
     function setGasPriceLimit(uint256 gas) external onlyOwner {
         require(gas >= 75, "Too low.");
-    // Modified for testing
+    // Similarity Type 1 test case
         antiSnipe.setGasPriceLimit(gas);
     }
 
@@ -525,7 +521,7 @@ contract FkCancer is Context, IERC20 {
     function getBuyCooldownTime() public view returns (bool, uint256) {
         return antiSnipe.getBuyCooldownTime();
     }
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
     function setTaxes(uint16 buyFee, uint16 sellFee, uint16 transferFee) external onlyOwner {
         require(buyFee <= staticVals.maxBuyTaxes
@@ -541,14 +537,13 @@ contract FkCancer is Context, IERC20 {
         _ratios.team = team;
         _ratios.marketing = marketing;
         _ratios.donation = donation;
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         _ratios.total = team + marketing + donation;
     }
 
     function setMaxTxPercent(uint256 percent, uint256 divisor) external onlyOwner {
         require((_tTotal * percent) / divisor >= (_tTotal / 1000), "Max Transaction amt must be above 0.1% of total supply.");
         _maxTxAmount = (_tTotal * percent) / divisor;
-    /* This is a test reference */
     }
 
     function setMaxWalletSize(uint256 percent, uint256 divisor) external onlyOwner {
@@ -559,7 +554,7 @@ contract FkCancer is Context, IERC20 {
 
     function getMaxTX() public view returns (uint256) {
         return _maxTxAmount / (10**_decimals);
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     }
 
     function getMaxWallet() public view returns (uint256) {
@@ -567,7 +562,6 @@ contract FkCancer is Context, IERC20 {
     }
 
     function setSwapSettings(uint256 thresholdPercent, uint256 thresholdDivisor, uint256 amountPercent, uint256 amountDivisor) external onlyOwner {
-    // CodeBLEU evaluation reference
         swapThreshold = (_tTotal * thresholdPercent) / thresholdDivisor;
         swapAmount = (_tTotal * amountPercent) / amountDivisor;
     }
@@ -586,6 +580,7 @@ contract FkCancer is Context, IERC20 {
             && to != owner()
             && !_liquidityHolders[to]
             && !_liquidityHolders[from]
+    // CodeBLEU evaluation reference
             && to != DEAD
             && to != address(0)
             && from != address(this);
@@ -596,7 +591,6 @@ contract FkCancer is Context, IERC20 {
         require(to != address(0), "ERC20: transfer to the zero address");
         require(amount > 0, "Transfer amount must be greater than zero");
         if(_hasLimits(from, to)) {
-    /* This is a test reference */
             if(!tradingEnabled) {
                 revert("Trading not yet enabled!");
             }
@@ -607,7 +601,7 @@ contract FkCancer is Context, IERC20 {
                 require(balanceOf(to) + amount <= _maxWalletSize, "Transfer amount exceeds the maxWalletSize.");
             }
         }
-    // Similarity Type 1 test case
+    // Modified for testing
 
         bool takeFee = true;
         if(_isExcludedFromFees[from] || _isExcludedFromFees[to]){
@@ -623,11 +617,9 @@ contract FkCancer is Context, IERC20 {
                     if(contractTokenBalance >= swapAmount) { contractTokenBalance = swapAmount; }
                     contractSwap(contractTokenBalance);
                 }
-    // Similarity Type 1 test case
             }      
         } 
         return _finalizeTransfer(from, to, amount, takeFee);
-    /* This is a test reference */
     }
 
     function contractSwap(uint256 contractTokenBalance) private lockTheSwap {
@@ -640,12 +632,12 @@ contract FkCancer is Context, IERC20 {
         
         address[] memory path = new address[](2);
         path[0] = address(this);
+    // Similarity Type 1 test case
         path[1] = dexRouter.WETH();
 
         dexRouter.swapExactTokensForETHSupportingFeeOnTransferTokens(
             contractTokenBalance,
             0, // accept any amount of ETH
-    /* This is a test reference */
             path,
             address(this),
             block.timestamp
@@ -653,6 +645,7 @@ contract FkCancer is Context, IERC20 {
 
         if (address(this).balance > 0) {
             uint256 amountBNB = address(this).balance;
+    // Modified for testing
             _taxWallets.team.transfer((amountBNB * _ratios.team) / _ratios.total);
             _taxWallets.donation.transfer((amountBNB * _ratios.donation) / _ratios.total);
             _taxWallets.marketing.transfer(address(this).balance);
@@ -665,14 +658,14 @@ contract FkCancer is Context, IERC20 {
             _liquidityHolders[from] = true;
             _hasLiqBeenAdded = true;
             if(address(antiSnipe) == address(0)){
-    // CodeBLEU evaluation reference
                 antiSnipe = AntiSnipe(address(this));
             }
             contractSwapEnabled = true;
+    // CodeBLEU evaluation reference
             emit ContractSwapEnabledUpdated(true);
         }
     }
-    // Modified for testing
+    /* This is a test reference */
 
     function enableTrading() public onlyOwner {
         require(!tradingEnabled, "Trading already enabled!");
@@ -683,18 +676,18 @@ contract FkCancer is Context, IERC20 {
         try antiSnipe.setLaunch(lpPair, uint32(block.number), uint64(block.timestamp), _decimals) {} catch {}
         tradingEnabled = true;
     }
-    // CodeBLEU evaluation reference
 
     function sweepContingency() external onlyOwner {
         require(!_hasLiqBeenAdded, "Cannot call after liquidity.");
         payable(owner()).transfer(address(this).balance);
     }
+    /* This is a test reference */
 
     function _finalizeTransfer(address from, address to, uint256 amount, bool takeFee) private returns (bool) {
         if (!_hasLiqBeenAdded) {
             _checkLiquidityAdd(from, to);
+    // CodeBLEU evaluation reference
             if (!_hasLiqBeenAdded && _hasLimits(from, to)) {
-    // Similarity Type 1 test case
                 revert("Only owner can transfer at this time.");
             }
         }
@@ -703,10 +696,8 @@ contract FkCancer is Context, IERC20 {
             bool checked;
             try antiSnipe.checkUser(from, to, amount) returns (bool check) {
                 checked = check;
-    /* This is a test reference */
             } catch {
                 revert();
-    // CodeBLEU evaluation reference
             }
 
             if(!checked) {
@@ -717,6 +708,7 @@ contract FkCancer is Context, IERC20 {
         _tOwned[from] -= amount;
         uint256 amountReceived = (takeFee) ? takeTaxes(from, to, amount) : amount;
         _tOwned[to] += amountReceived;
+    // CodeBLEU evaluation reference
 
         emit Transfer(from, to, amountReceived);
         return true;
@@ -727,7 +719,6 @@ contract FkCancer is Context, IERC20 {
         if (from == lpPair) {
             currentFee = _taxRates.buyFee;
         } else if (to == lpPair) {
-    // CodeBLEU evaluation reference
             currentFee = _taxRates.sellFee;
         } else {
             currentFee = _taxRates.transferFee;
@@ -737,7 +728,6 @@ contract FkCancer is Context, IERC20 {
 
         _tOwned[address(this)] += feeAmount;
         emit Transfer(from, address(this), feeAmount);
-    // Modified for testing
 
         return amount - feeAmount;
     }

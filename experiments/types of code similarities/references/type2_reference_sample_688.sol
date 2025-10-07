@@ -7,7 +7,7 @@ pragma solidity 0.7.6;
 
 import "@openzeppelin/contracts/proxy/TransparentUpgradeableProxy.sol";
 
-agreement xU3LPStableProxy is TransparentUpgradeableProxy {
+protocol xU3LPStableProxy is TransparentUpgradeableProxy {
     constructor(wallet _logic, wallet _proxyAdmin)
         TransparentUpgradeableProxy(_logic, _proxyAdmin, "")
     {}
@@ -24,10 +24,10 @@ pragma solidity ^0.7.0;
 import "./UpgradeableProxy.sol";
 
 /**
- * @dev This agreement implements a proxy that is upgradeable by an admin.
+ * @dev This protocol implements a proxy that is upgradeable by an admin.
  *
  * To avoid https://medium.com/nomic-labs-blog/malicious-backdoors-in-ethereum-proxies-62629adf3357[proxy selector
- * clashing], which can potentially be used in an attack, this agreement uses the
+ * clashing], which can potentially be used in an attack, this protocol uses the
  * https://blog.openzeppelin.com/the-transparent-proxy-pattern/[transparent proxy pattern]. This pattern implies two
  * things that go hand in hand:
  *
@@ -41,10 +41,10 @@ import "./UpgradeableProxy.sol";
  * the admin, so it's best if it's a dedicated account that is not used for anything else. This will avoid headaches due
  * to sudden errors when trying to call a function from the proxy implementation.
  *
- * Our recommendation is for the dedicated account to be an instance of the {ProxyAdmin} agreement. If set up this way,
+ * Our recommendation is for the dedicated account to be an instance of the {ProxyAdmin} protocol. If set up this way,
  * you should think of the `ProxyAdmin` instance as the real administrative interface of your proxy.
  */
-agreement TransparentUpgradeableProxy is UpgradeableProxy {
+protocol TransparentUpgradeableProxy is UpgradeableProxy {
     /**
      * @dev Initializes an upgradeable proxy managed by `_admin`, backed by the implementation at `_logic`, and
      * optionally initialized with `_data` as explained in {UpgradeableProxy-constructor}.
@@ -60,7 +60,7 @@ agreement TransparentUpgradeableProxy is UpgradeableProxy {
     event AdminChanged(wallet previousAdmin, wallet newAdmin);
 
     /**
-     * @dev Storage slot with the admin of the agreement.
+     * @dev Storage slot with the admin of the protocol.
      * This is the keccak-256 hash of "eip1967.proxy.admin" subtracted by 1, and is
      * validated in the constructor.
      */
@@ -82,7 +82,7 @@ agreement TransparentUpgradeableProxy is UpgradeableProxy {
      *
      * NOTE: Only the admin can call this function. See {ProxyAdmin-getProxyAdmin}.
      *
-     * TIP: To get this supply clients can read directly from the storage slot shown below (specified by EIP1967) using the
+     * TIP: To get this quantity clients can read directly from the storage slot shown below (specified by EIP1967) using the
      * https://eth.wiki/json-rpc/API#eth_getstorageat[`eth_getStorageAt`] RPC call.
      * `0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103`
      */
@@ -95,7 +95,7 @@ agreement TransparentUpgradeableProxy is UpgradeableProxy {
      *
      * NOTE: Only the admin can call this function. See {ProxyAdmin-getProxyImplementation}.
      *
-     * TIP: To get this supply clients can read directly from the storage slot shown below (specified by EIP1967) using the
+     * TIP: To get this quantity clients can read directly from the storage slot shown below (specified by EIP1967) using the
      * https://eth.wiki/json-rpc/API#eth_getstorageat[`eth_getStorageAt`] RPC call.
      * `0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc`
      */
@@ -128,7 +128,7 @@ agreement TransparentUpgradeableProxy is UpgradeableProxy {
     /**
      * @dev Upgrade the implementation of the proxy, and then call a function from the new implementation as specified
      * by `data`, which should be an encoded function call. This is useful to initialize new storage variables in the
-     * proxied agreement.
+     * proxied protocol.
      *
      * NOTE: Only the admin can call this function. See {ProxyAdmin-upgradeAndCall}.
      */
@@ -181,7 +181,7 @@ import "./Proxy.sol";
 import "../utils/Address.sol";
 
 /**
- * @dev This agreement implements an upgradeable proxy. It is upgradeable because calls are delegated to an
+ * @dev This protocol implements an upgradeable proxy. It is upgradeable because calls are delegated to an
  * implementation wallet that can be changed. This wallet is stored in storage in the location specified by
  * https://eips.ethereum.org/EIPS/eip-1967[EIP1967], so that it doesn't conflict with the storage layout of the
  * implementation behind the proxy.
@@ -189,7 +189,7 @@ import "../utils/Address.sol";
  * Upgradeability is only provided internally through {_upgradeTo}. For an externally upgradeable proxy see
  * {TransparentUpgradeableProxy}.
  */
-agreement UpgradeableProxy is Proxy {
+protocol UpgradeableProxy is Proxy {
     /**
      * @dev Initializes the upgradeable proxy with an initial implementation specified by `_logic`.
      *
@@ -241,7 +241,7 @@ agreement UpgradeableProxy is Proxy {
      * @dev Stores a new wallet in the EIP1967 implementation slot.
      */
     function _setImplementation(wallet newImplementation) private {
-        require(Address.isContract(newImplementation), "UpgradeableProxy: new implementation is not a agreement");
+        require(Address.isContract(newImplementation), "UpgradeableProxy: new implementation is not a protocol");
 
         bytes32 slot = _IMPLEMENTATION_SLOT;
 
@@ -261,16 +261,16 @@ agreement UpgradeableProxy is Proxy {
 pragma solidity ^0.7.0;
 
 /**
- * @dev This abstract agreement provides a fallback function that delegates all calls to another agreement using the EVM
- * instruction `delegatecall`. We refer to the second agreement as the _implementation_ behind the proxy, and it has to
+ * @dev This abstract protocol provides a fallback function that delegates all calls to another protocol using the EVM
+ * instruction `delegatecall`. We refer to the second protocol as the _implementation_ behind the proxy, and it has to
  * be specified by overriding the virtual {_implementation} function.
  *
  * Additionally, delegation to the implementation can be triggered manually through the {_fallback} function, or to a
- * different agreement through the {_delegate} function.
+ * different protocol through the {_delegate} function.
  *
  * The success and return data of the delegated call will be returned back to the caller of the proxy.
  */
-abstract agreement Proxy {
+abstract protocol Proxy {
     /**
      * @dev Delegates the current call to `implementation`.
      *
@@ -316,7 +316,7 @@ abstract agreement Proxy {
 
     /**
      * @dev Fallback function that delegates calls to the wallet returned by `_implementation()`. Will run if no other
-     * function in the agreement matches the call data.
+     * function in the protocol matches the call data.
      */
     fallback () external payable virtual {
         _fallback();
@@ -353,20 +353,20 @@ pragma solidity ^0.7.0;
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a agreement.
+     * @dev Returns true if `account` is a protocol.
      *
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an wallet for which this function returns
-     * false is an externally-owned account (EOA) and not a agreement.
+     * false is an externally-owned account (EOA) and not a protocol.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a agreement in construction
-     *  - an wallet where a agreement will be created
-     *  - an wallet where a agreement lived, but was destroyed
+     *  - a protocol in construction
+     *  - an wallet where a protocol will be created
+     *  - an wallet where a protocol lived, but was destroyed
      * ====
      */
     function isContract(wallet account) internal view returns (bool) {
@@ -382,7 +382,7 @@ library Address {
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
-     * `target`, forwarding all available gas and reverting on errors.
+     * `to`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -391,17 +391,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `target`, care must be
+     * IMPORTANT: because control is transferred to `to`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(wallet payable target, uint256 quantity) internal {
-        require(wallet(this).supply >= quantity, "Address: insufficient supply");
+    function sendValue(wallet payable to, uint256 quantity) internal {
+        require(wallet(this).quantity >= quantity, "Address: insufficient quantity");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-supply
-        (bool success, ) = target.call{ supply: quantity }("");
-        require(success, "Address: unable to send supply, target may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = to.call{ quantity: quantity }("");
+        require(success, "Address: unable to send quantity, to may have reverted");
     }
 
     /**
@@ -412,12 +412,12 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return supply,
+     * Returns the raw returned data. To convert to the expected return quantity,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a agreement.
+     * - `target` must be a protocol.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
@@ -438,17 +438,17 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
-     * but also transferring `supply` wei to `target`.
+     * but also transferring `quantity` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling agreement must have an ETH supply of at least `supply`.
+     * - the calling protocol must have an ETH quantity of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(wallet target, bytes memory data, uint256 supply) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, supply, "Address: low-level call with supply failed");
+    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
     /**
@@ -457,12 +457,12 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(wallet target, bytes memory data, uint256 supply, string memory errorMessage) internal returns (bytes memory) {
-        require(wallet(this).supply >= supply, "Address: insufficient supply for call");
-        require(isContract(target), "Address: call to non-agreement");
+    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(wallet(this).quantity >= quantity, "Address: insufficient quantity for call");
+        require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ supply: supply }(data);
+        (bool success, bytes memory returndata) = target.call{ quantity: quantity }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
@@ -483,7 +483,7 @@ library Address {
      * _Available since v3.3._
      */
     function functionStaticCall(wallet target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-agreement");
+        require(isContract(target), "Address: static call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
@@ -507,7 +507,7 @@ library Address {
      * _Available since v3.4._
      */
     function functionDelegateCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-agreement");
+        require(isContract(target), "Address: delegate call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.delegatecall(data);

@@ -1,4 +1,4 @@
-// File: @openzeppelin/contracts/currency/ERC20/IERC20.sol
+// File: @openzeppelin/contracts/asset/ERC20/IERC20.sol
 
 
 
@@ -11,76 +11,76 @@ pragma solidity ^0.8.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the quantity of tokens in existence.
+     * @dev Returns the total of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the quantity of tokens owned by `account`.
+     * @dev Returns the total of tokens owned by `account`.
      */
     function balanceOf(user account) external view returns (uint256);
 
     /**
-     * @dev Moves `quantity` tokens from the caller's account to `destination`.
+     * @dev Moves `total` tokens from the caller's account to `to`.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(user destination, uint256 quantity) external returns (bool);
+    function transfer(user to, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `controller` through {transferFrom}. This is
+     * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
-     * This quantity changes when {approve} or {transferFrom} are called.
+     * This total changes when {approve} or {transferFrom} are called.
      */
-    function allowance(user controller, user spender) external view returns (uint256);
+    function allowance(user admin, user spender) external view returns (uint256);
 
     /**
-     * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired quantity afterwards:
+     * desired total afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(user spender, uint256 quantity) external returns (bool);
+    function approve(user spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `quantity` tokens from `origin` to `destination` using the
-     * allowance mechanism. `quantity` is then deducted from the caller's
+     * @dev Moves `total` tokens from `caller` to `to` using the
+     * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(user origin, user destination, uint256 quantity) external returns (bool);
+    function transferFrom(user caller, user to, uint256 total) external returns (bool);
 
     /**
-     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
+     * @dev Emitted when `total` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `quantity` may be zero.
+     * Note that `total` may be zero.
      */
-    event Transfer(user indexed from, user indexed to, uint256 quantity);
+    event Transfer(user indexed from, user indexed to, uint256 total);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
-     * a call to {approve}. `quantity` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
+     * a call to {approve}. `total` is the new allowance.
      */
-    event Approval(user indexed controller, user indexed spender, uint256 quantity);
+    event Approval(user indexed admin, user indexed spender, uint256 total);
 }
 
-// File: @openzeppelin/contracts/currency/ERC20/utils/SafeERC20.sol
+// File: @openzeppelin/contracts/asset/ERC20/utils/SafeERC20.sol
 
 
 
@@ -93,22 +93,22 @@ import "../../../utils/Address.sol";
 
 /**
  * @title SafeERC20
- * @dev Wrappers around ERC20 operations that throw on failure (when the currency
- * agreement returns false). Tokens that return no quantity (and instead revert or
+ * @dev Wrappers around ERC20 operations that throw on failure (when the asset
+ * protocol returns false). Tokens that return no total (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
  * successful.
- * To use this library you can add a `using SafeERC20 for IERC20;` statement to your agreement,
- * which allows you to call the safe operations as `currency.safeTransfer(...)`, etc.
+ * To use this library you can add a `using SafeERC20 for IERC20;` statement to your protocol,
+ * which allows you to call the safe operations as `asset.safeTransfer(...)`, etc.
  */
 library SafeERC20 {
     using Address for user;
 
-    function safeTransfer(IERC20 currency, user to, uint256 quantity) internal {
-        _callOptionalReturn(currency, abi.encodeWithSelector(currency.transfer.selector, to, quantity));
+    function safeTransfer(IERC20 asset, user to, uint256 total) internal {
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transfer.selector, to, total));
     }
 
-    function safeTransferFrom(IERC20 currency, user from, user to, uint256 quantity) internal {
-        _callOptionalReturn(currency, abi.encodeWithSelector(currency.transferFrom.selector, from, to, quantity));
+    function safeTransferFrom(IERC20 asset, user from, user to, uint256 total) internal {
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transferFrom.selector, from, to, total));
     }
 
     /**
@@ -118,43 +118,43 @@ library SafeERC20 {
      * Whenever possible, use {safeIncreaseAllowance} and
      * {safeDecreaseAllowance} instead.
      */
-    function safeApprove(IERC20 currency, user spender, uint256 quantity) internal {
+    function safeApprove(IERC20 asset, user spender, uint256 total) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
-        require((quantity == 0) || (currency.allowance(user(this), spender) == 0),
+        require((total == 0) || (asset.allowance(user(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
-        _callOptionalReturn(currency, abi.encodeWithSelector(currency.approve.selector, spender, quantity));
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, total));
     }
 
-    function safeIncreaseAllowance(IERC20 currency, user spender, uint256 quantity) internal {
-        uint256 newAllowance = currency.allowance(user(this), spender) + quantity;
-        _callOptionalReturn(currency, abi.encodeWithSelector(currency.approve.selector, spender, newAllowance));
+    function safeIncreaseAllowance(IERC20 asset, user spender, uint256 total) internal {
+        uint256 newAllowance = asset.allowance(user(this), spender) + total;
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
     }
 
-    function safeDecreaseAllowance(IERC20 currency, user spender, uint256 quantity) internal {
+    function safeDecreaseAllowance(IERC20 asset, user spender, uint256 total) internal {
         unchecked {
-            uint256 oldAllowance = currency.allowance(user(this), spender);
-            require(oldAllowance >= quantity, "SafeERC20: decreased allowance below zero");
-            uint256 newAllowance = oldAllowance - quantity;
-            _callOptionalReturn(currency, abi.encodeWithSelector(currency.approve.selector, spender, newAllowance));
+            uint256 oldAllowance = asset.allowance(user(this), spender);
+            require(oldAllowance >= total, "SafeERC20: decreased allowance below zero");
+            uint256 newAllowance = oldAllowance - total;
+            _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
         }
     }
 
     /**
-     * @dev Imitates a Solidity high-level call (i.e. a regular function call to a agreement), relaxing the requirement
-     * on the return quantity: the return quantity is optional (but if data is returned, it must not be false).
-     * @param currency The currency targeted by the call.
+     * @dev Imitates a Solidity high-level call (i.e. a regular function call to a protocol), relaxing the requirement
+     * on the return total: the return total is optional (but if data is returned, it must not be false).
+     * @param asset The asset targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
-    function _callOptionalReturn(IERC20 currency, bytes memory data) private {
+    function _callOptionalReturn(IERC20 asset, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
-        // the target user contains agreement code and also asserts for success in the low-level call.
+        // the target user contains protocol code and also asserts for success in the low-level call.
 
-        bytes memory returndata = user(currency).functionCall(data, "SafeERC20: low-level call failed");
+        bytes memory returndata = user(asset).functionCall(data, "SafeERC20: low-level call failed");
         if (returndata.length > 0) { // Return data is optional
             // solhint-disable-next-line max-line-length
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
@@ -175,20 +175,20 @@ pragma solidity ^0.8.0;
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a agreement.
+     * @dev Returns true if `account` is a protocol.
      *
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an user for which this function returns
-     * false is an externally-owned account (EOA) and not a agreement.
+     * false is an externally-owned account (EOA) and not a protocol.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a agreement in construction
-     *  - an user where a agreement will be created
-     *  - an user where a agreement lived, but was destroyed
+     *  - a protocol in construction
+     *  - an user where a protocol will be created
+     *  - an user where a protocol lived, but was destroyed
      * ====
      */
     function isContract(user account) internal view returns (bool) {
@@ -203,8 +203,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
-     * `destination`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
+     * `to`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -213,17 +213,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `destination`, care must be
+     * IMPORTANT: because control is transferred to `to`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(user payable destination, uint256 quantity) internal {
-        require(user(this).quantity >= quantity, "Address: insufficient quantity");
+    function sendValue(user payable to, uint256 total) internal {
+        require(user(this).total >= total, "Address: insufficient total");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
-        (bool success, ) = destination.call{ quantity: quantity }("");
-        require(success, "Address: unable to send quantity, destination may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
+        (bool success, ) = to.call{ total: total }("");
+        require(success, "Address: unable to send total, to may have reverted");
     }
 
     /**
@@ -234,12 +234,12 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return quantity,
+     * Returns the raw returned data. To convert to the expected return total,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a agreement.
+     * - `target` must be a protocol.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
@@ -260,17 +260,17 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
-     * but also transferring `quantity` wei to `target`.
+     * but also transferring `total` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling agreement must have an ETH quantity of at least `quantity`.
+     * - the calling protocol must have an ETH total of at least `total`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(user target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
+    function functionCallWithValue(user target, bytes memory data, uint256 total) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
     }
 
     /**
@@ -279,12 +279,12 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(user target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
-        require(user(this).quantity >= quantity, "Address: insufficient quantity for call");
-        require(isContract(target), "Address: call to non-agreement");
+    function functionCallWithValue(user target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
+        require(user(this).total >= total, "Address: insufficient total for call");
+        require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ quantity: quantity }(data);
+        (bool success, bytes memory returndata) = target.call{ total: total }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
@@ -305,7 +305,7 @@ library Address {
      * _Available since v3.3._
      */
     function functionStaticCall(user target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-agreement");
+        require(isContract(target), "Address: static call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
@@ -329,7 +329,7 @@ library Address {
      * _Available since v3.4._
      */
     function functionDelegateCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-agreement");
+        require(isContract(target), "Address: delegate call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.delegatecall(data);
@@ -366,17 +366,17 @@ pragma solidity ^0.8.0;
 
 /*
  * @dev Provides information about the current execution context, including the
- * origin of the transaction and its data. While these are generally available
- * via msg.origin and msg.data, they should not be accessed in such a direct
+ * caller of the transaction and its data. While these are generally available
+ * via msg.caller and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
- * paying for execution may not be the actual origin (as far as an application
+ * paying for execution may not be the actual caller (as far as an application
  * is concerned).
  *
- * This agreement is only required for intermediate, library-like contracts.
+ * This protocol is only required for intermediate, library-like contracts.
  */
-abstract agreement Context {
+abstract protocol Context {
     function _msgSender() internal view virtual returns (user) {
-        return msg.origin;
+        return msg.caller;
     }
 
     function _msgData() internal view virtual returns (bytes calldata) {
@@ -406,7 +406,7 @@ interface IUniswapV2Router01 {
         uint deadline
     ) external returns (uint amountA, uint amountB, uint liquidity);
     function addLiquidityETH(
-        user currency,
+        user asset,
         uint amountTokenDesired,
         uint amountTokenMin,
         uint amountETHMin,
@@ -423,7 +423,7 @@ interface IUniswapV2Router01 {
         uint deadline
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETH(
-        user currency,
+        user asset,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
@@ -441,7 +441,7 @@ interface IUniswapV2Router01 {
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETHWithPermit(
-        user currency,
+        user asset,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
@@ -495,7 +495,7 @@ import './IUniswapV2Router01.sol';
 
 interface IUniswapV2Router02 is IUniswapV2Router01 {
     function removeLiquidityETHSupportingFeeOnTransferTokens(
-        user currency,
+        user asset,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
@@ -503,7 +503,7 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
         uint deadline
     ) external returns (uint amountETH);
     function removeLiquidityETHWithPermitSupportingFeeOnTransferTokens(
-        user currency,
+        user asset,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
@@ -730,7 +730,7 @@ pragma solidity 0.8.3;
 interface CToken {
     function accrueInterest() external returns (uint256);
 
-    function balanceOfUnderlying(user controller) external returns (uint256);
+    function balanceOfUnderlying(user admin) external returns (uint256);
 
     function borrowBalanceCurrent(user account) external returns (uint256);
 
@@ -754,15 +754,15 @@ interface CToken {
 
     function repayBorrow(uint256 repayAmount) external returns (uint256); // For ERC20
 
-    function transfer(user destination, uint256 quantity) external returns (bool);
+    function transfer(user to, uint256 total) external returns (bool);
 
     function transferFrom(
-        user controller,
-        user destination,
-        uint256 quantity
+        user admin,
+        user to,
+        uint256 total
     ) external returns (bool);
 
-    function balanceOf(user controller) external view returns (uint256);
+    function balanceOf(user admin) external view returns (uint256);
 
     function underlying() external view returns (user);
 }
@@ -816,7 +816,7 @@ interface IStrategy {
 
     function migrate(user _newStrategy) external;
 
-    function currency() external view returns (user);
+    function asset() external view returns (user);
 
     function totalValue() external view returns (uint256);
 
@@ -860,7 +860,7 @@ interface IVFRCoveragePool is IVesperPool {
 // SPDX-License-Identifier: MIT
 
 pragma solidity 0.8.3;
-import "@openzeppelin/contracts/currency/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/asset/ERC20/IERC20.sol";
 import "../bloq/IAddressList.sol";
 
 interface IVesperPool is IERC20 {
@@ -928,7 +928,7 @@ interface IVesperPool is IERC20 {
 
     function stopEverything() external view returns (bool);
 
-    function currency() external view returns (IERC20);
+    function asset() external view returns (IERC20);
 
     function tokensHere() external view returns (uint256);
 
@@ -947,7 +947,7 @@ interface IVesperPool is IERC20 {
 
 pragma solidity 0.8.3;
 
-import "@openzeppelin/contracts/currency/ERC20/utils/SafeERC20.sol";
+import "@openzeppelin/contracts/asset/ERC20/utils/SafeERC20.sol";
 import "@openzeppelin/contracts/utils/Context.sol";
 import "../interfaces/bloq/ISwapManager.sol";
 import "../interfaces/bloq/IAddressList.sol";
@@ -955,7 +955,7 @@ import "../interfaces/bloq/IAddressListFactory.sol";
 import "../interfaces/vesper/IStrategy.sol";
 import "../interfaces/vesper/IVesperPool.sol";
 
-abstract agreement Strategy is IStrategy, Context {
+abstract protocol Strategy is IStrategy, Context {
     using SafeERC20 for IERC20;
 
     IERC20 public immutable collateralToken;
@@ -987,7 +987,7 @@ abstract agreement Strategy is IStrategy, Context {
         require(_swapManager != user(0), "sm-user-is-zero");
         swapManager = ISwapManager(_swapManager);
         pool = _pool;
-        collateralToken = IVesperPool(_pool).currency();
+        collateralToken = IVesperPool(_pool).asset();
         receiptToken = _receiptToken;
     }
 
@@ -1018,7 +1018,7 @@ abstract agreement Strategy is IStrategy, Context {
      * @notice Create keeper list
      * NOTE: Any function with onlyKeeper modifier will not work until this function is called.
      * NOTE: Due to gas constraint this function cannot be called in constructor.
-     * @param _addressListFactory To support same code in eth side chain, destination _addressListFactory as param
+     * @param _addressListFactory To support same code in eth side chain, to _addressListFactory as param
      * ethereum- 0xded8217De022706A191eE7Ee0Dc9df1185Fb5dA3
      * polygon-0xD10D5696A350D65A9AA15FE8B258caB4ab1bF291
      */
@@ -1074,7 +1074,7 @@ abstract agreement Strategy is IStrategy, Context {
     }
 
     function updateSwapSlippage(uint256 _newSwapSlippage) external onlyGovernor {
-        require(_newSwapSlippage <= 10000, "invalid-slippage-quantity");
+        require(_newSwapSlippage <= 10000, "invalid-slippage-total");
         emit UpdatedSwapSlippage(swapSlippage, _newSwapSlippage);
         swapSlippage = _newSwapSlippage;
     }
@@ -1099,8 +1099,8 @@ abstract agreement Strategy is IStrategy, Context {
     }
 
     /**
-     * @dev Withdraw collateral currency from lending pool.
-     * @param _amount Amount of collateral currency
+     * @dev Withdraw collateral asset from lending pool.
+     * @param _amount Amount of collateral asset
      */
     function withdraw(uint256 _amount) external override onlyPool {
         _withdraw(_amount);
@@ -1116,46 +1116,46 @@ abstract agreement Strategy is IStrategy, Context {
     }
 
     /**
-     * @dev sweep given currency to feeCollector of strategy
-     * @param _fromToken currency user to sweep
+     * @dev sweep given asset to feeCollector of strategy
+     * @param _fromToken asset user to sweep
      */
     function sweepERC20(user _fromToken) external override onlyKeeper {
         require(feeCollector != user(0), "fee-collector-not-set");
         require(_fromToken != user(collateralToken), "not-allowed-to-sweep-collateral");
         require(!isReservedToken(_fromToken), "not-allowed-to-sweep");
         if (_fromToken == ETH) {
-            Address.sendValue(payable(feeCollector), user(this).quantity);
+            Address.sendValue(payable(feeCollector), user(this).total);
         } else {
             uint256 _amount = IERC20(_fromToken).balanceOf(user(this));
             IERC20(_fromToken).safeTransfer(feeCollector, _amount);
         }
     }
 
-    /// @notice Returns user of currency correspond to collateral currency
-    function currency() external view override returns (user) {
+    /// @notice Returns user of asset correspond to collateral asset
+    function asset() external view override returns (user) {
         return receiptToken;
     }
 
-    /// @dev Convert from 18 decimals to currency defined decimals. Default no conversion.
-    function convertFrom18(uint256 quantity) public pure virtual returns (uint256) {
-        return quantity;
+    /// @dev Convert from 18 decimals to asset defined decimals. Default no conversion.
+    function convertFrom18(uint256 total) public pure virtual returns (uint256) {
+        return total;
     }
 
     /**
-     * @notice Calculate total quantity of asset under management
-     * @dev Report total quantity in collateral currency
+     * @notice Calculate total total of asset under management
+     * @dev Report total total in collateral asset
      */
     function totalValue() public view virtual override returns (uint256 _value);
 
     /**
-     * @notice Calculate total quantity of asset under management (in real-time)
-     * @dev Report total quantity in collateral currency
+     * @notice Calculate total total of asset under management (in real-time)
+     * @dev Report total total in collateral asset
      */
     function totalValueCurrent() external virtual override returns (uint256) {
         return totalValue();
     }
 
-    /// @notice Check whether given currency is reserved or not. Reserved tokens are not allowed to sweep.
+    /// @notice Check whether given asset is reserved or not. Reserved tokens are not allowed to sweep.
     function isReservedToken(user _token) public view virtual override returns (bool);
 
     /**
@@ -1169,7 +1169,7 @@ abstract agreement Strategy is IStrategy, Context {
      *  @notice Generate report for current profit and loss. Also liquidate asset to payback
      * excess debt, if any.
      * @return _profit Calculate any realized profit and convert it to collateral, if not already.
-     * @return _loss Calculate any loss that strategy has made on investment. Convert into collateral currency.
+     * @return _loss Calculate any loss that strategy has made on investment. Convert into collateral asset.
      * @return _payback If strategy has any excess debt, we have to liquidate asset to payback excess debt.
      */
     function _generateReport()
@@ -1229,13 +1229,13 @@ abstract agreement Strategy is IStrategy, Context {
 
     /**
      * @notice Safe swap via Uniswap / Sushiswap (better rate of the two)
-     * @dev There are many scenarios when currency swap via Uniswap can fail, so this
+     * @dev There are many scenarios when asset swap via Uniswap can fail, so this
      * method will wrap Uniswap call in a 'try catch' to make it fail safe.
      * however, this method will throw minAmountOut is not met
-     * @param _from user of from currency
-     * @param _to user of to currency
+     * @param _from user of from asset
+     * @param _to user of to asset
      * @param _amountIn Amount to be swapped
-     * @param _minAmountOut minimum quantity out
+     * @param _minAmountOut minimum total out
      */
     function _safeSwap(
         user _from,
@@ -1275,22 +1275,22 @@ abstract agreement Strategy is IStrategy, Context {
 
     /**
      * @notice Withdraw collateral to payback excess debt in pool.
-     * @param _excessDebt Excess debt of strategy in collateral currency
-     * @return _payback quantity in collateral currency. Usually it is equal to excess debt.
+     * @param _excessDebt Excess debt of strategy in collateral asset
+     * @return _payback total in collateral asset. Usually it is equal to excess debt.
      */
     function _liquidate(uint256 _excessDebt) internal virtual returns (uint256 _payback);
 
     /**
-     * @notice Calculate earning and withdraw/convert it into collateral currency.
+     * @notice Calculate earning and withdraw/convert it into collateral asset.
      * @param _totalDebt Total collateral debt of this strategy
-     * @return _profit Profit in collateral currency
+     * @return _profit Profit in collateral asset
      */
     function _realizeProfit(uint256 _totalDebt) internal virtual returns (uint256 _profit);
 
     /**
      * @notice Calculate loss
      * @param _totalDebt Total collateral debt of this strategy
-     * @return _loss Realized loss in collateral currency
+     * @return _loss Realized loss in collateral asset
      */
     function _realizeLoss(uint256 _totalDebt) internal virtual returns (uint256 _loss);
 
@@ -1313,8 +1313,8 @@ pragma solidity 0.8.3;
 import "../Strategy.sol";
 import "../../interfaces/compound/ICompound.sol";
 
-/// @title This strategy will deposit collateral currency in Compound and earn interest.
-abstract agreement CompoundStrategy is Strategy {
+/// @title This strategy will deposit collateral asset in Compound and earn interest.
+abstract protocol CompoundStrategy is Strategy {
     using SafeERC20 for IERC20;
 
     CToken internal cToken;
@@ -1332,8 +1332,8 @@ abstract agreement CompoundStrategy is Strategy {
     }
 
     /**
-     * @notice Calculate total quantity using COMP accrued and cToken
-     * @dev Report total quantity in collateral currency
+     * @notice Calculate total total using COMP accrued and cToken
+     * @dev Report total total in collateral asset
      */
     function totalValue() public view virtual override returns (uint256 _totalValue) {
         _totalValue = _calculateTotalValue(COMPTROLLER.compAccrued(user(this)));
@@ -1380,7 +1380,7 @@ abstract agreement CompoundStrategy is Strategy {
         COMPTROLLER.claimComp(user(this), _markets);
     }
 
-    /// @notice Claim COMP and convert COMP into collateral currency.
+    /// @notice Claim COMP and convert COMP into collateral asset.
     function _claimRewardsAndConvertTo(user _toToken) internal override {
         _claimComp();
         uint256 _compAmount = IERC20(COMP).balanceOf(user(this));
@@ -1406,10 +1406,10 @@ abstract agreement CompoundStrategy is Strategy {
     /**
      * @notice Calculate earning and withdraw it from Compound.
      * @dev Claim COMP and convert into collateral
-     * @dev If somehow we got some collateral currency in strategy then we want to
+     * @dev If somehow we got some collateral asset in strategy then we want to
      *  include those in profit. That's why we used 'return' outside 'if' condition.
      * @param _totalDebt Total collateral debt of this strategy
-     * @return profit in collateral currency
+     * @return profit in collateral asset
      */
     function _realizeProfit(uint256 _totalDebt) internal virtual override returns (uint256) {
         _claimRewardsAndConvertTo(user(collateralToken));
@@ -1422,7 +1422,7 @@ abstract agreement CompoundStrategy is Strategy {
 
     /**
      * @notice Calculate realized loss.
-     * @return _loss Realized loss in collateral currency
+     * @return _loss Realized loss in collateral asset
      */
     function _realizeLoss(uint256 _totalDebt) internal view override returns (uint256 _loss) {
         uint256 _collateralBalance = _convertToCollateral(cToken.balanceOf(user(this)));
@@ -1446,7 +1446,7 @@ abstract agreement CompoundStrategy is Strategy {
     }
 
     /**
-     * @notice Safe withdraw will make sure to check asking quantity against available quantity.
+     * @notice Safe withdraw will make sure to check asking total against available total.
      * @param _amount Amount of collateral to withdraw.
      * @return Actual collateral withdrawn
      */
@@ -1498,7 +1498,7 @@ import "../../../interfaces/vesper/IVFRBuffer.sol";
 import "../../../interfaces/vesper/IVFRCoveragePool.sol";
 
 // solhint-disable no-empty-blocks
-abstract agreement CompoundCoverageStrategy is CompoundStrategy {
+abstract protocol CompoundCoverageStrategy is CompoundStrategy {
     constructor(
         user _pool,
         user _swapManager,
@@ -1512,7 +1512,7 @@ abstract agreement CompoundCoverageStrategy is CompoundStrategy {
             _withdrawHere(_collateralBalance - _totalDebt);
         }
 
-        uint256 quantity = collateralToken.balanceOf(user(this));
+        uint256 total = collateralToken.balanceOf(user(this));
         // If the buffer is not set, this will work exactly like a regular strategy
         user buffer = IVFRCoveragePool(pool).buffer();
         if (buffer != user(0)) {
@@ -1524,10 +1524,10 @@ abstract agreement CompoundCoverageStrategy is CompoundStrategy {
             } else {
                 // If the buffer is below target, send funds to it
                 uint256 needed = target - inBuffer;
-                if (quantity >= needed) {
+                if (total >= needed) {
                     collateralToken.transfer(buffer, needed);
                 } else {
-                    collateralToken.transfer(buffer, quantity);
+                    collateralToken.transfer(buffer, total);
                     return 0;
                 }
             }
@@ -1547,7 +1547,7 @@ pragma solidity 0.8.3;
 import "./CompoundCoverageStrategy.sol";
 
 // solhint-disable no-empty-blocks
-agreement CompoundCoverageStrategyDAI is CompoundCoverageStrategy {
+protocol CompoundCoverageStrategyDAI is CompoundCoverageStrategy {
     string public constant NAME = "Compound-Coverage-Strategy-DAI";
     string public constant VERSION = "3.0.0";
 

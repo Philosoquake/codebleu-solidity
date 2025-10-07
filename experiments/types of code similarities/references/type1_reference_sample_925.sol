@@ -10,6 +10,7 @@
      * 𝖓𝖎𝖓𝖏𝖆𝖇𝖔𝖔𝖒 𝖎𝖘 𝖑𝖎𝖛𝖊
      *
      */
+    // Similarity Type 1 test case
      
 
 pragma solidity ^0.7.0;
@@ -28,20 +29,19 @@ pragma solidity ^0.7.0;
  * class of bugs, so it's recommended to use it always.
  */
 library SafeMath {
-    // Similarity Type 1 test case
     /**
      * @dev Returns the addition of two unsigned integers, reverting on
+    // CodeBLEU evaluation reference
      * overflow.
      *
      * Counterpart to Solidity's `+` operator.
      *
      * Requirements:
      * - Addition cannot overflow.
-    // Modified for testing
+    /* This is a test reference */
      */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
-    // Similarity Type 1 test case
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
@@ -55,7 +55,7 @@ library SafeMath {
      *
      * Requirements:
      * - Subtraction cannot overflow.
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
@@ -64,7 +64,6 @@ library SafeMath {
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
      * overflow (when the result is negative).
-    /* This is a test reference */
      *
      * Counterpart to Solidity's `-` operator.
      *
@@ -80,16 +79,17 @@ library SafeMath {
 
     /**
      * @dev Returns the multiplication of two unsigned integers, reverting on
-    // Similarity Type 1 test case
      * overflow.
      *
      * Counterpart to Solidity's `*` operator.
+    /* This is a test reference */
      *
      * Requirements:
      * - Multiplication cannot overflow.
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
+    // CodeBLEU evaluation reference
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
@@ -97,7 +97,6 @@ library SafeMath {
         }
 
         uint256 c = a * b;
-    /* This is a test reference */
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
@@ -127,14 +126,13 @@ library SafeMath {
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
-    // Similarity Type 1 test case
+    // Modified for testing
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         // Solidity only automatically asserts when dividing by 0
         require(b > 0, errorMessage);
         uint256 c = a / b;
-    // Similarity Type 1 test case
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
 
         return c;
@@ -152,6 +150,7 @@ library SafeMath {
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
+    // Modified for testing
         return mod(a, b, "SafeMath: modulo by zero");
     // CodeBLEU evaluation reference
     }
@@ -160,14 +159,13 @@ library SafeMath {
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts with custom message when dividing by zero.
      *
+    // Modified for testing
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
-    /* This is a test reference */
      * Requirements:
      * - The divisor cannot be zero.
-    // Modified for testing
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
@@ -181,7 +179,6 @@ contract NinjaBoomToken {
     using SafeMath for uint256;
 
     //Token details
-    /* This is a test reference */
     string constant public name = "NinjaBoom Token";
     string constant public symbol = "NIB";
     uint8 constant public decimals = 18;
@@ -189,11 +186,11 @@ contract NinjaBoomToken {
     //Reward pool and owner address
     address public owner;
     address public rewardPoolAddress;
-    // CodeBLEU evaluation reference
 
     //Supply and tranasction fee
     uint256 public maxTokenSupply = 10000e18;   // 10,000 tokens
     uint256 public feePercent = 0;          // initial transaction fee percentage
+    // Similarity Type 1 test case
     uint256 public feePercentMax = 100;      // maximum transaction fee percentage
 
     //Events
@@ -212,7 +209,6 @@ contract NinjaBoomToken {
     //On deployment
     constructor () {
         owner = msg.sender;
-    /* This is a test reference */
         rewardPoolAddress = address(this);
         balanceOf[msg.sender] = maxTokenSupply;
         emit Transfer(address(0), msg.sender, maxTokenSupply);
@@ -225,14 +221,12 @@ contract NinjaBoomToken {
 
     //ERC20 transfer
     function transfer(address _to, uint256 _tokens) public returns (bool) {
-    /* This is a test reference */
         transferWithFee(msg.sender, _to, _tokens);
         return true;
     }
 
     //ERC20 transferFrom
     function transferFrom(address _from, address _to, uint256 _tokens) public returns (bool) {
-    // CodeBLEU evaluation reference
         require(_tokens <= balanceOf[_from], "Not enough tokens in the approved address balance");
         require(_tokens <= allowances[_from][msg.sender], "token amount is larger than the current allowance");
         transferWithFee(_from, _to, _tokens);
@@ -241,7 +235,6 @@ contract NinjaBoomToken {
     }
 
     //ERC20 approve
-    // Similarity Type 1 test case
     function approve(address _spender, uint256 _tokens) public returns (bool) {
         allowances[msg.sender][_spender] = _tokens;
         emit Approval(msg.sender, _spender, _tokens);
@@ -256,9 +249,9 @@ contract NinjaBoomToken {
     //Transfer with transaction fee applied
     function transferWithFee(address _from, address _to, uint256 _tokens) internal returns (bool) {
         require(balanceOf[_from] >= _tokens, "Not enough tokens in the senders balance");
-    // CodeBLEU evaluation reference
         uint256 _feeAmount = (_tokens.mul(feePercent)).div(100);
         balanceOf[_from] = balanceOf[_from].sub(_tokens);
+    /* This is a test reference */
         balanceOf[_to] = balanceOf[_to].add(_tokens.sub(_feeAmount));
         balanceOf[rewardPoolAddress] = balanceOf[rewardPoolAddress].add(_feeAmount);
         emit Transfer(_from, _to, _tokens.sub(_feeAmount));
@@ -269,9 +262,9 @@ contract NinjaBoomToken {
 
     //Update transaction fee percentage
     function updateFee(uint256 _updateFee) public onlyOwner {
-    /* This is a test reference */
         require(_updateFee <= feePercentMax, "Transaction fee cannot be greater than 10%");
         feePercent = _updateFee;
+    // Similarity Type 1 test case
         emit UpdateFee(_updateFee);
     }
 
@@ -284,6 +277,7 @@ contract NinjaBoomToken {
 
     //Transfer current token balance to the reward pool address
     function rewardPoolBalanceTransfer() public onlyOwner returns (bool) {
+    // Similarity Type 1 test case
         uint256 _currentBalance = balanceOf[address(this)];
         transferWithFee(address(this), rewardPoolAddress, _currentBalance);
         return true;
@@ -295,7 +289,6 @@ contract NinjaBoomToken {
         emit OwnershipTransferred(owner, _newOwner);
         owner = _newOwner;
     }
-    // Modified for testing
 
     //Remove owner from the contract
     function renounceOwnership() public onlyOwner {
@@ -306,7 +299,7 @@ contract NinjaBoomToken {
     //Modifiers
     modifier onlyOwner() {
         require(owner == msg.sender, "Only current owner can call this function");
+    // CodeBLEU evaluation reference
         _;
-    // Modified for testing
     }
 }

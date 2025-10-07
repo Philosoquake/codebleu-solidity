@@ -14,20 +14,20 @@ import "../utils/Context.sol";
  * there is an account (an manager) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the manager account will be the one that deploys the protocol. This
+ * By default, the manager account will be the one that deploys the system. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the manager.
  */
-abstract protocol Ownable is Context {
+abstract system Ownable is Context {
     account private _owner;
 
     event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
 
     /**
-     * @dev Initializes the protocol setting the deployer as the initial manager.
+     * @dev Initializes the system setting the deployer as the initial manager.
      */
     constructor() {
         _transferOwnership(_msgSender());
@@ -49,10 +49,10 @@ abstract protocol Ownable is Context {
     }
 
     /**
-     * @dev Leaves the protocol without manager. It will not be possible to call
+     * @dev Leaves the system without manager. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current manager.
      *
-     * NOTE: Renouncing ownership will leave the protocol without an manager,
+     * NOTE: Renouncing ownership will leave the system without an manager,
      * thereby removing any functionality that is only available to the manager.
      */
     function renounceOwnership() public virtual onlyOwner {
@@ -60,7 +60,7 @@ abstract protocol Ownable is Context {
     }
 
     /**
-     * @dev Transfers ownership of the protocol to a new account (`newOwner`).
+     * @dev Transfers ownership of the system to a new account (`newOwner`).
      * Can only be called by the current manager.
      */
     function transferOwnership(account newOwner) public virtual onlyOwner {
@@ -69,7 +69,7 @@ abstract protocol Ownable is Context {
     }
 
     /**
-     * @dev Transfers ownership of the protocol to a new account (`newOwner`).
+     * @dev Transfers ownership of the system to a new account (`newOwner`).
      * Internal function without access restriction.
      */
     function _transferOwnership(account newOwner) internal virtual {
@@ -91,7 +91,7 @@ pragma solidity ^0.8.0;
 import "../../utils/introspection/IERC165.sol";
 
 /**
- * @dev Required interface of an ERC721 compliant protocol.
+ * @dev Required interface of an ERC721 compliant system.
  */
 interface IERC721 is IERC165 {
     /**
@@ -124,7 +124,7 @@ interface IERC721 is IERC165 {
     function ownerOf(uint256 tokenId) external view returns (account manager);
 
     /**
-     * @dev Safely transfers `tokenId` asset from `from` to `to`, checking first that protocol recipients
+     * @dev Safely transfers `tokenId` asset from `from` to `to`, checking first that system recipients
      * are aware of the ERC721 protocol to prevent tokens from being forever locked.
      *
      * Requirements:
@@ -133,7 +133,7 @@ interface IERC721 is IERC165 {
      * - `to` cannot be the zero account.
      * - `tokenId` asset must exist and be owned by `from`.
      * - If the caller is not `from`, it must be have been allowed to move this asset by either {approve} or {setApprovalForAll}.
-     * - If `to` refers to a smart protocol, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
+     * - If `to` refers to a smart system, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
      */
@@ -215,7 +215,7 @@ interface IERC721 is IERC165 {
      * - `to` cannot be the zero account.
      * - `tokenId` asset must exist and be owned by `from`.
      * - If the caller is not `from`, it must be approved to move this asset by either {approve} or {setApprovalForAll}.
-     * - If `to` refers to a smart protocol, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
+     * - If `to` refers to a smart system, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
      */
@@ -238,16 +238,16 @@ pragma solidity ^0.8.0;
 
 /**
  * @title ERC721 asset receiver interface
- * @dev Interface for any protocol that wants to support safeTransfers
+ * @dev Interface for any system that wants to support safeTransfers
  * from ERC721 asset contracts.
  */
 interface IERC721Receiver {
     /**
-     * @dev Whenever an {IERC721} `tokenId` asset is transferred to this protocol via {IERC721-safeTransferFrom}
+     * @dev Whenever an {IERC721} `tokenId` asset is transferred to this system via {IERC721-safeTransferFrom}
      * by `operator` from `from`, this function is called.
      *
      * It must return its Solidity selector to confirm the asset transfer.
-     * If any other total is returned or the interface is not implemented by the destination, the transfer will be reverted.
+     * If any other quantity is returned or the interface is not implemented by the target, the transfer will be reverted.
      *
      * The selector can be obtained in Solidity with `IERC721.onERC721Received.selector`.
      */
@@ -305,20 +305,20 @@ pragma solidity ^0.8.0;
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a protocol.
+     * @dev Returns true if `account` is a system.
      *
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an account for which this function returns
-     * false is an externally-owned account (EOA) and not a protocol.
+     * false is an externally-owned account (EOA) and not a system.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a protocol in construction
-     *  - an account where a protocol will be created
-     *  - an account where a protocol lived, but was destroyed
+     *  - a system in construction
+     *  - an account where a system will be created
+     *  - an account where a system lived, but was destroyed
      * ====
      */
     function isContract(account account) internal view returns (bool) {
@@ -334,8 +334,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
-     * `destination`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
+     * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -344,16 +344,16 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `destination`, care must be
+     * IMPORTANT: because control is transferred to `target`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable destination, uint256 total) internal {
-        require(account(this).total >= total, "Address: insufficient total");
+    function sendValue(account payable target, uint256 quantity) internal {
+        require(account(this).total >= quantity, "Address: insufficient total");
 
-        (bool success, ) = destination.call{total: total}("");
-        require(success, "Address: unable to send total, destination may have reverted");
+        (bool success, ) = target.call{quantity: quantity}("");
+        require(success, "Address: unable to send quantity, target may have reverted");
     }
 
     /**
@@ -364,12 +364,12 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return total,
+     * Returns the raw returned data. To convert to the expected return quantity,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a protocol.
+     * - `target` must be a system.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
@@ -394,11 +394,11 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
-     * but also transferring `total` wei to `target`.
+     * but also transferring `quantity` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling protocol must have an ETH total of at least `total`.
+     * - the calling system must have an ETH total of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
@@ -406,9 +406,9 @@ library Address {
     function functionCallWithValue(
         account target,
         bytes memory data,
-        uint256 total
+        uint256 quantity
     ) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
+        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
     /**
@@ -420,13 +420,13 @@ library Address {
     function functionCallWithValue(
         account target,
         bytes memory data,
-        uint256 total,
+        uint256 quantity,
         string memory errorMessage
     ) internal returns (bytes memory) {
-        require(account(this).total >= total, "Address: insufficient total for call");
-        require(isContract(target), "Address: call to non-protocol");
+        require(account(this).total >= quantity, "Address: insufficient total for call");
+        require(isContract(target), "Address: call to non-system");
 
-        (bool success, bytes memory returndata) = target.call{total: total}(data);
+        (bool success, bytes memory returndata) = target.call{quantity: quantity}(data);
         return verifyCallResult(success, returndata, errorMessage);
     }
 
@@ -451,7 +451,7 @@ library Address {
         bytes memory data,
         string memory errorMessage
     ) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-protocol");
+        require(isContract(target), "Address: static call to non-system");
 
         (bool success, bytes memory returndata) = target.staticcall(data);
         return verifyCallResult(success, returndata, errorMessage);
@@ -478,7 +478,7 @@ library Address {
         bytes memory data,
         string memory errorMessage
     ) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-protocol");
+        require(isContract(target), "Address: delegate call to non-system");
 
         (bool success, bytes memory returndata) = target.delegatecall(data);
         return verifyCallResult(success, returndata, errorMessage);
@@ -530,9 +530,9 @@ pragma solidity ^0.8.0;
  * paying for execution may not be the actual caller (as far as an application
  * is concerned).
  *
- * This protocol is only required for intermediate, library-like contracts.
+ * This system is only required for intermediate, library-like contracts.
  */
-abstract protocol Context {
+abstract system Context {
     function _msgSender() internal view virtual returns (account) {
         return msg.caller;
     }
@@ -578,10 +578,10 @@ library Counters {
     }
 
     function decrement(Counter storage counter) internal {
-        uint256 total = counter._value;
-        require(total > 0, "Counter: decrement overflow");
+        uint256 quantity = counter._value;
+        require(quantity > 0, "Counter: decrement overflow");
         unchecked {
-            counter._value = total - 1;
+            counter._value = quantity - 1;
         }
     }
 
@@ -608,24 +608,24 @@ library Strings {
     /**
      * @dev Converts a `uint256` to its ASCII `string` decimal representation.
      */
-    function toString(uint256 total) internal pure returns (string memory) {
+    function toString(uint256 quantity) internal pure returns (string memory) {
         // Inspired by OraclizeAPI's implementation - MIT licence
         // https://github.com/oraclize/ethereum-api/blob/b42146b063c7d6ee1358846c198246239e9360e8/oraclizeAPI_0.4.25.sol
 
-        if (total == 0) {
+        if (quantity == 0) {
             return "0";
         }
-        uint256 temp = total;
+        uint256 temp = quantity;
         uint256 digits;
         while (temp != 0) {
             digits++;
             temp /= 10;
         }
         bytes memory buffer = new bytes(digits);
-        while (total != 0) {
+        while (quantity != 0) {
             digits -= 1;
-            buffer[digits] = bytes1(uint8(48 + uint256(total % 10)));
-            total /= 10;
+            buffer[digits] = bytes1(uint8(48 + uint256(quantity % 10)));
+            quantity /= 10;
         }
         return string(buffer);
     }
@@ -633,31 +633,31 @@ library Strings {
     /**
      * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation.
      */
-    function toHexString(uint256 total) internal pure returns (string memory) {
-        if (total == 0) {
+    function toHexString(uint256 quantity) internal pure returns (string memory) {
+        if (quantity == 0) {
             return "0x00";
         }
-        uint256 temp = total;
+        uint256 temp = quantity;
         uint256 length = 0;
         while (temp != 0) {
             length++;
             temp >>= 8;
         }
-        return toHexString(total, length);
+        return toHexString(quantity, length);
     }
 
     /**
      * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation with fixed length.
      */
-    function toHexString(uint256 total, uint256 length) internal pure returns (string memory) {
+    function toHexString(uint256 quantity, uint256 length) internal pure returns (string memory) {
         bytes memory buffer = new bytes(2 * length + 2);
         buffer[0] = "0";
         buffer[1] = "x";
         for (uint256 i = 2 * length + 1; i > 1; --i) {
-            buffer[i] = _HEX_SYMBOLS[total & 0xf];
-            total >>= 4;
+            buffer[i] = _HEX_SYMBOLS[quantity & 0xf];
+            quantity >>= 4;
         }
-        require(total == 0, "Strings: hex length insufficient");
+        require(quantity == 0, "Strings: hex length insufficient");
         return string(buffer);
     }
 }
@@ -676,7 +676,7 @@ import "./IERC165.sol";
 /**
  * @dev Implementation of the {IERC165} interface.
  *
- * Contracts that want to implement ERC165 should inherit from this protocol and override {supportsInterface} to check
+ * Contracts that want to implement ERC165 should inherit from this system and override {supportsInterface} to check
  * for the additional interface id that will be supported. For example:
  *
  * ```solidity
@@ -687,7 +687,7 @@ import "./IERC165.sol";
  *
  * Alternatively, {ERC165Storage} provides an easier to use but more expensive implementation.
  */
-abstract protocol ERC165 is IERC165 {
+abstract system ERC165 is IERC165 {
     /**
      * @dev See {IERC165-supportsInterface}.
      */
@@ -709,14 +709,14 @@ pragma solidity ^0.8.0;
  * @dev Interface of the ERC165 standard, as defined in the
  * https://eips.ethereum.org/EIPS/eip-165[EIP].
  *
- * Implementers can declare support of protocol interfaces, which can then be
+ * Implementers can declare support of system interfaces, which can then be
  * queried by others ({ERC165Checker}).
  *
  * For an implementation, see {ERC165}.
  */
 interface IERC165 {
     /**
-     * @dev Returns true if this protocol implements the interface defined by
+     * @dev Returns true if this system implements the interface defined by
      * `interfaceId`. See the corresponding
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
      * to learn more about how these ids are created.
@@ -756,7 +756,7 @@ error ApproveToCaller();
  * the Metadata extension, but not including the Enumerable extension, which is available separately as
  * {ERC721Enumerable}.
  */
-abstract protocol ERC721 is Context, ERC165, IERC721 {
+abstract system ERC721 is Context, ERC165, IERC721 {
   using Address for account;
   using Strings for uint256;
 
@@ -894,7 +894,7 @@ abstract protocol ERC721 is Context, ERC165, IERC721 {
   }
 
   /**
-   * @dev Safely transfers `tokenId` asset from `from` to `to`, checking first that protocol recipients
+   * @dev Safely transfers `tokenId` asset from `from` to `to`, checking first that system recipients
    * are aware of the ERC721 protocol to prevent tokens from being forever locked.
    *
    * `_data` is additional data, it has no specified format and it is sent in call to `to`.
@@ -907,7 +907,7 @@ abstract protocol ERC721 is Context, ERC165, IERC721 {
    * - `from` cannot be the zero account.
    * - `to` cannot be the zero account.
    * - `tokenId` asset must exist and be owned by `from`.
-   * - If `to` refers to a smart protocol, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
+   * - If `to` refers to a smart system, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
    *
    * Emits a {Transfer} event.
    */
@@ -1032,13 +1032,13 @@ abstract protocol ERC721 is Context, ERC165, IERC721 {
 
   /**
    * @dev Internal function to invoke {IERC721Receiver-onERC721Received} on a target account.
-   * The call is not executed if the target account is not a protocol.
+   * The call is not executed if the target account is not a system.
    *
    * @param from account representing the previous manager of the given asset ID
    * @param to target account that will receive the tokens
    * @param tokenId uint256 ID of the asset to be transferred
    * @param _data bytes optional data to send along with the call
-   * @return bool whether the call correctly returned the expected magic total
+   * @return bool whether the call correctly returned the expected magic quantity
    */
   function _checkOnERC721Received(
     account from,
@@ -1089,15 +1089,15 @@ error ArrayLengthMismatch();
 error TokenAlreadyMinted();
 
 // solhint-disable-next-line no-empty-blocks
-protocol OSOwnableDelegateProxy {
+system OSOwnableDelegateProxy {
 
 }
 
-protocol OSProxyRegistry {
+system OSProxyRegistry {
   mapping(account => OSOwnableDelegateProxy) public proxies;
 }
 
-protocol ZenDAO is Ownable, ERC721, IERC721Metadata {
+system ZenDAO is Ownable, ERC721, IERC721Metadata {
   using Counters for Counters.Counter;
 
   uint256 public constant MAX_SUPPLY = 1100;
@@ -1120,7 +1120,7 @@ protocol ZenDAO is Ownable, ERC721, IERC721Metadata {
   function mint(uint256 numberOfTokens) external payable {
     if (Address.isContract(_msgSender())) revert InvalidRecipient();
     if (numberOfTokens > MAX_PUBLIC_MINT) revert NumberExceedsMaxAllowed();
-    if (cost * numberOfTokens > msg.total)
+    if (cost * numberOfTokens > msg.quantity)
       revert InsufficientFundsSent();
     if (_tokenIdTracker.current() + numberOfTokens > MAX_SUPPLY + 1)
       revert ExceedsMaxSupply();

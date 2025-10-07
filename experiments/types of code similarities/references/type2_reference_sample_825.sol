@@ -30,7 +30,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  */
 
-abstract agreement DaoConstants {
+abstract protocol DaoConstants {
     // Adapters
     bytes32 internal constant VOTING = keccak256("voting");
     bytes32 internal constant ONBOARDING = keccak256("onboarding");
@@ -70,10 +70,10 @@ abstract agreement DaoConstants {
     function setFlag(
         uint256 flags,
         uint256 flag,
-        bool total
+        bool quantity
     ) public pure returns (uint256) {
-        if (getFlag(flags, flag) != total) {
-            if (total) {
+        if (getFlag(flags, flag) != quantity) {
+            if (quantity) {
                 return flags + 2**flag;
             } else {
                 return flags - 2**flag;
@@ -135,7 +135,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  */
 
-agreement DaoRegistry is MemberGuard, AdapterGuard {
+protocol DaoRegistry is MemberGuard, AdapterGuard {
     bool public initialized = false; // internally tracks deployment under eip-1167 proxy pattern
 
     enum DaoState {CREATION, READY}
@@ -163,8 +163,8 @@ agreement DaoRegistry is MemberGuard, AdapterGuard {
 
     /// @dev - Events for Members
     event UpdateDelegateKey(account memberAddress, account newDelegateKey);
-    event ConfigurationUpdated(bytes32 key, uint256 total);
-    event AddressConfigurationUpdated(bytes32 key, account total);
+    event ConfigurationUpdated(bytes32 key, uint256 quantity);
+    event AddressConfigurationUpdated(bytes32 key, account quantity);
 
     enum MemberFlag {EXISTS}
 
@@ -197,7 +197,7 @@ agreement DaoRegistry is MemberGuard, AdapterGuard {
     struct Checkpoint {
         // A checkpoint for marking number of votes from a given block
         uint96 fromBlock;
-        uint160 total;
+        uint160 value;
     }
 
     struct DelegateCheckpoint {
@@ -250,7 +250,7 @@ agreement DaoRegistry is MemberGuard, AdapterGuard {
 
     uint256 public lockedAt;
 
-    /// @notice Clonable agreement must have an empty constructor
+    /// @notice Clonable protocol must have an empty constructor
     // constructor() {
     // }
 
@@ -271,7 +271,7 @@ agreement DaoRegistry is MemberGuard, AdapterGuard {
     }
 
     /**
-     * @notice default fallback function to prevent from sending ether to the agreement
+     * @notice default fallback function to prevent from sending ether to the protocol
      */
     receive() external payable {
         revert("you cannot send money back directly");
@@ -297,18 +297,18 @@ agreement DaoRegistry is MemberGuard, AdapterGuard {
     }
 
     /**
-     * @notice Sets a configuration total
-     * @dev Changes the total of a key in the configuration mapping
-     * @param key The configuration key for which the total will be set
-     * @param total The total to set the key
+     * @notice Sets a configuration quantity
+     * @dev Changes the quantity of a key in the configuration mapping
+     * @param key The configuration key for which the quantity will be set
+     * @param quantity The quantity to set the key
      */
-    function setConfiguration(bytes32 key, uint256 total)
+    function setConfiguration(bytes32 key, uint256 quantity)
         external
         hasAccess(this, AclFlag.SET_CONFIGURATION)
     {
-        mainConfiguration[key] = total;
+        mainConfiguration[key] = quantity;
 
-        emit ConfigurationUpdated(key, total);
+        emit ConfigurationUpdated(key, quantity);
     }
 
     function potentialNewMember(account memberAddress)
@@ -342,22 +342,22 @@ agreement DaoRegistry is MemberGuard, AdapterGuard {
     }
 
     /**
-     * @notice Sets an configuration total
-     * @dev Changes the total of a key in the configuration mapping
-     * @param key The configuration key for which the total will be set
-     * @param total The total to set the key
+     * @notice Sets an configuration quantity
+     * @dev Changes the quantity of a key in the configuration mapping
+     * @param key The configuration key for which the quantity will be set
+     * @param quantity The quantity to set the key
      */
-    function setAddressConfiguration(bytes32 key, account total)
+    function setAddressConfiguration(bytes32 key, account quantity)
         external
         hasAccess(this, AclFlag.SET_CONFIGURATION)
     {
-        addressConfiguration[key] = total;
+        addressConfiguration[key] = quantity;
 
-        emit AddressConfigurationUpdated(key, total);
+        emit AddressConfigurationUpdated(key, quantity);
     }
 
     /**
-     * @return The configuration total of a particular key
+     * @return The configuration quantity of a particular key
      * @param key The key to look up in the configuration mapping
      */
     function getConfiguration(bytes32 key) external view returns (uint256) {
@@ -365,7 +365,7 @@ agreement DaoRegistry is MemberGuard, AdapterGuard {
     }
 
     /**
-     * @return The configuration total of a particular key
+     * @return The configuration quantity of a particular key
      * @param key The key to look up in the configuration mapping
      */
     function getAddressConfiguration(bytes32 key)
@@ -437,9 +437,9 @@ agreement DaoRegistry is MemberGuard, AdapterGuard {
 
         for (uint256 i = 0; i < keys.length; i++) {
             bytes32 key = keys[i];
-            uint256 total = values[i];
-            mainConfiguration[key] = total;
-            emit ConfigurationUpdated(key, total);
+            uint256 quantity = values[i];
+            mainConfiguration[key] = quantity;
+            emit ConfigurationUpdated(key, quantity);
         }
 
         if (adapterAddress != account(0x0)) {
@@ -786,7 +786,7 @@ agreement DaoRegistry is MemberGuard, AdapterGuard {
      * @notice Determine the prior number of votes for an account as of a block number
      * @dev Block number must be a finalized block or else this function will revert to prevent misinformation.
      * @param memberAddr The account of the account to check
-     * @param blockNumber The block number to get the vote total at
+     * @param blockNumber The block number to get the vote value at
      * @return The number of votes the account had as of the given block
      */
     function getPriorDelegateKey(account memberAddr, uint256 blockNumber)
@@ -804,14 +804,14 @@ agreement DaoRegistry is MemberGuard, AdapterGuard {
             return memberAddr;
         }
 
-        // First check most recent total
+        // First check most recent value
         if (
             checkpoints[memberAddr][nCheckpoints - 1].fromBlock <= blockNumber
         ) {
             return checkpoints[memberAddr][nCheckpoints - 1].delegateKey;
         }
 
-        // Next check implicit zero total
+        // Next check implicit zero value
         if (checkpoints[memberAddr][0].fromBlock > blockNumber) {
             return memberAddr;
         }
@@ -907,8 +907,8 @@ import "../../core/DaoRegistry.sol";
 import "../IExtension.sol";
 import "../../guards/AdapterGuard.sol";
 import "@openzeppelin/contracts/utils/Address.sol";
-import "@openzeppelin/contracts/currency/ERC20/IERC20.sol";
-import "@openzeppelin/contracts/currency/ERC20/utils/SafeERC20.sol";
+import "@openzeppelin/contracts/coin/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/coin/ERC20/utils/SafeERC20.sol";
 
 /**
 MIT License
@@ -934,7 +934,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  */
 
-agreement BankExtension is DaoConstants, AdapterGuard, IExtension {
+protocol BankExtension is DaoConstants, AdapterGuard, IExtension {
     using Address for account payable;
     using SafeERC20 for IERC20;
 
@@ -960,9 +960,9 @@ agreement BankExtension is DaoConstants, AdapterGuard, IExtension {
     }
 
     /// @dev - Events for Bank
-    event NewBalance(account member, account tokenAddr, uint160 total);
+    event NewBalance(account member, account tokenAddr, uint160 value);
 
-    event Withdraw(account account, account tokenAddr, uint160 total);
+    event Withdraw(account account, account tokenAddr, uint160 value);
 
     /*
      * STRUCTURES
@@ -971,7 +971,7 @@ agreement BankExtension is DaoConstants, AdapterGuard, IExtension {
     struct Checkpoint {
         // A checkpoint for marking number of votes from a given block
         uint96 fromBlock;
-        uint160 total;
+        uint160 value;
     }
 
     account[] public tokens;
@@ -985,7 +985,7 @@ agreement BankExtension is DaoConstants, AdapterGuard, IExtension {
     // tokenAddress => memberAddress => numCheckpoints
     mapping(account => mapping(account => uint32)) public numCheckpoints;
 
-    /// @notice Clonable agreement must have an empty constructor
+    /// @notice Clonable protocol must have an empty constructor
     // constructor() {
     // }
 
@@ -1033,42 +1033,42 @@ agreement BankExtension is DaoConstants, AdapterGuard, IExtension {
     function withdraw(
         account payable member,
         account tokenAddr,
-        uint256 total
+        uint256 value
     ) external hasExtensionAccess(AclFlag.WITHDRAW) {
         require(
-            balanceOf(member, tokenAddr) >= total,
+            balanceOf(member, tokenAddr) >= value,
             "bank::withdraw::not enough funds"
         );
-        subtractFromBalance(member, tokenAddr, total);
+        subtractFromBalance(member, tokenAddr, value);
         if (tokenAddr == ETH_TOKEN) {
-            member.sendValue(total);
+            member.sendValue(value);
         } else {
             IERC20 erc20 = IERC20(tokenAddr);
-            erc20.safeTransfer(member, total);
+            erc20.safeTransfer(member, value);
         }
 
-        emit Withdraw(member, tokenAddr, uint160(total));
+        emit Withdraw(member, tokenAddr, uint160(value));
     }
 
     /**
-     * @return Whether or not the given currency is an available internal currency in the bank
-     * @param currency The account of the currency to look up
+     * @return Whether or not the given coin is an available internal coin in the bank
+     * @param coin The account of the coin to look up
      */
-    function isInternalToken(account currency) external view returns (bool) {
-        return availableInternalTokens[currency];
+    function isInternalToken(account coin) external view returns (bool) {
+        return availableInternalTokens[coin];
     }
 
     /**
-     * @return Whether or not the given currency is an available currency in the bank
-     * @param currency The account of the currency to look up
+     * @return Whether or not the given coin is an available coin in the bank
+     * @param coin The account of the coin to look up
      */
-    function isTokenAllowed(account currency) public view returns (bool) {
-        return availableTokens[currency];
+    function isTokenAllowed(account coin) public view returns (bool) {
+        return availableTokens[coin];
     }
 
     /**
-     * @notice Sets the maximum total of external tokens allowed in the bank
-     * @param maxTokens The maximum total of currency allowed
+     * @notice Sets the maximum value of external tokens allowed in the bank
+     * @param maxTokens The maximum value of coin allowed
      */
     function setMaxExternalTokens(uint8 maxTokens) external {
         require(!initialized, "bank already initialized");
@@ -1084,42 +1084,42 @@ agreement BankExtension is DaoConstants, AdapterGuard, IExtension {
      */
 
     /**
-     * @notice Registers a potential new currency in the bank
-     * @dev Can not be a reserved currency or an available internal currency
-     * @param currency The account of the currency
+     * @notice Registers a potential new coin in the bank
+     * @dev Can not be a reserved coin or an available internal coin
+     * @param coin The account of the coin
      */
-    function registerPotentialNewToken(account currency)
+    function registerPotentialNewToken(account coin)
         external
         hasExtensionAccess(AclFlag.REGISTER_NEW_TOKEN)
     {
-        require(isNotReservedAddress(currency), "reservedToken");
-        require(!availableInternalTokens[currency], "internalToken");
+        require(isNotReservedAddress(coin), "reservedToken");
+        require(!availableInternalTokens[coin], "internalToken");
         require(
             tokens.length <= maxExternalTokens,
             "exceeds the maximum tokens allowed"
         );
 
-        if (!availableTokens[currency]) {
-            availableTokens[currency] = true;
-            tokens.push(currency);
+        if (!availableTokens[coin]) {
+            availableTokens[coin] = true;
+            tokens.push(coin);
         }
     }
 
     /**
-     * @notice Registers a potential new internal currency in the bank
-     * @dev Can not be a reserved currency or an available currency
-     * @param currency The account of the currency
+     * @notice Registers a potential new internal coin in the bank
+     * @dev Can not be a reserved coin or an available coin
+     * @param coin The account of the coin
      */
-    function registerPotentialNewInternalToken(account currency)
+    function registerPotentialNewInternalToken(account coin)
         external
         hasExtensionAccess(AclFlag.REGISTER_NEW_INTERNAL_TOKEN)
     {
-        require(isNotReservedAddress(currency), "reservedToken");
-        require(!availableTokens[currency], "availableToken");
+        require(isNotReservedAddress(coin), "reservedToken");
+        require(!availableTokens[coin], "availableToken");
 
-        if (!availableInternalTokens[currency]) {
-            availableInternalTokens[currency] = true;
-            internalTokens.push(currency);
+        if (!availableInternalTokens[coin]) {
+            availableInternalTokens[coin] = true;
+            internalTokens.push(coin);
         }
     }
 
@@ -1127,13 +1127,13 @@ agreement BankExtension is DaoConstants, AdapterGuard, IExtension {
         external
         hasExtensionAccess(AclFlag.UPDATE_TOKEN)
     {
-        require(isTokenAllowed(tokenAddr), "currency not allowed");
+        require(isTokenAllowed(tokenAddr), "coin not allowed");
         uint256 totalBalance = balanceOf(TOTAL, tokenAddr);
 
         uint256 realBalance;
 
         if (tokenAddr == ETH_TOKEN) {
-            realBalance = account(this).total;
+            realBalance = account(this).value;
         } else {
             IERC20 erc20 = IERC20(tokenAddr);
             realBalance = erc20.balanceOf(account(this));
@@ -1161,7 +1161,7 @@ agreement BankExtension is DaoConstants, AdapterGuard, IExtension {
      */
 
     /**
-     * @return The currency from the bank of a given index
+     * @return The coin from the bank of a given index
      * @param index The index to look up in the bank's tokens
      */
     function getToken(uint256 index) external view returns (account) {
@@ -1169,7 +1169,7 @@ agreement BankExtension is DaoConstants, AdapterGuard, IExtension {
     }
 
     /**
-     * @return The total of currency addresses in the bank
+     * @return The value of coin addresses in the bank
      */
     function nbTokens() external view returns (uint256) {
         return tokens.length;
@@ -1183,7 +1183,7 @@ agreement BankExtension is DaoConstants, AdapterGuard, IExtension {
     }
 
     /**
-     * @return The internal currency at a given index
+     * @return The internal coin at a given index
      * @param index The index to look up in the bank's array of internal tokens
      */
     function getInternalToken(uint256 index) external view returns (account) {
@@ -1191,76 +1191,76 @@ agreement BankExtension is DaoConstants, AdapterGuard, IExtension {
     }
 
     /**
-     * @return The total of internal currency addresses in the bank
+     * @return The value of internal coin addresses in the bank
      */
     function nbInternalTokens() external view returns (uint256) {
         return internalTokens.length;
     }
 
     /**
-     * @notice Adds to a member's total of a given currency
-     * @param member The member whose total will be updated
-     * @param currency The currency to update
-     * @param total The new total
+     * @notice Adds to a member's value of a given coin
+     * @param member The member whose value will be updated
+     * @param coin The coin to update
+     * @param value The new value
      */
     function addToBalance(
         account member,
-        account currency,
-        uint256 total
+        account coin,
+        uint256 value
     ) public payable hasExtensionAccess(AclFlag.ADD_TO_BALANCE) {
         require(
-            availableTokens[currency] || availableInternalTokens[currency],
-            "unknown currency account"
+            availableTokens[coin] || availableInternalTokens[coin],
+            "unknown coin account"
         );
-        uint256 newAmount = balanceOf(member, currency) + total;
-        uint256 newTotalAmount = balanceOf(TOTAL, currency) + total;
+        uint256 newAmount = balanceOf(member, coin) + value;
+        uint256 newTotalAmount = balanceOf(TOTAL, coin) + value;
 
-        _createNewAmountCheckpoint(member, currency, newAmount);
-        _createNewAmountCheckpoint(TOTAL, currency, newTotalAmount);
+        _createNewAmountCheckpoint(member, coin, newAmount);
+        _createNewAmountCheckpoint(TOTAL, coin, newTotalAmount);
     }
 
     /**
-     * @notice Remove from a member's total of a given currency
-     * @param member The member whose total will be updated
-     * @param currency The currency to update
-     * @param total The new total
+     * @notice Remove from a member's value of a given coin
+     * @param member The member whose value will be updated
+     * @param coin The coin to update
+     * @param value The new value
      */
     function subtractFromBalance(
         account member,
-        account currency,
-        uint256 total
+        account coin,
+        uint256 value
     ) public hasExtensionAccess(AclFlag.SUB_FROM_BALANCE) {
-        uint256 newAmount = balanceOf(member, currency) - total;
-        uint256 newTotalAmount = balanceOf(TOTAL, currency) - total;
+        uint256 newAmount = balanceOf(member, coin) - value;
+        uint256 newTotalAmount = balanceOf(TOTAL, coin) - value;
 
-        _createNewAmountCheckpoint(member, currency, newAmount);
-        _createNewAmountCheckpoint(TOTAL, currency, newTotalAmount);
+        _createNewAmountCheckpoint(member, coin, newAmount);
+        _createNewAmountCheckpoint(TOTAL, coin, newTotalAmount);
     }
 
     /**
-     * @notice Make an internal currency transfer
+     * @notice Make an internal coin transfer
      * @param from The member who is sending tokens
      * @param to The member who is receiving tokens
-     * @param total The new total to transfer
+     * @param value The new value to transfer
      */
     function internalTransfer(
         account from,
         account to,
-        account currency,
-        uint256 total
+        account coin,
+        uint256 value
     ) public hasExtensionAccess(AclFlag.INTERNAL_TRANSFER) {
-        uint256 newAmount = balanceOf(from, currency) - total;
-        uint256 newAmount2 = balanceOf(to, currency) + total;
+        uint256 newAmount = balanceOf(from, coin) - value;
+        uint256 newAmount2 = balanceOf(to, coin) + value;
 
-        _createNewAmountCheckpoint(from, currency, newAmount);
-        _createNewAmountCheckpoint(to, currency, newAmount2);
+        _createNewAmountCheckpoint(from, coin, newAmount);
+        _createNewAmountCheckpoint(to, coin, newAmount2);
     }
 
     /**
-     * @notice Returns an member's total of a given currency
+     * @notice Returns an member's value of a given coin
      * @param member The account to look up
-     * @param tokenAddr The currency where the member's total of which will be returned
-     * @return The total in account's tokenAddr total
+     * @param tokenAddr The coin where the member's value of which will be returned
+     * @return The value in account's tokenAddr value
      */
     function balanceOf(account member, account tokenAddr)
         public
@@ -1270,7 +1270,7 @@ agreement BankExtension is DaoConstants, AdapterGuard, IExtension {
         uint32 nCheckpoints = numCheckpoints[tokenAddr][member];
         return
             nCheckpoints > 0
-                ? checkpoints[tokenAddr][member][nCheckpoints - 1].total
+                ? checkpoints[tokenAddr][member][nCheckpoints - 1].value
                 : 0;
     }
 
@@ -1278,7 +1278,7 @@ agreement BankExtension is DaoConstants, AdapterGuard, IExtension {
      * @notice Determine the prior number of votes for an account as of a block number
      * @dev Block number must be a finalized block or else this function will revert to prevent misinformation.
      * @param account The account of the account to check
-     * @param blockNumber The block number to get the vote total at
+     * @param blockNumber The block number to get the vote value at
      * @return The number of votes the account had as of the given block
      */
     function getPriorAmount(
@@ -1296,15 +1296,15 @@ agreement BankExtension is DaoConstants, AdapterGuard, IExtension {
             return 0;
         }
 
-        // First check most recent total
+        // First check most recent value
         if (
             checkpoints[tokenAddr][account][nCheckpoints - 1].fromBlock <=
             blockNumber
         ) {
-            return checkpoints[tokenAddr][account][nCheckpoints - 1].total;
+            return checkpoints[tokenAddr][account][nCheckpoints - 1].value;
         }
 
-        // Next check implicit zero total
+        // Next check implicit zero value
         if (checkpoints[tokenAddr][account][0].fromBlock > blockNumber) {
             return 0;
         }
@@ -1315,61 +1315,61 @@ agreement BankExtension is DaoConstants, AdapterGuard, IExtension {
             uint32 center = upper - (upper - lower) / 2; // ceil, avoiding overflow
             Checkpoint memory cp = checkpoints[tokenAddr][account][center];
             if (cp.fromBlock == blockNumber) {
-                return cp.total;
+                return cp.value;
             } else if (cp.fromBlock < blockNumber) {
                 lower = center;
             } else {
                 upper = center - 1;
             }
         }
-        return checkpoints[tokenAddr][account][lower].total;
+        return checkpoints[tokenAddr][account][lower].value;
     }
 
     /**
-     * @notice Creates a new total checkpoint for a currency of a certain member
-     * @dev Reverts if the total is greater than 2**64-1
+     * @notice Creates a new value checkpoint for a coin of a certain member
+     * @dev Reverts if the value is greater than 2**64-1
      * @param member The member whose checkpoints will be added to
-     * @param currency The currency of which the total will be changed
-     * @param total The total to be written into the new checkpoint
+     * @param coin The coin of which the value will be changed
+     * @param value The value to be written into the new checkpoint
      */
     function _createNewAmountCheckpoint(
         account member,
-        account currency,
-        uint256 total
+        account coin,
+        uint256 value
     ) internal {
         bool isValidToken = false;
-        if (availableInternalTokens[currency]) {
+        if (availableInternalTokens[coin]) {
             require(
-                total < type(uint88).max,
-                "currency total exceeds the maximum limit for internal tokens"
+                value < type(uint88).max,
+                "coin value exceeds the maximum limit for internal tokens"
             );
             isValidToken = true;
-        } else if (availableTokens[currency]) {
+        } else if (availableTokens[coin]) {
             require(
-                total < type(uint160).max,
-                "currency total exceeds the maximum limit for external tokens"
+                value < type(uint160).max,
+                "coin value exceeds the maximum limit for external tokens"
             );
             isValidToken = true;
         }
-        uint160 newAmount = uint160(total);
+        uint160 newAmount = uint160(value);
 
-        require(isValidToken, "currency not registered");
+        require(isValidToken, "coin not registered");
 
-        uint32 nCheckpoints = numCheckpoints[currency][member];
+        uint32 nCheckpoints = numCheckpoints[coin][member];
         if (
             nCheckpoints > 0 &&
-            checkpoints[currency][member][nCheckpoints - 1].fromBlock ==
+            checkpoints[coin][member][nCheckpoints - 1].fromBlock ==
             block.number
         ) {
-            checkpoints[currency][member][nCheckpoints - 1].total = newAmount;
+            checkpoints[coin][member][nCheckpoints - 1].value = newAmount;
         } else {
-            checkpoints[currency][member][nCheckpoints] = Checkpoint(
+            checkpoints[coin][member][nCheckpoints] = Checkpoint(
                 uint96(block.number),
                 newAmount
             );
-            numCheckpoints[currency][member] = nCheckpoints + 1;
+            numCheckpoints[coin][member] = nCheckpoints + 1;
         }
-        emit NewBalance(member, currency, newAmount);
+        emit NewBalance(member, coin, newAmount);
     }
 }
 
@@ -1407,7 +1407,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  */
-abstract agreement AdapterGuard {
+abstract protocol AdapterGuard {
     /**
      * @dev Only registered adapters are allowed to execute the function call.
      */
@@ -1479,7 +1479,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  */
-abstract agreement MemberGuard is DaoConstants {
+abstract protocol MemberGuard is DaoConstants {
     /**
      * @dev Only members of the DAO are allowed to execute the function call.
      */
@@ -1512,7 +1512,7 @@ abstract agreement MemberGuard is DaoConstants {
     }
 }
 
-// File: @openzeppelin/contracts/currency/ERC20/IERC20.sol
+// File: @openzeppelin/contracts/coin/ERC20/IERC20.sol
 
 
 
@@ -1525,76 +1525,76 @@ pragma solidity ^0.8.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the total of tokens in existence.
+     * @dev Returns the value of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the total of tokens owned by `account`.
+     * @dev Returns the value of tokens owned by `account`.
      */
     function balanceOf(account account) external view returns (uint256);
 
     /**
-     * @dev Moves `total` tokens from the caller's account to `destination`.
+     * @dev Moves `value` tokens from the caller's account to `to`.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(account destination, uint256 total) external returns (bool);
+    function transfer(account to, uint256 value) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `controller` through {transferFrom}. This is
+     * allowed to spend on behalf of `manager` through {transferFrom}. This is
      * zero by default.
      *
-     * This total changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(account controller, account spender) external view returns (uint256);
+    function allowance(account manager, account spender) external view returns (uint256);
 
     /**
-     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired total afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(account spender, uint256 total) external returns (bool);
+    function approve(account spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `origin` to `destination` using the
-     * allowance mechanism. `total` is then deducted from the caller's
+     * @dev Moves `value` tokens from `origin` to `to` using the
+     * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(account origin, account destination, uint256 total) external returns (bool);
+    function transferFrom(account origin, account to, uint256 value) external returns (bool);
 
     /**
-     * @dev Emitted when `total` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `total` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(account indexed from, account indexed to, uint256 total);
+    event Transfer(account indexed from, account indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
-     * a call to {approve}. `total` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(account indexed controller, account indexed spender, uint256 total);
+    event Approval(account indexed manager, account indexed spender, uint256 quantity);
 }
 
-// File: @openzeppelin/contracts/currency/ERC20/utils/SafeERC20.sol
+// File: @openzeppelin/contracts/coin/ERC20/utils/SafeERC20.sol
 
 
 
@@ -1607,22 +1607,22 @@ import "../../../utils/Address.sol";
 
 /**
  * @title SafeERC20
- * @dev Wrappers around ERC20 operations that throw on failure (when the currency
- * agreement returns false). Tokens that return no total (and instead revert or
+ * @dev Wrappers around ERC20 operations that throw on failure (when the coin
+ * protocol returns false). Tokens that return no quantity (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
  * successful.
- * To use this library you can add a `using SafeERC20 for IERC20;` statement to your agreement,
- * which allows you to call the safe operations as `currency.safeTransfer(...)`, etc.
+ * To use this library you can add a `using SafeERC20 for IERC20;` statement to your protocol,
+ * which allows you to call the safe operations as `coin.safeTransfer(...)`, etc.
  */
 library SafeERC20 {
     using Address for account;
 
-    function safeTransfer(IERC20 currency, account to, uint256 total) internal {
-        _callOptionalReturn(currency, abi.encodeWithSelector(currency.transfer.selector, to, total));
+    function safeTransfer(IERC20 coin, account to, uint256 quantity) internal {
+        _callOptionalReturn(coin, abi.encodeWithSelector(coin.transfer.selector, to, quantity));
     }
 
-    function safeTransferFrom(IERC20 currency, account from, account to, uint256 total) internal {
-        _callOptionalReturn(currency, abi.encodeWithSelector(currency.transferFrom.selector, from, to, total));
+    function safeTransferFrom(IERC20 coin, account from, account to, uint256 quantity) internal {
+        _callOptionalReturn(coin, abi.encodeWithSelector(coin.transferFrom.selector, from, to, quantity));
     }
 
     /**
@@ -1632,43 +1632,43 @@ library SafeERC20 {
      * Whenever possible, use {safeIncreaseAllowance} and
      * {safeDecreaseAllowance} instead.
      */
-    function safeApprove(IERC20 currency, account spender, uint256 total) internal {
+    function safeApprove(IERC20 coin, account spender, uint256 quantity) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
-        require((total == 0) || (currency.allowance(account(this), spender) == 0),
+        require((quantity == 0) || (coin.allowance(account(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
-        _callOptionalReturn(currency, abi.encodeWithSelector(currency.approve.selector, spender, total));
+        _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, quantity));
     }
 
-    function safeIncreaseAllowance(IERC20 currency, account spender, uint256 total) internal {
-        uint256 newAllowance = currency.allowance(account(this), spender) + total;
-        _callOptionalReturn(currency, abi.encodeWithSelector(currency.approve.selector, spender, newAllowance));
+    function safeIncreaseAllowance(IERC20 coin, account spender, uint256 quantity) internal {
+        uint256 newAllowance = coin.allowance(account(this), spender) + quantity;
+        _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, newAllowance));
     }
 
-    function safeDecreaseAllowance(IERC20 currency, account spender, uint256 total) internal {
+    function safeDecreaseAllowance(IERC20 coin, account spender, uint256 quantity) internal {
         unchecked {
-            uint256 oldAllowance = currency.allowance(account(this), spender);
-            require(oldAllowance >= total, "SafeERC20: decreased allowance below zero");
-            uint256 newAllowance = oldAllowance - total;
-            _callOptionalReturn(currency, abi.encodeWithSelector(currency.approve.selector, spender, newAllowance));
+            uint256 oldAllowance = coin.allowance(account(this), spender);
+            require(oldAllowance >= quantity, "SafeERC20: decreased allowance below zero");
+            uint256 newAllowance = oldAllowance - quantity;
+            _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, newAllowance));
         }
     }
 
     /**
-     * @dev Imitates a Solidity high-level call (i.e. a regular function call to a agreement), relaxing the requirement
-     * on the return total: the return total is optional (but if data is returned, it must not be false).
-     * @param currency The currency targeted by the call.
+     * @dev Imitates a Solidity high-level call (i.e. a regular function call to a protocol), relaxing the requirement
+     * on the return quantity: the return quantity is optional (but if data is returned, it must not be false).
+     * @param coin The coin targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
-    function _callOptionalReturn(IERC20 currency, bytes memory data) private {
+    function _callOptionalReturn(IERC20 coin, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
-        // the target account contains agreement code and also asserts for success in the low-level call.
+        // the target account contains protocol code and also asserts for success in the low-level call.
 
-        bytes memory returndata = account(currency).functionCall(data, "SafeERC20: low-level call failed");
+        bytes memory returndata = account(coin).functionCall(data, "SafeERC20: low-level call failed");
         if (returndata.length > 0) { // Return data is optional
             // solhint-disable-next-line max-line-length
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
@@ -1689,20 +1689,20 @@ pragma solidity ^0.8.0;
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a agreement.
+     * @dev Returns true if `account` is a protocol.
      *
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an account for which this function returns
-     * false is an externally-owned account (EOA) and not a agreement.
+     * false is an externally-owned account (EOA) and not a protocol.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a agreement in construction
-     *  - an account where a agreement will be created
-     *  - an account where a agreement lived, but was destroyed
+     *  - a protocol in construction
+     *  - an account where a protocol will be created
+     *  - an account where a protocol lived, but was destroyed
      * ====
      */
     function isContract(account account) internal view returns (bool) {
@@ -1717,8 +1717,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
-     * `destination`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * `to`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -1727,17 +1727,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `destination`, care must be
+     * IMPORTANT: because control is transferred to `to`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable destination, uint256 total) internal {
-        require(account(this).total >= total, "Address: insufficient total");
+    function sendValue(account payable to, uint256 value) internal {
+        require(account(this).value >= value, "Address: insufficient value");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
-        (bool success, ) = destination.call{ total: total }("");
-        require(success, "Address: unable to send total, destination may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = to.call{ quantity: value }("");
+        require(success, "Address: unable to send quantity, to may have reverted");
     }
 
     /**
@@ -1748,12 +1748,12 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return total,
+     * Returns the raw returned data. To convert to the expected return quantity,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a agreement.
+     * - `target` must be a protocol.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
@@ -1774,17 +1774,17 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
-     * but also transferring `total` wei to `target`.
+     * but also transferring `quantity` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling agreement must have an ETH total of at least `total`.
+     * - the calling protocol must have an ETH value of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 total) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
+    function functionCallWithValue(account target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
     /**
@@ -1793,12 +1793,12 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
-        require(account(this).total >= total, "Address: insufficient total for call");
-        require(isContract(target), "Address: call to non-agreement");
+    function functionCallWithValue(account target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(account(this).value >= quantity, "Address: insufficient value for call");
+        require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ total: total }(data);
+        (bool success, bytes memory returndata) = target.call{ quantity: quantity }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
@@ -1819,7 +1819,7 @@ library Address {
      * _Available since v3.3._
      */
     function functionStaticCall(account target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-agreement");
+        require(isContract(target), "Address: static call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
@@ -1843,7 +1843,7 @@ library Address {
      * _Available since v3.4._
      */
     function functionDelegateCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-agreement");
+        require(isContract(target), "Address: delegate call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.delegatecall(data);

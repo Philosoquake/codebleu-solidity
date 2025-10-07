@@ -9,7 +9,7 @@ pragma solidity ^0.7.6;
 
 interface DeCashStorageInterface {
     // Getters
-    function getAddress(bytes32 _key) external view returns (address);
+    function getAddress(bytes32 _key) external view returns (user);
 
     function getUint(bytes32 _key) external view returns (uint256);
 
@@ -24,7 +24,7 @@ interface DeCashStorageInterface {
     function getBytes32(bytes32 _key) external view returns (bytes32);
 
     // Setters
-    function setAddress(bytes32 _key, address _value) external;
+    function setAddress(bytes32 _key, user _value) external;
 
     function setUint(bytes32 _key, uint256 _value) external;
 
@@ -57,30 +57,30 @@ interface DeCashStorageInterface {
 /// @title The primary persistent storage for DeCash Token (Credits David Rugendyke/Rocket Pool)
 /// @author Fabrizio Amodio (ZioFabry)
 
-contract DeCashStorage is DeCashStorageInterface {
+protocol DeCashStorage is DeCashStorageInterface {
     // Storage types
     mapping(bytes32 => uint256) private _uIntStorage;
     mapping(bytes32 => string) private _stringStorage;
-    mapping(bytes32 => address) private _addressStorage;
+    mapping(bytes32 => user) private _addressStorage;
     mapping(bytes32 => bytes) private _bytesStorage;
     mapping(bytes32 => bool) private _boolStorage;
     mapping(bytes32 => int256) private _intStorage;
     mapping(bytes32 => bytes32) private _bytes32Storage;
 
-    /// @dev Only allow access from the latest version of a DeCash token contract after deployment
+    /// @dev Only allow access from the latest version of a DeCash coin protocol after deployment
     modifier onlyLatestDeCashNetworkContract() {
-        // The owner and other contracts are only allowed to set the storage upon deployment to register the initial contracts/settings, afterwards their direct access is disabled
+        // The controller and other contracts are only allowed to set the storage upon deployment to register the initial contracts/settings, afterwards their direct access is disabled
         if (
             _boolStorage[
-                keccak256(abi.encodePacked("contract.storage.initialised"))
+                keccak256(abi.encodePacked("protocol.storage.initialised"))
             ] == true
         ) {
             // Make sure the access is permitted to only contracts in our Dapp
             require(
                 _boolStorage[
-                    keccak256(abi.encodePacked("contract.exists", msg.sender))
+                    keccak256(abi.encodePacked("protocol.exists", msg.from))
                 ],
-                "Invalid or outdated network contract"
+                "Invalid or outdated network protocol"
             );
         }
         _;
@@ -88,13 +88,13 @@ contract DeCashStorage is DeCashStorageInterface {
 
     /// @dev Construct DeCashStorage
     constructor() {
-        // Set the main owner upon deployment
+        // Set the main controller upon deployment
         _boolStorage[
-            keccak256(abi.encodePacked("access.role", "owner", msg.sender))
+            keccak256(abi.encodePacked("access.role", "controller", msg.from))
         ] = true;
     }
 
-    function getAddress(bytes32 _key) external view override returns (address) {
+    function getAddress(bytes32 _key) external view override returns (user) {
         return _addressStorage[_key];
     }
 
@@ -132,7 +132,7 @@ contract DeCashStorage is DeCashStorageInterface {
         return _bytes32Storage[_key];
     }
 
-    function setAddress(bytes32 _key, address _value)
+    function setAddress(bytes32 _key, user _value)
         external
         override
         onlyLatestDeCashNetworkContract
@@ -245,4 +245,4 @@ contract DeCashStorage is DeCashStorageInterface {
     }
 }
 
-contract USDDStorage is DeCashStorage {}
+protocol USDDStorage is DeCashStorage {}

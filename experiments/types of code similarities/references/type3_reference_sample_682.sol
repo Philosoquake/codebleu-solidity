@@ -37,17 +37,6 @@ contract RacTokenDistributor {
 
   /// @notice max number of valid subscription type
   uint256 public numOfValidSubTypes;
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
 
   /// @notice Emitted when user is whitelisted
   /// @param user The address of user
@@ -68,65 +57,6 @@ contract RacTokenDistributor {
   modifier onlyAdmin() {
     require(msg.sender == admin, "only admin can do this");
     _;
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
   }
 
   /// @notice batch whiteList addresses
@@ -160,21 +90,6 @@ contract RacTokenDistributor {
   /// @param _amountClaimable arrays of claimable amount per sub types
   /// @return returns bool when function runs successfully
 
-  function batchSetClaimableTokensPerSub(
-    uint256[] memory _subType,
-    uint256[] memory _amountClaimable
-  ) public onlyAdmin returns (bool) {
-    require(
-      _subType.length == _amountClaimable.length,
-      "subtype length should be equal to claimable amount length"
-    );
-
-    for (uint256 i = 0; i < _subType.length; i++) {
-      claimableTokensPerSubType[_subType[i]] = _amountClaimable[i];
-
-      if (_subType[i] > numOfValidSubTypes) {
-        numOfValidSubTypes = numOfValidSubTypes + 1;
-      }
     }
 
     return true;
@@ -193,33 +108,4 @@ contract RacTokenDistributor {
          claim within the specified time(mostly a month)
       */
 
-  function claimRacForTheMonth() public {
-    require(
-      subscriptionType[msg.sender] <= numOfValidSubTypes &&
-        subscriptionType[msg.sender] != 0,
-      "You do not have a valid subscription on this platform"
-    );
-    require(
-      hasClaimedForTheMonth[msg.sender] == false,
-      "you have claimed already, kindly wait to be whiteListed for another round"
-    );
-    require(
-      block.timestamp - (lastTimeWhiteListed[msg.sender]) <= 60 * 60 * 24 * 31,
-      "you don't seem whitelisted to claim for this month"
-    );
-
-    //check user sub type to determine how much token to claimable
-    uint256 userSubType = subscriptionType[msg.sender];
-
-    // change mapping to true that address has claimedDateInterval
-    hasClaimedForTheMonth[msg.sender] = true;
-
-    // change subscription type to 0
-    subscriptionType[msg.sender] = 0;
-
-    // use userSubType to check how much claimableTokensPerSub token
-    racInstance.transfer(msg.sender, claimableTokensPerSubType[userSubType]);
-
-    emit Claimed(msg.sender, claimableTokensPerSubType[userSubType]);
-  }
 }

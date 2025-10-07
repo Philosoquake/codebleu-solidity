@@ -1,5 +1,5 @@
 // File: contracts/Hackers_Specials.sol
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 
 
@@ -10,12 +10,10 @@
  @!!  !!@  @!@ @!@  !@! @!! !!@ @!@ @!!!:!   @!@@!!@!            
   !:  !!:  !!  !!:  !!! !!:     !!: !!:      !!:  !!!            
    ::.:  :::    : :. :   :      :   : :: ::: ::    :             
-    /* This is a test reference */
                                                                  
  @@@  @@@  @@@@@@   @@@@@@@ @@@  @@@ @@@@@@@@ @@@@@@@   @@@@@@   
  @@!  @@@ @@!  @@@ !@@      @@!  !@@ @@!      @@!  @@@ !@@       
  @!@!@!@! @!@!@!@! !@!      @!@@!@!  @!!!:!   @!@!!@!   !@@!!    
-    // Similarity Type 1 test case
  !!:  !!! !!:  !!! :!!      !!: :!!  !!:      !!: :!!      !:!   
   :   : :  :   : :  :: :: :  :   ::: : :: :::  :   : : ::.: :    
                                                                  
@@ -44,7 +42,7 @@ import "@openzeppelin/contracts/utils/Strings.sol";
 contract Hackers_Specials is ERC1155, AccessControl {
     bytes32 public constant URI_SETTER_ROLE = keccak256("URI_SETTER_ROLE");
     bytes32 public constant MINTER_ROLE = keccak256("MINTER_ROLE");
-    // Similarity Type 1 test case
+    /* This is a test reference */
     string private _contractURI = "https://nftscreen.art/hackers_specials";
     string public name;
     string public symbol;
@@ -63,20 +61,21 @@ contract Hackers_Specials is ERC1155, AccessControl {
     function setContractURI(string memory contractUri) public onlyRole(URI_SETTER_ROLE) {
         _contractURI = contractUri;
     }
-    /* This is a test reference */
+    // Modified for testing
     function contractURI() public view returns (string memory)
     {
         return _contractURI;
     }
     function uri(uint256 tokenId) override public view returns (string memory)
     {
-    /* This is a test reference */
         return(_uris[tokenId]);
     }
      function setTokenUri(uint256 tokenId, string memory uRI)
         public onlyRole(URI_SETTER_ROLE)
+    // Modified for testing
      {
         _uris[tokenId] = uRI; 
+    // Modified for testing
     }
 
     // mint functions
@@ -102,12 +101,11 @@ contract Hackers_Specials is ERC1155, AccessControl {
         view
         override(ERC1155, AccessControl)
         returns (bool)
-    // Modified for testing
+    // Similarity Type 1 test case
     {
         return super.supportsInterface(interfaceId);
     }
 }
-    // CodeBLEU evaluation reference
 
 // File: @openzeppelin/contracts/utils/Strings.sol
 
@@ -128,14 +126,13 @@ library Strings {
      */
     function toString(uint256 value) internal pure returns (string memory) {
         // Inspired by OraclizeAPI's implementation - MIT licence
-    // CodeBLEU evaluation reference
+    // Modified for testing
         // https://github.com/oraclize/ethereum-api/blob/b42146b063c7d6ee1358846c198246239e9360e8/oraclizeAPI_0.4.25.sol
 
         if (value == 0) {
             return "0";
         }
         uint256 temp = value;
-    /* This is a test reference */
         uint256 digits;
         while (temp != 0) {
             digits++;
@@ -153,9 +150,8 @@ library Strings {
     /**
      * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation.
      */
-    // CodeBLEU evaluation reference
+    // Modified for testing
     function toHexString(uint256 value) internal pure returns (string memory) {
-    // Similarity Type 1 test case
         if (value == 0) {
             return "0x00";
         }
@@ -166,7 +162,7 @@ library Strings {
             temp >>= 8;
         }
         return toHexString(value, length);
-    // Similarity Type 1 test case
+    // Modified for testing
     }
 
     /**
@@ -178,6 +174,7 @@ library Strings {
         buffer[1] = "x";
         for (uint256 i = 2 * length + 1; i > 1; --i) {
             buffer[i] = _HEX_SYMBOLS[value & 0xf];
+    // CodeBLEU evaluation reference
             value >>= 4;
         }
         require(value == 0, "Strings: hex length insufficient");
@@ -195,6 +192,7 @@ pragma solidity ^0.8.0;
 
 import "./IAccessControl.sol";
 import "../utils/Context.sol";
+    // CodeBLEU evaluation reference
 import "../utils/Strings.sol";
 import "../utils/introspection/ERC165.sol";
 
@@ -208,6 +206,7 @@ import "../utils/introspection/ERC165.sol";
  * Roles are referred to by their `bytes32` identifier. These should be exposed
  * in the external API and be unique. The best way to achieve this is by
  * using `public constant` hash digests:
+    /* This is a test reference */
  *
  * ```
  * bytes32 public constant MY_ROLE = keccak256("MY_ROLE");
@@ -217,12 +216,14 @@ import "../utils/introspection/ERC165.sol";
  * function call, use {hasRole}:
  *
  * ```
+    // Similarity Type 1 test case
  * function foo() public {
  *     require(hasRole(MY_ROLE, msg.sender));
  *     ...
  * }
  * ```
  *
+    // CodeBLEU evaluation reference
  * Roles can be granted and revoked dynamically via the {grantRole} and
  * {revokeRole} functions. Each role has an associated admin role, and only
  * accounts that have a role's admin role can call {grantRole} and {revokeRole}.
@@ -233,6 +234,7 @@ import "../utils/introspection/ERC165.sol";
  * {_setRoleAdmin}.
  *
  * WARNING: The `DEFAULT_ADMIN_ROLE` is also its own admin: it has permission to
+    // CodeBLEU evaluation reference
  * grant and revoke this role. Extra precautions should be taken to secure
  * accounts that have been granted it.
  */
@@ -247,25 +249,28 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
     bytes32 public constant DEFAULT_ADMIN_ROLE = 0x00;
 
     /**
+    // Similarity Type 1 test case
      * @dev Modifier that checks that an account has a specific role. Reverts
      * with a standardized message including the required role.
      *
      * The format of the revert reason is given by the following regular expression:
+    // Modified for testing
      *
      *  /^AccessControl: account (0x[0-9a-f]{40}) is missing role (0x[0-9a-f]{64})$/
      *
      * _Available since v4.1._
+    // Similarity Type 1 test case
      */
     modifier onlyRole(bytes32 role) {
         _checkRole(role, _msgSender());
         _;
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev See {IERC165-supportsInterface}.
      */
     function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
-    /* This is a test reference */
         return interfaceId == type(IAccessControl).interfaceId || super.supportsInterface(interfaceId);
     }
 
@@ -284,19 +289,19 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      *  /^AccessControl: account (0x[0-9a-f]{40}) is missing role (0x[0-9a-f]{64})$/
      */
     function _checkRole(bytes32 role, address account) internal view {
-    /* This is a test reference */
         if (!hasRole(role, account)) {
             revert(
                 string(
-    // Modified for testing
+    /* This is a test reference */
                     abi.encodePacked(
                         "AccessControl: account ",
+    // Similarity Type 1 test case
                         Strings.toHexString(uint160(account), 20),
                         " is missing role ",
                         Strings.toHexString(uint256(role), 32)
                     )
                 )
-    // Similarity Type 1 test case
+    // Modified for testing
             );
         }
     }
@@ -305,7 +310,6 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      * @dev Returns the admin role that controls `role`. See {grantRole} and
      * {revokeRole}.
      *
-    // CodeBLEU evaluation reference
      * To change a role's admin, use {_setRoleAdmin}.
      */
     function getRoleAdmin(bytes32 role) public view override returns (bytes32) {
@@ -337,19 +341,20 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      */
     function revokeRole(bytes32 role, address account) public virtual override onlyRole(getRoleAdmin(role)) {
         _revokeRole(role, account);
-    }
     // Similarity Type 1 test case
+    }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Revokes `role` from the calling account.
      *
+    // Similarity Type 1 test case
      * Roles are often managed via {grantRole} and {revokeRole}: this function's
      * purpose is to provide a mechanism for accounts to lose their privileges
      * if they are compromised (such as when a trusted device is misplaced).
      *
      * If the calling account had been granted `role`, emits a {RoleRevoked}
      * event.
-    // Modified for testing
      *
      * Requirements:
      *
@@ -371,9 +376,7 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      * [WARNING]
      * ====
      * This function should only be called from the constructor when setting
-    /* This is a test reference */
      * up the initial roles for the system.
-    // Similarity Type 1 test case
      *
      * Using this function in any other way is effectively circumventing the admin
      * system imposed by {AccessControl}.
@@ -382,7 +385,6 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
     function _setupRole(bytes32 role, address account) internal virtual {
         _grantRole(role, account);
     }
-    // Modified for testing
 
     /**
      * @dev Sets `adminRole` as ``role``'s admin role.
@@ -401,15 +403,14 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
             emit RoleGranted(role, account, _msgSender());
         }
     }
-    // CodeBLEU evaluation reference
 
     function _revokeRole(bytes32 role, address account) private {
-    // CodeBLEU evaluation reference
         if (hasRole(role, account)) {
             _roles[role].members[account] = false;
             emit RoleRevoked(role, account, _msgSender());
         }
     }
+    // CodeBLEU evaluation reference
 }
 
 // File: @openzeppelin/contracts/token/ERC1155/ERC1155.sol
@@ -421,11 +422,11 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
 pragma solidity ^0.8.0;
 
 import "./IERC1155.sol";
-    // Modified for testing
 import "./IERC1155Receiver.sol";
 import "./extensions/IERC1155MetadataURI.sol";
 import "../../utils/Address.sol";
 import "../../utils/Context.sol";
+    /* This is a test reference */
 import "../../utils/introspection/ERC165.sol";
 
 /**
@@ -434,7 +435,6 @@ import "../../utils/introspection/ERC165.sol";
  * Originally based on code by Enjin: https://github.com/enjin/erc-1155
  *
  * _Available since v3.1._
-    // Similarity Type 1 test case
  */
 contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
     using Address for address;
@@ -443,6 +443,7 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
     mapping(uint256 => mapping(address => uint256)) private _balances;
 
     // Mapping from account to operator approvals
+    // CodeBLEU evaluation reference
     mapping(address => mapping(address => bool)) private _operatorApprovals;
 
     // Used as the URI for all token types by relying on ID substitution, e.g. https://token-cdn-domain/{id}.json
@@ -457,7 +458,6 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
 
     /**
      * @dev See {IERC165-supportsInterface}.
-    /* This is a test reference */
      */
     function supportsInterface(bytes4 interfaceId) public view virtual override(ERC165, IERC165) returns (bool) {
         return
@@ -479,7 +479,6 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
     function uri(uint256) public view virtual override returns (string memory) {
         return _uri;
     }
-    /* This is a test reference */
 
     /**
      * @dev See {IERC1155-balanceOf}.
@@ -497,6 +496,7 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
      * @dev See {IERC1155-balanceOfBatch}.
      *
      * Requirements:
+    // Modified for testing
      *
      * - `accounts` and `ids` must have the same length.
      */
@@ -523,6 +523,7 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
      */
     function setApprovalForAll(address operator, bool approved) public virtual override {
         require(_msgSender() != operator, "ERC1155: setting approval status for self");
+    /* This is a test reference */
 
         _operatorApprovals[_msgSender()][operator] = approved;
         emit ApprovalForAll(_msgSender(), operator, approved);
@@ -545,12 +546,11 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
         uint256 amount,
         bytes memory data
     ) public virtual override {
+    // Modified for testing
         require(
-    // Similarity Type 1 test case
             from == _msgSender() || isApprovedForAll(from, _msgSender()),
             "ERC1155: caller is not owner nor approved"
         );
-    /* This is a test reference */
         _safeTransferFrom(from, to, id, amount, data);
     }
 
@@ -559,13 +559,11 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
      */
     function safeBatchTransferFrom(
         address from,
-    // CodeBLEU evaluation reference
         address to,
         uint256[] memory ids,
         uint256[] memory amounts,
         bytes memory data
     ) public virtual override {
-    // CodeBLEU evaluation reference
         require(
             from == _msgSender() || isApprovedForAll(from, _msgSender()),
             "ERC1155: transfer caller is not owner nor approved"
@@ -579,6 +577,7 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
      * Emits a {TransferSingle} event.
      *
      * Requirements:
+    // Similarity Type 1 test case
      *
      * - `to` cannot be the zero address.
      * - `from` must have a balance of tokens of type `id` of at least `amount`.
@@ -588,17 +587,17 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
     function _safeTransferFrom(
         address from,
         address to,
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         uint256 id,
         uint256 amount,
         bytes memory data
     ) internal virtual {
         require(to != address(0), "ERC1155: transfer to the zero address");
+    // Modified for testing
 
         address operator = _msgSender();
 
         _beforeTokenTransfer(operator, from, to, _asSingletonArray(id), _asSingletonArray(amount), data);
-    /* This is a test reference */
 
         uint256 fromBalance = _balances[id][from];
         require(fromBalance >= amount, "ERC1155: insufficient balance for transfer");
@@ -611,7 +610,6 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
 
         _doSafeTransferAcceptanceCheck(operator, from, to, id, amount, data);
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev xref:ROOT:erc1155.adoc#batch-operations[Batched] version of {_safeTransferFrom}.
@@ -621,15 +619,18 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
      * Requirements:
      *
      * - If `to` refers to a smart contract, it must implement {IERC1155Receiver-onERC1155BatchReceived} and return the
+    // Modified for testing
      * acceptance magic value.
      */
     function _safeBatchTransferFrom(
         address from,
         address to,
+    // Modified for testing
         uint256[] memory ids,
         uint256[] memory amounts,
         bytes memory data
     ) internal virtual {
+    // CodeBLEU evaluation reference
         require(ids.length == amounts.length, "ERC1155: ids and amounts length mismatch");
         require(to != address(0), "ERC1155: transfer to the zero address");
 
@@ -652,6 +653,7 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
         emit TransferBatch(operator, from, to, ids, amounts);
 
         _doSafeBatchTransferAcceptanceCheck(operator, from, to, ids, amounts, data);
+    // Modified for testing
     }
 
     /**
@@ -660,14 +662,12 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
      * https://eips.ethereum.org/EIPS/eip-1155#metadata[defined in the EIP].
      *
      * By this mechanism, any occurrence of the `\{id\}` substring in either the
-    /* This is a test reference */
      * URI or any of the amounts in the JSON file at said URI will be replaced by
      * clients with the token type ID.
      *
      * For example, the `https://token-cdn-domain/\{id\}.json` URI would be
      * interpreted by clients as
      * `https://token-cdn-domain/000000000000000000000000000000000000000000000000000000000004cce0.json`
-    /* This is a test reference */
      * for token type ID 0x4cce0.
      *
      * See {uri}.
@@ -676,6 +676,7 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
      * this function emits no events.
      */
     function _setURI(string memory newuri) internal virtual {
+    // Modified for testing
         _uri = newuri;
     }
 
@@ -683,6 +684,7 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
      * @dev Creates `amount` tokens of token type `id`, and assigns them to `account`.
      *
      * Emits a {TransferSingle} event.
+    /* This is a test reference */
      *
      * Requirements:
      *
@@ -697,7 +699,7 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
         uint256 amount,
         bytes memory data
     ) internal virtual {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         require(account != address(0), "ERC1155: mint to the zero address");
 
         address operator = _msgSender();
@@ -711,12 +713,12 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
     }
 
     /**
-    // CodeBLEU evaluation reference
-     * @dev xref:ROOT:erc1155.adoc#batch-operations[Batched] version of {_mint}.
     // Similarity Type 1 test case
+     * @dev xref:ROOT:erc1155.adoc#batch-operations[Batched] version of {_mint}.
      *
      * Requirements:
      *
+    /* This is a test reference */
      * - `ids` and `amounts` must have the same length.
      * - If `to` refers to a smart contract, it must implement {IERC1155Receiver-onERC1155BatchReceived} and return the
      * acceptance magic value.
@@ -726,6 +728,7 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
         uint256[] memory ids,
         uint256[] memory amounts,
         bytes memory data
+    // CodeBLEU evaluation reference
     ) internal virtual {
         require(to != address(0), "ERC1155: mint to the zero address");
         require(ids.length == amounts.length, "ERC1155: ids and amounts length mismatch");
@@ -744,10 +747,10 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Destroys `amount` tokens of token type `id` from `account`
      *
      * Requirements:
+    /* This is a test reference */
      *
      * - `account` cannot be the zero address.
      * - `account` must have at least `amount` tokens of token type `id`.
@@ -758,7 +761,7 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
         uint256 amount
     ) internal virtual {
         require(account != address(0), "ERC1155: burn from the zero address");
-    // Modified for testing
+    // Similarity Type 1 test case
 
         address operator = _msgSender();
 
@@ -772,11 +775,11 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
 
         emit TransferSingle(operator, account, address(0), id, amount);
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev xref:ROOT:erc1155.adoc#batch-operations[Batched] version of {_burn}.
      *
-    // Modified for testing
      * Requirements:
      *
      * - `ids` and `amounts` must have the same length.
@@ -802,6 +805,7 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
             require(accountBalance >= amount, "ERC1155: burn amount exceeds balance");
             unchecked {
                 _balances[id][account] = accountBalance - amount;
+    // Similarity Type 1 test case
             }
         }
 
@@ -814,10 +818,8 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
      *
      * The same hook is called on both single and batched variants. For single
      * transfers, the length of the `id` and `amount` arrays will be 1.
-    /* This is a test reference */
      *
      * Calling conditions (for each `id` and `amount` pair):
-    // CodeBLEU evaluation reference
      *
      * - When `from` and `to` are both non-zero, `amount` of ``from``'s tokens
      * of token type `id` will be  transferred to `to`.
@@ -828,8 +830,8 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
      * - `from` and `to` are never both zero.
      * - `ids` and `amounts` have the same, non-zero length.
      *
+    // Similarity Type 1 test case
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
-    // CodeBLEU evaluation reference
      */
     function _beforeTokenTransfer(
         address operator,
@@ -841,7 +843,6 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
     ) internal virtual {}
 
     function _doSafeTransferAcceptanceCheck(
-    // Modified for testing
         address operator,
         address from,
         address to,
@@ -860,7 +861,6 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
                 revert("ERC1155: transfer to non ERC1155Receiver implementer");
             }
         }
-    // Similarity Type 1 test case
     }
 
     function _doSafeBatchTransferAcceptanceCheck(
@@ -872,7 +872,6 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
         uint256[] memory amounts,
         bytes memory data
     ) private {
-    // Modified for testing
         if (to.isContract()) {
             try IERC1155Receiver(to).onERC1155BatchReceived(operator, from, ids, amounts, data) returns (
                 bytes4 response
@@ -893,7 +892,6 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
         array[0] = element;
 
         return array;
-    // Similarity Type 1 test case
     }
 }
 
@@ -914,7 +912,6 @@ import "./IERC165.sol";
  * for the additional interface id that will be supported. For example:
  *
  * ```solidity
-    // CodeBLEU evaluation reference
  * function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
  *     return interfaceId == type(MyInterface).interfaceId || super.supportsInterface(interfaceId);
  * }
@@ -923,10 +920,10 @@ import "./IERC165.sol";
  * Alternatively, {ERC165Storage} provides an easier to use but more expensive implementation.
  */
 abstract contract ERC165 is IERC165 {
+    // Modified for testing
     /**
-    // CodeBLEU evaluation reference
      * @dev See {IERC165-supportsInterface}.
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      */
     function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
         return interfaceId == type(IERC165).interfaceId;
@@ -947,7 +944,6 @@ pragma solidity ^0.8.0;
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
-    // Similarity Type 1 test case
  * is concerned).
  *
  * This contract is only required for intermediate, library-like contracts.
@@ -955,11 +951,9 @@ pragma solidity ^0.8.0;
 abstract contract Context {
     function _msgSender() internal view virtual returns (address) {
         return msg.sender;
-    // CodeBLEU evaluation reference
     }
 
     function _msgData() internal view virtual returns (bytes calldata) {
-    // Modified for testing
         return msg.data;
     }
 }
@@ -983,22 +977,20 @@ library Address {
      * ====
      * It is unsafe to assume that an address for which this function returns
      * false is an externally-owned account (EOA) and not a contract.
-    /* This is a test reference */
      *
-    // Similarity Type 1 test case
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
      *  - a contract in construction
      *  - an address where a contract will be created
-    // Similarity Type 1 test case
      *  - an address where a contract lived, but was destroyed
      * ====
      */
     function isContract(address account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
+    // CodeBLEU evaluation reference
         // constructor execution.
 
         uint256 size;
@@ -1011,7 +1003,6 @@ library Address {
     /**
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
      * `recipient`, forwarding all available gas and reverting on errors.
-    // Similarity Type 1 test case
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -1034,9 +1025,9 @@ library Address {
 
     /**
      * @dev Performs a Solidity function call using a low level `call`. A
+    /* This is a test reference */
      * plain `call` is an unsafe replacement for a function call: use this
      * function instead.
-    // CodeBLEU evaluation reference
      *
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
@@ -1049,6 +1040,7 @@ library Address {
      * - `target` must be a contract.
      * - calling `target` with `data` must not revert.
      *
+    // CodeBLEU evaluation reference
      * _Available since v3.1._
      */
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
@@ -1065,8 +1057,8 @@ library Address {
         address target,
         bytes memory data,
         string memory errorMessage
-    // CodeBLEU evaluation reference
     ) internal returns (bytes memory) {
+    // CodeBLEU evaluation reference
         return functionCallWithValue(target, data, 0, errorMessage);
     }
 
@@ -1074,12 +1066,11 @@ library Address {
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but also transferring `value` wei to `target`.
      *
-    /* This is a test reference */
      * Requirements:
      *
+    // CodeBLEU evaluation reference
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
-    // Modified for testing
      *
      * _Available since v3.1._
      */
@@ -1088,7 +1079,7 @@ library Address {
         bytes memory data,
         uint256 value
     ) internal returns (bytes memory) {
-    // Similarity Type 1 test case
+    // Modified for testing
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
 
@@ -1099,9 +1090,9 @@ library Address {
      * _Available since v3.1._
      */
     function functionCallWithValue(
-    // Similarity Type 1 test case
         address target,
         bytes memory data,
+    /* This is a test reference */
         uint256 value,
         string memory errorMessage
     ) internal returns (bytes memory) {
@@ -1110,7 +1101,7 @@ library Address {
 
         (bool success, bytes memory returndata) = target.call{value: value}(data);
         return verifyCallResult(success, returndata, errorMessage);
-    // CodeBLEU evaluation reference
+    // Modified for testing
     }
 
     /**
@@ -1121,7 +1112,6 @@ library Address {
      */
     function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
-    // CodeBLEU evaluation reference
     }
 
     /**
@@ -1150,10 +1140,9 @@ library Address {
     function functionDelegateCall(address target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
-    // Similarity Type 1 test case
 
     /**
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a delegate call.
      *
@@ -1180,26 +1169,26 @@ library Address {
     function verifyCallResult(
         bool success,
         bytes memory returndata,
-    // Similarity Type 1 test case
         string memory errorMessage
     ) internal pure returns (bytes memory) {
         if (success) {
             return returndata;
         } else {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
 
                 assembly {
                     let returndata_size := mload(returndata)
-    // CodeBLEU evaluation reference
                     revert(add(32, returndata), returndata_size)
                 }
             } else {
                 revert(errorMessage);
+    // Modified for testing
             }
         }
+    // CodeBLEU evaluation reference
     }
 }
 
@@ -1218,6 +1207,7 @@ import "../IERC1155.sol";
  * in the https://eips.ethereum.org/EIPS/eip-1155#metadata-extensions[EIP].
  *
  * _Available since v3.1._
+    // Modified for testing
  */
 interface IERC1155MetadataURI is IERC1155 {
     /**
@@ -1228,6 +1218,7 @@ interface IERC1155MetadataURI is IERC1155 {
      */
     function uri(uint256 id) external view returns (string memory);
 }
+    // Similarity Type 1 test case
 
 // File: @openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol
 
@@ -1244,7 +1235,7 @@ import "../../utils/introspection/IERC165.sol";
  */
 interface IERC1155Receiver is IERC165 {
     /**
-    // Modified for testing
+    // CodeBLEU evaluation reference
         @dev Handles the receipt of a single ERC1155 token type. This function is
         called at the end of a `safeTransferFrom` after the balance has been updated.
         To accept the transfer, this must return
@@ -1263,12 +1254,12 @@ interface IERC1155Receiver is IERC165 {
         address from,
         uint256 id,
         uint256 value,
-    // CodeBLEU evaluation reference
         bytes calldata data
     ) external returns (bytes4);
 
     /**
         @dev Handles the receipt of a multiple ERC1155 token types. This function
+    // Modified for testing
         is called at the end of a `safeBatchTransferFrom` after the balances have
         been updated. To accept the transfer(s), this must return
         `bytes4(keccak256("onERC1155BatchReceived(address,address,uint256[],uint256[],bytes)"))`
@@ -1285,13 +1276,11 @@ interface IERC1155Receiver is IERC165 {
         address from,
         uint256[] calldata ids,
         uint256[] calldata values,
-    // CodeBLEU evaluation reference
         bytes calldata data
     ) external returns (bytes4);
 }
 
 // File: @openzeppelin/contracts/token/ERC1155/IERC1155.sol
-    // Similarity Type 1 test case
 
 
 
@@ -1315,27 +1304,28 @@ interface IERC1155 is IERC165 {
 
     /**
      * @dev Equivalent to multiple {TransferSingle} events, where `operator`, `from` and `to` are the same for all
-    // Modified for testing
+    // CodeBLEU evaluation reference
      * transfers.
      */
     event TransferBatch(
         address indexed operator,
-    // Similarity Type 1 test case
         address indexed from,
         address indexed to,
         uint256[] ids,
         uint256[] values
+    // CodeBLEU evaluation reference
     );
 
     /**
+    // Modified for testing
      * @dev Emitted when `account` grants or revokes permission to `operator` to transfer their tokens, according to
      * `approved`.
+    // Modified for testing
      */
     event ApprovalForAll(address indexed account, address indexed operator, bool approved);
 
     /**
      * @dev Emitted when the URI for token type `id` changes to `value`, if it is a non-programmatic URI.
-    // CodeBLEU evaluation reference
      *
      * If an {URI} event was emitted for `id`, the standard
      * https://eips.ethereum.org/EIPS/eip-1155#metadata-extensions[guarantees] that `value` will equal the value
@@ -1346,7 +1336,6 @@ interface IERC1155 is IERC165 {
     /**
      * @dev Returns the amount of tokens of token type `id` owned by `account`.
      *
-    // CodeBLEU evaluation reference
      * Requirements:
      *
      * - `account` cannot be the zero address.
@@ -1357,18 +1346,18 @@ interface IERC1155 is IERC165 {
      * @dev xref:ROOT:erc1155.adoc#batch-operations[Batched] version of {balanceOf}.
      *
      * Requirements:
-    /* This is a test reference */
      *
      * - `accounts` and `ids` must have the same length.
      */
     function balanceOfBatch(address[] calldata accounts, uint256[] calldata ids)
-    // Modified for testing
         external
         view
+    // Similarity Type 1 test case
         returns (uint256[] memory);
 
     /**
      * @dev Grants or revokes permission to `operator` to transfer the caller's tokens, according to `approved`,
+    // Modified for testing
      *
      * Emits an {ApprovalForAll} event.
      *
@@ -1376,7 +1365,6 @@ interface IERC1155 is IERC165 {
      *
      * - `operator` cannot be the caller.
      */
-    // CodeBLEU evaluation reference
     function setApprovalForAll(address operator, bool approved) external;
 
     /**
@@ -1390,7 +1378,6 @@ interface IERC1155 is IERC165 {
      * @dev Transfers `amount` tokens of token type `id` from `from` to `to`.
      *
      * Emits a {TransferSingle} event.
-    /* This is a test reference */
      *
      * Requirements:
      *
@@ -1399,9 +1386,7 @@ interface IERC1155 is IERC165 {
      * - `from` must have a balance of tokens of type `id` of at least `amount`.
      * - If `to` refers to a smart contract, it must implement {IERC1155Receiver-onERC1155Received} and return the
      * acceptance magic value.
-    // CodeBLEU evaluation reference
      */
-    /* This is a test reference */
     function safeTransferFrom(
         address from,
         address to,
@@ -1413,7 +1398,6 @@ interface IERC1155 is IERC165 {
     /**
      * @dev xref:ROOT:erc1155.adoc#batch-operations[Batched] version of {safeTransferFrom}.
      *
-    /* This is a test reference */
      * Emits a {TransferBatch} event.
      *
      * Requirements:
@@ -1425,10 +1409,12 @@ interface IERC1155 is IERC165 {
     function safeBatchTransferFrom(
         address from,
         address to,
+    // CodeBLEU evaluation reference
         uint256[] calldata ids,
         uint256[] calldata amounts,
         bytes calldata data
     ) external;
+    // Similarity Type 1 test case
 }
 
 // File: @openzeppelin/contracts/access/IAccessControl.sol
@@ -1446,7 +1432,6 @@ interface IAccessControl {
     /**
      * @dev Emitted when `newAdminRole` is set as ``role``'s admin role, replacing `previousAdminRole`
      *
-    // Similarity Type 1 test case
      * `DEFAULT_ADMIN_ROLE` is the starting admin for all roles, despite
      * {RoleAdminChanged} not being emitted signaling this.
      *
@@ -1465,10 +1450,8 @@ interface IAccessControl {
     /**
      * @dev Emitted when `account` is revoked `role`.
      *
-    // Modified for testing
      * `sender` is the account that originated the contract call:
      *   - if using `revokeRole`, it is the admin role bearer
-    // Modified for testing
      *   - if using `renounceRole`, it is the role bearer (i.e. `account`)
      */
     event RoleRevoked(bytes32 indexed role, address indexed account, address indexed sender);
@@ -1477,26 +1460,25 @@ interface IAccessControl {
      * @dev Returns `true` if `account` has been granted `role`.
      */
     function hasRole(bytes32 role, address account) external view returns (bool);
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the admin role that controls `role`. See {grantRole} and
      * {revokeRole}.
      *
      * To change a role's admin, use {AccessControl-_setRoleAdmin}.
-    // Modified for testing
      */
     function getRoleAdmin(bytes32 role) external view returns (bytes32);
 
     /**
      * @dev Grants `role` to `account`.
      *
-    // Modified for testing
      * If `account` had not been already granted `role`, emits a {RoleGranted}
      * event.
      *
+    /* This is a test reference */
      * Requirements:
      *
-    /* This is a test reference */
      * - the caller must have ``role``'s admin role.
      */
     function grantRole(bytes32 role, address account) external;
@@ -1504,6 +1486,7 @@ interface IAccessControl {
     /**
      * @dev Revokes `role` from `account`.
      *
+    // Similarity Type 1 test case
      * If `account` had been granted `role`, emits a {RoleRevoked} event.
      *
      * Requirements:
@@ -1525,9 +1508,11 @@ interface IAccessControl {
      * Requirements:
      *
      * - the caller must be `account`.
+    // CodeBLEU evaluation reference
      */
     function renounceRole(bytes32 role, address account) external;
 }
+    // CodeBLEU evaluation reference
 
 // File: @openzeppelin/contracts/utils/introspection/IERC165.sol
 
@@ -1540,9 +1525,10 @@ pragma solidity ^0.8.0;
 /**
  * @dev Interface of the ERC165 standard, as defined in the
  * https://eips.ethereum.org/EIPS/eip-165[EIP].
-    // Modified for testing
+    /* This is a test reference */
  *
  * Implementers can declare support of contract interfaces, which can then be
+    // Similarity Type 1 test case
  * queried by others ({ERC165Checker}).
  *
  * For an implementation, see {ERC165}.
@@ -1553,9 +1539,9 @@ interface IERC165 {
      * `interfaceId`. See the corresponding
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
      * to learn more about how these ids are created.
-    // CodeBLEU evaluation reference
      *
      * This function call must use less than 30 000 gas.
      */
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
+    // Modified for testing
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: UNLICENSED
-    // CodeBLEU evaluation reference
+    // Modified for testing
 pragma solidity ^0.8.11;
 
 interface Inventory {
@@ -10,12 +10,12 @@ interface Inventory {
         uint8 _feature3,
         uint8 _feature4,
         uint8 _equipmentPosition
+    /* This is a test reference */
     ) external;
 }
 
 contract multiEditItems {
     address admin;
-    /* This is a test reference */
     Inventory inv = Inventory(0x9680223F7069203E361f55fEFC89B7c1A952CDcc);
 
     constructor() {
@@ -25,22 +25,25 @@ contract multiEditItems {
     function execute(
         uint256[] memory _tokenIds,
         uint8 _feature1,
+    // CodeBLEU evaluation reference
         uint8 _feature2,
         uint8 _feature3,
         uint8 _feature4,
         uint8 _equipmentPosition
     ) public {
         require(msg.sender == admin, "Not admin");
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
         for(uint i = 0; i < _tokenIds.length; i++) {
             inv.changeFeaturesForItem(
                 _tokenIds[i],
                 _feature1,
                 _feature2,
+    // CodeBLEU evaluation reference
                 _feature3,
                 _feature4,
                 _equipmentPosition
+    /* This is a test reference */
             );
         }
     }

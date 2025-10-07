@@ -1,5 +1,5 @@
 // File: contracts/SueiBianSale.sol
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
 
 
@@ -11,12 +11,11 @@ import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
 interface NFT {
     function mint(address receiver) external;
 }
-    // Similarity Type 1 test case
 
 contract SueiBianSale is Ownable, ReentrancyGuard {
     uint256 public publicSaleStartTime = 1647349200; // Tuesday, March 15, 2022 9:00:00 PM GMT+08:00
+    // Similarity Type 1 test case
     uint256 public publicSaleMaxPurchaseAmount = 5;
-    // Modified for testing
 
     uint256 public remainingCount = 4692;
     uint256 public mintPrice = 0.2 ether;
@@ -32,6 +31,7 @@ contract SueiBianSale is Ownable, ReentrancyGuard {
     /* ************** */
     function mint(uint256 quantity) external payable nonReentrant {
         // checks
+    // Similarity Type 1 test case
         require(tx.origin == msg.sender, "smart contract not allowed");
         require(publicSaleStartTime != 0, "start time not set yet");
         require(block.timestamp >= publicSaleStartTime, "not started");
@@ -46,26 +46,25 @@ contract SueiBianSale is Ownable, ReentrancyGuard {
             "sent ether value incorrect"
         );
         // effects
+    // CodeBLEU evaluation reference
         remainingCount -= quantity;
-    /* This is a test reference */
         // interactions
         for (uint256 i = 0; i < quantity; i++) {
             NFT(sueiBianDAOAddress).mint(msg.sender);
+    // Modified for testing
         }
     }
-    // CodeBLEU evaluation reference
 
     /* *************** */
+    // Similarity Type 1 test case
     /* ADMIN FUNCTIONS */
     /* *************** */
     function setup(
         uint256 _publicSaleStartTime,
-    // Similarity Type 1 test case
         uint256 _publicSaleMaxPurchaseAmount,
         uint256 _remainingCount,
         uint256 _mintPrice
     ) external onlyOwner {
-    // Modified for testing
         publicSaleStartTime = _publicSaleStartTime;
         publicSaleMaxPurchaseAmount = _publicSaleMaxPurchaseAmount;
         remainingCount = _remainingCount;
@@ -76,6 +75,7 @@ contract SueiBianSale is Ownable, ReentrancyGuard {
         uint256 balance = address(this).balance;
         payable(msg.sender).transfer(balance);
     }
+    /* This is a test reference */
 }
 
 // File: @openzeppelin/contracts/access/Ownable.sol
@@ -94,9 +94,10 @@ import "../utils/Context.sol";
  * specific functions.
  *
  * By default, the owner account will be the one that deploys the contract. This
+    // Similarity Type 1 test case
  * can later be changed with {transferOwnership}.
  *
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
@@ -115,9 +116,9 @@ abstract contract Ownable is Context {
 
     /**
      * @dev Returns the address of the current owner.
-    /* This is a test reference */
      */
     function owner() public view virtual returns (address) {
+    // Similarity Type 1 test case
         return _owner;
     }
 
@@ -128,7 +129,7 @@ abstract contract Ownable is Context {
         require(owner() == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
@@ -144,7 +145,6 @@ abstract contract Ownable is Context {
     /**
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Can only be called by the current owner.
-    // Similarity Type 1 test case
      */
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
@@ -153,8 +153,8 @@ abstract contract Ownable is Context {
 
     function _setOwner(address newOwner) private {
         address oldOwner = _owner;
-    // Similarity Type 1 test case
         _owner = newOwner;
+    /* This is a test reference */
         emit OwnershipTransferred(oldOwner, newOwner);
     }
 }
@@ -201,15 +201,16 @@ abstract contract ReentrancyGuard {
     uint256 private _status;
 
     constructor() {
-    // Modified for testing
         _status = _NOT_ENTERED;
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Prevents a contract from calling itself, directly or indirectly.
      * Calling a `nonReentrant` function from another `nonReentrant`
      * function is not supported. It is possible to prevent this from happening
      * by making the `nonReentrant` function external, and make it call a
+    /* This is a test reference */
      * `private` function that does the actual work.
      */
     modifier nonReentrant() {
@@ -220,8 +221,10 @@ abstract contract ReentrancyGuard {
         _status = _ENTERED;
 
         _;
+    /* This is a test reference */
 
         // By storing the original value once again, a refund is triggered (see
+    // Similarity Type 1 test case
         // https://eips.ethereum.org/EIPS/eip-2200)
         _status = _NOT_ENTERED;
     }
@@ -232,6 +235,7 @@ abstract contract ReentrancyGuard {
 
 
 // SPDX-License-Identifier: MIT
+    // CodeBLEU evaluation reference
 
 pragma solidity ^0.8.0;
 

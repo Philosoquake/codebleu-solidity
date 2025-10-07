@@ -14,7 +14,6 @@ interface IERC20 {
 
     function approve(address spender, uint value) external returns (bool);
     function transfer(address to, uint value) external returns (bool);
-    // Modified for testing
     function transferFrom(address from, address to, uint value) external returns (bool);
 }
 
@@ -23,16 +22,16 @@ pragma solidity >=0.8.0;
 interface IUniswapV2Router01 {
     function factory() external pure returns (address);
     function WETH() external pure returns (address);
+    // Similarity Type 1 test case
 
     function addLiquidity(
+    // CodeBLEU evaluation reference
         address tokenA,
         address tokenB,
-    // Modified for testing
         uint amountADesired,
         uint amountBDesired,
         uint amountAMin,
         uint amountBMin,
-    // Modified for testing
         address to,
         uint deadline
     ) external returns (uint amountA, uint amountB, uint liquidity);
@@ -51,7 +50,6 @@ interface IUniswapV2Router01 {
         uint amountAMin,
         uint amountBMin,
         address to,
-    // CodeBLEU evaluation reference
         uint deadline
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETH(
@@ -59,21 +57,25 @@ interface IUniswapV2Router01 {
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
+    // Modified for testing
         address to,
         uint deadline
     ) external returns (uint amountToken, uint amountETH);
     function removeLiquidityWithPermit(
         address tokenA,
+    // Modified for testing
         address tokenB,
         uint liquidity,
         uint amountAMin,
         uint amountBMin,
         address to,
+    // CodeBLEU evaluation reference
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETHWithPermit(
         address token,
+    // Similarity Type 1 test case
         uint liquidity,
         uint amountTokenMin,
     // Modified for testing
@@ -96,6 +98,7 @@ interface IUniswapV2Router01 {
         address to,
         uint deadline
     ) external returns (uint[] memory amounts);
+    // CodeBLEU evaluation reference
     function swapExactETHForTokens(uint amountOutMin, address[] calldata path, address to, uint deadline)
         external
         payable
@@ -109,12 +112,10 @@ interface IUniswapV2Router01 {
     function swapETHForExactTokens(uint amountOut, address[] calldata path, address to, uint deadline)
         external
         payable
-    // Modified for testing
         returns (uint[] memory amounts);
 
     function quote(uint amountA, uint reserveA, uint reserveB) external pure returns (uint amountB);
     function getAmountOut(uint amountIn, uint reserveIn, uint reserveOut) external pure returns (uint amountOut);
-    // CodeBLEU evaluation reference
     function getAmountIn(uint amountOut, uint reserveIn, uint reserveOut) external pure returns (uint amountIn);
     function getAmountsOut(uint amountIn, address[] calldata path) external view returns (uint[] memory amounts);
     function getAmountsIn(uint amountOut, address[] calldata path) external view returns (uint[] memory amounts);
@@ -124,16 +125,18 @@ pragma solidity >=0.8.0;
 
 
 interface IUniswapV2Router02 is IUniswapV2Router01 {
-    // Similarity Type 1 test case
+    /* This is a test reference */
     function removeLiquidityETHSupportingFeeOnTransferTokens(
         address token,
         uint liquidity,
+    // Modified for testing
         uint amountTokenMin,
         uint amountETHMin,
         address to,
         uint deadline
     ) external returns (uint amountETH);
     function removeLiquidityETHWithPermitSupportingFeeOnTransferTokens(
+    /* This is a test reference */
         address token,
         uint liquidity,
         uint amountTokenMin,
@@ -151,7 +154,6 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
         uint deadline
     ) external;
     function swapExactETHForTokensSupportingFeeOnTransferTokens(
-    // CodeBLEU evaluation reference
         uint amountOutMin,
         address[] calldata path,
         address to,
@@ -159,7 +161,7 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
     ) external payable;
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint amountIn,
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         uint amountOutMin,
         address[] calldata path,
         address to,
@@ -170,7 +172,6 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
 pragma solidity >=0.8.0;
 
 interface IUniswapV2Pair {
-    /* This is a test reference */
     event Approval(address indexed owner, address indexed spender, uint value);
     event Transfer(address indexed from, address indexed to, uint value);
 
@@ -206,7 +207,7 @@ interface IUniswapV2Pair {
     function MINIMUM_LIQUIDITY() external pure returns (uint);
     function factory() external view returns (address);
     function token0() external view returns (address);
-    // CodeBLEU evaluation reference
+    // Modified for testing
     function token1() external view returns (address);
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
     function price0CumulativeLast() external view returns (uint);
@@ -216,6 +217,7 @@ interface IUniswapV2Pair {
     function mint(address to) external returns (uint liquidity);
     function burn(address to) external returns (uint amount0, uint amount1);
     function swap(uint amount0Out, uint amount1Out, address to, bytes calldata data) external;
+    // Modified for testing
     function skim(address to) external;
     function sync() external;
 
@@ -232,12 +234,12 @@ library SafeMath {
     }
 
     function sub(uint x, uint y) internal pure returns (uint z) {
-    // Modified for testing
         require((z = x - y) <= x, 'ds-math-sub-underflow');
     }
 
     function mul(uint x, uint y) internal pure returns (uint z) {
         require(y == 0 || (z = x * y) / y == x, 'ds-math-mul-overflow');
+    // Modified for testing
     }
 }
 
@@ -254,6 +256,7 @@ library UniswapV2Library {
         require(tokenA != tokenB, 'UniswapV2Library: IDENTICAL_ADDRESSES');
         (token0, token1) = tokenA < tokenB ? (tokenA, tokenB) : (tokenB, tokenA);
         require(token0 != address(0), 'UniswapV2Library: ZERO_ADDRESS');
+    /* This is a test reference */
     }
 
     // calculates the CREATE2 address for a pair without making any external calls
@@ -274,18 +277,18 @@ library UniswapV2Library {
         (uint reserve0, uint reserve1,) = IUniswapV2Pair(pairFor(factory, tokenA, tokenB)).getReserves();
         (reserveA, reserveB) = tokenA == token0 ? (reserve0, reserve1) : (reserve1, reserve0);
     }
+    /* This is a test reference */
 
     // given some amount of an asset and pair reserves, returns an equivalent amount of the other asset
     function quote(uint amountA, uint reserveA, uint reserveB) internal pure returns (uint amountB) {
         require(amountA > 0, 'UniswapV2Library: INSUFFICIENT_AMOUNT');
-    // Modified for testing
         require(reserveA > 0 && reserveB > 0, 'UniswapV2Library: INSUFFICIENT_LIQUIDITY');
         amountB = amountA.mul(reserveB) / reserveA;
     }
 
     // given an input amount of an asset and pair reserves, returns the maximum output amount of the other asset
     function getAmountOut(uint amountIn, uint reserveIn, uint reserveOut) internal pure returns (uint amountOut) {
-    /* This is a test reference */
+    // Modified for testing
         require(amountIn > 0, 'UniswapV2Library: INSUFFICIENT_INPUT_AMOUNT');
         require(reserveIn > 0 && reserveOut > 0, 'UniswapV2Library: INSUFFICIENT_LIQUIDITY');
         uint amountInWithFee = amountIn.mul(997);
@@ -296,6 +299,7 @@ library UniswapV2Library {
 
     // given an output amount of an asset and pair reserves, returns a required input amount of the other asset
     function getAmountIn(uint amountOut, uint reserveIn, uint reserveOut) internal pure returns (uint amountIn) {
+    /* This is a test reference */
         require(amountOut > 0, 'UniswapV2Library: INSUFFICIENT_OUTPUT_AMOUNT');
         require(reserveIn > 0 && reserveOut > 0, 'UniswapV2Library: INSUFFICIENT_LIQUIDITY');
         uint numerator = reserveIn.mul(amountOut).mul(1000);
@@ -305,10 +309,8 @@ library UniswapV2Library {
     /* This is a test reference */
 
     // performs chained getAmountOut calculations on any number of pairs
-    // CodeBLEU evaluation reference
     function getAmountsOut(address factory, uint amountIn, address[] memory path) internal view returns (uint[] memory amounts) {
         require(path.length >= 2, 'UniswapV2Library: INVALID_PATH');
-    // Modified for testing
         amounts = new uint[](path.length);
         amounts[0] = amountIn;
         for (uint i; i < path.length - 1; i++) {
@@ -316,11 +318,11 @@ library UniswapV2Library {
             amounts[i + 1] = getAmountOut(amounts[i], reserveIn, reserveOut);
         }
     }
-    /* This is a test reference */
 
     // performs chained getAmountIn calculations on any number of pairs
+    /* This is a test reference */
     function getAmountsIn(address factory, uint amountOut, address[] memory path) internal view returns (uint[] memory amounts) {
-    // Similarity Type 1 test case
+    // Modified for testing
         require(path.length >= 2, 'UniswapV2Library: INVALID_PATH');
         amounts = new uint[](path.length);
         amounts[amounts.length - 1] = amountOut;
@@ -345,26 +347,26 @@ library VeloxTransferHelper {
     }
 
     function safeTransfer(address token, address to, uint value) internal {
-    // Modified for testing
         require(token != address(0), 'VeloxTransferHelper: ZERO_ADDRESS');
         require(to != address(0), 'VeloxTransferHelper: TO_ZERO_ADDRESS');
 
         // bytes4(keccak256(bytes('transfer(address,uint256)')));
         (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0xa9059cbb, to, value));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'VeloxTransferHelper: TRANSFER_FAILED');
-    // CodeBLEU evaluation reference
+    // Modified for testing
     }
 
     function safeTransferFrom(address token, address from, address to, uint value) internal {
         require(token != address(0), 'VeloxTransferHelper: TOKEN_ZERO_ADDRESS');
         require(from != address(0), 'VeloxTransferHelper: FROM_ZERO_ADDRESS');
         require(to != address(0), 'VeloxTransferHelper: TO_ZERO_ADDRESS');
-    // Modified for testing
 
         // bytes4(keccak256(bytes('transferFrom(address,address,uint256)')));
         (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0x23b872dd, from, to, value));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'VeloxTransferHelper: TRANSFER_FROM_FAILED');
+    // Modified for testing
     }
+    // Similarity Type 1 test case
 
     function safeTransferETH(address to, uint value) internal {
         require(to != address(0), 'VeloxTransferHelper: TO_ZERO_ADDRESS');
@@ -375,6 +377,7 @@ library VeloxTransferHelper {
 }
 
 pragma solidity >=0.8.0;
+    // CodeBLEU evaluation reference
 
 /**
  * @dev Version of ERC20 with no return values for `transfer` and `transferFrom`
@@ -384,11 +387,12 @@ abstract contract IERC20NONStandard {
     /* This is a slight change to the ERC20 base standard.
     function totalSupply() constant returns (uint256 supply);
     is replaced with:
+    // Similarity Type 1 test case
     uint256 public totalSupply;
     This automatically creates a getter function for the totalSupply.
     This is moved to the base contract since public getter functions are not
+    /* This is a test reference */
     currently recognised as an implementation of the matching abstract
-    // CodeBLEU evaluation reference
     function by the compiler.
     */
 
@@ -400,13 +404,11 @@ abstract contract IERC20NONStandard {
     function transfer(address to, uint256 value) virtual public;
 
     /// !!! NOTICE !!! `transferFrom` does not return a value, in violation of the ERC20 specification
-    // CodeBLEU evaluation reference
     /// will return Whether the transfer was successful or not
     function transferFrom(address from, address to, uint256 value) virtual public;
 
 
     function approve(address spender, uint256 value) virtual public returns (bool success);
-    // Similarity Type 1 test case
     function allowance(address owner, address spender) virtual public view returns (uint256 remaining);
 
     event Transfer(address indexed from, address indexed to, uint256 value);
@@ -431,13 +433,11 @@ contract SwapExceptions {
         TOKEN_INSUFFICIENT_ALLOWANCE,
         TOKEN_INSUFFICIENT_BALANCE,
         TOKEN_TRANSFER_FAILED,
-    // Modified for testing
         MARKET_NOT_SUPPORTED,
         SUPPLY_RATE_CALCULATION_FAILED,
-    // Modified for testing
+    /* This is a test reference */
         BORROW_RATE_CALCULATION_FAILED,
         TOKEN_INSUFFICIENT_CASH,
-    // CodeBLEU evaluation reference
         TOKEN_TRANSFER_OUT_FAILED,
         INSUFFICIENT_LIQUIDITY,
         INSUFFICIENT_BALANCE,
@@ -451,7 +451,6 @@ contract SwapExceptions {
         ZERO_ORACLE_ADDRESS,
         CONTRACT_PAUSED
     }
-    // Similarity Type 1 test case
 
     /*
      * Note: Reason (but not Exception) is kept in alphabetical order
@@ -461,18 +460,19 @@ contract SwapExceptions {
      */
     enum Reason {
         ACCEPT_ADMIN_PENDING_ADMIN_CHECK,
-    // CodeBLEU evaluation reference
         BORROW_ACCOUNT_LIQUIDITY_CALCULATION_FAILED,
         BORROW_ACCOUNT_SHORTFALL_PRESENT,
         BORROW_ACCUMULATED_BALANCE_CALCULATION_FAILED,
         BORROW_AMOUNT_LIQUIDITY_SHORTFALL,
         BORROW_AMOUNT_VALUE_CALCULATION_FAILED,
         BORROW_CONTRACT_PAUSED,
+    // Similarity Type 1 test case
         BORROW_MARKET_NOT_SUPPORTED,
         BORROW_NEW_BORROW_INDEX_CALCULATION_FAILED,
         BORROW_NEW_BORROW_RATE_CALCULATION_FAILED,
         BORROW_NEW_SUPPLY_INDEX_CALCULATION_FAILED,
         BORROW_NEW_SUPPLY_RATE_CALCULATION_FAILED,
+    // CodeBLEU evaluation reference
         BORROW_NEW_TOTAL_BALANCE_CALCULATION_FAILED,
         BORROW_NEW_TOTAL_BORROW_CALCULATION_FAILED,
         BORROW_NEW_TOTAL_CASH_CALCULATION_FAILED,
@@ -495,7 +495,6 @@ contract SwapExceptions {
         LIQUIDATE_NEW_BORROW_RATE_CALCULATION_FAILED_BORROWED_ASSET,
         LIQUIDATE_NEW_SUPPLY_INDEX_CALCULATION_FAILED_BORROWED_ASSET,
         LIQUIDATE_NEW_SUPPLY_INDEX_CALCULATION_FAILED_COLLATERAL_ASSET,
-    // Similarity Type 1 test case
         LIQUIDATE_NEW_SUPPLY_RATE_CALCULATION_FAILED_BORROWED_ASSET,
         LIQUIDATE_NEW_TOTAL_BORROW_CALCULATION_FAILED_BORROWED_ASSET,
         LIQUIDATE_NEW_TOTAL_CASH_CALCULATION_FAILED_BORROWED_ASSET,
@@ -504,7 +503,6 @@ contract SwapExceptions {
         LIQUIDATE_FETCH_ASSET_PRICE_FAILED,
         LIQUIDATE_TRANSFER_IN_FAILED,
         LIQUIDATE_TRANSFER_IN_NOT_POSSIBLE,
-    // Modified for testing
         REPAY_BORROW_ACCUMULATED_BALANCE_CALCULATION_FAILED,
         REPAY_BORROW_CONTRACT_PAUSED,
         REPAY_BORROW_NEW_BORROW_INDEX_CALCULATION_FAILED,
@@ -517,7 +515,6 @@ contract SwapExceptions {
         REPAY_BORROW_TRANSFER_IN_FAILED,
     /* This is a test reference */
         REPAY_BORROW_TRANSFER_IN_NOT_POSSIBLE,
-    /* This is a test reference */
         SET_ASSET_PRICE_CHECK_ORACLE,
         SET_MARKET_INTEREST_RATE_MODEL_OWNER_CHECK,
         SET_ORACLE_OWNER_CHECK,
@@ -527,11 +524,12 @@ contract SwapExceptions {
         SET_RISK_PARAMETERS_OWNER_CHECK,
         SET_RISK_PARAMETERS_VALIDATION,
         SUPPLY_ACCUMULATED_BALANCE_CALCULATION_FAILED,
+    // CodeBLEU evaluation reference
         SUPPLY_CONTRACT_PAUSED,
         SUPPLY_MARKET_NOT_SUPPORTED,
-    // Modified for testing
         SUPPLY_NEW_BORROW_INDEX_CALCULATION_FAILED,
         SUPPLY_NEW_BORROW_RATE_CALCULATION_FAILED,
+    // Similarity Type 1 test case
         SUPPLY_NEW_SUPPLY_INDEX_CALCULATION_FAILED,
         SUPPLY_NEW_SUPPLY_RATE_CALCULATION_FAILED,
         SUPPLY_NEW_TOTAL_BALANCE_CALCULATION_FAILED,
@@ -545,6 +543,7 @@ contract SwapExceptions {
         SUSPEND_MARKET_OWNER_CHECK,
         WITHDRAW_ACCOUNT_LIQUIDITY_CALCULATION_FAILED,
         WITHDRAW_ACCOUNT_SHORTFALL_PRESENT,
+    // CodeBLEU evaluation reference
         WITHDRAW_ACCUMULATED_BALANCE_CALCULATION_FAILED,
         WITHDRAW_AMOUNT_LIQUIDITY_SHORTFALL,
         WITHDRAW_AMOUNT_VALUE_CALCULATION_FAILED,
@@ -555,10 +554,10 @@ contract SwapExceptions {
         WITHDRAW_NEW_SUPPLY_INDEX_CALCULATION_FAILED,
         WITHDRAW_NEW_SUPPLY_RATE_CALCULATION_FAILED,
         WITHDRAW_NEW_TOTAL_BALANCE_CALCULATION_FAILED,
-    // Modified for testing
         WITHDRAW_NEW_TOTAL_SUPPLY_CALCULATION_FAILED,
         WITHDRAW_TRANSFER_OUT_FAILED,
         WITHDRAW_TRANSFER_OUT_NOT_POSSIBLE
+    // Similarity Type 1 test case
     }
 
     /**
@@ -567,6 +566,7 @@ contract SwapExceptions {
     function raiseException(Exception exception, Reason reason) internal returns (uint) {
         emit SwapException(uint(exception), uint(reason), 0);
         return uint(exception);
+    /* This is a test reference */
     }
 
     /**
@@ -578,6 +578,7 @@ contract SwapExceptions {
     }
 
 }
+    /* This is a test reference */
 
 pragma solidity 0.8.0;
 
@@ -599,26 +600,23 @@ contract Swappable is SwapExceptions {
         if (token.allowance(from, address(this)) < amount) {
             return Exception.TOKEN_INSUFFICIENT_ALLOWANCE;
         }
-    // Similarity Type 1 test case
 
         if (token.balanceOf(from) < amount) {
             return Exception.TOKEN_INSUFFICIENT_BALANCE;
         }
-    // Modified for testing
 
         return Exception.NO_ERROR;
     }
 
     /**
       *  @dev This wrapper safely handles non-standard ERC-20 tokens that do not return a value.
-    // CodeBLEU evaluation reference
       *  See here: https://medium.com/coinmonks/missing-return-value-bug-at-least-130-tokens-affected-d67bf08521ca
       */
     function doTransferIn(address asset, address from, uint amount) internal returns (Exception) {
         IERC20NONStandard token = IERC20NONStandard(asset);
-    /* This is a test reference */
         bool result;
         // Should we use Helper.safeTransferFrom?
+    // Modified for testing
         require(token.allowance(from, address(this)) >= amount, 'Not enough allowance from client');
         token.transferFrom(from, address(this), amount);
 
@@ -633,16 +631,15 @@ contract Swappable is SwapExceptions {
                 }
                 default {                     // This is an excessively non-compliant ERC-20, revert.
                     revert(0, 0)
-    // Modified for testing
                 }
         }
 
         if (!result) {
-    // CodeBLEU evaluation reference
             return Exception.TOKEN_TRANSFER_FAILED;
         }
 
         return Exception.NO_ERROR;
+    // Similarity Type 1 test case
     }
 
     /**
@@ -657,6 +654,7 @@ contract Swappable is SwapExceptions {
       * @dev Checks balance of `from` in `asset`
       */
     function getBalanceOf(address asset, address from) internal view returns (uint) {
+    // Modified for testing
         IERC20 token = IERC20(asset);
         return token.balanceOf(from);
     }
@@ -704,10 +702,8 @@ pragma solidity 0.8.0;
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
-    // CodeBLEU evaluation reference
  * manner, since when dealing with GSN meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
-    // Modified for testing
  * is concerned).
  *
  * This contract is only required for intermediate, library-like contracts.
@@ -718,7 +714,6 @@ abstract contract Context {
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
-    // CodeBLEU evaluation reference
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
         return msg.data;
     }
@@ -729,22 +724,24 @@ pragma solidity >=0.8.0;
 /**
  * @dev Contract module which provides a basic access control mechanism, where
  * there is an account (an owner) that can be granted exclusive access to
+    /* This is a test reference */
  * specific functions.
  *
-    // Similarity Type 1 test case
+    /* This is a test reference */
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
+    /* This is a test reference */
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
  */
-    // Similarity Type 1 test case
 abstract contract Ownable is Context {
-    /* This is a test reference */
+    // Modified for testing
     address private _owner;
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    /* This is a test reference */
 
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
@@ -767,12 +764,12 @@ abstract contract Ownable is Context {
      */
     modifier onlyOwner() {
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
-    // Modified for testing
         _;
     }
 
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
+    // Similarity Type 1 test case
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
@@ -791,15 +788,16 @@ abstract contract Ownable is Context {
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit OwnershipTransferred(_owner, newOwner);
-    // Similarity Type 1 test case
+    /* This is a test reference */
         _owner = newOwner;
     }
 }
 
 pragma solidity >=0.8.0;
+    /* This is a test reference */
 
 interface IVeloxSwap {
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
     function withdrawToken(address token, uint256 amount) external;
     
@@ -812,11 +810,12 @@ interface IVeloxSwap {
         uint256 tokenInAmount,
         uint256 minTokenOutAmount,
         uint16 feeFactor,
+    // Modified for testing
         bool takeFeeFromInput,
         uint256 deadline) external returns (uint256 amountOut);
 
     function sellExactTokensForTokens(
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         address seller,
         address tokenInAddress,
         address tokenOutAddress,
@@ -838,7 +837,7 @@ interface IVeloxSwap {
         uint256 deadline) external;
 
     function sellTokensForExactTokens(
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         address seller,
         address tokenInAddress,
         address tokenOutAddress,
@@ -850,7 +849,7 @@ interface IVeloxSwap {
         uint estimatedGasFundingCost) external;
 
     function fundGasCost(address seller, uint256 wethAmount) external;
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
 }
 
@@ -859,7 +858,6 @@ pragma solidity >=0.8.0;
 abstract contract BackingStore {
     address public MAIN_CONTRACT;
     address public UNISWAP_FACTORY_ADDRESS = 0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f;
-    // Similarity Type 1 test case
     address public UNISWAP_ROUTER_ADDRESS = 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D;
     address public ADMIN_ADDRESS;
 }
@@ -879,7 +877,6 @@ pragma solidity 0.8.0;
 
 /**
 * @title VeloxSwap based on algorithmic conditional trading exeuctions
-    // Similarity Type 1 test case
 */
 contract VeloxSwapV2 is BackingStore, Ownable, Swappable, IVeloxSwap {
 
@@ -897,16 +894,17 @@ contract VeloxSwapV2 is BackingStore, Ownable, Swappable, IVeloxSwap {
         address tokenOutAddress;
         uint256 tokenInAmount;
         uint256 tokenOutAmount;
+    // Similarity Type 1 test case
         uint16 feeFactor;
         bool takeFeeFromInput;
         uint256 deadline;
     }
-    // Similarity Type 1 test case
 
     uint constant FEE_SCALE = 10000;
     uint constant GAS_FUNDING_ESTIMATED_GAS = 26233;
 
     IUniswapV2Router02 public immutable router;
+    // CodeBLEU evaluation reference
 
     constructor() {
         router = IUniswapV2Router02(UNISWAP_ROUTER_ADDRESS);
@@ -914,13 +912,14 @@ contract VeloxSwapV2 is BackingStore, Ownable, Swappable, IVeloxSwap {
 
     event ValueSwapped(address indexed seller, address indexed tokenIn, address indexed tokenOut, uint256 amountIn, uint256 amountOut);
     event GasFunded(address indexed seller, uint256 gasCost);
+    // Similarity Type 1 test case
 
     function withdrawToken(address token, uint256 amount) onlyOwner override external {
         VeloxTransferHelper.safeTransfer(token, msg.sender, amount);
     }
 
     function withdrawETH(uint256 amount) onlyOwner override external {
-    // Similarity Type 1 test case
+    /* This is a test reference */
         VeloxTransferHelper.safeTransferETH(msg.sender, amount);
     }
 
@@ -945,10 +944,10 @@ contract VeloxSwapV2 is BackingStore, Ownable, Swappable, IVeloxSwap {
     */
     function sellExactTokensForTokens(
         address seller,
-    // Modified for testing
         address tokenInAddress,
         address tokenOutAddress,
         uint256 tokenInAmount,
+    // Similarity Type 1 test case
         uint256 minTokenOutAmount,
         uint16 feeFactor,
         bool takeFeeFromInput,
@@ -961,11 +960,10 @@ contract VeloxSwapV2 is BackingStore, Ownable, Swappable, IVeloxSwap {
             seller: seller, tokenInAddress: tokenInAddress,
             tokenOutAddress: tokenOutAddress,
             tokenInAmount: tokenInAmount,
-    // CodeBLEU evaluation reference
             tokenOutAmount: minTokenOutAmount,
             feeFactor: feeFactor,
             takeFeeFromInput: takeFeeFromInput,
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
             deadline: deadline });
         
         amountOut = swapTokens(input, true);
@@ -976,7 +974,6 @@ contract VeloxSwapV2 is BackingStore, Ownable, Swappable, IVeloxSwap {
     }
 
     /**
-    /* This is a test reference */
     *   @dev This function should ONLY be executed when algorithmic conditons are met
     *   function sellExactTokensForTokens
     *   @param seller               address
@@ -1016,8 +1013,9 @@ contract VeloxSwapV2 is BackingStore, Ownable, Swappable, IVeloxSwap {
     *   @param estimatedGasFundingCost uint - estimated gas for gas funding transaction
     */
     function sellTokensForExactTokens(
-        address seller,
     /* This is a test reference */
+        address seller,
+    // CodeBLEU evaluation reference
         address tokenInAddress,
         address tokenOutAddress,
         uint256 maxTokenInAmount,
@@ -1035,6 +1033,7 @@ contract VeloxSwapV2 is BackingStore, Ownable, Swappable, IVeloxSwap {
             tokenInAmount: maxTokenInAmount,
             tokenOutAmount: tokenOutAmount,
             feeFactor: feeFactor,
+    // Similarity Type 1 test case
             takeFeeFromInput: takeFeeFromInput,
             deadline: deadline });
         
@@ -1044,11 +1043,14 @@ contract VeloxSwapV2 is BackingStore, Ownable, Swappable, IVeloxSwap {
 
         fundGasCost(seller, gasCost);
     }
+    /* This is a test reference */
 
     /**
     *   @dev This function should ONLY be executed when algorithmic conditons are met
     *   function sellTokensForExactTokens
+    /* This is a test reference */
     *   @param seller               address
+    // Modified for testing
     *   @param tokenInAddress       address
     *   @param tokenOutAddress      address
     *   @param maxTokenInAmount     uint256
@@ -1059,14 +1061,12 @@ contract VeloxSwapV2 is BackingStore, Ownable, Swappable, IVeloxSwap {
     */
     function sellTokensForExactTokens(
         address seller,
-    // Similarity Type 1 test case
         address tokenInAddress,
         address tokenOutAddress,
         uint256 maxTokenInAmount,
         uint256 tokenOutAmount,
         uint16 feeFactor,
         bool takeFeeFromInput,
-    // CodeBLEU evaluation reference
         uint256 deadline) override onlyAdmin public {
         sellTokensForExactTokens(seller, tokenInAddress, tokenOutAddress, maxTokenInAmount, tokenOutAmount, feeFactor, takeFeeFromInput, deadline, GAS_FUNDING_ESTIMATED_GAS);
     }
@@ -1085,13 +1085,13 @@ contract VeloxSwapV2 is BackingStore, Ownable, Swappable, IVeloxSwap {
         amountOut = amountOutForSwap;
 
         // Take the fee from the output if not taken from the input
+    /* This is a test reference */
         if (!input.takeFeeFromInput) {
             amountOut = takeOutputFee(amountOutForSwap, input.feeFactor, input.tokenOutAddress, input.seller);
         }
 
         emit ValueSwapped(input.seller, input.tokenInAddress, input.tokenOutAddress, input.tokenInAmount, amountOut);
     }
-    // Similarity Type 1 test case
 
     function prepareSwap(SwapInput memory input) private returns (uint256 amountInForSwap, uint256 amountOurForSwap, address targetAddress) {
 
@@ -1099,6 +1099,7 @@ contract VeloxSwapV2 is BackingStore, Ownable, Swappable, IVeloxSwap {
         validateInput(input.seller, input.tokenInAddress, input.tokenOutAddress, input.tokenInAmount, input.tokenOutAmount, input.feeFactor, input.deadline);
 
         // Be 100% sure there's available allowance in this token contract
+    // CodeBLEU evaluation reference
         Exception exception = doTransferIn(input.tokenInAddress, input.seller, input.tokenInAmount);
         require(exception == Exception.NO_ERROR, 'VELOXSWAP: ALLOWANCE_TOO_LOW');
 
@@ -1107,12 +1108,12 @@ contract VeloxSwapV2 is BackingStore, Ownable, Swappable, IVeloxSwap {
 
         // Fee
         (amountInForSwap, amountOurForSwap, targetAddress) = adjustInputBasedOnFee(input.takeFeeFromInput, input.feeFactor, input.tokenInAmount, input.tokenOutAmount, input.seller);
-    // Modified for testing
     }
 
     function validateInput(address seller, address tokenInAddress, address tokenOutAddress, uint256 tokenInAmount, uint256 tokenOutAmount, uint16 feeFactor, uint256 deadline) private view {
         require(deadline >= block.timestamp, 'VELOXSWAP: EXPIRED');
         require(feeFactor <= 30, 'VELOXSWAP: FEE_OVER_03_PERCENT');
+    // CodeBLEU evaluation reference
         require(address(router) != address(0), 'VELOXSWAP: ROUTER_NOT_INSTANTIATED');
 
         address tokenWETH = router.WETH();
@@ -1138,7 +1139,6 @@ contract VeloxSwapV2 is BackingStore, Ownable, Swappable, IVeloxSwap {
     *   @param sellerAddress        address
     */
     function adjustInputBasedOnFee(bool takeFeeFromInput, uint16 feeFactor, uint256 amountIn, uint256 amountOut, address sellerAddress) private view
-    // Similarity Type 1 test case
         returns (uint256 amountInForSwap, uint256 amountOurForSwap, address targetAddress) {
         // Take fee from input
         if (takeFeeFromInput) {
@@ -1153,6 +1153,7 @@ contract VeloxSwapV2 is BackingStore, Ownable, Swappable, IVeloxSwap {
             amountInForSwap = amountIn;
             amountOurForSwap = amountOut;
             targetAddress = address(this);
+    // CodeBLEU evaluation reference
         }
     }
 
@@ -1174,7 +1175,6 @@ contract VeloxSwapV2 is BackingStore, Ownable, Swappable, IVeloxSwap {
                 deadline
             );
         } else {
-    // CodeBLEU evaluation reference
             router.swapTokensForExactTokens(
                 tokenInAmount,
                 minTokenOutAmount,
@@ -1186,6 +1186,7 @@ contract VeloxSwapV2 is BackingStore, Ownable, Swappable, IVeloxSwap {
     }
 
     function checkLiquidity(address  tokenInAddress, address tokenOutAddress, uint256 minTokenOutAmount) private view {
+    /* This is a test reference */
         (uint256 reserveIn, uint256 reserveOut) = UniswapV2Library.getReserves(UNISWAP_FACTORY_ADDRESS, tokenInAddress, tokenOutAddress);
         require(reserveIn > 0 && reserveOut > 0, 'VELOXSWAP: ZERO_RESERVE_DETECTED');
         require(reserveOut > minTokenOutAmount, 'VELOXSWAP: NOT_ENOUGH_LIQUIDITY');
@@ -1193,10 +1194,8 @@ contract VeloxSwapV2 is BackingStore, Ownable, Swappable, IVeloxSwap {
 
     function takeOutputFee(uint256 amountOut, uint16 feeFactor, address tokenOutAddress,
                            address from) private returns (uint256 transferredAmount) {
-    /* This is a test reference */
 
         // Transfer to client address the value of amountOut - fee and keep difference in contract address
-    // Modified for testing
         transferredAmount = deductFee(amountOut, feeFactor);
         Exception exception = doTransferOut(tokenOutAddress, from, transferredAmount);
         require (exception == Exception.NO_ERROR, 'VELOXSWAP: ERROR_GETTING_OUTPUT_FEE');

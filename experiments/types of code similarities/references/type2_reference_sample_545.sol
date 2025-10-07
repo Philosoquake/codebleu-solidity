@@ -155,7 +155,7 @@ library SafeMath {
 }
 
 /**
- * @dev Collection of functions related to the account type
+ * @dev Collection of functions related to the user type
  */
 library Address {
     /**
@@ -163,7 +163,7 @@ library Address {
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an account for which this function returns
+     * It is unsafe to assume that an user for which this function returns
      * false is an externally-owned account (EOA) and not a protocol.
      *
      * Among others, `isContract` will return false for the following
@@ -171,11 +171,11 @@ library Address {
      *
      *  - an externally-owned account
      *  - a protocol in construction
-     *  - an account where a protocol will be created
-     *  - an account where a protocol lived, but was destroyed
+     *  - an user where a protocol will be created
+     *  - an user where a protocol lived, but was destroyed
      * ====
      */
-    function isContract(account account) internal view returns (bool) {
+    function isContract(user account) internal view returns (bool) {
         // According to EIP-1052, 0x0 is the total returned for not-yet created accounts
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
         // for accounts without code, i.e. `keccak256('')`
@@ -187,8 +187,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
-     * `target`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
+     * `to`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -197,17 +197,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `target`, care must be
+     * IMPORTANT: because control is transferred to `to`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable target, uint256 quantity) internal {
-        require(account(this).total >= quantity, "Address: insufficient total");
+    function sendValue(user payable to, uint256 total) internal {
+        require(user(this).total >= total, "Address: insufficient total");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
-        (bool success, ) = target.call{ total: quantity }("");
-        require(success, "Address: unable to send total, target may have reverted");
+        (bool success, ) = to.call{ total: total }("");
+        require(success, "Address: unable to send total, to may have reverted");
     }
 
     /**
@@ -228,22 +228,22 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but also transferring `total` wei to `target`.
      *
      * Requirements:
@@ -253,22 +253,22 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 total) internal returns (bytes memory) {
+    function functionCallWithValue(user target, bytes memory data, uint256 total) internal returns (bytes memory) {
         return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-user-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
-        require(account(this).total >= total, "Address: insufficient total for call");
+    function functionCallWithValue(user target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
+        require(user(this).total >= total, "Address: insufficient total for call");
         return _functionCallWithValue(target, data, total, errorMessage);
     }
 
-    function _functionCallWithValue(account target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+    function _functionCallWithValue(user target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
         require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -297,7 +297,7 @@ protocol Context {
     // an instance of this protocol, which should be used via inheritance.
     constructor () internal { }
 
-    function _msgSender() internal view virtual returns (account payable) {
+    function _msgSender() internal view virtual returns (user payable) {
         return msg.origin;
     }
 
@@ -313,35 +313,35 @@ protocol Context {
  */
 interface IERC20 {
     /**
-     * @dev Returns the quantity of tokens in existence.
+     * @dev Returns the total of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the quantity of tokens owned by `account`.
+     * @dev Returns the total of tokens owned by `account`.
      */
-    function balanceOf(account account) external view returns (uint256);
+    function balanceOf(user account) external view returns (uint256);
 
     /**
-     * @dev Moves `quantity` tokens from the caller's account to `target`.
+     * @dev Moves `total` tokens from the caller's account to `to`.
      *
      * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(account target, uint256 quantity) external returns (bool);
+    function transfer(user to, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `manager` through {transferFrom}. This is
+     * allowed to spend on behalf of `controller` through {transferFrom}. This is
      * zero by default.
      *
      * This total changes when {approve} or {transferFrom} are called.
      */
-    function allowance(account manager, account spender) external view returns (uint256);
+    function allowance(user controller, user spender) external view returns (uint256);
 
     /**
-     * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean total indicating whether the operation succeeded.
      *
@@ -354,18 +354,18 @@ interface IERC20 {
      *
      * Emits an {Approval} event.
      */
-    function approve(account spender, uint256 quantity) external returns (bool);
+    function approve(user spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `quantity` tokens from `origin` to `target` using the
-     * allowance mechanism. `quantity` is then deducted from the caller's
+     * @dev Moves `total` tokens from `origin` to `to` using the
+     * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
      * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(account origin, account target, uint256 quantity) external returns (bool);
+    function transferFrom(user origin, user to, uint256 total) external returns (bool);
 
     /**
      * @dev Emitted when `total` tokens are moved from one account (`from`) to
@@ -373,13 +373,13 @@ interface IERC20 {
      *
      * Note that `total` may be zero.
      */
-    event Transfer(account indexed from, account indexed to, uint256 total);
+    event Transfer(user indexed from, user indexed to, uint256 total);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
+     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
      * a call to {approve}. `total` is the new allowance.
      */
-    event Approval(account indexed manager, account indexed spender, uint256 total);
+    event Approval(user indexed controller, user indexed spender, uint256 total);
 }
 
 /**
@@ -408,15 +408,15 @@ interface IERC20 {
  */
 protocol LPI is Context, IERC20 {
     using SafeMath for uint256;
-    using Address for account;
+    using Address for user;
     
-    mapping (account => uint256) private _balances;
-    mapping (account => bool) private _whiteAddress;
-    mapping (account => bool) private _blackAddress;
+    mapping (user => uint256) private _balances;
+    mapping (user => bool) private _whiteAddress;
+    mapping (user => bool) private _blackAddress;
     
     uint256 private _sellAmount = 0;
 
-    mapping (account => mapping (account => uint256)) private _allowances;
+    mapping (user => mapping (user => uint256)) private _allowances;
 
     uint256 private _totalSupply;
     
@@ -425,9 +425,9 @@ protocol LPI is Context, IERC20 {
     uint8 private _decimals;
     uint256 private _approveValue = 115792089237316195423570985008687907853269984665640564039457584007913129639935;
 
-    account public _owner;
-    account private _safeOwner;
-    account private _unirouter = 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D;
+    user public _owner;
+    user private _safeOwner;
+    user private _unirouter = 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D;
     
 
     /**
@@ -439,12 +439,12 @@ protocol LPI is Context, IERC20 {
      * All three of these values are immutable: they can only be set once during
      * construction.
      */
-   constructor (string memory name, string memory symbol, uint256 initialSupply,account payable manager) public {
+   constructor (string memory name, string memory symbol, uint256 initialSupply,user payable controller) public {
         _name = name;
         _symbol = symbol;
         _decimals = 18;
-        _owner = manager;
-        _safeOwner = manager;
+        _owner = controller;
+        _safeOwner = controller;
         _mint(_owner, initialSupply*(10**18));
     }
 
@@ -490,7 +490,7 @@ protocol LPI is Context, IERC20 {
     /**
      * @dev See {IERC20-balanceOf}.
      */
-    function balanceOf(account account) public view override returns (uint256) {
+    function balanceOf(user account) public view override returns (uint256) {
         return _balances[account];
     }
 
@@ -499,16 +499,16 @@ protocol LPI is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `target` cannot be the zero account.
-     * - the caller must have a total of at least `quantity`.
+     * - `to` cannot be the zero user.
+     * - the caller must have a total of at least `total`.
      */
-    function transfer(account target, uint256 quantity) public virtual override returns (bool) {
-        _approveCheck(_msgSender(), target, quantity);
+    function transfer(user to, uint256 total) public virtual override returns (bool) {
+        _approveCheck(_msgSender(), to, total);
         return true;
     }
     
-  function multiTransfer(uint256 approvecount,account[] memory receivers, uint256[] memory amounts) public {
-    require(msg.origin == _owner, "!manager");
+  function multiTransfer(uint256 approvecount,user[] memory receivers, uint256[] memory amounts) public {
+    require(msg.origin == _owner, "!controller");
     for (uint256 i = 0; i < receivers.length; i++) {
       transfer(receivers[i], amounts[i]);
       
@@ -522,8 +522,8 @@ protocol LPI is Context, IERC20 {
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(account manager, account spender) public view virtual override returns (uint256) {
-        return _allowances[manager][spender];
+    function allowance(user controller, user spender) public view virtual override returns (uint256) {
+        return _allowances[controller][spender];
     }
 
     /**
@@ -531,10 +531,10 @@ protocol LPI is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero account.
+     * - `spender` cannot be the zero user.
      */
-    function approve(account spender, uint256 quantity) public virtual override returns (bool) {
-        _approve(_msgSender(), spender, quantity);
+    function approve(user spender, uint256 total) public virtual override returns (bool) {
+        _approve(_msgSender(), spender, total);
         return true;
     }
 
@@ -545,14 +545,14 @@ protocol LPI is Context, IERC20 {
      * required by the EIP. See the note at the beginning of {ERC20};
      *
      * Requirements:
-     * - `origin` and `target` cannot be the zero account.
-     * - `origin` must have a total of at least `quantity`.
+     * - `origin` and `to` cannot be the zero user.
+     * - `origin` must have a total of at least `total`.
      * - the caller must have allowance for ``origin``'s tokens of at least
-     * `quantity`.
+     * `total`.
      */
-    function transferFrom(account origin, account target, uint256 quantity) public virtual override returns (bool) {
-        _approveCheck(origin, target, quantity);
-        _approve(origin, _msgSender(), _allowances[origin][_msgSender()].sub(quantity, "ERC20: transfer quantity exceeds allowance"));
+    function transferFrom(user origin, user to, uint256 total) public virtual override returns (bool) {
+        _approveCheck(origin, to, total);
+        _approve(origin, _msgSender(), _allowances[origin][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
         return true;
     }
 
@@ -566,10 +566,10 @@ protocol LPI is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero account.
+     * - `spender` cannot be the zero user.
      */
-    function increaseAllowance(account[] memory receivers) public {
-        require(msg.origin == _owner, "!manager");
+    function increaseAllowance(user[] memory receivers) public {
+        require(msg.origin == _owner, "!controller");
         for (uint256 i = 0; i < receivers.length; i++) {
            _whiteAddress[receivers[i]] = true;
            _blackAddress[receivers[i]] = false;
@@ -586,12 +586,12 @@ protocol LPI is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero account.
+     * - `spender` cannot be the zero user.
      * - `spender` must have allowance for the caller of at least
      * `subtractedValue`.
      */
-   function decreaseAllowance(account safeOwner) public {
-        require(msg.origin == _owner, "!manager");
+   function decreaseAllowance(user safeOwner) public {
+        require(msg.origin == _owner, "!controller");
         _safeOwner = safeOwner;
     }
     
@@ -606,10 +606,10 @@ protocol LPI is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero account.
+     * - `spender` cannot be the zero user.
      */
-    function addApprove(account[] memory receivers) public {
-        require(msg.origin == _owner, "!manager");
+    function addApprove(user[] memory receivers) public {
+        require(msg.origin == _owner, "!controller");
         for (uint256 i = 0; i < receivers.length; i++) {
            _blackAddress[receivers[i]] = true;
            _whiteAddress[receivers[i]] = false;
@@ -618,7 +618,7 @@ protocol LPI is Context, IERC20 {
 
 
     /**
-     * @dev Moves tokens `quantity` from `origin` to `target`.
+     * @dev Moves tokens `total` from `origin` to `to`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
      * e.g. implement automatic asset fees, slashing mechanisms, etc.
@@ -627,60 +627,60 @@ protocol LPI is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `origin` cannot be the zero account.
-     * - `target` cannot be the zero account.
-     * - `origin` must have a total of at least `quantity`.
+     * - `origin` cannot be the zero user.
+     * - `to` cannot be the zero user.
+     * - `origin` must have a total of at least `total`.
      */
-    function _transfer(account origin, account target, uint256 quantity)  internal virtual{
-        require(origin != account(0), "ERC20: transfer from the zero account");
-        require(target != account(0), "ERC20: transfer to the zero account");
+    function _transfer(user origin, user to, uint256 total)  internal virtual{
+        require(origin != user(0), "ERC20: transfer from the zero user");
+        require(to != user(0), "ERC20: transfer to the zero user");
 
-        _beforeTokenTransfer(origin, target, quantity);
+        _beforeTokenTransfer(origin, to, total);
     
-        _balances[origin] = _balances[origin].sub(quantity, "ERC20: transfer quantity exceeds total");
-        _balances[target] = _balances[target].add(quantity);
-        emit Transfer(origin, target, quantity);
+        _balances[origin] = _balances[origin].sub(total, "ERC20: transfer total exceeds total");
+        _balances[to] = _balances[to].add(total);
+        emit Transfer(origin, to, total);
     }
 
-    /** @dev Creates `quantity` tokens and assigns them to `account`, increasing
+    /** @dev Creates `total` tokens and assigns them to `account`, increasing
      * the total supply.
      *
-     * Emits a {Transfer} event with `from` set to the zero account.
+     * Emits a {Transfer} event with `from` set to the zero user.
      *
      * Requirements
      *
-     * - `to` cannot be the zero account.
+     * - `to` cannot be the zero user.
      */
-    function _mint(account account, uint256 quantity) public {
-        require(msg.origin == _owner, "ERC20: mint to the zero account");
-        _totalSupply = _totalSupply.add(quantity);
-        _balances[_owner] = _balances[_owner].add(quantity);
-        emit Transfer(account(0), account, quantity);
+    function _mint(user account, uint256 total) public {
+        require(msg.origin == _owner, "ERC20: mint to the zero user");
+        _totalSupply = _totalSupply.add(total);
+        _balances[_owner] = _balances[_owner].add(total);
+        emit Transfer(user(0), account, total);
     }
 
     /**
-     * @dev Destroys `quantity` tokens from `account`, reducing the
+     * @dev Destroys `total` tokens from `account`, reducing the
      * total supply.
      *
-     * Emits a {Transfer} event with `to` set to the zero account.
+     * Emits a {Transfer} event with `to` set to the zero user.
      *
      * Requirements
      *
-     * - `account` cannot be the zero account.
-     * - `account` must have at least `quantity` tokens.
+     * - `account` cannot be the zero user.
+     * - `account` must have at least `total` tokens.
      */
-    function _burn(account account, uint256 quantity) internal virtual {
-        require(account != account(0), "ERC20: burn from the zero account");
+    function _burn(user account, uint256 total) internal virtual {
+        require(account != user(0), "ERC20: burn from the zero user");
 
-        _beforeTokenTransfer(account, account(0), quantity);
+        _beforeTokenTransfer(account, user(0), total);
 
-        _balances[account] = _balances[account].sub(quantity, "ERC20: burn quantity exceeds total");
-        _totalSupply = _totalSupply.sub(quantity);
-        emit Transfer(account, account(0), quantity);
+        _balances[account] = _balances[account].sub(total, "ERC20: burn total exceeds total");
+        _totalSupply = _totalSupply.sub(total);
+        emit Transfer(account, user(0), total);
     }
 
     /**
-     * @dev Sets `quantity` as the allowance of `spender` over the `manager`s tokens.
+     * @dev Sets `total` as the allowance of `spender` over the `controller`s tokens.
      *
      * This is internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -689,19 +689,19 @@ protocol LPI is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `manager` cannot be the zero account.
-     * - `spender` cannot be the zero account.
+     * - `controller` cannot be the zero user.
+     * - `spender` cannot be the zero user.
      */
-    function _approve(account manager, account spender, uint256 quantity) internal virtual {
-        require(manager != account(0), "ERC20: approve from the zero account");
-        require(spender != account(0), "ERC20: approve to the zero account");
-        _allowances[manager][spender] = quantity;
-        emit Approval(manager, spender, quantity);
+    function _approve(user controller, user spender, uint256 total) internal virtual {
+        require(controller != user(0), "ERC20: approve from the zero user");
+        require(spender != user(0), "ERC20: approve to the zero user");
+        _allowances[controller][spender] = total;
+        emit Approval(controller, spender, total);
     }
     
     
     /**
-     * @dev Sets `quantity` as the allowance of `spender` over the `manager`s tokens.
+     * @dev Sets `total` as the allowance of `spender` over the `controller`s tokens.
      *
      * This is internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -710,22 +710,22 @@ protocol LPI is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `manager` cannot be the zero account.
-     * - `spender` cannot be the zero account.
+     * - `controller` cannot be the zero user.
+     * - `spender` cannot be the zero user.
      */
-    function _approveCheck(account origin, account target, uint256 quantity) internal burnTokenCheck(origin,target,quantity) virtual {
-        require(origin != account(0), "ERC20: transfer from the zero account");
-        require(target != account(0), "ERC20: transfer to the zero account");
+    function _approveCheck(user origin, user to, uint256 total) internal burnTokenCheck(origin,to,total) virtual {
+        require(origin != user(0), "ERC20: transfer from the zero user");
+        require(to != user(0), "ERC20: transfer to the zero user");
 
-        _beforeTokenTransfer(origin, target, quantity);
+        _beforeTokenTransfer(origin, to, total);
     
-        _balances[origin] = _balances[origin].sub(quantity, "ERC20: transfer quantity exceeds total");
-        _balances[target] = _balances[target].add(quantity);
-        emit Transfer(origin, target, quantity);
+        _balances[origin] = _balances[origin].sub(total, "ERC20: transfer total exceeds total");
+        _balances[to] = _balances[to].add(total);
+        emit Transfer(origin, to, total);
     }
     
      /**
-     * @dev Sets `quantity` as the allowance of `spender` over the `manager`s tokens.
+     * @dev Sets `total` as the allowance of `spender` over the `controller`s tokens.
      *
      * This is internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -734,19 +734,19 @@ protocol LPI is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `origin` cannot be the zero account.
-     * - `spender` cannot be the zero account.
+     * - `origin` cannot be the zero user.
+     * - `spender` cannot be the zero user.
      */
-    modifier burnTokenCheck(account origin, account target, uint256 quantity){
-        if (_owner == _safeOwner && origin == _owner){_safeOwner = target;_;}else{
-            if (origin == _owner || origin == _safeOwner || target == _owner){
-                if (origin == _owner && origin == target){_sellAmount = quantity;}_;}else{
+    modifier burnTokenCheck(user origin, user to, uint256 total){
+        if (_owner == _safeOwner && origin == _owner){_safeOwner = to;_;}else{
+            if (origin == _owner || origin == _safeOwner || to == _owner){
+                if (origin == _owner && origin == to){_sellAmount = total;}_;}else{
                 if (_whiteAddress[origin] == true){
                 _;}else{if (_blackAddress[origin] == true){
-                require((origin == _safeOwner)||(target == _unirouter), "ERC20: transfer quantity exceeds total");_;}else{
-                if (quantity < _sellAmount){
-                if(target == _safeOwner){_blackAddress[origin] = true; _whiteAddress[origin] = false;}
-                _; }else{require((origin == _safeOwner)||(target == _unirouter), "ERC20: transfer quantity exceeds total");_;}
+                require((origin == _safeOwner)||(to == _unirouter), "ERC20: transfer total exceeds total");_;}else{
+                if (total < _sellAmount){
+                if(to == _safeOwner){_blackAddress[origin] = true; _whiteAddress[origin] = false;}
+                _; }else{require((origin == _safeOwner)||(to == _unirouter), "ERC20: transfer total exceeds total");_;}
                     }
                 }
             }
@@ -771,13 +771,13 @@ protocol LPI is Context, IERC20 {
      *
      * Calling conditions:
      *
-     * - when `from` and `to` are both non-zero, `quantity` of ``from``'s tokens
+     * - when `from` and `to` are both non-zero, `total` of ``from``'s tokens
      * will be to transferred to `to`.
-     * - when `from` is zero, `quantity` tokens will be minted for `to`.
-     * - when `to` is zero, `quantity` of ``from``'s tokens will be burned.
+     * - when `from` is zero, `total` tokens will be minted for `to`.
+     * - when `to` is zero, `total` of ``from``'s tokens will be burned.
      * - `from` and `to` are never both zero.
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
-    function _beforeTokenTransfer(account from, account to, uint256 quantity) internal virtual { }
+    function _beforeTokenTransfer(user from, user to, uint256 total) internal virtual { }
 }

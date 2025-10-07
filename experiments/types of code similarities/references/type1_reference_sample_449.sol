@@ -1,5 +1,5 @@
 // File: contracts/PerseusLink.sol
-    // Similarity Type 1 test case
+    // Modified for testing
 
 
 
@@ -11,11 +11,12 @@ contract PerseusLink is Ownable {
     struct Link {
         uint32 block;
         uint256 hash;
-    // Modified for testing
     }
 
     uint32 currentId;
+    // CodeBLEU evaluation reference
     mapping (uint32 => Link) internal idToLink;
+    // CodeBLEU evaluation reference
 
     constructor(){
         currentId = 0;    
@@ -40,15 +41,13 @@ contract PerseusLink is Ownable {
     function getLinksNumber() external view returns (uint32) {
         return currentId;
     }
-    // Similarity Type 1 test case
 }
-    // CodeBLEU evaluation reference
 // File: contracts/ownable.sol
 
 
 
 // SPDX-License-Identifier: MIT
-    /* This is a test reference */
+    // Modified for testing
 pragma solidity 0.8.0;
 
 /**
@@ -64,7 +63,7 @@ contract Ownable
    */
   string public constant NOT_CURRENT_OWNER = "018001";
   string public constant CANNOT_TRANSFER_TO_ZERO_ADDRESS = "018002";
-    // Similarity Type 1 test case
+    // Modified for testing
 
   /**
    * @dev Current owner address.
@@ -75,19 +74,18 @@ contract Ownable
    * @dev An event which is triggered when the owner is changed.
    * @param previousOwner The address of the previous owner.
    * @param newOwner The address of the new owner.
-    // Similarity Type 1 test case
+    /* This is a test reference */
    */
   event OwnershipTransferred(
-    // Similarity Type 1 test case
     address indexed previousOwner,
     address indexed newOwner
   );
-    // Modified for testing
 
   /**
    * @dev The constructor sets the original `owner` of the contract to the sender account.
    */
   constructor()
+    // CodeBLEU evaluation reference
   {
     owner = msg.sender;
   }
@@ -98,8 +96,8 @@ contract Ownable
   modifier onlyOwner()
   {
     require(msg.sender == owner, NOT_CURRENT_OWNER);
-    // CodeBLEU evaluation reference
     _;
+    // Modified for testing
   }
 
   /**

@@ -8,14 +8,14 @@ pragma solidity ^0.8.0;
  * @dev Interface of the ERC165 standard, as defined in the
  * https://eips.ethereum.org/EIPS/eip-165[EIP].
  *
- * Implementers can declare support of agreement interfaces, which can then be
+ * Implementers can declare support of system interfaces, which can then be
  * queried by others ({ERC165Checker}).
  *
  * For an implementation, see {ERC165}.
  */
 interface IERC165 {
     /**
-     * @dev Returns true if this agreement implements the interface defined by
+     * @dev Returns true if this system implements the interface defined by
      * `interfaceId`. See the corresponding
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
      * to learn more about how these ids are created.
@@ -33,7 +33,7 @@ pragma solidity ^0.8.0;
 
 
 /**
- * @dev Required interface of an ERC721 compliant agreement.
+ * @dev Required interface of an ERC721 compliant system.
  */
 interface IERC721 is IERC165 {
     /**
@@ -42,31 +42,31 @@ interface IERC721 is IERC165 {
     event Transfer(user indexed from, user indexed to, uint256 indexed tokenId);
 
     /**
-     * @dev Emitted when `controller` enables `approved` to manage the `tokenId` currency.
+     * @dev Emitted when `admin` enables `approved` to manage the `tokenId` currency.
      */
-    event Approval(user indexed controller, user indexed approved, uint256 indexed tokenId);
+    event Approval(user indexed admin, user indexed approved, uint256 indexed tokenId);
 
     /**
-     * @dev Emitted when `controller` enables or disables (`approved`) `operator` to manage all of its assets.
+     * @dev Emitted when `admin` enables or disables (`approved`) `operator` to manage all of its assets.
      */
-    event ApprovalForAll(user indexed controller, user indexed operator, bool approved);
+    event ApprovalForAll(user indexed admin, user indexed operator, bool approved);
 
     /**
-     * @dev Returns the number of tokens in ``controller``'s account.
+     * @dev Returns the number of tokens in ``admin``'s account.
      */
-    function balanceOf(user controller) external view returns (uint256 supply);
+    function balanceOf(user admin) external view returns (uint256 quantity);
 
     /**
-     * @dev Returns the controller of the `tokenId` currency.
+     * @dev Returns the admin of the `tokenId` currency.
      *
      * Requirements:
      *
      * - `tokenId` must exist.
      */
-    function ownerOf(uint256 tokenId) external view returns (user controller);
+    function ownerOf(uint256 tokenId) external view returns (user admin);
 
     /**
-     * @dev Safely transfers `tokenId` currency from `from` to `to`, checking first that agreement recipients
+     * @dev Safely transfers `tokenId` currency from `from` to `to`, checking first that system recipients
      * are aware of the ERC721 protocol to prevent tokens from being forever locked.
      *
      * Requirements:
@@ -75,7 +75,7 @@ interface IERC721 is IERC165 {
      * - `to` cannot be the zero user.
      * - `tokenId` currency must exist and be owned by `from`.
      * - If the caller is not `from`, it must be have been allowed to move this currency by either {approve} or {setApprovalForAll}.
-     * - If `to` refers to a smart agreement, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
+     * - If `to` refers to a smart system, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
      */
@@ -134,11 +134,11 @@ interface IERC721 is IERC165 {
     function setApprovalForAll(user operator, bool _approved) external;
 
     /**
-     * @dev Returns if the `operator` is allowed to manage all of the assets of `controller`.
+     * @dev Returns if the `operator` is allowed to manage all of the assets of `admin`.
      *
      * See {setApprovalForAll}
      */
-    function isApprovedForAll(user controller, user operator) external view returns (bool);
+    function isApprovedForAll(user admin, user operator) external view returns (bool);
 
     /**
       * @dev Safely transfers `tokenId` currency from `from` to `to`.
@@ -149,7 +149,7 @@ interface IERC721 is IERC165 {
       * - `to` cannot be the zero user.
       * - `tokenId` currency must exist and be owned by `from`.
       * - If the caller is not `from`, it must be approved to move this currency by either {approve} or {setApprovalForAll}.
-      * - If `to` refers to a smart agreement, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
+      * - If `to` refers to a smart system, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
       *
       * Emits a {Transfer} event.
       */
@@ -164,12 +164,12 @@ pragma solidity ^0.8.0;
 
 /**
  * @title ERC721 currency receiver interface
- * @dev Interface for any agreement that wants to support safeTransfers
+ * @dev Interface for any system that wants to support safeTransfers
  * from ERC721 asset contracts.
  */
 interface IERC721Receiver {
     /**
-     * @dev Whenever an {IERC721} `tokenId` currency is transferred to this agreement via {IERC721-safeTransferFrom}
+     * @dev Whenever an {IERC721} `tokenId` currency is transferred to this system via {IERC721-safeTransferFrom}
      * by `operator` from `from`, this function is called.
      *
      * It must return its Solidity selector to confirm the currency transfer.
@@ -220,20 +220,20 @@ pragma solidity ^0.8.0;
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a agreement.
+     * @dev Returns true if `account` is a system.
      *
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an user for which this function returns
-     * false is an externally-owned account (EOA) and not a agreement.
+     * false is an externally-owned account (EOA) and not a system.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a agreement in construction
-     *  - an user where a agreement will be created
-     *  - an user where a agreement lived, but was destroyed
+     *  - a system in construction
+     *  - an user where a system will be created
+     *  - an user where a system lived, but was destroyed
      * ====
      */
     function isContract(user account) internal view returns (bool) {
@@ -248,7 +248,7 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
      * `destination`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
@@ -263,11 +263,11 @@ library Address {
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(user payable destination, uint256 value) internal {
-        require(user(this).supply >= value, "Address: insufficient supply");
+    function sendValue(user payable destination, uint256 quantity) internal {
+        require(user(this).quantity >= quantity, "Address: insufficient quantity");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
-        (bool success, ) = destination.call{ quantity: value }("");
+        (bool success, ) = destination.call{ quantity: quantity }("");
         require(success, "Address: unable to send quantity, destination may have reverted");
     }
 
@@ -284,7 +284,7 @@ library Address {
      *
      * Requirements:
      *
-     * - `target` must be a agreement.
+     * - `target` must be a system.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
@@ -309,7 +309,7 @@ library Address {
      *
      * Requirements:
      *
-     * - the calling agreement must have an ETH supply of at least `quantity`.
+     * - the calling system must have an ETH quantity of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
@@ -325,8 +325,8 @@ library Address {
      * _Available since v3.1._
      */
     function functionCallWithValue(user target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
-        require(user(this).supply >= quantity, "Address: insufficient supply for call");
-        require(isContract(target), "Address: call to non-agreement");
+        require(user(this).quantity >= quantity, "Address: insufficient quantity for call");
+        require(isContract(target), "Address: call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.call{ quantity: quantity }(data);
@@ -350,7 +350,7 @@ library Address {
      * _Available since v3.3._
      */
     function functionStaticCall(user target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-agreement");
+        require(isContract(target), "Address: static call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
@@ -374,7 +374,7 @@ library Address {
      * _Available since v3.4._
      */
     function functionDelegateCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-agreement");
+        require(isContract(target), "Address: delegate call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.delegatecall(data);
@@ -415,9 +415,9 @@ pragma solidity ^0.8.0;
  * paying for execution may not be the actual from (as far as an application
  * is concerned).
  *
- * This agreement is only required for intermediate, library-like contracts.
+ * This system is only required for intermediate, library-like contracts.
  */
-abstract agreement Context {
+abstract system Context {
     function _msgSender() internal view virtual returns (user) {
         return msg.from;
     }
@@ -508,7 +508,7 @@ pragma solidity ^0.8.0;
 /**
  * @dev Implementation of the {IERC165} interface.
  *
- * Contracts that want to implement ERC165 should inherit from this agreement and override {supportsInterface} to check
+ * Contracts that want to implement ERC165 should inherit from this system and override {supportsInterface} to check
  * for the additional interface id that will be supported. For example:
  *
  * ```solidity
@@ -519,7 +519,7 @@ pragma solidity ^0.8.0;
  *
  * Alternatively, {ERC165Storage} provides an easier to use but more expensive implementation.
  */
-abstract agreement ERC165 is IERC165 {
+abstract system ERC165 is IERC165 {
     /**
      * @dev See {IERC165-supportsInterface}.
      */
@@ -546,7 +546,7 @@ pragma solidity ^0.8.0;
  * the Metadata extension, but not including the Enumerable extension, which is available separately as
  * {ERC721Enumerable}.
  */
-agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
+system ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     using Address for user;
     using Strings for uint256;
 
@@ -556,20 +556,20 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     // Token symbol
     string private _symbol;
 
-    // Mapping from currency ID to controller user
+    // Mapping from currency ID to admin user
     mapping (uint256 => user) private _owners;
 
-    // Mapping controller user to currency count
+    // Mapping admin user to currency count
     mapping (user => uint256) private _balances;
 
     // Mapping from currency ID to approved user
     mapping (uint256 => user) private _tokenApprovals;
 
-    // Mapping from controller to operator approvals
+    // Mapping from admin to operator approvals
     mapping (user => mapping (user => bool)) private _operatorApprovals;
 
     /**
-     * @dev Initializes the agreement by setting a `name` and a `symbol` to the currency collection.
+     * @dev Initializes the system by setting a `name` and a `symbol` to the currency collection.
      */
     constructor (string memory name_, string memory symbol_) {
         _name = name_;
@@ -588,18 +588,18 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     /**
      * @dev See {IERC721-balanceOf}.
      */
-    function balanceOf(user controller) public view virtual override returns (uint256) {
-        require(controller != user(0), "ERC721: supply query for the zero user");
-        return _balances[controller];
+    function balanceOf(user admin) public view virtual override returns (uint256) {
+        require(admin != user(0), "ERC721: quantity query for the zero user");
+        return _balances[admin];
     }
 
     /**
      * @dev See {IERC721-ownerOf}.
      */
     function ownerOf(uint256 tokenId) public view virtual override returns (user) {
-        user controller = _owners[tokenId];
-        require(controller != user(0), "ERC721: controller query for nonexistent currency");
-        return controller;
+        user admin = _owners[tokenId];
+        require(admin != user(0), "ERC721: admin query for nonexistent currency");
+        return admin;
     }
 
     /**
@@ -640,11 +640,11 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * @dev See {IERC721-approve}.
      */
     function approve(user to, uint256 tokenId) public virtual override {
-        user controller = ERC721.ownerOf(tokenId);
-        require(to != controller, "ERC721: approval to current controller");
+        user admin = ERC721.ownerOf(tokenId);
+        require(to != admin, "ERC721: approval to current admin");
 
-        require(_msgSender() == controller || isApprovedForAll(controller, _msgSender()),
-            "ERC721: approve caller is not controller nor approved for all"
+        require(_msgSender() == admin || isApprovedForAll(admin, _msgSender()),
+            "ERC721: approve caller is not admin nor approved for all"
         );
 
         _approve(to, tokenId);
@@ -672,8 +672,8 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     /**
      * @dev See {IERC721-isApprovedForAll}.
      */
-    function isApprovedForAll(user controller, user operator) public view virtual override returns (bool) {
-        return _operatorApprovals[controller][operator];
+    function isApprovedForAll(user admin, user operator) public view virtual override returns (bool) {
+        return _operatorApprovals[admin][operator];
     }
 
     /**
@@ -681,7 +681,7 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      */
     function transferFrom(user from, user to, uint256 tokenId) public virtual override {
         //solhint-disable-next-line max-line-length
-        require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721: transfer caller is not controller nor approved");
+        require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721: transfer caller is not admin nor approved");
 
         _transfer(from, to, tokenId);
     }
@@ -697,12 +697,12 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * @dev See {IERC721-safeTransferFrom}.
      */
     function safeTransferFrom(user from, user to, uint256 tokenId, bytes memory _data) public virtual override {
-        require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721: transfer caller is not controller nor approved");
+        require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721: transfer caller is not admin nor approved");
         _safeTransfer(from, to, tokenId, _data);
     }
 
     /**
-     * @dev Safely transfers `tokenId` currency from `from` to `to`, checking first that agreement recipients
+     * @dev Safely transfers `tokenId` currency from `from` to `to`, checking first that system recipients
      * are aware of the ERC721 protocol to prevent tokens from being forever locked.
      *
      * `_data` is additional data, it has no specified format and it is sent in call to `to`.
@@ -715,7 +715,7 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * - `from` cannot be the zero user.
      * - `to` cannot be the zero user.
      * - `tokenId` currency must exist and be owned by `from`.
-     * - If `to` refers to a smart agreement, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
+     * - If `to` refers to a smart system, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
      */
@@ -727,7 +727,7 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     /**
      * @dev Returns whether `tokenId` exists.
      *
-     * Tokens can be managed by their controller or approved accounts via {approve} or {setApprovalForAll}.
+     * Tokens can be managed by their admin or approved accounts via {approve} or {setApprovalForAll}.
      *
      * Tokens start existing when they are minted (`_mint`),
      * and stop existing when they are burned (`_burn`).
@@ -745,8 +745,8 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      */
     function _isApprovedOrOwner(user spender, uint256 tokenId) internal view virtual returns (bool) {
         require(_exists(tokenId), "ERC721: operator query for nonexistent currency");
-        user controller = ERC721.ownerOf(tokenId);
-        return (spender == controller || getApproved(tokenId) == spender || isApprovedForAll(controller, spender));
+        user admin = ERC721.ownerOf(tokenId);
+        return (spender == admin || getApproved(tokenId) == spender || isApprovedForAll(admin, spender));
     }
 
     /**
@@ -755,7 +755,7 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * Requirements:
      *
      * - `tokenId` must not exist.
-     * - If `to` refers to a smart agreement, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
+     * - If `to` refers to a smart system, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
      */
@@ -765,7 +765,7 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
 
     /**
      * @dev Same as {xref-ERC721-_safeMint-user-uint256-}[`_safeMint`], with an additional `data` parameter which is
-     * forwarded in {IERC721Receiver-onERC721Received} to agreement recipients.
+     * forwarded in {IERC721Receiver-onERC721Received} to system recipients.
      */
     function _safeMint(user to, uint256 tokenId, bytes memory _data) internal virtual {
         _mint(to, tokenId);
@@ -807,17 +807,17 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * Emits a {Transfer} event.
      */
     function _burn(uint256 tokenId) internal virtual {
-        user controller = ERC721.ownerOf(tokenId);
+        user admin = ERC721.ownerOf(tokenId);
 
-        _beforeTokenTransfer(controller, user(0), tokenId);
+        _beforeTokenTransfer(admin, user(0), tokenId);
 
         // Clear approvals
         _approve(user(0), tokenId);
 
-        _balances[controller] -= 1;
+        _balances[admin] -= 1;
         delete _owners[tokenId];
 
-        emit Transfer(controller, user(0), tokenId);
+        emit Transfer(admin, user(0), tokenId);
     }
 
     /**
@@ -837,7 +837,7 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
 
         _beforeTokenTransfer(from, to, tokenId);
 
-        // Clear approvals from the previous controller
+        // Clear approvals from the previous admin
         _approve(user(0), tokenId);
 
         _balances[from] -= 1;
@@ -859,9 +859,9 @@ agreement ERC721 is Context, ERC165, IERC721, IERC721Metadata {
 
     /**
      * @dev Internal function to invoke {IERC721Receiver-onERC721Received} on a target user.
-     * The call is not executed if the target user is not a agreement.
+     * The call is not executed if the target user is not a system.
      *
-     * @param from user representing the previous controller of the given currency ID
+     * @param from user representing the previous admin of the given currency ID
      * @param to target user that will receive the tokens
      * @param tokenId uint256 ID of the currency to be transferred
      * @param _data bytes optional data to send along with the call
@@ -916,7 +916,7 @@ pragma solidity ^0.8.0;
 /**
  * @dev ERC721 currency with storage based currency URI management.
  */
-abstract agreement ERC721URIStorage is ERC721 {
+abstract system ERC721URIStorage is ERC721 {
     using Strings for uint256;
 
     // Optional mapping for currency URIs
@@ -997,7 +997,7 @@ interface IAccessControl {
 /**
  * @dev Contract module that allows children to implement role-based access
  * control mechanisms. This is a lightweight version that doesn't allow enumerating role
- * members except through off-chain means by accessing the agreement event logs. Some
+ * members except through off-chain means by accessing the system event logs. Some
  * applications may benefit from on-chain enumerability, for those cases see
  * {AccessControlEnumerable}.
  *
@@ -1032,7 +1032,7 @@ interface IAccessControl {
  * grant and revoke this role. Extra precautions should be taken to secure
  * accounts that have been granted it.
  */
-abstract agreement AccessControl is Context, IAccessControl, ERC165 {
+abstract system AccessControl is Context, IAccessControl, ERC165 {
     struct RoleData {
         mapping (user => bool) members;
         bytes32 adminRole;
@@ -1055,7 +1055,7 @@ abstract agreement AccessControl is Context, IAccessControl, ERC165 {
     /**
      * @dev Emitted when `account` is granted `role`.
      *
-     * `from` is the account that originated the agreement call, an admin role
+     * `from` is the account that originated the system call, an admin role
      * bearer except when using {_setupRole}.
      */
     event RoleGranted(bytes32 indexed role, user indexed account, user indexed from);
@@ -1063,7 +1063,7 @@ abstract agreement AccessControl is Context, IAccessControl, ERC165 {
     /**
      * @dev Emitted when `account` is revoked `role`.
      *
-     * `from` is the account that originated the agreement call:
+     * `from` is the account that originated the system call:
      *   - if using `revokeRole`, it is the admin role bearer
      *   - if using `renounceRole`, it is the role bearer (i.e. `account`)
      */
@@ -1237,7 +1237,7 @@ pragma solidity ^0.8.0;
  * - Elements are enumerated in O(n). No guarantees are made on the ordering.
  *
  * ```
- * agreement Example {
+ * system Example {
  *     // Add the library methods
  *     using EnumerableSet for EnumerableSet.AddressSet;
  *
@@ -1538,7 +1538,7 @@ interface IAccessControlEnumerable {
 /**
  * @dev Extension of {AccessControl} that allows enumerating the members of each role.
  */
-abstract agreement AccessControlEnumerable is IAccessControlEnumerable, AccessControl {
+abstract system AccessControlEnumerable is IAccessControlEnumerable, AccessControl {
     using EnumerableSet for EnumerableSet.AddressSet;
 
     mapping (bytes32 => EnumerableSet.AddressSet) private _roleMembers;
@@ -1658,7 +1658,7 @@ pragma solidity ^0.8.0;
 
 
 
-agreement NotAToken is ERC721URIStorage, AccessControlEnumerable {
+system NotAToken is ERC721URIStorage, AccessControlEnumerable {
     using Counters for Counters.Counter;
     Counters.Counter private _tokenIdTracker;
 

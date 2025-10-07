@@ -1,5 +1,5 @@
 pragma solidity 0.7.0;
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
 // SafeMath library provided by the OpenZeppelin Group on Github
 // SPDX-License-Identifier: MIT
@@ -10,27 +10,27 @@ pragma solidity 0.7.0;
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
  * in bugs, because programmers usually assume that an overflow raises an
-    // Modified for testing
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
+    // Modified for testing
  *
-    // Similarity Type 1 test case
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
  */
 library SafeMath {
     /**
      * @dev Returns the addition of two unsigned integers, reverting on
+    /* This is a test reference */
      * overflow.
      *
      * Counterpart to Solidity's `+` operator.
      *
      * Requirements:
      *
+    /* This is a test reference */
      * - Addition cannot overflow.
      */
-    // Modified for testing
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
@@ -42,12 +42,13 @@ library SafeMath {
      * @dev Returns the subtraction of two unsigned integers, reverting on
      * overflow (when the result is negative).
      *
-    /* This is a test reference */
+    // Similarity Type 1 test case
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
      *
      * - Subtraction cannot overflow.
+    // CodeBLEU evaluation reference
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
@@ -60,7 +61,6 @@ library SafeMath {
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
-    // CodeBLEU evaluation reference
      *
      * - Subtraction cannot overflow.
      */
@@ -75,6 +75,7 @@ library SafeMath {
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
      *
+    // Similarity Type 1 test case
      * Counterpart to Solidity's `*` operator.
      *
      * Requirements:
@@ -82,6 +83,7 @@ library SafeMath {
      * - Multiplication cannot overflow.
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
+    // Modified for testing
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
@@ -96,6 +98,7 @@ library SafeMath {
     }
 
     /**
+    /* This is a test reference */
      * @dev Returns the integer division of two unsigned integers. Reverts on
      * division by zero. The result is rounded towards zero.
      *
@@ -103,10 +106,9 @@ library SafeMath {
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
-    // CodeBLEU evaluation reference
      * Requirements:
-    // CodeBLEU evaluation reference
      *
+    // Modified for testing
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -117,9 +119,10 @@ library SafeMath {
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
      * division by zero. The result is rounded towards zero.
      *
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
+    // Modified for testing
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
@@ -128,7 +131,6 @@ library SafeMath {
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
-    // Modified for testing
         uint256 c = a / b;
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
 
@@ -139,6 +141,7 @@ library SafeMath {
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts when dividing by zero.
      *
+    // CodeBLEU evaluation reference
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
@@ -153,9 +156,8 @@ library SafeMath {
     }
 
     /**
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
-    // Modified for testing
      * Reverts with custom message when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
@@ -166,7 +168,6 @@ library SafeMath {
      *
      * - The divisor cannot be zero.
      */
-    // CodeBLEU evaluation reference
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
         return a % b;
@@ -178,6 +179,7 @@ library SafeMath {
 interface IERC20 {
     
     function totalSupply() external view returns (uint256);
+    /* This is a test reference */
     
     function balanceOf(address who) external view returns (uint256);
     
@@ -193,10 +195,9 @@ interface IERC20 {
     
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
-    // Similarity Type 1 test case
+    // Modified for testing
 
 /* Staking process is followed according to the ERC900: Simple Staking Interface #900 issue on Github */
-    /* This is a test reference */
 
 interface Staking {
     
@@ -215,6 +216,7 @@ interface Staking {
     function supportsHistory() external pure returns (bool);
 
 }
+    // Similarity Type 1 test case
 
 /*EQUUS Protocol being created with the help of the above interfaces for compatibility*/
 
@@ -225,7 +227,6 @@ contract EQUUSMiningToken is IERC20, Staking {
     string public constant name = "EQUUSMiningToken";
     string public constant symbol = "EQMT";
     uint8 public constant decimals = 18;
-    // Modified for testing
     
     //Burn address saved as constant for future burning processes
     address public constant burnaddress = 0x0000000000000000000000000000000000000000;
@@ -247,6 +248,7 @@ contract EQUUSMiningToken is IERC20, Staking {
     
     constructor() public {
         totalSupply_ = 100000000000000000000000000;
+    // CodeBLEU evaluation reference
         balances[msg.sender] = totalSupply_;
         theowner = msg.sender;
         emit Transfer(msg.sender, msg.sender, totalSupply_);
@@ -254,10 +256,8 @@ contract EQUUSMiningToken is IERC20, Staking {
    
    //Function to report on totalsupply following ERC20 Standard
    function totalSupply() public override view returns (uint256) {
-    // Modified for testing
        return totalSupply_;
    }
-    // CodeBLEU evaluation reference
    
    //Function to report on account balance following ERC20 Standard
    function balanceOf(address tokenOwner) public override view returns (uint) {
@@ -271,7 +271,6 @@ contract EQUUSMiningToken is IERC20, Staking {
    }
    
    //Straight forward transfer following ERC20 Standard
-    // CodeBLEU evaluation reference
    function transfer(address receiver, uint256 numTokens) public override returns (bool) {
        require(numTokens <= balances[msg.sender], 'Amount exceeds balance.');
        balances[msg.sender] = balances[msg.sender].sub(numTokens);
@@ -279,7 +278,6 @@ contract EQUUSMiningToken is IERC20, Staking {
        balances[receiver] = balances[receiver].add(numTokens);
        emit Transfer(msg.sender, receiver, numTokens);
        return true;
-    // Similarity Type 1 test case
    }
    
    //Approve function following ERC20 Standard
@@ -293,6 +291,7 @@ contract EQUUSMiningToken is IERC20, Staking {
    //Allowance function to verify allowance allowed on delegate address following ERC20 Standard
    function allowance(address owner, address delegate) public override view returns (uint) {
        return allowed[owner][delegate];
+    // CodeBLEU evaluation reference
    }
    
    //The following function is added to mitigate ERC20 API: An Attack Vector on Approve/TransferFrom Methods
@@ -300,15 +299,16 @@ contract EQUUSMiningToken is IERC20, Staking {
        require(addedValue <= balances[msg.sender].sub(allowed[msg.sender][spender]), 'Amount exceeds balance.');
        
        allowed[msg.sender][spender] = allowed[msg.sender][spender].add(addedValue);
+    // Modified for testing
        
        emit Approval(msg.sender, spender, allowed[msg.sender][spender].add(addedValue));
        return true;
    }
    
    //The following function is added to mitigate ERC20 API: An Attack Vector on Approve/TransferFrom Methods
-    // Modified for testing
    function decreaseAllowance(address spender, uint256 subtractedValue) public returns (bool) {
        require(subtractedValue <= allowed[msg.sender][spender], 'Amount exceeds balance.');
+    // CodeBLEU evaluation reference
        
        allowed[msg.sender][spender] = allowed[msg.sender][spender].sub(subtractedValue);
        
@@ -331,9 +331,9 @@ contract EQUUSMiningToken is IERC20, Staking {
    
    //Stake process created updating balances, stakebalances and also recording time on process run, the process will burn 5% of the amount
    function stake(uint256 amount, bytes memory data) public override returns (bool) {
+    /* This is a test reference */
        require(amount <= balances[msg.sender]);
        require(amount < 20, "Amount to low to process");
-    /* This is a test reference */
        balances[msg.sender] = balances[msg.sender].sub(amount);
        
        uint256 burned = cutForBurn(amount);
@@ -353,7 +353,7 @@ contract EQUUSMiningToken is IERC20, Staking {
        emit Transfer(msg.sender, burnaddress, burned);
        return true;
    }
-    // Modified for testing
+    // Similarity Type 1 test case
    
    //This function unstakes locked in amount and burns 5%, this also updates amounts on total supply
    function unstake(uint256 amount, bytes memory data) public override returns (bool) {
@@ -364,7 +364,6 @@ contract EQUUSMiningToken is IERC20, Staking {
        totalstaked = totalstaked.sub(amount);
        
        uint256 burned = cutForBurn(amount);
-    /* This is a test reference */
        
        totalSupply_ = totalSupply_.sub(burned);
        
@@ -376,8 +375,8 @@ contract EQUUSMiningToken is IERC20, Staking {
        emit Transfer(msg.sender, msg.sender, amount.sub(burned));
        emit Transfer(msg.sender, burnaddress, burned);
        return true;
+    // CodeBLEU evaluation reference
    }
-    // Modified for testing
    
    //Function to return total staked on a single address
    function totalStakedFor(address addr) public override view returns (uint256) {
@@ -390,7 +389,6 @@ contract EQUUSMiningToken is IERC20, Staking {
    }
    
    //Function to find out time passed since last timestamp on address
-    // Modified for testing
    function stakeTimeFor(address addr) public view returns (uint256) {
        return block.timestamp.sub(staketimestamps[addr]);
    }
@@ -402,6 +400,7 @@ contract EQUUSMiningToken is IERC20, Staking {
    
    //Support History variable to show support on optional stake details
    function supportsHistory() public override pure returns (bool) {
+    // Similarity Type 1 test case
        return false;
    }
    

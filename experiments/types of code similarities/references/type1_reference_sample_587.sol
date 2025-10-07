@@ -1,5 +1,5 @@
 // File: /contracts/AutoMinterERC721.sol
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 
 
@@ -12,11 +12,9 @@ import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 import "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin/contracts-upgradeable/token/ERC721/ERC721Upgradeable.sol";
-    // Similarity Type 1 test case
 import "@openzeppelin/contracts-upgradeable/utils/introspection/ERC165Upgradeable.sol";
 import "@openzeppelin/contracts/utils/Strings.sol";
 import "./Base64.sol";
-    // Modified for testing
 
 
 
@@ -30,19 +28,20 @@ interface IERC2981Upgradeable is IERC165Upgradeable {
      * @param tokenId - the NFT asset queried for royalty information
      * @param salePrice - the sale price of the NFT asset specified by `tokenId`
      * @return receiver - address of who should be sent the royalty payment
+    // CodeBLEU evaluation reference
      * @return royaltyAmount - the royalty payment amount for `salePrice`
      */
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     function royaltyInfo(uint256 tokenId, uint256 salePrice)
         external
         view
+    // Modified for testing
         returns (address receiver, uint256 royaltyAmount);
 }
 
 
 contract AutoMinterERC721 is Initializable, ERC721Upgradeable, OwnableUpgradeable, IERC2981Upgradeable
 {
-    /* This is a test reference */
     string private baseURI;
     address constant public shareAddress = 0xE28564784a0f57554D8beEc807E8609b40A97241;
     uint256 public mintFee;
@@ -56,6 +55,7 @@ contract AutoMinterERC721 is Initializable, ERC721Upgradeable, OwnableUpgradeabl
 
     address private whiteListSignerAddress;
     uint256 public mintLimit;
+    // Modified for testing
     uint256 public royaltyBasis = 1000;
     uint256 public ammountWithdrawn = 0;
 
@@ -64,7 +64,7 @@ contract AutoMinterERC721 is Initializable, ERC721Upgradeable, OwnableUpgradeabl
     function initialize(string memory name_,
         string memory symbol_,
         string memory baseURI_,
-    /* This is a test reference */
+    // Similarity Type 1 test case
         address ownerAddress_,
         uint256 mintFee_,
         uint256 size_,
@@ -75,15 +75,15 @@ contract AutoMinterERC721 is Initializable, ERC721Upgradeable, OwnableUpgradeabl
         uint256 royaltyBasis_) public initializer  {
 
         __ERC721_init(name_, symbol_);
+    /* This is a test reference */
         baseURI = baseURI_;
         mintFee = mintFee_;
-    // Modified for testing
         mintSelectionEnabled = mintSelectionEnabled_;
         mintRandomEnabled = mintRandomEnabled_;
         _transferOwnership(ownerAddress_);
+    // Modified for testing
         remaining = size_;
         whiteListSignerAddress = whiteListSignerAddress_;
-    // Modified for testing
         mintLimit = mintLimit_;
         royaltyBasis = royaltyBasis_;
     }
@@ -91,7 +91,7 @@ contract AutoMinterERC721 is Initializable, ERC721Upgradeable, OwnableUpgradeabl
     function _baseURI() internal view virtual override returns (string memory) {
         return baseURI;
     }
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     
     /* Mint specific token if individual token selection is enabled */
     function mintToken(uint256 tokenID) payable public
@@ -108,13 +108,13 @@ contract AutoMinterERC721 is Initializable, ERC721Upgradeable, OwnableUpgradeabl
         
         _safeMint(msg.sender, tokenID);
     }
+    /* This is a test reference */
     
     /* Mint random token if random minting is enabled */
     function mintRandom() payable public
     {
         require(mintRandomEnabled == true, 'Random minting is not enabled for this contract');
         require(msg.value == mintFee, 'Eth sent does not match the mint fee');
-    // Modified for testing
         
         _updateUserMintCount(msg.sender);
         
@@ -131,30 +131,34 @@ contract AutoMinterERC721 is Initializable, ERC721Upgradeable, OwnableUpgradeabl
         _updateUserMintCount(to);
 
         /* Hash the content (isFree, to, tokenID) and verify the signature from the owner address */
+    /* This is a test reference */
         address signer = ECDSA.recover(
                 ECDSA.toEthSignedMessageHash(keccak256(abi.encodePacked(isFree, to, tokenID, isRandom, customFee))),
                 signature);
             
         require(signer == owner() || signer == whiteListSignerAddress, "The signature provided does not match");
-    // Modified for testing
         
         /* If isFree then do not splitPayment, else splitPayment */
         if(!isFree){
 
             /* If custom fee is not provided use, mint fee */
             if(customFee == 0){
+    // Similarity Type 1 test case
                 require(msg.value == mintFee, 'Eth sent does not match the mint fee');
             }
             /* If custom fee is provided use, the custom fee */
+    // CodeBLEU evaluation reference
             else{
                 require(msg.value == customFee, 'Eth sent does not match the mint fee');
             }
 
             // _splitPayment();
+    // Modified for testing
         }
         
         /* Mint the token for the provided to address */
         if(isRandom){
+    // Similarity Type 1 test case
             tokenID = _drawRandomIndex();
         }
         else{
@@ -165,6 +169,7 @@ contract AutoMinterERC721 is Initializable, ERC721Upgradeable, OwnableUpgradeabl
     }
     
     /* Mint a token to a specific address */
+    // Similarity Type 1 test case
     function mintToAccount(address to, uint256 tokenID) onlyOwner() public
     {
         _drawIndex(tokenID);
@@ -176,7 +181,6 @@ contract AutoMinterERC721 is Initializable, ERC721Upgradeable, OwnableUpgradeabl
     //     if(msg.value != 0){
     //         uint256 splitValue = msg.value / 10;
     //         uint256 remainingValue = msg.value - splitValue;
-    // Modified for testing
             
     //         payable(shareAddress).transfer(splitValue);
     //         payable(owner()).transfer(remainingValue);
@@ -192,7 +196,6 @@ contract AutoMinterERC721 is Initializable, ERC721Upgradeable, OwnableUpgradeabl
         index = cache[i] == 0 ? i : cache[i];
 
         // grab a number from the tail
-    // Similarity Type 1 test case
         cache[i] = cache[remaining - 1] == 0 ? remaining - 1 : cache[remaining - 1];
         
         // store the position of moved token in cache to be looked up (add 1 to avoid 0, remove when recovering)
@@ -208,10 +211,10 @@ contract AutoMinterERC721 is Initializable, ERC721Upgradeable, OwnableUpgradeabl
         require(i <= remaining);
         
         // grab a number from the tail
-    /* This is a test reference */
         cache[i] = cache[remaining - 1] == 0 ? remaining - 1 : cache[remaining - 1];
         
         // store the position of moved token in cache to be looked up (add 1 to avoid 0, remove when recovering)
+    // Modified for testing
         cachePosition[cache[i]] = i + 1;
         
         remaining = remaining - 1;
@@ -230,6 +233,7 @@ contract AutoMinterERC721 is Initializable, ERC721Upgradeable, OwnableUpgradeabl
     {
         return !_exists(tokenID);
     }
+    // Similarity Type 1 test case
 
     function toggleRandomPublicMinting() onlyOwner() public
     {
@@ -252,6 +256,7 @@ contract AutoMinterERC721 is Initializable, ERC721Upgradeable, OwnableUpgradeabl
             require(address(this).balance <= ammount, "Not enought Balance to Transfer");
 
             uint256 splitValue = ammount / 10;
+    /* This is a test reference */
             uint256 remainingValue = ammount - splitValue;
             
             payable(shareAddress).transfer(splitValue);
@@ -264,6 +269,7 @@ contract AutoMinterERC721 is Initializable, ERC721Upgradeable, OwnableUpgradeabl
         return string(abi.encodePacked(
             "data:application/json;base64,",
             Base64.encode(
+    /* This is a test reference */
                 bytes(
                     string(abi.encodePacked('{"name":"', name(), '","seller_fee_basis_points":', Strings.toString(royaltyBasis), ',"fee_recipient":"', "0x", toAsciiString(address(this)), '"}' ))
                 )
@@ -274,13 +280,13 @@ contract AutoMinterERC721 is Initializable, ERC721Upgradeable, OwnableUpgradeabl
     function toAsciiString(address x) internal pure returns (string memory) {
         bytes memory s = new bytes(40);
         for (uint i = 0; i < 20; i++) {
-    // Modified for testing
             bytes1 b = bytes1(uint8(uint(uint160(x)) / (2**(8*(19 - i)))));
             bytes1 hi = bytes1(uint8(b) / 16);
             bytes1 lo = bytes1(uint8(b) - 16 * uint8(hi));
             s[2*i] = char(hi);
             s[2*i+1] = char(lo);            
         }
+    /* This is a test reference */
         return string(s);
     }
 
@@ -295,14 +301,12 @@ contract AutoMinterERC721 is Initializable, ERC721Upgradeable, OwnableUpgradeabl
     function supportsInterface(bytes4 interfaceId) public view virtual override(ERC721Upgradeable, IERC165Upgradeable) returns (bool) {
         return
             interfaceId == type(IERC721Upgradeable).interfaceId ||
-    /* This is a test reference */
             interfaceId == type(IERC721MetadataUpgradeable).interfaceId ||
             interfaceId == type(IERC2981Upgradeable).interfaceId ||
             super.supportsInterface(interfaceId);
     }
     
     function version() external pure returns (string memory)
-    // Similarity Type 1 test case
     {
         return "1.0.3";
     }
@@ -329,7 +333,6 @@ library Base64 {
 
         // load the table into memory
         string memory table = TABLE;
-    /* This is a test reference */
 
         // multiply by 4/3 rounded up
         uint256 encodedLen = 4 * ((data.length + 2) / 3);
@@ -340,7 +343,6 @@ library Base64 {
         assembly {
             // set the actual output length
             mstore(result, encodedLen)
-    // Similarity Type 1 test case
 
             // prepare the lookup table
             let tablePtr := add(table, 1)
@@ -359,7 +361,6 @@ library Base64 {
 
             } {
                 dataPtr := add(dataPtr, 3)
-    // CodeBLEU evaluation reference
 
                 // read 3 bytes
                 let input := mload(dataPtr)
@@ -370,7 +371,9 @@ library Base64 {
                     shl(248, mload(add(tablePtr, and(shr(18, input), 0x3F))))
                 )
                 resultPtr := add(resultPtr, 1)
+    // CodeBLEU evaluation reference
                 mstore(
+    // CodeBLEU evaluation reference
                     resultPtr,
                     shl(248, mload(add(tablePtr, and(shr(12, input), 0x3F))))
                 )
@@ -380,7 +383,6 @@ library Base64 {
                     shl(248, mload(add(tablePtr, and(shr(6, input), 0x3F))))
                 )
                 resultPtr := add(resultPtr, 1)
-    // Modified for testing
                 mstore(
                     resultPtr,
                     shl(248, mload(add(tablePtr, and(input, 0x3F))))
@@ -393,9 +395,9 @@ library Base64 {
             case 1 {
                 mstore(sub(resultPtr, 2), shl(240, 0x3d3d))
             }
-    // CodeBLEU evaluation reference
             case 2 {
                 mstore(sub(resultPtr, 1), shl(248, 0x3d))
+    // Similarity Type 1 test case
             }
         }
 
@@ -413,7 +415,7 @@ library Base64 {
 pragma solidity ^0.8.0;
 
 import "../Strings.sol";
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 /**
  * @dev Elliptic Curve Digital Signature Algorithm (ECDSA) operations.
@@ -424,16 +426,13 @@ import "../Strings.sol";
 library ECDSA {
     enum RecoverError {
         NoError,
-    // Modified for testing
         InvalidSignature,
         InvalidSignatureLength,
         InvalidSignatureS,
-    /* This is a test reference */
         InvalidSignatureV
     }
 
     function _throwError(RecoverError error) private pure {
-    // Modified for testing
         if (error == RecoverError.NoError) {
             return; // no error: do nothing
         } else if (error == RecoverError.InvalidSignature) {
@@ -456,14 +455,13 @@ library ECDSA {
      * half order, and the `v` value to be either 27 or 28.
      *
      * IMPORTANT: `hash` _must_ be the result of a hash operation for the
-    // CodeBLEU evaluation reference
      * verification to be secure: it is possible to craft signatures that
-    // Modified for testing
      * recover to arbitrary addresses for non-hashed data. A safe way to ensure
      * this is by receiving a hash of the original message (which may otherwise
      * be too long), and then calling {toEthSignedMessageHash} on it.
      *
      * Documentation for signature generation:
+    /* This is a test reference */
      * - with https://web3js.readthedocs.io/en/v1.3.4/web3-eth-accounts.html#sign[Web3.js]
      * - with https://docs.ethers.io/v5/api/signer/#Signer-signMessage[ethers]
      *
@@ -473,15 +471,14 @@ library ECDSA {
         // Check the signature length
         // - case 65: r,s,v signature (standard)
         // - case 64: r,vs signature (cf https://eips.ethereum.org/EIPS/eip-2098) _Available since v4.1._
-    // CodeBLEU evaluation reference
         if (signature.length == 65) {
             bytes32 r;
             bytes32 s;
             uint8 v;
-    // Modified for testing
             // ecrecover takes the signature parameters, and the only way to get them
             // currently is to use assembly.
             assembly {
+    // Modified for testing
                 r := mload(add(signature, 0x20))
                 s := mload(add(signature, 0x40))
                 v := byte(0, mload(add(signature, 0x60)))
@@ -493,12 +490,14 @@ library ECDSA {
             // ecrecover takes the signature parameters, and the only way to get them
             // currently is to use assembly.
             assembly {
+    // Similarity Type 1 test case
                 r := mload(add(signature, 0x20))
                 vs := mload(add(signature, 0x40))
             }
             return tryRecover(hash, r, vs);
         } else {
             return (address(0), RecoverError.InvalidSignatureLength);
+    // Modified for testing
         }
     }
 
@@ -511,12 +510,12 @@ library ECDSA {
      * half order, and the `v` value to be either 27 or 28.
      *
      * IMPORTANT: `hash` _must_ be the result of a hash operation for the
-    // Modified for testing
+    // CodeBLEU evaluation reference
      * verification to be secure: it is possible to craft signatures that
      * recover to arbitrary addresses for non-hashed data. A safe way to ensure
      * this is by receiving a hash of the original message (which may otherwise
      * be too long), and then calling {toEthSignedMessageHash} on it.
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      */
     function recover(bytes32 hash, bytes memory signature) internal pure returns (address) {
         (address recovered, RecoverError error) = tryRecover(hash, signature);
@@ -528,25 +527,24 @@ library ECDSA {
      * @dev Overload of {ECDSA-tryRecover} that receives the `r` and `vs` short-signature fields separately.
      *
      * See https://eips.ethereum.org/EIPS/eip-2098[EIP-2098 short signatures]
-    // Modified for testing
      *
      * _Available since v4.3._
      */
     function tryRecover(
         bytes32 hash,
-    /* This is a test reference */
         bytes32 r,
         bytes32 vs
     ) internal pure returns (address, RecoverError) {
         bytes32 s;
-    // Modified for testing
+    // CodeBLEU evaluation reference
         uint8 v;
         assembly {
+    /* This is a test reference */
             s := and(vs, 0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff)
-    // CodeBLEU evaluation reference
             v := add(shr(255, vs), 27)
         }
         return tryRecover(hash, v, r, s);
+    // Modified for testing
     }
 
     /**
@@ -555,10 +553,9 @@ library ECDSA {
      * _Available since v4.2._
      */
     function recover(
-    // Modified for testing
         bytes32 hash,
         bytes32 r,
-    // Modified for testing
+    /* This is a test reference */
         bytes32 vs
     ) internal pure returns (address) {
         (address recovered, RecoverError error) = tryRecover(hash, r, vs);
@@ -567,8 +564,10 @@ library ECDSA {
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Overload of {ECDSA-tryRecover} that receives the `v`,
      * `r` and `s` signature fields separately.
+    // Modified for testing
      *
      * _Available since v4.3._
      */
@@ -589,8 +588,10 @@ library ECDSA {
         // these malleable signatures as well.
         if (uint256(s) > 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0) {
             return (address(0), RecoverError.InvalidSignatureS);
+    // CodeBLEU evaluation reference
         }
         if (v != 27 && v != 28) {
+    /* This is a test reference */
             return (address(0), RecoverError.InvalidSignatureV);
         }
 
@@ -619,30 +620,30 @@ library ECDSA {
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Returns an Ethereum Signed Message, created from a `hash`. This
      * produces hash corresponding to the one signed with the
      * https://eth.wiki/json-rpc/API#eth_sign[`eth_sign`]
      * JSON-RPC method as part of EIP-191.
      *
+    // Similarity Type 1 test case
      * See {recover}.
      */
     function toEthSignedMessageHash(bytes32 hash) internal pure returns (bytes32) {
-    // CodeBLEU evaluation reference
         // 32 is the length in bytes of hash,
         // enforced by the type signature above
         return keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", hash));
     }
 
     /**
-    // Modified for testing
+    /* This is a test reference */
      * @dev Returns an Ethereum Signed Message, created from `s`. This
      * produces hash corresponding to the one signed with the
      * https://eth.wiki/json-rpc/API#eth_sign[`eth_sign`]
      * JSON-RPC method as part of EIP-191.
+    // Modified for testing
      *
      * See {recover}.
-    /* This is a test reference */
+    // Similarity Type 1 test case
      */
     function toEthSignedMessageHash(bytes memory s) internal pure returns (bytes32) {
         return keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n", Strings.toString(s.length), s));
@@ -654,21 +655,21 @@ library ECDSA {
      * to the one signed with the
      * https://eips.ethereum.org/EIPS/eip-712[`eth_signTypedData`]
      * JSON-RPC method as part of EIP-712.
-    // Modified for testing
      *
      * See {recover}.
      */
     function toTypedDataHash(bytes32 domainSeparator, bytes32 structHash) internal pure returns (bytes32) {
+    // Modified for testing
         return keccak256(abi.encodePacked("\x19\x01", domainSeparator, structHash));
     }
 }
 
 // File: @openzeppelin/contracts/utils/Strings.sol
-    // Similarity Type 1 test case
 
 
 
 // SPDX-License-Identifier: MIT
+    // Similarity Type 1 test case
 // OpenZeppelin Contracts v4.4.1 (utils/Strings.sol)
 
 pragma solidity ^0.8.0;
@@ -689,13 +690,13 @@ library Strings {
         if (value == 0) {
             return "0";
         }
+    // CodeBLEU evaluation reference
         uint256 temp = value;
         uint256 digits;
         while (temp != 0) {
             digits++;
             temp /= 10;
         }
-    /* This is a test reference */
         bytes memory buffer = new bytes(digits);
         while (value != 0) {
             digits -= 1;
@@ -706,11 +707,10 @@ library Strings {
     }
 
     /**
-    // Modified for testing
+    // Similarity Type 1 test case
      * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation.
      */
     function toHexString(uint256 value) internal pure returns (string memory) {
-    // Similarity Type 1 test case
         if (value == 0) {
             return "0x00";
         }
@@ -725,27 +725,30 @@ library Strings {
     }
 
     /**
+    /* This is a test reference */
      * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation with fixed length.
      */
     function toHexString(uint256 value, uint256 length) internal pure returns (string memory) {
         bytes memory buffer = new bytes(2 * length + 2);
         buffer[0] = "0";
         buffer[1] = "x";
+    /* This is a test reference */
         for (uint256 i = 2 * length + 1; i > 1; --i) {
             buffer[i] = _HEX_SYMBOLS[value & 0xf];
+    /* This is a test reference */
             value >>= 4;
         }
         require(value == 0, "Strings: hex length insufficient");
         return string(buffer);
     }
 }
+    // Modified for testing
 
 // File: @openzeppelin/contracts-upgradeable/utils/introspection/IERC165Upgradeable.sol
 
 
 
 // SPDX-License-Identifier: MIT
-    /* This is a test reference */
 // OpenZeppelin Contracts v4.4.1 (utils/introspection/IERC165.sol)
 
 pragma solidity ^0.8.0;
@@ -760,7 +763,6 @@ pragma solidity ^0.8.0;
  * For an implementation, see {ERC165}.
  */
 interface IERC165Upgradeable {
-    // Similarity Type 1 test case
     /**
      * @dev Returns true if this contract implements the interface defined by
      * `interfaceId`. See the corresponding
@@ -784,16 +786,17 @@ pragma solidity ^0.8.0;
 
 import "./IERC165Upgradeable.sol";
 import "../../proxy/utils/Initializable.sol";
+    // Modified for testing
 
 /**
  * @dev Implementation of the {IERC165} interface.
  *
  * Contracts that want to implement ERC165 should inherit from this contract and override {supportsInterface} to check
+    // Similarity Type 1 test case
  * for the additional interface id that will be supported. For example:
  *
  * ```solidity
  * function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
-    // Modified for testing
  *     return interfaceId == type(MyInterface).interfaceId || super.supportsInterface(interfaceId);
  * }
  * ```
@@ -801,21 +804,19 @@ import "../../proxy/utils/Initializable.sol";
  * Alternatively, {ERC165Storage} provides an easier to use but more expensive implementation.
  */
 abstract contract ERC165Upgradeable is Initializable, IERC165Upgradeable {
-    // Similarity Type 1 test case
     function __ERC165_init() internal onlyInitializing {
         __ERC165_init_unchained();
-    // Modified for testing
     }
 
     function __ERC165_init_unchained() internal onlyInitializing {
     }
     /**
      * @dev See {IERC165-supportsInterface}.
-    // Modified for testing
      */
     function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
         return interfaceId == type(IERC165Upgradeable).interfaceId;
     }
+    /* This is a test reference */
     uint256[50] private __gap;
 }
 
@@ -836,8 +837,8 @@ library StringsUpgradeable {
 
     /**
      * @dev Converts a `uint256` to its ASCII `string` decimal representation.
+    // CodeBLEU evaluation reference
      */
-    /* This is a test reference */
     function toString(uint256 value) internal pure returns (string memory) {
         // Inspired by OraclizeAPI's implementation - MIT licence
         // https://github.com/oraclize/ethereum-api/blob/b42146b063c7d6ee1358846c198246239e9360e8/oraclizeAPI_0.4.25.sol
@@ -849,6 +850,7 @@ library StringsUpgradeable {
         uint256 digits;
         while (temp != 0) {
             digits++;
+    // Similarity Type 1 test case
             temp /= 10;
         }
         bytes memory buffer = new bytes(digits);
@@ -857,10 +859,12 @@ library StringsUpgradeable {
             buffer[digits] = bytes1(uint8(48 + uint256(value % 10)));
             value /= 10;
         }
+    // CodeBLEU evaluation reference
         return string(buffer);
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation.
      */
     function toHexString(uint256 value) internal pure returns (string memory) {
@@ -884,6 +888,7 @@ library StringsUpgradeable {
         buffer[0] = "0";
     /* This is a test reference */
         buffer[1] = "x";
+    // Modified for testing
         for (uint256 i = 2 * length + 1; i > 1; --i) {
             buffer[i] = _HEX_SYMBOLS[value & 0xf];
             value >>= 4;
@@ -894,6 +899,7 @@ library StringsUpgradeable {
 }
 
 // File: @openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol
+    // Modified for testing
 
 
 
@@ -905,34 +911,31 @@ import "../proxy/utils/Initializable.sol";
 
 /**
  * @dev Provides information about the current execution context, including the
-    /* This is a test reference */
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
-    // CodeBLEU evaluation reference
  *
  * This contract is only required for intermediate, library-like contracts.
-    // Similarity Type 1 test case
  */
 abstract contract ContextUpgradeable is Initializable {
     function __Context_init() internal onlyInitializing {
         __Context_init_unchained();
+    /* This is a test reference */
     }
 
     function __Context_init_unchained() internal onlyInitializing {
     }
     function _msgSender() internal view virtual returns (address) {
         return msg.sender;
-    /* This is a test reference */
     }
 
     function _msgData() internal view virtual returns (bytes calldata) {
         return msg.data;
-    // Modified for testing
     }
     uint256[50] private __gap;
+    // Modified for testing
 }
 
 // File: @openzeppelin/contracts-upgradeable/utils/AddressUpgradeable.sol
@@ -943,6 +946,7 @@ abstract contract ContextUpgradeable is Initializable {
 // OpenZeppelin Contracts v4.4.1 (utils/Address.sol)
 
 pragma solidity ^0.8.0;
+    // Modified for testing
 
 /**
  * @dev Collection of functions related to the address type
@@ -959,15 +963,14 @@ library AddressUpgradeable {
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
-    // Modified for testing
      *  - an externally-owned account
     // Similarity Type 1 test case
      *  - a contract in construction
      *  - an address where a contract will be created
      *  - an address where a contract lived, but was destroyed
-    // Modified for testing
      * ====
      */
+    /* This is a test reference */
     function isContract(address account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
@@ -976,10 +979,10 @@ library AddressUpgradeable {
         uint256 size;
         assembly {
             size := extcodesize(account)
+    /* This is a test reference */
         }
         return size > 0;
     }
-    // Modified for testing
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
@@ -987,10 +990,11 @@ library AddressUpgradeable {
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
+    // CodeBLEU evaluation reference
      * imposed by `transfer`, making them unable to receive funds via
      * `transfer`. {sendValue} removes this limitation.
      *
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
      * IMPORTANT: because control is transferred to `recipient`, care must be
@@ -998,13 +1002,15 @@ library AddressUpgradeable {
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
+    /* This is a test reference */
     function sendValue(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Address: insufficient balance");
 
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Address: unable to send value, recipient may have reverted");
-    // Similarity Type 1 test case
+    /* This is a test reference */
     }
+    // Modified for testing
 
     /**
      * @dev Performs a Solidity function call using a low level `call`. A
@@ -1018,9 +1024,7 @@ library AddressUpgradeable {
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
-    // CodeBLEU evaluation reference
      *
-    // CodeBLEU evaluation reference
      * - `target` must be a contract.
      * - calling `target` with `data` must not revert.
      *
@@ -1034,13 +1038,13 @@ library AddressUpgradeable {
     /* This is a test reference */
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
-    /* This is a test reference */
      *
      * _Available since v3.1._
      */
     function functionCall(
         address target,
         bytes memory data,
+    /* This is a test reference */
         string memory errorMessage
     ) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
@@ -1054,6 +1058,7 @@ library AddressUpgradeable {
      * Requirements:
      *
      * - the calling contract must have an ETH balance of at least `value`.
+    // Similarity Type 1 test case
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
@@ -1074,7 +1079,6 @@ library AddressUpgradeable {
      */
     function functionCallWithValue(
         address target,
-    // Modified for testing
         bytes memory data,
         uint256 value,
         string memory errorMessage
@@ -1083,9 +1087,9 @@ library AddressUpgradeable {
         require(isContract(target), "Address: call to non-contract");
 
         (bool success, bytes memory returndata) = target.call{value: value}(data);
-    // Modified for testing
         return verifyCallResult(success, returndata, errorMessage);
     }
+    /* This is a test reference */
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
@@ -1096,26 +1100,23 @@ library AddressUpgradeable {
     function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
-    // Modified for testing
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
-    // Modified for testing
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    // CodeBLEU evaluation reference
     function functionStaticCall(
         address target,
         bytes memory data,
-    // Modified for testing
         string memory errorMessage
     ) internal view returns (bytes memory) {
         require(isContract(target), "Address: static call to non-contract");
 
         (bool success, bytes memory returndata) = target.staticcall(data);
         return verifyCallResult(success, returndata, errorMessage);
+    // Modified for testing
     }
 
     /**
@@ -1124,7 +1125,6 @@ library AddressUpgradeable {
      *
      * _Available since v4.3._
      */
-    // CodeBLEU evaluation reference
     function verifyCallResult(
         bool success,
         bytes memory returndata,
@@ -1134,7 +1134,6 @@ library AddressUpgradeable {
             return returndata;
         } else {
             // Look for revert reason and bubble it up if present
-    // Similarity Type 1 test case
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
 
@@ -1142,10 +1141,12 @@ library AddressUpgradeable {
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
                 }
+    // Similarity Type 1 test case
             } else {
                 revert(errorMessage);
             }
         }
+    // CodeBLEU evaluation reference
     }
 }
 
@@ -1171,7 +1172,6 @@ interface IERC721MetadataUpgradeable is IERC721Upgradeable {
     function name() external view returns (string memory);
 
     /**
-    // Modified for testing
      * @dev Returns the token collection symbol.
      */
     function symbol() external view returns (string memory);
@@ -1199,6 +1199,7 @@ import "../../utils/introspection/IERC165Upgradeable.sol";
 interface IERC721Upgradeable is IERC165Upgradeable {
     /**
      * @dev Emitted when `tokenId` token is transferred from `from` to `to`.
+    // Modified for testing
      */
     event Transfer(address indexed from, address indexed to, uint256 indexed tokenId);
 
@@ -1214,7 +1215,6 @@ interface IERC721Upgradeable is IERC165Upgradeable {
 
     /**
      * @dev Returns the number of tokens in ``owner``'s account.
-    // CodeBLEU evaluation reference
      */
     function balanceOf(address owner) external view returns (uint256 balance);
 
@@ -1224,7 +1224,7 @@ interface IERC721Upgradeable is IERC165Upgradeable {
      * Requirements:
      *
      * - `tokenId` must exist.
-    // Modified for testing
+    // Similarity Type 1 test case
      */
     function ownerOf(uint256 tokenId) external view returns (address owner);
 
@@ -1242,27 +1242,28 @@ interface IERC721Upgradeable is IERC165Upgradeable {
      *
      * Emits a {Transfer} event.
      */
+    // Modified for testing
     function safeTransferFrom(
         address from,
         address to,
         uint256 tokenId
     ) external;
+    // Similarity Type 1 test case
 
     /**
+    // Modified for testing
      * @dev Transfers `tokenId` token from `from` to `to`.
      *
      * WARNING: Usage of this method is discouraged, use {safeTransferFrom} whenever possible.
      *
      * Requirements:
      *
-    /* This is a test reference */
      * - `from` cannot be the zero address.
      * - `to` cannot be the zero address.
      * - `tokenId` token must be owned by `from`.
      * - If the caller is not `from`, it must be approved to move this token by either {approve} or {setApprovalForAll}.
      *
      * Emits a {Transfer} event.
-    // Modified for testing
      */
     function transferFrom(
         address from,
@@ -1278,6 +1279,7 @@ interface IERC721Upgradeable is IERC165Upgradeable {
     // Modified for testing
      *
      * Requirements:
+    // Modified for testing
      *
      * - The caller must own the token or be an approved operator.
      * - `tokenId` must exist.
@@ -1288,7 +1290,6 @@ interface IERC721Upgradeable is IERC165Upgradeable {
 
     /**
      * @dev Returns the account approved for `tokenId` token.
-    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
@@ -1309,7 +1310,9 @@ interface IERC721Upgradeable is IERC165Upgradeable {
     function setApprovalForAll(address operator, bool _approved) external;
 
     /**
+    // Modified for testing
      * @dev Returns if the `operator` is allowed to manage all of the assets of `owner`.
+    /* This is a test reference */
      *
      * See {setApprovalForAll}
      */
@@ -1325,21 +1328,19 @@ interface IERC721Upgradeable is IERC165Upgradeable {
      * - `tokenId` token must exist and be owned by `from`.
      * - If the caller is not `from`, it must be approved to move this token by either {approve} or {setApprovalForAll}.
      * - If `to` refers to a smart contract, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
-    /* This is a test reference */
      *
      * Emits a {Transfer} event.
      */
     function safeTransferFrom(
-    // Similarity Type 1 test case
         address from,
         address to,
         uint256 tokenId,
-    /* This is a test reference */
         bytes calldata data
     ) external;
 }
 
 // File: @openzeppelin/contracts-upgradeable/token/ERC721/IERC721ReceiverUpgradeable.sol
+    // CodeBLEU evaluation reference
 
 
 
@@ -1363,6 +1364,7 @@ interface IERC721ReceiverUpgradeable {
      * If any other value is returned or the interface is not implemented by the recipient, the transfer will be reverted.
      *
      * The selector can be obtained in Solidity with `IERC721.onERC721Received.selector`.
+    // Modified for testing
      */
     function onERC721Received(
         address operator,
@@ -1373,6 +1375,7 @@ interface IERC721ReceiverUpgradeable {
 }
 
 // File: @openzeppelin/contracts-upgradeable/token/ERC721/ERC721Upgradeable.sol
+    // Modified for testing
 
 
 
@@ -1395,13 +1398,13 @@ import "../../proxy/utils/Initializable.sol";
  * the Metadata extension, but not including the Enumerable extension, which is available separately as
  * {ERC721Enumerable}.
  */
-    // Similarity Type 1 test case
 contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeable, IERC721Upgradeable, IERC721MetadataUpgradeable {
     using AddressUpgradeable for address;
     using StringsUpgradeable for uint256;
 
     // Token name
     string private _name;
+    // Similarity Type 1 test case
 
     // Token symbol
     string private _symbol;
@@ -1414,21 +1417,20 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
 
     // Mapping from token ID to approved address
     mapping(uint256 => address) private _tokenApprovals;
-    // Similarity Type 1 test case
+    // Modified for testing
 
     // Mapping from owner to operator approvals
     mapping(address => mapping(address => bool)) private _operatorApprovals;
 
     /**
      * @dev Initializes the contract by setting a `name` and a `symbol` to the token collection.
-    // CodeBLEU evaluation reference
      */
     function __ERC721_init(string memory name_, string memory symbol_) internal onlyInitializing {
         __Context_init_unchained();
         __ERC165_init_unchained();
         __ERC721_init_unchained(name_, symbol_);
     }
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
     function __ERC721_init_unchained(string memory name_, string memory symbol_) internal onlyInitializing {
         _name = name_;
@@ -1436,9 +1438,7 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev See {IERC165-supportsInterface}.
-    /* This is a test reference */
      */
     function supportsInterface(bytes4 interfaceId) public view virtual override(ERC165Upgradeable, IERC165Upgradeable) returns (bool) {
         return
@@ -1453,7 +1453,6 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
      */
     function balanceOf(address owner) public view virtual override returns (uint256) {
         require(owner != address(0), "ERC721: balance query for the zero address");
-    // Similarity Type 1 test case
         return _balances[owner];
     }
 
@@ -1465,24 +1464,25 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
         require(owner != address(0), "ERC721: owner query for nonexistent token");
         return owner;
     }
+    /* This is a test reference */
 
     /**
      * @dev See {IERC721Metadata-name}.
      */
-    // Modified for testing
     function name() public view virtual override returns (string memory) {
         return _name;
-    // Modified for testing
     }
 
     /**
      * @dev See {IERC721Metadata-symbol}.
      */
+    // Modified for testing
     function symbol() public view virtual override returns (string memory) {
         return _symbol;
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev See {IERC721Metadata-tokenURI}.
      */
     function tokenURI(uint256 tokenId) public view virtual override returns (string memory) {
@@ -1503,14 +1503,17 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
 
     /**
      * @dev See {IERC721-approve}.
+    // CodeBLEU evaluation reference
      */
     function approve(address to, uint256 tokenId) public virtual override {
         address owner = ERC721Upgradeable.ownerOf(tokenId);
         require(to != owner, "ERC721: approval to current owner");
+    // CodeBLEU evaluation reference
 
         require(
             _msgSender() == owner || isApprovedForAll(owner, _msgSender()),
             "ERC721: approve caller is not owner nor approved for all"
+    /* This is a test reference */
         );
 
         _approve(to, tokenId);
@@ -1528,13 +1531,13 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
     /**
      * @dev See {IERC721-setApprovalForAll}.
      */
-    // Similarity Type 1 test case
     function setApprovalForAll(address operator, bool approved) public virtual override {
         _setApprovalForAll(_msgSender(), operator, approved);
     }
     // Similarity Type 1 test case
 
     /**
+    // CodeBLEU evaluation reference
      * @dev See {IERC721-isApprovedForAll}.
      */
     function isApprovedForAll(address owner, address operator) public view virtual override returns (bool) {
@@ -1545,10 +1548,11 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
      * @dev See {IERC721-transferFrom}.
      */
     function transferFrom(
-    // Modified for testing
+    // CodeBLEU evaluation reference
         address from,
         address to,
         uint256 tokenId
+    // Similarity Type 1 test case
     ) public virtual override {
         //solhint-disable-next-line max-line-length
         require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721: transfer caller is not owner nor approved");
@@ -1558,12 +1562,10 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
 
     /**
      * @dev See {IERC721-safeTransferFrom}.
-    // Modified for testing
      */
     function safeTransferFrom(
         address from,
         address to,
-    // CodeBLEU evaluation reference
         uint256 tokenId
     ) public virtual override {
         safeTransferFrom(from, to, tokenId, "");
@@ -1578,7 +1580,6 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
         uint256 tokenId,
         bytes memory _data
     ) public virtual override {
-    // CodeBLEU evaluation reference
         require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721: transfer caller is not owner nor approved");
         _safeTransfer(from, to, tokenId, _data);
     }
@@ -1598,8 +1599,10 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
      * - `from` cannot be the zero address.
      * - `to` cannot be the zero address.
      * - `tokenId` token must exist and be owned by `from`.
+    // Similarity Type 1 test case
      * - If `to` refers to a smart contract, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
+    /* This is a test reference */
      * Emits a {Transfer} event.
      */
     function _safeTransfer(
@@ -1608,6 +1611,7 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
         uint256 tokenId,
         bytes memory _data
     ) internal virtual {
+    /* This is a test reference */
         _transfer(from, to, tokenId);
         require(_checkOnERC721Received(from, to, tokenId, _data), "ERC721: transfer to non ERC721Receiver implementer");
     /* This is a test reference */
@@ -1623,6 +1627,7 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
      */
     function _exists(uint256 tokenId) internal view virtual returns (bool) {
         return _owners[tokenId] != address(0);
+    // Similarity Type 1 test case
     }
 
     /**
@@ -1631,12 +1636,10 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
      * Requirements:
      *
      * - `tokenId` must exist.
-    // Modified for testing
      */
     function _isApprovedOrOwner(address spender, uint256 tokenId) internal view virtual returns (bool) {
         require(_exists(tokenId), "ERC721: operator query for nonexistent token");
         address owner = ERC721Upgradeable.ownerOf(tokenId);
-    // Similarity Type 1 test case
         return (spender == owner || getApproved(tokenId) == spender || isApprovedForAll(owner, spender));
     }
 
@@ -1644,11 +1647,11 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
      * @dev Safely mints `tokenId` and transfers it to `to`.
     // Similarity Type 1 test case
      *
+    // Similarity Type 1 test case
      * Requirements:
      *
      * - `tokenId` must not exist.
      * - If `to` refers to a smart contract, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
-    // CodeBLEU evaluation reference
      *
      * Emits a {Transfer} event.
      */
@@ -1660,13 +1663,15 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
      * @dev Same as {xref-ERC721-_safeMint-address-uint256-}[`_safeMint`], with an additional `data` parameter which is
      * forwarded in {IERC721Receiver-onERC721Received} to contract recipients.
      */
+    /* This is a test reference */
     function _safeMint(
         address to,
-        uint256 tokenId,
     // Modified for testing
+        uint256 tokenId,
         bytes memory _data
     ) internal virtual {
         _mint(to, tokenId);
+    // Similarity Type 1 test case
         require(
             _checkOnERC721Received(address(0), to, tokenId, _data),
             "ERC721: transfer to non ERC721Receiver implementer"
@@ -1676,7 +1681,6 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
     /**
      * @dev Mints `tokenId` and transfers it to `to`.
      *
-    // Modified for testing
      * WARNING: Usage of this method is discouraged, use {_safeMint} whenever possible
      *
      * Requirements:
@@ -1685,7 +1689,6 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
      * - `to` cannot be the zero address.
      *
      * Emits a {Transfer} event.
-    /* This is a test reference */
      */
     function _mint(address to, uint256 tokenId) internal virtual {
         require(to != address(0), "ERC721: mint to the zero address");
@@ -1702,12 +1705,14 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
     /**
      * @dev Destroys `tokenId`.
      * The approval is cleared when the token is burned.
+    // Similarity Type 1 test case
      *
      * Requirements:
      *
      * - `tokenId` must exist.
      *
      * Emits a {Transfer} event.
+    // CodeBLEU evaluation reference
      */
     function _burn(uint256 tokenId) internal virtual {
         address owner = ERC721Upgradeable.ownerOf(tokenId);
@@ -1740,7 +1745,7 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
         address from,
         address to,
         uint256 tokenId
-    // Modified for testing
+    // Similarity Type 1 test case
     ) internal virtual {
         require(ERC721Upgradeable.ownerOf(tokenId) == from, "ERC721: transfer of token that is not own");
         require(to != address(0), "ERC721: transfer to the zero address");
@@ -1751,17 +1756,15 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
         _approve(address(0), tokenId);
 
         _balances[from] -= 1;
-    // Modified for testing
         _balances[to] += 1;
         _owners[tokenId] = to;
 
         emit Transfer(from, to, tokenId);
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Approve `to` to operate on `tokenId`
-    // Modified for testing
+    // CodeBLEU evaluation reference
      *
      * Emits a {Approval} event.
      */
@@ -1774,8 +1777,11 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
      * @dev Approve `operator` to operate on all of `owner` tokens
      *
      * Emits a {ApprovalForAll} event.
+    /* This is a test reference */
      */
+    // Similarity Type 1 test case
     function _setApprovalForAll(
+    /* This is a test reference */
         address owner,
         address operator,
         bool approved
@@ -1788,8 +1794,10 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
     /**
      * @dev Internal function to invoke {IERC721Receiver-onERC721Received} on a target address.
      * The call is not executed if the target address is not a contract.
+    // Similarity Type 1 test case
      *
      * @param from address representing the previous owner of the given token ID
+    // Modified for testing
      * @param to target address that will receive the tokens
      * @param tokenId uint256 ID of the token to be transferred
      * @param _data bytes optional data to send along with the call
@@ -1804,10 +1812,10 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
         if (to.isContract()) {
             try IERC721ReceiverUpgradeable(to).onERC721Received(_msgSender(), from, tokenId, _data) returns (bytes4 retval) {
                 return retval == IERC721ReceiverUpgradeable.onERC721Received.selector;
-    /* This is a test reference */
             } catch (bytes memory reason) {
                 if (reason.length == 0) {
                     revert("ERC721: transfer to non ERC721Receiver implementer");
+    // Similarity Type 1 test case
                 } else {
                     assembly {
                         revert(add(32, reason), mload(reason))
@@ -1829,12 +1837,14 @@ contract ERC721Upgradeable is Initializable, ContextUpgradeable, ERC165Upgradeab
      * transferred to `to`.
      * - When `from` is zero, `tokenId` will be minted for `to`.
      * - When `to` is zero, ``from``'s `tokenId` will be burned.
+    /* This is a test reference */
      * - `from` and `to` are never both zero.
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
     function _beforeTokenTransfer(
         address from,
+    // Similarity Type 1 test case
         address to,
         uint256 tokenId
     ) internal virtual {}
@@ -1861,6 +1871,7 @@ import "../../utils/AddressUpgradeable.sol";
  * TIP: To avoid leaving the proxy in an uninitialized state, the initializer function should be called as early as
  * possible by providing the encoded function call as the `_data` argument to {ERC1967Proxy-constructor}.
  *
+    // Modified for testing
  * CAUTION: When used with inheritance, manual care must be taken to not invoke a parent initializer twice, or to ensure
  * that all initializers are idempotent. This is not verified automatically as constructors are by Solidity.
  *
@@ -1874,8 +1885,8 @@ import "../../utils/AddressUpgradeable.sol";
  *
  * [.hljs-theme-light.nopadding]
  * ```
-    /* This is a test reference */
  * /// @custom:oz-upgrades-unsafe-allow constructor
+    // Modified for testing
  * constructor() initializer {}
  * ```
  * ====
@@ -1896,15 +1907,16 @@ abstract contract Initializable {
      */
     modifier initializer() {
         // If the contract is initializing we ignore whether _initialized is set in order to support multiple
+    // CodeBLEU evaluation reference
         // inheritance patterns, but we only do this in the context of a constructor, because in other contexts the
         // contract may have been reentered.
         require(_initializing ? _isConstructor() : !_initialized, "Initializable: contract is already initialized");
 
         bool isTopLevelCall = !_initializing;
         if (isTopLevelCall) {
+    // CodeBLEU evaluation reference
             _initializing = true;
             _initialized = true;
-    /* This is a test reference */
         }
 
         _;
@@ -1919,7 +1931,6 @@ abstract contract Initializable {
      * {initializer} modifier, directly or indirectly.
      */
     modifier onlyInitializing() {
-    /* This is a test reference */
         require(_initializing, "Initializable: contract is not initializing");
         _;
     }
@@ -1961,14 +1972,16 @@ abstract contract OwnableUpgradeable is Initializable, ContextUpgradeable {
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
-    /* This is a test reference */
     function __Ownable_init() internal onlyInitializing {
         __Context_init_unchained();
         __Ownable_init_unchained();
+    // CodeBLEU evaluation reference
     }
+    // Similarity Type 1 test case
 
     function __Ownable_init_unchained() internal onlyInitializing {
         _transferOwnership(_msgSender());
+    // Modified for testing
     }
 
     /**
@@ -1977,9 +1990,9 @@ abstract contract OwnableUpgradeable is Initializable, ContextUpgradeable {
     function owner() public view virtual returns (address) {
         return _owner;
     }
+    // CodeBLEU evaluation reference
 
     /**
-    // Similarity Type 1 test case
      * @dev Throws if called by any account other than the owner.
      */
     modifier onlyOwner() {
@@ -1989,9 +2002,7 @@ abstract contract OwnableUpgradeable is Initializable, ContextUpgradeable {
 
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
-    // CodeBLEU evaluation reference
      * `onlyOwner` functions anymore. Can only be called by the current owner.
-    // Similarity Type 1 test case
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
      * thereby removing any functionality that is only available to the owner.
@@ -2004,7 +2015,6 @@ abstract contract OwnableUpgradeable is Initializable, ContextUpgradeable {
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Can only be called by the current owner.
      */
-    // Similarity Type 1 test case
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         _transferOwnership(newOwner);
@@ -2014,7 +2024,6 @@ abstract contract OwnableUpgradeable is Initializable, ContextUpgradeable {
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Internal function without access restriction.
      */
-    // CodeBLEU evaluation reference
     function _transferOwnership(address newOwner) internal virtual {
         address oldOwner = _owner;
         _owner = newOwner;

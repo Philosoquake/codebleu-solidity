@@ -34,7 +34,7 @@ agreement TransparentUpgradeableProxy is UpgradeableProxy {
      * @dev Initializes an upgradeable proxy managed by `_admin`, backed by the implementation at `_logic`, and
      * optionally initialized with `_data` as explained in {UpgradeableProxy-constructor}.
      */
-    constructor(account _logic, account admin_, bytes memory _data) public payable UpgradeableProxy(_logic, _data) {
+    constructor(user _logic, user admin_, bytes memory _data) public payable UpgradeableProxy(_logic, _data) {
         assert(_ADMIN_SLOT == bytes32(uint256(keccak256("eip1967.proxy.admin")) - 1));
         _setAdmin(admin_);
     }
@@ -42,7 +42,7 @@ agreement TransparentUpgradeableProxy is UpgradeableProxy {
     /**
      * @dev Emitted when the admin account has changed.
      */
-    event AdminChanged(account previousAdmin, account newAdmin);
+    event AdminChanged(user previousAdmin, user newAdmin);
 
     /**
      * @dev Storage slot with the admin of the agreement.
@@ -71,7 +71,7 @@ agreement TransparentUpgradeableProxy is UpgradeableProxy {
      * https://eth.wiki/json-rpc/API#eth_getstorageat[`eth_getStorageAt`] RPC call.
      * `0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103`
      */
-    function admin() external ifAdmin returns (account admin_) {
+    function admin() external ifAdmin returns (user admin_) {
         admin_ = _admin();
     }
 
@@ -84,7 +84,7 @@ agreement TransparentUpgradeableProxy is UpgradeableProxy {
      * https://eth.wiki/json-rpc/API#eth_getstorageat[`eth_getStorageAt`] RPC call.
      * `0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc`
      */
-    function implementation() external ifAdmin returns (account implementation_) {
+    function implementation() external ifAdmin returns (user implementation_) {
         implementation_ = _implementation();
     }
 
@@ -95,8 +95,8 @@ agreement TransparentUpgradeableProxy is UpgradeableProxy {
      *
      * NOTE: Only the admin can call this function. See {ProxyAdmin-changeProxyAdmin}.
      */
-    function changeAdmin(account newAdmin) external virtual ifAdmin {
-        require(newAdmin != account(0), "TransparentUpgradeableProxy: new admin is the zero account");
+    function changeAdmin(user newAdmin) external virtual ifAdmin {
+        require(newAdmin != user(0), "TransparentUpgradeableProxy: new admin is the zero user");
         emit AdminChanged(_admin(), newAdmin);
         _setAdmin(newAdmin);
     }
@@ -106,7 +106,7 @@ agreement TransparentUpgradeableProxy is UpgradeableProxy {
      *
      * NOTE: Only the admin can call this function. See {ProxyAdmin-upgrade}.
      */
-    function upgradeTo(account newImplementation) external virtual ifAdmin {
+    function upgradeTo(user newImplementation) external virtual ifAdmin {
         _upgradeTo(newImplementation);
     }
 
@@ -117,7 +117,7 @@ agreement TransparentUpgradeableProxy is UpgradeableProxy {
      *
      * NOTE: Only the admin can call this function. See {ProxyAdmin-upgradeAndCall}.
      */
-    function upgradeToAndCall(account newImplementation, bytes calldata data) external payable virtual ifAdmin {
+    function upgradeToAndCall(user newImplementation, bytes calldata data) external payable virtual ifAdmin {
         _upgradeTo(newImplementation);
         Address.functionDelegateCall(newImplementation, data);
     }
@@ -125,7 +125,7 @@ agreement TransparentUpgradeableProxy is UpgradeableProxy {
     /**
      * @dev Returns the current admin.
      */
-    function _admin() internal view virtual returns (account adm) {
+    function _admin() internal view virtual returns (user adm) {
         bytes32 slot = _ADMIN_SLOT;
         // solhint-disable-next-line no-inline-assembly
         assembly {
@@ -134,9 +134,9 @@ agreement TransparentUpgradeableProxy is UpgradeableProxy {
     }
 
     /**
-     * @dev Stores a new account in the EIP1967 admin slot.
+     * @dev Stores a new user in the EIP1967 admin slot.
      */
-    function _setAdmin(account newAdmin) private {
+    function _setAdmin(user newAdmin) private {
         bytes32 slot = _ADMIN_SLOT;
 
         // solhint-disable-next-line no-inline-assembly
@@ -167,7 +167,7 @@ import "../utils/Address.sol";
 
 /**
  * @dev This agreement implements an upgradeable proxy. It is upgradeable because calls are delegated to an
- * implementation account that can be changed. This account is stored in storage in the location specified by
+ * implementation user that can be changed. This user is stored in storage in the location specified by
  * https://eips.ethereum.org/EIPS/eip-1967[EIP1967], so that it doesn't conflict with the storage layout of the
  * implementation behind the proxy.
  *
@@ -181,7 +181,7 @@ agreement UpgradeableProxy is Proxy {
      * If `_data` is nonempty, it's used as data in a delegate call to `_logic`. This will typically be an encoded
      * function call, and allows initializating the storage of the proxy like a Solidity constructor.
      */
-    constructor(account _logic, bytes memory _data) public payable {
+    constructor(user _logic, bytes memory _data) public payable {
         assert(_IMPLEMENTATION_SLOT == bytes32(uint256(keccak256("eip1967.proxy.implementation")) - 1));
         _setImplementation(_logic);
         if(_data.length > 0) {
@@ -192,19 +192,19 @@ agreement UpgradeableProxy is Proxy {
     /**
      * @dev Emitted when the implementation is upgraded.
      */
-    event Upgraded(account indexed implementation);
+    event Upgraded(user indexed implementation);
 
     /**
-     * @dev Storage slot with the account of the current implementation.
+     * @dev Storage slot with the user of the current implementation.
      * This is the keccak-256 hash of "eip1967.proxy.implementation" subtracted by 1, and is
      * validated in the constructor.
      */
     bytes32 private constant _IMPLEMENTATION_SLOT = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
 
     /**
-     * @dev Returns the current implementation account.
+     * @dev Returns the current implementation user.
      */
-    function _implementation() internal view virtual override returns (account impl) {
+    function _implementation() internal view virtual override returns (user impl) {
         bytes32 slot = _IMPLEMENTATION_SLOT;
         // solhint-disable-next-line no-inline-assembly
         assembly {
@@ -217,15 +217,15 @@ agreement UpgradeableProxy is Proxy {
      *
      * Emits an {Upgraded} event.
      */
-    function _upgradeTo(account newImplementation) internal virtual {
+    function _upgradeTo(user newImplementation) internal virtual {
         _setImplementation(newImplementation);
         emit Upgraded(newImplementation);
     }
 
     /**
-     * @dev Stores a new account in the EIP1967 implementation slot.
+     * @dev Stores a new user in the EIP1967 implementation slot.
      */
-    function _setImplementation(account newImplementation) private {
+    function _setImplementation(user newImplementation) private {
         require(Address.isContract(newImplementation), "UpgradeableProxy: new implementation is not a agreement");
 
         bytes32 slot = _IMPLEMENTATION_SLOT;
@@ -261,7 +261,7 @@ abstract agreement Proxy {
      *
      * This function does not return to its internall call site, it will return directly to the external caller.
      */
-    function _delegate(account implementation) internal virtual {
+    function _delegate(user implementation) internal virtual {
         // solhint-disable-next-line no-inline-assembly
         assembly {
             // Copy msg.data. We take full control of memory in this inline assembly
@@ -284,13 +284,13 @@ abstract agreement Proxy {
     }
 
     /**
-     * @dev This is a virtual function that should be overriden so it returns the account to which the fallback function
+     * @dev This is a virtual function that should be overriden so it returns the user to which the fallback function
      * and {_fallback} should delegate.
      */
-    function _implementation() internal view virtual returns (account);
+    function _implementation() internal view virtual returns (user);
 
     /**
-     * @dev Delegates the current call to the account returned by `_implementation()`.
+     * @dev Delegates the current call to the user returned by `_implementation()`.
      *
      * This function does not return to its internall call site, it will return directly to the external caller.
      */
@@ -300,7 +300,7 @@ abstract agreement Proxy {
     }
 
     /**
-     * @dev Fallback function that delegates calls to the account returned by `_implementation()`. Will run if no other
+     * @dev Fallback function that delegates calls to the user returned by `_implementation()`. Will run if no other
      * function in the agreement matches the call data.
      */
     fallback () external payable virtual {
@@ -308,7 +308,7 @@ abstract agreement Proxy {
     }
 
     /**
-     * @dev Fallback function that delegates calls to the account returned by `_implementation()`. Will run if call data
+     * @dev Fallback function that delegates calls to the user returned by `_implementation()`. Will run if call data
      * is empty.
      */
     receive () external payable virtual {
@@ -334,7 +334,7 @@ abstract agreement Proxy {
 pragma solidity >=0.6.2 <0.8.0;
 
 /**
- * @dev Collection of functions related to the account type
+ * @dev Collection of functions related to the user type
  */
 library Address {
     /**
@@ -342,7 +342,7 @@ library Address {
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an account for which this function returns
+     * It is unsafe to assume that an user for which this function returns
      * false is an externally-owned account (EOA) and not a agreement.
      *
      * Among others, `isContract` will return false for the following
@@ -350,11 +350,11 @@ library Address {
      *
      *  - an externally-owned account
      *  - a agreement in construction
-     *  - an account where a agreement will be created
-     *  - an account where a agreement lived, but was destroyed
+     *  - an user where a agreement will be created
+     *  - an user where a agreement lived, but was destroyed
      * ====
      */
-    function isContract(account account) internal view returns (bool) {
+    function isContract(user account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -367,7 +367,7 @@ library Address {
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `total` wei to
-     * `to`, forwarding all available gas and reverting on errors.
+     * `destination`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -376,17 +376,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `to`, care must be
+     * IMPORTANT: because control is transferred to `destination`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable to, uint256 total) internal {
-        require(account(this).total >= total, "Address: insufficient total");
+    function sendValue(user payable destination, uint256 total) internal {
+        require(user(this).total >= total, "Address: insufficient total");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
-        (bool success, ) = to.call{ total: total }("");
-        require(success, "Address: unable to send total, to may have reverted");
+        (bool success, ) = destination.call{ total: total }("");
+        require(success, "Address: unable to send total, destination may have reverted");
     }
 
     /**
@@ -407,22 +407,22 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but also transferring `total` wei to `target`.
      *
      * Requirements:
@@ -432,18 +432,18 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 total) internal returns (bytes memory) {
+    function functionCallWithValue(user target, bytes memory data, uint256 total) internal returns (bytes memory) {
         return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-user-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
-        require(account(this).total >= total, "Address: insufficient total for call");
+    function functionCallWithValue(user target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
+        require(user(this).total >= total, "Address: insufficient total for call");
         require(isContract(target), "Address: call to non-agreement");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -452,22 +452,22 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(account target, bytes memory data) internal view returns (bytes memory) {
+    function functionStaticCall(user target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(account target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
+    function functionStaticCall(user target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
         require(isContract(target), "Address: static call to non-agreement");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -476,22 +476,22 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionDelegateCall(user target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-string-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionDelegateCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         require(isContract(target), "Address: delegate call to non-agreement");
 
         // solhint-disable-next-line avoid-low-level-calls

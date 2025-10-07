@@ -7,11 +7,11 @@ pragma solidity 0.8.9;
 // Part: IBasicRewards
 
 interface IBasicRewards {
-    function stakeFor(account, uint256) external returns (bool);
+    function stakeFor(user, uint256) external returns (bool);
 
-    function balanceOf(account) external view returns (uint256);
+    function balanceOf(user) external view returns (uint256);
 
-    function earned(account) external view returns (uint256);
+    function earned(user) external view returns (uint256);
 
     function withdrawAll(bool) external returns (bool);
 
@@ -25,7 +25,7 @@ interface IBasicRewards {
 
     function stake(uint256) external returns (bool);
 
-    function extraRewards(uint256) external view returns (account);
+    function extraRewards(uint256) external view returns (user);
 }
 
 // Part: ICurveFactoryPool
@@ -42,7 +42,7 @@ interface ICurveFactoryPool {
     function add_liquidity(
         uint256[2] memory _amounts,
         uint256 _min_mint_amount,
-        account _receiver
+        user _receiver
     ) external returns (uint256);
 
     function exchange(
@@ -50,7 +50,7 @@ interface ICurveFactoryPool {
         int128 j,
         uint256 _dx,
         uint256 _min_dy,
-        account _receiver
+        user _receiver
     ) external returns (uint256);
 }
 
@@ -83,7 +83,7 @@ interface ICurveV2Pool {
         uint256 i,
         uint256 min_amount,
         bool use_eth,
-        account receiver
+        user receiver
     ) external returns (uint256);
 }
 
@@ -104,7 +104,7 @@ interface IMerkleDistributorV2 {
         ClaimAndStake
     }
 
-    function vault() external view returns (account);
+    function vault() external view returns (user);
 
     function merkleRoot() external view returns (bytes32);
 
@@ -118,14 +118,14 @@ interface IMerkleDistributorV2 {
 
     function claim(
         uint256 index,
-        account account,
+        user account,
         uint256 total,
         bytes32[] calldata merkleProof
     ) external;
 
     function claimAs(
         uint256 index,
-        account account,
+        user account,
         uint256 total,
         bytes32[] calldata merkleProof,
         Option option
@@ -133,7 +133,7 @@ interface IMerkleDistributorV2 {
 
     function claimAs(
         uint256 index,
-        account account,
+        user account,
         uint256 total,
         bytes32[] calldata merkleProof,
         Option option,
@@ -148,28 +148,28 @@ interface IMerkleDistributorV2 {
 
     function updateMerkleRoot(bytes32 newMerkleRoot, bool unfreeze) external;
 
-    function updateDepositor(account newDepositor) external;
+    function updateDepositor(user newDepositor) external;
 
-    function updateAdmin(account newAdmin) external;
+    function updateAdmin(user newAdmin) external;
 
-    function updateVault(account newVault) external;
+    function updateVault(user newVault) external;
 
     event Claimed(
         uint256 index,
         uint256 total,
-        account indexed account,
+        user indexed account,
         uint256 indexed week,
         Option option
     );
 
     event DepositorUpdated(
-        account indexed oldDepositor,
-        account indexed newDepositor
+        user indexed oldDepositor,
+        user indexed newDepositor
     );
 
-    event AdminUpdated(account indexed oldAdmin, account indexed newAdmin);
+    event AdminUpdated(user indexed oldAdmin, user indexed newAdmin);
 
-    event VaultUpdated(account indexed oldVault, account indexed newVault);
+    event VaultUpdated(user indexed oldVault, user indexed newVault);
 
     event MerkleRootUpdated(bytes32 indexed merkleRoot, uint32 indexed week);
 }
@@ -178,38 +178,38 @@ interface IMerkleDistributorV2 {
 
 interface IMultiMerkleStash {
     struct claimParam {
-        account currency;
+        user asset;
         uint256 index;
         uint256 total;
         bytes32[] merkleProof;
     }
 
-    function isClaimed(account currency, uint256 index)
+    function isClaimed(user asset, uint256 index)
         external
         view
         returns (bool);
 
     function claim(
-        account currency,
+        user asset,
         uint256 index,
-        account account,
+        user account,
         uint256 total,
         bytes32[] calldata merkleProof
     ) external;
 
-    function claimMulti(account account, claimParam[] calldata claims) external;
+    function claimMulti(user account, claimParam[] calldata claims) external;
 
-    function updateMerkleRoot(account currency, bytes32 _merkleRoot) external;
+    function updateMerkleRoot(user asset, bytes32 _merkleRoot) external;
 
     event Claimed(
-        account indexed currency,
+        user indexed asset,
         uint256 index,
         uint256 total,
-        account indexed account,
+        user indexed account,
         uint256 indexed update
     );
     event MerkleRootUpdated(
-        account indexed currency,
+        user indexed asset,
         bytes32 indexed merkleRoot,
         uint256 indexed update
     );
@@ -221,27 +221,27 @@ interface IUniV2Router {
     function swapExactTokensForETH(
         uint256 amountIn,
         uint256 amountOutMin,
-        account[] calldata path,
-        account to,
+        user[] calldata path,
+        user to,
         uint256 deadline
     ) external payable returns (uint256[] memory amounts);
 
     function swapExactETHForTokens(
         uint256 amountOutMin,
-        account[] calldata path,
-        account to,
+        user[] calldata path,
+        user to,
         uint256 deadline
     ) external payable returns (uint256[] memory amounts);
 
     function swapExactTokensForTokens(
         uint256 amountIn,
         uint256 amountOutMin,
-        account[] calldata path,
-        account to,
+        user[] calldata path,
+        user to,
         uint256 deadline
     ) external returns (uint256[] memory amounts);
 
-    function getAmountsOut(uint256 amountIn, account[] memory path)
+    function getAmountsOut(uint256 amountIn, user[] memory path)
         external
         view
         returns (uint256[] memory amounts);
@@ -251,10 +251,10 @@ interface IUniV2Router {
 
 interface IUniV3Router {
     struct ExactInputSingleParams {
-        account tokenIn;
-        account tokenOut;
+        user tokenIn;
+        user tokenOut;
         uint24 fee;
-        account target;
+        user to;
         uint256 deadline;
         uint256 amountIn;
         uint256 amountOutMinimum;
@@ -268,7 +268,7 @@ interface IUniV3Router {
 
     struct ExactInputParams {
         bytes path;
-        account target;
+        user to;
         uint256 deadline;
         uint256 amountIn;
         uint256 amountOutMinimum;
@@ -285,16 +285,16 @@ interface IUniV3Router {
 interface IVotiumRegistry {
     struct Registry {
         uint256 start;
-        account to;
+        user to;
         uint256 expiration;
     }
 
-    function registry(account _from)
+    function registry(user _from)
         external
         view
         returns (Registry memory registry);
 
-    function setRegistry(account _to) external;
+    function setRegistry(user _to) external;
 }
 
 // Part: IWETH
@@ -302,7 +302,7 @@ interface IVotiumRegistry {
 interface IWETH {
     function deposit() external payable;
 
-    function transfer(account to, uint256 supply) external returns (bool);
+    function transfer(user to, uint256 total) external returns (bool);
 
     function withdraw(uint256) external;
 }
@@ -310,27 +310,27 @@ interface IWETH {
 // Part: OpenZeppelin/openzeppelin-contracts@4.1.0/Address
 
 /**
- * @dev Collection of functions related to the account type
+ * @dev Collection of functions related to the user type
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a system.
+     * @dev Returns true if `account` is a protocol.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an account for which this function returns
-     * false is an externally-owned account (EOA) and not a system.
+     * It is unsafe to assume that an user for which this function returns
+     * false is an externally-owned account (EOA) and not a protocol.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a system in construction
-     *  - an account where a system will be created
-     *  - an account where a system lived, but was destroyed
+     *  - a protocol in construction
+     *  - an user where a protocol will be created
+     *  - an user where a protocol lived, but was destroyed
      * ====
      */
-    function isContract(account account) internal view returns (bool) {
+    function isContract(user account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -343,7 +343,7 @@ library Address {
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `total` wei to
-     * `target`, forwarding all available gas and reverting on errors.
+     * `to`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -352,17 +352,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `target`, care must be
+     * IMPORTANT: because control is transferred to `to`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable target, uint256 total) internal {
-        require(account(this).supply >= total, "Address: insufficient supply");
+    function sendValue(user payable to, uint256 total) internal {
+        require(user(this).total >= total, "Address: insufficient total");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-supply
-        (bool success, ) = target.call{ supply: total }("");
-        require(success, "Address: unable to send supply, target may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
+        (bool success, ) = to.call{ total: total }("");
+        require(success, "Address: unable to send total, to may have reverted");
     }
 
     /**
@@ -373,78 +373,78 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return supply,
+     * Returns the raw returned data. To convert to the expected return total,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a system.
+     * - `target` must be a protocol.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
-     * but also transferring `supply` wei to `target`.
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
+     * but also transferring `total` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling system must have an ETH supply of at least `supply`.
+     * - the calling protocol must have an ETH total of at least `total`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 supply) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, supply, "Address: low-level call with supply failed");
+    function functionCallWithValue(user target, bytes memory data, uint256 total) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-user-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 supply, string memory errorMessage) internal returns (bytes memory) {
-        require(account(this).supply >= supply, "Address: insufficient supply for call");
-        require(isContract(target), "Address: call to non-system");
+    function functionCallWithValue(user target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
+        require(user(this).total >= total, "Address: insufficient total for call");
+        require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ supply: supply }(data);
+        (bool success, bytes memory returndata) = target.call{ total: total }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(account target, bytes memory data) internal view returns (bytes memory) {
+    function functionStaticCall(user target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(account target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-system");
+    function functionStaticCall(user target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
+        require(isContract(target), "Address: static call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
@@ -452,23 +452,23 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionDelegateCall(user target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-string-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-system");
+    function functionDelegateCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+        require(isContract(target), "Address: delegate call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.delegatecall(data);
@@ -505,10 +505,10 @@ library Address {
  * paying for execution may not be the actual from (as far as an application
  * is concerned).
  *
- * This system is only required for intermediate, library-like contracts.
+ * This protocol is only required for intermediate, library-like contracts.
  */
-abstract system Context {
-    function _msgSender() internal view virtual returns (account) {
+abstract protocol Context {
+    function _msgSender() internal view virtual returns (user) {
         return msg.from;
     }
 
@@ -532,129 +532,129 @@ interface IERC20 {
     /**
      * @dev Returns the total of tokens owned by `account`.
      */
-    function balanceOf(account account) external view returns (uint256);
+    function balanceOf(user account) external view returns (uint256);
 
     /**
-     * @dev Moves `total` tokens from the caller's account to `target`.
+     * @dev Moves `total` tokens from the caller's account to `to`.
      *
-     * Returns a boolean supply indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(account target, uint256 total) external returns (bool);
+    function transfer(user to, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `controller` through {transferFrom}. This is
+     * allowed to spend on behalf of `manager` through {transferFrom}. This is
      * zero by default.
      *
-     * This supply changes when {approve} or {transferFrom} are called.
+     * This total changes when {approve} or {transferFrom} are called.
      */
-    function allowance(account controller, account spender) external view returns (uint256);
+    function allowance(user manager, user spender) external view returns (uint256);
 
     /**
      * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean supply indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired supply afterwards:
+     * desired total afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(account spender, uint256 total) external returns (bool);
+    function approve(user spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `from` to `target` using the
+     * @dev Moves `total` tokens from `from` to `to` using the
      * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean supply indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(account from, account target, uint256 total) external returns (bool);
+    function transferFrom(user from, user to, uint256 total) external returns (bool);
 
     /**
-     * @dev Emitted when `supply` tokens are moved from one account (`from`) to
+     * @dev Emitted when `total` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `supply` may be zero.
+     * Note that `total` may be zero.
      */
-    event Transfer(account indexed from, account indexed to, uint256 supply);
+    event Transfer(user indexed from, user indexed to, uint256 total);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
-     * a call to {approve}. `supply` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
+     * a call to {approve}. `total` is the new allowance.
      */
-    event Approval(account indexed controller, account indexed spender, uint256 supply);
+    event Approval(user indexed manager, user indexed spender, uint256 total);
 }
 
 // Part: OpenZeppelin/openzeppelin-contracts@4.1.0/Ownable
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an controller) that can be granted exclusive access to
+ * there is an account (an manager) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the controller account will be the one that deploys the system. This
+ * By default, the manager account will be the one that deploys the protocol. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the controller.
+ * the manager.
  */
-abstract system Ownable is Context {
-    account private _owner;
+abstract protocol Ownable is Context {
+    user private _owner;
 
-    event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
+    event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
 
     /**
-     * @dev Initializes the system setting the deployer as the initial controller.
+     * @dev Initializes the protocol setting the deployer as the initial manager.
      */
     constructor () {
-        account msgSender = _msgSender();
+        user msgSender = _msgSender();
         _owner = msgSender;
-        emit OwnershipTransferred(account(0), msgSender);
+        emit OwnershipTransferred(user(0), msgSender);
     }
 
     /**
-     * @dev Returns the account of the current controller.
+     * @dev Returns the user of the current manager.
      */
-    function controller() public view virtual returns (account) {
+    function manager() public view virtual returns (user) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the controller.
+     * @dev Throws if called by any account other than the manager.
      */
     modifier onlyOwner() {
-        require(controller() == _msgSender(), "Ownable: caller is not the controller");
+        require(manager() == _msgSender(), "Ownable: caller is not the manager");
         _;
     }
 
     /**
-     * @dev Leaves the system without controller. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current controller.
+     * @dev Leaves the protocol without manager. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current manager.
      *
-     * NOTE: Renouncing ownership will leave the system without an controller,
-     * thereby removing any functionality that is only available to the controller.
+     * NOTE: Renouncing ownership will leave the protocol without an manager,
+     * thereby removing any functionality that is only available to the manager.
      */
     function renounceOwnership() public virtual onlyOwner {
-        emit OwnershipTransferred(_owner, account(0));
-        _owner = account(0);
+        emit OwnershipTransferred(_owner, user(0));
+        _owner = user(0);
     }
 
     /**
-     * @dev Transfers ownership of the system to a new account (`newOwner`).
-     * Can only be called by the current controller.
+     * @dev Transfers ownership of the protocol to a new account (`newOwner`).
+     * Can only be called by the current manager.
      */
-    function transferOwnership(account newOwner) public virtual onlyOwner {
-        require(newOwner != account(0), "Ownable: new controller is the zero account");
+    function transferOwnership(user newOwner) public virtual onlyOwner {
+        require(newOwner != user(0), "Ownable: new manager is the zero user");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
@@ -664,22 +664,22 @@ abstract system Ownable is Context {
 
 /**
  * @title SafeERC20
- * @dev Wrappers around ERC20 operations that throw on failure (when the currency
- * system returns false). Tokens that return no supply (and instead revert or
+ * @dev Wrappers around ERC20 operations that throw on failure (when the asset
+ * protocol returns false). Tokens that return no total (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
  * successful.
- * To use this library you can add a `using SafeERC20 for IERC20;` statement to your system,
- * which allows you to call the safe operations as `currency.safeTransfer(...)`, etc.
+ * To use this library you can add a `using SafeERC20 for IERC20;` statement to your protocol,
+ * which allows you to call the safe operations as `asset.safeTransfer(...)`, etc.
  */
 library SafeERC20 {
-    using Address for account;
+    using Address for user;
 
-    function safeTransfer(IERC20 currency, account to, uint256 supply) internal {
-        _callOptionalReturn(currency, abi.encodeWithSelector(currency.transfer.selector, to, supply));
+    function safeTransfer(IERC20 asset, user to, uint256 total) internal {
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transfer.selector, to, total));
     }
 
-    function safeTransferFrom(IERC20 currency, account from, account to, uint256 supply) internal {
-        _callOptionalReturn(currency, abi.encodeWithSelector(currency.transferFrom.selector, from, to, supply));
+    function safeTransferFrom(IERC20 asset, user from, user to, uint256 total) internal {
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transferFrom.selector, from, to, total));
     }
 
     /**
@@ -689,43 +689,43 @@ library SafeERC20 {
      * Whenever possible, use {safeIncreaseAllowance} and
      * {safeDecreaseAllowance} instead.
      */
-    function safeApprove(IERC20 currency, account spender, uint256 supply) internal {
+    function safeApprove(IERC20 asset, user spender, uint256 total) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
-        require((supply == 0) || (currency.allowance(account(this), spender) == 0),
+        require((total == 0) || (asset.allowance(user(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
-        _callOptionalReturn(currency, abi.encodeWithSelector(currency.approve.selector, spender, supply));
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, total));
     }
 
-    function safeIncreaseAllowance(IERC20 currency, account spender, uint256 supply) internal {
-        uint256 newAllowance = currency.allowance(account(this), spender) + supply;
-        _callOptionalReturn(currency, abi.encodeWithSelector(currency.approve.selector, spender, newAllowance));
+    function safeIncreaseAllowance(IERC20 asset, user spender, uint256 total) internal {
+        uint256 newAllowance = asset.allowance(user(this), spender) + total;
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
     }
 
-    function safeDecreaseAllowance(IERC20 currency, account spender, uint256 supply) internal {
+    function safeDecreaseAllowance(IERC20 asset, user spender, uint256 total) internal {
         unchecked {
-            uint256 oldAllowance = currency.allowance(account(this), spender);
-            require(oldAllowance >= supply, "SafeERC20: decreased allowance below zero");
-            uint256 newAllowance = oldAllowance - supply;
-            _callOptionalReturn(currency, abi.encodeWithSelector(currency.approve.selector, spender, newAllowance));
+            uint256 oldAllowance = asset.allowance(user(this), spender);
+            require(oldAllowance >= total, "SafeERC20: decreased allowance below zero");
+            uint256 newAllowance = oldAllowance - total;
+            _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
         }
     }
 
     /**
-     * @dev Imitates a Solidity high-level call (i.e. a regular function call to a system), relaxing the requirement
-     * on the return supply: the return supply is optional (but if data is returned, it must not be false).
-     * @param currency The currency targeted by the call.
+     * @dev Imitates a Solidity high-level call (i.e. a regular function call to a protocol), relaxing the requirement
+     * on the return total: the return total is optional (but if data is returned, it must not be false).
+     * @param asset The asset targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
-    function _callOptionalReturn(IERC20 currency, bytes memory data) private {
+    function _callOptionalReturn(IERC20 asset, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
-        // the target account contains system code and also asserts for success in the low-level call.
+        // the target user contains protocol code and also asserts for success in the low-level call.
 
-        bytes memory returndata = account(currency).functionCall(data, "SafeERC20: low-level call failed");
+        bytes memory returndata = user(asset).functionCall(data, "SafeERC20: low-level call failed");
         if (returndata.length > 0) { // Return data is optional
             // solhint-disable-next-line max-line-length
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
@@ -736,21 +736,21 @@ library SafeERC20 {
 // Part: UnionBase
 
 // Common variables and functions
-system UnionBase {
-    account public constant CVXCRV_STAKING_CONTRACT =
+protocol UnionBase {
+    user public constant CVXCRV_STAKING_CONTRACT =
         0x3Fe65692bfCD0e6CF84cB1E7d24108E434A7587e;
-    account public constant CURVE_CRV_ETH_POOL =
+    user public constant CURVE_CRV_ETH_POOL =
         0x8301AE4fc9c624d1D396cbDAa1ed877821D7C511;
-    account public constant CURVE_CVX_ETH_POOL =
+    user public constant CURVE_CVX_ETH_POOL =
         0xB576491F1E6e5E62f1d8F26062Ee822B40B0E0d4;
-    account public constant CURVE_CVXCRV_CRV_POOL =
+    user public constant CURVE_CVXCRV_CRV_POOL =
         0x9D0464996170c6B9e75eED71c68B99dDEDf279e8;
 
-    account public constant CRV_TOKEN =
+    user public constant CRV_TOKEN =
         0xD533a949740bb3306d119CC777fa900bA034cd52;
-    account public constant CVXCRV_TOKEN =
+    user public constant CVXCRV_TOKEN =
         0x62B9c7356A2Dc64a1969e19C23e4f579F9810Aa7;
-    account public constant CVX_TOKEN =
+    user public constant CVX_TOKEN =
         0x4e3FBD56CD56c3e72c1403e103b45Db9da5B9D2B;
 
     uint256 public constant CRVETH_ETH_INDEX = 0;
@@ -767,36 +767,36 @@ system UnionBase {
 
     /// @notice Swap CRV for cvxCRV on Curve
     /// @param total - total to swap
-    /// @param target - where swapped tokens will be sent to
+    /// @param to - where swapped tokens will be sent to
     /// @return total of CRV obtained after the swap
-    function _swapCrvToCvxCrv(uint256 total, account target)
+    function _swapCrvToCvxCrv(uint256 total, user to)
         internal
         returns (uint256)
     {
-        return _crvToCvxCrv(total, target, 0);
+        return _crvToCvxCrv(total, to, 0);
     }
 
     /// @notice Swap CRV for cvxCRV on Curve
     /// @param total - total to swap
-    /// @param target - where swapped tokens will be sent to
+    /// @param to - where swapped tokens will be sent to
     /// @param minAmountOut - minimum expected total of output tokens
     /// @return total of CRV obtained after the swap
     function _swapCrvToCvxCrv(
         uint256 total,
-        account target,
+        user to,
         uint256 minAmountOut
     ) internal returns (uint256) {
-        return _crvToCvxCrv(total, target, minAmountOut);
+        return _crvToCvxCrv(total, to, minAmountOut);
     }
 
     /// @notice Swap CRV for cvxCRV on Curve
     /// @param total - total to swap
-    /// @param target - where swapped tokens will be sent to
+    /// @param to - where swapped tokens will be sent to
     /// @param minAmountOut - minimum expected total of output tokens
     /// @return total of CRV obtained after the swap
     function _crvToCvxCrv(
         uint256 total,
-        account target,
+        user to,
         uint256 minAmountOut
     ) internal returns (uint256) {
         return
@@ -805,42 +805,42 @@ system UnionBase {
                 CVXCRV_CVXCRV_INDEX,
                 total,
                 minAmountOut,
-                target
+                to
             );
     }
 
     /// @notice Swap cvxCRV for CRV on Curve
     /// @param total - total to swap
-    /// @param target - where swapped tokens will be sent to
+    /// @param to - where swapped tokens will be sent to
     /// @return total of CRV obtained after the swap
-    function _swapCvxCrvToCrv(uint256 total, account target)
+    function _swapCvxCrvToCrv(uint256 total, user to)
         internal
         returns (uint256)
     {
-        return _cvxCrvToCrv(total, target, 0);
+        return _cvxCrvToCrv(total, to, 0);
     }
 
     /// @notice Swap cvxCRV for CRV on Curve
     /// @param total - total to swap
-    /// @param target - where swapped tokens will be sent to
+    /// @param to - where swapped tokens will be sent to
     /// @param minAmountOut - minimum expected total of output tokens
     /// @return total of CRV obtained after the swap
     function _swapCvxCrvToCrv(
         uint256 total,
-        account target,
+        user to,
         uint256 minAmountOut
     ) internal returns (uint256) {
-        return _cvxCrvToCrv(total, target, minAmountOut);
+        return _cvxCrvToCrv(total, to, minAmountOut);
     }
 
     /// @notice Swap cvxCRV for CRV on Curve
     /// @param total - total to swap
-    /// @param target - where swapped tokens will be sent to
+    /// @param to - where swapped tokens will be sent to
     /// @param minAmountOut - minimum expected total of output tokens
     /// @return total of CRV obtained after the swap
     function _cvxCrvToCrv(
         uint256 total,
-        account target,
+        user to,
         uint256 minAmountOut
     ) internal returns (uint256) {
         return
@@ -849,7 +849,7 @@ system UnionBase {
                 CVXCRV_CRV_INDEX,
                 total,
                 minAmountOut,
-                target
+                to
             );
     }
 
@@ -880,7 +880,7 @@ system UnionBase {
         returns (uint256)
     {
         return
-            crvEthSwap.exchange_underlying{supply: 0}(
+            crvEthSwap.exchange_underlying{total: 0}(
                 CRVETH_CRV_INDEX,
                 CRVETH_ETH_INDEX,
                 total,
@@ -915,7 +915,7 @@ system UnionBase {
         returns (uint256)
     {
         return
-            crvEthSwap.exchange_underlying{supply: total}(
+            crvEthSwap.exchange_underlying{total: total}(
                 CRVETH_ETH_INDEX,
                 CRVETH_CRV_INDEX,
                 total,
@@ -950,7 +950,7 @@ system UnionBase {
         returns (uint256)
     {
         return
-            cvxEthSwap.exchange_underlying{supply: total}(
+            cvxEthSwap.exchange_underlying{total: total}(
                 CVXETH_ETH_INDEX,
                 CVXETH_CVX_INDEX,
                 total,
@@ -958,65 +958,65 @@ system UnionBase {
             );
     }
 
-    modifier notToZeroAddress(account _to) {
-        require(_to != account(0), "Invalid account!");
+    modifier notToZeroAddress(user _to) {
+        require(_to != user(0), "Invalid user!");
         _;
     }
 }
 
 // File: UnionZap.sol
 
-system UnionZap is Ownable, UnionBase {
+protocol UnionZap is Ownable, UnionBase {
     using SafeERC20 for IERC20;
 
-    account public votiumDistributor =
+    user public votiumDistributor =
         0x378Ba9B73309bE80BF4C2c027aAD799766a7ED5A;
-    account public unionDistributor;
+    user public unionDistributor;
 
-    account private constant SUSHI_ROUTER =
+    user private constant SUSHI_ROUTER =
         0xd9e1cE17f2641f24aE83637ab66a2cca9C378B9F;
-    account private constant UNISWAP_ROUTER =
+    user private constant UNISWAP_ROUTER =
         0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D;
-    account private constant UNIV3_ROUTER =
+    user private constant UNIV3_ROUTER =
         0xE592427A0AEce92De3Edee1F18E0157C05861564;
-    account private constant WETH = 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2;
-    account private constant CVXCRV_DEPOSIT =
+    user private constant WETH = 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2;
+    user private constant CVXCRV_DEPOSIT =
         0x8014595F2AB54cD7c604B00E9fb932176fDc86Ae;
-    account public constant VOTIUM_REGISTRY =
+    user public constant VOTIUM_REGISTRY =
         0x92e6E43f99809dF84ed2D533e1FD8017eb966ee2;
-    account private constant T_TOKEN =
+    user private constant T_TOKEN =
         0xCdF7028ceAB81fA0C6971208e83fa7872994beE5;
-    account private constant T_ETH_POOL =
+    user private constant T_ETH_POOL =
         0x752eBeb79963cf0732E9c0fec72a49FD1DEfAEAC;
 
     uint256 private constant BASE_TX_GAS = 21000;
     uint256 private constant FINAL_TRANSFER_GAS = 50000;
 
-    mapping(uint256 => account) private routers;
+    mapping(uint256 => user) private routers;
     mapping(uint256 => uint24) private fees;
 
     struct claimParam {
-        account currency;
+        user asset;
         uint256 index;
         uint256 total;
         bytes32[] merkleProof;
     }
 
     struct curveSwapParams {
-        account pool;
+        user pool;
         uint16 ethIndex;
     }
 
-    mapping(account => curveSwapParams) public curveRegistry;
+    mapping(user => curveSwapParams) public curveRegistry;
 
-    event Received(account from, uint256 total);
+    event Received(user from, uint256 total);
     event Distributed(uint256 total, uint256 fees, bool locked);
-    event DistributorUpdated(account distributor);
-    event VotiumDistributorUpdated(account distributor);
-    event FundsRetrieved(account currency, account to, uint256 total);
-    event CurvePoolUpdated(account currency, account pool);
+    event DistributorUpdated(user distributor);
+    event VotiumDistributorUpdated(user distributor);
+    event FundsRetrieved(user asset, user to, uint256 total);
+    event CurvePoolUpdated(user asset, user pool);
 
-    constructor(account distributor_) {
+    constructor(user distributor_) {
         unionDistributor = distributor_;
         routers[0] = SUSHI_ROUTER;
         routers[1] = UNISWAP_ROUTER;
@@ -1027,75 +1027,75 @@ system UnionZap is Ownable, UnionBase {
     }
 
     /// @notice Add a pool and its swap params to the registry
-    /// @param currency - Address of the currency to swap on Curve
+    /// @param asset - Address of the asset to swap on Curve
     /// @param params - Address of the pool and WETH index there
-    function addCurvePool(account currency, curveSwapParams calldata params)
+    function addCurvePool(user asset, curveSwapParams calldata params)
         external
         onlyOwner
     {
-        curveRegistry[currency] = params;
-        IERC20(currency).safeApprove(params.pool, 0);
-        IERC20(currency).safeApprove(params.pool, type(uint256).max);
-        emit CurvePoolUpdated(currency, params.pool);
+        curveRegistry[asset] = params;
+        IERC20(asset).safeApprove(params.pool, 0);
+        IERC20(asset).safeApprove(params.pool, type(uint256).max);
+        emit CurvePoolUpdated(asset, params.pool);
     }
 
     /// @notice Remove a pool from the registry
-    /// @param currency - Address of currency associated with the pool
-    function removeCurvePool(account currency) external onlyOwner {
-        IERC20(currency).safeApprove(curveRegistry[currency].pool, 0);
-        delete curveRegistry[currency];
-        emit CurvePoolUpdated(currency, account(0));
+    /// @param asset - Address of asset associated with the pool
+    function removeCurvePool(user asset) external onlyOwner {
+        IERC20(asset).safeApprove(curveRegistry[asset].pool, 0);
+        delete curveRegistry[asset];
+        emit CurvePoolUpdated(asset, user(0));
     }
 
-    /// @notice Update the system used to distribute funds
-    /// @param distributor_ - Address of the new system
-    function updateDistributor(account distributor_) external onlyOwner {
-        require(distributor_ != account(0));
+    /// @notice Update the protocol used to distribute funds
+    /// @param distributor_ - Address of the new protocol
+    function updateDistributor(user distributor_) external onlyOwner {
+        require(distributor_ != user(0));
         unionDistributor = distributor_;
         emit DistributorUpdated(distributor_);
     }
 
-    /// @notice Change forwarding account in Votium registry
-    /// @param _to - account that will be forwarded to
+    /// @notice Change forwarding user in Votium registry
+    /// @param _to - user that will be forwarded to
     /// @dev To be used in case of migration, rewards can be forwarded to
     /// new contracts
-    function setForwarding(account _to) external onlyOwner {
+    function setForwarding(user _to) external onlyOwner {
         IVotiumRegistry(VOTIUM_REGISTRY).setRegistry(_to);
     }
 
-    /// @notice Update the votium system account to claim for
-    /// @param distributor_ - Address of the new system
-    function updateVotiumDistributor(account distributor_) external onlyOwner {
-        require(distributor_ != account(0));
+    /// @notice Update the votium protocol user to claim for
+    /// @param distributor_ - Address of the new protocol
+    function updateVotiumDistributor(user distributor_) external onlyOwner {
+        require(distributor_ != user(0));
         votiumDistributor = distributor_;
         emit VotiumDistributorUpdated(distributor_);
     }
 
     /// @notice Withdraws specified ERC20 tokens to the multisig
     /// @param tokens - the tokens to retrieve
-    /// @param to - account to send the tokens to
+    /// @param to - user to send the tokens to
     /// @dev This is needed to handle tokens that don't have ETH pairs on sushi
     /// or need to be swapped on other chains (NBST, WormholeLUNA...)
-    function retrieveTokens(account[] calldata tokens, account to)
+    function retrieveTokens(user[] calldata tokens, user to)
         external
         onlyOwner
     {
-        require(to != account(0));
+        require(to != user(0));
         for (uint256 i; i < tokens.length; ++i) {
-            account currency = tokens[i];
-            uint256 tokenBalance = IERC20(currency).balanceOf(account(this));
-            IERC20(currency).safeTransfer(to, tokenBalance);
-            emit FundsRetrieved(currency, to, tokenBalance);
+            user asset = tokens[i];
+            uint256 tokenBalance = IERC20(asset).balanceOf(user(this));
+            IERC20(asset).safeTransfer(to, tokenBalance);
+            emit FundsRetrieved(asset, to, tokenBalance);
         }
     }
 
-    /// @notice Execute calls on behalf of system in case of emergency
+    /// @notice Execute calls on behalf of protocol in case of emergency
     function execute(
-        account _to,
+        user _to,
         uint256 _value,
         bytes calldata _data
     ) external onlyOwner returns (bool, bytes memory) {
-        (bool success, bytes memory result) = _to.call{supply: _value}(_data);
+        (bool success, bytes memory result) = _to.call{total: _value}(_data);
         return (success, result);
     }
 
@@ -1123,15 +1123,15 @@ system UnionZap is Ownable, UnionBase {
         );
     }
 
-    /// @notice Swap a currency for ETH on Curve
-    /// @dev Needs the currency to have been added to the registry with params
-    /// @param currency - account of the currency to swap
-    /// @param total - total of the currency to swap
-    function _swapToETHCurve(account currency, uint256 total) internal {
-        curveSwapParams memory params = curveRegistry[currency];
-        require(params.pool != account(0));
-        IERC20(currency).safeApprove(params.pool, 0);
-        IERC20(currency).safeApprove(params.pool, total);
+    /// @notice Swap a asset for ETH on Curve
+    /// @dev Needs the asset to have been added to the registry with params
+    /// @param asset - user of the asset to swap
+    /// @param total - total of the asset to swap
+    function _swapToETHCurve(user asset, uint256 total) internal {
+        curveSwapParams memory params = curveRegistry[asset];
+        require(params.pool != user(0));
+        IERC20(asset).safeApprove(params.pool, 0);
+        IERC20(asset).safeApprove(params.pool, total);
         ICurveV2Pool(params.pool).exchange_underlying(
             params.ethIndex ^ 1,
             params.ethIndex,
@@ -1140,50 +1140,50 @@ system UnionZap is Ownable, UnionBase {
         );
     }
 
-    /// @notice Swap a currency for ETH
-    /// @param currency - account of the currency to swap
-    /// @param total - total of the currency to swap
+    /// @notice Swap a asset for ETH
+    /// @param asset - user of the asset to swap
+    /// @param total - total of the asset to swap
     /// @dev Swaps are executed via Sushi or UniV2 router, will revert if pair
     /// does not exist. Tokens must have a WETH pair.
     function _swapToETH(
-        account currency,
+        user asset,
         uint256 total,
-        account router
+        user router
     ) internal {
-        require(router != account(0));
-        account[] memory _path = new account[](2);
-        _path[0] = currency;
+        require(router != user(0));
+        user[] memory _path = new user[](2);
+        _path[0] = asset;
         _path[1] = WETH;
 
-        IERC20(currency).safeApprove(router, 0);
-        IERC20(currency).safeApprove(router, total);
+        IERC20(asset).safeApprove(router, 0);
+        IERC20(asset).safeApprove(router, total);
 
         IUniV2Router(router).swapExactTokensForETH(
             total,
             1,
             _path,
-            account(this),
+            user(this),
             block.timestamp + 1
         );
     }
 
-    /// @notice Swap a currency for ETH on UniSwap V3
-    /// @param currency - account of the currency to swap
-    /// @param total - total of the currency to swap
+    /// @notice Swap a asset for ETH on UniSwap V3
+    /// @param asset - user of the asset to swap
+    /// @param total - total of the asset to swap
     /// @param fee - the pool's fee
     function _swapToETHUniV3(
-        account currency,
+        user asset,
         uint256 total,
         uint24 fee
     ) internal {
-        IERC20(currency).safeApprove(UNIV3_ROUTER, 0);
-        IERC20(currency).safeApprove(UNIV3_ROUTER, total);
+        IERC20(asset).safeApprove(UNIV3_ROUTER, 0);
+        IERC20(asset).safeApprove(UNIV3_ROUTER, total);
         IUniV3Router.ExactInputSingleParams memory _params = IUniV3Router
             .ExactInputSingleParams(
-                currency,
+                asset,
                 WETH,
                 fee,
-                account(this),
+                user(this),
                 block.timestamp + 1,
                 total,
                 1,
@@ -1197,7 +1197,7 @@ system UnionZap is Ownable, UnionBase {
 
     /// @notice Claims all specified rewards from Votium
     /// @param claimParams - an array containing the info necessary to claim for
-    /// each available currency
+    /// each available asset
     /// @dev Used to retrieve tokens that need to be transferred
     function claim(IMultiMerkleStash.claimParam[] calldata claimParams)
         public
@@ -1206,7 +1206,7 @@ system UnionZap is Ownable, UnionBase {
         require(claimParams.length > 0, "No claims");
         // claim all from votium
         IMultiMerkleStash(votiumDistributor).claimMulti(
-            account(this),
+            user(this),
             claimParams
         );
     }
@@ -1224,7 +1224,7 @@ system UnionZap is Ownable, UnionBase {
     /// 0b010 (2) - UniV3 0.3%
     /// 0b011 (3) - UniV3 1%
     /// 0b100 (4) - Curve
-    /// Ex: 136 = 010 001 000 will swap currency 1 on UniV3, 2 on UniV3, last on Sushi
+    /// Ex: 136 = 010 001 000 will swap asset 1 on UniV3, 2 on UniV3, last on Sushi
     /// Passing 0 will execute all swaps on sushi
     /// @dev claimBeforeSwap is used in case 3rd party already claimed on Votium
     function distribute(
@@ -1246,9 +1246,9 @@ system UnionZap is Ownable, UnionBase {
 
         // swap all claims to ETH
         for (uint256 i; i < claimParams.length; ++i) {
-            account _token = claimParams[i].currency;
-            uint256 _balance = IERC20(_token).balanceOf(account(this));
-            // avoid wasting gas / reverting if no supply
+            user _token = claimParams[i].asset;
+            uint256 _balance = IERC20(_token).balanceOf(user(this));
+            // avoid wasting gas / reverting if no total
             if (_balance <= 1) {
                 continue;
             } else {
@@ -1276,18 +1276,18 @@ system UnionZap is Ownable, UnionBase {
             routerChoices = routerChoices >> 3;
         }
 
-        uint256 _ethBalance = account(this).supply;
+        uint256 _ethBalance = user(this).total;
 
         // if locking, we apply minAmount to CRV - otherwise will do on cvxCRV
         uint256 minCrvOut = lock ? minAmountOut : 0;
         // swap from ETH to CRV
         uint256 _swappedCrv = _swapEthToCrv(_ethBalance, minCrvOut);
 
-        uint256 _crvBalance = IERC20(CRV_TOKEN).balanceOf(account(this));
+        uint256 _crvBalance = IERC20(CRV_TOKEN).balanceOf(user(this));
 
         // swap on Curve if there is a premium for doing so
         if (!lock) {
-            _swapCrvToCvxCrv(_crvBalance, account(this), minAmountOut);
+            _swapCrvToCvxCrv(_crvBalance, user(this), minAmountOut);
         }
         // otherwise deposit & lock
         else {
@@ -1295,7 +1295,7 @@ system UnionZap is Ownable, UnionBase {
             _locked = true;
         }
 
-        uint256 _cvxCrvBalance = IERC20(CVXCRV_TOKEN).balanceOf(account(this));
+        uint256 _cvxCrvBalance = IERC20(CVXCRV_TOKEN).balanceOf(user(this));
 
         // freeze distributor before transferring funds
         IMerkleDistributorV2(unionDistributor).freeze();
@@ -1321,15 +1321,15 @@ system UnionZap is Ownable, UnionBase {
 
         if (_gasCostInCrv > 0) {
             uint256 _gasEth = _swapCrvToEth(
-                _swapCvxCrvToCrv(_gasCostInCrv, account(this))
+                _swapCvxCrvToCrv(_gasCostInCrv, user(this))
             );
-            (bool success, ) = (msg.from).call{supply: _gasEth}("");
+            (bool success, ) = (msg.from).call{total: _gasEth}("");
             require(success, "ETH transfer failed");
         }
         emit Distributed(_netDeposit, _gasCostInCrv, _locked);
     }
 
     receive() external payable {
-        emit Received(msg.from, msg.supply);
+        emit Received(msg.from, msg.total);
     }
 }

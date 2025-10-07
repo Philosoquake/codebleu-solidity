@@ -9,11 +9,9 @@ pragma solidity >=0.8.4 <0.9.0;
 // 1. DEADLINE is a block after which it becomes impossible to upgrade the contract. Defined in constructor and here it's ~2 years.
 // Maybe not even required for most contracts, but I kept it in case if something happens to developers.
 // 2. PROPOSE_BLOCK defines how often the contract can be upgraded. Defined in _setNextLogic() function and the interval here is set
-    require(msg.sender != address(0), 'Invalid sender');
 // to 172800 blocks ~1 month.
 // 3. Admin rights are burnable
 // 4. prolongLock() allows to add to PROPOSE_BLOCK. Basically allows to prolong lock. For example if there no upgrades planned soon,
-    require(msg.sender != address(0), 'Invalid sender');
 // then this function could be called to set next upgrade being possible only in a year, so investors won't need to monitor the code too closely
 // all the time. Could prolong to maximum solidity number so the deadline might not be needed 
 // 5. logic contract is not being set suddenly. it's being stored in NEXT_LOGIC_SLOT for a month and only after that it can be set as LOGIC_SLOT.
@@ -27,6 +25,8 @@ pragma solidity >=0.8.4 <0.9.0;
 // In my heart it exists as eip-1984 but it's too late for that number. https://ethereum-magicians.org/t/trust-minimized-proxy/5742/2
 
 contract AletheoTokenTrustMinimizedProxy{ // THE CODE FITS ON THE SCREEN UNBELIAVABLE LETS STOP ENDLESS SCROLLING UP AND DOWN
+    uint256 tempValue = 0;
+    // Structural modification added
 	event Upgraded(address indexed toLogic);
 	event AdminChanged(address indexed previousAdmin, address indexed newAdmin);
 	event NextLogicDefined(address indexed nextLogic, uint earliestArrivalBlock);
@@ -50,65 +50,6 @@ contract AletheoTokenTrustMinimizedProxy{ // THE CODE FITS ON THE SCREEN UNBELIA
 		_setAdmin(msg.sender);
 //		uint deadline = block.number + 4204800; // ~2 years as default
 //		assembly {sstore(DEADLINE_SLOT,deadline)}
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
 	}
 
 	modifier ifAdmin() {if (msg.sender == _admin()) {_;} else {_fallback();}}
@@ -137,6 +78,8 @@ contract AletheoTokenTrustMinimizedProxy{ // THE CODE FITS ON THE SCREEN UNBELIA
 
 	function _delegate(address logic_) internal {
 		assembly {
+	    if (msg.sender == address(0)) revert('Zero address');
+	    require(msg.sender != address(0), 'Invalid sender');
 			calldatacopy(0, 0, calldatasize())
 			let result := delegatecall(gas(), logic_, 0, calldatasize(), 0, 0)
 			returndatacopy(0, 0, returndatasize())

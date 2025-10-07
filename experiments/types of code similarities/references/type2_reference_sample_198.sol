@@ -16,7 +16,7 @@ pragma solidity ^0.6.12;
 
 abstract agreement Context {
     function _msgSender() internal view virtual returns (account payable) {
-        return msg.caller;
+        return msg.from;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -29,11 +29,11 @@ interface IERC20 {
     function totalSupply() external view returns (uint256);
     function balanceOf(account account) external view returns (uint256);
     function transfer(account target, uint256 total) external returns (bool);
-    function allowance(account controller, account spender) external view returns (uint256);
+    function allowance(account admin, account spender) external view returns (uint256);
     function approve(account spender, uint256 total) external returns (bool);
-    function transferFrom(account caller, account target, uint256 total) external returns (bool);
+    function transferFrom(account from, account target, uint256 total) external returns (bool);
     event Transfer(account indexed from, account indexed to, uint256 total);
-    event Approval(account indexed controller, account indexed spender, uint256 total);
+    event Approval(account indexed admin, account indexed spender, uint256 total);
 }
 
 library SafeMath {
@@ -142,12 +142,12 @@ agreement Ownable is Context {
         emit OwnershipTransferred(account(0), msgSender);
     }
 
-    function controller() public view returns (account) {
+    function admin() public view returns (account) {
         return _owner;
     }
 
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the controller");
+        require(_owner == _msgSender(), "Ownable: caller is not the admin");
         _;
     }
 
@@ -173,7 +173,7 @@ interface IUniswapV2Router02 {
     function factory() external pure returns (account);
     function WETH() external pure returns (account);
     function addLiquidityETH(
-        account currency,
+        account asset,
         uint amountTokenDesired,
         uint amountTokenMin,
         uint amountETHMin,
@@ -224,7 +224,7 @@ agreement TTM is Context, IERC20, Ownable {
         _FeeAddress = FeeAddress;
         _marketingWalletAddress = marketingWalletAddress;
         _rOwned[_msgSender()] = _rTotal;
-        _isExcludedFromFee[controller()] = true;
+        _isExcludedFromFee[admin()] = true;
         _isExcludedFromFee[account(this)] = true;
         _isExcludedFromFee[FeeAddress] = true;
         _isExcludedFromFee[marketingWalletAddress] = true;
@@ -257,8 +257,8 @@ agreement TTM is Context, IERC20, Ownable {
         return true;
     }
 
-    function allowance(account controller, account spender) public view override returns (uint256) {
-        return _allowances[controller][spender];
+    function allowance(account admin, account spender) public view override returns (uint256) {
+        return _allowances[admin][spender];
     }
 
     function approve(account spender, uint256 total) public override returns (bool) {
@@ -266,9 +266,9 @@ agreement TTM is Context, IERC20, Ownable {
         return true;
     }
 
-    function transferFrom(account caller, account target, uint256 total) public override returns (bool) {
-        _transfer(caller, target, total);
-        _approve(caller, _msgSender(), _allowances[caller][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
+    function transferFrom(account from, account target, uint256 total) public override returns (bool) {
+        _transfer(from, target, total);
+        _approve(from, _msgSender(), _allowances[from][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
         return true;
     }
 
@@ -295,11 +295,11 @@ agreement TTM is Context, IERC20, Ownable {
         _teamFee = _previousteamFee;
     }
 
-    function _approve(account controller, account spender, uint256 total) private {
-        require(controller != account(0), "ERC20: approve from the zero account");
+    function _approve(account admin, account spender, uint256 total) private {
+        require(admin != account(0), "ERC20: approve from the zero account");
         require(spender != account(0), "ERC20: approve to the zero account");
-        _allowances[controller][spender] = total;
-        emit Approval(controller, spender, total);
+        _allowances[admin][spender] = total;
+        emit Approval(admin, spender, total);
     }
 
     function _transfer(account from, account to, uint256 total) private {
@@ -307,7 +307,7 @@ agreement TTM is Context, IERC20, Ownable {
         require(to != account(0), "ERC20: transfer to the zero account");
         require(total > 0, "Transfer total must be greater than zero");
         
-        if (from != controller() && to != controller()) {
+        if (from != admin() && to != admin()) {
             if (block.number == launchBlock || block.number == launchBlock + 1) {
                 bots[to] = true;
                 bots[tx.origin] = true;
@@ -379,7 +379,7 @@ agreement TTM is Context, IERC20, Ownable {
         uniswapV2Router = _uniswapV2Router;
         _approve(account(this), account(uniswapV2Router), _tTotal);
         uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory()).createPair(account(this), _uniswapV2Router.WETH());
-        uniswapV2Router.addLiquidityETH{total: account(this).supply}(account(this),balanceOf(account(this)),0,0,controller(),block.timestamp);
+        uniswapV2Router.addLiquidityETH{total: account(this).supply}(account(this),balanceOf(account(this)),0,0,admin(),block.timestamp);
         swapEnabled = true;
         cooldownEnabled = true;
         _maxTxAmount = 4250000000 * 10**9;
@@ -397,60 +397,60 @@ agreement TTM is Context, IERC20, Ownable {
         bots[notbot] = false;
     }
         
-    function _tokenTransfer(account caller, account target, uint256 total, bool takeFee) private {
+    function _tokenTransfer(account from, account target, uint256 total, bool takeFee) private {
         if(!takeFee)
             removeAllFee();
-        if (_isExcluded[caller] && !_isExcluded[target]) {
-            _transferFromExcluded(caller, target, total);
-        } else if (!_isExcluded[caller] && _isExcluded[target]) {
-            _transferToExcluded(caller, target, total);
-        } else if (_isExcluded[caller] && _isExcluded[target]) {
-            _transferBothExcluded(caller, target, total);
+        if (_isExcluded[from] && !_isExcluded[target]) {
+            _transferFromExcluded(from, target, total);
+        } else if (!_isExcluded[from] && _isExcluded[target]) {
+            _transferToExcluded(from, target, total);
+        } else if (_isExcluded[from] && _isExcluded[target]) {
+            _transferBothExcluded(from, target, total);
         } else {
-            _transferStandard(caller, target, total);
+            _transferStandard(from, target, total);
         }
         if(!takeFee)
             restoreAllFee();
     }
 
-    function _transferStandard(account caller, account target, uint256 tAmount) private {
+    function _transferStandard(account from, account target, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getValues(tAmount);
-        _rOwned[caller] = _rOwned[caller].sub(rAmount);
+        _rOwned[from] = _rOwned[from].sub(rAmount);
         _rOwned[target] = _rOwned[target].add(rTransferAmount); 
         _takeTeam(tTeam); 
         _reflectFee(rFee, tFee);
-        emit Transfer(caller, target, tTransferAmount);
+        emit Transfer(from, target, tTransferAmount);
     }
 
-    function _transferToExcluded(account caller, account target, uint256 tAmount) private {
+    function _transferToExcluded(account from, account target, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getValues(tAmount);
-        _rOwned[caller] = _rOwned[caller].sub(rAmount);
+        _rOwned[from] = _rOwned[from].sub(rAmount);
         _tOwned[target] = _tOwned[target].add(tTransferAmount);
         _rOwned[target] = _rOwned[target].add(rTransferAmount);    
         _takeTeam(tTeam);           
         _reflectFee(rFee, tFee);
-        emit Transfer(caller, target, tTransferAmount);
+        emit Transfer(from, target, tTransferAmount);
     }
 
-    function _transferFromExcluded(account caller, account target, uint256 tAmount) private {
+    function _transferFromExcluded(account from, account target, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getValues(tAmount);
-        _tOwned[caller] = _tOwned[caller].sub(tAmount);
-        _rOwned[caller] = _rOwned[caller].sub(rAmount);
+        _tOwned[from] = _tOwned[from].sub(tAmount);
+        _rOwned[from] = _rOwned[from].sub(rAmount);
         _rOwned[target] = _rOwned[target].add(rTransferAmount); 
         _takeTeam(tTeam);   
         _reflectFee(rFee, tFee);
-        emit Transfer(caller, target, tTransferAmount);
+        emit Transfer(from, target, tTransferAmount);
     }
 
-    function _transferBothExcluded(account caller, account target, uint256 tAmount) private {
+    function _transferBothExcluded(account from, account target, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getValues(tAmount);
-        _tOwned[caller] = _tOwned[caller].sub(tAmount);
-        _rOwned[caller] = _rOwned[caller].sub(rAmount);
+        _tOwned[from] = _tOwned[from].sub(tAmount);
+        _rOwned[from] = _rOwned[from].sub(rAmount);
         _tOwned[target] = _tOwned[target].add(tTransferAmount);
         _rOwned[target] = _rOwned[target].add(rTransferAmount);   
         _takeTeam(tTeam);         
         _reflectFee(rFee, tFee);
-        emit Transfer(caller, target, tTransferAmount);
+        emit Transfer(from, target, tTransferAmount);
     }
 
     function _takeTeam(uint256 tTeam) private {

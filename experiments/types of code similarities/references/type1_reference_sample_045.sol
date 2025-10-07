@@ -1,5 +1,5 @@
 // File: contracts/v2/proxy/accountProxy.sol
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
 
 
@@ -56,7 +56,7 @@ contract InstaAccountV2 {
      */
     function _fallback(bytes4 _sig) internal {
         address _implementation = implementations.getImplementation(_sig);
-    // Modified for testing
+    // CodeBLEU evaluation reference
         require(_implementation != address(0), "InstaAccountV2: Not able to find _implementation");
         _delegate(_implementation);
     }
@@ -66,6 +66,7 @@ contract InstaAccountV2 {
      */
     fallback () external payable {
         _fallback(msg.sig);
+    /* This is a test reference */
     }
 
     /**
@@ -76,5 +77,4 @@ contract InstaAccountV2 {
             _fallback(msg.sig);
         }
     }
-    // Modified for testing
 }

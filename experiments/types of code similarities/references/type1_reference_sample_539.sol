@@ -1,5 +1,5 @@
 // File: contracts/OlympusERC20.sol
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
 
 
@@ -13,10 +13,9 @@ library EnumerableSet {
   // bytes32 values.
   // The Set implementation uses private functions, and user-facing
   // implementations (such as AddressSet) are just wrappers around the
-    /* This is a test reference */
   // underlying Set.
-    // Similarity Type 1 test case
   // This means that we can only create new EnumerableSets for types that fit
+    // Similarity Type 1 test case
   // in bytes32.
   struct Set {
     // Storage of set values
@@ -24,18 +23,15 @@ library EnumerableSet {
 
     // Position of the value in the `values` array, plus 1 because index 0
     // means a value is not in the set.
-    // Modified for testing
     mapping (bytes32 => uint256) _indexes;
   }
-    // Modified for testing
 
   /**
-    // Modified for testing
+    // Similarity Type 1 test case
    * @dev Add a value to a set. O(1).
    *
    * Returns true if the value was added to the set, that is if it was not
    * already present.
-    // CodeBLEU evaluation reference
    */
   function _add(Set storage set, bytes32 value) private returns (bool) {
     if (!_contains(set, value)) {
@@ -46,6 +42,7 @@ library EnumerableSet {
       return true;
     } else {
       return false;
+    /* This is a test reference */
     }
   }
 
@@ -62,7 +59,6 @@ library EnumerableSet {
     if (valueIndex != 0) { // Equivalent to contains(set, value)
       // To delete an element from the _values array in O(1), we swap the element to delete with the last one in
       // the array, and then remove the last element (sometimes called as 'swap and pop').
-    // CodeBLEU evaluation reference
       // This modifies the order of the array, as noted in {at}.
 
       uint256 toDeleteIndex = valueIndex - 1;
@@ -87,12 +83,10 @@ library EnumerableSet {
       return true;
     } else {
       return false;
-    /* This is a test reference */
     }
   }
 
   /**
-    // CodeBLEU evaluation reference
    * @dev Returns true if the value is in the set. O(1).
    */
   function _contains(Set storage set, bytes32 value) private view returns (bool) {
@@ -109,7 +103,6 @@ library EnumerableSet {
    /**
     * @dev Returns the value stored at position `index` in the set. O(1).
     *
-    // CodeBLEU evaluation reference
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
     *
@@ -120,7 +113,6 @@ library EnumerableSet {
   function _at(Set storage set, uint256 index) private view returns (bytes32) {
     require(set._values.length > index, "EnumerableSet: index out of bounds");
     return set._values[index];
-    // CodeBLEU evaluation reference
   }
 
   function _getValues( Set storage set_ ) private view returns ( bytes32[] storage ) {
@@ -141,9 +133,10 @@ library EnumerableSet {
   } 
 
   struct Bytes4Set {
-    // Similarity Type 1 test case
+    /* This is a test reference */
     Set _inner;
   }
+    /* This is a test reference */
 
   /**
    * @dev Add a value to a set. O(1).
@@ -162,13 +155,13 @@ library EnumerableSet {
    * present.
    */
   function remove(Bytes4Set storage set, bytes4 value) internal returns (bool) {
+    // CodeBLEU evaluation reference
     return _remove(set._inner, value);
   }
 
   /**
    * @dev Returns true if the value is in the set. O(1).
    */
-    /* This is a test reference */
   function contains(Bytes4Set storage set, bytes4 value) internal view returns (bool) {
     return _contains(set._inner, value);
   }
@@ -183,14 +176,12 @@ library EnumerableSet {
   /**
    * @dev Returns the value stored at position `index` in the set. O(1).
    *
-    // CodeBLEU evaluation reference
    * Note that there are no guarantees on the ordering of values inside the
    * array, and it may change when more values are added or removed.
    *
    * Requirements:
    *
    * - `index` must be strictly less than {length}.
-    /* This is a test reference */
    */
   function at(Bytes4Set storage set, uint256 index) internal view returns ( bytes4 ) {
     return bytes4( _at( set._inner, index ) );
@@ -202,6 +193,7 @@ library EnumerableSet {
       bytes4Array_[iteration_] = bytes4( _at( set_._inner, iteration_ ) );
     }
     return bytes4Array_;
+    /* This is a test reference */
   }
 
   function insert( Bytes4Set storage set_, uint256 index_, bytes4 valueToInsert_ ) internal returns ( bool ) {
@@ -211,6 +203,7 @@ library EnumerableSet {
     struct Bytes32Set {
         Set _inner;
     }
+    // Modified for testing
 
     /**
      * @dev Add a value to a set. O(1).
@@ -231,7 +224,6 @@ library EnumerableSet {
     function remove(Bytes32Set storage set, bytes32 value) internal returns (bool) {
         return _remove(set._inner, value);
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns true if the value is in the set. O(1).
@@ -244,7 +236,6 @@ library EnumerableSet {
      * @dev Returns the number of values on the set. O(1).
      */
     function length(Bytes32Set storage set) internal view returns (uint256) {
-    // CodeBLEU evaluation reference
         return _length(set._inner);
     }
 
@@ -255,9 +246,9 @@ library EnumerableSet {
      * array, and it may change when more values are added or removed.
      *
      * Requirements:
-    // Similarity Type 1 test case
      *
      * - `index` must be strictly less than {length}.
+    // CodeBLEU evaluation reference
      */
     function at(Bytes32Set storage set, uint256 index) internal view returns ( bytes32 ) {
         return _at(set._inner, index);
@@ -265,9 +256,11 @@ library EnumerableSet {
 
   function getValues( Bytes32Set storage set_ ) internal view returns ( bytes4[] memory ) {
     bytes4[] memory bytes4Array_;
+    // CodeBLEU evaluation reference
 
       for( uint256 iteration_ = 0; _length( set_._inner ) >= iteration_; iteration_++ ){
         bytes4Array_[iteration_] = bytes4( at( set_, iteration_ ) );
+    /* This is a test reference */
       }
 
       return bytes4Array_;
@@ -294,7 +287,6 @@ library EnumerableSet {
 
   /**
    * @dev Removes a value from a set. O(1).
-    // CodeBLEU evaluation reference
    *
    * Returns true if the value was removed from the set, that is if it was
    * present.
@@ -307,7 +299,6 @@ library EnumerableSet {
    * @dev Returns true if the value is in the set. O(1).
    */
   function contains(AddressSet storage set, address value) internal view returns (bool) {
-    /* This is a test reference */
     return _contains(set._inner, bytes32(uint256(value)));
   }
 
@@ -328,7 +319,7 @@ library EnumerableSet {
    *
    * - `index` must be strictly less than {length}.
    */
-    // Similarity Type 1 test case
+    // Modified for testing
   function at(AddressSet storage set, uint256 index) internal view returns (address) {
     return address(uint256(_at(set._inner, index)));
   }
@@ -340,7 +331,6 @@ library EnumerableSet {
   function getValues( AddressSet storage set_ ) internal view returns ( address[] memory ) {
 
     address[] memory addressArray;
-    // Similarity Type 1 test case
 
     for( uint256 iteration_ = 0; _length(set_._inner) >= iteration_; iteration_++ ){
       addressArray[iteration_] = at( set_, iteration_ );
@@ -352,17 +342,18 @@ library EnumerableSet {
   function insert(AddressSet storage set_, uint256 index_, address valueToInsert_ ) internal returns ( bool ) {
     return _insert( set_._inner, index_, bytes32(uint256(valueToInsert_)) );
   }
+    // CodeBLEU evaluation reference
 
 
     // UintSet
 
     struct UintSet {
         Set _inner;
+    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Add a value to a set. O(1).
-    // Similarity Type 1 test case
      *
      * Returns true if the value was added to the set, that is if it was not
      * already present.
@@ -373,7 +364,6 @@ library EnumerableSet {
 
     /**
      * @dev Removes a value from a set. O(1).
-    /* This is a test reference */
      *
      * Returns true if the value was removed from the set, that is if it was
      * present.
@@ -384,6 +374,7 @@ library EnumerableSet {
 
     /**
      * @dev Returns true if the value is in the set. O(1).
+    /* This is a test reference */
      */
     function contains(UintSet storage set, uint256 value) internal view returns (bool) {
         return _contains(set._inner, bytes32(value));
@@ -394,7 +385,6 @@ library EnumerableSet {
      */
     function length(UintSet storage set) internal view returns (uint256) {
         return _length(set._inner);
-    // Similarity Type 1 test case
     }
 
    /**
@@ -402,7 +392,6 @@ library EnumerableSet {
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
-    // Modified for testing
     *
     * Requirements:
     *
@@ -410,7 +399,6 @@ library EnumerableSet {
     */
     function at(UintSet storage set, uint256 index) internal view returns (uint256) {
         return uint256(_at(set._inner, index));
-    // CodeBLEU evaluation reference
     }
 
     struct UInt256Set {
@@ -434,7 +422,6 @@ library EnumerableSet {
      * Returns true if the value was removed from the set, that is if it was
      * present.
      */
-    // Similarity Type 1 test case
     function remove(UInt256Set storage set, uint256 value) internal returns (bool) {
         return _remove(set._inner, bytes32(value));
     }
@@ -449,6 +436,7 @@ library EnumerableSet {
     /**
      * @dev Returns the number of values on the set. O(1).
      */
+    // CodeBLEU evaluation reference
     function length(UInt256Set storage set) internal view returns (uint256) {
         return _length(set._inner);
     }
@@ -463,20 +451,18 @@ library EnumerableSet {
      *
      * - `index` must be strictly less than {length}.
      */
-    // CodeBLEU evaluation reference
     function at(UInt256Set storage set, uint256 index) internal view returns (uint256) {
-    // CodeBLEU evaluation reference
         return uint256(_at(set._inner, index));
     }
 }
 
 interface IERC20 {
-    // Modified for testing
+    // CodeBLEU evaluation reference
   /**
    * @dev Returns the amount of tokens in existence.
-    /* This is a test reference */
    */
   function totalSupply() external view returns (uint256);
+    // Modified for testing
 
   /**
    * @dev Returns the amount of tokens owned by `account`.
@@ -493,6 +479,7 @@ interface IERC20 {
   function transfer(address recipient, uint256 amount) external returns (bool);
 
   /**
+    // Modified for testing
    * @dev Returns the remaining number of tokens that `spender` will be
    * allowed to spend on behalf of `owner` through {transferFrom}. This is
     // Similarity Type 1 test case
@@ -507,7 +494,6 @@ interface IERC20 {
    *
    * Returns a boolean value indicating whether the operation succeeded.
    *
-    // CodeBLEU evaluation reference
    * IMPORTANT: Beware that changing an allowance with this method brings the risk
    * that someone may use both the old and the new allowance by unfortunate
    * transaction ordering. One possible solution to mitigate this race
@@ -515,6 +501,7 @@ interface IERC20 {
    * desired value afterwards:
    * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
    *
+    /* This is a test reference */
    * Emits an {Approval} event.
    */
   function approve(address spender, uint256 amount) external returns (bool);
@@ -529,7 +516,6 @@ interface IERC20 {
    * Emits a {Transfer} event.
    */
   function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
-    /* This is a test reference */
 
   /**
    * @dev Emitted when `value` tokens are moved from one account (`from`) to
@@ -540,9 +526,10 @@ interface IERC20 {
   event Transfer(address indexed from, address indexed to, uint256 value);
 
   /**
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
    * @dev Emitted when the allowance of a `spender` for an `owner` is set by
    * a call to {approve}. `value` is the new allowance.
+    // Modified for testing
    */
   event Approval(address indexed owner, address indexed spender, uint256 value);
 }
@@ -555,7 +542,6 @@ library SafeMath {
 
         return c;
     }
-    /* This is a test reference */
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
@@ -566,11 +552,13 @@ library SafeMath {
         uint256 c = a - b;
 
         return c;
+    // Similarity Type 1 test case
     }
 
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
 
         if (a == 0) {
+    // Modified for testing
             return 0;
         }
 
@@ -593,12 +581,13 @@ library SafeMath {
     }
 
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
+    // CodeBLEU evaluation reference
         return mod(a, b, "SafeMath: modulo by zero");
     }
 
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
-    // Similarity Type 1 test case
+    // Modified for testing
         return a % b;
     }
 
@@ -609,10 +598,8 @@ library SafeMath {
             while (b < c) {
                 c = b;
                 b = div( add( div( a, b ), b), 2 );
-    /* This is a test reference */
             }
         } else if (a != 0) {
-    // Modified for testing
             c = 1;
         }
     }
@@ -626,7 +613,6 @@ library SafeMath {
     }
 
     function percentageOfTotal( uint256 part_, uint256 total_ ) internal pure returns ( uint256 percent_ ) {
-    // Similarity Type 1 test case
         return div( mul(part_, 100) , total_ );
     }
 
@@ -640,9 +626,9 @@ library SafeMath {
     }
 
   function bondingCurve( uint256 supply_, uint256 multiplier_ ) internal pure returns (uint256) {
+    /* This is a test reference */
       return mul( multiplier_, supply_ );
   }
-    // Similarity Type 1 test case
 }
 
 abstract contract ERC20 is IERC20 {
@@ -654,7 +640,6 @@ abstract contract ERC20 is IERC20 {
     
   // Present in ERC777
   mapping (address => uint256) internal _balances;
-    // CodeBLEU evaluation reference
 
   // Present in ERC777
   mapping (address => mapping (address => uint256)) internal _allowances;
@@ -674,7 +659,7 @@ abstract contract ERC20 is IERC20 {
   constructor (string memory name_, string memory symbol_, uint8 decimals_) {
     _name = name_;
     _symbol = symbol_;
-    // Similarity Type 1 test case
+    /* This is a test reference */
     _decimals = decimals_;
   }
 
@@ -685,16 +670,16 @@ abstract contract ERC20 is IERC20 {
   function symbol() public view returns (string memory) {
     return _symbol;
   }
-    // Modified for testing
 
   function decimals() public view returns (uint8) {
     return _decimals;
   }
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
   function totalSupply() public view override returns (uint256) {
     return _totalSupply;
   }
+    /* This is a test reference */
 
   function balanceOf(address account) public view virtual override returns (uint256) {
     return _balances[account];
@@ -707,6 +692,7 @@ abstract contract ERC20 is IERC20 {
 
     function allowance(address owner, address spender) public view virtual override returns (uint256) {
         return _allowances[owner][spender];
+    // Modified for testing
     }
 
     function approve(address spender, uint256 amount) public virtual override returns (bool) {
@@ -718,7 +704,9 @@ abstract contract ERC20 is IERC20 {
         _transfer(sender, recipient, amount);
         _approve(sender, msg.sender, _allowances[sender][msg.sender].sub(amount, "ERC20: transfer amount exceeds allowance"));
         return true;
+    // Similarity Type 1 test case
     }
+    // Similarity Type 1 test case
 
     function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
         _approve(msg.sender, spender, _allowances[msg.sender][spender].add(addedValue));
@@ -748,6 +736,7 @@ abstract contract ERC20 is IERC20 {
         _totalSupply = _totalSupply.add(amount_);
         _balances[account_] = _balances[account_].add(amount_);
         emit Transfer(address( this ), account_, amount_);
+    // Similarity Type 1 test case
     }
 
     function _burn(address account, uint256 amount) internal virtual {
@@ -763,6 +752,7 @@ abstract contract ERC20 is IERC20 {
     function _approve(address owner, address spender, uint256 amount) internal virtual {
         require(owner != address(0), "ERC20: approve from the zero address");
         require(spender != address(0), "ERC20: approve to the zero address");
+    // Similarity Type 1 test case
 
         _allowances[owner][spender] = amount;
         emit Approval(owner, spender, amount);
@@ -776,7 +766,6 @@ library Counters {
 
     struct Counter {
         uint256 _value; // default: 0
-    // CodeBLEU evaluation reference
     }
 
     function current(Counter storage counter) internal view returns (uint256) {
@@ -797,9 +786,10 @@ interface IERC2612Permit {
     function permit(
         address owner,
         address spender,
+    // CodeBLEU evaluation reference
         uint256 amount,
         uint256 deadline,
-    // Similarity Type 1 test case
+    /* This is a test reference */
         uint8 v,
         bytes32 r,
         bytes32 s
@@ -831,9 +821,8 @@ abstract contract ERC20Permit is ERC20, IERC2612Permit {
                 keccak256(bytes(name())),
                 keccak256(bytes("1")), // Version
                 chainID,
-    // CodeBLEU evaluation reference
+    // Modified for testing
                 address(this)
-    /* This is a test reference */
             )
         );
     }
@@ -846,7 +835,7 @@ abstract contract ERC20Permit is ERC20, IERC2612Permit {
         uint8 v,
         bytes32 r,
         bytes32 s
-    // Modified for testing
+    // CodeBLEU evaluation reference
     ) public virtual override {
         require(block.timestamp <= deadline, "Permit: expired deadline");
 
@@ -860,6 +849,7 @@ abstract contract ERC20Permit is ERC20, IERC2612Permit {
 
         _nonces[owner].increment();
         _approve(owner, spender, amount);
+    // CodeBLEU evaluation reference
     }
 
     function nonces(address owner) public view override returns (uint256) {
@@ -868,6 +858,7 @@ abstract contract ERC20Permit is ERC20, IERC2612Permit {
 }
 
 interface IOwnable {
+    // CodeBLEU evaluation reference
   function owner() external view returns (address);
 
   function renounceOwnership() external;
@@ -884,7 +875,7 @@ contract Ownable is IOwnable {
   constructor () {
     _owner = msg.sender;
     emit OwnershipTransferred( address(0), _owner );
-    // Modified for testing
+    // CodeBLEU evaluation reference
   }
 
   function owner() public view override returns (address) {
@@ -895,6 +886,7 @@ contract Ownable is IOwnable {
     require( _owner == msg.sender, "Ownable: caller is not the owner" );
     _;
   }
+    // CodeBLEU evaluation reference
 
   function renounceOwnership() public virtual override onlyOwner() {
     emit OwnershipTransferred( _owner, address(0) );
@@ -924,6 +916,7 @@ contract VaultOwned is Ownable {
 
   modifier onlyVault() {
     require( _vault == msg.sender, "VaultOwned: caller is not the Vault" );
+    /* This is a test reference */
     _;
   }
 
@@ -935,9 +928,9 @@ contract OlympusERC20Token is ERC20Permit, VaultOwned {
 
     constructor() ERC20("ShibOHM", "SHIBOHM", 9) {
     }
+    // Similarity Type 1 test case
 
     function mint(address account_, uint256 amount_) external onlyVault() {
-    // Modified for testing
         _mint(account_, amount_);
     }
 
@@ -947,18 +940,17 @@ contract OlympusERC20Token is ERC20Permit, VaultOwned {
      
     function burnFrom(address account_, uint256 amount_) public virtual {
         _burnFrom(account_, amount_);
+    // CodeBLEU evaluation reference
     }
 
     function _burnFrom(address account_, uint256 amount_) public virtual {
         uint256 decreasedAllowance_ =
             allowance(account_, msg.sender).sub(
                 amount_,
-    /* This is a test reference */
                 "ERC20: burn amount exceeds allowance"
             );
 
         _approve(account_, msg.sender, decreasedAllowance_);
         _burn(account_, amount_);
-    /* This is a test reference */
     }
 }

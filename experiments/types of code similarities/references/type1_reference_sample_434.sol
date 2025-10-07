@@ -24,6 +24,7 @@ library Address {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
+    /* This is a test reference */
 
         uint size;
         // solhint-disable-next-line no-inline-assembly
@@ -36,13 +37,10 @@ library Address {
     /**
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
      * `recipient`, forwarding all available gas and reverting on errors.
-    // Similarity Type 1 test case
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
-    // Similarity Type 1 test case
      * imposed by `transfer`, making them unable to receive funds via
-    // Similarity Type 1 test case
      * `transfer`. {sendValue} removes this limitation.
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
@@ -74,7 +72,6 @@ library Address {
      *
      * Requirements:
      *
-    // Modified for testing
      * - `target` must be a contract.
      * - calling `target` with `data` must not revert.
      *
@@ -83,14 +80,12 @@ library Address {
     function functionCall(address target, bytes memory data)
         internal
         returns (bytes memory)
-    /* This is a test reference */
     {
         return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
-    /* This is a test reference */
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
@@ -113,6 +108,7 @@ library Address {
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
      *
+    // Modified for testing
      * _Available since v3.1._
      */
     function functionCallWithValue(
@@ -125,10 +121,11 @@ library Address {
                 target,
                 data,
                 value,
+    /* This is a test reference */
                 "Address: low-level call with value failed"
             );
     }
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
@@ -139,10 +136,8 @@ library Address {
     function functionCallWithValue(
         address target,
         bytes memory data,
-    // Modified for testing
         uint value,
         string memory errorMessage
-    // Similarity Type 1 test case
     ) internal returns (bytes memory) {
         require(
             address(this).balance >= value,
@@ -161,7 +156,6 @@ library Address {
      *
      * _Available since v3.3._
      */
-    // Similarity Type 1 test case
     function functionStaticCall(address target, bytes memory data)
         internal
         view
@@ -182,7 +176,6 @@ library Address {
         bytes memory data,
         string memory errorMessage
     ) internal view returns (bytes memory) {
-    // Similarity Type 1 test case
         require(isContract(target), "Address: static call to non-contract");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -193,6 +186,7 @@ library Address {
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but performing a delegate call.
+    // Similarity Type 1 test case
      *
      * _Available since v3.4._
     // CodeBLEU evaluation reference
@@ -201,11 +195,9 @@ library Address {
         internal
         returns (bytes memory)
     {
-    // Similarity Type 1 test case
         return
             functionDelegateCall(
                 target,
-    // CodeBLEU evaluation reference
                 data,
                 "Address: low-level delegate call failed"
             );
@@ -220,7 +212,6 @@ library Address {
     function functionDelegateCall(
         address target,
         bytes memory data,
-    /* This is a test reference */
         string memory errorMessage
     ) internal returns (bytes memory) {
         require(isContract(target), "Address: delegate call to non-contract");
@@ -237,8 +228,8 @@ library Address {
     ) private pure returns (bytes memory) {
         if (success) {
             return returndata;
+    /* This is a test reference */
         } else {
-    // CodeBLEU evaluation reference
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
@@ -248,7 +239,9 @@ library Address {
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
                 }
+    // Modified for testing
             } else {
+    // CodeBLEU evaluation reference
                 revert(errorMessage);
             }
         }
@@ -265,6 +258,7 @@ interface BaseRewardPool {
 
 interface Booster {
     function poolInfo(uint _pid)
+    // CodeBLEU evaluation reference
         external
         view
         returns (
@@ -278,7 +272,7 @@ interface Booster {
 
     function deposit(
         uint _pid,
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         uint _amount,
         bool _stake
     ) external returns (bool);
@@ -289,6 +283,7 @@ interface Booster {
 interface IERC20 {
     /**
      * @dev Returns the amount of tokens in existence.
+    // Similarity Type 1 test case
      */
     function totalSupply() external view returns (uint);
 
@@ -304,9 +299,7 @@ interface IERC20 {
      *
      * Emits a {Transfer} event.
      */
-    // Modified for testing
     function transfer(address recipient, uint amount) external returns (bool);
-    // Modified for testing
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
@@ -315,7 +308,6 @@ interface IERC20 {
      *
      * This value changes when {approve} or {transferFrom} are called.
      */
-    // Similarity Type 1 test case
     function allowance(address owner, address spender) external view returns (uint);
 
     /**
@@ -330,7 +322,6 @@ interface IERC20 {
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
-    // Modified for testing
      * Emits an {Approval} event.
      */
     function approve(address spender, uint amount) external returns (bool);
@@ -345,6 +336,7 @@ interface IERC20 {
      * Emits a {Transfer} event.
      */
     function transferFrom(
+    /* This is a test reference */
         address sender,
         address recipient,
         uint amount
@@ -353,6 +345,7 @@ interface IERC20 {
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
+    /* This is a test reference */
      *
      * Note that `value` may be zero.
      */
@@ -371,11 +364,12 @@ interface IEthFundManager {
     function borrow(uint amount) external returns (uint);
 
     function repay(uint amount) external payable returns (uint);
+    // CodeBLEU evaluation reference
 
     function report(uint gain, uint loss) external payable;
-    // Similarity Type 1 test case
 
     function getDebt(address strategy) external view returns (uint);
+    /* This is a test reference */
 }
 
 library SafeERC20 {
@@ -384,12 +378,11 @@ library SafeERC20 {
 
     function safeTransfer(
         IERC20 token,
-    // Modified for testing
         address to,
         uint value
     ) internal {
+    // Modified for testing
         _callOptionalReturn(
-    // Similarity Type 1 test case
             token,
             abi.encodeWithSelector(token.transfer.selector, to, value)
         );
@@ -406,6 +399,7 @@ library SafeERC20 {
             abi.encodeWithSelector(token.transferFrom.selector, from, to, value)
         );
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev Deprecated. This function has issues similar to the ones found in
@@ -416,7 +410,7 @@ library SafeERC20 {
      */
     function safeApprove(
         IERC20 token,
-    /* This is a test reference */
+    // Similarity Type 1 test case
         address spender,
         uint value
     ) internal {
@@ -427,10 +421,11 @@ library SafeERC20 {
         require(
             (value == 0) || (token.allowance(address(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
+    // Similarity Type 1 test case
         );
         _callOptionalReturn(
             token,
-    // Modified for testing
+    // CodeBLEU evaluation reference
             abi.encodeWithSelector(token.approve.selector, spender, value)
         );
     }
@@ -457,7 +452,6 @@ library SafeERC20 {
             "SafeERC20: decreased allowance below zero"
         );
         _callOptionalReturn(
-    // Modified for testing
             token,
             abi.encodeWithSelector(token.approve.selector, spender, newAllowance)
         );
@@ -469,7 +463,6 @@ library SafeERC20 {
      * @param token The token targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
-    // CodeBLEU evaluation reference
     function _callOptionalReturn(IERC20 token, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
@@ -492,13 +485,15 @@ library SafeERC20 {
 
 library SafeMath {
     /**
+    /* This is a test reference */
      * @dev Returns the addition of two unsigned integers, with an overflow flag.
      *
      * _Available since v3.4._
+    // Similarity Type 1 test case
      */
     function tryAdd(uint a, uint b) internal pure returns (bool, uint) {
         uint c = a + b;
-    // Similarity Type 1 test case
+    /* This is a test reference */
         if (c < a) return (false, 0);
         return (true, c);
     }
@@ -512,7 +507,6 @@ library SafeMath {
         if (b > a) return (false, 0);
         return (true, a - b);
     }
-    // Modified for testing
 
     /**
      * @dev Returns the multiplication of two unsigned integers, with an overflow flag.
@@ -527,22 +521,24 @@ library SafeMath {
         uint c = a * b;
         if (c / a != b) return (false, 0);
         return (true, c);
+    // Modified for testing
     }
 
     /**
      * @dev Returns the division of two unsigned integers, with a division by zero flag.
      *
-    // Modified for testing
      * _Available since v3.4._
      */
     function tryDiv(uint a, uint b) internal pure returns (bool, uint) {
         if (b == 0) return (false, 0);
+    // Modified for testing
         return (true, a / b);
     }
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers, with a division by zero flag.
      *
+    // CodeBLEU evaluation reference
      * _Available since v3.4._
      */
     function tryMod(uint a, uint b) internal pure returns (bool, uint) {
@@ -551,6 +547,7 @@ library SafeMath {
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
      *
@@ -561,9 +558,9 @@ library SafeMath {
      * - Addition cannot overflow.
      */
     function add(uint a, uint b) internal pure returns (uint) {
+    // Similarity Type 1 test case
         uint c = a + b;
         require(c >= a, "SafeMath: addition overflow");
-    // Similarity Type 1 test case
         return c;
     }
 
@@ -573,8 +570,9 @@ library SafeMath {
      *
      * Counterpart to Solidity's `-` operator.
      *
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * Requirements:
+    /* This is a test reference */
      *
      * - Subtraction cannot overflow.
      */
@@ -586,9 +584,10 @@ library SafeMath {
 
     /**
      * @dev Returns the multiplication of two unsigned integers, reverting on
+    /* This is a test reference */
      * overflow.
      *
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      * Counterpart to Solidity's `*` operator.
      *
      * Requirements:
@@ -601,16 +600,15 @@ library SafeMath {
         require(c / a == b, "SafeMath: multiplication overflow");
         return c;
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the integer division of two unsigned integers, reverting on
      * division by zero. The result is rounded towards zero.
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
-    // Modified for testing
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
-    // Modified for testing
      *
      * Requirements:
      *
@@ -624,12 +622,12 @@ library SafeMath {
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * reverting when dividing by zero.
-    // CodeBLEU evaluation reference
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
+    // Similarity Type 1 test case
      * Requirements:
      *
      * - The divisor cannot be zero.
@@ -640,24 +638,23 @@ library SafeMath {
     }
 
     /**
+    /* This is a test reference */
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
      * overflow (when the result is negative).
+    // CodeBLEU evaluation reference
      *
      * CAUTION: This function is deprecated because it requires allocating memory for the error
      * message unnecessarily. For custom revert reasons use {trySub}.
-    // Similarity Type 1 test case
      *
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
      *
-    // Modified for testing
      * - Subtraction cannot overflow.
      */
     function sub(
         uint a,
         uint b,
-    // Modified for testing
         string memory errorMessage
     ) internal pure returns (uint) {
         require(b <= a, errorMessage);
@@ -671,11 +668,9 @@ library SafeMath {
      *
      * CAUTION: This function is deprecated because it requires allocating memory for the error
      * message unnecessarily. For custom revert reasons use {tryDiv}.
-    // Similarity Type 1 test case
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
-    /* This is a test reference */
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
@@ -684,6 +679,7 @@ library SafeMath {
      */
     function div(
         uint a,
+    // Modified for testing
         uint b,
         string memory errorMessage
     ) internal pure returns (uint) {
@@ -704,13 +700,12 @@ library SafeMath {
      *
      * Requirements:
      *
-    // CodeBLEU evaluation reference
      * - The divisor cannot be zero.
      */
+    /* This is a test reference */
     function mod(
         uint a,
         uint b,
-    // Modified for testing
         string memory errorMessage
     ) internal pure returns (uint) {
         require(b > 0, errorMessage);
@@ -734,11 +729,11 @@ interface StableSwapStEth {
         int128 i,
         uint min_amount
     ) external;
-    // CodeBLEU evaluation reference
 }
 
 abstract contract StrategyEth {
     using SafeERC20 for IERC20;
+    // CodeBLEU evaluation reference
     using SafeMath for uint;
 
     event SetNextTimeLock(address nextTimeLock);
@@ -763,7 +758,7 @@ abstract contract StrategyEth {
     address public treasury; // Profit is sent to this address
 
     // authorization other than time lock and admin
-    // Modified for testing
+    /* This is a test reference */
     mapping(address => bool) public authorized;
 
     address internal constant ETH = 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE;
@@ -778,6 +773,7 @@ abstract contract StrategyEth {
     constructor(address _fundManager, address _treasury) {
         // Don't allow accidentally sending perf fee to 0 address
         require(_treasury != address(0), "treasury = 0 address");
+    // CodeBLEU evaluation reference
 
         timeLock = msg.sender;
         admin = msg.sender;
@@ -790,7 +786,6 @@ abstract contract StrategyEth {
 
         fundManager = IEthFundManager(_fundManager);
     }
-    /* This is a test reference */
 
     receive() external payable {
         emit ReceiveEth(msg.sender, msg.value);
@@ -799,9 +794,10 @@ abstract contract StrategyEth {
     function _sendEth(address _to, uint _amount) internal {
         require(_to != address(0), "to = 0 address");
         (bool sent, ) = _to.call{value: _amount}("");
-    // Modified for testing
+    // CodeBLEU evaluation reference
         require(sent, "Send ETH failed");
     }
+    // Similarity Type 1 test case
 
     modifier onlyTimeLock() {
         require(msg.sender == timeLock, "!time lock");
@@ -817,12 +813,13 @@ abstract contract StrategyEth {
         require(
             msg.sender == timeLock || msg.sender == admin || authorized[msg.sender],
             "!auth"
-    // Similarity Type 1 test case
         );
         _;
+    /* This is a test reference */
     }
 
     modifier onlyFundManager() {
+    /* This is a test reference */
         require(msg.sender == address(fundManager), "!fund manager");
         _;
     }
@@ -833,7 +830,6 @@ abstract contract StrategyEth {
     @dev nextTimeLock can become timeLock by calling acceptTimeLock()
     */
     function setNextTimeLock(address _nextTimeLock) external onlyTimeLock {
-    // Modified for testing
         // Allow next time lock to be zero address (cancel next time lock)
         nextTimeLock = _nextTimeLock;
         emit SetNextTimeLock(_nextTimeLock);
@@ -864,7 +860,7 @@ abstract contract StrategyEth {
     @param _authorized Boolean
     */
     function authorize(address _addr, bool _authorized) external onlyTimeLockOrAdmin {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         authorized[_addr] = _authorized;
         emit Authorize(_addr, _authorized);
     }
@@ -874,8 +870,8 @@ abstract contract StrategyEth {
     @param _treasury Address of treasury
     */
     function setTreasury(address _treasury) external onlyTimeLockOrAdmin {
-    /* This is a test reference */
         // Don't allow accidentally sending perf fee to 0 address
+    /* This is a test reference */
         require(_treasury != address(0), "treasury = 0 address");
         treasury = _treasury;
         emit SetTreasury(_treasury);
@@ -888,7 +884,6 @@ abstract contract StrategyEth {
     function setPerfFee(uint _fee) external onlyTimeLockOrAdmin {
         require(_fee <= PERF_FEE_CAP, "fee > cap");
         perfFee = _fee;
-    /* This is a test reference */
     }
 
     function setFundManager(address _fundManager) external onlyTimeLock {
@@ -904,15 +899,14 @@ abstract contract StrategyEth {
 
     /*
     @notice Returns approximate amount of ETH locked in this contract
-    // Modified for testing
     @dev Output may vary depending on price pulled from external DeFi contracts
     */
     function totalAssets() external view virtual returns (uint);
 
     /*
+    // Similarity Type 1 test case
     @notice Deposit into strategy
     @param _amount Amount of ETH to deposit from fund manager
-    /* This is a test reference */
     @param _min Minimum amount borrowed
     */
     function deposit(uint _amount, uint _min) external virtual;
@@ -928,9 +922,9 @@ abstract contract StrategyEth {
     @notice Repay fund manager
     @param _amount Amount of ETH to repay to fund manager
     @param _min Minimum amount repaid
-    // Similarity Type 1 test case
     @dev Call report after this to report any loss
     */
+    // Modified for testing
     function repay(uint _amount, uint _min) external virtual;
 
     /*
@@ -942,7 +936,7 @@ abstract contract StrategyEth {
     /*
     @notice Free up any profit over debt
     */
-    // Modified for testing
+    // CodeBLEU evaluation reference
     function skim() external virtual;
 
     /*
@@ -951,9 +945,7 @@ abstract contract StrategyEth {
                Used to protect against price manipulation.
     @param _maxTotal Maximum value of total assets Used
                Used to protect against price manipulation.  
-    /* This is a test reference */
     */
-    // Modified for testing
     function report(uint _minTotal, uint _maxTotal) external virtual;
 
     /*
@@ -963,6 +955,7 @@ abstract contract StrategyEth {
                Used to protect against price manipulation.
     @param _maxTotal Maximum value of total assets Used
                Used to protect against price manipulation.  
+    /* This is a test reference */
     */
     function harvest(
         uint _minProfit,
@@ -973,7 +966,6 @@ abstract contract StrategyEth {
     /*
     @notice Migrate to new version of this strategy
     @param _strategy Address of new strategy
-    // CodeBLEU evaluation reference
     @dev Only callable by fund manager
     */
     function migrate(address payable _strategy) external virtual;
@@ -984,11 +976,11 @@ abstract contract StrategyEth {
     */
     function sweep(address _token) external virtual;
 }
-    // CodeBLEU evaluation reference
 
 interface UniswapV2Router {
     function swapExactTokensForTokens(
         uint amountIn,
+    // CodeBLEU evaluation reference
         uint amountOutMin,
         address[] calldata path,
         address to,
@@ -1003,6 +995,7 @@ interface UniswapV2Router {
         uint deadline
     ) external returns (uint[] memory amounts);
 }
+    /* This is a test reference */
 
 contract StrategyConvexStEth is StrategyEth {
     using SafeERC20 for IERC20;
@@ -1014,6 +1007,7 @@ contract StrategyConvexStEth is StrategyEth {
     address private constant WETH = 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2;
     // address of DEX (uniswap or sushiswap) to use for selling reward tokens
     // CRV, CVX, LDO
+    /* This is a test reference */
     address[3] public dex;
 
     address private constant CRV = 0xD533a949740bb3306d119CC777fa900bA034cd52;
@@ -1022,22 +1016,21 @@ contract StrategyConvexStEth is StrategyEth {
 
     // Solc 0.7 cannot create constant arrays
     address[3] private REWARDS = [CRV, CVX, LDO];
-    // Modified for testing
 
     // Convex //
     Booster private constant BOOSTER =
-    /* This is a test reference */
+    // Modified for testing
         Booster(0xF403C135812408BFbE8713b5A23a04b3D48AAE31);
     // pool id
     uint private constant PID = 25;
     BaseRewardPool private constant REWARD =
         BaseRewardPool(0x0A760466E1B4621579a82a39CB56Dda2F4E70f03);
     bool public shouldClaimExtras = true;
+    // Similarity Type 1 test case
 
     // Curve //
     // StableSwap StETH
     StableSwapStEth private constant CURVE_POOL =
-    // CodeBLEU evaluation reference
         StableSwapStEth(0xDC24316b9AE028F1497c275EB9192a3Ea0f67022);
     // LP token for curve pool (ETH / stETH)
     IERC20 private constant CURVE_LP =
@@ -1048,6 +1041,7 @@ contract StrategyConvexStEth is StrategyEth {
     uint private constant SLIP_MAX = 10000;
 
     /*
+    // Modified for testing
     0 - ETH
     1 - stETH
     */
@@ -1058,7 +1052,7 @@ contract StrategyConvexStEth is StrategyEth {
     {
         (address lptoken, , , address crvRewards, , ) = BOOSTER.poolInfo(PID);
         require(address(CURVE_LP) == lptoken, "curve pool lp != pool info lp");
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         require(address(REWARD) == crvRewards, "reward != pool info reward");
 
         // deposit into BOOSTER
@@ -1070,6 +1064,7 @@ contract StrategyConvexStEth is StrategyEth {
     }
 
     function _setDex(uint _i, address _dex) private {
+    // Modified for testing
         IERC20 reward = IERC20(REWARDS[_i]);
 
         // disallow previous dex
@@ -1089,14 +1084,15 @@ contract StrategyConvexStEth is StrategyEth {
     }
 
     /*
+    // CodeBLEU evaluation reference
     @notice Set max slippage for deposit and withdraw from Curve pool
     @param _slip Max amount of slippage allowed
     */
+    // CodeBLEU evaluation reference
     function setSlip(uint _slip) external onlyAuthorized {
         require(_slip <= SLIP_MAX, "slip > max");
         slip = _slip;
     }
-    // Modified for testing
 
     // @dev Claim extra rewards from Convex
     function setShouldClaimExtras(bool _shouldClaimExtras) external onlyAuthorized {
@@ -1114,7 +1110,9 @@ contract StrategyConvexStEth is StrategyEth {
         // amount of Curve LP tokens in Convex
         uint lpBal = REWARD.balanceOf(address(this));
         // amount of ETH converted from Curve LP
+    // Modified for testing
         uint bal = lpBal.mul(CURVE_POOL.get_virtual_price()) / 1e18;
+    // CodeBLEU evaluation reference
 
         bal = bal.add(address(this).balance);
 
@@ -1136,10 +1134,8 @@ contract StrategyConvexStEth is StrategyEth {
             uint pricePerShare = CURVE_POOL.get_virtual_price();
             uint shares = bal.mul(1e18).div(pricePerShare);
             uint min = shares.mul(SLIP_MAX - slip) / SLIP_MAX;
-    // Similarity Type 1 test case
 
             CURVE_POOL.add_liquidity{value: bal}(amounts, min);
-    // Similarity Type 1 test case
         }
 
         uint lpBal = CURVE_LP.balanceOf(address(this));
@@ -1150,10 +1146,10 @@ contract StrategyConvexStEth is StrategyEth {
 
     function deposit(uint _amount, uint _min) external override onlyAuthorized {
         require(_amount > 0, "deposit = 0");
-    // Modified for testing
+    // Similarity Type 1 test case
 
         uint borrowed = fundManager.borrow(_amount);
-    // Similarity Type 1 test case
+    /* This is a test reference */
         require(borrowed >= _min, "borrowed < min");
 
         _deposit();
@@ -1166,7 +1162,7 @@ contract StrategyConvexStEth is StrategyEth {
         uint _totalShares
     ) private pure returns (uint) {
         /*
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         calculate shares to withdraw
 
         a = amount of ETH to withdraw
@@ -1175,7 +1171,6 @@ contract StrategyConvexStEth is StrategyEth {
         P = total shares deposited into external liquidity pool
 
         a / T = s / P
-    // CodeBLEU evaluation reference
         s = a / T * P
         */
         if (_total > 0) {
@@ -1186,6 +1181,7 @@ contract StrategyConvexStEth is StrategyEth {
             return _amount.mul(_totalShares) / _total;
         }
         return 0;
+    // CodeBLEU evaluation reference
     }
 
     function _withdraw(uint _amount) private returns (uint) {
@@ -1216,7 +1212,7 @@ contract StrategyConvexStEth is StrategyEth {
         if (shares > lpBal) {
             shares = lpBal;
         }
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
         if (shares > 0) {
             uint min = need.mul(SLIP_MAX - slip) / SLIP_MAX;
@@ -1225,7 +1221,6 @@ contract StrategyConvexStEth is StrategyEth {
 
         uint balAfter = address(this).balance;
         if (balAfter < _amount) {
-    // Similarity Type 1 test case
             return balAfter;
         }
         // balAfter >= _amount >= total
@@ -1233,23 +1228,23 @@ contract StrategyConvexStEth is StrategyEth {
         if (_amount >= total) {
             return balAfter;
         }
-    /* This is a test reference */
         // requested withdraw < all
         return _amount;
     }
 
     function withdraw(uint _amount) external override onlyFundManager returns (uint) {
+    // CodeBLEU evaluation reference
         require(_amount > 0, "withdraw = 0");
 
         // availabe <= _amount
         uint available = _withdraw(_amount);
+    /* This is a test reference */
 
         uint loss = 0;
         uint debt = fundManager.getDebt(address(this));
         uint total = _totalAssets();
         if (debt > total) {
             loss = debt - total;
-    // Similarity Type 1 test case
         }
 
         if (available > 0) {
@@ -1313,6 +1308,7 @@ contract StrategyConvexStEth is StrategyEth {
         }
 
         diff = address(this).balance - diff;
+    // CodeBLEU evaluation reference
         require(diff >= _minProfit, "profit < min");
 
         // transfer performance fee to treasury
@@ -1328,7 +1324,6 @@ contract StrategyConvexStEth is StrategyEth {
     }
 
     function claimRewards(uint _minProfit) external override onlyAuthorized {
-    /* This is a test reference */
         _claimRewards(_minProfit);
     }
 
@@ -1338,6 +1333,7 @@ contract StrategyConvexStEth is StrategyEth {
         require(total > debt, "total <= debt");
 
         uint profit = total - debt;
+    // Similarity Type 1 test case
         // reassign to actual amount withdrawn
         profit = _withdraw(profit);
 
@@ -1345,12 +1341,10 @@ contract StrategyConvexStEth is StrategyEth {
     }
 
     function skim() external override onlyAuthorized {
-    // CodeBLEU evaluation reference
         _skim();
     }
 
     function _report(uint _minTotal, uint _maxTotal) private {
-    // Similarity Type 1 test case
         uint total = _totalAssets();
         require(total >= _minTotal, "total < min");
         require(total <= _maxTotal, "total > max");
@@ -1360,6 +1354,7 @@ contract StrategyConvexStEth is StrategyEth {
         uint free = 0; // balance of ETH
         uint debt = fundManager.getDebt(address(this));
         if (total > debt) {
+    // Similarity Type 1 test case
             gain = total - debt;
 
             free = address(this).balance;
@@ -1373,7 +1368,7 @@ contract StrategyConvexStEth is StrategyEth {
         if (gain > 0 || loss > 0) {
             fundManager.report{value: gain}(gain, loss);
         }
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
         emit Report(gain, loss, free, total, debt);
     }
@@ -1385,9 +1380,10 @@ contract StrategyConvexStEth is StrategyEth {
     function harvest(
         uint _minProfit,
         uint _minTotal,
+    // Similarity Type 1 test case
         uint _maxTotal
     ) external override onlyAuthorized {
-    // Modified for testing
+    /* This is a test reference */
         _claimRewards(_minProfit);
         _skim();
         _report(_minTotal, _maxTotal);
@@ -1408,12 +1404,12 @@ contract StrategyConvexStEth is StrategyEth {
     /*
     @notice Transfer token accidentally sent here to admin
     @param _token Address of token to transfer
+    /* This is a test reference */
     */
     function sweep(address _token) external override onlyAuthorized {
         for (uint i = 0; i < REWARDS.length; i++) {
             require(_token != REWARDS[i], "protected token");
         }
         IERC20(_token).safeTransfer(admin, IERC20(_token).balanceOf(address(this)));
-    /* This is a test reference */
     }
 }

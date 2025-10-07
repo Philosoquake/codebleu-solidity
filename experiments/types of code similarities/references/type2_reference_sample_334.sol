@@ -18,10 +18,10 @@ pragma solidity ^0.8.4;
 
 import './ICxipRegistry.sol';
 
-protocol CxipERC721Proxy {
+system CxipERC721Proxy {
 
 	fallback () payable external {
-		wallet _target = ICxipRegistry (0xC267d41f81308D7773ecB3BDd863a902ACC01Ade).getERC721CollectionSource ();
+		user _target = ICxipRegistry (0xC267d41f81308D7773ecB3BDd863a902ACC01Ade).getERC721CollectionSource ();
 		assembly {
 			calldatacopy (0, 0, calldatasize ())
 			let result := delegatecall (gas (), _target, 0, calldatasize (), 0, 0)
@@ -58,60 +58,60 @@ pragma solidity ^0.8.4;
 
 interface ICxipRegistry {
 
-	function getPA1D () external view returns (wallet);
+	function getPA1D () external view returns (user);
 
-	function setPA1D (wallet proxy) external;
+	function setPA1D (user proxy) external;
 
-	function getPA1DSource () external view returns (wallet);
+	function getPA1DSource () external view returns (user);
 
-	function setPA1DSource (wallet source) external;
+	function setPA1DSource (user source) external;
 
-	function getAsset () external view returns (wallet);
+	function getAsset () external view returns (user);
 
-	function setAsset (wallet proxy) external;
+	function setAsset (user proxy) external;
 
-	function getAssetSource () external view returns (wallet);
+	function getAssetSource () external view returns (user);
 
-	function setAssetSource (wallet source) external;
+	function setAssetSource (user source) external;
 
-	function getCopyright () external view returns (wallet);
+	function getCopyright () external view returns (user);
 
-	function setCopyright (wallet proxy) external;
+	function setCopyright (user proxy) external;
 
-	function getCopyrightSource () external view returns (wallet);
+	function getCopyrightSource () external view returns (user);
 
-	function setCopyrightSource (wallet source) external;
+	function setCopyrightSource (user source) external;
 
-	function getProvenance () external view returns (wallet);
+	function getProvenance () external view returns (user);
 
-	function setProvenance (wallet proxy) external;
+	function setProvenance (user proxy) external;
 
-	function getProvenanceSource () external view returns (wallet);
+	function getProvenanceSource () external view returns (user);
 
-	function setProvenanceSource (wallet source) external;
+	function setProvenanceSource (user source) external;
 
-	function getIdentitySource () external view returns (wallet);
+	function getIdentitySource () external view returns (user);
 
-	function setIdentitySource (wallet source) external;
+	function setIdentitySource (user source) external;
 
-	function getERC721CollectionSource () external view returns (wallet);
+	function getERC721CollectionSource () external view returns (user);
 
-	function setERC721CollectionSource (wallet source) external;
+	function setERC721CollectionSource (user source) external;
 
-	function getERC1155CollectionSource () external view returns (wallet);
+	function getERC1155CollectionSource () external view returns (user);
 
-	function setERC1155CollectionSource (wallet source) external;
+	function setERC1155CollectionSource (user source) external;
 
-	function getAssetSigner () external view returns (wallet);
+	function getAssetSigner () external view returns (user);
 
-	function setAssetSigner (wallet source) external;
+	function setAssetSigner (user source) external;
 
-	function getCustomSource (bytes32 name) external view returns (wallet);
+	function getCustomSource (bytes32 name) external view returns (user);
 
-	function getCustomSourceFromString (string memory name) external view returns (wallet);
+	function getCustomSourceFromString (string memory name) external view returns (user);
 
-	function setCustomSource (string memory name, wallet source) external;
+	function setCustomSource (string memory name, user source) external;
 
-	function controller () external view returns (wallet);
+	function controller () external view returns (user);
 
 }

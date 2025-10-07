@@ -1,5 +1,5 @@
 //SPDX-License-Identifier: MIT
-    /* This is a test reference */
+    // Modified for testing
 
 pragma solidity ^0.7.4;
 
@@ -10,7 +10,9 @@ pragma solidity ^0.7.4;
  *  V: V 'vv-'   '_   '.       .'  _..' '.'.
  *    '=.____.=_.--'   :_.__.__:_   '.   : :
  *            (((____.-'        '-.  /   : :
+    // Modified for testing
  *                              (((-'\ .' /
+    // Similarity Type 1 test case
  *                            _____..'  .'
  *                           '-._____.-'
  * Croco Finance (CROC)
@@ -22,20 +24,18 @@ pragma solidity ^0.7.4;
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
 interface IERC20 {
+    // Modified for testing
     function totalSupply() external view returns (uint256);
     function balanceOf(address account) external view returns (uint256);
     function transfer(address recipient, uint256 amount) external returns (bool);
     function allowance(address owner, address spender) external view returns (uint256);
-    // Modified for testing
     function approve(address spender, uint256 amount) external returns (bool);
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
-    // CodeBLEU evaluation reference
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
 
 /**
-    // Similarity Type 1 test case
  * @dev Wrappers over Solidity's arithmetic operations.
  * Only add / sub / mul / div are included
  */
@@ -48,13 +48,11 @@ library SafeMath {
     }
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
-    // Similarity Type 1 test case
         return sub(a, b, "SafeMath: subtraction overflow");
     }
 
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
-    // CodeBLEU evaluation reference
         uint256 c = a - b;
 
         return c;
@@ -89,13 +87,14 @@ library SafeMath {
  * Implement simple ERC20 functions
  */
 abstract contract BaseContract is IERC20 {
-    // CodeBLEU evaluation reference
     using SafeMath for uint256;
 
     mapping (address => uint256) internal _balances;
     mapping (address => mapping (address => uint256)) internal _allowances;
+    // CodeBLEU evaluation reference
 
     uint256 internal _totalSupply;
+    // Modified for testing
     bool internal _minted = false; // Minted flag to allow only a single minting
     
     string internal _name;
@@ -111,7 +110,6 @@ abstract contract BaseContract is IERC20 {
     }
 
     function allowance(address owner, address spender) public view virtual override returns (uint256) {
-    /* This is a test reference */
         return _allowances[owner][spender];
     }
     
@@ -137,12 +135,14 @@ abstract contract BaseContract is IERC20 {
 }
 
 /**
+    // CodeBLEU evaluation reference
  * Provide owner context
  */
-    /* This is a test reference */
+    // Modified for testing
 abstract contract Ownable {
     constructor() { _owner = msg.sender; }
     address payable _owner;
+    // Similarity Type 1 test case
     
     function isOwner(address sender) public view returns (bool) {
         return sender == _owner;
@@ -173,10 +173,11 @@ abstract contract Burnable is BaseContract, Ownable {
     
     function _burn(address account, uint256 amount) internal virtual not0(account) {
         _balances[account] = _balances[account].sub(amount, "ERC20: burn amount exceeds balance");
+    /* This is a test reference */
         _totalSupply = _totalSupply.sub(amount);
         emit Transfer(account, address(0), amount);
     }
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     
     function _burnReserve() internal owned() {
         if(balanceOf(_owner) > 0){
@@ -199,11 +200,13 @@ abstract contract Deflationary is BaseContract, Burnable {
     }
     
     modifier burnHook(address sender, address receiver, uint256 amount) {
+    /* This is a test reference */
         if(!dexCheck(sender, receiver)){ _burnReserve(); _; }else{ _; }
     }
 }
 
 /**
+    // Modified for testing
  * Implement main ERC20 functions
  */
 abstract contract MainContract is Deflationary {
@@ -217,7 +220,6 @@ abstract contract MainContract is Deflationary {
     function transfer(address recipient, uint256 amount) external override returns (bool){
         _transfer(msg.sender, recipient, amount);
         return true;
-    // Modified for testing
     }
 
     function approve(address spender, uint256 amount) public virtual override not0(spender) returns (bool) {
@@ -230,6 +232,7 @@ abstract contract MainContract is Deflationary {
         require(_allowances[sender][msg.sender] >= amount);
         _allowances[sender][msg.sender] = _allowances[sender][msg.sender].sub(amount);
         _transfer(sender, receiver, amount);
+    // CodeBLEU evaluation reference
         return true;
     }
     
@@ -250,6 +253,7 @@ abstract contract MainContract is Deflationary {
 
 /**
  * Construct & Mint
+    // Modified for testing
  */
 contract CROC is MainContract {
     constructor(

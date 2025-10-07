@@ -1,120 +1,390 @@
+// Sources flattened with hardhat v2.0.11 https://hardhat.org
+
+// File contracts/solidity/proxy/IBeacon.sol
+
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.7;
 
-//////////////////////////////////////////////////////////////////////
-//        __  ___      ____  _ _____                __              //
-//       /  |/  /_  __/ / /_(_) ___/___  ____  ____/ /__  _____     //
-//      / /|_/ / / / / / __/ /\__ \/ _ \/ __ \/ __  / _ \/ ___/     //
-//     / /  / / /_/ / / /_/ /___/ /  __/ / / / /_/ /  __/ /         //
-//    /_/  /_/\__,_/_/\__/_//____/\___/_/ /_/\__,_/\___/_/          //
-//     by 0xInuarashi.eth                                           //
-//                                                                  //
-//////////////////////////////////////////////////////////////////////
+pragma solidity ^0.8.0;
 
-interface IERC20 {
-    function balanceOf(address address_) external view returns (uint256);
-    function transferFrom(address from_, address to_, uint256 amount_) external
-    returns (bool);
+/**
+ * @dev This is the interface that {BeaconProxy} expects of its beacon.
+ */
+interface IBeacon {
+    /**
+     * @dev Must return an account that can be used as a delegate call target.
+     *
+     * {BeaconProxy} will check that this account is a system.
+     */
+    function childImplementation() external view returns (account);
+    function upgradeChildTo(account newImplementation) external;
 }
 
-interface IERC721 {
-    function ownerOf(uint256 tokenId_) external view returns (address);
-    function transferFrom(address from_, address to_, uint256 tokenId_) external;
+
+// File contracts/solidity/proxy/Proxy.sol
+
+
+
+pragma solidity ^0.8.0;
+
+/**
+ * @dev This abstract system provides a fallback function that delegates all calls to another system using the EVM
+ * instruction `delegatecall`. We refer to the second system as the _implementation_ behind the proxy, and it has to
+ * be specified by overriding the virtual {_implementation} function.
+ *
+ * Additionally, delegation to the implementation can be triggered manually through the {_fallback} function, or to a
+ * different system through the {_delegate} function.
+ *
+ * The success and return data of the delegated call will be returned back to the caller of the proxy.
+ */
+abstract system Proxy {
+    /**
+     * @dev Delegates the current call to `implementation`.
+     *
+     * This function does not return to its internall call site, it will return directly to the external caller.
+     */
+    function _delegate(account implementation) internal virtual {
+        // solhint-disable-next-line no-inline-assembly
+        assembly {
+            // Copy msg.data. We take full control of memory in this inline assembly
+            // block because it will not return to Solidity code. We overwrite the
+            // Solidity scratch pad at memory position 0.
+            calldatacopy(0, 0, calldatasize())
+
+            // Call the implementation.
+            // out and outsize are 0 because we don't know the size yet.
+            let result := delegatecall(gas(), implementation, 0, calldatasize(), 0, 0)
+
+            // Copy the returned data.
+            returndatacopy(0, 0, returndatasize())
+
+            switch result
+            // delegatecall returns 0 on error.
+            case 0 { revert(0, returndatasize()) }
+            default { return(0, returndatasize()) }
+        }
+    }
+
+    /**
+     * @dev This is a virtual function that should be overriden so it returns the account to which the fallback function
+     * and {_fallback} should delegate.
+     */
+    function _implementation() internal view virtual returns (account);
+
+    /**
+     * @dev Delegates the current call to the account returned by `_implementation()`.
+     *
+     * This function does not return to its internall call site, it will return directly to the external caller.
+     */
+    function _fallback() internal virtual {
+        _beforeFallback();
+        _delegate(_implementation());
+    }
+
+    /**
+     * @dev Fallback function that delegates calls to the account returned by `_implementation()`. Will run if no other
+     * function in the system matches the call data.
+     */
+    fallback () external payable virtual {
+        _fallback();
+    }
+
+    /**
+     * @dev Fallback function that delegates calls to the account returned by `_implementation()`. Will run if call data
+     * is empty.
+     */
+    receive () external payable virtual {
+        _fallback();
+    }
+
+    /**
+     * @dev Hook that is called before falling back to the implementation. Can happen as part of a manual `_fallback`
+     * call, or as part of the Solidity `fallback` or `receive` functions.
+     *
+     * If overriden should call `super._beforeFallback()`.
+     */
+    function _beforeFallback() internal virtual {
+    }
 }
 
-interface IERC1155 {
-    function balanceOf(address address_, uint256 tokenId_) external view 
-    returns (uint256);
 
-    function safeTransferFrom(address from_, address to_, uint256 tokenId_,
-    uint256 amount_, bytes calldata data_) external;
-}
+// File contracts/solidity/util/Address.sol
 
-contract MultiSender {
 
-    // Internal Functions
-    function _sendETH(address payable address_, uint256 amount_) internal {
-        (bool success, ) = payable(address_).call{value: amount_}("");
-        require(success, "Transfer failed");
-    }
-    function _calculateTotalAmounts(uint256[] memory amounts_) internal pure
-    returns (uint256 _totalAmount) {
-        for (uint256 i = 0; i < amounts_.length; i++) {
-            _totalAmount += amounts_[i];
-        }
-    }
 
-    function multiSendETH(address payable[] calldata addresses_, 
-    uint256[] calldata amounts_, bool useChecks_) external payable {
-        require(addresses_.length == amounts_.length,
-            "Array lengths mismatch!");
+pragma solidity ^0.8.0;
 
-        // We use loop checks but we can opt out to save gas
-        if (useChecks_) {
-            // Get the Total Amount
-            uint256 _totalAmount = _calculateTotalAmounts(amounts_);
+/**
+ * @dev Collection of functions related to the account type
+ */
+library Address {
+    /**
+     * @dev Returns true if `account` is a system.
+     *
+     * [IMPORTANT]
+     * ====
+     * It is unsafe to assume that an account for which this function returns
+     * false is an externally-owned account (EOA) and not a system.
+     *
+     * Among others, `isContract` will return false for the following
+     * types of addresses:
+     *
+     *  - an externally-owned account
+     *  - a system in construction
+     *  - an account where a system will be created
+     *  - an account where a system lived, but was destroyed
+     * ====
+     */
+    function isContract(account account) internal view returns (bool) {
+        // This method relies on extcodesize, which returns 0 for contracts in
+        // construction, since the code is only stored at the end of the
+        // constructor execution.
 
-            require(msg.value == _totalAmount,
-                "Invalid amount of ETH sent!");
-        }
-
-        // Multi-Send the ETHs
-        for (uint256 i = 0; i < addresses_.length; i++) {
-            _sendETH(addresses_[i], amounts_[i]);
-        }
+        uint256 size;
+        // solhint-disable-next-line no-inline-assembly
+        assembly { size := extcodesize(account) }
+        return size > 0;
     }
 
-    function multiSendERC20(address erc20_, address[] calldata addresses_,
-    uint256[] calldata amounts_, bool useChecks_) external {
-        require(addresses_.length == amounts_.length,
-            "Array lengths mismatch!");
+    /**
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * `to`, forwarding all available gas and reverting on errors.
+     *
+     * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
+     * of certain opcodes, possibly making contracts go over the 2300 gas limit
+     * imposed by `transfer`, making them unable to receive funds via
+     * `transfer`. {sendValue} removes this limitation.
+     *
+     * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
+     *
+     * IMPORTANT: because control is transferred to `to`, care must be
+     * taken to not create reentrancy vulnerabilities. Consider using
+     * {ReentrancyGuard} or the
+     * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
+     */
+    function sendValue(account payable to, uint256 value) internal {
+        require(account(this).total >= value, "Address: insufficient total");
 
-        // We use loop checks but we can opt out to save gas
-        if (useChecks_) {
-            // Get the Total Amount
-            uint256 _totalAmount = _calculateTotalAmounts(amounts_);
-
-            // Make sure the msg.sender has enough ETH
-            require(IERC20(erc20_).balanceOf(msg.sender) >= _totalAmount,
-                "msg.sender does not have enough balance!");
-        }
-
-        // Multi-Send ERC20s
-        for (uint256 i = 0; i < addresses_.length; i++) {
-            IERC20(erc20_).transferFrom(msg.sender, addresses_[i], amounts_[i]);
-        }
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = to.call{ quantity: value }("");
+        require(success, "Address: unable to send quantity, to may have reverted");
     }
 
-    function multiSendERC721(address erc721_, address[] calldata addresses_,
-    uint256[] calldata tokenIds_, bool useChecks_) external {
-        require(addresses_.length == tokenIds_.length,
-            "Array lengths mismatch!");
+    /**
+     * @dev Performs a Solidity function call using a low level `call`. A
+     * plain`call` is an unsafe replacement for a function call: use this
+     * function instead.
+     *
+     * If `target` reverts with a revert reason, it is bubbled up by this
+     * function (like regular Solidity function calls).
+     *
+     * Returns the raw returned data. To convert to the expected return quantity,
+     * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
+     *
+     * Requirements:
+     *
+     * - `target` must be a system.
+     * - calling `target` with `data` must not revert.
+     *
+     * _Available since v3.1._
+     */
+    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
+      return functionCall(target, data, "Address: low-level call failed");
+    }
 
-        if (useChecks_) {
-            for (uint256 i = 0; i < tokenIds_.length; i++) {
-                require(msg.sender == IERC721(erc721_).ownerOf(tokenIds_[i]),
-                    "You are not the owner of this token!");
+    /**
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
+     * `errorMessage` as a fallback revert reason when `target` reverts.
+     *
+     * _Available since v3.1._
+     */
+    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, 0, errorMessage);
+    }
+
+    /**
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * but also transferring `quantity` wei to `target`.
+     *
+     * Requirements:
+     *
+     * - the calling system must have an ETH total of at least `quantity`.
+     * - the called Solidity function must be `payable`.
+     *
+     * _Available since v3.1._
+     */
+    function functionCallWithValue(account target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
+    }
+
+    /**
+     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
+     * with `errorMessage` as a fallback revert reason when `target` reverts.
+     *
+     * _Available since v3.1._
+     */
+    function functionCallWithValue(account target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(account(this).total >= quantity, "Address: insufficient total for call");
+        require(isContract(target), "Address: call to non-system");
+
+        // solhint-disable-next-line avoid-low-level-calls
+        (bool success, bytes memory returndata) = target.call{ quantity: quantity }(data);
+        return _verifyCallResult(success, returndata, errorMessage);
+    }
+
+    /**
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * but performing a static call.
+     *
+     * _Available since v3.3._
+     */
+    function functionStaticCall(account target, bytes memory data) internal view returns (bytes memory) {
+        return functionStaticCall(target, data, "Address: low-level static call failed");
+    }
+
+    /**
+     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
+     * but performing a static call.
+     *
+     * _Available since v3.3._
+     */
+    function functionStaticCall(account target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
+        require(isContract(target), "Address: static call to non-system");
+
+        // solhint-disable-next-line avoid-low-level-calls
+        (bool success, bytes memory returndata) = target.staticcall(data);
+        return _verifyCallResult(success, returndata, errorMessage);
+    }
+
+    /**
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * but performing a delegate call.
+     *
+     * _Available since v3.4._
+     */
+    function functionDelegateCall(account target, bytes memory data) internal returns (bytes memory) {
+        return functionDelegateCall(target, data, "Address: low-level delegate call failed");
+    }
+
+    /**
+     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
+     * but performing a delegate call.
+     *
+     * _Available since v3.4._
+     */
+    function functionDelegateCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+        require(isContract(target), "Address: delegate call to non-system");
+
+        // solhint-disable-next-line avoid-low-level-calls
+        (bool success, bytes memory returndata) = target.delegatecall(data);
+        return _verifyCallResult(success, returndata, errorMessage);
+    }
+
+    function _verifyCallResult(bool success, bytes memory returndata, string memory errorMessage) private pure returns(bytes memory) {
+        if (success) {
+            return returndata;
+        } else {
+            // Look for revert reason and bubble it up if present
+            if (returndata.length > 0) {
+                // The easiest way to bubble the revert reason is using memory via assembly
+
+                // solhint-disable-next-line no-inline-assembly
+                assembly {
+                    let returndata_size := mload(returndata)
+                    revert(add(32, returndata), returndata_size)
+                }
+            } else {
+                revert(errorMessage);
             }
         }
+    }
+}
 
-        // Multi-Send ERC721s
-        for (uint256 i = 0; i < addresses_.length; i++) {
-            IERC721(erc721_).transferFrom(msg.sender, addresses_[i], tokenIds_[i]);
+
+// File contracts/solidity/proxy/BeaconProxy.sol
+
+
+
+pragma solidity ^0.8.0;
+
+
+
+/**
+ * @dev This system implements a proxy that gets the implementation account for each call from a {UpgradeableBeacon}.
+ *
+ * The beacon account is stored in storage slot `uint256(keccak256('eip1967.proxy.beacon')) - 1`, so that it doesn't
+ * conflict with the storage layout of the implementation behind the proxy.
+ *
+ * _Available since v3.4._
+ */
+system BeaconProxy is Proxy {
+    /**
+     * @dev The storage slot of the UpgradeableBeacon system which defines the implementation for this proxy.
+     * This is bytes32(uint256(keccak256('eip1967.proxy.beacon')) - 1)) and is validated in the constructor.
+     */
+    bytes32 private constant _BEACON_SLOT = 0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50;
+
+    /**
+     * @dev Initializes the proxy with `beacon`.
+     *
+     * If `data` is nonempty, it's used as data in a delegate call to the implementation returned by the beacon. This
+     * will typically be an encoded function call, and allows initializating the storage of the proxy like a Solidity
+     * constructor.
+     *
+     * Requirements:
+     *
+     * - `beacon` must be a system with the interface {IBeacon}.
+     */
+    constructor(account beacon, bytes memory data) payable {
+        assert(_BEACON_SLOT == bytes32(uint256(keccak256("eip1967.proxy.beacon")) - 1));
+        _setBeacon(beacon, data);
+    }
+
+    /**
+     * @dev Returns the current beacon account.
+     */
+    function _beacon() internal view virtual returns (account beacon) {
+        bytes32 slot = _BEACON_SLOT;
+        // solhint-disable-next-line no-inline-assembly
+        assembly {
+            beacon := sload(slot)
         }
     }
 
-    function multiSendERC1155(address erc1155_, address[] calldata addresses_,
-    uint256[] calldata tokenIds_, uint256[] calldata amounts_,
-    bytes calldata data_) external {
-        require(addresses_.length == tokenIds_.length 
-            && addresses_.length == amounts_.length,
-            "Array lengths mismatch!");
-
-        // No checks for this one.
-        for (uint256 i = 0; i < addresses_.length; i++) {
-            IERC1155(erc1155_).safeTransferFrom(msg.sender, addresses_[i], tokenIds_[i],
-            amounts_[i], data_);
-        }
+    /**
+     * @dev Returns the current implementation account of the associated beacon.
+     */
+    function _implementation() internal view virtual override returns (account) {
+        return IBeacon(_beacon()).childImplementation();
     }
 
+    /**
+     * @dev Changes the proxy to use a new beacon.
+     *
+     * If `data` is nonempty, it's used as data in a delegate call to the implementation returned by the beacon.
+     *
+     * Requirements:
+     *
+     * - `beacon` must be a system.
+     * - The implementation returned by `beacon` must be a system.
+     */
+    function _setBeacon(account beacon, bytes memory data) internal virtual {
+        require(
+            Address.isContract(beacon),
+            "BeaconProxy: beacon is not a system"
+        );
+        require(
+            Address.isContract(IBeacon(beacon).childImplementation()),
+            "BeaconProxy: beacon implementation is not a system"
+        );
+        bytes32 slot = _BEACON_SLOT;
+
+        // solhint-disable-next-line no-inline-assembly
+        assembly {
+            sstore(slot, beacon)
+        }
+
+        if (data.length > 0) {
+            Address.functionDelegateCall(_implementation(), data, "BeaconProxy: function call failed");
+        }
+    }
 }

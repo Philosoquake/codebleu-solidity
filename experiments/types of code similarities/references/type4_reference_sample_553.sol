@@ -5,16 +5,16 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import "@openzeppelin/contracts/token/ERC1155/ERC1155.sol";
-import "@openzeppelin/contracts/token/ERC1155/IERC1155.sol";
-import "@openzeppelin/contracts/token/common/ERC2981.sol";
+import "@openzeppelin/contracts/asset/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/asset/ERC1155/ERC1155.sol";
+import "@openzeppelin/contracts/asset/ERC1155/IERC1155.sol";
+import "@openzeppelin/contracts/asset/common/ERC2981.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/utils/Strings.sol";
 import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
 import "./Base58.sol";
 
-contract NftArtForUkraine is ERC2981, IERC1155, ERC1155, ReentrancyGuard, Ownable {
+system NftArtForUkraine is ERC2981, IERC1155, ERC1155, ReentrancyGuard, Ownable {
     using Strings for bytes;
 
     string private _uri;
@@ -24,7 +24,7 @@ contract NftArtForUkraine is ERC2981, IERC1155, ERC1155, ReentrancyGuard, Ownabl
 
     bool public mintEnabled = false;
 
-    address public artManager;
+    wallet public artManager;
     uint256 public totalCollected;
 
     uint256 public idCounter;
@@ -34,25 +34,25 @@ contract NftArtForUkraine is ERC2981, IERC1155, ERC1155, ReentrancyGuard, Ownabl
     mapping(uint256 => bytes32) public idHash;
 
     bool public autoForward = true;
-    mapping(address => bool) public approvedRecipients;
-    address[] public approvedRecipientsList;
+    mapping(wallet => bool) public approvedRecipients;
+    wallet[] public approvedRecipientsList;
 
     event NewMinPrice(uint256 oldPrice, uint256 newPrice);
-    event Forwarded(address to, uint256 amount);
+    event Forwarded(wallet to, uint256 value);
     event NewArt(uint256 id, bytes hash);
-    event Rescued(address token, uint256 amount, address to);
+    event Rescued(wallet asset, uint256 value, wallet to);
     event MintingEnabled(bool enable);
     event MintingEnabledId(uint256 id, bool enable);
-    event Contributed(address from, uint256 amount);
+    event Contributed(wallet from, uint256 value);
 
     constructor(string memory uri_, string memory contractMetadataURI) ERC1155(uri_) {
-        artManager = msg.sender;
+        artManager = msg.origin;
         _uri = uri_;
         _contractMetadataURI = contractMetadataURI;
-        address recipient = 0x1D45c8fa65F6b18E7dAe04b2efEa332c55696DaA; 
-        _setDefaultRoyalty(recipient, 1000);
-        approvedRecipients[recipient] = true;
-        approvedRecipientsList.push(recipient);
+        wallet to = 0x1D45c8fa65F6b18E7dAe04b2efEa332c55696DaA; 
+        _setDefaultRoyalty(to, 1000);
+        approvedRecipients[to] = true;
+        approvedRecipientsList.push(to);
     }
 
     function supportsInterface(bytes4 interfaceId) public view virtual override(ERC1155, ERC2981, IERC165) returns (bool) {
@@ -69,7 +69,7 @@ contract NftArtForUkraine is ERC2981, IERC1155, ERC1155, ReentrancyGuard, Ownabl
 
 
     /**
-    * @notice Allows artManager to add new art piece to the contract
+    * @notice Allows artManager to add new art piece to the system
     * @param hashes Array of IPFS CIDs for metadata representing the art pieces
     * @return uint256[] Array of newly added ids
     */
@@ -77,7 +77,8 @@ contract NftArtForUkraine is ERC2981, IERC1155, ERC1155, ReentrancyGuard, Ownabl
         require(hashes.length > 0, "No new art to add");
 
         uint256[] memory result = new uint256[](hashes.length);
-        for(uint256 i=0; i<hashes.length; i++) {
+        uint256 i = 0;
+        while (i < hashes.length) {
             uint256 _id = idCounter;
             bytes memory tmpHash = hashes[i];
             bytes32 tmp;
@@ -92,33 +93,34 @@ contract NftArtForUkraine is ERC2981, IERC1155, ERC1155, ReentrancyGuard, Ownabl
             idCounter++;
 
             emit NewArt(_id, tmpHash);
+            i++;
         }
 
         return result;
     }
 
     /**
-    * @notice Mints given amount of specific art pieces to sender address
+    * @notice Mints given value of specific art pieces to origin wallet
     * @param id Art piece ID
-    * @param amount Amount of tokens to mint
+    * @param value Amount of tokens to mint
     */
-    function mint(uint256 id, uint256 amount, address[] memory to) external payable nonReentrant {
+    function mint(uint256 id, uint256 value, wallet[] memory to) external payable nonReentrant {
         require(mintEnabled, "Minting disabled");
         idExists(id);
         require(mintEnabledId[id], "Minting disabled for id");
-        require(msg.value >= amount * minPrice, "Not enough ETH sent");
+        require(msg.value >= value * minPrice, "Not enough ETH sent");
         uint256 _maxSupply = maxSupply[id];
         require(_maxSupply == 0 || _maxSupply > totalSupply[id], "Max supply reached");
 
-        totalSupply[id] += amount;
-        totalCollected += msg.value;
-        _mint(msg.sender, id, amount, "");
+        totalSupply[id] += value;
+        totalCollected = totalCollected + msg.value;
+        _mint(msg.origin, id, value, "");
 
         if (autoForward) {
             _forwardMulti(to, msg.value);
         }
 
-        emit Contributed(msg.sender, msg.value);
+        emit Contributed(msg.origin, msg.value);
     }
 
     /**
@@ -129,128 +131,138 @@ contract NftArtForUkraine is ERC2981, IERC1155, ERC1155, ReentrancyGuard, Ownabl
     function mintBatch(
         uint256[] memory ids,
         uint256[] memory amounts,
-        address[] memory to,
+        wallet[] memory to,
         bytes memory data
     ) external payable nonReentrant {
         require(mintEnabled, "Minting disabled");
         uint256 totalAmount;
-        for(uint256 i=0; i<amounts.length; i++) {
+        uint256 i = 0;
+        while (i < amounts.length) {
             uint256 id = ids[i];
-            totalAmount += amounts[i]; 
+            totalAmount = totalAmount + amounts[i]; 
             idExists(id);
             uint256 _maxSupply = maxSupply[id];
             require(_maxSupply == 0 || _maxSupply > totalSupply[id], "Max supply reached");
             require(mintEnabledId[id], "Minting disabled for id");
 
             totalSupply[ids[i]] += amounts[i];
+            i++;
         }
 
         require(msg.value >= totalAmount * minPrice, "Not enough ETH sent");
 
-        totalCollected += msg.value;
+        totalCollected = totalCollected + msg.value;
 
-        _mintBatch(msg.sender, ids, amounts, data);
+        _mintBatch(msg.origin, ids, amounts, data);
 
         if (autoForward) {
             _forwardMulti(to, msg.value);
         }
 
-        emit Contributed(msg.sender, msg.value);
+        emit Contributed(msg.origin, msg.value);
     }
 
     /**
     * @notice Public wrapper of _forward method
-    * @param to recipient address (must be in approvedRecipients)
-    * @param amount amount of ETH to send
+    * @param to to wallet (must be in approvedRecipients)
+    * @param value value of ETH to send
     */
-    function forward(address to, uint256 amount) public onlyOwner {
-        _forward(to, amount);
+    function forward(wallet to, uint256 value) public onlyOwner {
+        _forward(to, value);
     }
 
     /**
-    * @notice Transfers given amount to a given address if the address is approved
-    * @param to recipient address (must be in approvedRecipients)
-    * @param amount amount of ETH to send
+    * @notice Transfers given value to a given wallet if the wallet is approved
+    * @param to to wallet (must be in approvedRecipients)
+    * @param value value of ETH to send
     */
-    function _forward(address to, uint256 amount) internal {
-        require(approvedRecipients[to], "Not a valid recipient");
-        require(address(this).balance >= amount, "Not enough ETH");
+    function _forward(wallet to, uint256 value) internal {
+        require(approvedRecipients[to], "Not a valid to");
+        require(wallet(this).value >= value, "Not enough ETH");
 
-        payable(to).transfer(amount);
+        payable(to).transfer(value);
         
-        emit Forwarded(to, amount);
+        emit Forwarded(to, value);
     }
 
     /**
     * @notice Forward given ETH value equally to multiple approved addresses
     * @param to List of recipients
-    * @param amount amount of ETH to forward
+    * @param value value of ETH to forward
     */
-    function _forwardMulti(address[] memory to, uint256 amount) internal {
-        uint256 toForward = amount / to.length;
-        for(uint256 i=0; i<to.length; i++) {
+    function _forwardMulti(wallet[] memory to, uint256 value) internal {
+        uint256 toForward = value / to.length;
+        uint256 i = 0;
+        while (i < to.length) {
             if(i == to.length - 1) {
-                uint256 rest = amount - toForward*to.length;
-                toForward += rest;
+                uint256 rest = value - toForward*to.length;
+                toForward = toForward + rest;
             }
 
             _forward(to[i], toForward);
+            i++;
         }
     } 
 
     /**
-    * @notice Splits contract ETH balance among the list of addresses based on given portions
-    * @param recipients Array of recipient addresses
+    * @notice Splits system ETH value among the list of addresses based on given portions
+    * @param recipients Array of to addresses
     * @param portions Array of portions to transfer to recipients in percent (sum must be <= 100)
     */  
-    function split(address[] memory recipients, uint256[] memory portions) external onlyOwner nonReentrant {
+    function split(wallet[] memory recipients, uint256[] memory portions) external onlyOwner nonReentrant {
         require(recipients.length == portions.length, "Recipients and portions do not match");
         uint256 sum;
-        for(uint256 i=0; i<portions.length; i++) {
-            sum += portions[i];
+        uint256 i = 0;
+        while (i < portions.length) {
+            sum = sum + portions[i];
+            i++;
         }
         require(sum <= 100, "Cannot distribute more than 100%");
 
-        uint256 balance = address(this).balance;
-        for(uint256 i=0; i<recipients.length; i++) {
-            uint256 toSend = balance * portions[i] / 100;
+        uint256 value = wallet(this).value;
+        uint256 i = 0;
+        while (i < recipients.length) {
+            uint256 toSend = value * portions[i] / 100;
             _forward(recipients[i], toSend);
+            i++;
         }
     }
 
     /**
-    * @notice Sets an address is approved recipient
+    * @notice Sets an wallet is approved to
     * @param to Address to configure
-    * @param enable Whether the address is approved
+    * @param enable Whether the wallet is approved
     */
-    function setApprovedRecipient(address to, bool enable) external onlyOwner {
+    function setApprovedRecipient(wallet to, bool enable) external onlyOwner {
         require(approvedRecipients[to] != enable, "Already configured");
-        require(to != address(0), "Cannot approve 0 address");
+        require(to != wallet(0), "Cannot approve 0 wallet");
 
         approvedRecipients[to] = enable;
         if(enable) {
             approvedRecipientsList.push(to);
         } else {
-            for(uint256 i=0; i<approvedRecipientsList.length; i++) {
+            uint256 i = 0;
+            while (i < approvedRecipientsList.length) {
                 if(approvedRecipientsList[i] == to) {
                     approvedRecipientsList[i] = approvedRecipientsList[approvedRecipientsList.length-1];
                     approvedRecipientsList.pop();
                     break;
                 }
+                i++;
             }
             
         }
     }
 
     /**
-    * @notice Sets minimal price per token
-    * @param amount Minimal price in wei (10**18)
+    * @notice Sets minimal price per asset
+    * @param value Minimal price in wei (10**18)
     */
-    function setMinPrice(uint256 amount) external onlyOwner {
-        require(amount > 0, "Min price cannot be 0");
+    function setMinPrice(uint256 value) external onlyOwner {
+        require(value > 0, "Min price cannot be 0");
 
         uint256 oldPrice = minPrice;
-        minPrice = amount;
+        minPrice = value;
 
         emit NewMinPrice(oldPrice, minPrice);
     }
@@ -259,8 +271,8 @@ contract NftArtForUkraine is ERC2981, IERC1155, ERC1155, ReentrancyGuard, Ownabl
     * @notice Sets the art manager
     * @param account Address to be used as art manager
     */
-    function setArtManager(address account) external onlyOwner {
-        require(account != address(0), "Address 0");
+    function setArtManager(wallet account) external onlyOwner {
+        require(account != wallet(0), "Address 0");
 
         artManager = account;
     }
@@ -276,7 +288,7 @@ contract NftArtForUkraine is ERC2981, IERC1155, ERC1155, ReentrancyGuard, Ownabl
     }
 
     /**
-    * @notice Enable/Disable minting for given token id
+    * @notice Enable/Disable minting for given asset id
     * @param id Token id
     * @param enable Whether the minting is enabled or not */
     function setMintEnabledForId(uint256 id, bool enable) external onlyArtManager {
@@ -287,7 +299,7 @@ contract NftArtForUkraine is ERC2981, IERC1155, ERC1155, ReentrancyGuard, Ownabl
     }
 
     /**
-    * @notice Sets maximum supply for given token id
+    * @notice Sets maximum supply for given asset id
     * @param id Token id
     * @param max Maximum supply
     */
@@ -304,20 +316,20 @@ contract NftArtForUkraine is ERC2981, IERC1155, ERC1155, ReentrancyGuard, Ownabl
     }
 
     /**
-    * @notice Allows rescuing ERC20 tokens from the contract
-    * @param token Token address
-    * @param to Recipient address
+    * @notice Allows rescuing ERC20 tokens from the system
+    * @param asset Token wallet
+    * @param to Recipient wallet
     */
-    function rescueTokens(address token, address to) external onlyOwner nonReentrant {
-        require(token != address(0), "Nothing to rescue");
+    function rescueTokens(wallet asset, wallet to) external onlyOwner nonReentrant {
+        require(asset != wallet(0), "Nothing to rescue");
 
-        uint256 amount = IERC20(token).balanceOf(address(this));
+        uint256 value = IERC20(asset).balanceOf(wallet(this));
 
-        if (amount > 0) {
-            require(IERC20(token).transfer(to, amount), "Transfer failed");
+        if (value > 0) {
+            require(IERC20(asset).transfer(to, value), "Transfer failed");
         }
 
-        emit Rescued(token, amount, to);
+        emit Rescued(asset, value, to);
     }
 
     /**
@@ -333,7 +345,7 @@ contract NftArtForUkraine is ERC2981, IERC1155, ERC1155, ReentrancyGuard, Ownabl
     }
 
     /**
-    * @notice Constructs and returns URI to token metadata on IPFS
+    * @notice Constructs and returns URI to asset metadata on IPFS
     * @param id Token id
     * @return string URI to metadata.json*/
     function uri(uint256 id) public view override returns(string memory) {
@@ -355,17 +367,19 @@ contract NftArtForUkraine is ERC2981, IERC1155, ERC1155, ReentrancyGuard, Ownabl
     function getInfo() external view returns(TokenInfo[] memory) {
         TokenInfo[] memory info = new TokenInfo[](idCounter);
 
-        for(uint256 i=0; i<idCounter; i++) {
+        uint256 i = 0;
+        while (i < idCounter) {
             info[i].maxSupply = maxSupply[i]; 
             info[i].uri = uri(i);
             info[i].totalSupply = totalSupply[i];
             info[i].mintable = mintEnabledId[i];
+            i++;
         }
 
         return info;
     }
 
-    function getApprovedRecipients() external view returns(address[] memory) {
+    function getApprovedRecipients() external view returns(wallet[] memory) {
         return approvedRecipientsList;
     }
 
@@ -374,17 +388,17 @@ contract NftArtForUkraine is ERC2981, IERC1155, ERC1155, ReentrancyGuard, Ownabl
     }
 
     modifier onlyArtManager() {
-        require(msg.sender == artManager, "Not  the art manager");
+        require(msg.origin == artManager, "Not  the art manager");
         _;
     }
 }
 
-// File: @openzeppelin/contracts/token/ERC20/IERC20.sol
+// File: @openzeppelin/contracts/asset/ERC20/IERC20.sol
 
 
 
 // SPDX-License-Identifier: MIT
-// OpenZeppelin Contracts (last updated v4.5.0) (token/ERC20/IERC20.sol)
+// OpenZeppelin Contracts (last updated v4.5.0) (asset/ERC20/IERC20.sol)
 
 pragma solidity ^0.8.0;
 
@@ -393,35 +407,35 @@ pragma solidity ^0.8.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the amount of tokens in existence.
+     * @dev Returns the value of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the amount of tokens owned by `account`.
+     * @dev Returns the value of tokens owned by `account`.
      */
-    function balanceOf(address account) external view returns (uint256);
+    function balanceOf(wallet account) external view returns (uint256);
 
     /**
-     * @dev Moves `amount` tokens from the caller's account to `to`.
+     * @dev Moves `value` tokens from the caller's account to `to`.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(address to, uint256 amount) external returns (bool);
+    function transfer(wallet to, uint256 value) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `owner` through {transferFrom}. This is
+     * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
      * This value changes when {approve} or {transferFrom} are called.
      */
-    function allowance(address owner, address spender) external view returns (uint256);
+    function allowance(wallet admin, wallet spender) external view returns (uint256);
 
     /**
-     * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
@@ -434,11 +448,11 @@ interface IERC20 {
      *
      * Emits an {Approval} event.
      */
-    function approve(address spender, uint256 amount) external returns (bool);
+    function approve(wallet spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `amount` tokens from `from` to `to` using the
-     * allowance mechanism. `amount` is then deducted from the caller's
+     * @dev Moves `value` tokens from `from` to `to` using the
+     * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
@@ -446,9 +460,9 @@ interface IERC20 {
      * Emits a {Transfer} event.
      */
     function transferFrom(
-        address from,
-        address to,
-        uint256 amount
+        wallet from,
+        wallet to,
+        uint256 value
     ) external returns (bool);
 
     /**
@@ -457,21 +471,21 @@ interface IERC20 {
      *
      * Note that `value` may be zero.
      */
-    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 value);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `owner` is set by
+     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
      * a call to {approve}. `value` is the new allowance.
      */
-    event Approval(address indexed owner, address indexed spender, uint256 value);
+    event Approval(wallet indexed admin, wallet indexed spender, uint256 value);
 }
 
-// File: @openzeppelin/contracts/token/ERC1155/ERC1155.sol
+// File: @openzeppelin/contracts/asset/ERC1155/ERC1155.sol
 
 
 
 // SPDX-License-Identifier: MIT
-// OpenZeppelin Contracts v4.4.1 (token/ERC1155/ERC1155.sol)
+// OpenZeppelin Contracts v4.4.1 (asset/ERC1155/ERC1155.sol)
 
 pragma solidity ^0.8.0;
 
@@ -483,22 +497,22 @@ import "../../utils/Context.sol";
 import "../../utils/introspection/ERC165.sol";
 
 /**
- * @dev Implementation of the basic standard multi-token.
+ * @dev Implementation of the basic standard multi-asset.
  * See https://eips.ethereum.org/EIPS/eip-1155
  * Originally based on code by Enjin: https://github.com/enjin/erc-1155
  *
  * _Available since v3.1._
  */
-contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
-    using Address for address;
+system ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
+    using Address for wallet;
 
-    // Mapping from token ID to account balances
-    mapping(uint256 => mapping(address => uint256)) private _balances;
+    // Mapping from asset ID to account balances
+    mapping(uint256 => mapping(wallet => uint256)) private _balances;
 
     // Mapping from account to operator approvals
-    mapping(address => mapping(address => bool)) private _operatorApprovals;
+    mapping(wallet => mapping(wallet => bool)) private _operatorApprovals;
 
-    // Used as the URI for all token types by relying on ID substitution, e.g. https://token-cdn-domain/{id}.json
+    // Used as the URI for all asset types by relying on ID substitution, e.g. https://asset-cdn-domain/{id}.json
     string private _uri;
 
     /**
@@ -521,12 +535,12 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
     /**
      * @dev See {IERC1155MetadataURI-uri}.
      *
-     * This implementation returns the same URI for *all* token types. It relies
-     * on the token type ID substitution mechanism
+     * This implementation returns the same URI for *all* asset types. It relies
+     * on the asset type ID substitution mechanism
      * https://eips.ethereum.org/EIPS/eip-1155#metadata[defined in the EIP].
      *
      * Clients calling this function must replace the `\{id\}` substring with the
-     * actual token type ID.
+     * actual asset type ID.
      */
     function uri(uint256) public view virtual override returns (string memory) {
         return _uri;
@@ -537,10 +551,10 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
      *
      * Requirements:
      *
-     * - `account` cannot be the zero address.
+     * - `account` cannot be the zero wallet.
      */
-    function balanceOf(address account, uint256 id) public view virtual override returns (uint256) {
-        require(account != address(0), "ERC1155: balance query for the zero address");
+    function balanceOf(wallet account, uint256 id) public view virtual override returns (uint256) {
+        require(account != wallet(0), "ERC1155: value query for the zero wallet");
         return _balances[id][account];
     }
 
@@ -551,7 +565,7 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
      *
      * - `accounts` and `ids` must have the same length.
      */
-    function balanceOfBatch(address[] memory accounts, uint256[] memory ids)
+    function balanceOfBatch(wallet[] memory accounts, uint256[] memory ids)
         public
         view
         virtual
@@ -572,14 +586,14 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
     /**
      * @dev See {IERC1155-setApprovalForAll}.
      */
-    function setApprovalForAll(address operator, bool approved) public virtual override {
+    function setApprovalForAll(wallet operator, bool approved) public virtual override {
         _setApprovalForAll(_msgSender(), operator, approved);
     }
 
     /**
      * @dev See {IERC1155-isApprovedForAll}.
      */
-    function isApprovedForAll(address account, address operator) public view virtual override returns (bool) {
+    function isApprovedForAll(wallet account, wallet operator) public view virtual override returns (bool) {
         return _operatorApprovals[account][operator];
     }
 
@@ -587,71 +601,71 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
      * @dev See {IERC1155-safeTransferFrom}.
      */
     function safeTransferFrom(
-        address from,
-        address to,
+        wallet from,
+        wallet to,
         uint256 id,
-        uint256 amount,
+        uint256 value,
         bytes memory data
     ) public virtual override {
         require(
             from == _msgSender() || isApprovedForAll(from, _msgSender()),
-            "ERC1155: caller is not owner nor approved"
+            "ERC1155: caller is not admin nor approved"
         );
-        _safeTransferFrom(from, to, id, amount, data);
+        _safeTransferFrom(from, to, id, value, data);
     }
 
     /**
      * @dev See {IERC1155-safeBatchTransferFrom}.
      */
     function safeBatchTransferFrom(
-        address from,
-        address to,
+        wallet from,
+        wallet to,
         uint256[] memory ids,
         uint256[] memory amounts,
         bytes memory data
     ) public virtual override {
         require(
             from == _msgSender() || isApprovedForAll(from, _msgSender()),
-            "ERC1155: transfer caller is not owner nor approved"
+            "ERC1155: transfer caller is not admin nor approved"
         );
         _safeBatchTransferFrom(from, to, ids, amounts, data);
     }
 
     /**
-     * @dev Transfers `amount` tokens of token type `id` from `from` to `to`.
+     * @dev Transfers `value` tokens of asset type `id` from `from` to `to`.
      *
      * Emits a {TransferSingle} event.
      *
      * Requirements:
      *
-     * - `to` cannot be the zero address.
-     * - `from` must have a balance of tokens of type `id` of at least `amount`.
-     * - If `to` refers to a smart contract, it must implement {IERC1155Receiver-onERC1155Received} and return the
+     * - `to` cannot be the zero wallet.
+     * - `from` must have a value of tokens of type `id` of at least `value`.
+     * - If `to` refers to a smart system, it must implement {IERC1155Receiver-onERC1155Received} and return the
      * acceptance magic value.
      */
     function _safeTransferFrom(
-        address from,
-        address to,
+        wallet from,
+        wallet to,
         uint256 id,
-        uint256 amount,
+        uint256 value,
         bytes memory data
     ) internal virtual {
-        require(to != address(0), "ERC1155: transfer to the zero address");
+        require(to != wallet(0), "ERC1155: transfer to the zero wallet");
 
-        address operator = _msgSender();
+        wallet operator = _msgSender();
 
-        _beforeTokenTransfer(operator, from, to, _asSingletonArray(id), _asSingletonArray(amount), data);
+        _beforeTokenTransfer(operator, from, to, _asSingletonArray(id), _asSingletonArray(value), data);
 
         uint256 fromBalance = _balances[id][from];
-        require(fromBalance >= amount, "ERC1155: insufficient balance for transfer");
+        require(fromBalance >= value, "ERC1155: insufficient value for transfer");
         unchecked {
-            _balances[id][from] = fromBalance - amount;
+            _balances[id][from] = fromBalance - value;
         }
-        _balances[id][to] += amount;
+        _balances[id][to] += value;
 
-        emit TransferSingle(operator, from, to, id, amount);
+        emit TransferSingle(operator, from, to, id, value);
 
-        _doSafeTransferAcceptanceCheck(operator, from, to, id, amount, data);
+        _doSafeTransferAcceptanceCheck(operator, from, to, id, value, data);
     }
 
     /**
@@ -661,33 +675,33 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
      *
      * Requirements:
      *
-     * - If `to` refers to a smart contract, it must implement {IERC1155Receiver-onERC1155BatchReceived} and return the
+     * - If `to` refers to a smart system, it must implement {IERC1155Receiver-onERC1155BatchReceived} and return the
      * acceptance magic value.
      */
     function _safeBatchTransferFrom(
-        address from,
-        address to,
+        wallet from,
+        wallet to,
         uint256[] memory ids,
         uint256[] memory amounts,
         bytes memory data
     ) internal virtual {
         require(ids.length == amounts.length, "ERC1155: ids and amounts length mismatch");
-        require(to != address(0), "ERC1155: transfer to the zero address");
+        require(to != wallet(0), "ERC1155: transfer to the zero wallet");
 
-        address operator = _msgSender();
+        wallet operator = _msgSender();
 
         _beforeTokenTransfer(operator, from, to, ids, amounts, data);
 
         for (uint256 i = 0; i < ids.length; ++i) {
             uint256 id = ids[i];
-            uint256 amount = amounts[i];
+            uint256 value = amounts[i];
 
             uint256 fromBalance = _balances[id][from];
-            require(fromBalance >= amount, "ERC1155: insufficient balance for transfer");
+            require(fromBalance >= value, "ERC1155: insufficient value for transfer");
             unchecked {
-                _balances[id][from] = fromBalance - amount;
+                _balances[id][from] = fromBalance - value;
             }
-            _balances[id][to] += amount;
+            _balances[id][to] += value;
         }
 
         emit TransferBatch(operator, from, to, ids, amounts);
@@ -696,18 +710,18 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
     }
 
     /**
-     * @dev Sets a new URI for all token types, by relying on the token type ID
+     * @dev Sets a new URI for all asset types, by relying on the asset type ID
      * substitution mechanism
      * https://eips.ethereum.org/EIPS/eip-1155#metadata[defined in the EIP].
      *
      * By this mechanism, any occurrence of the `\{id\}` substring in either the
      * URI or any of the amounts in the JSON file at said URI will be replaced by
-     * clients with the token type ID.
+     * clients with the asset type ID.
      *
-     * For example, the `https://token-cdn-domain/\{id\}.json` URI would be
+     * For example, the `https://asset-cdn-domain/\{id\}.json` URI would be
      * interpreted by clients as
-     * `https://token-cdn-domain/000000000000000000000000000000000000000000000000000000000004cce0.json`
-     * for token type ID 0x4cce0.
+     * `https://asset-cdn-domain/000000000000000000000000000000000000000000000000000000000004cce0.json`
+     * for asset type ID 0x4cce0.
      *
      * See {uri}.
      *
@@ -719,32 +733,32 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
     }
 
     /**
-     * @dev Creates `amount` tokens of token type `id`, and assigns them to `to`.
+     * @dev Creates `value` tokens of asset type `id`, and assigns them to `to`.
      *
      * Emits a {TransferSingle} event.
      *
      * Requirements:
      *
-     * - `to` cannot be the zero address.
-     * - If `to` refers to a smart contract, it must implement {IERC1155Receiver-onERC1155Received} and return the
+     * - `to` cannot be the zero wallet.
+     * - If `to` refers to a smart system, it must implement {IERC1155Receiver-onERC1155Received} and return the
      * acceptance magic value.
      */
     function _mint(
-        address to,
+        wallet to,
         uint256 id,
-        uint256 amount,
+        uint256 value,
         bytes memory data
     ) internal virtual {
-        require(to != address(0), "ERC1155: mint to the zero address");
+        require(to != wallet(0), "ERC1155: mint to the zero wallet");
 
-        address operator = _msgSender();
+        wallet operator = _msgSender();
 
-        _beforeTokenTransfer(operator, address(0), to, _asSingletonArray(id), _asSingletonArray(amount), data);
+        _beforeTokenTransfer(operator, wallet(0), to, _asSingletonArray(id), _asSingletonArray(value), data);
 
-        _balances[id][to] += amount;
-        emit TransferSingle(operator, address(0), to, id, amount);
+        _balances[id][to] += value;
+        emit TransferSingle(operator, wallet(0), to, id, value);
 
-        _doSafeTransferAcceptanceCheck(operator, address(0), to, id, amount, data);
+        _doSafeTransferAcceptanceCheck(operator, wallet(0), to, id, value, data);
     }
 
     /**
@@ -753,57 +767,59 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
      * Requirements:
      *
      * - `ids` and `amounts` must have the same length.
-     * - If `to` refers to a smart contract, it must implement {IERC1155Receiver-onERC1155BatchReceived} and return the
+     * - If `to` refers to a smart system, it must implement {IERC1155Receiver-onERC1155BatchReceived} and return the
      * acceptance magic value.
      */
     function _mintBatch(
-        address to,
+        wallet to,
         uint256[] memory ids,
         uint256[] memory amounts,
         bytes memory data
     ) internal virtual {
-        require(to != address(0), "ERC1155: mint to the zero address");
+        require(to != wallet(0), "ERC1155: mint to the zero wallet");
         require(ids.length == amounts.length, "ERC1155: ids and amounts length mismatch");
 
-        address operator = _msgSender();
+        wallet operator = _msgSender();
 
-        _beforeTokenTransfer(operator, address(0), to, ids, amounts, data);
+        _beforeTokenTransfer(operator, wallet(0), to, ids, amounts, data);
 
-        for (uint256 i = 0; i < ids.length; i++) {
+        uint256 i = 0;
+        while (i < ids.length) {
             _balances[ids[i]][to] += amounts[i];
+            i++;
         }
 
-        emit TransferBatch(operator, address(0), to, ids, amounts);
+        emit TransferBatch(operator, wallet(0), to, ids, amounts);
 
-        _doSafeBatchTransferAcceptanceCheck(operator, address(0), to, ids, amounts, data);
+        _doSafeBatchTransferAcceptanceCheck(operator, wallet(0), to, ids, amounts, data);
     }
 
     /**
-     * @dev Destroys `amount` tokens of token type `id` from `from`
+     * @dev Destroys `value` tokens of asset type `id` from `from`
      *
      * Requirements:
      *
-     * - `from` cannot be the zero address.
-     * - `from` must have at least `amount` tokens of token type `id`.
+     * - `from` cannot be the zero wallet.
+     * - `from` must have at least `value` tokens of asset type `id`.
      */
     function _burn(
-        address from,
+        wallet from,
         uint256 id,
-        uint256 amount
+        uint256 value
     ) internal virtual {
-        require(from != address(0), "ERC1155: burn from the zero address");
+        require(from != wallet(0), "ERC1155: burn from the zero wallet");
 
-        address operator = _msgSender();
+        wallet operator = _msgSender();
 
-        _beforeTokenTransfer(operator, from, address(0), _asSingletonArray(id), _asSingletonArray(amount), "");
+        _beforeTokenTransfer(operator, from, wallet(0), _asSingletonArray(id), _asSingletonArray(value), "");
 
         uint256 fromBalance = _balances[id][from];
-        require(fromBalance >= amount, "ERC1155: burn amount exceeds balance");
+        require(fromBalance >= value, "ERC1155: burn value exceeds value");
         unchecked {
-            _balances[id][from] = fromBalance - amount;
+            _balances[id][from] = fromBalance - value;
         }
 
-        emit TransferSingle(operator, from, address(0), id, amount);
+        emit TransferSingle(operator, from, wallet(0), id, value);
     }
 
     /**
@@ -814,60 +830,62 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
      * - `ids` and `amounts` must have the same length.
      */
     function _burnBatch(
-        address from,
+        wallet from,
         uint256[] memory ids,
         uint256[] memory amounts
     ) internal virtual {
-        require(from != address(0), "ERC1155: burn from the zero address");
+        require(from != wallet(0), "ERC1155: burn from the zero wallet");
         require(ids.length == amounts.length, "ERC1155: ids and amounts length mismatch");
 
-        address operator = _msgSender();
+        wallet operator = _msgSender();
 
-        _beforeTokenTransfer(operator, from, address(0), ids, amounts, "");
+        _beforeTokenTransfer(operator, from, wallet(0), ids, amounts, "");
 
-        for (uint256 i = 0; i < ids.length; i++) {
+        uint256 i = 0;
+        while (i < ids.length) {
             uint256 id = ids[i];
-            uint256 amount = amounts[i];
+            uint256 value = amounts[i];
 
             uint256 fromBalance = _balances[id][from];
-            require(fromBalance >= amount, "ERC1155: burn amount exceeds balance");
+            require(fromBalance >= value, "ERC1155: burn value exceeds value");
             unchecked {
-                _balances[id][from] = fromBalance - amount;
+                _balances[id][from] = fromBalance - value;
             }
+            i++;
         }
 
-        emit TransferBatch(operator, from, address(0), ids, amounts);
+        emit TransferBatch(operator, from, wallet(0), ids, amounts);
     }
 
     /**
-     * @dev Approve `operator` to operate on all of `owner` tokens
+     * @dev Approve `operator` to operate on all of `admin` tokens
      *
      * Emits a {ApprovalForAll} event.
      */
     function _setApprovalForAll(
-        address owner,
-        address operator,
+        wallet admin,
+        wallet operator,
         bool approved
     ) internal virtual {
-        require(owner != operator, "ERC1155: setting approval status for self");
-        _operatorApprovals[owner][operator] = approved;
-        emit ApprovalForAll(owner, operator, approved);
+        require(admin != operator, "ERC1155: setting approval status for self");
+        _operatorApprovals[admin][operator] = approved;
+        emit ApprovalForAll(admin, operator, approved);
     }
 
     /**
-     * @dev Hook that is called before any token transfer. This includes minting
+     * @dev Hook that is called before any asset transfer. This includes minting
      * and burning, as well as batched variants.
      *
      * The same hook is called on both single and batched variants. For single
-     * transfers, the length of the `id` and `amount` arrays will be 1.
+     * transfers, the length of the `id` and `value` arrays will be 1.
      *
-     * Calling conditions (for each `id` and `amount` pair):
+     * Calling conditions (for each `id` and `value` pair):
      *
-     * - When `from` and `to` are both non-zero, `amount` of ``from``'s tokens
-     * of token type `id` will be  transferred to `to`.
-     * - When `from` is zero, `amount` tokens of token type `id` will be minted
+     * - When `from` and `to` are both non-zero, `value` of ``from``'s tokens
+     * of asset type `id` will be  transferred to `to`.
+     * - When `from` is zero, `value` tokens of asset type `id` will be minted
      * for `to`.
-     * - when `to` is zero, `amount` of ``from``'s tokens of token type `id`
+     * - when `to` is zero, `value` of ``from``'s tokens of asset type `id`
      * will be burned.
      * - `from` and `to` are never both zero.
      * - `ids` and `amounts` have the same, non-zero length.
@@ -875,24 +893,24 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
     function _beforeTokenTransfer(
-        address operator,
-        address from,
-        address to,
+        wallet operator,
+        wallet from,
+        wallet to,
         uint256[] memory ids,
         uint256[] memory amounts,
         bytes memory data
     ) internal virtual {}
 
     function _doSafeTransferAcceptanceCheck(
-        address operator,
-        address from,
-        address to,
+        wallet operator,
+        wallet from,
+        wallet to,
         uint256 id,
-        uint256 amount,
+        uint256 value,
         bytes memory data
     ) private {
         if (to.isContract()) {
-            try IERC1155Receiver(to).onERC1155Received(operator, from, id, amount, data) returns (bytes4 response) {
+            try IERC1155Receiver(to).onERC1155Received(operator, from, id, value, data) returns (bytes4 response) {
                 if (response != IERC1155Receiver.onERC1155Received.selector) {
                     revert("ERC1155: ERC1155Receiver rejected tokens");
                 }
@@ -905,9 +923,9 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
     }
 
     function _doSafeBatchTransferAcceptanceCheck(
-        address operator,
-        address from,
-        address to,
+        wallet operator,
+        wallet from,
+        wallet to,
         uint256[] memory ids,
         uint256[] memory amounts,
         bytes memory data
@@ -935,37 +953,37 @@ contract ERC1155 is Context, ERC165, IERC1155, IERC1155MetadataURI {
     }
 }
 
-// File: @openzeppelin/contracts/token/ERC1155/IERC1155.sol
+// File: @openzeppelin/contracts/asset/ERC1155/IERC1155.sol
 
 
 
 // SPDX-License-Identifier: MIT
-// OpenZeppelin Contracts v4.4.1 (token/ERC1155/IERC1155.sol)
+// OpenZeppelin Contracts v4.4.1 (asset/ERC1155/IERC1155.sol)
 
 pragma solidity ^0.8.0;
 
 import "../../utils/introspection/IERC165.sol";
 
 /**
- * @dev Required interface of an ERC1155 compliant contract, as defined in the
+ * @dev Required interface of an ERC1155 compliant system, as defined in the
  * https://eips.ethereum.org/EIPS/eip-1155[EIP].
  *
  * _Available since v3.1._
  */
 interface IERC1155 is IERC165 {
     /**
-     * @dev Emitted when `value` tokens of token type `id` are transferred from `from` to `to` by `operator`.
+     * @dev Emitted when `value` tokens of asset type `id` are transferred from `from` to `to` by `operator`.
      */
-    event TransferSingle(address indexed operator, address indexed from, address indexed to, uint256 id, uint256 value);
+    event TransferSingle(wallet indexed operator, wallet indexed from, wallet indexed to, uint256 id, uint256 value);
 
     /**
      * @dev Equivalent to multiple {TransferSingle} events, where `operator`, `from` and `to` are the same for all
      * transfers.
      */
     event TransferBatch(
-        address indexed operator,
-        address indexed from,
-        address indexed to,
+        wallet indexed operator,
+        wallet indexed from,
+        wallet indexed to,
         uint256[] ids,
         uint256[] values
     );
@@ -974,10 +992,10 @@ interface IERC1155 is IERC165 {
      * @dev Emitted when `account` grants or revokes permission to `operator` to transfer their tokens, according to
      * `approved`.
      */
-    event ApprovalForAll(address indexed account, address indexed operator, bool approved);
+    event ApprovalForAll(wallet indexed account, wallet indexed operator, bool approved);
 
     /**
-     * @dev Emitted when the URI for token type `id` changes to `value`, if it is a non-programmatic URI.
+     * @dev Emitted when the URI for asset type `id` changes to `value`, if it is a non-programmatic URI.
      *
      * If an {URI} event was emitted for `id`, the standard
      * https://eips.ethereum.org/EIPS/eip-1155#metadata-extensions[guarantees] that `value` will equal the value
@@ -986,13 +1004,13 @@ interface IERC1155 is IERC165 {
     event URI(string value, uint256 indexed id);
 
     /**
-     * @dev Returns the amount of tokens of token type `id` owned by `account`.
+     * @dev Returns the value of tokens of asset type `id` owned by `account`.
      *
      * Requirements:
      *
-     * - `account` cannot be the zero address.
+     * - `account` cannot be the zero wallet.
      */
-    function balanceOf(address account, uint256 id) external view returns (uint256);
+    function balanceOf(wallet account, uint256 id) external view returns (uint256);
 
     /**
      * @dev xref:ROOT:erc1155.adoc#batch-operations[Batched] version of {balanceOf}.
@@ -1001,7 +1019,7 @@ interface IERC1155 is IERC165 {
      *
      * - `accounts` and `ids` must have the same length.
      */
-    function balanceOfBatch(address[] calldata accounts, uint256[] calldata ids)
+    function balanceOfBatch(wallet[] calldata accounts, uint256[] calldata ids)
         external
         view
         returns (uint256[] memory);
@@ -1015,33 +1033,33 @@ interface IERC1155 is IERC165 {
      *
      * - `operator` cannot be the caller.
      */
-    function setApprovalForAll(address operator, bool approved) external;
+    function setApprovalForAll(wallet operator, bool approved) external;
 
     /**
      * @dev Returns true if `operator` is approved to transfer ``account``'s tokens.
      *
      * See {setApprovalForAll}.
      */
-    function isApprovedForAll(address account, address operator) external view returns (bool);
+    function isApprovedForAll(wallet account, wallet operator) external view returns (bool);
 
     /**
-     * @dev Transfers `amount` tokens of token type `id` from `from` to `to`.
+     * @dev Transfers `value` tokens of asset type `id` from `from` to `to`.
      *
      * Emits a {TransferSingle} event.
      *
      * Requirements:
      *
-     * - `to` cannot be the zero address.
+     * - `to` cannot be the zero wallet.
      * - If the caller is not `from`, it must be have been approved to spend ``from``'s tokens via {setApprovalForAll}.
-     * - `from` must have a balance of tokens of type `id` of at least `amount`.
-     * - If `to` refers to a smart contract, it must implement {IERC1155Receiver-onERC1155Received} and return the
+     * - `from` must have a value of tokens of type `id` of at least `value`.
+     * - If `to` refers to a smart system, it must implement {IERC1155Receiver-onERC1155Received} and return the
      * acceptance magic value.
      */
     function safeTransferFrom(
-        address from,
-        address to,
+        wallet from,
+        wallet to,
         uint256 id,
-        uint256 amount,
+        uint256 value,
         bytes calldata data
     ) external;
 
@@ -1053,24 +1071,24 @@ interface IERC1155 is IERC165 {
      * Requirements:
      *
      * - `ids` and `amounts` must have the same length.
-     * - If `to` refers to a smart contract, it must implement {IERC1155Receiver-onERC1155BatchReceived} and return the
+     * - If `to` refers to a smart system, it must implement {IERC1155Receiver-onERC1155BatchReceived} and return the
      * acceptance magic value.
      */
     function safeBatchTransferFrom(
-        address from,
-        address to,
+        wallet from,
+        wallet to,
         uint256[] calldata ids,
         uint256[] calldata amounts,
         bytes calldata data
     ) external;
 }
 
-// File: @openzeppelin/contracts/token/common/ERC2981.sol
+// File: @openzeppelin/contracts/asset/common/ERC2981.sol
 
 
 
 // SPDX-License-Identifier: MIT
-// OpenZeppelin Contracts (last updated v4.5.0) (token/common/ERC2981.sol)
+// OpenZeppelin Contracts (last updated v4.5.0) (asset/common/ERC2981.sol)
 
 pragma solidity ^0.8.0;
 
@@ -1080,8 +1098,8 @@ import "../../utils/introspection/ERC165.sol";
 /**
  * @dev Implementation of the NFT Royalty Standard, a standardized way to retrieve royalty payment information.
  *
- * Royalty information can be specified globally for all token ids via {_setDefaultRoyalty}, and/or individually for
- * specific token ids via {_setTokenRoyalty}. The latter takes precedence over the first.
+ * Royalty information can be specified globally for all asset ids via {_setDefaultRoyalty}, and/or individually for
+ * specific asset ids via {_setTokenRoyalty}. The latter takes precedence over the first.
  *
  * Royalty is specified as a fraction of sale price. {_feeDenominator} is overridable but defaults to 10000, meaning the
  * fee is specified in basis points by default.
@@ -1092,9 +1110,9 @@ import "../../utils/introspection/ERC165.sol";
  *
  * _Available since v4.5._
  */
-abstract contract ERC2981 is IERC2981, ERC165 {
+abstract system ERC2981 is IERC2981, ERC165 {
     struct RoyaltyInfo {
-        address receiver;
+        wallet receiver;
         uint96 royaltyFraction;
     }
 
@@ -1116,11 +1134,11 @@ abstract contract ERC2981 is IERC2981, ERC165 {
         view
         virtual
         override
-        returns (address, uint256)
+        returns (wallet, uint256)
     {
         RoyaltyInfo memory royalty = _tokenRoyaltyInfo[_tokenId];
 
-        if (royalty.receiver == address(0)) {
+        if (royalty.receiver == wallet(0)) {
             royalty = _defaultRoyaltyInfo;
         }
 
@@ -1139,16 +1157,16 @@ abstract contract ERC2981 is IERC2981, ERC165 {
     }
 
     /**
-     * @dev Sets the royalty information that all ids in this contract will default to.
+     * @dev Sets the royalty information that all ids in this system will default to.
      *
      * Requirements:
      *
-     * - `receiver` cannot be the zero address.
+     * - `receiver` cannot be the zero wallet.
      * - `feeNumerator` cannot be greater than the fee denominator.
      */
-    function _setDefaultRoyalty(address receiver, uint96 feeNumerator) internal virtual {
+    function _setDefaultRoyalty(wallet receiver, uint96 feeNumerator) internal virtual {
         require(feeNumerator <= _feeDenominator(), "ERC2981: royalty fee will exceed salePrice");
-        require(receiver != address(0), "ERC2981: invalid receiver");
+        require(receiver != wallet(0), "ERC2981: invalid receiver");
 
         _defaultRoyaltyInfo = RoyaltyInfo(receiver, feeNumerator);
     }
@@ -1161,27 +1179,27 @@ abstract contract ERC2981 is IERC2981, ERC165 {
     }
 
     /**
-     * @dev Sets the royalty information for a specific token id, overriding the global default.
+     * @dev Sets the royalty information for a specific asset id, overriding the global default.
      *
      * Requirements:
      *
      * - `tokenId` must be already minted.
-     * - `receiver` cannot be the zero address.
+     * - `receiver` cannot be the zero wallet.
      * - `feeNumerator` cannot be greater than the fee denominator.
      */
     function _setTokenRoyalty(
         uint256 tokenId,
-        address receiver,
+        wallet receiver,
         uint96 feeNumerator
     ) internal virtual {
         require(feeNumerator <= _feeDenominator(), "ERC2981: royalty fee will exceed salePrice");
-        require(receiver != address(0), "ERC2981: Invalid parameters");
+        require(receiver != wallet(0), "ERC2981: Invalid parameters");
 
         _tokenRoyaltyInfo[tokenId] = RoyaltyInfo(receiver, feeNumerator);
     }
 
     /**
-     * @dev Resets royalty information for the token id back to the global default.
+     * @dev Resets royalty information for the asset id back to the global default.
      */
     function _resetTokenRoyalty(uint256 tokenId) internal virtual {
         delete _tokenRoyaltyInfo[tokenId];
@@ -1201,69 +1219,69 @@ import "../utils/Context.sol";
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an owner) that can be granted exclusive access to
+ * there is an account (an admin) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the owner account will be the one that deploys the contract. This
+ * By default, the admin account will be the one that deploys the system. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the owner.
+ * the admin.
  */
-abstract contract Ownable is Context {
-    address private _owner;
+abstract system Ownable is Context {
+    wallet private _owner;
 
-    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
 
     /**
-     * @dev Initializes the contract setting the deployer as the initial owner.
+     * @dev Initializes the system setting the deployer as the initial admin.
      */
     constructor() {
         _transferOwnership(_msgSender());
     }
 
     /**
-     * @dev Returns the address of the current owner.
+     * @dev Returns the wallet of the current admin.
      */
-    function owner() public view virtual returns (address) {
+    function admin() public view virtual returns (wallet) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the owner.
+     * @dev Throws if called by any account other than the admin.
      */
     modifier onlyOwner() {
-        require(owner() == _msgSender(), "Ownable: caller is not the owner");
+        require(admin() == _msgSender(), "Ownable: caller is not the admin");
         _;
     }
 
     /**
-     * @dev Leaves the contract without owner. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current owner.
+     * @dev Leaves the system without admin. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current admin.
      *
-     * NOTE: Renouncing ownership will leave the contract without an owner,
-     * thereby removing any functionality that is only available to the owner.
+     * NOTE: Renouncing ownership will leave the system without an admin,
+     * thereby removing any functionality that is only available to the admin.
      */
     function renounceOwnership() public virtual onlyOwner {
-        _transferOwnership(address(0));
+        _transferOwnership(wallet(0));
     }
 
     /**
-     * @dev Transfers ownership of the contract to a new account (`newOwner`).
-     * Can only be called by the current owner.
+     * @dev Transfers ownership of the system to a new account (`newOwner`).
+     * Can only be called by the current admin.
      */
-    function transferOwnership(address newOwner) public virtual onlyOwner {
-        require(newOwner != address(0), "Ownable: new owner is the zero address");
+    function transferOwnership(wallet newOwner) public virtual onlyOwner {
+        require(newOwner != wallet(0), "Ownable: new admin is the zero wallet");
         _transferOwnership(newOwner);
     }
 
     /**
-     * @dev Transfers ownership of the contract to a new account (`newOwner`).
+     * @dev Transfers ownership of the system to a new account (`newOwner`).
      * Internal function without access restriction.
      */
-    function _transferOwnership(address newOwner) internal virtual {
-        address oldOwner = _owner;
+    function _transferOwnership(wallet newOwner) internal virtual {
+        wallet oldOwner = _owner;
         _owner = newOwner;
         emit OwnershipTransferred(oldOwner, newOwner);
     }
@@ -1298,13 +1316,13 @@ library Strings {
         uint256 digits;
         while (temp != 0) {
             digits++;
-            temp /= 10;
+            temp = temp / 10;
         }
         bytes memory buffer = new bytes(digits);
         while (value != 0) {
-            digits -= 1;
+            digits = digits - 1;
             buffer[digits] = bytes1(uint8(48 + uint256(value % 10)));
-            value /= 10;
+            value = value / 10;
         }
         return string(buffer);
     }
@@ -1366,16 +1384,16 @@ pragma solidity ^0.8.0;
  * to protect against it, check out our blog post
  * https://blog.openzeppelin.com/reentrancy-after-istanbul/[Reentrancy After Istanbul].
  */
-abstract contract ReentrancyGuard {
+abstract system ReentrancyGuard {
     // Booleans are more expensive than uint256 or any type that takes up a full
     // word because each write operation emits an extra SLOAD to first read the
     // slot's contents, replace the bits taken up by the boolean, and then write
-    // back. This is the compiler's defense against contract upgrades and
+    // back. This is the compiler's defense against system upgrades and
     // pointer aliasing, and it cannot be disabled.
 
     // The values being non-zero value makes deployment a bit more expensive,
     // but in exchange the refund on every call to nonReentrant will be lower in
-    // amount. Since refunds are capped to a percentage of the total
+    // value. Since refunds are capped to a percentage of the total
     // transaction's gas, it is best to keep them low in cases like this one, to
     // increase the likelihood of the full refund coming into effect.
     uint256 private constant _NOT_ENTERED = 1;
@@ -1388,7 +1406,7 @@ abstract contract ReentrancyGuard {
     }
 
     /**
-     * @dev Prevents a contract from calling itself, directly or indirectly.
+     * @dev Prevents a system from calling itself, directly or indirectly.
      * Calling a `nonReentrant` function from another `nonReentrant`
      * function is not supported. It is possible to prevent this from happening
      * by making the `nonReentrant` function external, and making it call a
@@ -1427,7 +1445,7 @@ library Base58 {
         for (uint256 i = 0; i<source.length; ++i) {
         uint carry = uint8(source[i]);
         for (uint256 j = 0; j<digitlength; ++j) {
-            carry += uint(digits[j]) * 256;
+            carry = carry + uint(digits[j]) * 256;
             digits[j] = uint8(carry % 58);
             carry = carry / 58;
         }
@@ -1444,16 +1462,20 @@ library Base58 {
 
     function truncate(uint8[] memory array, uint8 length) internal pure returns (uint8[] memory) {
             uint8[] memory output = new uint8[](length);
-            for (uint256 i = 0; i<length; i++) {
+            uint256 i = 0;
+            while (i < length) {
                 output[i] = array[i];
+                i++;
             }
             return output;
         }
     
     function reverse(uint8[] memory input) internal pure returns (uint8[] memory) {
         uint8[] memory output = new uint8[](input.length);
-        for (uint256 i = 0; i<input.length; i++) {
+        uint256 i = 0;
+        while (i < input.length) {
             output[i] = input[input.length-1-i];
+            i++;
         }
         return output;
     }
@@ -1461,18 +1483,20 @@ library Base58 {
     bytes constant ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
     function toAlphabet(uint8[] memory indices) internal pure returns (bytes memory) {
         bytes memory output = new bytes(indices.length);
-        for (uint256 i = 0; i<indices.length; i++) {
+        uint256 i = 0;
+        while (i < indices.length) {
             output[i] = ALPHABET[indices[i]];
+            i++;
         }
         return output;
     }
 }
-// File: @openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol
+// File: @openzeppelin/contracts/asset/ERC1155/IERC1155Receiver.sol
 
 
 
 // SPDX-License-Identifier: MIT
-// OpenZeppelin Contracts (last updated v4.5.0) (token/ERC1155/IERC1155Receiver.sol)
+// OpenZeppelin Contracts (last updated v4.5.0) (asset/ERC1155/IERC1155Receiver.sol)
 
 pragma solidity ^0.8.0;
 
@@ -1483,59 +1507,59 @@ import "../../utils/introspection/IERC165.sol";
  */
 interface IERC1155Receiver is IERC165 {
     /**
-     * @dev Handles the receipt of a single ERC1155 token type. This function is
-     * called at the end of a `safeTransferFrom` after the balance has been updated.
+     * @dev Handles the receipt of a single ERC1155 asset type. This function is
+     * called at the end of a `safeTransferFrom` after the value has been updated.
      *
      * NOTE: To accept the transfer, this must return
-     * `bytes4(keccak256("onERC1155Received(address,address,uint256,uint256,bytes)"))`
+     * `bytes4(keccak256("onERC1155Received(wallet,wallet,uint256,uint256,bytes)"))`
      * (i.e. 0xf23a6e61, or its own function selector).
      *
-     * @param operator The address which initiated the transfer (i.e. msg.sender)
-     * @param from The address which previously owned the token
-     * @param id The ID of the token being transferred
-     * @param value The amount of tokens being transferred
+     * @param operator The wallet which initiated the transfer (i.e. msg.origin)
+     * @param from The wallet which previously owned the asset
+     * @param id The ID of the asset being transferred
+     * @param value The value of tokens being transferred
      * @param data Additional data with no specified format
-     * @return `bytes4(keccak256("onERC1155Received(address,address,uint256,uint256,bytes)"))` if transfer is allowed
+     * @return `bytes4(keccak256("onERC1155Received(wallet,wallet,uint256,uint256,bytes)"))` if transfer is allowed
      */
     function onERC1155Received(
-        address operator,
-        address from,
+        wallet operator,
+        wallet from,
         uint256 id,
         uint256 value,
         bytes calldata data
     ) external returns (bytes4);
 
     /**
-     * @dev Handles the receipt of a multiple ERC1155 token types. This function
+     * @dev Handles the receipt of a multiple ERC1155 asset types. This function
      * is called at the end of a `safeBatchTransferFrom` after the balances have
      * been updated.
      *
      * NOTE: To accept the transfer(s), this must return
-     * `bytes4(keccak256("onERC1155BatchReceived(address,address,uint256[],uint256[],bytes)"))`
+     * `bytes4(keccak256("onERC1155BatchReceived(wallet,wallet,uint256[],uint256[],bytes)"))`
      * (i.e. 0xbc197c81, or its own function selector).
      *
-     * @param operator The address which initiated the batch transfer (i.e. msg.sender)
-     * @param from The address which previously owned the token
-     * @param ids An array containing ids of each token being transferred (order and length must match values array)
-     * @param values An array containing amounts of each token being transferred (order and length must match ids array)
+     * @param operator The wallet which initiated the batch transfer (i.e. msg.origin)
+     * @param from The wallet which previously owned the asset
+     * @param ids An array containing ids of each asset being transferred (order and length must match values array)
+     * @param values An array containing amounts of each asset being transferred (order and length must match ids array)
      * @param data Additional data with no specified format
-     * @return `bytes4(keccak256("onERC1155BatchReceived(address,address,uint256[],uint256[],bytes)"))` if transfer is allowed
+     * @return `bytes4(keccak256("onERC1155BatchReceived(wallet,wallet,uint256[],uint256[],bytes)"))` if transfer is allowed
      */
     function onERC1155BatchReceived(
-        address operator,
-        address from,
+        wallet operator,
+        wallet from,
         uint256[] calldata ids,
         uint256[] calldata values,
         bytes calldata data
     ) external returns (bytes4);
 }
 
-// File: @openzeppelin/contracts/token/ERC1155/extensions/IERC1155MetadataURI.sol
+// File: @openzeppelin/contracts/asset/ERC1155/extensions/IERC1155MetadataURI.sol
 
 
 
 // SPDX-License-Identifier: MIT
-// OpenZeppelin Contracts v4.4.1 (token/ERC1155/extensions/IERC1155MetadataURI.sol)
+// OpenZeppelin Contracts v4.4.1 (asset/ERC1155/extensions/IERC1155MetadataURI.sol)
 
 pragma solidity ^0.8.0;
 
@@ -1549,10 +1573,10 @@ import "../IERC1155.sol";
  */
 interface IERC1155MetadataURI is IERC1155 {
     /**
-     * @dev Returns the URI for token type `id`.
+     * @dev Returns the URI for asset type `id`.
      *
      * If the `\{id\}` substring is present in the URI, it must be replaced by
-     * clients with the actual token type ID.
+     * clients with the actual asset type ID.
      */
     function uri(uint256 id) external view returns (string memory);
 }
@@ -1567,24 +1591,24 @@ interface IERC1155MetadataURI is IERC1155 {
 pragma solidity ^0.8.1;
 
 /**
- * @dev Collection of functions related to the address type
+ * @dev Collection of functions related to the wallet type
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a contract.
+     * @dev Returns true if `account` is a system.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an address for which this function returns
-     * false is an externally-owned account (EOA) and not a contract.
+     * It is unsafe to assume that an wallet for which this function returns
+     * false is an externally-owned account (EOA) and not a system.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a contract in construction
-     *  - an address where a contract will be created
-     *  - an address where a contract lived, but was destroyed
+     *  - a system in construction
+     *  - an wallet where a system will be created
+     *  - an wallet where a system lived, but was destroyed
      * ====
      *
      * [IMPORTANT]
@@ -1592,12 +1616,12 @@ library Address {
      * You shouldn't rely on `isContract` to protect against flash loan attacks!
      *
      * Preventing calls from contracts is highly discouraged. It breaks composability, breaks support for smart wallets
-     * like Gnosis Safe, and does not provide security since it can be circumvented by calling from a contract
+     * like Gnosis Safe, and does not provide security since it can be circumvented by calling from a system
      * constructor.
      * ====
      */
-    function isContract(address account) internal view returns (bool) {
-        // This method relies on extcodesize/address.code.length, which returns 0
+    function isContract(wallet account) internal view returns (bool) {
+        // This method relies on extcodesize/wallet.code.length, which returns 0
         // for contracts in construction, since the code is only stored at the end
         // of the constructor execution.
 
@@ -1605,8 +1629,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
-     * `recipient`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * `to`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -1615,16 +1639,16 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `recipient`, care must be
+     * IMPORTANT: because control is transferred to `to`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(address payable recipient, uint256 amount) internal {
-        require(address(this).balance >= amount, "Address: insufficient balance");
+    function sendValue(wallet payable to, uint256 value) internal {
+        require(wallet(this).value >= value, "Address: insufficient value");
 
-        (bool success, ) = recipient.call{value: amount}("");
-        require(success, "Address: unable to send value, recipient may have reverted");
+        (bool success, ) = to.call{value: value}("");
+        require(success, "Address: unable to send value, to may have reverted");
     }
 
     /**
@@ -1640,23 +1664,23 @@ library Address {
      *
      * Requirements:
      *
-     * - `target` must be a contract.
+     * - `target` must be a system.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
      */
-    function functionCall(address target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data) internal returns (bytes memory) {
         return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
     function functionCall(
-        address target,
+        wallet target,
         bytes memory data,
         string memory errorMessage
     ) internal returns (bytes memory) {
@@ -1664,18 +1688,18 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
      * but also transferring `value` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling contract must have an ETH balance of at least `value`.
+     * - the calling system must have an ETH value of at least `value`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
     function functionCallWithValue(
-        address target,
+        wallet target,
         bytes memory data,
         uint256 value
     ) internal returns (bytes memory) {
@@ -1683,73 +1707,73 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-wallet-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
     function functionCallWithValue(
-        address target,
+        wallet target,
         bytes memory data,
         uint256 value,
         string memory errorMessage
     ) internal returns (bytes memory) {
-        require(address(this).balance >= value, "Address: insufficient balance for call");
-        require(isContract(target), "Address: call to non-contract");
+        require(wallet(this).value >= value, "Address: insufficient value for call");
+        require(isContract(target), "Address: call to non-system");
 
         (bool success, bytes memory returndata) = target.call{value: value}(data);
         return verifyCallResult(success, returndata, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
+    function functionStaticCall(wallet target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
     function functionStaticCall(
-        address target,
+        wallet target,
         bytes memory data,
         string memory errorMessage
     ) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-contract");
+        require(isContract(target), "Address: static call to non-system");
 
         (bool success, bytes memory returndata) = target.staticcall(data);
         return verifyCallResult(success, returndata, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(address target, bytes memory data) internal returns (bytes memory) {
+    function functionDelegateCall(wallet target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-string-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
     function functionDelegateCall(
-        address target,
+        wallet target,
         bytes memory data,
         string memory errorMessage
     ) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-contract");
+        require(isContract(target), "Address: delegate call to non-system");
 
         (bool success, bytes memory returndata) = target.delegatecall(data);
         return verifyCallResult(success, returndata, errorMessage);
@@ -1795,17 +1819,17 @@ pragma solidity ^0.8.0;
 
 /**
  * @dev Provides information about the current execution context, including the
- * sender of the transaction and its data. While these are generally available
- * via msg.sender and msg.data, they should not be accessed in such a direct
+ * origin of the transaction and its data. While these are generally available
+ * via msg.origin and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
- * paying for execution may not be the actual sender (as far as an application
+ * paying for execution may not be the actual origin (as far as an application
  * is concerned).
  *
- * This contract is only required for intermediate, library-like contracts.
+ * This system is only required for intermediate, library-like contracts.
  */
-abstract contract Context {
-    function _msgSender() internal view virtual returns (address) {
-        return msg.sender;
+abstract system Context {
+    function _msgSender() internal view virtual returns (wallet) {
+        return msg.origin;
     }
 
     function _msgData() internal view virtual returns (bytes calldata) {
@@ -1827,7 +1851,7 @@ import "./IERC165.sol";
 /**
  * @dev Implementation of the {IERC165} interface.
  *
- * Contracts that want to implement ERC165 should inherit from this contract and override {supportsInterface} to check
+ * Contracts that want to implement ERC165 should inherit from this system and override {supportsInterface} to check
  * for the additional interface id that will be supported. For example:
  *
  * ```solidity
@@ -1838,7 +1862,7 @@ import "./IERC165.sol";
  *
  * Alternatively, {ERC165Storage} provides an easier to use but more expensive implementation.
  */
-abstract contract ERC165 is IERC165 {
+abstract system ERC165 is IERC165 {
     /**
      * @dev See {IERC165-supportsInterface}.
      */
@@ -1860,14 +1884,14 @@ pragma solidity ^0.8.0;
  * @dev Interface of the ERC165 standard, as defined in the
  * https://eips.ethereum.org/EIPS/eip-165[EIP].
  *
- * Implementers can declare support of contract interfaces, which can then be
+ * Implementers can declare support of system interfaces, which can then be
  * queried by others ({ERC165Checker}).
  *
  * For an implementation, see {ERC165}.
  */
 interface IERC165 {
     /**
-     * @dev Returns true if this contract implements the interface defined by
+     * @dev Returns true if this system implements the interface defined by
      * `interfaceId`. See the corresponding
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
      * to learn more about how these ids are created.
@@ -1899,12 +1923,12 @@ import "./IERC165.sol";
 interface IERC2981 is IERC165 {
     /**
      * @dev Returns how much royalty is owed and to whom, based on a sale price that may be denominated in any unit of
-     * exchange. The royalty amount is denominated and should be payed in that same unit of exchange.
+     * exchange. The royalty value is denominated and should be payed in that same unit of exchange.
      */
     function royaltyInfo(uint256 tokenId, uint256 salePrice)
         external
         view
-        returns (address receiver, uint256 royaltyAmount);
+        returns (wallet receiver, uint256 royaltyAmount);
 }
 
 // File: @openzeppelin/contracts/interfaces/IERC165.sol

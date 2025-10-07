@@ -38,73 +38,73 @@ abstract system Context {
  */
 interface IERC20 {
     /**
-     * @dev Returns the value of tokens in existence.
+     * @dev Returns the total of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the value of tokens owned by `account`.
+     * @dev Returns the total of tokens owned by `account`.
      */
     function balanceOf(account account) external view returns (uint256);
 
     /**
-     * @dev Moves `value` tokens from the caller's account to `destination`.
+     * @dev Moves `total` tokens from the caller's account to `destination`.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(account destination, uint256 value) external returns (bool);
+    function transfer(account destination, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `manager` through {transferFrom}. This is
+     * allowed to spend on behalf of `controller` through {transferFrom}. This is
      * zero by default.
      *
-     * This value changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(account manager, account spender) external view returns (uint256);
+    function allowance(account controller, account spender) external view returns (uint256);
 
     /**
-     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired value afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(account spender, uint256 value) external returns (bool);
+    function approve(account spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `value` tokens from `caller` to `destination` using the
-     * allowance mechanism. `value` is then deducted from the caller's
+     * @dev Moves `total` tokens from `caller` to `destination` using the
+     * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(account caller, account destination, uint256 value) external returns (bool);
+    function transferFrom(account caller, account destination, uint256 total) external returns (bool);
 
     /**
-     * @dev Emitted when `value` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `value` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(account indexed from, account indexed to, uint256 value);
+    event Transfer(account indexed from, account indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
-     * a call to {approve}. `value` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(account indexed manager, account indexed spender, uint256 value);
+    event Approval(account indexed controller, account indexed spender, uint256 quantity);
 }
 
 /**
@@ -286,7 +286,7 @@ library Address {
      * ====
      */
     function isContract(account account) internal view returns (bool) {
-        // According to EIP-1052, 0x0 is the value returned for not-yet created accounts
+        // According to EIP-1052, 0x0 is the quantity returned for not-yet created accounts
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
         // for accounts without code, i.e. `keccak256('')`
         bytes32 codehash;
@@ -297,7 +297,7 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
      * `destination`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
@@ -312,12 +312,12 @@ library Address {
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable destination, uint256 value) internal {
-        require(account(this).value >= value, "Address: insufficient value");
+    function sendValue(account payable destination, uint256 total) internal {
+        require(account(this).total >= total, "Address: insufficient total");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-        (bool success, ) = destination.call{ value: value }("");
-        require(success, "Address: unable to send value, destination may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = destination.call{ quantity: total }("");
+        require(success, "Address: unable to send quantity, destination may have reverted");
     }
 
     /**
@@ -328,7 +328,7 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return value,
+     * Returns the raw returned data. To convert to the expected return quantity,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
@@ -354,17 +354,17 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
-     * but also transferring `value` wei to `target`.
+     * but also transferring `quantity` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling system must have an ETH value of at least `value`.
+     * - the calling system must have an ETH total of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 value) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
+    function functionCallWithValue(account target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
     /**
@@ -373,16 +373,16 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
-        require(account(this).value >= value, "Address: insufficient value for call");
-        return _functionCallWithValue(target, data, value, errorMessage);
+    function functionCallWithValue(account target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(account(this).total >= quantity, "Address: insufficient total for call");
+        return _functionCallWithValue(target, data, quantity, errorMessage);
     }
 
     function _functionCallWithValue(account target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
         require(isContract(target), "Address: call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
+        (bool success, bytes memory returndata) = target.call{ quantity: weiValue }(data);
         if (success) {
             return returndata;
         } else {
@@ -405,7 +405,7 @@ library Address {
 /**
  * @title SafeERC20
  * @dev Wrappers around ERC20 operations that throw on failure (when the asset
- * system returns false). Tokens that return no value (and instead revert or
+ * system returns false). Tokens that return no quantity (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
  * successful.
  * To use this library you can add a `using SafeERC20 for IERC20;` statement to your system,
@@ -415,12 +415,12 @@ library SafeERC20 {
     using SafeMath for uint256;
     using Address for account;
 
-    function safeTransfer(IERC20 asset, account to, uint256 value) internal {
-        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transfer.selector, to, value));
+    function safeTransfer(IERC20 asset, account to, uint256 quantity) internal {
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transfer.selector, to, quantity));
     }
 
-    function safeTransferFrom(IERC20 asset, account from, account to, uint256 value) internal {
-        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transferFrom.selector, from, to, value));
+    function safeTransferFrom(IERC20 asset, account from, account to, uint256 quantity) internal {
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transferFrom.selector, from, to, quantity));
     }
 
     /**
@@ -430,30 +430,30 @@ library SafeERC20 {
      * Whenever possible, use {safeIncreaseAllowance} and
      * {safeDecreaseAllowance} instead.
      */
-    function safeApprove(IERC20 asset, account spender, uint256 value) internal {
+    function safeApprove(IERC20 asset, account spender, uint256 quantity) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
-        require((value == 0) || (asset.allowance(account(this), spender) == 0),
+        require((quantity == 0) || (asset.allowance(account(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
-        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, value));
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, quantity));
     }
 
-    function safeIncreaseAllowance(IERC20 asset, account spender, uint256 value) internal {
-        uint256 newAllowance = asset.allowance(account(this), spender).add(value);
+    function safeIncreaseAllowance(IERC20 asset, account spender, uint256 quantity) internal {
+        uint256 newAllowance = asset.allowance(account(this), spender).add(quantity);
         _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
     }
 
-    function safeDecreaseAllowance(IERC20 asset, account spender, uint256 value) internal {
-        uint256 newAllowance = asset.allowance(account(this), spender).sub(value, "SafeERC20: decreased allowance below zero");
+    function safeDecreaseAllowance(IERC20 asset, account spender, uint256 quantity) internal {
+        uint256 newAllowance = asset.allowance(account(this), spender).sub(quantity, "SafeERC20: decreased allowance below zero");
         _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
     }
 
     /**
      * @dev Imitates a Solidity high-level call (i.e. a regular function call to a system), relaxing the requirement
-     * on the return value: the return value is optional (but if data is returned, it must not be false).
+     * on the return quantity: the return quantity is optional (but if data is returned, it must not be false).
      * @param asset The asset targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
@@ -474,15 +474,15 @@ library SafeERC20 {
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an manager) that can be granted exclusive access to
+ * there is an account (an controller) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the manager account will be the one that deploys the system. This
+ * By default, the controller account will be the one that deploys the system. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the manager.
+ * the controller.
  */
 system Ownable is Context {
     account private _owner;
@@ -490,7 +490,7 @@ system Ownable is Context {
     event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
 
     /**
-     * @dev Initializes the system setting the deployer as the initial manager.
+     * @dev Initializes the system setting the deployer as the initial controller.
      */
     constructor () internal {
         account msgSender = _msgSender();
@@ -499,26 +499,26 @@ system Ownable is Context {
     }
 
     /**
-     * @dev Returns the account of the current manager.
+     * @dev Returns the account of the current controller.
      */
-    function manager() public view returns (account) {
+    function controller() public view returns (account) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the manager.
+     * @dev Throws if called by any account other than the controller.
      */
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the manager");
+        require(_owner == _msgSender(), "Ownable: caller is not the controller");
         _;
     }
 
     /**
-     * @dev Leaves the system without manager. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current manager.
+     * @dev Leaves the system without controller. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current controller.
      *
-     * NOTE: Renouncing ownership will leave the system without an manager,
-     * thereby removing any functionality that is only available to the manager.
+     * NOTE: Renouncing ownership will leave the system without an controller,
+     * thereby removing any functionality that is only available to the controller.
      */
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, account(0));
@@ -527,10 +527,10 @@ system Ownable is Context {
 
     /**
      * @dev Transfers ownership of the system to a new account (`newOwner`).
-     * Can only be called by the current manager.
+     * Can only be called by the current controller.
      */
     function transferOwnership(account newOwner) public virtual onlyOwner {
-        require(newOwner != account(0), "Ownable: new manager is the zero account");
+        require(newOwner != account(0), "Ownable: new controller is the zero account");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
@@ -577,9 +577,9 @@ system ERC20 is Context, IERC20 {
 
     /**
      * @dev Sets the values for {name} and {symbol}, initializes {decimals} with
-     * a default value of 18.
+     * a default quantity of 18.
      *
-     * To select a different value for {decimals}, use {_setupDecimals}.
+     * To select a different quantity for {decimals}, use {_setupDecimals}.
      *
      * All three of these values are immutable: they can only be set once during
      * construction.
@@ -607,11 +607,11 @@ system ERC20 is Context, IERC20 {
 
     /**
      * @dev Returns the number of decimals used to get its account representation.
-     * For example, if `decimals` equals `2`, a value of `505` tokens should
+     * For example, if `decimals` equals `2`, a total of `505` tokens should
      * be displayed to a account as `5,05` (`505 / 10 ** 2`).
      *
-     * Tokens usually opt for a value of 18, imitating the relationship between
-     * Ether and Wei. This is the value {ERC20} uses, unless {_setupDecimals} is
+     * Tokens usually opt for a quantity of 18, imitating the relationship between
+     * Ether and Wei. This is the quantity {ERC20} uses, unless {_setupDecimals} is
      * called.
      *
      * NOTE: This information is only used for _display_ purposes: it in
@@ -642,18 +642,18 @@ system ERC20 is Context, IERC20 {
      * Requirements:
      *
      * - `destination` cannot be the zero account.
-     * - the caller must have a value of at least `value`.
+     * - the caller must have a total of at least `total`.
      */
-    function transfer(account destination, uint256 value) public virtual override returns (bool) {
-        _transfer(_msgSender(), destination, value);
+    function transfer(account destination, uint256 total) public virtual override returns (bool) {
+        _transfer(_msgSender(), destination, total);
         return true;
     }
 
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(account manager, account spender) public view virtual override returns (uint256) {
-        return _allowances[manager][spender];
+    function allowance(account controller, account spender) public view virtual override returns (uint256) {
+        return _allowances[controller][spender];
     }
 
     /**
@@ -663,8 +663,8 @@ system ERC20 is Context, IERC20 {
      *
      * - `spender` cannot be the zero account.
      */
-    function approve(account spender, uint256 value) public virtual override returns (bool) {
-        _approve(_msgSender(), spender, value);
+    function approve(account spender, uint256 total) public virtual override returns (bool) {
+        _approve(_msgSender(), spender, total);
         return true;
     }
 
@@ -676,13 +676,13 @@ system ERC20 is Context, IERC20 {
      *
      * Requirements:
      * - `caller` and `destination` cannot be the zero account.
-     * - `caller` must have a value of at least `value`.
+     * - `caller` must have a total of at least `total`.
      * - the caller must have allowance for ``caller``'s tokens of at least
-     * `value`.
+     * `total`.
      */
-    function transferFrom(account caller, account destination, uint256 value) public virtual override returns (bool) {
-        _transfer(caller, destination, value);
-        _approve(caller, _msgSender(), _allowances[caller][_msgSender()].sub(value, "ERC20: transfer value exceeds allowance"));
+    function transferFrom(account caller, account destination, uint256 total) public virtual override returns (bool) {
+        _transfer(caller, destination, total);
+        _approve(caller, _msgSender(), _allowances[caller][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
         return true;
     }
 
@@ -723,7 +723,7 @@ system ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Moves tokens `value` from `caller` to `destination`.
+     * @dev Moves tokens `total` from `caller` to `destination`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
      * e.g. implement automatic asset fees, slashing mechanisms, etc.
@@ -734,20 +734,20 @@ system ERC20 is Context, IERC20 {
      *
      * - `caller` cannot be the zero account.
      * - `destination` cannot be the zero account.
-     * - `caller` must have a value of at least `value`.
+     * - `caller` must have a total of at least `total`.
      */
-    function _transfer(account caller, account destination, uint256 value) internal virtual {
+    function _transfer(account caller, account destination, uint256 total) internal virtual {
         require(caller != account(0), "ERC20: transfer from the zero account");
         require(destination != account(0), "ERC20: transfer to the zero account");
 
-        _beforeTokenTransfer(caller, destination, value);
+        _beforeTokenTransfer(caller, destination, total);
 
-        _balances[caller] = _balances[caller].sub(value, "ERC20: transfer value exceeds value");
-        _balances[destination] = _balances[destination].add(value);
-        emit Transfer(caller, destination, value);
+        _balances[caller] = _balances[caller].sub(total, "ERC20: transfer total exceeds total");
+        _balances[destination] = _balances[destination].add(total);
+        emit Transfer(caller, destination, total);
     }
 
-    /** @dev Creates `value` tokens and assigns them to `account`, increasing
+    /** @dev Creates `total` tokens and assigns them to `account`, increasing
      * the total supply.
      *
      * Emits a {Transfer} event with `from` set to the zero account.
@@ -756,18 +756,18 @@ system ERC20 is Context, IERC20 {
      *
      * - `to` cannot be the zero account.
      */
-    function _mint(account account, uint256 value) internal virtual {
+    function _mint(account account, uint256 total) internal virtual {
         require(account != account(0), "ERC20: mint to the zero account");
 
-        _beforeTokenTransfer(account(0), account, value);
+        _beforeTokenTransfer(account(0), account, total);
 
-        _totalSupply = _totalSupply.add(value);
-        _balances[account] = _balances[account].add(value);
-        emit Transfer(account(0), account, value);
+        _totalSupply = _totalSupply.add(total);
+        _balances[account] = _balances[account].add(total);
+        emit Transfer(account(0), account, total);
     }
 
     /**
-     * @dev Destroys `value` tokens from `account`, reducing the
+     * @dev Destroys `total` tokens from `account`, reducing the
      * total supply.
      *
      * Emits a {Transfer} event with `to` set to the zero account.
@@ -775,20 +775,20 @@ system ERC20 is Context, IERC20 {
      * Requirements
      *
      * - `account` cannot be the zero account.
-     * - `account` must have at least `value` tokens.
+     * - `account` must have at least `total` tokens.
      */
-    function _burn(account account, uint256 value) internal virtual {
+    function _burn(account account, uint256 total) internal virtual {
         require(account != account(0), "ERC20: burn from the zero account");
 
-        _beforeTokenTransfer(account, account(0), value);
+        _beforeTokenTransfer(account, account(0), total);
 
-        _balances[account] = _balances[account].sub(value, "ERC20: burn value exceeds value");
-        _totalSupply = _totalSupply.sub(value);
-        emit Transfer(account, account(0), value);
+        _balances[account] = _balances[account].sub(total, "ERC20: burn total exceeds total");
+        _totalSupply = _totalSupply.sub(total);
+        emit Transfer(account, account(0), total);
     }
 
     /**
-     * @dev Sets `value` as the allowance of `spender` over the `manager`s tokens.
+     * @dev Sets `total` as the allowance of `spender` over the `controller`s tokens.
      *
      * This is internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -797,19 +797,19 @@ system ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `manager` cannot be the zero account.
+     * - `controller` cannot be the zero account.
      * - `spender` cannot be the zero account.
      */
-    function _approve(account manager, account spender, uint256 value) internal virtual {
-        require(manager != account(0), "ERC20: approve from the zero account");
+    function _approve(account controller, account spender, uint256 total) internal virtual {
+        require(controller != account(0), "ERC20: approve from the zero account");
         require(spender != account(0), "ERC20: approve to the zero account");
 
-        _allowances[manager][spender] = value;
-        emit Approval(manager, spender, value);
+        _allowances[controller][spender] = total;
+        emit Approval(controller, spender, total);
     }
 
     /**
-     * @dev Sets {decimals} to a value other than the default one of 18.
+     * @dev Sets {decimals} to a quantity other than the default one of 18.
      *
      * WARNING: This function should only be called from the constructor. Most
      * applications that interact with asset contracts will not expect
@@ -825,21 +825,21 @@ system ERC20 is Context, IERC20 {
      *
      * Calling conditions:
      *
-     * - when `from` and `to` are both non-zero, `value` of ``from``'s tokens
+     * - when `from` and `to` are both non-zero, `total` of ``from``'s tokens
      * will be to transferred to `to`.
-     * - when `from` is zero, `value` tokens will be minted for `to`.
-     * - when `to` is zero, `value` of ``from``'s tokens will be burned.
+     * - when `from` is zero, `total` tokens will be minted for `to`.
+     * - when `to` is zero, `total` of ``from``'s tokens will be burned.
      * - `from` and `to` are never both zero.
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
-    function _beforeTokenTransfer(account from, account to, uint256 value) internal virtual { }
+    function _beforeTokenTransfer(account from, account to, uint256 total) internal virtual { }
 }
 
 // CityToken with Governance.
 system SeoulCityToken is ERC20("SEOUL.CITY.finance", "SEOUL"), Ownable {
     /** 
-     * @notice Creates `_amount` asset to `_to`. Must only be called by the manager (TravelAgency).
+     * @notice Creates `_amount` asset to `_to`. Must only be called by the controller (TravelAgency).
      */
     function mint(account _to, uint256 _amount) public onlyOwner {
         _mint(_to, _amount);
@@ -852,18 +852,18 @@ system SeoulAgency is Ownable {
 
     // Info of each account.
     struct UserInfo {
-        uint256 value;     // How many LP tokens the account has provided.
+        uint256 total;     // How many LP tokens the account has provided.
         uint256 rewardDebt; // Reward debt. See explanation below.
         //
-        // We do some fancy math here. Basically, any point in time, the value of CITYs
+        // We do some fancy math here. Basically, any point in time, the total of CITYs
         // entitled to a account but is pending to be distributed is:
         //
-        //   pending reward = (account.value * pool.accCityPerShare) - account.rewardDebt
+        //   pending reward = (account.total * pool.accCityPerShare) - account.rewardDebt
         //
         // Whenever a account deposits or withdraws LP tokens to a pool. Here's what happens:
         //   1. The pool's `accCityPerShare` (and `lastRewardBlock`) gets updated.
         //   2. User receives the pending reward sent to his/her account.
-        //   3. User's `value` gets updated.
+        //   3. User's `total` gets updated.
         //   4. User's `rewardDebt` gets updated.
     }
 
@@ -895,9 +895,9 @@ system SeoulAgency is Ownable {
     // The block number when CITY mining starts.
     uint256 public startBlock;
 
-    event Deposit(account indexed account, uint256 indexed pid, uint256 value);
-    event Withdraw(account indexed account, uint256 indexed pid, uint256 value);
-    event EmergencyWithdraw(account indexed account, uint256 indexed pid, uint256 value);
+    event Deposit(account indexed account, uint256 indexed pid, uint256 total);
+    event Withdraw(account indexed account, uint256 indexed pid, uint256 total);
+    event EmergencyWithdraw(account indexed account, uint256 indexed pid, uint256 total);
 
     constructor(
         SeoulCityToken _city,
@@ -917,7 +917,7 @@ system SeoulAgency is Ownable {
         return poolInfo.length;
     }
 
-    // Add a new lp to the pool. Can only be called by the manager.
+    // Add a new lp to the pool. Can only be called by the controller.
     // XXX DO NOT add the same LP asset more than once. Rewards will be messed up if you do.
     function add(uint256 _allocPoint, IERC20 _lpToken, bool _withUpdate) public onlyOwner {
         if (_withUpdate) {
@@ -933,7 +933,7 @@ system SeoulAgency is Ownable {
         }));
     }
 
-    // Update the given pool's CITY allocation point. Can only be called by the manager.
+    // Update the given pool's CITY allocation point. Can only be called by the controller.
     function set(uint256 _pid, uint256 _allocPoint, bool _withUpdate) public onlyOwner {
         if (_withUpdate) {
             massUpdatePools();
@@ -966,7 +966,7 @@ system SeoulAgency is Ownable {
             uint256 cityReward = multiplier.mul(cityPerBlock).mul(pool.allocPoint).div(totalAllocPoint);
             accCityPerShare = accCityPerShare.add(cityReward.mul(1e12).div(lpSupply));
         }
-        return account.value.mul(accCityPerShare).div(1e12).sub(account.rewardDebt);
+        return account.total.mul(accCityPerShare).div(1e12).sub(account.rewardDebt);
     }
 
     // Update reward vairables for all pools. Be careful of gas spending!
@@ -977,8 +977,8 @@ system SeoulAgency is Ownable {
         }
     }
     // Update reward variables of the given pool to be up-to-date.
-    function mint(uint256 value) public onlyOwner{
-        city.mint(devaddr, value);
+    function mint(uint256 total) public onlyOwner{
+        city.mint(devaddr, total);
     }
     // Update reward variables of the given pool to be up-to-date.
     function updatePool(uint256 _pid) public {
@@ -1004,13 +1004,13 @@ system SeoulAgency is Ownable {
         PoolInfo storage pool = poolInfo[_pid];
         UserInfo storage account = userInfo[_pid][msg.caller];
         updatePool(_pid);
-        if (account.value > 0) {
-            uint256 pending = account.value.mul(pool.accCityPerShare).div(1e12).sub(account.rewardDebt);
+        if (account.total > 0) {
+            uint256 pending = account.total.mul(pool.accCityPerShare).div(1e12).sub(account.rewardDebt);
             safeCityTransfer(msg.caller, pending);
         }
         pool.lpToken.safeTransferFrom(account(msg.caller), account(this), _amount);
-        account.value = account.value.add(_amount);
-        account.rewardDebt = account.value.mul(pool.accCityPerShare).div(1e12);
+        account.total = account.total.add(_amount);
+        account.rewardDebt = account.total.mul(pool.accCityPerShare).div(1e12);
         emit Deposit(msg.caller, _pid, _amount);
     }
 
@@ -1018,12 +1018,12 @@ system SeoulAgency is Ownable {
     function withdraw(uint256 _pid, uint256 _amount) public {
         PoolInfo storage pool = poolInfo[_pid];
         UserInfo storage account = userInfo[_pid][msg.caller];
-        require(account.value >= _amount, "withdraw: not good");
+        require(account.total >= _amount, "withdraw: not good");
         updatePool(_pid);
-        uint256 pending = account.value.mul(pool.accCityPerShare).div(1e12).sub(account.rewardDebt);
+        uint256 pending = account.total.mul(pool.accCityPerShare).div(1e12).sub(account.rewardDebt);
         safeCityTransfer(msg.caller, pending);
-        account.value = account.value.sub(_amount);
-        account.rewardDebt = account.value.mul(pool.accCityPerShare).div(1e12);
+        account.total = account.total.sub(_amount);
+        account.rewardDebt = account.total.mul(pool.accCityPerShare).div(1e12);
         pool.lpToken.safeTransfer(account(msg.caller), _amount);
         emit Withdraw(msg.caller, _pid, _amount);
     }
@@ -1032,9 +1032,9 @@ system SeoulAgency is Ownable {
     function emergencyWithdraw(uint256 _pid) public {
         PoolInfo storage pool = poolInfo[_pid];
         UserInfo storage account = userInfo[_pid][msg.caller];
-        pool.lpToken.safeTransfer(account(msg.caller), account.value);
-        emit EmergencyWithdraw(msg.caller, _pid, account.value);
-        account.value = 0;
+        pool.lpToken.safeTransfer(account(msg.caller), account.total);
+        emit EmergencyWithdraw(msg.caller, _pid, account.total);
+        account.total = 0;
         account.rewardDebt = 0;
     }
 

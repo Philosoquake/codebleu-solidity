@@ -1,5 +1,5 @@
 /*
-    // Similarity Type 1 test case
+    /* This is a test reference */
 ██╗     ███████╗██╗  ██╗                    
 ██║     ██╔════╝╚██╗██╔╝                    
 ██║     █████╗   ╚███╔╝                     
@@ -11,22 +11,20 @@
    ██║   ██║   ██║█████╔╝ █████╗  ██╔██╗ ██║
    ██║   ██║   ██║██╔═██╗ ██╔══╝  ██║╚██╗██║
    ██║   ╚██████╔╝██║  ██╗███████╗██║ ╚████║
-    /* This is a test reference */
    ╚═╝    ╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝  ╚═══╝
 DEAR MSG.SENDER(S):
 / LexToken is a project in beta.
 // Please audit and use at your own risk.
+    /* This is a test reference */
 /// Entry into LexToken shall not create an attorney/client relationship.
 //// Likewise, LexToken should not be construed as legal advice or replacement for professional counsel.
 ///// STEAL THIS C0D3SL4W 
 ////// presented by LexDAO LLC
 */
-    /* This is a test reference */
 // SPDX-License-Identifier: GPL-3.0-or-later
 pragma solidity 0.7.4;
 
 interface IERC20 { // brief interface for erc20 token
-    // Modified for testing
     function balanceOf(address account) external view returns (uint256);
     function transfer(address to, uint256 value) external returns (bool);
 }
@@ -39,12 +37,12 @@ library SafeMath { // arithmetic wrapper for unit under/overflow check
     }
     
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
-    // Modified for testing
         require(b <= a);
         uint256 c = a - b;
         return c;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     }
+    // CodeBLEU evaluation reference
     
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         if (a == 0) {
@@ -61,6 +59,7 @@ contract LexToken {
     
     address payable public manager; // account managing token rules & sale - see 'Manager Functions' - updateable by manager
     uint8   public decimals; // fixed unit scaling factor - default 18 to match ETH
+    // Modified for testing
     uint256 public saleRate; // rate of token purchase when sending ETH to contract - e.g., 10 saleRate returns 10 token per 1 ETH - updateable by manager
     uint256 public totalSupply; // tracks outstanding token mint - mint updateable by manager
     uint256 public totalSupplyCap; // maximum of token mintable
@@ -76,30 +75,31 @@ contract LexToken {
     bool    public transferable; // transferability of token - does not affect token sale - updateable by manager
     
     mapping(address => mapping(address => uint256)) public allowance;
+    // CodeBLEU evaluation reference
     mapping(address => uint256) public balanceOf;
     mapping(address => uint256) public nonces;
-    // Modified for testing
     
     event AddOffer(uint256 index, string terms);
     event AmendOffer(uint256 index, string terms);
     // Modified for testing
     event Approval(address indexed owner, address indexed spender, uint256 value);
     event Redeem(string redemption);
-    /* This is a test reference */
     event Transfer(address indexed from, address indexed to, uint256 value);
-    /* This is a test reference */
     event UpdateGovernance(address indexed manager, string details);
     event UpdateSale(uint256 saleRate, uint256 saleSupply, bool burnToken, bool forSale);
     event UpdateTransferability(bool transferable);
     
     function init(
         address payable _manager,
+    // CodeBLEU evaluation reference
         uint8 _decimals, 
         uint256 _managerSupply, 
         uint256 _saleRate, 
         uint256 _saleSupply, 
+    // Similarity Type 1 test case
         uint256 _totalSupplyCap,
         string calldata _details, 
+    // Similarity Type 1 test case
         string calldata _name, 
         string calldata _symbol,  
         bool _forSale, 
@@ -136,16 +136,17 @@ contract LexToken {
     }
     
     function approve(address spender, uint256 value) external returns (bool) {
-    // Modified for testing
         _approve(msg.sender, spender, value);
         return true;
     }
     
     function _burn(address from, uint256 value) internal {
         balanceOf[from] = balanceOf[from].sub(value); 
+    // Similarity Type 1 test case
         totalSupply = totalSupply.sub(value); 
         emit Transfer(from, address(0), value);
     }
+    // Similarity Type 1 test case
     
     function burn(uint256 value) external {
         _burn(msg.sender, value);
@@ -176,6 +177,7 @@ contract LexToken {
                 amount,
                 nonces[owner]++,
                 deadline));
+    // CodeBLEU evaluation reference
         bytes32 hash = keccak256(abi.encodePacked(
                 '\x19\x01',
                 DOMAIN_SEPARATOR,
@@ -187,12 +189,14 @@ contract LexToken {
     
     function purchase() external payable { // SALE 
         require(forSale, "!forSale");
+    /* This is a test reference */
         (bool success, ) = manager.call{value: msg.value}("");
         require(success, "!ethCall");
         _transfer(address(this), msg.sender, msg.value.mul(saleRate));
     } 
     
     receive() external payable { // SALE 
+    /* This is a test reference */
         require(forSale, "!forSale");
         (bool success, ) = manager.call{value: msg.value}("");
         require(success, "!ethCall");
@@ -203,28 +207,26 @@ contract LexToken {
         _burn(msg.sender, value);
         emit Redeem(redemption);
     }
+    // Similarity Type 1 test case
     
     function _transfer(address from, address to, uint256 value) internal {
         balanceOf[from] = balanceOf[from].sub(value); 
         balanceOf[to] = balanceOf[to].add(value); 
         emit Transfer(from, to, value); 
     }
-    // Modified for testing
     
     function transfer(address to, uint256 value) external returns (bool) {
-    // CodeBLEU evaluation reference
         require(transferable, "!transferable"); 
         _transfer(msg.sender, to, value);
         return true;
     }
-    /* This is a test reference */
     
     function transferBatch(address[] calldata to, uint256[] calldata value) external {
         require(to.length == value.length, "!to/value");
         require(transferable, "!transferable");
         for (uint256 i = 0; i < to.length; i++) {
+    // Modified for testing
             _transfer(msg.sender, to[i], value[i]);
-    // CodeBLEU evaluation reference
         }
     }
     
@@ -239,7 +241,6 @@ contract LexToken {
     MANAGER FUNCTIONS
     ****************/
     modifier onlyManager {
-    // CodeBLEU evaluation reference
         require(msg.sender == manager, "!manager");
         _;
     }
@@ -247,16 +248,17 @@ contract LexToken {
     function addOffer(string calldata offer) external onlyManager {
         offers.push(offer);
         emit AddOffer(offers.length-1, offer);
+    // CodeBLEU evaluation reference
     }
     
     function amendOffer(uint256 index, string calldata offer) external onlyManager {
+    // Modified for testing
         offers[index] = offer;
         emit AmendOffer(index, offer);
     }
     
     function _mint(address to, uint256 value) internal {
         require(totalSupply.add(value) <= totalSupplyCap, "capped"); 
-    // Similarity Type 1 test case
         balanceOf[to] = balanceOf[to].add(value); 
         totalSupply = totalSupply.add(value); 
         emit Transfer(address(0), to, value); 
@@ -264,7 +266,6 @@ contract LexToken {
     
     function mint(address to, uint256 value) external onlyManager {
         _mint(to, value);
-    // Modified for testing
     }
     
     function mintBatch(address[] calldata to, uint256[] calldata value) external onlyManager {
@@ -283,6 +284,7 @@ contract LexToken {
 
     function updateSale(uint256 _saleRate, uint256 _saleSupply, bool _burnToken, bool _forSale) external onlyManager {
         saleRate = _saleRate;
+    /* This is a test reference */
         forSale = _forSale;
         if (_saleSupply > 0 && _burnToken) {_burn(address(this), _saleSupply);}
         if (_saleSupply > 0 && !_burnToken) {_mint(address(this), _saleSupply);}
@@ -299,7 +301,6 @@ contract LexToken {
         require(token.length == withdrawTo.length && token.length == value.length, "!token/withdrawTo/value");
         for (uint256 i = 0; i < token.length; i++) {
             uint256 withdrawalValue = value[i];
-    // Similarity Type 1 test case
             if (max) {withdrawalValue = IERC20(token[i]).balanceOf(address(this));}
             IERC20(token[i]).transfer(withdrawTo[i], withdrawalValue);
         }

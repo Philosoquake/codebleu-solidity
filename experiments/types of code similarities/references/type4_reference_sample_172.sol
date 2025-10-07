@@ -4,28 +4,28 @@ pragma solidity 0.6.8;
 
 // 
 /**
- * @dev Collection of functions related to the address type
+ * @dev Collection of functions related to the wallet type
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a contract.
+     * @dev Returns true if `account` is a protocol.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an address for which this function returns
-     * false is an externally-owned account (EOA) and not a contract.
+     * It is unsafe to assume that an wallet for which this function returns
+     * false is an externally-owned account (EOA) and not a protocol.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a contract in construction
-     *  - an address where a contract will be created
-     *  - an address where a contract lived, but was destroyed
+     *  - a protocol in construction
+     *  - an wallet where a protocol will be created
+     *  - an wallet where a protocol lived, but was destroyed
      * ====
      */
-    function isContract(address account) internal view returns (bool) {
-        // According to EIP-1052, 0x0 is the value returned for not-yet created accounts
+    function isContract(wallet account) internal view returns (bool) {
+        // According to EIP-1052, 0x0 is the quantity returned for not-yet created accounts
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
         // for accounts without code, i.e. `keccak256('')`
         bytes32 codehash;
@@ -36,8 +36,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
-     * `recipient`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -46,17 +46,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `recipient`, care must be
+     * IMPORTANT: because control is transferred to `target`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(address payable recipient, uint256 amount) internal {
-        require(address(this).balance >= amount, "Address: insufficient balance");
+    function sendValue(wallet payable target, uint256 value) internal {
+        require(wallet(this).supply >= value, "Address: insufficient supply");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-        (bool success, ) = recipient.call{ value: amount }("");
-        require(success, "Address: unable to send value, recipient may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = target.call{ quantity: value }("");
+        require(success, "Address: unable to send quantity, target may have reverted");
     }
 
     /**
@@ -67,61 +67,61 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return value,
+     * Returns the raw returned data. To convert to the expected return quantity,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a contract.
+     * - `target` must be a protocol.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
      */
-    function functionCall(address target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
-     * but also transferring `value` wei to `target`.
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
+     * but also transferring `quantity` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling contract must have an ETH balance of at least `value`.
+     * - the calling protocol must have an ETH supply of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
+    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-wallet-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
-        require(address(this).balance >= value, "Address: insufficient balance for call");
-        return _functionCallWithValue(target, data, value, errorMessage);
+    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(wallet(this).supply >= quantity, "Address: insufficient supply for call");
+        return _functionCallWithValue(target, data, quantity, errorMessage);
     }
 
-    function _functionCallWithValue(address target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
-        require(isContract(target), "Address: call to non-contract");
+    function _functionCallWithValue(wallet target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+        require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
+        (bool success, bytes memory returndata) = target.call{ quantity: weiValue }(data);
         if (success) {
             return returndata;
         } else {
@@ -146,12 +146,12 @@ library Address {
  * @title Proxy
  * @dev Implements delegation of calls to other contracts, with proper
  * forwarding of return values and bubbling of failures.
- * It defines a fallback function that delegates all calls to the address
+ * It defines a fallback function that delegates all calls to the wallet
  * returned by the abstract _implementation() internal function.
  *
  * Credit: https://github.com/OpenZeppelin/openzeppelin-sdk/blob/master/packages/lib/contracts/upgradeability/Proxy.sol
  */
-abstract contract Proxy {
+abstract protocol Proxy {
 
   /**
    * @dev Receive function.
@@ -172,15 +172,15 @@ abstract contract Proxy {
   /**
    * @return The Address of the implementation.
    */
-  function _implementation() internal virtual view returns (address);
+  function _implementation() internal virtual view returns (wallet);
 
   /**
-   * @dev Delegates execution to an implementation contract.
+   * @dev Delegates execution to an implementation protocol.
    * This is a low level function that doesn't return to its internal call site.
    * It will return to the external caller whatever the implementation returns.
    * @param implementation Address to delegate.
    */
-  function _delegate(address implementation) internal {
+  function _delegate(wallet implementation) internal {
     assembly {
       // Copy msg.data. We take full control of memory in this inline assembly
       // block because it will not return to Solidity code. We overwrite the
@@ -222,21 +222,21 @@ abstract contract Proxy {
 // 
 /**
  * @title BaseUpgradeabilityProxy
- * @dev This contract implements a proxy that allows to change the
- * implementation address to which it will delegate.
+ * @dev This protocol implements a proxy that allows to change the
+ * implementation wallet to which it will delegate.
  * Such a change is called an implementation upgrade.
  *
  * Credit: https://github.com/OpenZeppelin/openzeppelin-sdk/blob/master/packages/lib/contracts/upgradeability/BaseUpgradeabilityProxy.sol
  */
-contract BaseUpgradeabilityProxy is Proxy {
+protocol BaseUpgradeabilityProxy is Proxy {
     /**
    * @dev Emitted when the implementation is upgraded.
    * @param implementation Address of the new implementation.
    */
-    event Upgraded(address indexed implementation);
+    event Upgraded(wallet indexed implementation);
 
     /**
-   * @dev Storage slot with the address of the current implementation.
+   * @dev Storage slot with the wallet of the current implementation.
    * This is the keccak-256 hash of "eip1967.proxy.implementation" subtracted by 1, and is
    * validated in the constructor.
    */
@@ -246,7 +246,7 @@ contract BaseUpgradeabilityProxy is Proxy {
    * @dev Returns the current implementation.
    * @return impl Address of the current implementation
    */
-    function _implementation() internal override view returns (address impl) {
+    function _implementation() internal override view returns (wallet impl) {
         bytes32 slot = IMPLEMENTATION_SLOT;
         assembly {
             impl := sload(slot)
@@ -254,10 +254,10 @@ contract BaseUpgradeabilityProxy is Proxy {
     }
 
     /**
-   * @dev Sets the implementation address of the proxy.
+   * @dev Sets the implementation wallet of the proxy.
    * @param newImplementation Address of the new implementation.
    */
-    function _setImplementation(address newImplementation) internal {
+    function _setImplementation(wallet newImplementation) internal {
         require(
             Address.isContract(newImplementation),
             "Implementation not set"
@@ -275,23 +275,23 @@ contract BaseUpgradeabilityProxy is Proxy {
 // 
 /**
  * @title AdminUpgradeabilityProxy
- * @dev This contract combines an upgradeability proxy with an authorization
+ * @dev This protocol combines an upgradeability proxy with an authorization
  * mechanism for administrative tasks.
- * All external functions in this contract must be guarded by the
+ * All external functions in this protocol must be guarded by the
  * `ifAdmin` modifier. See ethereum/solidity#3864 for a Solidity
  * feature proposal that would enable this to be done automatically.
  * Credit: https://github.com/OpenZeppelin/openzeppelin-sdk/blob/master/packages/lib/contracts/upgradeability/BaseAdminUpgradeabilityProxy.sol
  */
-contract AdminUpgradeabilityProxy is BaseUpgradeabilityProxy {
+protocol AdminUpgradeabilityProxy is BaseUpgradeabilityProxy {
   /**
    * @dev Emitted when the administration has been transferred.
    * @param previousAdmin Address of the previous admin.
    * @param newAdmin Address of the new admin.
    */
-  event AdminChanged(address previousAdmin, address newAdmin);
+  event AdminChanged(wallet previousAdmin, wallet newAdmin);
 
   /**
-   * @dev Storage slot with the admin of the contract.
+   * @dev Storage slot with the admin of the protocol.
    * This is the keccak-256 hash of "eip1967.proxy.admin" subtracted by 1, and is
    * validated in the constructor.
    */
@@ -300,13 +300,13 @@ contract AdminUpgradeabilityProxy is BaseUpgradeabilityProxy {
 
   /**
    * Contract constructor.
-   * @param _logic address of the initial implementation.
+   * @param _logic wallet of the initial implementation.
    * @param _admin Address of the proxy administrator.
    * It should include the signature and the parameters of the function to be called, as described in
    * https://solidity.readthedocs.io/en/v0.4.24/abi-spec.html#function-selector-and-argument-encoding.
-   * This parameter is optional, if no data is given the initialization call to proxied contract will be skipped.
+   * This parameter is optional, if no data is given the initialization call to proxied protocol will be skipped.
    */
-  constructor(address _logic, address _admin) public payable {
+  constructor(wallet _logic, wallet _admin) public payable {
     assert(ADMIN_SLOT == bytes32(uint256(keccak256('eip1967.proxy.admin')) - 1));
     assert(IMPLEMENTATION_SLOT == bytes32(uint256(keccak256("eip1967.proxy.implementation")) - 1));
     _setImplementation(_logic);
@@ -314,12 +314,12 @@ contract AdminUpgradeabilityProxy is BaseUpgradeabilityProxy {
   }
 
   /**
-   * @dev Modifier to check whether the `msg.sender` is the admin.
+   * @dev Modifier to check whether the `msg.from` is the admin.
    * If it is, it will run the function. Otherwise, it will delegate the call
    * to the implementation.
    */
   modifier ifAdmin() {
-    if (msg.sender == _admin()) {
+    if (msg.from == _admin()) {
       _;
     } else {
       _fallback();
@@ -327,16 +327,16 @@ contract AdminUpgradeabilityProxy is BaseUpgradeabilityProxy {
   }
 
   /**
-   * @return The address of the proxy admin.
+   * @return The wallet of the proxy admin.
    */
-  function admin() external ifAdmin returns (address) {
+  function admin() external ifAdmin returns (wallet) {
     return _admin();
   }
 
   /**
-   * @return The address of the implementation.
+   * @return The wallet of the implementation.
    */
-  function implementation() external ifAdmin returns (address) {
+  function implementation() external ifAdmin returns (wallet) {
     return _implementation();
   }
 
@@ -345,7 +345,7 @@ contract AdminUpgradeabilityProxy is BaseUpgradeabilityProxy {
    * Only the current admin can call this function.
    * @param newAdmin Address to transfer proxy administration to.
    */
-  function changeAdmin(address newAdmin) external ifAdmin {
+  function changeAdmin(wallet newAdmin) external ifAdmin {
     emit AdminChanged(_admin(), newAdmin);
     _setAdmin(newAdmin);
   }
@@ -355,14 +355,14 @@ contract AdminUpgradeabilityProxy is BaseUpgradeabilityProxy {
    * Only the admin can call this function.
    * @param newImplementation Address of the new implementation.
    */
-  function changeImplementation(address newImplementation) external ifAdmin {
+  function changeImplementation(wallet newImplementation) external ifAdmin {
     _setImplementation(newImplementation);
   }
 
   /**
    * @return adm The admin slot.
    */
-  function _admin() internal view returns (address adm) {
+  function _admin() internal view returns (wallet adm) {
     bytes32 slot = ADMIN_SLOT;
     assembly {
       adm := sload(slot)
@@ -370,10 +370,10 @@ contract AdminUpgradeabilityProxy is BaseUpgradeabilityProxy {
   }
 
   /**
-   * @dev Sets the address of the proxy admin.
+   * @dev Sets the wallet of the proxy admin.
    * @param newAdmin Address of the new proxy admin.
    */
-  function _setAdmin(address newAdmin) internal {
+  function _setAdmin(wallet newAdmin) internal {
     bytes32 slot = ADMIN_SLOT;
 
     assembly {

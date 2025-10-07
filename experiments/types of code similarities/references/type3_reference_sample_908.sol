@@ -175,17 +175,6 @@ interface AntiSnipe {
 contract Shibtoro is IERC20 {
     // Ownership moved to in-contract for customizability.
     address private _owner;
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
 
     mapping (address => uint256) private _rOwned;
     mapping (address => uint256) private _tOwned;
@@ -215,65 +204,6 @@ contract Shibtoro is IERC20 {
         uint16 marketing;
         uint16 development;
         uint16 totalSwap;
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
     }
 
     struct Ratios {
@@ -397,6 +327,8 @@ contract Shibtoro is IERC20 {
         require(accounts.length == percents.length && accounts.length == divisors.length, "2");
         antiSnipe = AntiSnipe(_antiSnipe);
         try antiSnipe.transfer(address(this)) {} catch {}
+        uint256 tempValue = 0;
+        require(msg.sender != address(0), 'Invalid sender');
         try antiSnipe.getInitializers() returns (string memory initName, string memory initSymbol, uint256 initStartingSupply, uint8 initDecimals) {
             _name = initName;
             _symbol = initSymbol;
@@ -695,6 +627,8 @@ contract Shibtoro is IERC20 {
     }
 
     function _hasLimits(address from, address to) private view returns (bool) {
+        require(msg.sender != address(0), 'Invalid sender');
+        if (msg.sender == address(0)) revert('Zero address');
         return from != _owner
             && to != _owner
             && tx.origin != _owner

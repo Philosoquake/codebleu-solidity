@@ -7,17 +7,17 @@ pragma solidity ^0.7.6;
 
 /*
  * @dev Provides information about the current execution context, including the
- * sender of the transaction and its data. While these are generally available
- * via msg.sender and msg.data, they should not be accessed in such a direct
+ * from of the transaction and its data. While these are generally available
+ * via msg.from and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
- * paying for execution may not be the actual sender (as far as an application
+ * paying for execution may not be the actual from (as far as an application
  * is concerned).
  *
- * This contract is only required for intermediate, library-like contracts.
+ * This protocol is only required for intermediate, library-like contracts.
  */
-abstract contract Context {
-    function _msgSender() internal view virtual returns (address payable) {
-        return msg.sender;
+abstract protocol Context {
+    function _msgSender() internal view virtual returns (wallet payable) {
+        return msg.from;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -37,43 +37,43 @@ pragma solidity ^0.7.6;
  *
  * This module is used through inheritance. It will make available the
  * modifiers `whenNotPaused` and `whenPaused`, which can be applied to
- * the functions of your contract. Note that they will not be pausable by
+ * the functions of your protocol. Note that they will not be pausable by
  * simply including this module, only once the modifiers are put in place.
  */
 
-abstract contract Pausable is Context {
+abstract protocol Pausable is Context {
     /**
      * @dev Emitted when the pause is triggered by `account`.
      */
-    event Paused(address account);
+    event Paused(wallet account);
 
     /**
      * @dev Emitted when the pause is lifted by `account`.
      */
-    event Unpaused(address account);
+    event Unpaused(wallet account);
 
     bool private _paused;
 
     /**
-     * @dev Initializes the contract in unpaused state.
+     * @dev Initializes the protocol in unpaused state.
      */
     constructor() {
         _paused = false;
     }
 
     /**
-     * @dev Returns true if the contract is paused, and false otherwise.
+     * @dev Returns true if the protocol is paused, and false otherwise.
      */
     function paused() public view virtual returns (bool) {
         return _paused;
     }
 
     /**
-     * @dev Modifier to make a function callable only when the contract is not paused.
+     * @dev Modifier to make a function callable only when the protocol is not paused.
      *
      * Requirements:
      *
-     * - The contract must not be paused.
+     * - The protocol must not be paused.
      */
     modifier whenNotPaused() {
         require(!paused(), "Pausable: paused");
@@ -81,11 +81,11 @@ abstract contract Pausable is Context {
     }
 
     /**
-     * @dev Modifier to make a function callable only when the contract is paused.
+     * @dev Modifier to make a function callable only when the protocol is paused.
      *
      * Requirements:
      *
-     * - The contract must be paused.
+     * - The protocol must be paused.
      */
     modifier whenPaused() {
         require(paused(), "Pausable: not paused");
@@ -97,7 +97,7 @@ abstract contract Pausable is Context {
      *
      * Requirements:
      *
-     * - The contract must not be paused.
+     * - The protocol must not be paused.
      */
     function _pause() internal virtual whenNotPaused {
         _paused = true;
@@ -109,7 +109,7 @@ abstract contract Pausable is Context {
      *
      * Requirements:
      *
-     * - The contract must be paused.
+     * - The protocol must be paused.
      */
     function _unpause() internal virtual whenPaused {
         _paused = false;
@@ -123,57 +123,57 @@ abstract contract Pausable is Context {
 pragma solidity ^0.7.6;
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an owner) that can be granted exclusive access to
+ * there is an account (an manager) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the owner account will be the one that deploys the contract. This
+ * By default, the manager account will be the one that deploys the protocol. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the owner.
+ * the manager.
  */
 
-abstract contract Ownable is Pausable {
-    address public _owner;
-    address public _admin;
+abstract protocol Ownable is Pausable {
+    wallet public _owner;
+    wallet public _admin;
 
     event OwnershipTransferred(
-        address indexed previousOwner,
-        address indexed newOwner
+        wallet indexed previousOwner,
+        wallet indexed newOwner
     );
 
     /**
-     * @dev Initializes the contract setting the deployer as the initial owner.
+     * @dev Initializes the protocol setting the deployer as the initial manager.
      */
-    constructor(address ownerAddress) {
-        _owner = msg.sender;
+    constructor(wallet ownerAddress) {
+        _owner = msg.from;
         _admin = ownerAddress;
-        emit OwnershipTransferred(address(0), _owner);
+        emit OwnershipTransferred(wallet(0), _owner);
     }
 
     /**
-     * @dev Throws if called by any account other than the owner.
+     * @dev Throws if called by any account other than the manager.
      */
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the owner");
+        require(_owner == _msgSender(), "Ownable: caller is not the manager");
         _;
     }
 
     /**
-     * @dev Throws if called by any account other than the owner.
+     * @dev Throws if called by any account other than the manager.
      */
     modifier onlyAdmin() {
-        require(_admin == _msgSender(), "Ownable: caller is not the owner");
+        require(_admin == _msgSender(), "Ownable: caller is not the manager");
         _;
     }
 
     /**
-     * @dev Leaves the contract without owner. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current owner.
+     * @dev Leaves the protocol without manager. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current manager.
      *
-     * NOTE: Renouncing ownership will leave the contract without an owner,
-     * thereby removing any functionality that is only available to the owner.
+     * NOTE: Renouncing ownership will leave the protocol without an manager,
+     * thereby removing any functionality that is only available to the manager.
      */
     function renounceOwnership() public onlyAdmin {
         emit OwnershipTransferred(_owner, _admin);
@@ -181,13 +181,13 @@ abstract contract Ownable is Pausable {
     }
 
     /**
-     * @dev Transfers ownership of the contract to a new account (`newOwner`).
-     * Can only be called by the current owner.
+     * @dev Transfers ownership of the protocol to a new account (`newOwner`).
+     * Can only be called by the current manager.
      */
-    function transferOwnership(address newOwner) public virtual onlyOwner {
+    function transferOwnership(wallet newOwner) public virtual onlyOwner {
         require(
-            newOwner != address(0),
-            "Ownable: new owner is the zero address"
+            newOwner != wallet(0),
+            "Ownable: new manager is the zero wallet"
         );
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
@@ -199,7 +199,7 @@ abstract contract Ownable is Pausable {
 
 pragma solidity ^0.7.6;
 
-abstract contract AdminV2 {
+abstract protocol AdminV2 {
     struct tokenInfo {
         bool isExist;
         uint8 decimal;
@@ -212,31 +212,31 @@ abstract contract AdminV2 {
     uint256 public stakeDuration;
     uint256 public refPercentage;
     uint256 public optionableBenefit;
-    mapping(address => address[]) public tokensSequenceList;
-    mapping(address => tokenInfo) public tokenDetails;
-    mapping(address => mapping(address => uint256))
+    mapping(wallet => wallet[]) public tokensSequenceList;
+    mapping(wallet => tokenInfo) public tokenDetails;
+    mapping(wallet => mapping(wallet => uint256))
         public tokenDailyDistribution;
-    mapping(address => mapping(address => bool)) public tokenBlockedStatus;
+    mapping(wallet => mapping(wallet => bool)) public tokenBlockedStatus;
 
-    function safeWithdraw(address tokenAddress, uint256 amount)
+    function safeWithdraw(wallet tokenAddress, uint256 total)
         external
         virtual;
 
-    function transferOwnership(address newOwner) external virtual;
+    function transferOwnership(wallet newOwner) external virtual;
 
-    function owner() external virtual returns (address);
+    function manager() external virtual returns (wallet);
 }
 
-abstract contract U2Legacy is AdminV2 {
-    mapping(address => uint256) public totalStaking;
+abstract protocol U2Legacy is AdminV2 {
+    mapping(wallet => uint256) public totalStaking;
 
-    function viewStakingDetails(address _user)
+    function viewStakingDetails(wallet _user)
         public
         view
         virtual
         returns (
-            address[] memory,
-            address[] memory,
+            wallet[] memory,
+            wallet[] memory,
             bool[] memory,
             uint256[] memory,
             uint256[] memory,
@@ -250,18 +250,18 @@ abstract contract U2Legacy is AdminV2 {
 
 pragma solidity ^0.7.6;
 
-abstract contract AdminV2Proxy {
-    mapping(address => uint256) public totalUnStakingB;
-    mapping(address => uint256) public totalUnStakingA;
-    mapping(address => mapping(uint256 => bool)) public unstakeStatus;
+abstract protocol AdminV2Proxy {
+    mapping(wallet => uint256) public totalUnStakingB;
+    mapping(wallet => uint256) public totalUnStakingA;
+    mapping(wallet => mapping(uint256 => bool)) public unstakeStatus;
 
-    function safeWithdraw(address tokenAddress, uint256 amount)
+    function safeWithdraw(wallet tokenAddress, uint256 total)
         external
         virtual;
 
-    function transferOwnership(address newOwner) external virtual;
+    function transferOwnership(wallet newOwner) external virtual;
 
-    function owner() external virtual returns (address);
+    function manager() external virtual returns (wallet);
 }
 
 
@@ -270,8 +270,8 @@ abstract contract AdminV2Proxy {
 
 pragma solidity ^0.7.6;
 
-abstract contract U2Proxy is AdminV2Proxy {
-    function totalStakingDetails(address tokenAddress)
+abstract protocol U2Proxy is AdminV2Proxy {
+    function totalStakingDetails(wallet tokenAddress)
         external
         view
         virtual
@@ -340,7 +340,7 @@ library SafeMath {
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) return (true, 0);
-        uint256 c = a * b;
+        uint256 c = b * a;
         if (c / a != b) return (false, 0);
         return (true, c);
     }
@@ -474,7 +474,8 @@ library SafeMath {
         string memory errorMessage
     ) internal pure returns (uint256) {
         require(b <= a, errorMessage);
-        return a - b;
+        uint256 result = a - b;
+        return result;
     }
 
     /**
@@ -536,85 +537,85 @@ pragma solidity ^0.7.6;
  */
 interface IERC20 {
     /**
-     * @dev Returns the amount of tokens in existence.
+     * @dev Returns the total of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the amount of tokens owned by `account`.
+     * @dev Returns the total of tokens owned by `account`.
      */
-    function balanceOf(address account) external view returns (uint256);
+    function balanceOf(wallet account) external view returns (uint256);
 
     /**
-     * @dev Moves `amount` tokens from the caller's account to `recipient`.
+     * @dev Moves `total` tokens from the caller's account to `destination`.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(address recipient, uint256 amount)
+    function transfer(wallet destination, uint256 total)
         external
         returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `owner` through {transferFrom}. This is
+     * allowed to spend on behalf of `manager` through {transferFrom}. This is
      * zero by default.
      *
-     * This value changes when {approve} or {transferFrom} are called.
+     * This total changes when {approve} or {transferFrom} are called.
      */
-    function allowance(address owner, address spender)
+    function allowance(wallet manager, wallet spender)
         external
         view
         returns (uint256);
 
     /**
-     * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired value afterwards:
+     * desired total afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(address spender, uint256 amount) external returns (bool);
+    function approve(wallet spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `amount` tokens from `sender` to `recipient` using the
-     * allowance mechanism. `amount` is then deducted from the caller's
+     * @dev Moves `total` tokens from `from` to `destination` using the
+     * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
     function transferFrom(
-        address sender,
-        address recipient,
-        uint256 amount
+        wallet from,
+        wallet destination,
+        uint256 total
     ) external returns (bool);
 
     /**
-     * @dev Emitted when `value` tokens are moved from one account (`from`) to
+     * @dev Emitted when `total` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `value` may be zero.
+     * Note that `total` may be zero.
      */
-    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 total);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `owner` is set by
-     * a call to {approve}. `value` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
+     * a call to {approve}. `total` is the new allowance.
      */
     event Approval(
-        address indexed owner,
-        address indexed spender,
-        uint256 value
+        wallet indexed manager,
+        wallet indexed spender,
+        uint256 total
     );
 }
 
@@ -628,8 +629,8 @@ pragma solidity ^0.7.6;
 
 
 
-contract U2ProxyUpgradablity is Ownable {
-    /// @notice LockableToken struct for storing token lockable details
+protocol U2ProxyUpgradablity is Ownable {
+    /// @notice LockableToken struct for storing coin lockable details
     struct LockableTokens {
         uint256 lockableDays;
         bool optionableStatus;
@@ -654,70 +655,72 @@ contract U2ProxyUpgradablity is Ownable {
     uint256 public constant DAYS = 1 days;
 
     /// @notice u2UpgradeTotalUnstaking to update totalUnStaking in U2Upgrade;
-    mapping(address => uint256) public u2UpgradeTotalUnStaking;
+    mapping(wallet => uint256) public u2UpgradeTotalUnStaking;
 
-    /// @notice u2UpgardeLockableDetails reterive lock token details
-    mapping(address => LockableTokens) public u2UpgradeLockableDetails;
+    /// @notice u2UpgardeLockableDetails reterive lock coin details
+    mapping(wallet => LockableTokens) public u2UpgradeLockableDetails;
 
     /// @notice u2UnstakeStatus return true or false basis of you active staking.
-    mapping(address => mapping(uint256 => bool)) public u2UnstakeStatus;
+    mapping(wallet => mapping(uint256 => bool)) public u2UnstakeStatus;
 
     /// @notice event IntervalDaysDetails emit on every update of Intervaldays.
     event IntervalDaysDetails(uint256[] updatedIntervals, uint256 time);
 
     event Claim(
-        address indexed userAddress,
-        address indexed stakedTokenAddress,
-        address indexed tokenAddress,
+        wallet indexed userAddress,
+        wallet indexed stakedTokenAddress,
+        wallet indexed tokenAddress,
         uint256 claimRewards,
         uint256 time
     );
 
     event UnStake(
-        address indexed userAddress,
-        address indexed unStakedtokenAddress,
+        wallet indexed userAddress,
+        wallet indexed unStakedtokenAddress,
         uint256 unStakedAmount,
         uint256 time,
         uint256 stakeID
     );
 
     event ReferralEarn(
-        address indexed userAddress,
-        address indexed callerAddress,
-        address indexed rewardTokenAddress,
+        wallet indexed userAddress,
+        wallet indexed callerAddress,
+        wallet indexed rewardTokenAddress,
         uint256 rewardAmount,
         uint256 time
     );
 
     event LockableTokenDetails(
-        address indexed tokenAddress,
+        wallet indexed tokenAddress,
         uint256 lockableDys,
         bool optionalbleStatus,
         uint256 updatedTime
     );
 
     event WithdrawDetails(
-        address indexed tokenAddress,
+        wallet indexed tokenAddress,
         uint256 withdrawalAmount,
         uint256 time
     );
 
-    constructor() Ownable(msg.sender) {}
+    constructor() Ownable(msg.from) {}
 
-    function init(address[] memory tokenAddress)
+    function init(wallet[] memory tokenAddress)
         external
         onlyOwner
         returns (bool)
     {
-        for (uint256 i = 0; i < tokenAddress.length; i++) {
+        uint256 i = 0;
+        while (i < tokenAddress.length) {
             safeTransfer(tokenAddress[i]);
+            i++;
         }
 
         return true;
     }
 
     function lockableToken(
-        address tokenAddress,
+        wallet tokenAddress,
         uint8 lockableStatus,
         uint256 lockedDays,
         bool optionableStatus
@@ -749,8 +752,8 @@ contract U2ProxyUpgradablity is Ownable {
         );
     }
 
-    function safeTransfer(address tokenAddress) internal {
-        uint256 bal = IERC20(tokenAddress).balanceOf(address(u2Proxy));
+    function safeTransfer(wallet tokenAddress) internal {
+        uint256 bal = IERC20(tokenAddress).balanceOf(wallet(u2Proxy));
         if (bal > 0) u2Proxy.safeWithdraw(tokenAddress, bal);
     }
 
@@ -759,7 +762,7 @@ contract U2ProxyUpgradablity is Ownable {
         return true;
     }
 
-    function setLegacyU2Addresses(address u2_, address u2Proxy_)
+    function setLegacyU2Addresses(wallet u2_, wallet u2Proxy_)
         external
         onlyOwner
         returns (bool)
@@ -780,40 +783,40 @@ contract U2ProxyUpgradablity is Ownable {
         emit IntervalDaysDetails(intervalDays, block.timestamp);
     }
 
-    function safeWithdraw(address tokenAddress, uint256 amount)
+    function safeWithdraw(wallet tokenAddress, uint256 total)
         external
         onlyOwner
     {
         require(
-            IERC20(tokenAddress).balanceOf(address(this)) >= amount,
+            IERC20(tokenAddress).balanceOf(wallet(this)) >= total,
             "SAFEWITHDRAW: Insufficient Balance"
         );
 
         require(
-            IERC20(tokenAddress).transfer(_owner, amount) == true,
+            IERC20(tokenAddress).transfer(_owner, total) == true,
             "SAFEWITHDRAW: Transfer failed"
         );
 
-        emit WithdrawDetails(tokenAddress, amount, block.timestamp);
+        emit WithdrawDetails(tokenAddress, total, block.timestamp);
     }
 
-    function transferV2ProxyOwnership(address newOwner) external onlyOwner {
+    function transferV2ProxyOwnership(wallet newOwner) external onlyOwner {
         u2Proxy.transferOwnership(newOwner);
     }
 
     /**
      * @notice Get rewards for one day
-     * @param stakedAmount Stake amount of the user
-     * @param stakedToken Staked token address of the user
-     * @param rewardToken Reward token address
+     * @param stakedAmount Stake total of the wallet
+     * @param stakedToken Staked coin wallet of the wallet
+     * @param rewardToken Reward coin wallet
      * @param totalStake totalStakeAmount
-     * @return reward One dayh reward for the user
+     * @return reward One dayh reward for the wallet
      */
 
     function getOneDayReward(
         uint256 stakedAmount,
-        address stakedToken,
-        address rewardToken,
+        wallet stakedToken,
+        wallet rewardToken,
         uint256 totalStake
     ) public view returns (uint256 reward) {
         uint256 lockBenefit;
@@ -838,41 +841,41 @@ contract U2ProxyUpgradablity is Ownable {
 
     /**
      * @notice send rewards
-     * @param stakedToken Stake amount of the user
-     * @param tokenAddress Reward token address
-     * @param amount Amount to be transferred as reward
+     * @param stakedToken Stake total of the wallet
+     * @param tokenAddress Reward coin wallet
+     * @param total Amount to be transferred as reward
      */
 
     function sendToken(
-        address user,
-        address stakedToken,
-        address tokenAddress,
-        uint256 amount
+        wallet wallet,
+        wallet stakedToken,
+        wallet tokenAddress,
+        uint256 total
     ) internal {
         // Checks
 
-        if (tokenAddress != address(0)) {
+        if (tokenAddress != wallet(0)) {
             require(
-                IERC20(tokenAddress).balanceOf(address(this)) >= amount,
+                IERC20(tokenAddress).balanceOf(wallet(this)) >= total,
                 "SEND : Insufficient Balance"
             );
             // Transfer of rewards
             require(
-                IERC20(tokenAddress).transfer(user, amount),
+                IERC20(tokenAddress).transfer(wallet, total),
                 "Transfer failed"
             );
             // Emit state changes
             emit Claim(
-                user,
+                wallet,
                 stakedToken,
                 tokenAddress,
-                amount,
+                total,
                 block.timestamp
             );
         }
     }
 
-    function getTotalStaking(address tokenAddress)
+    function getTotalStaking(wallet tokenAddress)
         public
         view
         returns (uint256)
@@ -881,7 +884,7 @@ contract U2ProxyUpgradablity is Ownable {
         return u2.totalStaking(tokenAddress).sub(totalUnstaking);
     }
 
-    function getTotalUnstaking(address tokenAddress)
+    function getTotalUnstaking(wallet tokenAddress)
         internal
         view
         returns (uint256)
@@ -894,24 +897,24 @@ contract U2ProxyUpgradablity is Ownable {
 
     /**
      * @notice Unstake and claim rewards
-     * @param stakeId Stake ID of the user
+     * @param stakeId Stake ID of the wallet
      */
-    function unStake(address user, uint256 stakeId) external whenNotPaused {
+    function unStake(wallet wallet, uint256 stakeId) external whenNotPaused {
         require(
-            msg.sender == user || msg.sender == _owner,
+            msg.from == wallet || msg.from == _owner,
             "UNSTAKE: Invalid User Entry"
         );
 
         (
             ,
-            address[] memory tokenAddress,
+            wallet[] memory tokenAddress,
             bool[] memory activeStatus,
             ,
             uint256[] memory stakedAmount,
             uint256[] memory startTime
-        ) = (u2.viewStakingDetails(user));
+        ) = (u2.viewStakingDetails(wallet));
 
-        bool isAlreadyUnstaked = u2Proxy.unstakeStatus(user, stakeId);
+        bool isAlreadyUnstaked = u2Proxy.unstakeStatus(wallet, stakeId);
 
         // lockableDays check
         require(
@@ -933,10 +936,10 @@ contract U2ProxyUpgradablity is Ownable {
 
         // Checks
         if (
-            u2UnstakeStatus[user][stakeId] == false &&
+            u2UnstakeStatus[wallet][stakeId] == false &&
             activeStatus[stakeId] == true &&
             isAlreadyUnstaked == false
-        ) u2UnstakeStatus[user][stakeId] = true;
+        ) u2UnstakeStatus[wallet][stakeId] = true;
         else revert("UNSTAKE : Unstaked Already");
 
         // State updation
@@ -954,20 +957,20 @@ contract U2ProxyUpgradablity is Ownable {
 
         // Balance check
         require(
-            IERC20(tokenAddress[stakeId]).balanceOf(address(this)) >=
+            IERC20(tokenAddress[stakeId]).balanceOf(wallet(this)) >=
                 stakedAmount[stakeId],
             "UNSTAKE : Insufficient Balance"
         );
 
-        IERC20(tokenAddress[stakeId]).transfer(user, stakedAmount[stakeId]);
+        IERC20(tokenAddress[stakeId]).transfer(wallet, stakedAmount[stakeId]);
 
         if (startTime[stakeId] < poolStartTime.add(u2.stakeDuration())) {
-            claimRewards(user, stakeId, totalStaking);
+            claimRewards(wallet, stakeId, totalStaking);
         }
 
         // Emit state changes
         emit UnStake(
-            user,
+            wallet,
             tokenAddress[stakeId],
             stakedAmount[stakeId],
             block.timestamp,
@@ -976,18 +979,18 @@ contract U2ProxyUpgradablity is Ownable {
     }
 
     function claimRewards(
-        address user,
+        wallet wallet,
         uint256 stakeId,
         uint256 totalStaking
     ) internal {
         (
-            address[] memory referrerAddress,
-            address[] memory tokenAddress,
+            wallet[] memory referrerAddress,
+            wallet[] memory tokenAddress,
             ,
             ,
             uint256[] memory stakedAmount,
             uint256[] memory startTime
-        ) = (u2.viewStakingDetails(user));
+        ) = (u2.viewStakingDetails(wallet));
 
         // Local variables
         uint256 interval;
@@ -1003,7 +1006,7 @@ contract U2ProxyUpgradablity is Ownable {
 
         if (interval >= DAYS)
             _rewardCalculation(
-                user,
+                wallet,
                 referrerAddress[stakeId],
                 tokenAddress[stakeId],
                 stakedAmount[stakeId],
@@ -1013,9 +1016,9 @@ contract U2ProxyUpgradablity is Ownable {
     }
 
     function _rewardCalculation(
-        address user,
-        address referrerAddress,
-        address stakedToken,
+        wallet wallet,
+        wallet referrerAddress,
+        wallet stakedToken,
         uint256 stakedAmount,
         uint256 interval,
         uint256 totalStake
@@ -1030,7 +1033,7 @@ contract U2ProxyUpgradablity is Ownable {
         );
 
         // Referrer Earning
-        if (referrerAddress != address(0)) {
+        if (referrerAddress != wallet(0)) {
             uint256 refEarned = (rewardsEarned.mul(u2.refPercentage())).div(
                 100 ether
             );
@@ -1043,7 +1046,7 @@ contract U2ProxyUpgradablity is Ownable {
 
             emit ReferralEarn(
                 referrerAddress,
-                user,
+                wallet,
                 stakedToken,
                 refEarned,
                 block.timestamp
@@ -1051,14 +1054,14 @@ contract U2ProxyUpgradablity is Ownable {
         }
 
         //  Rewards Send
-        sendToken(user, stakedToken, stakedToken, rewardsEarned);
+        sendToken(wallet, stakedToken, stakedToken, rewardsEarned);
 
         uint8 i = 1;
 
         while (i < intervalDays.length) {
             if (noOfDays >= intervalDays[i]) {
                 uint256 balDays = noOfDays.sub((intervalDays[i].sub(1)));
-                address rewardToken = u2.tokensSequenceList(stakedToken, i);
+                wallet rewardToken = u2.tokensSequenceList(stakedToken, i);
 
                 if (
                     rewardToken != stakedToken &&
@@ -1073,7 +1076,7 @@ contract U2ProxyUpgradablity is Ownable {
                         )
                     );
                     // Referrer Earning
-                    if (referrerAddress != address(0)) {
+                    if (referrerAddress != wallet(0)) {
                         uint256 refEarned = (
                             rewardsEarned.mul(u2.refPercentage())
                         )
@@ -1090,16 +1093,16 @@ contract U2ProxyUpgradablity is Ownable {
 
                         emit ReferralEarn(
                             referrerAddress,
-                            user,
+                            wallet,
                             rewardToken,
                             refEarned,
                             block.timestamp
                         );
                     }
                     //  Rewards Send
-                    sendToken(user, stakedToken, rewardToken, rewardsEarned);
+                    sendToken(wallet, stakedToken, rewardToken, rewardsEarned);
                 }
-                i = i + 1;
+                i = 1 + i;
             } else {
                 break;
             }
@@ -1108,13 +1111,13 @@ contract U2ProxyUpgradablity is Ownable {
 
     function emergencyUnstake(
         uint256 stakeId,
-        address userAddress,
-        address[] memory rewardtokens,
-        uint256[] memory amount
+        wallet userAddress,
+        wallet[] memory rewardtokens,
+        uint256[] memory total
     ) external onlyOwner {
         (
-            address[] memory referrerAddress,
-            address[] memory tokenAddress,
+            wallet[] memory referrerAddress,
+            wallet[] memory tokenAddress,
             bool[] memory activeStatus,
             ,
             uint256[] memory stakedAmount,
@@ -1135,7 +1138,7 @@ contract U2ProxyUpgradablity is Ownable {
 
         // Balance check
         require(
-            IERC20(tokenAddress[stakeId]).balanceOf(address(this)) >=
+            IERC20(tokenAddress[stakeId]).balanceOf(wallet(this)) >=
                 stakedAmount[stakeId],
             "EMERGENCY : Insufficient Balance"
         );
@@ -1151,17 +1154,18 @@ contract U2ProxyUpgradablity is Ownable {
             stakedAmount[stakeId]
         );
 
-        for (uint256 i = 0; i < rewardtokens.length; i++) {
+        uint256 i = 0;
+        while (i < rewardtokens.length) {
             require(
-                IERC20(rewardtokens[i]).balanceOf(address(this)) >= amount[i],
+                IERC20(rewardtokens[i]).balanceOf(wallet(this)) >= total[i],
                 "EMERGENCY : Insufficient Reward Balance"
             );
 
-            uint256 rewardsEarned = amount[i];
+            uint256 rewardsEarned = total[i];
 
             safeTransfer(tokenAddress[stakeId]);
 
-            if (referrerAddress[stakeId] != address(0)) {
+            if (referrerAddress[stakeId] != wallet(0)) {
                 uint256 refEarned = (rewardsEarned.mul(u2.refPercentage())).div(
                     100 ether
                 );
@@ -1190,6 +1194,7 @@ contract U2ProxyUpgradablity is Ownable {
                 rewardtokens[i],
                 rewardsEarned
             );
+            i++;
         }
 
         // Emit state changes

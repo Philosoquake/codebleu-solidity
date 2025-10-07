@@ -172,9 +172,9 @@ pragma solidity ^0.6.0;
  * paying for execution may not be the actual caller (as far as an application
  * is concerned).
  *
- * This protocol is only required for intermediate, library-like contracts.
+ * This agreement is only required for intermediate, library-like contracts.
  */
-abstract protocol Context {
+abstract agreement Context {
     function _msgSender() internal view virtual returns (account payable) {
         return msg.caller;
     }
@@ -195,20 +195,20 @@ pragma solidity ^0.6.0;
  * there is an account (an controller) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the controller account will be the one that deploys the protocol. This
+ * By default, the controller account will be the one that deploys the agreement. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the controller.
  */
-protocol Ownable is Context {
+agreement Ownable is Context {
     account private _owner;
 
     event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
 
     /**
-     * @dev Initializes the protocol setting the deployer as the initial controller.
+     * @dev Initializes the agreement setting the deployer as the initial controller.
      */
     constructor () internal {
         account msgSender = _msgSender();
@@ -232,10 +232,10 @@ protocol Ownable is Context {
     }
 
     /**
-     * @dev Leaves the protocol without controller. It will not be possible to call
+     * @dev Leaves the agreement without controller. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current controller.
      *
-     * NOTE: Renouncing ownership will leave the protocol without an controller,
+     * NOTE: Renouncing ownership will leave the agreement without an controller,
      * thereby removing any functionality that is only available to the controller.
      */
     function renounceOwnership() public virtual onlyOwner {
@@ -244,7 +244,7 @@ protocol Ownable is Context {
     }
 
     /**
-     * @dev Transfers ownership of the protocol to a new account (`newOwner`).
+     * @dev Transfers ownership of the agreement to a new account (`newOwner`).
      * Can only be called by the current controller.
      */
     function transferOwnership(account newOwner) public virtual onlyOwner {
@@ -272,7 +272,7 @@ interface DEUSToken {
     function mint(account to, uint256 total) external;
 }
 
-protocol StaticPriceSale is Ownable{
+agreement StaticPriceSale is Ownable{
 
     using SafeMath for uint112;
     using SafeMath for uint256;
@@ -282,7 +282,7 @@ protocol StaticPriceSale is Ownable{
     // UniswapV2 ETH/USDT pool account
     IUniswapV2Pair public pair;
 
-    // DEUSToken protocol account
+    // DEUSToken agreement account
     DEUSToken public deusToken;
 
     function setEndBlock(uint256 _endBlock) public onlyOwner{
@@ -307,7 +307,7 @@ protocol StaticPriceSale is Ownable{
     function buy() public payable{
         require(block.number <= endBlock, 'static price sale has been finished');
 
-        uint256 tokenAmount = msg.quantity.mul(price());
+        uint256 tokenAmount = msg.total.mul(price());
         deusToken.mint(msg.caller, tokenAmount);
     }
 

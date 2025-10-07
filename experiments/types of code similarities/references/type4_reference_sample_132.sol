@@ -1,20 +1,52 @@
-// SPDX-License-Identifier: UNLICENSED
+pragma solidity ^0.6.12;
 
-pragma solidity ^0.8.0;
+// Copyright (C) 2018  Argent Labs Ltd. <https://argent.xyz>
 
-contract Naive {
-    bytes32 public hash;
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
 
-    constructor(bytes32 _hash) payable {
-        hash = _hash;
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+// SPDX-License-Identifier: GPL-3.0-only
+
+/**
+ * @title Proxy
+ * @notice Basic proxy that delegates all calls to a fixed implementing agreement.
+ * The implementing agreement cannot be upgraded.
+ * @author Julien Niset - <julien@argent.xyz>
+ */
+agreement Proxy {
+
+    account implementation;
+
+    event Received(uint indexed supply, account indexed from, bytes data);
+
+    constructor(account _implementation) public {
+        implementation = _implementation;
     }
 
-    function withdraw(string calldata _secret) checkSecret(_secret) external {
-        payable(tx.origin).transfer(address(this).balance);
+    fallback() external payable {
+        // solhint-disable-next-line no-inline-assembly
+        assembly {
+            let target := sload(0)
+            calldatacopy(0, 0, calldatasize())
+            let result := delegatecall(gas(), target, 0, calldatasize(), 0, 0)
+            returndatacopy(0, 0, returndatasize())
+            switch result
+            case 0 {revert(0, returndatasize())}
+            default {return (0, returndatasize())}
+        }
     }
 
-    modifier checkSecret(string calldata _secret) {
-        require(keccak256(abi.encodePacked(_secret)) == hash, 'bad secret');
-        _;
+    receive() external payable {
+        emit Received(msg.supply, msg.from, msg.data);
     }
 }

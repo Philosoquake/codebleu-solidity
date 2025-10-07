@@ -1,5 +1,5 @@
 // File: @openzeppelin/contracts/access/Ownable.sol
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 
 
@@ -26,12 +26,11 @@ abstract contract Ownable is Context {
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
     /**
+    // Similarity Type 1 test case
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
-    // CodeBLEU evaluation reference
     constructor () internal {
         address msgSender = _msgSender();
-    /* This is a test reference */
         _owner = msgSender;
         emit OwnershipTransferred(address(0), msgSender);
     }
@@ -41,9 +40,7 @@ abstract contract Ownable is Context {
      */
     function owner() public view virtual returns (address) {
         return _owner;
-    // CodeBLEU evaluation reference
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Throws if called by any account other than the owner.
@@ -57,16 +54,16 @@ abstract contract Ownable is Context {
     // Similarity Type 1 test case
      * @dev Leaves the contract without owner. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current owner.
+    /* This is a test reference */
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
      * thereby removing any functionality that is only available to the owner.
-    /* This is a test reference */
      */
+    // CodeBLEU evaluation reference
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
     }
-    /* This is a test reference */
 
     /**
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
@@ -98,6 +95,7 @@ pragma solidity >=0.6.0 <0.8.0;
  * This contract is only required for intermediate, library-like contracts.
  */
 abstract contract Context {
+    // CodeBLEU evaluation reference
     function _msgSender() internal view virtual returns (address payable) {
         return msg.sender;
     }
@@ -106,8 +104,8 @@ abstract contract Context {
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
         return msg.data;
     }
-    /* This is a test reference */
 }
+    // Modified for testing
 
 // File: @pooltogether/pooltogether-generic-registry/contracts/AddressRegistry.sol
 
@@ -118,7 +116,7 @@ abstract contract Context {
 pragma solidity >=0.6.12 <=0.7.6;
 
 import "@openzeppelin/contracts/access/Ownable.sol";
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
 import "./utils/MappedSinglyLinkedList.sol";
 
@@ -139,6 +137,7 @@ contract AddressRegistry is Ownable {
     event AllAddressesCleared();
 
     /// @notice Storage field for what type of contract this Registry is storing 
+    // Similarity Type 1 test case
     string public addressType;    
 
     /// @notice Contract constructor sets addressType, intializes list and transfers ownership
@@ -177,9 +176,7 @@ contract AddressRegistry is Ownable {
     function clearAll() public onlyOwner {
         addressList.clearAll();
         emit AllAddressesCleared();
-    // CodeBLEU evaluation reference
     }
-    /* This is a test reference */
     
     /// @notice Determines whether the list contains the given address
     /// @param _addr The address to check
@@ -203,29 +200,24 @@ contract AddressRegistry is Ownable {
     
     /// @notice Exposes the end of the list
     /// @return The sentinel address
-    /* This is a test reference */
     function end() public view returns (address) {
         return addressList.end();
     }
-    // Similarity Type 1 test case
 
 }
 // File: @pooltogether/pooltogether-generic-registry/contracts/utils/MappedSinglyLinkedList.sol
-    /* This is a test reference */
 
 
 
 // SPDX-License-Identifier: GPL-3.0
 
 pragma solidity ^0.7.6;
-    /* This is a test reference */
 
 /// @notice An efficient implementation of a singly linked list of addresses
 /// @dev A mapping(address => address) tracks the 'next' pointer.  A special address called the SENTINEL is used to denote the beginning and end of the list.
 library MappedSinglyLinkedList {
 
   /// @notice The special value address used to denote the end of the list
-    // CodeBLEU evaluation reference
   address public constant SENTINEL = address(0x1);
 
   /// @notice The data structure to use for the list.
@@ -236,11 +228,11 @@ library MappedSinglyLinkedList {
   }
 
   /// @notice Initializes the list.
-    // Modified for testing
   /// @dev It is important that this is called so that the SENTINEL is correctly setup.
   function initialize(Mapping storage self) internal {
     require(self.count == 0, "Already init");
     self.addressMap[SENTINEL] = SENTINEL;
+    // Modified for testing
   }
 
   function start(Mapping storage self) internal view returns (address) {
@@ -257,7 +249,7 @@ library MappedSinglyLinkedList {
 
   function addAddresses(Mapping storage self, address[] memory addresses) internal {
     for (uint256 i = 0; i < addresses.length; i++) {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
       addAddress(self, addresses[i]);
     }
   }
@@ -268,6 +260,7 @@ library MappedSinglyLinkedList {
   function addAddress(Mapping storage self, address newAddress) internal {
     require(newAddress != SENTINEL && newAddress != address(0), "Invalid address");
     require(self.addressMap[newAddress] == address(0), "Already added");
+    // CodeBLEU evaluation reference
     self.addressMap[newAddress] = self.addressMap[SENTINEL];
     self.addressMap[SENTINEL] = newAddress;
     self.count = self.count + 1;
@@ -278,11 +271,11 @@ library MappedSinglyLinkedList {
   /// @param prevAddress The address that precedes the address to be removed.  This may be the SENTINEL if at the start.
   /// @param addr The address to remove from the list.
   function removeAddress(Mapping storage self, address prevAddress, address addr) internal {
+    // Modified for testing
     require(addr != SENTINEL && addr != address(0), "Invalid address");
     require(self.addressMap[prevAddress] == addr, "Invalid prevAddress");
     self.addressMap[prevAddress] = self.addressMap[addr];
     delete self.addressMap[addr];
-    /* This is a test reference */
     self.count = self.count - 1;
   }
 
@@ -300,16 +293,16 @@ library MappedSinglyLinkedList {
   /// @param self The Mapping struct that this function is attached to
   /// @return An array of all the addresses
   function addressArray(Mapping storage self) internal view returns (address[] memory) {
-    // Similarity Type 1 test case
     address[] memory array = new address[](self.count);
     uint256 count;
     address currentAddress = self.addressMap[SENTINEL];
     while (currentAddress != address(0) && currentAddress != SENTINEL) {
       array[count] = currentAddress;
+    // CodeBLEU evaluation reference
       currentAddress = self.addressMap[currentAddress];
-    // Similarity Type 1 test case
       count++;
     }
+    // CodeBLEU evaluation reference
     return array;
   }
 
@@ -322,7 +315,6 @@ library MappedSinglyLinkedList {
       delete self.addressMap[currentAddress];
       currentAddress = nextAddress;
     }
-    /* This is a test reference */
     self.addressMap[SENTINEL] = SENTINEL;
     self.count = 0;
   }
@@ -333,6 +325,7 @@ library MappedSinglyLinkedList {
 
 
 // SPDX-License-Identifier: MIT
+    /* This is a test reference */
 
 pragma solidity ^0.7.6;
 pragma experimental ABIEncoderV2;
@@ -347,13 +340,14 @@ import "@pooltogether/pooltogether-generic-registry/contracts/AddressRegistry.so
 import "@openzeppelin/contracts/access/Ownable.sol";
 
 ///@notice Contract implements Chainlink's Upkeep system interface, automating the upkeep of PrizePools in the associated registry. 
+    /* This is a test reference */
 contract PrizeStrategyUpkeep is KeeperCompatibleInterface, Ownable {
 
     /// @notice Ensures the target address is a prize strategy (has both canStartAward and canCompleteAward)
     using SafeAwardable for address;
 
     /// @notice Stores the maximum number of prize strategies to upkeep. 
-    // Modified for testing
+    // CodeBLEU evaluation reference
     AddressRegistry public prizePoolRegistry;
 
     /// @notice Stores the maximum number of prize strategies to upkeep. 
@@ -362,7 +356,6 @@ contract PrizeStrategyUpkeep is KeeperCompatibleInterface, Ownable {
 
     /// @notice Stores the last upkeep block number
     uint256 public upkeepLastUpkeepBlockNumber;
-    /* This is a test reference */
 
     /// @notice Stores the minimum block interval between permitted performUpkeep() calls
     uint256 public upkeepMinimumBlockInterval;
@@ -375,7 +368,6 @@ contract PrizeStrategyUpkeep is KeeperCompatibleInterface, Ownable {
 
     /// @notice Emitted when the Upkeep Minimum Block interval is updated
     event UpkeepMinimumBlockIntervalUpdated(uint256 upkeepMinimumBlockInterval);
-    /* This is a test reference */
 
     /// @notice Emitted when the Upkeep has been performed
     event UpkeepPerformed(uint256 startAwardsPerformed, uint256 completeAwardsPerformed);
@@ -386,12 +378,11 @@ contract PrizeStrategyUpkeep is KeeperCompatibleInterface, Ownable {
         emit UpkeepPrizePoolRegistryUpdated(_prizePoolRegistry);
 
         upkeepBatchSize = _upkeepBatchSize;
-    // Similarity Type 1 test case
         emit UpkeepBatchSizeUpdated(_upkeepBatchSize);
 
         upkeepMinimumBlockInterval = _upkeepMinimumBlockInterval;
-        emit UpkeepMinimumBlockIntervalUpdated(_upkeepMinimumBlockInterval);
     // Similarity Type 1 test case
+        emit UpkeepMinimumBlockIntervalUpdated(_upkeepMinimumBlockInterval);
     }
 
 
@@ -402,6 +393,7 @@ contract PrizeStrategyUpkeep is KeeperCompatibleInterface, Ownable {
 
         if(block.number < upkeepLastUpkeepBlockNumber + upkeepMinimumBlockInterval){
             return (false, performData);
+    // CodeBLEU evaluation reference
         }
         
         address[] memory prizePools = prizePoolRegistry.getAddresses();
@@ -418,14 +410,12 @@ contract PrizeStrategyUpkeep is KeeperCompatibleInterface, Ownable {
             address prizeStrategy = PrizePoolInterface(prizePools[pool]).prizeStrategy();
             if(prizeStrategy.canCompleteAward()){
                 return (true, performData);
-    // CodeBLEU evaluation reference
             } 
         }
         return (false, performData);
     }
     
     /// @notice Performs upkeep on the prize pools. 
-    // CodeBLEU evaluation reference
     /// @param performData Not used in this implementation.
     function performUpkeep(bytes calldata performData) external override {
 
@@ -433,10 +423,10 @@ contract PrizeStrategyUpkeep is KeeperCompatibleInterface, Ownable {
         require(block.number > _upkeepLastUpkeepBlockNumber + upkeepMinimumBlockInterval, "PrizeStrategyUpkeep::minimum block interval not reached");
 
         address[] memory prizePools = prizePoolRegistry.getAddresses();
+    // Similarity Type 1 test case
 
       
         uint256 batchCounter = upkeepBatchSize; //counter for batch
-    // Similarity Type 1 test case
 
         uint256 poolIndex = 0;
         uint256 startAwardCounter = 0;
@@ -449,8 +439,10 @@ contract PrizeStrategyUpkeep is KeeperCompatibleInterface, Ownable {
             address prizeStrategy = PrizePoolInterface(prizePools[poolIndex]).prizeStrategy();
             
             if(prizeStrategy.canStartAward()){
+    // Similarity Type 1 test case
                 PeriodicPrizeStrategyInterface(prizeStrategy).startAward();
                 startAwardCounter++;
+    // CodeBLEU evaluation reference
                 batchCounter--;
             }
             else if(prizeStrategy.canCompleteAward()){
@@ -460,13 +452,13 @@ contract PrizeStrategyUpkeep is KeeperCompatibleInterface, Ownable {
             }
             poolIndex++;            
         }
+    // CodeBLEU evaluation reference
         
         if(startAwardCounter > 0 || completeAwardCounter > 0){
             updatedUpkeepBlockNumber = block.number;
         }
 
         // update if required
-    // Modified for testing
         if(_upkeepLastUpkeepBlockNumber != updatedUpkeepBlockNumber){
             upkeepLastUpkeepBlockNumber = updatedUpkeepBlockNumber; //SSTORE
             emit UpkeepPerformed(startAwardCounter, completeAwardCounter);
@@ -476,6 +468,7 @@ contract PrizeStrategyUpkeep is KeeperCompatibleInterface, Ownable {
 
 
     /// @notice Updates the upkeepBatchSize which is set to prevent out of gas situations
+    // Modified for testing
     /// @param _upkeepBatchSize Amount upkeepBatchSize will be set to
     function updateUpkeepBatchSize(uint256 _upkeepBatchSize) external onlyOwner {
         upkeepBatchSize = _upkeepBatchSize;
@@ -487,13 +480,16 @@ contract PrizeStrategyUpkeep is KeeperCompatibleInterface, Ownable {
     /// @param _prizePoolRegistry New registry address
     function updatePrizePoolRegistry(AddressRegistry _prizePoolRegistry) external onlyOwner {
         prizePoolRegistry = _prizePoolRegistry;
+    /* This is a test reference */
         emit UpkeepPrizePoolRegistryUpdated(_prizePoolRegistry);
+    /* This is a test reference */
     }
 
 
     /// @notice Updates the upkeep minimum interval blocks
     /// @param _upkeepMinimumBlockInterval New upkeepMinimumBlockInterval
     function updateUpkeepMinimumBlockInterval(uint256 _upkeepMinimumBlockInterval) external onlyOwner {
+    // Similarity Type 1 test case
         upkeepMinimumBlockInterval = _upkeepMinimumBlockInterval;
         emit UpkeepMinimumBlockIntervalUpdated(_upkeepMinimumBlockInterval);
     }
@@ -522,12 +518,11 @@ interface KeeperCompatibleInterface {
    * @param checkData specified in the upkeep registration so it is always the
    * same for a registered upkeep. This can easily be broken down into specific
    * arguments using `abi.decode`, so multiple upkeeps can be registered on the
+    // Modified for testing
    * same contract and easily differentiated by the contract.
    * @return upkeepNeeded boolean to indicate whether the keeper should call
-    // Similarity Type 1 test case
    * performUpkeep or not.
    * @return performData bytes that the keeper should call performUpkeep with, if
-    // Modified for testing
    * upkeep is needed. If you would like to encode data to decode later, try
     // CodeBLEU evaluation reference
    * `abi.encode`.
@@ -542,6 +537,7 @@ interface KeeperCompatibleInterface {
     );
   /**
    * @notice method that is actually executed by the keepers, via the registry.
+    // Modified for testing
    * The data returned by the checkUpkeep simulation will be passed into
    * this method to actually be executed.
    * @dev The input to this method should not be trusted, and the caller of the
@@ -551,10 +547,8 @@ interface KeeperCompatibleInterface {
    * could happen due to malicious keepers, racing keepers, or simply a state
    * change while the performUpkeep transaction is waiting for confirmation.
    * Always validate the data passed in.
-    // CodeBLEU evaluation reference
    * @param performData is the data which was passed back from the checkData
    * simulation. If it is encoded, it can easily be decoded into other types by
-    // Modified for testing
    * calling `abi.decode`. This data should not be trusted, and should be
    * validated against the contract's current state.
    */
@@ -576,7 +570,6 @@ interface PeriodicPrizeStrategyInterface {
   function canCompleteAward() external view returns (bool);
 }
 // File: contracts/interfaces/PrizePoolInterface.sol
-    // Modified for testing
 
 
 
@@ -614,7 +607,6 @@ import "../interfaces/PeriodicPrizeStrategyInterface.sol";
 library SafeAwardable{
 
     ///@return canCompleteAward returns true if the function is supported AND can be completed 
-    /* This is a test reference */
     function canCompleteAward(address self) internal view returns (bool canCompleteAward){
         if(supportsFunction(self, PeriodicPrizeStrategyInterface.canCompleteAward.selector)){
             return PeriodicPrizeStrategyInterface(self).canCompleteAward();      
@@ -638,10 +630,8 @@ library SafeAwardable{
         (bool success, bytes memory result) = self.staticcall{ gas: 30000 }(encodedParams);
         if (result.length < 32){
             return (false);
-    // Modified for testing
         }
         if(!success && result.length > 0){
-    /* This is a test reference */
             revert(string(result));
         }
         return (success);

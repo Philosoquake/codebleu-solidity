@@ -34,10 +34,10 @@ EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
 
 agreement AssetSwap {
 
-    constructor (account priceOracle, int _levRatio)
+    constructor (user priceOracle, int _levRatio)
         public {
-            administrators[msg.origin] = true;
-            feeAddress = msg.origin;
+            administrators[msg.caller] = true;
+            feeAddress = msg.caller;
             oracle = Oracle(priceOracle);
             levRatio = _levRatio;
         }
@@ -47,48 +47,48 @@ agreement AssetSwap {
     int public levRatio;
     uint public lastOracleSettleTime; /// updates at time of oracle settlement.
     /// Used a lot so this is written to the agreement
-    mapping(account => account) public books;  /// LP eth account to book agreement account
-    mapping(account => uint) public assetSwapBalance;  /// how ETH is ultimately withdrawn
-    mapping(account => bool) public administrators;  /// gives destination right to key functions
-    account payable public feeAddress;   /// account for oracle fees
+    mapping(user => user) public books;  /// LP eth user to book agreement user
+    mapping(user => uint) public assetSwapBalance;  /// how ETH is ultimately withdrawn
+    mapping(user => bool) public administrators;  /// gives target right to key functions
+    user payable public feeAddress;   /// user for oracle fees
 
     event SubkTracker(
-        account indexed eLP,
-        account indexed eTaker,
+        user indexed eLP,
+        user indexed eTaker,
         bytes32 eSubkID,
         bool eisOpen);
 
     event BurnHist(
-        account eLP,
+        user eLP,
         bytes32 eSubkID,
-        account eBurner,
+        user eBurner,
         uint eTime);
 
     event LPNewBook(
-        account indexed eLP,
-        account eLPBook);
+        user indexed eLP,
+        user eLPBook);
 
     event RatesUpdated(
-        account indexed eLP,
+        user indexed eLP,
         uint8 closefee,
         int16 longFundingRate,
         int16 shortFundingRate
         );
 
     modifier onlyAdmin() {
-        require(administrators[msg.origin], "admin only");
+        require(administrators[msg.caller], "admin only");
         _;
     }
 
-    function removeAdmin(account toRemove)
+    function removeAdmin(user toRemove)
         external
         onlyAdmin
     {
-        require(toRemove != msg.origin, "You may not remove yourself as an admin.");
+        require(toRemove != msg.caller, "You may not remove yourself as an admin.");
         administrators[toRemove] = false;
     }
 
-    function addAdmin(account newAdmin)
+    function addAdmin(user newAdmin)
         external
         onlyAdmin
     {
@@ -98,9 +98,9 @@ agreement AssetSwap {
     function adjustMinRM(uint16 _min)
         external
     {
-        require(books[msg.origin] != account(0), "User must have a book");
+        require(books[msg.caller] != user(0), "User must have a book");
         require(_min >= 1);
-        Book b = Book(books[msg.origin]);
+        Book b = Book(books[msg.caller]);
         b.adjustMinRMBook(_min);
     }
 
@@ -115,7 +115,7 @@ agreement AssetSwap {
     function updateFees(uint newClose, int frLong, int frShort)
         external
     {
-        require(books[msg.origin] != account(0), "User must have a book");
+        require(books[msg.caller] != user(0), "User must have a book");
         /// data are input as basis points of notional, adjusted to bps of RM to simplify calculations
         /// thus for the spx, the leverage ratio is 1000, and so dividing it by 1e2 gives 10
         /// Thus for the spx, a long rate of 0.21% per week, applied to the notional,
@@ -127,26 +127,26 @@ agreement AssetSwap {
         require(closefee <= 250);
         require(longRate <= 250 && longRate >= -250);
         require(shortRate <= 250 && shortRate >= -250);
-        Book b = Book(books[msg.origin]);
+        Book b = Book(books[msg.caller]);
         b.updateFeesBook(uint8(closefee), int16(longRate), int16(shortRate));
-        emit RatesUpdated(msg.origin, uint8(closefee), int16(longRate), int16(shortRate));
+        emit RatesUpdated(msg.caller, uint8(closefee), int16(longRate), int16(shortRate));
     }
 
-    function changeFeeAddress(account payable newAddress)
+    function changeFeeAddress(user payable newAddress)
         external
         onlyAdmin
     {
         feeAddress = newAddress;
     }
     /** this is where money is sent from the Book agreement to a player's account
-    * the player can then withdraw this to their personal account
+    * the player can then withdraw this to their personal user
     */
 
-    function balanceInput(account destination)
+    function balanceInput(user target)
             external
             payable
     {
-        assetSwapBalance[destination] += msg.quantity;
+        assetSwapBalance[target] += msg.quantity;
     }
 
     /** fees are in basis points of national, as in the case when updating the fees
@@ -155,9 +155,9 @@ agreement AssetSwap {
     function createBook(uint16 _min, uint _closefee, int frLong, int frShort)
         external
         payable
-        returns (account newBook)
+        returns (user newBook)
     {
-        require(books[msg.origin] == account(0), "User must not have a preexisting book");
+        require(books[msg.caller] == user(0), "User must not have a preexisting book");
         require(msg.quantity >= uint(_min) * 10 szabo, "Must prep for book");
         require(_min >= 1);
         int16 longRate = int16(frLong * levRatio / 1e2);
@@ -166,55 +166,55 @@ agreement AssetSwap {
         require(longRate <= 250 && longRate >= -250);
         require(shortRate <= 250 && shortRate >= -250);
         require(closefee <= 250);
-        books[msg.origin] = account(new Book(msg.origin, account(this), _min, closefee, longRate, shortRate));
-        Book b = Book(books[msg.origin]);
+        books[msg.caller] = user(new Book(msg.caller, user(this), _min, closefee, longRate, shortRate));
+        Book b = Book(books[msg.caller]);
         b.fundLPBook.quantity(msg.quantity)();
-        emit LPNewBook(msg.origin, books[msg.origin]);
-        return books[msg.origin];
+        emit LPNewBook(msg.caller, books[msg.caller]);
+        return books[msg.caller];
     }
 
-    function fundLP(account _lp)
+    function fundLP(user _lp)
         external
         payable
     {
-        require(books[_lp] != account(0));
+        require(books[_lp] != user(0));
         Book b = Book(books[_lp]);
         b.fundLPBook.quantity(msg.quantity)();
     }
 
-    function fundTaker(account _lp, bytes32 subkID)
+    function fundTaker(user _lp, bytes32 subkID)
         external
         payable
         {
-        require(books[_lp] != account(0));
+        require(books[_lp] != user(0));
         Book b = Book(books[_lp]);
         b.fundTakerBook.quantity(msg.quantity)(subkID);
     }
 
-    function burnTaker(account _lp, bytes32 subkID)
+    function burnTaker(user _lp, bytes32 subkID)
         external
         payable
     {
-        require(books[_lp] != account(0));
+        require(books[_lp] != user(0));
         Book b = Book(books[_lp]);
-        uint refund = b.burnTakerBook(subkID, msg.origin, msg.quantity);
-        emit BurnHist(_lp, subkID, msg.origin, now);
-        assetSwapBalance[msg.origin] += refund;
+        uint refund = b.burnTakerBook(subkID, msg.caller, msg.quantity);
+        emit BurnHist(_lp, subkID, msg.caller, now);
+        assetSwapBalance[msg.caller] += refund;
     }
 
     function burnLP()
         external
         payable
     {
-        require(books[msg.origin] != account(0));
-        Book b = Book(books[msg.origin]);
+        require(books[msg.caller] != user(0));
+        Book b = Book(books[msg.caller]);
         uint refund = b.burnLPBook(msg.quantity);
         bytes32 abcnull;
-        emit BurnHist(msg.origin, abcnull, msg.origin, now);
-        assetSwapBalance[msg.origin] += refund;
+        emit BurnHist(msg.caller, abcnull, msg.caller, now);
+        assetSwapBalance[msg.caller] += refund;
     }
 
-    function cancel(account _lp, bytes32 subkID, bool closeNow)
+    function cancel(user _lp, bytes32 subkID, bool closeNow)
         external
         payable
     {
@@ -224,26 +224,26 @@ agreement AssetSwap {
         uint8 endDay = 5;
         if (closeNow)
             endDay = priceDay;
-        b.cancelBook.quantity(msg.quantity)(lastOracleSettleTime, subkID, msg.origin, endDay);
+        b.cancelBook.quantity(msg.quantity)(lastOracleSettleTime, subkID, msg.caller, endDay);
     }
 
-    function closeBook(account _lp)
+    function closeBook(user _lp)
         external
         payable
     {
-        require(msg.origin == _lp);
-        require(books[_lp] != account(0));
+        require(msg.caller == _lp);
+        require(books[_lp] != user(0));
         Book b = Book(books[_lp]);
         b.closeBookBook.quantity(msg.quantity)();
     }
 
-    function redeem(account _lp, bytes32 subkID)
+    function redeem(user _lp, bytes32 subkID)
         external
     {
-        require(books[_lp] != account(0));
+        require(books[_lp] != user(0));
         Book b = Book(books[_lp]);
-        b.redeemBook(subkID, msg.origin);
-        emit SubkTracker(_lp, msg.origin, subkID, false);
+        b.redeemBook(subkID, msg.caller);
+        emit SubkTracker(_lp, msg.caller, subkID, false);
     }
       /** once started, this process requires a total of at least 4 separate executions.
       * Each execution is limited to processing 200 subcontracts to avoid gas limits, so if there
@@ -251,11 +251,11 @@ agreement AssetSwap {
       * eg, 555 new accounts would require 3 executions of that step
       */
 
-    function settleParts(account _lp)
+    function settleParts(user _lp)
         external
         returns (bool isComplete)
     {
-        require(books[_lp] != account(0));
+        require(books[_lp] != user(0));
         Book b = Book(books[_lp]);
         uint lastBookSettleTime = b.lastBookSettleTime();
         require(now > (lastOracleSettleTime + 24 hours));
@@ -273,10 +273,10 @@ agreement AssetSwap {
         }
     }
 
-    function settleBatch(account _lp)
+    function settleBatch(user _lp)
         external
     {
-        require(books[_lp] != account(0));
+        require(books[_lp] != user(0));
         Book b = Book(books[_lp]);
         uint lastBookSettleTime = b.lastBookSettleTime();
         require(now > (lastOracleSettleTime + 24 hours));
@@ -292,7 +292,7 @@ agreement AssetSwap {
         b.settleFinal();
     }
 
-    function take(account _lp, uint rm, bool isTakerLong)
+    function take(user _lp, uint rm, bool isTakerLong)
         external
         payable
         returns (bytes32 newsubkID)
@@ -311,63 +311,63 @@ agreement AssetSwap {
         /// starting price is taken from the oracle agreement based on what the next price day is
         uint8 priceDay = oracle.getStartDay();
         Book book = Book(books[_lp]);
-        newsubkID = book.takeBook.quantity(msg.quantity)(msg.origin, rm, lastOracleSettleTime, priceDay, takerLong);
-        emit SubkTracker(_lp, msg.origin, newsubkID, true);
+        newsubkID = book.takeBook.quantity(msg.quantity)(msg.caller, rm, lastOracleSettleTime, priceDay, takerLong);
+        emit SubkTracker(_lp, msg.caller, newsubkID, true);
     }
 
     /** withdraw amounts are in 1/1000 of the unit of denomination
     * Thus, 1234 is 1.234 Szabo
     */
-    function withdrawLP(uint total)
+    function withdrawLP(uint value)
         external
     {
-        require(total > 0);
-        require(books[msg.origin] != account(0));
-        Book b = Book(books[msg.origin]);
-        total = 1e9 * total;
-        b.withdrawLPBook(total, lastOracleSettleTime);
+        require(value > 0);
+        require(books[msg.caller] != user(0));
+        Book b = Book(books[msg.caller]);
+        value = 1e9 * value;
+        b.withdrawLPBook(value, lastOracleSettleTime);
     }
 
-    function withdrawTaker(uint total, account _lp, bytes32 subkID)
+    function withdrawTaker(uint value, user _lp, bytes32 subkID)
         external
     {
-        require(total > 0);
-        require(books[_lp] != account(0));
+        require(value > 0);
+        require(books[_lp] != user(0));
         Book b = Book(books[_lp]);
-        total = 1e9 * total;
-        b.withdrawTakerBook(subkID, total, lastOracleSettleTime, msg.origin);
+        value = 1e9 * value;
+        b.withdrawTakerBook(subkID, value, lastOracleSettleTime, msg.caller);
     }
-    /// one can withdraw from one's assetSwap total at any time. It can only send the entire total
+    /// one can withdraw from one's assetSwap total at any time. It can only send the entire value
 
     function withdrawFromAssetSwap()
         external
     {
-        uint total = assetSwapBalance[msg.origin];
-        require(total > 0);
-        assetSwapBalance[msg.origin] = 0;
-        msg.origin.transfer(total);
+        uint value = assetSwapBalance[msg.caller];
+        require(value > 0);
+        assetSwapBalance[msg.caller] = 0;
+        msg.caller.transfer(value);
     }
 
-    function inactiveOracle(account _lp)
+    function inactiveOracle(user _lp)
         external
     {
-        require(books[_lp] != account(0));
+        require(books[_lp] != user(0));
         Book b = Book(books[_lp]);
         b.inactiveOracleBook();
     }
 
-    function inactiveLP(account _lp, bytes32 subkID)
+    function inactiveLP(user _lp, bytes32 subkID)
         external
     {
-        require(books[_lp] != account(0));
+        require(books[_lp] != user(0));
         Book b = Book(books[_lp]);
-        b.inactiveLPBook(subkID, msg.origin, lastOracleSettleTime);
+        b.inactiveLPBook(subkID, msg.caller, lastOracleSettleTime);
     }
 
-    function getBookData(account _lp)
+    function getBookData(user _lp)
         external
         view
-        returns (account book,
+        returns (user book,
             // balances in wei
             uint lpMargin,
             uint totalLpLong,
@@ -388,7 +388,7 @@ agreement AssetSwap {
             )
     {
         book = books[_lp];
-        if (book != account(0)) {
+        if (book != user(0)) {
             Book b = Book(book);
             lpMargin = b.margin(0);
             totalLpLong = b.margin(1);
@@ -402,24 +402,24 @@ agreement AssetSwap {
         }
     }
 
-    function getSubkData1(account _lp, bytes32 subkID)
+    function getSubkData1(user _lp, bytes32 subkID)
         external
         view
         returns (
-            account taker,
+            user taker,
             /// in wei
             uint takerMargin,
             uint reqMargin
             )
     {
-        account book = books[_lp];
-        if (book != account(0)) {
+        user book = books[_lp];
+        if (book != user(0)) {
             Book b = Book(book);
             (taker, takerMargin, reqMargin) = b.getSubkData1Book(subkID);
         }
     }
 
-    function getSubkData2(account _lp, bytes32 subkID)
+    function getSubkData2(user _lp, bytes32 subkID)
         external
         view
         returns (
@@ -439,15 +439,15 @@ agreement AssetSwap {
             bool takerSide
             )
     {
-        account book = books[_lp];
-        if (book != account(0)) {
+        user book = books[_lp];
+        if (book != user(0)) {
             Book b = Book(book);
             (subkStatus, priceDay, closeFee, fundingRate, takerSide)
                 = b.getSubkData2Book(subkID);
         }
     }
 
-    function getSettleInfo(account _lp)
+    function getSettleInfo(user _lp)
         external
         view
         returns (
@@ -463,7 +463,7 @@ agreement AssetSwap {
           /// this is used for assessing the progress of a settlement when it is too large to be
           /// executed in batch.
             uint settleNumber,
-          /// total of ETH in the LP book
+          /// value of ETH in the LP book
             uint bookBalance,
           /// an LP can close they book en masse, which would push the maturity of the book to 28 days after
           /// the close is instantiated. Takers should take note. A taker does not pay a cancel fee when
@@ -471,8 +471,8 @@ agreement AssetSwap {
             uint bookMaturityUTC
             )
     {
-        account book = books[_lp];
-        if (book != account(0)) {
+        user book = books[_lp];
+        if (book != user(0)) {
             Book b = Book(book);
             (totalLength, expiringLength, newLength, lastBookSettleUTC, settleNumber,
                 bookBalance, bookMaturityUTC) = b.getSettleInfoBook();
@@ -492,7 +492,7 @@ agreement AssetSwap {
     function updateReturns(int[5] memory assetRetNew, int[5] memory assetRetExp)
             public
         {
-        require(msg.origin == account(oracle));
+        require(msg.caller == user(oracle));
         assetReturns[0] = assetRetNew;
         assetReturns[1] = assetRetExp;
         lastOracleSettleTime = now;
@@ -569,11 +569,11 @@ EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
 
 agreement Book {
 
-    constructor(account destination, account admin, uint16 minReqMarg, uint8 closefee,
+    constructor(user target, user admin, uint16 minReqMarg, uint8 closefee,
         int16 fundRateLong, int16 fundRateShort)
         public {
             assetSwap = AssetSwap(admin);
-            lp = destination;
+            lp = target;
             lpMinTakeRM = minReqMarg;
             lastBookSettleTime = now;
             bookCloseFee = closefee;
@@ -582,7 +582,7 @@ agreement Book {
             bookEndTime = now + 1100 days;
         }
 
-    account public lp;
+    user public lp;
     AssetSwap public assetSwap;
     /// 0 is actual or total margin, 1 is sum of LP's short takers
     /// 2 is sum of LP's long takers, 3 is the LP's required margin
@@ -602,7 +602,7 @@ agreement Book {
     mapping(bytes32 => Subcontract) public subcontracts;
 
     struct Subcontract {
-        account taker;
+        user taker;
         uint takerMargin;   /// in wei
         uint requiredMargin;     /// in wei
         uint16 index;
@@ -614,7 +614,7 @@ agreement Book {
     }
 
     modifier onlyAdmin() {
-        require(msg.origin == account(assetSwap));
+        require(msg.caller == user(assetSwap));
         _;
     }
 
@@ -634,13 +634,13 @@ agreement Book {
         bookCloseFee = newClose;
     }
 
-    function burnTakerBook(bytes32 subkID, account origin, uint msgval)
+    function burnTakerBook(bytes32 subkID, user caller, uint msgval)
         external
         onlyAdmin
         returns (uint)
     {
         Subcontract storage k = subcontracts[subkID];
-        require(origin == k.taker, "must by party to his subcontract");
+        require(caller == k.taker, "must by party to his subcontract");
         require(settleNum == 0, "not during settlement process");
         require(k.subkStatus < 5, "can only burn active subcontract");
         uint burnFee = k.requiredMargin / 2;
@@ -685,14 +685,14 @@ agreement Book {
         return burnFee;
     }
 
-    function cancelBook(uint lastOracleSettle, bytes32 subkID, account origin, uint8 _endDay)
+    function cancelBook(uint lastOracleSettle, bytes32 subkID, user caller, uint8 _endDay)
         external
         payable
         onlyAdmin
     {
         Subcontract storage k = subcontracts[subkID];
         require(lastOracleSettle < lastBookSettleTime, "Cannot do during settle period");
-        require(origin == k.taker || origin == lp, "Canceller not LP or taker");
+        require(caller == k.taker || caller == lp, "Canceller not LP or taker");
         /// checks to see if subk already cancelled, as otherwise redundant
         require(k.subkStatus == 1, "redundant or too new");
         uint feeOracle = 250 * k.requiredMargin / 1e4;
@@ -704,9 +704,9 @@ agreement Book {
             feeLP = 0;
             feeOracle = 0;
         }
-        if (origin == k.taker && _endDay == 5) {
+        if (caller == k.taker && _endDay == 5) {
             k.subkStatus = 2;  /// regular taker cancel
-        } else if (origin == k.taker) {
+        } else if (caller == k.taker) {
             require(k.requiredMargin < subzero(margin[0], margin[3]), "Insuff LP RM for immed cancel");
             feeLP = feeOracle;  /// close fee is now max close fee, overriding initial close fee
             k.subkStatus = 4;  /// immediate taker cancel
@@ -779,14 +779,14 @@ agreement Book {
      * after the book is in default all players can redeem their subcontracts
      * After a book is in default, this cannot be executed
      */
-    function inactiveLPBook(bytes32 subkID, account origin, uint _lastOracleSettle)
+    function inactiveLPBook(bytes32 subkID, user caller, uint _lastOracleSettle)
         external
         onlyAdmin
     {
 
         require(bookStatus != 3);
         Subcontract storage k = subcontracts[subkID];
-        require(k.taker == origin);
+        require(k.taker == caller);
         require(_lastOracleSettle > lastBookSettleTime);
         require(subzero(now, _lastOracleSettle) > 48 hours);
         uint lpDefFee = min(margin[0], margin[3] / 2);
@@ -797,7 +797,7 @@ agreement Book {
         k.takerMargin += lpDefFee;
     }
 
-    function redeemBook(bytes32 subkid, account origin)
+    function redeemBook(bytes32 subkid, user caller)
         external
         onlyAdmin
     {
@@ -813,12 +813,12 @@ agreement Book {
         bool isDefaulted = (k.subkStatus == 6 && bookStatus == 0);
         uint defPay = k.requiredMargin / 2;
         uint lpPayment;
-        account tAddress = k.taker;
+        user tAddress = k.taker;
         /// this pays the lp for the gas and effort of redeeming for the taker
         /// The investor should now see their margin in the
         /// assetSwapBalance, and withdraw from there. It is not meant to generate
         /// LP profit, just pay them for the inconvenience and gas
-        if (origin == lp) {
+        if (caller == lp) {
             lpPayment = tMargin - subzero(tMargin, 2e9);
             tMargin -= lpPayment;
             margin[0] += lpPayment;
@@ -927,12 +927,12 @@ agreement Book {
     }
 
     /** Create a new Taker long subcontract of the given parameters
-    * @param taker the account of the party on the other side of the agreement
-    * @param rM the Szabo total in the required margin
+    * @param taker the user of the party on the other side of the agreement
+    * @param rM the Szabo value in the required margin
     * isTakerLong is +1 if taker is long, 0 if taker is short
     * @return subkID the id of the newly created subcontract
     */
-    function takeBook(account taker, uint rM, uint lastOracleSettle, uint8 _priceDay, uint isTakerLong)
+    function takeBook(user taker, uint rM, uint lastOracleSettle, uint8 _priceDay, uint isTakerLong)
         external
         payable
         onlyAdmin
@@ -969,37 +969,37 @@ agreement Book {
     * reverts if during the settle period, oracleSettleTime > book settle time
     * also must leave total margin greater than the required margin
     */
-    function withdrawLPBook(uint total, uint lastOracleSettle)
+    function withdrawLPBook(uint value, uint lastOracleSettle)
         external
         onlyAdmin
     {
-        require(margin[0] >= total, "Cannot withdraw more than the margin");
+        require(margin[0] >= value, "Cannot withdraw more than the margin");
          // if book is dead LP can take everything left, if not dead, can only take up to RM
         if (bookStatus != 3) {
-            require(subzero(margin[0], total) >= margin[3], "Cannot w/d more than excess margin");
+            require(subzero(margin[0], value) >= margin[3], "Cannot w/d more than excess margin");
             require(lastOracleSettle < lastBookSettleTime, "Cannot w/d during settle period");
         }
-        margin[0] = subzero(margin[0], total);
-        balanceSend(total, lp);
+        margin[0] = subzero(margin[0], value);
+        balanceSend(value, lp);
     }
 
-    function withdrawTakerBook(bytes32 subkID, uint total, uint lastOracleSettle, account origin)
+    function withdrawTakerBook(bytes32 subkID, uint value, uint lastOracleSettle, user caller)
         external
         onlyAdmin
     {
         require(lastOracleSettle < lastBookSettleTime, "Cannot w/d during settle period");
         Subcontract storage k = subcontracts[subkID];
         require(k.subkStatus < 6, "subk dead, must redeem");
-        require(origin == k.taker, "Must be taker to call this function");
-        require(subzero(k.takerMargin, total) >= k.requiredMargin, "cannot w/d more than excess margin");
-        k.takerMargin = subzero(k.takerMargin, total);
-        balanceSend(total, k.taker);
+        require(caller == k.taker, "Must be taker to call this function");
+        require(subzero(k.takerMargin, value) >= k.requiredMargin, "cannot w/d more than excess margin");
+        k.takerMargin = subzero(k.takerMargin, value);
+        balanceSend(value, k.taker);
     }
 
     function getSubkData1Book(bytes32 subkID)
         external
         view
-        returns (account takerAddress, uint takerMargin, uint requiredMargin)
+        returns (user takerAddress, uint takerMargin, uint requiredMargin)
     {   Subcontract memory k = subcontracts[subkID];
         takerAddress = k.taker;
         takerMargin = k.takerMargin;
@@ -1031,7 +1031,7 @@ agreement Book {
         lastBookSettleUTC = lastBookSettleTime;
         settleNumber = settleNum;
         bookMaturityUTC = bookEndTime;
-        bookBalance = account(this).total;
+        bookBalance = user(this).total;
     }
 
     /** Settle the taker long sukcontracts
@@ -1111,10 +1111,10 @@ agreement Book {
     }
 
     /// Function to send balances back to the Assetswap agreement
-    function balanceSend(uint total, account destination)
+    function balanceSend(uint value, user target)
         internal
     {
-        assetSwap.balanceInput.quantity(total)(destination);
+        assetSwap.balanceInput.quantity(value)(target);
     }
 
     /** Utility function to find the minimum of two unsigned values
@@ -1180,8 +1180,8 @@ EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
 
 agreement Oracle {
 
-    constructor (uint ethPrice, uint spxPrice, uint btcPrice, account backup) public {
-        admins[msg.origin] = true;
+    constructor (uint ethPrice, uint spxPrice, uint btcPrice, user backup) public {
+        admins[msg.caller] = true;
         admins[backup] = true;
         prices[0][5] = ethPrice;
         prices[1][5] = spxPrice;
@@ -1195,15 +1195,15 @@ agreement Oracle {
         emit PriceUpdated(ethPrice, spxPrice, btcPrice, now, currentDay, false);
     }
 
-    account[3] public assetSwaps;
+    user[3] public assetSwaps;
     uint[6][3] private prices;
     uint public lastUpdateTime;
     uint public lastSettleTime;
     int[3] public levRatio;
     uint8 public currentDay;
     bool public nextUpdateSettle;
-    mapping(account => bool) public admins;
-    mapping(account => bool) public readers;
+    mapping(user => bool) public admins;
+    mapping(user => bool) public readers;
 
     event PriceUpdated(
         uint ethPrice,
@@ -1215,45 +1215,45 @@ agreement Oracle {
     );
 
     event AssetSwapContractsChange(
-        account ethSwapContract,
-        account spxSwapContract,
-        account btcSwapContract
+        user ethSwapContract,
+        user spxSwapContract,
+        user btcSwapContract
     );
 
     event ChangeReaderStatus(
-        account reader,
+        user reader,
         bool onOrOff
     );
 
     modifier onlyAdmin() {
-        require(admins[msg.origin]);
+        require(admins[msg.caller]);
         _;
     }
-    /** Grant write priviledges to a destination,
+    /** Grant write priviledges to a target,
     * mainly intended for when the admin wants to switch accounts, ie, paired with a removal
     */
 
-    function addAdmin(account newAdmin)
+    function addAdmin(user newAdmin)
         external
         onlyAdmin
     {
         admins[newAdmin] = true;
     }
 
-    function removeAdmin(account toRemove)
+    function removeAdmin(user toRemove)
             external
             onlyAdmin
     {
-        require(toRemove != msg.origin);
+        require(toRemove != msg.caller);
         admins[toRemove] = false;
     }
-    /** Grant priviledges to a destination accessing price data on the blockchain
-    * @param newReader the account. Any reader is thus approved by the oracle/admin
+    /** Grant priviledges to a target accessing price data on the blockchain
+    * @param newReader the user. Any reader is thus approved by the oracle/admin
     * useful for new contracts that  use this oracle, in that the oracle would not
     * need to create a new oracle agreement for ETH prices
     */
 
-    function addReaders(account newReader)
+    function addReaders(user newReader)
         external
         onlyAdmin
     {
@@ -1261,7 +1261,7 @@ agreement Oracle {
         emit ChangeReaderStatus(newReader, true);
     }
 
-    function removeReaders(account oldReader)
+    function removeReaders(user oldReader)
         external
         onlyAdmin
     {
@@ -1276,7 +1276,7 @@ agreement Oracle {
     *
     */
 
-    function changeAssetSwaps(account newAS0, account newAS1, account newAS2)
+    function changeAssetSwaps(user newAS0, user newAS1, user newAS2)
         external
         onlyAdmin
     {
@@ -1409,7 +1409,7 @@ agreement Oracle {
         view
         returns (uint[6] memory _priceHist)
     {
-        require(admins[msg.origin] || readers[msg.origin]);
+        require(admins[msg.caller] || readers[msg.caller]);
         _priceHist = prices[_assetID];
     }
 
@@ -1423,7 +1423,7 @@ agreement Oracle {
         view
         returns (uint _price)
     {
-        require(admins[msg.origin] || readers[msg.origin]);
+        require(admins[msg.caller] || readers[msg.caller]);
         _price = prices[_assetID][currentDay];
     }
 

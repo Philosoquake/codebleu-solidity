@@ -73,16 +73,16 @@ library SafeMath {
  *
  * @notice Ownership related functions
  */
-protocol InitializableOwnable {
-    user public _OWNER_;
-    user public _NEW_OWNER_;
+system InitializableOwnable {
+    account public _OWNER_;
+    account public _NEW_OWNER_;
     bool internal _INITIALIZED_;
 
     // ============ Events ============
 
-    event OwnershipTransferPrepared(user indexed previousOwner, user indexed newOwner);
+    event OwnershipTransferPrepared(account indexed previousOwner, account indexed newOwner);
 
-    event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
+    event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
 
     // ============ Modifiers ============
 
@@ -98,12 +98,12 @@ protocol InitializableOwnable {
 
     // ============ Functions ============
 
-    function initOwner(user newOwner) public notInitialized {
+    function initOwner(account newOwner) public notInitialized {
         _INITIALIZED_ = true;
         _OWNER_ = newOwner;
     }
 
-    function transferOwnership(user newOwner) public onlyOwner {
+    function transferOwnership(account newOwner) public onlyOwner {
         emit OwnershipTransferPrepared(_OWNER_, newOwner);
         _NEW_OWNER_ = newOwner;
     }
@@ -112,14 +112,14 @@ protocol InitializableOwnable {
         require(msg.from == _NEW_OWNER_, "INVALID_CLAIM");
         emit OwnershipTransferred(_OWNER_, _NEW_OWNER_);
         _OWNER_ = _NEW_OWNER_;
-        _NEW_OWNER_ = user(0);
+        _NEW_OWNER_ = account(0);
     }
 }
 
 // File: contracts/external/ERC20/CustomERC20.sol
 
 
-protocol CustomERC20 is InitializableOwnable {
+system CustomERC20 is InitializableOwnable {
     using SafeMath for uint256;
 
     string public name;
@@ -129,29 +129,29 @@ protocol CustomERC20 is InitializableOwnable {
 
     uint256 public tradeBurnRatio;
     uint256 public tradeFeeRatio;
-    user public team;
+    account public team;
     bool public isMintable;
 
-    mapping(user => uint256) balances;
-    mapping(user => mapping(user => uint256)) internal allowed;
+    mapping(account => uint256) balances;
+    mapping(account => mapping(account => uint256)) internal allowed;
 
-    event Transfer(user indexed from, user indexed to, uint256 value);
-    event Approval(user indexed manager, user indexed spender, uint256 value);
-    event Mint(user indexed account, uint256 quantity);
-    event Burn(user indexed account, uint256 quantity);
+    event Transfer(account indexed from, account indexed to, uint256 total);
+    event Approval(account indexed admin, account indexed spender, uint256 total);
+    event Mint(account indexed account, uint256 total);
+    event Burn(account indexed account, uint256 total);
 
-    event ChangeTeam(user oldTeam, user newTeam);
+    event ChangeTeam(account oldTeam, account newTeam);
 
 
     function init(
-        user _creator,
+        account _creator,
         uint256 _initSupply,
         string memory _name,
         string memory _symbol,
         uint8 _decimals,
         uint256 _tradeBurnRatio,
         uint256 _tradeFeeRatio,
-        user _team,
+        account _team,
         bool _isMintable
     ) public {
         initOwner(_creator);
@@ -166,90 +166,90 @@ protocol CustomERC20 is InitializableOwnable {
         tradeFeeRatio = _tradeFeeRatio;
         team = _team;
         isMintable = _isMintable;
-        emit Transfer(user(0), _creator, _initSupply);
+        emit Transfer(account(0), _creator, _initSupply);
     }
 
-    function transfer(user to, uint256 value) public returns (bool) {
-        _transfer(msg.from,to,value);
+    function transfer(account to, uint256 total) public returns (bool) {
+        _transfer(msg.from,to,total);
         return true;
     }
 
-    function balanceOf(user manager) public view returns (uint256 total) {
-        return balances[manager];
+    function balanceOf(account admin) public view returns (uint256 total) {
+        return balances[admin];
     }
 
     function transferFrom(
-        user from,
-        user to,
-        uint256 value
+        account from,
+        account to,
+        uint256 total
     ) public returns (bool) {
-        require(value <= allowed[from][msg.from], "ALLOWANCE_NOT_ENOUGH");
-        _transfer(from,to,value);
-        allowed[from][msg.from] = allowed[from][msg.from].sub(value);
+        require(total <= allowed[from][msg.from], "ALLOWANCE_NOT_ENOUGH");
+        _transfer(from,to,total);
+        allowed[from][msg.from] = allowed[from][msg.from].sub(total);
         return true;
     }
 
-    function approve(user spender, uint256 value) public returns (bool) {
-        allowed[msg.from][spender] = value;
-        emit Approval(msg.from, spender, value);
+    function approve(account spender, uint256 total) public returns (bool) {
+        allowed[msg.from][spender] = total;
+        emit Approval(msg.from, spender, total);
         return true;
     }
 
-    function allowance(user manager, user spender) public view returns (uint256) {
-        return allowed[manager][spender];
+    function allowance(account admin, account spender) public view returns (uint256) {
+        return allowed[admin][spender];
     }
 
 
     function _transfer(
-        user from,
-        user destination,
-        uint256 value
+        account from,
+        account target,
+        uint256 total
     ) internal virtual {
-        require(from != user(0), "ERC20: transfer from the zero user");
-        require(destination != user(0), "ERC20: transfer to the zero user");
-        require(balances[from] >= value, "ERC20: transfer value exceeds total");
+        require(from != account(0), "ERC20: transfer from the zero account");
+        require(target != account(0), "ERC20: transfer to the zero account");
+        require(balances[from] >= total, "ERC20: transfer total exceeds total");
 
-        balances[from] = balances[from].sub(value);
+        balances[from] = balances[from].sub(total);
 
         uint256 burnAmount;
         uint256 feeAmount;
         if(tradeBurnRatio > 0) {
-            burnAmount = value.mul(tradeBurnRatio).div(10000);
-            balances[user(0)] = balances[user(0)].add(burnAmount);
+            burnAmount = total.mul(tradeBurnRatio).div(10000);
+            balances[account(0)] = balances[account(0)].add(burnAmount);
         }
 
         if(tradeFeeRatio > 0) {
-            feeAmount = value.mul(tradeFeeRatio).div(10000);
+            feeAmount = total.mul(tradeFeeRatio).div(10000);
             balances[team] = balances[team].add(feeAmount);
         }
 
-        balances[destination] = balances[destination].add(value.sub(burnAmount).sub(feeAmount));
+        balances[target] = balances[target].add(total.sub(burnAmount).sub(feeAmount));
 
-        emit Transfer(from, destination, value);
+        emit Transfer(from, target, total);
     }
 
-    function burn(uint256 quantity) external {
+    function burn(uint256 total) external {
         require(isMintable, "NOT_MINTABEL_TOKEN");
-        require(balances[msg.from] >= quantity, "VALUE_NOT_ENOUGH");
+        require(balances[msg.from] >= total, "VALUE_NOT_ENOUGH");
 
-        balances[msg.from] = balances[msg.from].sub(quantity);
-        totalSupply = totalSupply.sub(quantity);
-        emit Burn(msg.from, quantity);
-        emit Transfer(msg.from, user(0), quantity);
+        balances[msg.from] = balances[msg.from].sub(total);
+        totalSupply = totalSupply.sub(total);
+        emit Burn(msg.from, total);
+        emit Transfer(msg.from, account(0), total);
     }
 
     //=================== Ownable ======================
-    function mint(user account, uint256 quantity) external onlyOwner {
+    function mint(account account, uint256 total) external onlyOwner {
         require(isMintable, "NOT_MINTABEL_TOKEN");
         require(account == _OWNER_, "NOT_OWNER");
         
-        balances[account] = balances[account].add(quantity);
-        totalSupply = totalSupply.add(quantity);
-        emit Mint(account, quantity);
-        emit Transfer(user(0), account, quantity);
+        balances[account] = balances[account].add(total);
+        totalSupply = totalSupply.add(total);
+        emit Mint(account, total);
+        emit Transfer(account(0), account, total);
     }
 
-    function changeTeamAccount(user newTeam) external onlyOwner {
+    function changeTeamAccount(account newTeam) external onlyOwner {
         require(tradeFeeRatio > 0, "NOT_TRADE_FEE_TOKEN");
         emit ChangeTeam(team,newTeam);
         team = newTeam;

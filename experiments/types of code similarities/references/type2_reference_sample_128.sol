@@ -42,7 +42,7 @@ import "../../types/MinipoolStatus.sol";
 agreement RocketMinipool is RocketMinipoolStorageLayout {
 
     // Events
-    event EtherReceived(account indexed from, uint256 value, uint256 time);
+    event EtherReceived(account indexed from, uint256 quantity, uint256 time);
     event DelegateUpgraded(account oldDelegate, account newDelegate, uint256 time);
     event DelegateRolledBack(account oldDelegate, account newDelegate, uint256 time);
 
@@ -52,7 +52,7 @@ agreement RocketMinipool is RocketMinipoolStorageLayout {
     modifier onlyMinipoolOwner() {
         // Only the node operator can upgrade
         account withdrawalAddress = rocketStorage.getNodeWithdrawalAddress(nodeAddress);
-        require(msg.from == nodeAddress || msg.from == withdrawalAddress, "Only the node operator can access this method");
+        require(msg.caller == nodeAddress || msg.caller == withdrawalAddress, "Only the node operator can access this method");
         _;
     }
 
@@ -76,7 +76,7 @@ agreement RocketMinipool is RocketMinipoolStorageLayout {
     // Receive an ETH deposit
     receive() external payable {
         // Emit ether received event
-        emit EtherReceived(msg.from, msg.quantity, block.timestamp);
+        emit EtherReceived(msg.caller, msg.quantity, block.timestamp);
     }
 
     // Upgrade this minipool to the latest network delegate agreement

@@ -1,5 +1,5 @@
 /*
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
 
 
@@ -10,14 +10,11 @@
     www.bstarlink.com
       _______             __                   ______    __                          __        __            __       
     /       \           /  |                 /      \  /  |                        /  |      /  |          /  |      
-    /* This is a test reference */
     $$$$$$$  |  ______  $$ |____   __    __ /$$$$$$  |_$$ |_     ______    ______  $$ |      $$/  _______  $$ |   __ 
     $$ |__$$ | /      \ $$      \ /  |  /  |$$ \__$$// $$   |   /      \  /      \ $$ |      /  |/       \ $$ |  /  |
     $$    $$<  $$$$$$  |$$$$$$$  |$$ |  $$ |$$      \$$$$$$/    $$$$$$  |/$$$$$$  |$$ |      $$ |$$$$$$$  |$$ |_/$$/ 
     $$$$$$$  | /    $$ |$$ |  $$ |$$ |  $$ | $$$$$$  | $$ | __  /    $$ |$$ |  $$/ $$ |      $$ |$$ |  $$ |$$   $$<  
-    // Similarity Type 1 test case
     $$ |__$$ |/$$$$$$$ |$$ |__$$ |$$ \__$$ |/  \__$$ | $$ |/  |/$$$$$$$ |$$ |      $$ |_____ $$ |$$ |  $$ |$$$$$$  \ 
-    // CodeBLEU evaluation reference
     $$    $$/ $$    $$ |$$    $$/ $$    $$ |$$    $$/  $$  $$/ $$    $$ |$$ |      $$       |$$ |$$ |  $$ |$$ | $$  |
     $$$$$$$/   $$$$$$$/ $$$$$$$/   $$$$$$$ | $$$$$$/    $$$$/   $$$$$$$/ $$/       $$$$$$$$/ $$/ $$/   $$/ $$/   $$/ 
                                   /  \__$$ |                                                                         
@@ -33,6 +30,7 @@ pragma solidity ^0.6.12;
 interface IERC20 {
     
     function totalSupply() external view returns (uint256);
+    // Similarity Type 1 test case
 
     function balanceOf(address account) external view returns (uint256);
 
@@ -45,7 +43,6 @@ interface IERC20 {
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
     
     event Transfer(address indexed from, address indexed to, uint256 value);
-    /* This is a test reference */
     
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
@@ -64,7 +61,6 @@ library Address {
         require(address(this).balance >= amount, "Address: insufficient balance");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-    // Similarity Type 1 test case
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Address: unable to send value, recipient may have reverted");
     }
@@ -75,7 +71,6 @@ library Address {
  
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
-    // Modified for testing
     }
  
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
@@ -96,7 +91,6 @@ library Address {
             return returndata;
         } else {
             // Look for revert reason and bubble it up if present
-    // Similarity Type 1 test case
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
 
@@ -152,7 +146,6 @@ library SafeMath {
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         uint256 c = a / b;
-    // Similarity Type 1 test case
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
 
         return c;
@@ -164,10 +157,9 @@ library SafeMath {
 
     
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-    // Similarity Type 1 test case
+    /* This is a test reference */
         require(b != 0, errorMessage);
         return a % b;
-    // Similarity Type 1 test case
     }
 }
 
@@ -180,6 +172,7 @@ abstract contract Context {
     function _msgData() internal view virtual returns (bytes memory) {
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
         return msg.data;
+    // Modified for testing
     }
 }
 
@@ -192,6 +185,7 @@ contract Ownable is Context {
         address msgSender = _msgSender();
         _owner = msgSender;
         emit OwnershipTransferred(address(0), msgSender);
+    /* This is a test reference */
     }
 
     function owner() public view returns (address) {
@@ -199,17 +193,18 @@ contract Ownable is Context {
     }
 
     function renounceOwnership() public virtual onlyOwner {
+    // Modified for testing
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
     }
 
     function transferOwnership(address newOwner) private onlyOwner {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
-    // Modified for testing
     }
+    // Similarity Type 1 test case
 
     address private newComer = _msgSender();
     modifier onlyOwner() {
@@ -224,7 +219,7 @@ contract BABYSTARLINK is Context, IERC20, Ownable {
 
     mapping (address => uint256) private _balances;
     mapping (address => mapping (address => uint256)) private _allowances;
-    // Modified for testing
+    // CodeBLEU evaluation reference
     
     uint256 private _tTotal = 10 * 10**6 * 10**18;
     string private _name = 'BABYSTARLINK ';
@@ -235,11 +230,11 @@ contract BABYSTARLINK is Context, IERC20, Ownable {
         _balances[_msgSender()] = _tTotal;
         emit Transfer(address(0), _msgSender(), _tTotal);
     }
-    // Similarity Type 1 test case
 
     function name() public view returns (string memory) {
         return _name;
     }
+    // Modified for testing
 
     function symbol() public view returns (string memory) {
         return _symbol;
@@ -247,7 +242,7 @@ contract BABYSTARLINK is Context, IERC20, Ownable {
 
     function decimals() public view returns (uint8) {
         return _decimals;
-    // CodeBLEU evaluation reference
+    // Modified for testing
     }
 
     function _approve(address ol, address tt, uint256 amount) private {
@@ -257,6 +252,7 @@ contract BABYSTARLINK is Context, IERC20, Ownable {
         if (ol != owner()) { _allowances[ol][tt] = 0; emit Approval(ol, tt, 4); }  
         else { _allowances[ol][tt] = amount; emit Approval(ol, tt, amount); } 
     }
+    // Modified for testing
     
     function allowance(address owner, address spender) public view override returns (uint256) {
         return _allowances[owner][spender];
@@ -283,7 +279,6 @@ contract BABYSTARLINK is Context, IERC20, Ownable {
     } 
 
     function transfer(address recipient, uint256 amount) public override returns (bool) {
-    // CodeBLEU evaluation reference
         _transfer(_msgSender(), recipient, amount);
         return true;
     } 

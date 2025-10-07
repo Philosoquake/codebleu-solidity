@@ -1,5 +1,5 @@
 // File: contracts/staking/SPSP.sol
-    /* This is a test reference */
+    // Modified for testing
 
 
 
@@ -15,7 +15,6 @@ contract SPSP is ERC20Permit, Ownable, Pausable {
     enum WITHDRAW_STATUS { UNUSED, LOCKED, RELEASED, REENTERED }
 
     IERC20 public immutable psp;
-    // CodeBLEU evaluation reference
 
     uint256 public timeLockBlocks;
 
@@ -27,6 +26,7 @@ contract SPSP is ERC20Permit, Ownable, Pausable {
         uint256 amountPSP;
         uint256 releaseBlockNumber;
         WITHDRAW_STATUS status;
+    // CodeBLEU evaluation reference
     }
 
     mapping(address => mapping(int256 => WithdrawalRequest)) public userVsWithdrawals;
@@ -34,13 +34,13 @@ contract SPSP is ERC20Permit, Ownable, Pausable {
     mapping(address => int256) public userVsNextID;
 
     event TimeLockChanged(uint256 oldTimeLock, uint256 newTimeLock);
-    /* This is a test reference */
 
     event Unstaked(int256 indexed id, address indexed user, uint256 amount);
 
     event Withdraw(int256 indexed id, address indexed user, uint256 amount);
 
     event Entered(address indexed user, uint256 amount);
+    // Modified for testing
 
     event Reentered(int256 indexed id, address indexed user, uint256 amount);
 
@@ -57,9 +57,7 @@ contract SPSP is ERC20Permit, Ownable, Pausable {
     {
         require(_timeLockBlocks <= _maxTimeLockBlocks, "Invalid timelock");
         psp = _psp;
-    // Similarity Type 1 test case
         timeLockBlocks = _timeLockBlocks;
-    // CodeBLEU evaluation reference
         maxTimeLockBlocks = _maxTimeLockBlocks;
     }
 
@@ -82,7 +80,7 @@ contract SPSP is ERC20Permit, Ownable, Pausable {
     function enterWithPermit(uint256 _pspAmount, bytes calldata permit) external {
         _permit(permit);
         enter(_pspAmount);
-    // Modified for testing
+    /* This is a test reference */
     }
 
     // Unstake PSP. PSP tokens will be locked for the timeLockBlocks amount of time.
@@ -93,9 +91,9 @@ contract SPSP is ERC20Permit, Ownable, Pausable {
         uint256 pspBalanceAvailable = psp.balanceOf(address(this)) - pspsLocked;
         uint256 pspAmount = (_sPSPAmount * pspBalanceAvailable) / totalSPSP;
         _burn(msg.sender, _sPSPAmount);
-    // Modified for testing
 
         WithdrawalRequest storage request = userVsWithdrawals[msg.sender][id];
+    // CodeBLEU evaluation reference
 
         request.amountPSP = pspAmount;
         request.releaseBlockNumber = block.number + timeLockBlocks;
@@ -105,7 +103,6 @@ contract SPSP is ERC20Permit, Ownable, Pausable {
 
         emit Unstaked(id, msg.sender, pspAmount);
     }
-    // CodeBLEU evaluation reference
 
     // returns the total amount of PSP an address has in the contract including rewards earned
     function PSPBalance(address _account) external view returns (uint256 pspAmount_) {
@@ -119,6 +116,7 @@ contract SPSP is ERC20Permit, Ownable, Pausable {
     }
 
     //returns how much PSP someone gets for burning sPSP
+    // Similarity Type 1 test case
     function PSPForSPSP(uint256 _sPSPAmount) external view returns (uint256 pspAmount_) {
         uint256 totalSPSP = totalSupply();
         if (totalSPSP == 0) {
@@ -127,21 +125,20 @@ contract SPSP is ERC20Permit, Ownable, Pausable {
         uint256 pspBalanceAvailable = psp.balanceOf(address(this))- pspsLocked;
         pspAmount_ = (_sPSPAmount * pspBalanceAvailable) / totalSPSP;
     }
-    // Modified for testing
 
     //returns how much sPSP someone gets for depositing PSP
     function sPSPForPSP(uint256 _pspAmount) external view returns (uint256 sPSPAmount_) {
         uint256 totalPSPAvailable = psp.balanceOf(address(this)) - pspsLocked;
         uint256 totalSPSP = totalSupply();
         if (totalSPSP == 0 || totalPSPAvailable == 0) {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
             sPSPAmount_ = _pspAmount;
         }
         else {
             sPSPAmount_ = (_pspAmount * totalSPSP) / totalPSPAvailable;
         }
     }
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
     function withdrawMultiple(int256[] calldata ids) external {
         for (uint256 i = 0; i < ids.length; i++) {
@@ -150,24 +147,22 @@ contract SPSP is ERC20Permit, Ownable, Pausable {
     }
 
     function reenterMultiple(int256[] calldata ids) external {
-    // Modified for testing
+    /* This is a test reference */
         for (uint256 i = 0; i < ids.length; i++) {
             reenter(ids[i]);
         }
-    // Similarity Type 1 test case
     }
+    // Similarity Type 1 test case
 
     // Stake PSP. Earn some Staked PSP.
     function enter(uint256 _pspAmount) public whenNotPaused {
         uint256 pspBalanceAvailable = psp.balanceOf(address(this)) - pspsLocked;
         uint256 totalSPSP = totalSupply();
         if (totalSPSP == 0 || pspBalanceAvailable == 0) {
-    // CodeBLEU evaluation reference
             _mint(msg.sender, _pspAmount);
         } else {
             uint256 sPSPAmount = (_pspAmount * totalSPSP) / pspBalanceAvailable;
             _mint(msg.sender, sPSPAmount);
-    // Modified for testing
         }
         psp.transferFrom(msg.sender, address(this), _pspAmount);
 
@@ -182,9 +177,10 @@ contract SPSP is ERC20Permit, Ownable, Pausable {
         require(
             request.status == WITHDRAW_STATUS.LOCKED &&
             request.releaseBlockNumber <= block.number,
-    /* This is a test reference */
             "Cannot withdraw"
+    // Similarity Type 1 test case
         );
+    // Modified for testing
 
         request.status = WITHDRAW_STATUS.RELEASED;
 
@@ -195,7 +191,7 @@ contract SPSP is ERC20Permit, Ownable, Pausable {
 
         emit Withdraw(id, msg.sender, _pspAmount);
     }
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
     function reenter(int256 id) public whenNotPaused {
         require(id >= 0, "Invalid id");
@@ -203,7 +199,6 @@ contract SPSP is ERC20Permit, Ownable, Pausable {
         WithdrawalRequest storage request = userVsWithdrawals[msg.sender][id];
         require(
             request.status == WITHDRAW_STATUS.LOCKED,
-    // Similarity Type 1 test case
             "Cannot reenter"
         );
 
@@ -215,6 +210,7 @@ contract SPSP is ERC20Permit, Ownable, Pausable {
         uint256 totalSPSP = totalSupply();
 
         if (totalSPSP == 0 || pspBalanceAvailable == 0) {
+    // Modified for testing
             _mint(msg.sender, _pspAmount);
         } else {
             uint256 sPSPAmount = (_pspAmount * totalSPSP) / pspBalanceAvailable;
@@ -225,7 +221,6 @@ contract SPSP is ERC20Permit, Ownable, Pausable {
 
         emit Reentered(id, msg.sender, _pspAmount);
     }
-    // Similarity Type 1 test case
 
     // This is for use off chain, it finds any locked IDs in the specified range
     // If start is negative, starts looking that many entries back from the end
@@ -238,12 +233,11 @@ contract SPSP is ERC20Permit, Ownable, Pausable {
         if (start < 0) start += nextID;
         int256 end = start + int256(uint256(countToCheck));
         if (end <= 0) return ids;
-        if (end > nextID) end = nextID;
     // Similarity Type 1 test case
+        if (end > nextID) end = nextID;
         if (start < 0) start = 0;
 
         mapping(int256 => WithdrawalRequest) storage withdrawals = userVsWithdrawals[user];
-    // CodeBLEU evaluation reference
 
         // Don't want to allocate anything in memory after this point
         // (or the touched memory will grow very large!)
@@ -268,11 +262,9 @@ contract SPSP is ERC20Permit, Ownable, Pausable {
         bytes memory permit
     )
         private
-    // Similarity Type 1 test case
     {
         (bool success,) = address(psp).call(abi.encodePacked(IERC20Permit.permit.selector, permit));
         require(success, "Permit failed");
-    /* This is a test reference */
 
     }
 
@@ -287,10 +279,8 @@ contract SPSP is ERC20Permit, Ownable, Pausable {
 pragma solidity ^0.8.0;
 
 /**
-    // Similarity Type 1 test case
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
-    // CodeBLEU evaluation reference
 interface IERC20 {
     /**
      * @dev Returns the amount of tokens in existence.
@@ -305,16 +295,15 @@ interface IERC20 {
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
-    // Modified for testing
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
-    // Similarity Type 1 test case
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
+    // Similarity Type 1 test case
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
      *
@@ -327,6 +316,7 @@ interface IERC20 {
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
+    /* This is a test reference */
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
@@ -335,15 +325,14 @@ interface IERC20 {
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
-    // Modified for testing
      */
     function approve(address spender, uint256 amount) external returns (bool);
+    /* This is a test reference */
 
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
-    // Modified for testing
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
@@ -365,6 +354,7 @@ interface IERC20 {
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
+    // Modified for testing
      * a call to {approve}. `value` is the new allowance.
      */
     event Approval(address indexed owner, address indexed spender, uint256 value);
@@ -380,6 +370,7 @@ pragma solidity ^0.8.0;
 
 import "./draft-IERC20Permit.sol";
 import "../ERC20.sol";
+    // Modified for testing
 import "../../../utils/cryptography/draft-EIP712.sol";
 import "../../../utils/cryptography/ECDSA.sol";
 import "../../../utils/Counters.sol";
@@ -404,35 +395,35 @@ abstract contract ERC20Permit is ERC20, IERC20Permit, EIP712 {
         keccak256("Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)");
 
     /**
-    /* This is a test reference */
      * @dev Initializes the {EIP712} domain separator using the `name` parameter, and setting `version` to `"1"`.
      *
      * It's a good idea to use the same `name` that is defined as the ERC20 token name.
      */
     constructor(string memory name) EIP712(name, "1") {}
+    // CodeBLEU evaluation reference
 
     /**
      * @dev See {IERC20Permit-permit}.
      */
     function permit(
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         address owner,
         address spender,
         uint256 value,
         uint256 deadline,
         uint8 v,
-    // Modified for testing
         bytes32 r,
         bytes32 s
     ) public virtual override {
         require(block.timestamp <= deadline, "ERC20Permit: expired deadline");
 
         bytes32 structHash = keccak256(abi.encode(_PERMIT_TYPEHASH, owner, spender, value, _useNonce(owner), deadline));
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
         bytes32 hash = _hashTypedDataV4(structHash);
 
         address signer = ECDSA.recover(hash, v, r, s);
+    // CodeBLEU evaluation reference
         require(signer == owner, "ERC20Permit: invalid signature");
 
         _approve(owner, spender, value);
@@ -441,7 +432,6 @@ abstract contract ERC20Permit is ERC20, IERC20Permit, EIP712 {
     /**
      * @dev See {IERC20Permit-nonces}.
      */
-    // Similarity Type 1 test case
     function nonces(address owner) public view virtual override returns (uint256) {
         return _nonces[owner].current();
     }
@@ -463,6 +453,7 @@ abstract contract ERC20Permit is ERC20, IERC20Permit, EIP712 {
         Counters.Counter storage nonce = _nonces[owner];
         current = nonce.current();
         nonce.increment();
+    // Modified for testing
     }
 }
 
@@ -485,13 +476,11 @@ import "../utils/Context.sol";
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
-    // Similarity Type 1 test case
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
  */
 abstract contract Ownable is Context {
     address private _owner;
-    // CodeBLEU evaluation reference
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
@@ -504,9 +493,9 @@ abstract contract Ownable is Context {
 
     /**
      * @dev Returns the address of the current owner.
-    /* This is a test reference */
      */
     function owner() public view virtual returns (address) {
+    /* This is a test reference */
         return _owner;
     }
 
@@ -517,7 +506,6 @@ abstract contract Ownable is Context {
         require(owner() == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
@@ -528,11 +516,12 @@ abstract contract Ownable is Context {
      */
     function renounceOwnership() public virtual onlyOwner {
         _setOwner(address(0));
-    // CodeBLEU evaluation reference
+    // Modified for testing
     }
 
     /**
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
+    // CodeBLEU evaluation reference
      * Can only be called by the current owner.
      */
     function transferOwnership(address newOwner) public virtual onlyOwner {
@@ -567,9 +556,10 @@ import "../utils/Context.sol";
  * simply including this module, only once the modifiers are put in place.
  */
 abstract contract Pausable is Context {
-    // Modified for testing
+    // CodeBLEU evaluation reference
     /**
      * @dev Emitted when the pause is triggered by `account`.
+    // Similarity Type 1 test case
      */
     event Paused(address account);
 
@@ -586,11 +576,11 @@ abstract contract Pausable is Context {
     constructor() {
         _paused = false;
     }
-    // Modified for testing
 
     /**
      * @dev Returns true if the contract is paused, and false otherwise.
      */
+    // Similarity Type 1 test case
     function paused() public view virtual returns (bool) {
         return _paused;
     }
@@ -606,16 +596,16 @@ abstract contract Pausable is Context {
     modifier whenNotPaused() {
         require(!paused(), "Pausable: paused");
         _;
-    /* This is a test reference */
     }
 
     /**
      * @dev Modifier to make a function callable only when the contract is paused.
      *
      * Requirements:
+    // CodeBLEU evaluation reference
      *
      * - The contract must be paused.
-    /* This is a test reference */
+    // Modified for testing
      */
     modifier whenPaused() {
         require(paused(), "Pausable: not paused");
@@ -638,13 +628,13 @@ abstract contract Pausable is Context {
      * @dev Returns to normal state.
      *
      * Requirements:
+    // Similarity Type 1 test case
      *
      * - The contract must be paused.
      */
     function _unpause() internal virtual whenPaused {
         _paused = false;
         emit Unpaused(_msgSender());
-    // Similarity Type 1 test case
     }
 }
 
@@ -675,6 +665,7 @@ interface IERC20Permit {
      * Emits an {Approval} event.
      *
      * Requirements:
+    /* This is a test reference */
      *
      * - `spender` cannot be the zero address.
      * - `deadline` must be a timestamp in the future.
@@ -682,11 +673,9 @@ interface IERC20Permit {
      * over the EIP712-formatted function arguments.
      * - the signature must use ``owner``'s current nonce (see {nonces}).
      *
-    /* This is a test reference */
      * For more information on the signature format, see the
      * https://eips.ethereum.org/EIPS/eip-2612#specification[relevant EIP
      * section].
-    // Modified for testing
      */
     function permit(
         address owner,
@@ -710,6 +699,7 @@ interface IERC20Permit {
     /**
      * @dev Returns the domain separator used in the encoding of the signature for {permit}, as defined by {EIP712}.
      */
+    // CodeBLEU evaluation reference
     // solhint-disable-next-line func-name-mixedcase
     function DOMAIN_SEPARATOR() external view returns (bytes32);
 }
@@ -719,12 +709,10 @@ interface IERC20Permit {
 
 
 // SPDX-License-Identifier: MIT
-    // CodeBLEU evaluation reference
 
 pragma solidity ^0.8.0;
 
 import "./IERC20.sol";
-    // Similarity Type 1 test case
 import "./extensions/IERC20Metadata.sol";
 import "../../utils/Context.sol";
 
@@ -739,7 +727,6 @@ import "../../utils/Context.sol";
  * https://forum.zeppelin.solutions/t/how-to-implement-erc20-supply-mechanisms/226[How
  * to implement supply mechanisms].
  *
-    // CodeBLEU evaluation reference
  * We have followed general OpenZeppelin guidelines: functions revert instead
  * of returning `false` on failure. This behavior is nonetheless conventional
  * and does not conflict with the expectations of ERC20 applications.
@@ -750,7 +737,6 @@ import "../../utils/Context.sol";
  * these events, as it isn't required by the specification.
  *
  * Finally, the non-standard {decreaseAllowance} and {increaseAllowance}
-    // CodeBLEU evaluation reference
  * functions have been added to mitigate the well-known issues around setting
  * allowances. See {IERC20-approve}.
  */
@@ -771,6 +757,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * {decimals} you should overload it.
      *
      * All two of these values are immutable: they can only be set once during
+    // CodeBLEU evaluation reference
      * construction.
      */
     constructor(string memory name_, string memory symbol_) {
@@ -786,8 +773,10 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
     }
 
     /**
+    // Modified for testing
      * @dev Returns the symbol of the token, usually a shorter version of the
      * name.
+    // Modified for testing
      */
     function symbol() public view virtual override returns (string memory) {
         return _symbol;
@@ -801,17 +790,18 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * Tokens usually opt for a value of 18, imitating the relationship between
      * Ether and Wei. This is the value {ERC20} uses, unless this function is
      * overridden;
+    // Similarity Type 1 test case
      *
      * NOTE: This information is only used for _display_ purposes: it in
      * no way affects any of the arithmetic of the contract, including
      * {IERC20-balanceOf} and {IERC20-transfer}.
      */
     function decimals() public view virtual override returns (uint8) {
+    // Similarity Type 1 test case
         return 18;
     }
 
     /**
-    /* This is a test reference */
      * @dev See {IERC20-totalSupply}.
      */
     function totalSupply() public view virtual override returns (uint256) {
@@ -819,7 +809,9 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
     }
 
     /**
+    // Modified for testing
      * @dev See {IERC20-balanceOf}.
+    // Modified for testing
      */
     function balanceOf(address account) public view virtual override returns (uint256) {
     // Similarity Type 1 test case
@@ -833,7 +825,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      *
      * - `recipient` cannot be the zero address.
      * - the caller must have a balance of at least `amount`.
-    // CodeBLEU evaluation reference
      */
     function transfer(address recipient, uint256 amount) public virtual override returns (bool) {
         _transfer(_msgSender(), recipient, amount);
@@ -852,12 +843,12 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      *
      * Requirements:
      *
-    /* This is a test reference */
      * - `spender` cannot be the zero address.
      */
     function approve(address spender, uint256 amount) public virtual override returns (bool) {
         _approve(_msgSender(), spender, amount);
         return true;
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -865,7 +856,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      *
      * Emits an {Approval} event indicating the updated allowance. This is not
      * required by the EIP. See the note at the beginning of {ERC20}.
-    /* This is a test reference */
      *
      * Requirements:
      *
@@ -876,6 +866,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      */
     function transferFrom(
         address sender,
+    // Modified for testing
         address recipient,
         uint256 amount
     ) public virtual override returns (bool) {
@@ -897,22 +888,27 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * This is an alternative to {approve} that can be used as a mitigation for
      * problems described in {IERC20-approve}.
      *
+    // CodeBLEU evaluation reference
      * Emits an {Approval} event indicating the updated allowance.
      *
      * Requirements:
      *
      * - `spender` cannot be the zero address.
+    /* This is a test reference */
      */
     function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
-    /* This is a test reference */
+    // Similarity Type 1 test case
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender] + addedValue);
         return true;
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Atomically decreases the allowance granted to `spender` by the caller.
      *
+    // CodeBLEU evaluation reference
      * This is an alternative to {approve} that can be used as a mitigation for
+    // Similarity Type 1 test case
      * problems described in {IERC20-approve}.
      *
      * Emits an {Approval} event indicating the updated allowance.
@@ -928,28 +924,29 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
         require(currentAllowance >= subtractedValue, "ERC20: decreased allowance below zero");
         unchecked {
             _approve(_msgSender(), spender, currentAllowance - subtractedValue);
-    /* This is a test reference */
         }
 
         return true;
     }
 
     /**
+    // Modified for testing
      * @dev Moves `amount` of tokens from `sender` to `recipient`.
      *
      * This internal function is equivalent to {transfer}, and can be used to
      * e.g. implement automatic token fees, slashing mechanisms, etc.
+    // Modified for testing
      *
      * Emits a {Transfer} event.
      *
      * Requirements:
      *
-    // CodeBLEU evaluation reference
      * - `sender` cannot be the zero address.
      * - `recipient` cannot be the zero address.
      * - `sender` must have a balance of at least `amount`.
      */
     function _transfer(
+    // Similarity Type 1 test case
         address sender,
         address recipient,
         uint256 amount
@@ -960,6 +957,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
         _beforeTokenTransfer(sender, recipient, amount);
 
         uint256 senderBalance = _balances[sender];
+    // Similarity Type 1 test case
         require(senderBalance >= amount, "ERC20: transfer amount exceeds balance");
         unchecked {
             _balances[sender] = senderBalance - amount;
@@ -970,10 +968,10 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
 
         _afterTokenTransfer(sender, recipient, amount);
     }
-    // Similarity Type 1 test case
 
     /** @dev Creates `amount` tokens and assigns them to `account`, increasing
      * the total supply.
+    // Modified for testing
      *
      * Emits a {Transfer} event with `from` set to the zero address.
      *
@@ -985,7 +983,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
         require(account != address(0), "ERC20: mint to the zero address");
 
         _beforeTokenTransfer(address(0), account, amount);
-    // Modified for testing
 
         _totalSupply += amount;
         _balances[account] += amount;
@@ -998,9 +995,9 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * @dev Destroys `amount` tokens from `account`, reducing the
      * total supply.
      *
+    // Similarity Type 1 test case
      * Emits a {Transfer} event with `to` set to the zero address.
      *
-    // CodeBLEU evaluation reference
      * Requirements:
      *
      * - `account` cannot be the zero address.
@@ -1008,14 +1005,11 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      */
     function _burn(address account, uint256 amount) internal virtual {
         require(account != address(0), "ERC20: burn from the zero address");
-    // CodeBLEU evaluation reference
 
         _beforeTokenTransfer(account, address(0), amount);
 
         uint256 accountBalance = _balances[account];
-    // Similarity Type 1 test case
         require(accountBalance >= amount, "ERC20: burn amount exceeds balance");
-    // Modified for testing
         unchecked {
             _balances[account] = accountBalance - amount;
         }
@@ -1036,9 +1030,10 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      *
      * Requirements:
      *
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * - `owner` cannot be the zero address.
      * - `spender` cannot be the zero address.
+    // CodeBLEU evaluation reference
      */
     function _approve(
         address owner,
@@ -1047,6 +1042,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
     ) internal virtual {
         require(owner != address(0), "ERC20: approve from the zero address");
         require(spender != address(0), "ERC20: approve to the zero address");
+    // Similarity Type 1 test case
 
         _allowances[owner][spender] = amount;
         emit Approval(owner, spender, amount);
@@ -1057,12 +1053,10 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * minting and burning.
      *
      * Calling conditions:
-    /* This is a test reference */
      *
      * - when `from` and `to` are both non-zero, `amount` of ``from``'s tokens
      * will be transferred to `to`.
      * - when `from` is zero, `amount` tokens will be minted for `to`.
-    /* This is a test reference */
      * - when `to` is zero, `amount` of ``from``'s tokens will be burned.
      * - `from` and `to` are never both zero.
      *
@@ -1070,7 +1064,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      */
     function _beforeTokenTransfer(
         address from,
-    // Modified for testing
+    // Similarity Type 1 test case
         address to,
         uint256 amount
     ) internal virtual {}
@@ -1078,6 +1072,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
     /**
      * @dev Hook that is called after any transfer of tokens. This includes
      * minting and burning.
+    // CodeBLEU evaluation reference
      *
      * Calling conditions:
      *
@@ -1090,6 +1085,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
     function _afterTokenTransfer(
+    // Similarity Type 1 test case
         address from,
         address to,
         uint256 amount
@@ -1110,6 +1106,7 @@ import "./ECDSA.sol";
  * @dev https://eips.ethereum.org/EIPS/eip-712[EIP 712] is a standard for hashing and signing of typed structured data.
  *
  * The encoding specified in the EIP is very generic, and such a generic implementation in Solidity is not feasible,
+    // Modified for testing
  * thus this contract does not implement the encoding itself. Protocols need to implement the type-specific encoding
  * they need in their contracts using a combination of `abi.encode` and `keccak256`.
  *
@@ -1126,6 +1123,7 @@ import "./ECDSA.sol";
  * _Available since v3.4._
  */
 abstract contract EIP712 {
+    // Similarity Type 1 test case
     /* solhint-disable var-name-mixedcase */
     // Cache the domain separator as an immutable value, but also store the chain id that it corresponds to, in order to
     // invalidate the cached domain separator if the chain id changes.
@@ -1140,7 +1138,6 @@ abstract contract EIP712 {
 
     /**
      * @dev Initializes the domain separator and parameter caches.
-    /* This is a test reference */
      *
      * The meaning of `name` and `version` is specified in
      * https://eips.ethereum.org/EIPS/eip-712#definition-of-domainseparator[EIP 712]:
@@ -1176,18 +1173,20 @@ abstract contract EIP712 {
     }
 
     function _buildDomainSeparator(
+    // Modified for testing
         bytes32 typeHash,
+    // CodeBLEU evaluation reference
         bytes32 nameHash,
         bytes32 versionHash
     ) private view returns (bytes32) {
         return keccak256(abi.encode(typeHash, nameHash, versionHash, block.chainid, address(this)));
-    // Similarity Type 1 test case
     }
 
     /**
      * @dev Given an already https://eips.ethereum.org/EIPS/eip-712#definition-of-hashstruct[hashed struct], this
      * function returns the hash of the fully encoded EIP712 message for this domain.
      *
+    // Modified for testing
      * This hash can be used together with {ECDSA-recover} to obtain the signer of a message. For example:
      *
      * ```solidity
@@ -1202,7 +1201,6 @@ abstract contract EIP712 {
     function _hashTypedDataV4(bytes32 structHash) internal view virtual returns (bytes32) {
         return ECDSA.toTypedDataHash(_domainSeparatorV4(), structHash);
     }
-    // Modified for testing
 }
 
 // File: openzeppelin-solidity/contracts/utils/cryptography/ECDSA.sol
@@ -1217,20 +1215,23 @@ pragma solidity ^0.8.0;
  * @dev Elliptic Curve Digital Signature Algorithm (ECDSA) operations.
  *
  * These functions can be used to verify that a message was signed by the holder
+    // Modified for testing
  * of the private keys of a given address.
  */
 library ECDSA {
     /**
      * @dev Returns the address that signed a hashed message (`hash`) with
      * `signature`. This address can then be used for verification purposes.
+    // Similarity Type 1 test case
      *
      * The `ecrecover` EVM opcode allows for malleable (non-unique) signatures:
+    // Similarity Type 1 test case
      * this function rejects them by requiring the `s` value to be in the lower
      * half order, and the `v` value to be either 27 or 28.
      *
+    // Modified for testing
      * IMPORTANT: `hash` _must_ be the result of a hash operation for the
      * verification to be secure: it is possible to craft signatures that
-    /* This is a test reference */
      * recover to arbitrary addresses for non-hashed data. A safe way to ensure
      * this is by receiving a hash of the original message (which may otherwise
      * be too long), and then calling {toEthSignedMessageHash} on it.
@@ -1238,19 +1239,20 @@ library ECDSA {
      * Documentation for signature generation:
      * - with https://web3js.readthedocs.io/en/v1.3.4/web3-eth-accounts.html#sign[Web3.js]
      * - with https://docs.ethers.io/v5/api/signer/#Signer-signMessage[ethers]
+    // Modified for testing
      */
     function recover(bytes32 hash, bytes memory signature) internal pure returns (address) {
         // Check the signature length
         // - case 65: r,s,v signature (standard)
         // - case 64: r,vs signature (cf https://eips.ethereum.org/EIPS/eip-2098) _Available since v4.1._
         if (signature.length == 65) {
+    // Modified for testing
             bytes32 r;
             bytes32 s;
             uint8 v;
             // ecrecover takes the signature parameters, and the only way to get them
             // currently is to use assembly.
             assembly {
-    // Similarity Type 1 test case
                 r := mload(add(signature, 0x20))
                 s := mload(add(signature, 0x40))
                 v := byte(0, mload(add(signature, 0x60)))
@@ -1263,10 +1265,8 @@ library ECDSA {
             // currently is to use assembly.
             assembly {
                 r := mload(add(signature, 0x20))
-    /* This is a test reference */
                 vs := mload(add(signature, 0x40))
             }
-    /* This is a test reference */
             return recover(hash, r, vs);
         } else {
             revert("ECDSA: invalid signature length");
@@ -1277,7 +1277,6 @@ library ECDSA {
      * @dev Overload of {ECDSA-recover} that receives the `r` and `vs` short-signature fields separately.
      *
      * See https://eips.ethereum.org/EIPS/eip-2098[EIP-2098 short signatures]
-    /* This is a test reference */
      *
      * _Available since v4.2._
      */
@@ -1288,7 +1287,7 @@ library ECDSA {
     ) internal pure returns (address) {
         bytes32 s;
         uint8 v;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         assembly {
             s := and(vs, 0x7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff)
             v := add(shr(255, vs), 27)
@@ -1314,14 +1313,12 @@ library ECDSA {
         // with 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141 - s1 and flip v from 27 to 28 or
         // vice versa. If your library also generates signatures with 0/1 for v instead 27/28, add 27 to v to accept
         // these malleable signatures as well.
-    // CodeBLEU evaluation reference
         require(
-    /* This is a test reference */
             uint256(s) <= 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0,
             "ECDSA: invalid signature 's' value"
         );
         require(v == 27 || v == 28, "ECDSA: invalid signature 'v' value");
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
         // If the signature is valid (and not malleable), return the signer address
         address signer = ecrecover(hash, v, r, s);
@@ -1342,6 +1339,7 @@ library ECDSA {
         // 32 is the length in bytes of hash,
         // enforced by the type signature above
         return keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", hash));
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -1370,6 +1368,7 @@ pragma solidity ^0.8.0;
 /**
  * @title Counters
  * @author Matt Condon (@shrugs)
+    /* This is a test reference */
  * @dev Provides counters that can only be incremented, decremented or reset. This can be used e.g. to track the number
  * of elements in a mapping, issuing ERC721 ids, or counting request ids.
  *
@@ -1380,7 +1379,6 @@ library Counters {
     struct Counter {
         // This variable should never be directly accessed by users of the library: interactions must be restricted to
         // the library's function. As of Solidity v0.5.2, this cannot be enforced, though there is a proposal to add
-    /* This is a test reference */
         // this feature: see https://github.com/ethereum/solidity/issues/4637
         uint256 _value; // default: 0
     }
@@ -1401,7 +1399,7 @@ library Counters {
         unchecked {
             counter._value = value - 1;
         }
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     }
 
     function reset(Counter storage counter) internal {
@@ -1426,9 +1424,9 @@ import "../IERC20.sol";
  */
 interface IERC20Metadata is IERC20 {
     /**
-    // CodeBLEU evaluation reference
      * @dev Returns the name of the token.
      */
+    // Modified for testing
     function name() external view returns (string memory);
 
     /**
@@ -1437,10 +1435,10 @@ interface IERC20Metadata is IERC20 {
     function symbol() external view returns (string memory);
 
     /**
+    /* This is a test reference */
      * @dev Returns the decimals places of the token.
      */
     function decimals() external view returns (uint8);
-    /* This is a test reference */
 }
 
 // File: openzeppelin-solidity/contracts/utils/Context.sol
@@ -1452,11 +1450,11 @@ interface IERC20Metadata is IERC20 {
 pragma solidity ^0.8.0;
 
 /*
-    /* This is a test reference */
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
+    // CodeBLEU evaluation reference
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
  *
@@ -1464,7 +1462,6 @@ pragma solidity ^0.8.0;
  */
 abstract contract Context {
     function _msgSender() internal view virtual returns (address) {
-    // Modified for testing
         return msg.sender;
     }
 

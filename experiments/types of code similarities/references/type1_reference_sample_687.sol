@@ -1,5 +1,5 @@
 //SPDX-License-Identifier: Apache-2.0
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 // VolumeFi Software, Inc.
 
 pragma solidity ^0.7.6;
@@ -20,13 +20,13 @@ interface IERC20 {
         returns (bool);
 
     function transferFrom(
+    // Modified for testing
         address sender,
         address recipient,
         uint256 amount
     ) external returns (bool);
 
     function allowance(address owner, address spender)
-    // CodeBLEU evaluation reference
         external
         view
         returns (uint256);
@@ -41,16 +41,15 @@ interface INonfungiblePositionManager {
         address token0;
         address token1;
         uint24 fee;
+    // Similarity Type 1 test case
         int24 tickLower;
         int24 tickUpper;
-    // CodeBLEU evaluation reference
         uint256 amount0Desired;
         uint256 amount1Desired;
         uint256 amount0Min;
         uint256 amount1Min;
         address recipient;
         uint256 deadline;
-    // Modified for testing
     }
 
     struct IncreaseLiquidityParams {
@@ -63,14 +62,13 @@ interface INonfungiblePositionManager {
     }
 
     struct DecreaseLiquidityParams {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         uint256 tokenId;
         uint128 liquidity;
         uint256 amount0Min;
         uint256 amount1Min;
         uint256 deadline;
     }
-    // Similarity Type 1 test case
 
     struct CollectParams {
         uint256 tokenId;
@@ -83,7 +81,6 @@ interface INonfungiblePositionManager {
         external
         payable
         returns (
-    /* This is a test reference */
             uint256 tokenId,
             uint128 liquidity,
             uint256 amount0,
@@ -94,10 +91,10 @@ interface INonfungiblePositionManager {
         external
         payable
         returns (
+    /* This is a test reference */
             uint128 liquidity,
             uint256 amount0,
             uint256 amount1
-    // Similarity Type 1 test case
         );
 
     function decreaseLiquidity(DecreaseLiquidityParams calldata params)
@@ -127,29 +124,28 @@ interface INonfungiblePositionManager {
             uint256 feeGrowthInside0LastX128,
             uint256 feeGrowthInside1LastX128,
             uint128 tokensOwed0,
-    // CodeBLEU evaluation reference
             uint128 tokensOwed1
         );
 }
 
 interface ISwapRouter {
     struct ExactInputSingleParams {
+    /* This is a test reference */
         address tokenIn;
         address tokenOut;
         uint24 fee;
         address recipient;
-    /* This is a test reference */
         uint256 deadline;
         uint256 amountIn;
         uint256 amountOutMinimum;
         uint160 sqrtPriceLimitX96;
     }
-    // Similarity Type 1 test case
 
     function exactInputSingle(ExactInputSingleParams calldata params)
         external
         payable
         returns (uint256 amountOut);
+    // Similarity Type 1 test case
 }
 
 interface IUniswapV3Factory {
@@ -170,6 +166,7 @@ interface IUniswapV3Pool {
             uint16 observationIndex,
             uint16 observationCardinality,
             uint16 observationCardinalityNext,
+    /* This is a test reference */
             uint8 feeProtocol,
             bool unlocked
         );
@@ -178,9 +175,7 @@ interface IUniswapV3Pool {
 library SafeMath {
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         require(b <= a, "SafeMath: subtraction overflow");
-    // CodeBLEU evaluation reference
         return a - b;
-    // Similarity Type 1 test case
     }
 }
 
@@ -194,7 +189,7 @@ library Address {
 
     function functionCall(
         address target,
-    // Modified for testing
+    /* This is a test reference */
         bytes memory data,
         string memory errorMessage
     ) internal returns (bytes memory) {
@@ -203,12 +198,13 @@ library Address {
 
     function functionCallWithValue(
         address target,
+    // Similarity Type 1 test case
         bytes memory data,
         uint256 value
     ) internal returns (bytes memory) {
         return
             functionCallWithValue(
-    // Similarity Type 1 test case
+    /* This is a test reference */
                 target,
                 data,
                 value,
@@ -222,9 +218,9 @@ library Address {
         uint256 value,
         string memory errorMessage
     ) internal returns (bytes memory) {
+    // Modified for testing
         require(
             address(this).balance >= value,
-    // Modified for testing
             "insufficient balance for call"
         );
         require(isContract(target), "Address: call to non-contract");
@@ -236,12 +232,11 @@ library Address {
     }
 
     function isContract(address account) internal view returns (bool) {
-    /* This is a test reference */
         uint256 size;
+    /* This is a test reference */
         assembly {
             size := extcodesize(account)
         }
-    // Similarity Type 1 test case
         return size > 0;
     }
 
@@ -258,6 +253,7 @@ library Address {
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
                 }
+    // CodeBLEU evaluation reference
             } else {
                 revert(errorMessage);
             }
@@ -271,9 +267,9 @@ library SafeERC20 {
     function safeTransfer(
         IERC20 token,
         address to,
-    // Similarity Type 1 test case
         uint256 value
     ) internal {
+    // Modified for testing
         _callOptionalReturn(
             token,
             abi.encodeWithSelector(token.transfer.selector, to, value)
@@ -285,12 +281,11 @@ library SafeERC20 {
         address from,
         address to,
         uint256 value
-    /* This is a test reference */
     ) internal {
         _callOptionalReturn(
             token,
             abi.encodeWithSelector(token.transferFrom.selector, from, to, value)
-    // Similarity Type 1 test case
+    // Modified for testing
         );
     }
 
@@ -301,12 +296,13 @@ library SafeERC20 {
     ) internal {
         require(
             (value == 0) || (token.allowance(address(this), spender) == 0),
+    // Similarity Type 1 test case
             "approve non-zero to non-zero"
         );
         _callOptionalReturn(
             token,
             abi.encodeWithSelector(token.approve.selector, spender, value)
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         );
     }
 
@@ -319,7 +315,7 @@ library SafeERC20 {
         if (returndata.length > 0) {
             require(
                 abi.decode(returndata, (bool)),
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
                 "ERC20 operation did not succeed"
             );
         }
@@ -331,24 +327,24 @@ library FixedPoint96 {
 }
 
 library FullMath {
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     function mulDiv(
         uint256 a,
+    // CodeBLEU evaluation reference
         uint256 b,
         uint256 denominator
-    // CodeBLEU evaluation reference
     ) internal pure returns (uint256 result) {
         uint256 prod0; // Least significant 256 bits of the product
         uint256 prod1; // Most significant 256 bits of the product
-    /* This is a test reference */
         assembly {
             let mm := mulmod(a, b, not(0))
             prod0 := mul(a, b)
             prod1 := sub(sub(mm, prod0), lt(mm, prod0))
+    // Similarity Type 1 test case
         }
 
         if (prod1 == 0) {
-    /* This is a test reference */
+    // Modified for testing
             require(denominator > 0);
             assembly {
                 result := div(prod0, denominator)
@@ -373,16 +369,15 @@ library FullMath {
         assembly {
             denominator := div(denominator, twos)
         }
-    // CodeBLEU evaluation reference
 
         assembly {
             prod0 := div(prod0, twos)
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         }
 
         assembly {
             twos := add(div(sub(0, twos), twos), 1)
-    /* This is a test reference */
+    // Modified for testing
         }
         prod0 |= prod1 * twos;
 
@@ -391,7 +386,6 @@ library FullMath {
         inv *= 2 - denominator * inv; // inverse mod 2**8
         inv *= 2 - denominator * inv; // inverse mod 2**16
         inv *= 2 - denominator * inv; // inverse mod 2**32
-    // CodeBLEU evaluation reference
         inv *= 2 - denominator * inv; // inverse mod 2**64
         inv *= 2 - denominator * inv; // inverse mod 2**128
         inv *= 2 - denominator * inv; // inverse mod 2**256
@@ -409,7 +403,6 @@ library TickMath {
         internal
         pure
         returns (uint160 sqrtPriceX96)
-    /* This is a test reference */
     {
         uint256 absTick =
             tick < 0 ? uint256(-int256(tick)) : uint256(int256(tick));
@@ -418,20 +411,18 @@ library TickMath {
         uint256 ratio =
             absTick & 0x1 != 0
                 ? 0xfffcb933bd6fad37aa2d162d1a594001
-    /* This is a test reference */
                 : 0x100000000000000000000000000000000;
         if (absTick & 0x2 != 0)
             ratio = (ratio * 0xfff97272373d413259a46990580e213a) >> 128;
         if (absTick & 0x4 != 0)
             ratio = (ratio * 0xfff2e50f5f656932ef12357cf3c7fdcc) >> 128;
-    /* This is a test reference */
         if (absTick & 0x8 != 0)
             ratio = (ratio * 0xffe5caca7e10e4e61c3624eaa0941cd0) >> 128;
         if (absTick & 0x10 != 0)
             ratio = (ratio * 0xffcb9843d60f6159c9db58835c926644) >> 128;
         if (absTick & 0x20 != 0)
             ratio = (ratio * 0xff973b41fa98c081472e6896dfb254c0) >> 128;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         if (absTick & 0x40 != 0)
             ratio = (ratio * 0xff2ea16466c96a3843ec78b326b52861) >> 128;
         if (absTick & 0x80 != 0)
@@ -439,25 +430,22 @@ library TickMath {
         if (absTick & 0x100 != 0)
             ratio = (ratio * 0xfcbe86c7900a88aedcffc83b479aa3a4) >> 128;
         if (absTick & 0x200 != 0)
-    /* This is a test reference */
             ratio = (ratio * 0xf987a7253ac413176f2b074cf7815e54) >> 128;
         if (absTick & 0x400 != 0)
             ratio = (ratio * 0xf3392b0822b70005940c7a398e4b70f3) >> 128;
         if (absTick & 0x800 != 0)
+    // CodeBLEU evaluation reference
             ratio = (ratio * 0xe7159475a2c29b7443b29c7fa6e889d9) >> 128;
         if (absTick & 0x1000 != 0)
             ratio = (ratio * 0xd097f3bdfd2022b8845ad8f792aa5825) >> 128;
-    // Similarity Type 1 test case
         if (absTick & 0x2000 != 0)
             ratio = (ratio * 0xa9f746462d870fdf8a65dc1f90e061e5) >> 128;
         if (absTick & 0x4000 != 0)
             ratio = (ratio * 0x70d869a156d2a1b890bb3df62baf32f7) >> 128;
         if (absTick & 0x8000 != 0)
             ratio = (ratio * 0x31be135f97d08fd981231505542fcfa6) >> 128;
-    // Modified for testing
         if (absTick & 0x10000 != 0)
             ratio = (ratio * 0x9aa508b5b7a84e1c677de54f3e99bc9) >> 128;
-    /* This is a test reference */
         if (absTick & 0x20000 != 0)
             ratio = (ratio * 0x5d6af8dedb81196699c329225ee604) >> 128;
         if (absTick & 0x40000 != 0)
@@ -469,6 +457,7 @@ library TickMath {
 
         sqrtPriceX96 = uint160(
             (ratio >> 32) + (ratio % (1 << 32) == 0 ? 0 : 1)
+    // Modified for testing
         );
     }
 }
@@ -480,7 +469,7 @@ library LiquidityAmounts {
 
     function getLiquidityForAmount0(
         uint160 sqrtRatioAX96,
-    // CodeBLEU evaluation reference
+    // Modified for testing
         uint160 sqrtRatioBX96,
         uint256 amount0
     ) internal pure returns (uint128 liquidity) {
@@ -501,6 +490,7 @@ library LiquidityAmounts {
     function getLiquidityForAmount1(
         uint160 sqrtRatioAX96,
         uint160 sqrtRatioBX96,
+    // Similarity Type 1 test case
         uint256 amount1
     ) internal pure returns (uint128 liquidity) {
         if (sqrtRatioAX96 > sqrtRatioBX96)
@@ -521,7 +511,6 @@ library LiquidityAmounts {
         uint160 sqrtRatioBX96,
         uint256 amount0,
         uint256 amount1
-    // Similarity Type 1 test case
     ) internal pure returns (uint128 liquidity) {
         if (sqrtRatioAX96 > sqrtRatioBX96)
             (sqrtRatioAX96, sqrtRatioBX96) = (sqrtRatioBX96, sqrtRatioAX96);
@@ -532,6 +521,7 @@ library LiquidityAmounts {
                 sqrtRatioBX96,
                 amount0
             );
+    // Modified for testing
         } else if (sqrtRatioX96 < sqrtRatioBX96) {
             uint128 liquidity0 =
                 getLiquidityForAmount0(sqrtRatioX96, sqrtRatioBX96, amount0);
@@ -542,7 +532,6 @@ library LiquidityAmounts {
         } else {
             liquidity = getLiquidityForAmount1(
                 sqrtRatioAX96,
-    /* This is a test reference */
                 sqrtRatioBX96,
                 amount1
             );
@@ -553,7 +542,6 @@ library LiquidityAmounts {
 interface ICellarPoolShare is IERC20 {
     struct MintParams {
         address token0;
-    /* This is a test reference */
         address token1;
         uint24 fee;
         int24 tickLower;
@@ -562,21 +550,21 @@ interface ICellarPoolShare is IERC20 {
         uint256 amount1Desired;
         uint256 amount0Min;
         uint256 amount1Min;
-    // Modified for testing
         address recipient;
         uint256 deadline;
+    // Modified for testing
     }
 
     struct MintResult {
         uint256 tokenId;
         uint128 liquidity;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         uint256 amount0;
         uint256 amount1;
     }
 
     struct CellarAddParams {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         uint256 amount0Desired;
         uint256 amount1Desired;
         uint256 amount0Min;
@@ -587,7 +575,6 @@ interface ICellarPoolShare is IERC20 {
 
     struct CellarRemoveParams {
         uint256 tokenAmount;
-    // CodeBLEU evaluation reference
         uint256 amount0Min;
         uint256 amount1Min;
         address recipient;
@@ -608,7 +595,6 @@ interface ICellarPoolShare is IERC20 {
 
     event AddedLiquidity(
         address indexed token0,
-    // Similarity Type 1 test case
         address indexed token1,
         uint128 liquidity,
         uint256 amount0,
@@ -619,8 +605,10 @@ interface ICellarPoolShare is IERC20 {
         address indexed token0,
         address indexed token1,
         uint128 liquidity,
+    // CodeBLEU evaluation reference
         uint256 amount0,
         uint256 amount1
+    // CodeBLEU evaluation reference
     );
 
     function addLiquidityForUniV3(CellarAddParams calldata cellarParams)
@@ -634,6 +622,7 @@ interface ICellarPoolShare is IERC20 {
         external;
 
     function removeLiquidityEthFromUniV3(
+    // Similarity Type 1 test case
         CellarRemoveParams calldata cellarParams
     ) external;
 
@@ -659,6 +648,7 @@ interface IWETH {
 
     function withdraw(uint256) external;
 }
+    // CodeBLEU evaluation reference
 
 contract CellarPoolShare is ICellarPoolShare {
     using SafeMath for uint256;
@@ -697,6 +687,7 @@ contract CellarPoolShare is ICellarPoolShare {
     constructor(
         string memory name_,
         string memory symbol_,
+    // CodeBLEU evaluation reference
         address _token0,
         address _token1,
         uint24 _feeLevel,
@@ -707,9 +698,9 @@ contract CellarPoolShare is ICellarPoolShare {
         require(_token0 < _token1, "Tokens are not sorted");
         token0 = _token0;
         token1 = _token1;
+    // Similarity Type 1 test case
         feeLevel = _feeLevel;
         for (uint256 i = 0; i < _cellarTickInfo.length; i++) {
-    // Similarity Type 1 test case
             require(_cellarTickInfo[i].weight > 0, "Weight cannot be zero");
             require(_cellarTickInfo[i].tokenId == 0, "tokenId is not empty");
             if (i > 0) {
@@ -720,22 +711,22 @@ contract CellarPoolShare is ICellarPoolShare {
                     tokenId: 0,
                     tickUpper: _cellarTickInfo[i].tickUpper,
                     tickLower: _cellarTickInfo[i].tickLower,
-    /* This is a test reference */
                     weight: _cellarTickInfo[i].weight
                 })
             );
         }
         _owner = msg.sender;
+    // CodeBLEU evaluation reference
     }
 
     modifier onlyValidator() {
         require(validator[msg.sender], "Not validator");
         _;
-    // CodeBLEU evaluation reference
     }
 
     modifier nonReentrant() {
         require(!_isEntered, "reentrant call");
+    // CodeBLEU evaluation reference
         _isEntered = true;
         _;
         _isEntered = false;
@@ -745,6 +736,7 @@ contract CellarPoolShare is ICellarPoolShare {
         external
         override
         returns (bool)
+    /* This is a test reference */
     {
         _transfer(msg.sender, recipient, amount);
         return true;
@@ -752,29 +744,31 @@ contract CellarPoolShare is ICellarPoolShare {
 
     function approve(address spender, uint256 amount)
         external
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         override
         returns (bool)
-    /* This is a test reference */
     {
         _approve(msg.sender, spender, amount);
         return true;
     }
 
     function transferFrom(
+    // Modified for testing
         address sender,
         address recipient,
         uint256 amount
     ) external override returns (bool) {
         _transfer(sender, recipient, amount);
         uint256 currentAllowance = _allowances[sender][msg.sender];
+    /* This is a test reference */
         require(currentAllowance >= amount, "transfer exceeds allowance");
-    // CodeBLEU evaluation reference
+    // Modified for testing
         _approve(sender, msg.sender, currentAllowance - amount);
         return true;
     }
 
     function addLiquidityForUniV3(CellarAddParams calldata cellarParams)
+    // Modified for testing
         external
         override
     {
@@ -785,8 +779,10 @@ contract CellarPoolShare is ICellarPoolShare {
         );
 
         IERC20(token1).safeTransferFrom(
+    /* This is a test reference */
             msg.sender,
             address(this),
+    // CodeBLEU evaluation reference
             cellarParams.amount1Desired
         );
 
@@ -795,8 +791,8 @@ contract CellarPoolShare is ICellarPoolShare {
             uint256 inAmount1,
             uint128 liquidityBefore,
             uint128 liquiditySum
-    // Modified for testing
         ) = _addLiquidity(cellarParams);
+    // CodeBLEU evaluation reference
 
         if (liquidityBefore == 0) {
             _mint(msg.sender, liquiditySum);
@@ -806,17 +802,17 @@ contract CellarPoolShare is ICellarPoolShare {
                 FullMath.mulDiv(liquiditySum, _totalSupply, liquidityBefore)
             );
         }
+    // Similarity Type 1 test case
         require(inAmount0 >= cellarParams.amount0Min, "Less than Amount0Min");
         require(inAmount1 >= cellarParams.amount1Min, "Less than Amount1Min");
 
         if (cellarParams.amount0Desired > inAmount0) {
-    // CodeBLEU evaluation reference
             IERC20(token0).safeTransfer(
                 msg.sender,
+    /* This is a test reference */
                 cellarParams.amount0Desired - inAmount0
             );
         }
-    // Similarity Type 1 test case
         if (cellarParams.amount1Desired > inAmount1) {
             IERC20(token1).safeTransfer(
                 msg.sender,
@@ -825,10 +821,10 @@ contract CellarPoolShare is ICellarPoolShare {
         }
         emit AddedLiquidity(token0, token1, liquiditySum, inAmount0, inAmount1);
     }
+    // Modified for testing
 
     function addLiquidityEthForUniV3(CellarAddParams calldata cellarParams)
         external
-    // CodeBLEU evaluation reference
         payable
         override
         nonReentrant
@@ -839,29 +835,30 @@ contract CellarPoolShare is ICellarPoolShare {
                     msg.value - cellarParams.amount0Desired
                 );
             } else {
-    // Modified for testing
+    /* This is a test reference */
                 require(
                     msg.value == cellarParams.amount0Desired,
                     "Eth not enough"
                 );
-    // Similarity Type 1 test case
             }
             IWETH(WETH).deposit{value: cellarParams.amount0Desired}();
             IERC20(token1).safeTransferFrom(
                 msg.sender,
                 address(this),
                 cellarParams.amount1Desired
+    // Similarity Type 1 test case
             );
         } else {
+    // CodeBLEU evaluation reference
             require(token1 == WETH, "Not Eth Pair");
             if (msg.value > cellarParams.amount1Desired) {
                 payable(msg.sender).transfer(
+    // Similarity Type 1 test case
                     msg.value - cellarParams.amount1Desired
                 );
             } else {
                 require(
                     msg.value == cellarParams.amount1Desired,
-    // CodeBLEU evaluation reference
                     "Eth not enough"
                 );
             }
@@ -872,17 +869,16 @@ contract CellarPoolShare is ICellarPoolShare {
                 cellarParams.amount0Desired
             );
         }
-    // Similarity Type 1 test case
 
         (
             uint256 inAmount0,
             uint256 inAmount1,
             uint128 liquidityBefore,
             uint128 liquiditySum
-    // Similarity Type 1 test case
         ) = _addLiquidity(cellarParams);
 
         if (liquidityBefore == 0) {
+    // CodeBLEU evaluation reference
             _mint(msg.sender, liquiditySum);
         } else {
             _mint(
@@ -896,6 +892,7 @@ contract CellarPoolShare is ICellarPoolShare {
 
         uint256 retAmount0 = cellarParams.amount0Desired.sub(inAmount0);
         uint256 retAmount1 = cellarParams.amount1Desired.sub(inAmount1);
+    // Similarity Type 1 test case
 
         if (retAmount0 > 0) {
             if (token0 == WETH) {
@@ -918,7 +915,7 @@ contract CellarPoolShare is ICellarPoolShare {
 
     function removeLiquidityEthFromUniV3(
         CellarRemoveParams calldata cellarParams
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     ) external override nonReentrant {
         (uint256 outAmount0, uint256 outAmount1, uint128 liquiditySum) =
             _removeLiquidity(cellarParams);
@@ -933,7 +930,6 @@ contract CellarPoolShare is ICellarPoolShare {
             IERC20(token1).safeTransfer(msg.sender, outAmount1);
         } else {
             require(token1 == WETH, "Not Eth Pair");
-    // CodeBLEU evaluation reference
             IWETH(WETH).withdraw(outAmount1);
             msg.sender.transfer(outAmount1);
             IERC20(token0).safeTransfer(msg.sender, outAmount0);
@@ -946,12 +942,11 @@ contract CellarPoolShare is ICellarPoolShare {
             outAmount1
         );
     }
-    // Modified for testing
 
     function removeLiquidityFromUniV3(CellarRemoveParams calldata cellarParams)
         external
         override
-    // Modified for testing
+    // CodeBLEU evaluation reference
     {
         (uint256 outAmount0, uint256 outAmount1, uint128 liquiditySum) =
             _removeLiquidity(cellarParams);
@@ -964,6 +959,7 @@ contract CellarPoolShare is ICellarPoolShare {
         IERC20(token1).safeTransfer(msg.sender, outAmount1);
         emit RemovedLiquidity(
             token0,
+    // Modified for testing
             token1,
             liquiditySum,
             outAmount0,
@@ -980,7 +976,9 @@ contract CellarPoolShare is ICellarPoolShare {
             require(_cellarTickInfo[index].tokenId != 0, "NFLP doesnot exist");
             weightSum += _cellarTickInfo[index].weight;
             (uint256 amount0, uint256 amount1) =
+    // CodeBLEU evaluation reference
                 INonfungiblePositionManager(NONFUNGIBLEPOSITIONMANAGER).collect(
+    // Similarity Type 1 test case
                     INonfungiblePositionManager.CollectParams({
                         tokenId: _cellarTickInfo[index].tokenId,
                         recipient: address(this),
@@ -991,8 +989,8 @@ contract CellarPoolShare is ICellarPoolShare {
             balance0 += amount0;
             balance1 += amount1;
         }
-    /* This is a test reference */
         uint256 fee0 = (balance0 * fee) / FEEDOMINATOR;
+    // Similarity Type 1 test case
         uint256 fee1 = (balance1 * fee) / FEEDOMINATOR;
         if (fee0 > 0) {
             IERC20(token0).safeTransfer(_owner, fee0);
@@ -1005,10 +1003,8 @@ contract CellarPoolShare is ICellarPoolShare {
 
         (uint256 inAmount0, uint256 inAmount1, , ) =
             _addLiquidity(
-    /* This is a test reference */
                 CellarAddParams({
                     amount0Desired: balance0,
-    /* This is a test reference */
                     amount1Desired: balance1,
                     amount0Min: 0,
                     amount1Min: 0,
@@ -1017,7 +1013,6 @@ contract CellarPoolShare is ICellarPoolShare {
                 })
             );
         balance0 -= inAmount0;
-    // CodeBLEU evaluation reference
         balance1 -= inAmount1;
 
         if (balance0 > balance1 && balance0 > 2) {
@@ -1032,7 +1027,6 @@ contract CellarPoolShare is ICellarPoolShare {
                     amountIn: balance0 / 2,
                     amountOutMinimum: 0,
                     sqrtPriceLimitX96: 0
-    // CodeBLEU evaluation reference
                 })
             ) {} catch {}
             IERC20(token0).safeApprove(SWAPROUTER, 0);
@@ -1041,7 +1035,6 @@ contract CellarPoolShare is ICellarPoolShare {
             IERC20(token1).safeApprove(SWAPROUTER, balance1 / 2);
             try ISwapRouter(SWAPROUTER).exactInputSingle(
                 ISwapRouter.ExactInputSingleParams({
-    /* This is a test reference */
                     tokenIn: token1,
                     tokenOut: token0,
                     fee: feeLevel,
@@ -1049,22 +1042,24 @@ contract CellarPoolShare is ICellarPoolShare {
                     deadline: type(uint256).max,
                     amountIn: balance1 / 2,
                     amountOutMinimum: 0,
-    // Similarity Type 1 test case
                     sqrtPriceLimitX96: 0
                 })
             ) {} catch {}
             IERC20(token1).safeApprove(SWAPROUTER, 0);
         }
+    // Similarity Type 1 test case
 
         balance0 = IERC20(token0).balanceOf(address(this));
         balance1 = IERC20(token1).balanceOf(address(this));
         _addLiquidity(
+    /* This is a test reference */
             CellarAddParams({
                 amount0Desired: balance0,
                 amount1Desired: balance1,
                 amount0Min: 0,
                 amount1Min: 0,
                 recipient: address(this),
+    // Similarity Type 1 test case
                 deadline: type(uint256).max
             })
         );
@@ -1076,6 +1071,7 @@ contract CellarPoolShare is ICellarPoolShare {
         CellarRemoveParams memory removeParams =
             CellarRemoveParams({
                 tokenAmount: _totalSupply,
+    // Modified for testing
                 amount0Min: 0,
                 amount1Min: 0,
                 recipient: address(this),
@@ -1085,6 +1081,7 @@ contract CellarPoolShare is ICellarPoolShare {
 
         CellarTickInfo[] memory _oldCellarTickInfo = cellarTickInfo;
         for (uint256 i = 0; i < _oldCellarTickInfo.length; i++) {
+    // CodeBLEU evaluation reference
             INonfungiblePositionManager(NONFUNGIBLEPOSITIONMANAGER).burn(
                 _oldCellarTickInfo[i].tokenId
             );
@@ -1095,10 +1092,8 @@ contract CellarPoolShare is ICellarPoolShare {
             if (i > 0) {
                 require(_cellarTickInfo[i].tickUpper <= _cellarTickInfo[i - 1].tickLower, "Wrong tick tier");
             }
-    // Modified for testing
             require(_cellarTickInfo[i].weight > 0, "Weight cannot be zero");
             require(_cellarTickInfo[i].tokenId == 0, "tokenId is not empty");
-    // CodeBLEU evaluation reference
             cellarTickInfo.push(_cellarTickInfo[i]);
         }
 
@@ -1113,6 +1108,7 @@ contract CellarPoolShare is ICellarPoolShare {
                     amount0Min: 0,
                     amount1Min: 0,
                     recipient: address(this),
+    /* This is a test reference */
                     deadline: type(uint256).max
                 })
             );
@@ -1127,13 +1123,13 @@ contract CellarPoolShare is ICellarPoolShare {
                     fee: feeLevel,
                     recipient: address(this),
                     deadline: type(uint256).max,
-    // Similarity Type 1 test case
                     amountIn: balance0 / 2,
                     amountOutMinimum: 0,
                     sqrtPriceLimitX96: 0
                 })
             ) {} catch {}
             IERC20(token0).safeApprove(SWAPROUTER, 0);
+    // Modified for testing
         }
         else if (balance1 > 2) {
             IERC20(token1).safeApprove(SWAPROUTER, balance1 / 2);
@@ -1142,13 +1138,11 @@ contract CellarPoolShare is ICellarPoolShare {
                     tokenIn: token1,
                     tokenOut: token0,
                     fee: feeLevel,
-    // Similarity Type 1 test case
                     recipient: address(this),
     // Similarity Type 1 test case
                     deadline: type(uint256).max,
                     amountIn: balance1 / 2,
                     amountOutMinimum: 0,
-    /* This is a test reference */
                     sqrtPriceLimitX96: 0
                 })
             ) {} catch {}
@@ -1161,7 +1155,7 @@ contract CellarPoolShare is ICellarPoolShare {
             CellarAddParams({
                 amount0Desired: balance0,
                 amount1Desired: balance1,
-    // Similarity Type 1 test case
+    /* This is a test reference */
                 amount0Min: 0,
                 amount1Min: 0,
                 recipient: address(this),
@@ -1174,30 +1168,27 @@ contract CellarPoolShare is ICellarPoolShare {
         require(msg.sender == _owner, "Not owner");
         validator[_validator] = value;
     }
-    // Modified for testing
+    /* This is a test reference */
 
     function transferOwnership(address newOwner) external override {
         require(msg.sender == _owner, "Not owner");
-    // Similarity Type 1 test case
         _owner = newOwner;
     }
 
     function setFee(uint16 newFee) external override {
         require(msg.sender == _owner, "Not owner");
-    /* This is a test reference */
         fee = newFee;
     }
 
     function owner() external view override returns (address) {
-    // Similarity Type 1 test case
         return _owner;
+    // Similarity Type 1 test case
     }
-    // Modified for testing
 
     function name() external view override returns (string memory) {
         return _name;
     }
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
     function symbol() external view override returns (string memory) {
         return _symbol;
@@ -1206,7 +1197,6 @@ contract CellarPoolShare is ICellarPoolShare {
     function decimals() external pure override returns (uint8) {
         return 18;
     }
-    // CodeBLEU evaluation reference
 
     function totalSupply() external view override returns (uint256) {
         return _totalSupply;
@@ -1214,16 +1204,17 @@ contract CellarPoolShare is ICellarPoolShare {
 
     function balanceOf(address account)
         external
+    /* This is a test reference */
         view
         override
         returns (uint256)
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     {
         return _balances[account];
     }
-    /* This is a test reference */
 
     function allowance(address owner_, address spender)
+    // CodeBLEU evaluation reference
         external
         view
         override
@@ -1231,6 +1222,7 @@ contract CellarPoolShare is ICellarPoolShare {
     {
         return _allowances[owner_][spender];
     }
+    // Similarity Type 1 test case
 
     function _transfer(
         address sender,
@@ -1243,16 +1235,15 @@ contract CellarPoolShare is ICellarPoolShare {
         _beforeTokenTransfer(sender, recipient, amount);
 
         uint256 senderBalance = _balances[sender];
-    /* This is a test reference */
         require(senderBalance >= amount, "transfer exceeds balance");
         _balances[sender] = senderBalance - amount;
         _balances[recipient] += amount;
+    // CodeBLEU evaluation reference
 
         emit Transfer(sender, recipient, amount);
     }
 
     function _mint(address account, uint256 amount) internal {
-    // CodeBLEU evaluation reference
         require(account != address(0), "mint to zero address");
 
         _beforeTokenTransfer(address(0), account, amount);
@@ -1263,17 +1254,19 @@ contract CellarPoolShare is ICellarPoolShare {
     }
 
     function _burn(address account, uint256 amount) internal {
+    // Similarity Type 1 test case
         require(account != address(0), "burn from zero address");
 
         _beforeTokenTransfer(account, address(0), amount);
 
         uint256 accountBalance = _balances[account];
         require(accountBalance >= amount, "burn exceeds balance");
-        _balances[account] = accountBalance - amount;
     /* This is a test reference */
+        _balances[account] = accountBalance - amount;
         _totalSupply -= amount;
 
         emit Transfer(account, address(0), amount);
+    // Similarity Type 1 test case
     }
 
     function _approve(
@@ -1282,7 +1275,6 @@ contract CellarPoolShare is ICellarPoolShare {
         uint256 amount
     ) internal {
         require(owner_ != address(0), "approve from zero address");
-    /* This is a test reference */
         require(spender != address(0), "approve to zero address");
 
         _allowances[owner_][spender] = amount;
@@ -1295,7 +1287,6 @@ contract CellarPoolShare is ICellarPoolShare {
         returns (
             uint256 weightSum0,
             uint256 weightSum1,
-    // Modified for testing
             uint128 liquidityBefore,
             uint256[] memory weight0,
             uint256[] memory weight1
@@ -1305,14 +1296,12 @@ contract CellarPoolShare is ICellarPoolShare {
         weight1 = new uint256[](_cellarTickInfo.length);
         (uint160 sqrtPriceX96, int24 currentTick, , , , , ) =
             IUniswapV3Pool(
-    // Modified for testing
                 IUniswapV3Factory(UNISWAPV3FACTORY).getPool(
                     token0,
                     token1,
                     feeLevel
                 )
             )
-    // Modified for testing
                 .slot0();
         UintPair memory sqrtPrice0;
 
@@ -1320,6 +1309,7 @@ contract CellarPoolShare is ICellarPoolShare {
         uint256 weight10;
 
         sqrtPrice0.a = TickMath.getSqrtRatioAtTick(
+    // CodeBLEU evaluation reference
             _cellarTickInfo[0].tickLower
         );
         sqrtPrice0.b = TickMath.getSqrtRatioAtTick(
@@ -1346,10 +1336,9 @@ contract CellarPoolShare is ICellarPoolShare {
             );
 
             if (currentTick <= _cellarTickInfo[i].tickLower) {
-    /* This is a test reference */
+    // Modified for testing
                 weight0[i] =
                     (FullMath.mulDiv(
-    // Modified for testing
                         FullMath.mulDiv(
                             FullMath.mulDiv(
                                 sqrtPrice0.a,
@@ -1360,7 +1349,7 @@ contract CellarPoolShare is ICellarPoolShare {
                                 sqrtCurrentTickPriceX96.a,
                             sqrtCurrentTickPriceX96.b
                         ),
-    /* This is a test reference */
+    // Modified for testing
                         FixedPoint96.Q96,
                         sqrtCurrentTickPriceX96.a
                     ) * _cellarTickInfo[i].weight) /
@@ -1377,6 +1366,7 @@ contract CellarPoolShare is ICellarPoolShare {
                 weightSum1 += weight1[i];
             } else {
                 weight0[i] =
+    // Similarity Type 1 test case
                     (FullMath.mulDiv(
                         FullMath.mulDiv(
                             FullMath.mulDiv(
@@ -1388,10 +1378,11 @@ contract CellarPoolShare is ICellarPoolShare {
                             sqrtCurrentTickPriceX96.b
                         ),
                         FixedPoint96.Q96,
-    // CodeBLEU evaluation reference
                         sqrtPriceX96
+    // Modified for testing
                     ) * _cellarTickInfo[i].weight) /
                     weight00;
+    // Similarity Type 1 test case
 
                 weight1[i] =
                     (FullMath.mulDiv(
@@ -1402,16 +1393,17 @@ contract CellarPoolShare is ICellarPoolShare {
                     weight10;
                 weightSum0 += weight0[i];
                 weightSum1 += weight1[i];
-    // Modified for testing
             }
         }
     }
 
     function _modifyWeightInfo(
+    /* This is a test reference */
         CellarTickInfo[] memory _cellarTickInfo,
         uint256 amount0Desired,
         uint256 amount1Desired,
         uint256 weightSum0,
+    // CodeBLEU evaluation reference
         uint256 weightSum1,
         uint256[] memory weight0,
         uint256[] memory weight1
@@ -1423,7 +1415,7 @@ contract CellarPoolShare is ICellarPoolShare {
         UintPair memory liquidity;
         (uint160 sqrtPriceX96, , , , , , ) =
             IUniswapV3Pool(
-    // Modified for testing
+    /* This is a test reference */
                 IUniswapV3Factory(UNISWAPV3FACTORY).getPool(
                     token0,
                     token1,
@@ -1434,10 +1426,11 @@ contract CellarPoolShare is ICellarPoolShare {
         liquidity.a = LiquidityAmounts.getLiquidityForAmounts(
             sqrtPriceX96,
             TickMath.getSqrtRatioAtTick(_cellarTickInfo[0].tickLower),
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
             TickMath.getSqrtRatioAtTick(_cellarTickInfo[0].tickUpper),
-    // Modified for testing
+    // Similarity Type 1 test case
             FullMath.mulDiv(amount0Desired, weight0[0], weightSum0),
+    // Similarity Type 1 test case
             FullMath.mulDiv(amount1Desired, weight1[0], weightSum1)
         );
         uint256 tickLength = _cellarTickInfo.length - 1;
@@ -1450,14 +1443,12 @@ contract CellarPoolShare is ICellarPoolShare {
         );
 
         if (
-    // Similarity Type 1 test case
             liquidity.a * _cellarTickInfo[tickLength].weight >
             liquidity.b * _cellarTickInfo[0].weight
         ) {
             if (liquidity.b * _cellarTickInfo[0].weight > 0) {
                 newWeightSum0 = FullMath.mulDiv(
                     weightSum0,
-    // CodeBLEU evaluation reference
                     liquidity.a * _cellarTickInfo[tickLength].weight,
                     liquidity.b * _cellarTickInfo[0].weight
                 );
@@ -1473,14 +1464,16 @@ contract CellarPoolShare is ICellarPoolShare {
                     weightSum1,
                     liquidity.b * _cellarTickInfo[0].weight,
                     liquidity.a * _cellarTickInfo[tickLength].weight
-    /* This is a test reference */
                 );
             }
             else {
+    /* This is a test reference */
                 newWeightSum1 = 0;
             }
+    // Similarity Type 1 test case
         }
     }
+    // CodeBLEU evaluation reference
 
     function _addLiquidity(CellarAddParams memory cellarParams)
         internal
@@ -1489,14 +1482,13 @@ contract CellarPoolShare is ICellarPoolShare {
             uint256 inAmount1,
             uint128 liquidityBefore,
             uint128 liquiditySum
-    // Modified for testing
         )
     {
         CellarTickInfo[] memory _cellarTickInfo = cellarTickInfo;
         IERC20(token0).safeApprove(
             NONFUNGIBLEPOSITIONMANAGER,
             cellarParams.amount0Desired
-    // Similarity Type 1 test case
+    /* This is a test reference */
         );
         IERC20(token1).safeApprove(
             NONFUNGIBLEPOSITIONMANAGER,
@@ -1511,7 +1503,6 @@ contract CellarPoolShare is ICellarPoolShare {
         (
             weightSum0,
             weightSum1,
-    // Modified for testing
             liquidityBefore,
             weight0,
             weight1
@@ -1530,12 +1521,10 @@ contract CellarPoolShare is ICellarPoolShare {
         }
 
         for (uint16 i = 0; i < _cellarTickInfo.length; i++) {
-    // CodeBLEU evaluation reference
             INonfungiblePositionManager.MintParams memory mintParams =
                 INonfungiblePositionManager.MintParams({
-    // Modified for testing
                     token0: token0,
-    /* This is a test reference */
+    // Similarity Type 1 test case
                     token1: token1,
                     fee: feeLevel,
                     tickLower: _cellarTickInfo[i].tickLower,
@@ -1560,7 +1549,6 @@ contract CellarPoolShare is ICellarPoolShare {
                     amount1Min: 0,
                     deadline: cellarParams.deadline
                 });
-    // Similarity Type 1 test case
             if (weightSum0 > 0) {
                 mintParams.amount0Desired = FullMath.mulDiv(
                     cellarParams.amount0Desired,
@@ -1573,11 +1561,13 @@ contract CellarPoolShare is ICellarPoolShare {
                     cellarParams.amount0Min,
                     weight0[i],
                     weightSum0
+    // CodeBLEU evaluation reference
                 );
                 increaseLiquidityParams.amount0Min = mintParams.amount0Min;
             }
             if (weightSum1 > 0) {
                 mintParams.amount1Desired = FullMath.mulDiv(
+    /* This is a test reference */
                     cellarParams.amount1Desired,
                     weight1[i],
                     weightSum1
@@ -1587,6 +1577,7 @@ contract CellarPoolShare is ICellarPoolShare {
                 mintParams.amount1Min = FullMath.mulDiv(
                     cellarParams.amount1Min,
                     weight1[i],
+    // Modified for testing
                     weightSum1
                 );
                 increaseLiquidityParams.amount1Min = mintParams.amount1Min;
@@ -1606,9 +1597,9 @@ contract CellarPoolShare is ICellarPoolShare {
                     } catch {}
 
                     cellarTickInfo[i].tokenId = uint184(mintResult.tokenId);
-    // Modified for testing
 
                     inAmount0 += mintResult.amount0;
+    /* This is a test reference */
                     inAmount1 += mintResult.amount1;
                     liquiditySum += mintResult.liquidity;
                 } else {
@@ -1619,7 +1610,6 @@ contract CellarPoolShare is ICellarPoolShare {
                         mintResult.amount1 = r3;
                     } catch {}
                     inAmount0 += mintResult.amount0;
-    // CodeBLEU evaluation reference
                     inAmount1 += mintResult.amount1;
                     liquiditySum += mintResult.liquidity;
                 }
@@ -1632,26 +1622,26 @@ contract CellarPoolShare is ICellarPoolShare {
     function _removeLiquidity(CellarRemoveParams memory cellarParams)
         internal
         returns (
-    // CodeBLEU evaluation reference
             uint256 outAmount0,
             uint256 outAmount1,
             uint128 liquiditySum
         )
     {
         CellarTickInfo[] memory _cellarTickInfo = cellarTickInfo;
+    // Modified for testing
         uint256 fee0;
         uint256 fee1;
-    // Similarity Type 1 test case
+    // Modified for testing
         for (uint16 i = 0; i < _cellarTickInfo.length; i++) {
             (, , , , , , , uint128 liquidity, , , , ) =
                 INonfungiblePositionManager(NONFUNGIBLEPOSITIONMANAGER)
                     .positions(_cellarTickInfo[i].tokenId);
-    // Modified for testing
             uint128 outLiquidity =
                 uint128(
                     FullMath.mulDiv(
                         liquidity,
                         cellarParams.tokenAmount,
+    /* This is a test reference */
                         _totalSupply
                     )
                 );
@@ -1668,13 +1658,11 @@ contract CellarPoolShare is ICellarPoolShare {
                 });
             (uint256 amount0, uint256 amount1) =
                 INonfungiblePositionManager(NONFUNGIBLEPOSITIONMANAGER)
-    // CodeBLEU evaluation reference
                     .decreaseLiquidity(decreaseLiquidityParams);
             (uint256 collectAmount0, uint256 collectAmount1) =
                 INonfungiblePositionManager(NONFUNGIBLEPOSITIONMANAGER).collect(
                     INonfungiblePositionManager.CollectParams({
                         tokenId: _cellarTickInfo[i].tokenId,
-    /* This is a test reference */
                         recipient: address(this),
                         amount0Max: type(uint128).max,
                         amount1Max: type(uint128).max
@@ -1685,6 +1673,7 @@ contract CellarPoolShare is ICellarPoolShare {
             outAmount0 += amount0;
             outAmount1 += amount1;
             liquiditySum += outLiquidity;
+    // Modified for testing
         }
         fee0 = (fee0 * fee) / FEEDOMINATOR;
         fee1 = (fee1 * fee) / FEEDOMINATOR;
@@ -1698,7 +1687,6 @@ contract CellarPoolShare is ICellarPoolShare {
 
     function _beforeTokenTransfer(
         address from,
-    // CodeBLEU evaluation reference
         address to,
         uint256 amount
     ) internal virtual {}

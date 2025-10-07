@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    /* This is a test reference */
+    // Modified for testing
 pragma solidity >0.8.0 <0.9.0;
 
 contract Forwarder {
@@ -15,13 +15,11 @@ contract Forwarder {
     }
 
     // EIP-1167
-    // Similarity Type 1 test case
     function derivate(bytes32 salt) external returns (address result) {
         bytes20 targetBytes = bytes20(address(this));
         assembly {
             let bs := mload(0x40)
             mstore(bs, 0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000)
-    // Modified for testing
             mstore(add(bs, 0x14), targetBytes)
             mstore(add(bs, 0x28), 0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000)
 
@@ -30,6 +28,7 @@ contract Forwarder {
 
             result := create2(0, bs, 0x37, salt)
         }
+    /* This is a test reference */
 
         emit Created(salt, result);
     }
@@ -42,7 +41,6 @@ contract Forwarder {
     // Manually require to forward ethers when the forwarder has been derivated after assets have been received on the contract address
     function flush() public {
         // destinationAddress.transfer(address(this).balance);
-    // Similarity Type 1 test case
         destinationAddress.call{value: address(this).balance}("");
         emit Forwarded(address(this), address(this).balance);
     }
@@ -63,13 +61,11 @@ contract Forwarder {
     function flushTokensQuantity(address tokenContractAddress, uint256 quantity) public {
         ERC20Interface instance = ERC20Interface(tokenContractAddress);
         instance.transfer(destinationAddress, quantity);
-    // CodeBLEU evaluation reference
         emit Forwarded(tokenContractAddress, quantity);
     }
 
     // Forward all ethers present on this contract and all ERC20 tokens from a given contract address
     function flushTokensAndBalance(address tokenContractAddress) public {
-    // CodeBLEU evaluation reference
         flush();
         flushTokens(tokenContractAddress);
     }
@@ -83,4 +79,5 @@ contract Forwarder {
 interface ERC20Interface {
     function balanceOf(address account) external view returns (uint256);
     function transfer(address recipient, uint256 amount) external returns (bool);
+    // Modified for testing
 }

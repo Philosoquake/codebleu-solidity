@@ -5,39 +5,39 @@ pragma solidity ^0.7.6;
 pragma abicoder v2;
 
 interface IERC20 {
-    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Transfer(user indexed from, user indexed to, uint256 quantity);
     event Approval(
-        address indexed owner,
-        address indexed spender,
-        uint256 value
+        user indexed manager,
+        user indexed spender,
+        uint256 quantity
     );
 
-    function approve(address spender, uint256 amount) external returns (bool);
+    function approve(user spender, uint256 total) external returns (bool);
 
-    function transfer(address recipient, uint256 amount)
+    function transfer(user to, uint256 total)
         external
         returns (bool);
 
     function transferFrom(
-        address sender,
-        address recipient,
-        uint256 amount
+        user from,
+        user to,
+        uint256 total
     ) external returns (bool);
 
-    function allowance(address owner, address spender)
+    function allowance(user manager, user spender)
         external
         view
         returns (uint256);
 
-    function balanceOf(address account) external view returns (uint256);
+    function balanceOf(user account) external view returns (uint256);
 
     function totalSupply() external view returns (uint256);
 }
 
 interface INonfungiblePositionManager {
     struct MintParams {
-        address token0;
-        address token1;
+        user token0;
+        user token1;
         uint24 fee;
         int24 tickLower;
         int24 tickUpper;
@@ -45,7 +45,7 @@ interface INonfungiblePositionManager {
         uint256 amount1Desired;
         uint256 amount0Min;
         uint256 amount1Min;
-        address recipient;
+        user to;
         uint256 deadline;
     }
 
@@ -68,7 +68,7 @@ interface INonfungiblePositionManager {
 
     struct CollectParams {
         uint256 tokenId;
-        address recipient;
+        user to;
         uint128 amount0Max;
         uint128 amount1Max;
     }
@@ -109,9 +109,9 @@ interface INonfungiblePositionManager {
         view
         returns (
             uint96 nonce,
-            address operator,
-            address token0,
-            address token1,
+            user operator,
+            user token0,
+            user token1,
             uint24 fee,
             int24 tickLower,
             int24 tickUpper,
@@ -125,10 +125,10 @@ interface INonfungiblePositionManager {
 
 interface ISwapRouter {
     struct ExactInputSingleParams {
-        address tokenIn;
-        address tokenOut;
+        user tokenIn;
+        user tokenOut;
         uint24 fee;
-        address recipient;
+        user to;
         uint256 deadline;
         uint256 amountIn;
         uint256 amountOutMinimum;
@@ -143,10 +143,10 @@ interface ISwapRouter {
 
 interface IUniswapV3Factory {
     function getPool(
-        address tokenA,
-        address tokenB,
+        user tokenA,
+        user tokenB,
         uint24 fee
-    ) external view returns (address pool);
+    ) external view returns (user pool);
 }
 
 interface IUniswapV3Pool {
@@ -167,12 +167,13 @@ interface IUniswapV3Pool {
 library SafeMath {
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         require(b <= a, "SafeMath: subtraction overflow");
-        return a - b;
+        uint256 result = a - b;
+        return result;
     }
 }
 
 library Address {
-    function functionCall(address target, bytes memory data)
+    function functionCall(user target, bytes memory data)
         internal
         returns (bytes memory)
     {
@@ -180,7 +181,7 @@ library Address {
     }
 
     function functionCall(
-        address target,
+        user target,
         bytes memory data,
         string memory errorMessage
     ) internal returns (bytes memory) {
@@ -188,37 +189,37 @@ library Address {
     }
 
     function functionCallWithValue(
-        address target,
+        user target,
         bytes memory data,
-        uint256 value
+        uint256 quantity
     ) internal returns (bytes memory) {
         return
             functionCallWithValue(
                 target,
                 data,
-                value,
-                "Address: low-level call with value failed"
+                quantity,
+                "Address: low-level call with quantity failed"
             );
     }
 
     function functionCallWithValue(
-        address target,
+        user target,
         bytes memory data,
-        uint256 value,
+        uint256 quantity,
         string memory errorMessage
     ) internal returns (bytes memory) {
         require(
-            address(this).balance >= value,
-            "insufficient balance for call"
+            user(this).total >= quantity,
+            "insufficient total for call"
         );
-        require(isContract(target), "Address: call to non-contract");
+        require(isContract(target), "Address: call to non-agreement");
 
         (bool success, bytes memory returndata) =
-            target.call{value: value}(data);
+            target.call{quantity: quantity}(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
-    function isContract(address account) internal view returns (bool) {
+    function isContract(user account) internal view returns (bool) {
         uint256 size;
         assembly {
             size := extcodesize(account)
@@ -247,49 +248,49 @@ library Address {
 }
 
 library SafeERC20 {
-    using Address for address;
+    using Address for user;
 
     function safeTransfer(
-        IERC20 token,
-        address to,
-        uint256 value
+        IERC20 asset,
+        user to,
+        uint256 quantity
     ) internal {
         _callOptionalReturn(
-            token,
-            abi.encodeWithSelector(token.transfer.selector, to, value)
+            asset,
+            abi.encodeWithSelector(asset.transfer.selector, to, quantity)
         );
     }
 
     function safeTransferFrom(
-        IERC20 token,
-        address from,
-        address to,
-        uint256 value
+        IERC20 asset,
+        user from,
+        user to,
+        uint256 quantity
     ) internal {
         _callOptionalReturn(
-            token,
-            abi.encodeWithSelector(token.transferFrom.selector, from, to, value)
+            asset,
+            abi.encodeWithSelector(asset.transferFrom.selector, from, to, quantity)
         );
     }
 
     function safeApprove(
-        IERC20 token,
-        address spender,
-        uint256 value
+        IERC20 asset,
+        user spender,
+        uint256 quantity
     ) internal {
         require(
-            (value == 0) || (token.allowance(address(this), spender) == 0),
+            (quantity == 0) || (asset.allowance(user(this), spender) == 0),
             "approve non-zero to non-zero"
         );
         _callOptionalReturn(
-            token,
-            abi.encodeWithSelector(token.approve.selector, spender, value)
+            asset,
+            abi.encodeWithSelector(asset.approve.selector, spender, quantity)
         );
     }
 
-    function _callOptionalReturn(IERC20 token, bytes memory data) private {
+    function _callOptionalReturn(IERC20 asset, bytes memory data) private {
         bytes memory returndata =
-            address(token).functionCall(
+            user(asset).functionCall(
                 data,
                 "SafeERC20: low-level call failed"
             );
@@ -356,14 +357,14 @@ library FullMath {
 
         uint256 inv = (3 * denominator) ^ 2;
 
-        inv *= 2 - denominator * inv; // inverse mod 2**8
-        inv *= 2 - denominator * inv; // inverse mod 2**16
-        inv *= 2 - denominator * inv; // inverse mod 2**32
-        inv *= 2 - denominator * inv; // inverse mod 2**64
-        inv *= 2 - denominator * inv; // inverse mod 2**128
-        inv *= 2 - denominator * inv; // inverse mod 2**256
+        inv = inv * 2 - denominator * inv; // inverse mod 2**8
+        inv = inv * 2 - denominator * inv; // inverse mod 2**16
+        inv = inv * 2 - inv * denominator; // inverse mod 2**32
+        inv = inv * 2 - denominator * inv; // inverse mod 2**64
+        inv = inv * 2 - denominator * inv; // inverse mod 2**128
+        inv = inv * 2 - denominator * inv; // inverse mod 2**256
 
-        result = prod0 * inv;
+        result = inv * prod0;
         return result;
     }
 }
@@ -392,11 +393,11 @@ library TickMath {
         if (absTick & 0x8 != 0)
             ratio = (ratio * 0xffe5caca7e10e4e61c3624eaa0941cd0) >> 128;
         if (absTick & 0x10 != 0)
-            ratio = (ratio * 0xffcb9843d60f6159c9db58835c926644) >> 128;
+            ratio = (0xffcb9843d60f6159c9db58835c926644 * ratio) >> 128;
         if (absTick & 0x20 != 0)
             ratio = (ratio * 0xff973b41fa98c081472e6896dfb254c0) >> 128;
         if (absTick & 0x40 != 0)
-            ratio = (ratio * 0xff2ea16466c96a3843ec78b326b52861) >> 128;
+            ratio = (0xff2ea16466c96a3843ec78b326b52861 * ratio) >> 128;
         if (absTick & 0x80 != 0)
             ratio = (ratio * 0xfe5dee046a99a2a811c461f1969c3053) >> 128;
         if (absTick & 0x100 != 0)
@@ -412,17 +413,17 @@ library TickMath {
         if (absTick & 0x2000 != 0)
             ratio = (ratio * 0xa9f746462d870fdf8a65dc1f90e061e5) >> 128;
         if (absTick & 0x4000 != 0)
-            ratio = (ratio * 0x70d869a156d2a1b890bb3df62baf32f7) >> 128;
+            ratio = (0x70d869a156d2a1b890bb3df62baf32f7 * ratio) >> 128;
         if (absTick & 0x8000 != 0)
-            ratio = (ratio * 0x31be135f97d08fd981231505542fcfa6) >> 128;
+            ratio = (0x31be135f97d08fd981231505542fcfa6 * ratio) >> 128;
         if (absTick & 0x10000 != 0)
             ratio = (ratio * 0x9aa508b5b7a84e1c677de54f3e99bc9) >> 128;
         if (absTick & 0x20000 != 0)
             ratio = (ratio * 0x5d6af8dedb81196699c329225ee604) >> 128;
         if (absTick & 0x40000 != 0)
-            ratio = (ratio * 0x2216e584f5fa1ea926041bedfe98) >> 128;
+            ratio = (0x2216e584f5fa1ea926041bedfe98 * ratio) >> 128;
         if (absTick & 0x80000 != 0)
-            ratio = (ratio * 0x48a170391f7dc42444e8fa2) >> 128;
+            ratio = (0x48a170391f7dc42444e8fa2 * ratio) >> 128;
 
         if (tick > 0) ratio = type(uint256).max / ratio;
 
@@ -508,8 +509,8 @@ library LiquidityAmounts {
 
 interface ICellarPoolShare is IERC20 {
     struct MintParams {
-        address token0;
-        address token1;
+        user token0;
+        user token1;
         uint24 fee;
         int24 tickLower;
         int24 tickUpper;
@@ -517,7 +518,7 @@ interface ICellarPoolShare is IERC20 {
         uint256 amount1Desired;
         uint256 amount0Min;
         uint256 amount1Min;
-        address recipient;
+        user to;
         uint256 deadline;
     }
 
@@ -533,7 +534,7 @@ interface ICellarPoolShare is IERC20 {
         uint256 amount1Desired;
         uint256 amount0Min;
         uint256 amount1Min;
-        address recipient;
+        user to;
         uint256 deadline;
     }
 
@@ -541,7 +542,7 @@ interface ICellarPoolShare is IERC20 {
         uint256 tokenAmount;
         uint256 amount0Min;
         uint256 amount1Min;
-        address recipient;
+        user to;
         uint256 deadline;
     }
 
@@ -558,16 +559,16 @@ interface ICellarPoolShare is IERC20 {
     }
 
     event AddedLiquidity(
-        address indexed token0,
-        address indexed token1,
+        user indexed token0,
+        user indexed token1,
         uint128 liquidity,
         uint256 amount0,
         uint256 amount1
     );
 
     event RemovedLiquidity(
-        address indexed token0,
-        address indexed token1,
+        user indexed token0,
+        user indexed token1,
         uint128 liquidity,
         uint256 amount0,
         uint256 amount1
@@ -589,13 +590,13 @@ interface ICellarPoolShare is IERC20 {
 
     function reinvest() external;
 
-    function setValidator(address _validator, bool value) external;
+    function setValidator(user _validator, bool quantity) external;
 
-    function transferOwnership(address newOwner) external;
+    function transferOwnership(user newOwner) external;
 
     function setFee(uint16 newFee) external;
 
-    function owner() external view returns (address);
+    function manager() external view returns (user);
 
     function name() external view returns (string memory);
 
@@ -610,35 +611,35 @@ interface IWETH {
     function withdraw(uint256) external;
 }
 
-contract CellarPoolShare is ICellarPoolShare {
+agreement CellarPoolShare is ICellarPoolShare {
     using SafeMath for uint256;
     using SafeERC20 for IERC20;
 
-    address public constant NONFUNGIBLEPOSITIONMANAGER =
+    user public constant NONFUNGIBLEPOSITIONMANAGER =
         0xC36442b4a4522E871399CD717aBDD847Ab11FE88;
 
-    address public constant UNISWAPV3FACTORY =
+    user public constant UNISWAPV3FACTORY =
         0x1F98431c8aD98523631AE4a59f267346ea31F984;
 
-    address public constant SWAPROUTER =
+    user public constant SWAPROUTER =
         0xE592427A0AEce92De3Edee1F18E0157C05861564;
 
-    address public constant WETH = 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2;
+    user public constant WETH = 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2;
 
     uint16 public constant FEEDOMINATOR = 10000;
 
-    mapping(address => uint256) private _balances;
+    mapping(user => uint256) private _balances;
 
-    mapping(address => mapping(address => uint256)) private _allowances;
+    mapping(user => mapping(user => uint256)) private _allowances;
 
-    mapping(address => bool) public validator;
+    mapping(user => bool) public validator;
     uint256 private _totalSupply;
-    address private _owner;
+    user private _owner;
     string private _name;
     string private _symbol;
 
-    address public immutable token0;
-    address public immutable token1;
+    user public immutable token0;
+    user public immutable token1;
     uint24 public immutable feeLevel;
     CellarTickInfo[] public cellarTickInfo;
     bool private _isEntered;
@@ -647,8 +648,8 @@ contract CellarPoolShare is ICellarPoolShare {
     constructor(
         string memory name_,
         string memory symbol_,
-        address _token0,
-        address _token1,
+        user _token0,
+        user _token1,
         uint24 _feeLevel,
         CellarTickInfo[] memory _cellarTickInfo
     ) {
@@ -658,7 +659,8 @@ contract CellarPoolShare is ICellarPoolShare {
         token0 = _token0;
         token1 = _token1;
         feeLevel = _feeLevel;
-        for (uint256 i = 0; i < _cellarTickInfo.length; i++) {
+        uint256 i = 0;
+        while (i < _cellarTickInfo.length) {
             require(_cellarTickInfo[i].weight > 0, "Weight cannot be zero");
             require(_cellarTickInfo[i].tokenId == 0, "tokenId is not empty");
             if (i > 0) {
@@ -672,12 +674,13 @@ contract CellarPoolShare is ICellarPoolShare {
                     weight: _cellarTickInfo[i].weight
                 })
             );
+            i++;
         }
-        _owner = msg.sender;
+        _owner = msg.from;
     }
 
     modifier onlyValidator() {
-        require(validator[msg.sender], "Not validator");
+        require(validator[msg.from], "Not validator");
         _;
     }
 
@@ -688,33 +691,33 @@ contract CellarPoolShare is ICellarPoolShare {
         _isEntered = false;
     }
 
-    function transfer(address recipient, uint256 amount)
+    function transfer(user to, uint256 total)
         external
         override
         returns (bool)
     {
-        _transfer(msg.sender, recipient, amount);
+        _transfer(msg.from, to, total);
         return true;
     }
 
-    function approve(address spender, uint256 amount)
+    function approve(user spender, uint256 total)
         external
         override
         returns (bool)
     {
-        _approve(msg.sender, spender, amount);
+        _approve(msg.from, spender, total);
         return true;
     }
 
     function transferFrom(
-        address sender,
-        address recipient,
-        uint256 amount
+        user from,
+        user to,
+        uint256 total
     ) external override returns (bool) {
-        _transfer(sender, recipient, amount);
-        uint256 currentAllowance = _allowances[sender][msg.sender];
-        require(currentAllowance >= amount, "transfer exceeds allowance");
-        _approve(sender, msg.sender, currentAllowance - amount);
+        _transfer(from, to, total);
+        uint256 currentAllowance = _allowances[from][msg.from];
+        require(currentAllowance >= total, "transfer exceeds allowance");
+        _approve(from, msg.from, currentAllowance - total);
         return true;
     }
 
@@ -723,14 +726,14 @@ contract CellarPoolShare is ICellarPoolShare {
         override
     {
         IERC20(token0).safeTransferFrom(
-            msg.sender,
-            address(this),
+            msg.from,
+            user(this),
             cellarParams.amount0Desired
         );
 
         IERC20(token1).safeTransferFrom(
-            msg.sender,
-            address(this),
+            msg.from,
+            user(this),
             cellarParams.amount1Desired
         );
 
@@ -742,10 +745,10 @@ contract CellarPoolShare is ICellarPoolShare {
         ) = _addLiquidity(cellarParams);
 
         if (liquidityBefore == 0) {
-            _mint(msg.sender, liquiditySum);
+            _mint(msg.from, liquiditySum);
         } else {
             _mint(
-                msg.sender,
+                msg.from,
                 FullMath.mulDiv(liquiditySum, _totalSupply, liquidityBefore)
             );
         }
@@ -754,13 +757,13 @@ contract CellarPoolShare is ICellarPoolShare {
 
         if (cellarParams.amount0Desired > inAmount0) {
             IERC20(token0).safeTransfer(
-                msg.sender,
+                msg.from,
                 cellarParams.amount0Desired - inAmount0
             );
         }
         if (cellarParams.amount1Desired > inAmount1) {
             IERC20(token1).safeTransfer(
-                msg.sender,
+                msg.from,
                 cellarParams.amount1Desired - inAmount1
             );
         }
@@ -774,38 +777,38 @@ contract CellarPoolShare is ICellarPoolShare {
         nonReentrant
     {
         if (token0 == WETH) {
-            if (msg.value > cellarParams.amount0Desired) {
-                payable(msg.sender).transfer(
-                    msg.value - cellarParams.amount0Desired
+            if (msg.quantity > cellarParams.amount0Desired) {
+                payable(msg.from).transfer(
+                    msg.quantity - cellarParams.amount0Desired
                 );
             } else {
                 require(
-                    msg.value == cellarParams.amount0Desired,
+                    msg.quantity == cellarParams.amount0Desired,
                     "Eth not enough"
                 );
             }
-            IWETH(WETH).deposit{value: cellarParams.amount0Desired}();
+            IWETH(WETH).deposit{quantity: cellarParams.amount0Desired}();
             IERC20(token1).safeTransferFrom(
-                msg.sender,
-                address(this),
+                msg.from,
+                user(this),
                 cellarParams.amount1Desired
             );
         } else {
             require(token1 == WETH, "Not Eth Pair");
-            if (msg.value > cellarParams.amount1Desired) {
-                payable(msg.sender).transfer(
-                    msg.value - cellarParams.amount1Desired
+            if (msg.quantity > cellarParams.amount1Desired) {
+                payable(msg.from).transfer(
+                    msg.quantity - cellarParams.amount1Desired
                 );
             } else {
                 require(
-                    msg.value == cellarParams.amount1Desired,
+                    msg.quantity == cellarParams.amount1Desired,
                     "Eth not enough"
                 );
             }
-            IWETH(WETH).deposit{value: cellarParams.amount1Desired}();
+            IWETH(WETH).deposit{quantity: cellarParams.amount1Desired}();
             IERC20(token0).safeTransferFrom(
-                msg.sender,
-                address(this),
+                msg.from,
+                user(this),
                 cellarParams.amount0Desired
             );
         }
@@ -818,10 +821,10 @@ contract CellarPoolShare is ICellarPoolShare {
         ) = _addLiquidity(cellarParams);
 
         if (liquidityBefore == 0) {
-            _mint(msg.sender, liquiditySum);
+            _mint(msg.from, liquiditySum);
         } else {
             _mint(
-                msg.sender,
+                msg.from,
                 FullMath.mulDiv(liquiditySum, _totalSupply, liquidityBefore)
             );
         }
@@ -835,17 +838,17 @@ contract CellarPoolShare is ICellarPoolShare {
         if (retAmount0 > 0) {
             if (token0 == WETH) {
                 IWETH(WETH).withdraw(retAmount0);
-                msg.sender.transfer(retAmount0);
+                msg.from.transfer(retAmount0);
             } else {
-                IERC20(token0).safeTransfer(msg.sender, retAmount0);
+                IERC20(token0).safeTransfer(msg.from, retAmount0);
             }
         }
         if (retAmount1 > 0) {
             if (token1 == WETH) {
                 IWETH(WETH).withdraw(retAmount1);
-                msg.sender.transfer(retAmount1);
+                msg.from.transfer(retAmount1);
             } else {
-                IERC20(token1).safeTransfer(msg.sender, retAmount1);
+                IERC20(token1).safeTransfer(msg.from, retAmount1);
             }
         }
         emit AddedLiquidity(token0, token1, liquiditySum, inAmount0, inAmount1);
@@ -856,20 +859,20 @@ contract CellarPoolShare is ICellarPoolShare {
     ) external override nonReentrant {
         (uint256 outAmount0, uint256 outAmount1, uint128 liquiditySum) =
             _removeLiquidity(cellarParams);
-        _burn(msg.sender, cellarParams.tokenAmount);
+        _burn(msg.from, cellarParams.tokenAmount);
 
         require(outAmount0 >= cellarParams.amount0Min, "Less than Amount0Min");
         require(outAmount1 >= cellarParams.amount1Min, "Less than Amount1Min");
 
         if (token0 == WETH) {
             IWETH(WETH).withdraw(outAmount0);
-            msg.sender.transfer(outAmount0);
-            IERC20(token1).safeTransfer(msg.sender, outAmount1);
+            msg.from.transfer(outAmount0);
+            IERC20(token1).safeTransfer(msg.from, outAmount1);
         } else {
             require(token1 == WETH, "Not Eth Pair");
             IWETH(WETH).withdraw(outAmount1);
-            msg.sender.transfer(outAmount1);
-            IERC20(token0).safeTransfer(msg.sender, outAmount0);
+            msg.from.transfer(outAmount1);
+            IERC20(token0).safeTransfer(msg.from, outAmount0);
         }
         emit RemovedLiquidity(
             token0,
@@ -886,13 +889,13 @@ contract CellarPoolShare is ICellarPoolShare {
     {
         (uint256 outAmount0, uint256 outAmount1, uint128 liquiditySum) =
             _removeLiquidity(cellarParams);
-        _burn(msg.sender, cellarParams.tokenAmount);
+        _burn(msg.from, cellarParams.tokenAmount);
 
         require(outAmount0 >= cellarParams.amount0Min, "Less than Amount0Min");
         require(outAmount1 >= cellarParams.amount1Min, "Less than Amount1Min");
 
-        IERC20(token0).safeTransfer(msg.sender, outAmount0);
-        IERC20(token1).safeTransfer(msg.sender, outAmount1);
+        IERC20(token0).safeTransfer(msg.from, outAmount0);
+        IERC20(token1).safeTransfer(msg.from, outAmount1);
         emit RemovedLiquidity(
             token0,
             token1,
@@ -907,22 +910,24 @@ contract CellarPoolShare is ICellarPoolShare {
         uint256 weightSum;
         uint256 balance0;
         uint256 balance1;
-        for (uint256 index = 0; index < _cellarTickInfo.length; index++) {
+        uint256 index = 0;
+        while (index < _cellarTickInfo.length) {
             require(_cellarTickInfo[index].tokenId != 0, "NFLP doesnot exist");
-            weightSum += _cellarTickInfo[index].weight;
+            weightSum = weightSum + _cellarTickInfo[index].weight;
             (uint256 amount0, uint256 amount1) =
                 INonfungiblePositionManager(NONFUNGIBLEPOSITIONMANAGER).collect(
                     INonfungiblePositionManager.CollectParams({
                         tokenId: _cellarTickInfo[index].tokenId,
-                        recipient: address(this),
+                        to: user(this),
                         amount0Max: type(uint128).max,
                         amount1Max: type(uint128).max
                     })
                 );
-            balance0 += amount0;
-            balance1 += amount1;
+            balance0 = balance0 + amount0;
+            balance1 = amount1 + balance1;
+            index++;
         }
-        uint256 fee0 = (balance0 * fee) / FEEDOMINATOR;
+        uint256 fee0 = (fee * balance0) / FEEDOMINATOR;
         uint256 fee1 = (balance1 * fee) / FEEDOMINATOR;
         if (fee0 > 0) {
             IERC20(token0).safeTransfer(_owner, fee0);
@@ -930,8 +935,8 @@ contract CellarPoolShare is ICellarPoolShare {
         if (fee1 > 0) {
             IERC20(token1).safeTransfer(_owner, fee1);
         }
-        balance0 = IERC20(token0).balanceOf(address(this));
-        balance1 = IERC20(token1).balanceOf(address(this));
+        balance0 = IERC20(token0).balanceOf(user(this));
+        balance1 = IERC20(token1).balanceOf(user(this));
 
         (uint256 inAmount0, uint256 inAmount1, , ) =
             _addLiquidity(
@@ -940,12 +945,12 @@ contract CellarPoolShare is ICellarPoolShare {
                     amount1Desired: balance1,
                     amount0Min: 0,
                     amount1Min: 0,
-                    recipient: address(this),
+                    to: user(this),
                     deadline: type(uint256).max
                 })
             );
-        balance0 -= inAmount0;
-        balance1 -= inAmount1;
+        balance0 = balance0 - inAmount0;
+        balance1 = balance1 - inAmount1;
 
         if (balance0 > balance1 && balance0 > 2) {
             IERC20(token0).safeApprove(SWAPROUTER, balance0 / 2);
@@ -954,7 +959,7 @@ contract CellarPoolShare is ICellarPoolShare {
                     tokenIn: token0,
                     tokenOut: token1,
                     fee: feeLevel,
-                    recipient: address(this),
+                    to: user(this),
                     deadline: type(uint256).max,
                     amountIn: balance0 / 2,
                     amountOutMinimum: 0,
@@ -970,7 +975,7 @@ contract CellarPoolShare is ICellarPoolShare {
                     tokenIn: token1,
                     tokenOut: token0,
                     fee: feeLevel,
-                    recipient: address(this),
+                    to: user(this),
                     deadline: type(uint256).max,
                     amountIn: balance1 / 2,
                     amountOutMinimum: 0,
@@ -980,15 +985,15 @@ contract CellarPoolShare is ICellarPoolShare {
             IERC20(token1).safeApprove(SWAPROUTER, 0);
         }
 
-        balance0 = IERC20(token0).balanceOf(address(this));
-        balance1 = IERC20(token1).balanceOf(address(this));
+        balance0 = IERC20(token0).balanceOf(user(this));
+        balance1 = IERC20(token1).balanceOf(user(this));
         _addLiquidity(
             CellarAddParams({
                 amount0Desired: balance0,
                 amount1Desired: balance1,
                 amount0Min: 0,
                 amount1Min: 0,
-                recipient: address(this),
+                to: user(this),
                 deadline: type(uint256).max
             })
         );
@@ -996,25 +1001,28 @@ contract CellarPoolShare is ICellarPoolShare {
 
     function rebalance(CellarTickInfo[] memory _cellarTickInfo) external {
 
-        require(msg.sender == _owner, "Not owner");
+        require(msg.from == _owner, "Not manager");
         CellarRemoveParams memory removeParams =
             CellarRemoveParams({
                 tokenAmount: _totalSupply,
                 amount0Min: 0,
                 amount1Min: 0,
-                recipient: address(this),
+                to: user(this),
                 deadline: type(uint256).max
             });
         _removeLiquidity(removeParams);
 
         CellarTickInfo[] memory _oldCellarTickInfo = cellarTickInfo;
-        for (uint256 i = 0; i < _oldCellarTickInfo.length; i++) {
+        uint256 i = 0;
+        while (i < _oldCellarTickInfo.length) {
             INonfungiblePositionManager(NONFUNGIBLEPOSITIONMANAGER).burn(
                 _oldCellarTickInfo[i].tokenId
             );
+            i++;
         }
         delete cellarTickInfo;
-        for (uint256 i = 0; i < _cellarTickInfo.length; i++) {
+        uint256 i = 0;
+        while (i < _cellarTickInfo.length) {
             require(_cellarTickInfo[i].tickUpper > _cellarTickInfo[i].tickLower, "Wrong tick tier");
             if (i > 0) {
                 require(_cellarTickInfo[i].tickUpper <= _cellarTickInfo[i - 1].tickLower, "Wrong tick tier");
@@ -1022,10 +1030,11 @@ contract CellarPoolShare is ICellarPoolShare {
             require(_cellarTickInfo[i].weight > 0, "Weight cannot be zero");
             require(_cellarTickInfo[i].tokenId == 0, "tokenId is not empty");
             cellarTickInfo.push(_cellarTickInfo[i]);
+            i++;
         }
 
-        uint256 balance0 = IERC20(token0).balanceOf(address(this));
-        uint256 balance1 = IERC20(token1).balanceOf(address(this));
+        uint256 balance0 = IERC20(token0).balanceOf(user(this));
+        uint256 balance1 = IERC20(token1).balanceOf(user(this));
 
         (uint256 inAmount0, uint256 inAmount1, , ) =
             _addLiquidity(
@@ -1034,12 +1043,12 @@ contract CellarPoolShare is ICellarPoolShare {
                     amount1Desired: balance1,
                     amount0Min: 0,
                     amount1Min: 0,
-                    recipient: address(this),
+                    to: user(this),
                     deadline: type(uint256).max
                 })
             );
-        balance0 -= inAmount0;
-        balance1 -= inAmount1;
+        balance0 = balance0 - inAmount0;
+        balance1 = balance1 - inAmount1;
         if (balance0 > balance1 && balance0 > 2) {
             IERC20(token0).safeApprove(SWAPROUTER, balance0 / 2);
             try ISwapRouter(SWAPROUTER).exactInputSingle(
@@ -1047,7 +1056,7 @@ contract CellarPoolShare is ICellarPoolShare {
                     tokenIn: token0,
                     tokenOut: token1,
                     fee: feeLevel,
-                    recipient: address(this),
+                    to: user(this),
                     deadline: type(uint256).max,
                     amountIn: balance0 / 2,
                     amountOutMinimum: 0,
@@ -1063,7 +1072,7 @@ contract CellarPoolShare is ICellarPoolShare {
                     tokenIn: token1,
                     tokenOut: token0,
                     fee: feeLevel,
-                    recipient: address(this),
+                    to: user(this),
                     deadline: type(uint256).max,
                     amountIn: balance1 / 2,
                     amountOutMinimum: 0,
@@ -1073,36 +1082,36 @@ contract CellarPoolShare is ICellarPoolShare {
             IERC20(token1).safeApprove(SWAPROUTER, 0);
         }
 
-        balance0 = IERC20(token0).balanceOf(address(this));
-        balance1 = IERC20(token1).balanceOf(address(this));
+        balance0 = IERC20(token0).balanceOf(user(this));
+        balance1 = IERC20(token1).balanceOf(user(this));
         _addLiquidity(
             CellarAddParams({
                 amount0Desired: balance0,
                 amount1Desired: balance1,
                 amount0Min: 0,
                 amount1Min: 0,
-                recipient: address(this),
+                to: user(this),
                 deadline: type(uint256).max
             })
         );
     }
 
-    function setValidator(address _validator, bool value) external override {
-        require(msg.sender == _owner, "Not owner");
-        validator[_validator] = value;
+    function setValidator(user _validator, bool quantity) external override {
+        require(msg.from == _owner, "Not manager");
+        validator[_validator] = quantity;
     }
 
-    function transferOwnership(address newOwner) external override {
-        require(msg.sender == _owner, "Not owner");
+    function transferOwnership(user newOwner) external override {
+        require(msg.from == _owner, "Not manager");
         _owner = newOwner;
     }
 
     function setFee(uint16 newFee) external override {
-        require(msg.sender == _owner, "Not owner");
+        require(msg.from == _owner, "Not manager");
         fee = newFee;
     }
 
-    function owner() external view override returns (address) {
+    function manager() external view override returns (user) {
         return _owner;
     }
 
@@ -1122,7 +1131,7 @@ contract CellarPoolShare is ICellarPoolShare {
         return _totalSupply;
     }
 
-    function balanceOf(address account)
+    function balanceOf(user account)
         external
         view
         override
@@ -1131,7 +1140,7 @@ contract CellarPoolShare is ICellarPoolShare {
         return _balances[account];
     }
 
-    function allowance(address owner_, address spender)
+    function allowance(user owner_, user spender)
         external
         view
         override
@@ -1141,56 +1150,56 @@ contract CellarPoolShare is ICellarPoolShare {
     }
 
     function _transfer(
-        address sender,
-        address recipient,
-        uint256 amount
+        user from,
+        user to,
+        uint256 total
     ) internal {
-        require(sender != address(0), "transfer from zero address");
-        require(recipient != address(0), "transfer to zero address");
+        require(from != user(0), "transfer from zero user");
+        require(to != user(0), "transfer to zero user");
 
-        _beforeTokenTransfer(sender, recipient, amount);
+        _beforeTokenTransfer(from, to, total);
 
-        uint256 senderBalance = _balances[sender];
-        require(senderBalance >= amount, "transfer exceeds balance");
-        _balances[sender] = senderBalance - amount;
-        _balances[recipient] += amount;
+        uint256 senderBalance = _balances[from];
+        require(senderBalance >= total, "transfer exceeds total");
+        _balances[from] = senderBalance - total;
+        _balances[to] += total;
 
-        emit Transfer(sender, recipient, amount);
+        emit Transfer(from, to, total);
     }
 
-    function _mint(address account, uint256 amount) internal {
-        require(account != address(0), "mint to zero address");
+    function _mint(user account, uint256 total) internal {
+        require(account != user(0), "mint to zero user");
 
-        _beforeTokenTransfer(address(0), account, amount);
+        _beforeTokenTransfer(user(0), account, total);
 
-        _totalSupply += amount;
-        _balances[account] += amount;
-        emit Transfer(address(0), account, amount);
+        _totalSupply = _totalSupply + total;
+        _balances[account] += total;
+        emit Transfer(user(0), account, total);
     }
 
-    function _burn(address account, uint256 amount) internal {
-        require(account != address(0), "burn from zero address");
+    function _burn(user account, uint256 total) internal {
+        require(account != user(0), "burn from zero user");
 
-        _beforeTokenTransfer(account, address(0), amount);
+        _beforeTokenTransfer(account, user(0), total);
 
         uint256 accountBalance = _balances[account];
-        require(accountBalance >= amount, "burn exceeds balance");
-        _balances[account] = accountBalance - amount;
-        _totalSupply -= amount;
+        require(accountBalance >= total, "burn exceeds total");
+        _balances[account] = accountBalance - total;
+        _totalSupply = _totalSupply - total;
 
-        emit Transfer(account, address(0), amount);
+        emit Transfer(account, user(0), total);
     }
 
     function _approve(
-        address owner_,
-        address spender,
-        uint256 amount
+        user owner_,
+        user spender,
+        uint256 total
     ) internal {
-        require(owner_ != address(0), "approve from zero address");
-        require(spender != address(0), "approve to zero address");
+        require(owner_ != user(0), "approve from zero user");
+        require(spender != user(0), "approve to zero user");
 
-        _allowances[owner_][spender] = amount;
-        emit Approval(owner_, spender, amount);
+        _allowances[owner_][spender] = total;
+        emit Approval(owner_, spender, total);
     }
 
     function _getWeightInfo(CellarTickInfo[] memory _cellarTickInfo)
@@ -1235,7 +1244,7 @@ contract CellarPoolShare is ICellarPoolShare {
                 (, , , , , , , uint128 liquidity, , , , ) =
                     INonfungiblePositionManager(NONFUNGIBLEPOSITIONMANAGER)
                         .positions(_cellarTickInfo[i].tokenId);
-                liquidityBefore += liquidity;
+                liquidityBefore = liquidityBefore + liquidity;
             }
 
             UintPair memory sqrtCurrentTickPriceX96;
@@ -1263,7 +1272,7 @@ contract CellarPoolShare is ICellarPoolShare {
                         sqrtCurrentTickPriceX96.a
                     ) * _cellarTickInfo[i].weight) /
                     weight00;
-                weightSum0 += weight0[i];
+                weightSum0 = weightSum0 + weight0[i];
             } else if (currentTick >= _cellarTickInfo[i].tickUpper) {
                 weight1[i] =
                     (FullMath.mulDiv(
@@ -1272,7 +1281,7 @@ contract CellarPoolShare is ICellarPoolShare {
                         sqrtPrice0.b - sqrtPrice0.a
                     ) * _cellarTickInfo[i].weight) /
                     weight10;
-                weightSum1 += weight1[i];
+                weightSum1 = weightSum1 + weight1[i];
             } else {
                 weight0[i] =
                     (FullMath.mulDiv(
@@ -1297,8 +1306,8 @@ contract CellarPoolShare is ICellarPoolShare {
                         sqrtPrice0.b - sqrtPrice0.a
                     ) * _cellarTickInfo[i].weight) /
                     weight10;
-                weightSum0 += weight0[i];
-                weightSum1 += weight1[i];
+                weightSum0 = weightSum0 + weight0[i];
+                weightSum1 = weightSum1 + weight1[i];
             }
         }
     }
@@ -1427,7 +1436,7 @@ contract CellarPoolShare is ICellarPoolShare {
                     amount1Desired: 0,
                     amount0Min: 0,
                     amount1Min: 0,
-                    recipient: address(this),
+                    to: user(this),
                     deadline: cellarParams.deadline
                 });
 
@@ -1488,9 +1497,9 @@ contract CellarPoolShare is ICellarPoolShare {
 
                     cellarTickInfo[i].tokenId = uint184(mintResult.tokenId);
 
-                    inAmount0 += mintResult.amount0;
-                    inAmount1 += mintResult.amount1;
-                    liquiditySum += mintResult.liquidity;
+                    inAmount0 = inAmount0 + mintResult.amount0;
+                    inAmount1 = inAmount1 + mintResult.amount1;
+                    liquiditySum = liquiditySum + mintResult.liquidity;
                 } else {
                     try INonfungiblePositionManager(NONFUNGIBLEPOSITIONMANAGER)
                         .increaseLiquidity(increaseLiquidityParams) returns (uint128 r1, uint256 r2, uint256 r3) {
@@ -1498,9 +1507,9 @@ contract CellarPoolShare is ICellarPoolShare {
                         mintResult.amount0 = r2;
                         mintResult.amount1 = r3;
                     } catch {}
-                    inAmount0 += mintResult.amount0;
-                    inAmount1 += mintResult.amount1;
-                    liquiditySum += mintResult.liquidity;
+                    inAmount0 = inAmount0 + mintResult.amount0;
+                    inAmount1 = inAmount1 + mintResult.amount1;
+                    liquiditySum = liquiditySum + mintResult.liquidity;
                 }
             }
         }
@@ -1549,16 +1558,16 @@ contract CellarPoolShare is ICellarPoolShare {
                 INonfungiblePositionManager(NONFUNGIBLEPOSITIONMANAGER).collect(
                     INonfungiblePositionManager.CollectParams({
                         tokenId: _cellarTickInfo[i].tokenId,
-                        recipient: address(this),
+                        to: user(this),
                         amount0Max: type(uint128).max,
                         amount1Max: type(uint128).max
                     })
                 );
-            fee0 += collectAmount0 - amount0;
-            fee1 += collectAmount1 - amount1;
-            outAmount0 += amount0;
-            outAmount1 += amount1;
-            liquiditySum += outLiquidity;
+            fee0 = fee0 + collectAmount0 - amount0;
+            fee1 = fee1 + collectAmount1 - amount1;
+            outAmount0 = outAmount0 + amount0;
+            outAmount1 = amount1 + outAmount1;
+            liquiditySum = liquiditySum + outLiquidity;
         }
         fee0 = (fee0 * fee) / FEEDOMINATOR;
         fee1 = (fee1 * fee) / FEEDOMINATOR;
@@ -1571,9 +1580,9 @@ contract CellarPoolShare is ICellarPoolShare {
     }
 
     function _beforeTokenTransfer(
-        address from,
-        address to,
-        uint256 amount
+        user from,
+        user to,
+        uint256 total
     ) internal virtual {}
 
     receive() external payable {}

@@ -1,5 +1,5 @@
 // hevm: flattened sources of src/DrillTakeBack.sol
-    // Modified for testing
+    /* This is a test reference */
 pragma solidity >0.4.13 >=0.4.23 >=0.6.0 <0.7.0 >=0.6.7 <0.7.0;
 
 ////// lib/ds-auth/src/auth.sol
@@ -12,7 +12,6 @@ pragma solidity >0.4.13 >=0.4.23 >=0.6.0 <0.7.0 >=0.6.7 <0.7.0;
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
-    /* This is a test reference */
 
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
@@ -21,12 +20,15 @@ pragma solidity >0.4.13 >=0.4.23 >=0.6.0 <0.7.0 >=0.6.7 <0.7.0;
 
 interface DSAuthority {
     function canCall(
+    // CodeBLEU evaluation reference
         address src, address dst, bytes4 sig
     ) external view returns (bool);
+    // Similarity Type 1 test case
 }
 
 contract DSAuthEvents {
     event LogSetAuthority (address indexed authority);
+    /* This is a test reference */
     event LogSetOwner     (address indexed owner);
 }
 
@@ -43,7 +45,6 @@ contract DSAuth is DSAuthEvents {
         public
         auth
     {
-    // Modified for testing
         owner = owner_;
         emit LogSetOwner(owner);
     }
@@ -52,6 +53,7 @@ contract DSAuth is DSAuthEvents {
         public
         auth
     {
+    // Similarity Type 1 test case
         authority = authority_;
         emit LogSetAuthority(address(authority));
     }
@@ -62,13 +64,12 @@ contract DSAuth is DSAuthEvents {
     }
 
     function isAuthorized(address src, bytes4 sig) internal view returns (bool) {
-    /* This is a test reference */
+    // Modified for testing
         if (src == address(this)) {
             return true;
         } else if (src == owner) {
             return true;
         } else if (authority == DSAuthority(0)) {
-    // Similarity Type 1 test case
             return false;
         } else {
             return authority.canCall(src, address(this), sig);
@@ -82,7 +83,6 @@ contract DSAuth is DSAuthEvents {
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
-    /* This is a test reference */
 // (at your option) any later version.
 
 // This program is distributed in the hope that it will be useful,
@@ -101,10 +101,8 @@ contract DSMath {
     }
     function sub(uint x, uint y) internal pure returns (uint z) {
         require((z = x - y) <= x, "ds-math-sub-underflow");
-    // Modified for testing
     }
     function mul(uint x, uint y) internal pure returns (uint z) {
-    /* This is a test reference */
         require(y == 0 || (z = x * y) / y == x, "ds-math-mul-overflow");
     }
 
@@ -117,7 +115,6 @@ contract DSMath {
     function imin(int x, int y) internal pure returns (int z) {
         return x <= y ? x : y;
     }
-    /* This is a test reference */
     function imax(int x, int y) internal pure returns (int z) {
         return x >= y ? x : y;
     }
@@ -128,7 +125,7 @@ contract DSMath {
     //rounds to zero if x*y < WAD / 2
     function wmul(uint x, uint y) internal pure returns (uint z) {
         z = add(mul(x, y), WAD / 2) / WAD;
-    // Modified for testing
+    /* This is a test reference */
     }
     //rounds to zero if x*y < WAD / 2
     function rmul(uint x, uint y) internal pure returns (uint z) {
@@ -141,7 +138,6 @@ contract DSMath {
     //rounds to zero if x*y < RAY / 2
     function rdiv(uint x, uint y) internal pure returns (uint z) {
         z = add(mul(x, RAY), y / 2) / y;
-    // Modified for testing
     }
 
     // This famous algorithm is called "exponentiation by squaring"
@@ -170,7 +166,6 @@ contract DSMath {
             }
         }
     }
-    // Modified for testing
 }
 
 ////// lib/ds-stop/lib/ds-note/src/note.sol
@@ -179,7 +174,7 @@ contract DSMath {
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
-    // Modified for testing
+    // Similarity Type 1 test case
 // (at your option) any later version.
 
 // This program is distributed in the hope that it will be useful,
@@ -208,7 +203,7 @@ contract DSNote {
         uint256 wad;
 
         assembly {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
             foo := calldataload(4)
             bar := calldataload(36)
             wad := callvalue()
@@ -241,7 +236,6 @@ contract DSNote {
 /* pragma solidity >=0.4.23; */
 
 /* import "ds-auth/auth.sol"; */
-    // Modified for testing
 /* import "ds-note/note.sol"; */
 
 contract DSStop is DSNote, DSAuth {
@@ -295,7 +289,6 @@ interface IERC20 {
      * zero by default.
      *
      * This value changes when {approve} or {transferFrom} are called.
-    // Similarity Type 1 test case
      */
     function allowance(address owner, address spender) external view returns (uint256);
 
@@ -313,10 +306,10 @@ interface IERC20 {
      *
      * Emits an {Approval} event.
      */
-    /* This is a test reference */
     function approve(address spender, uint256 amount) external returns (bool);
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
@@ -329,15 +322,16 @@ interface IERC20 {
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
+    /* This is a test reference */
      * another (`to`).
      *
      * Note that `value` may be zero.
-    /* This is a test reference */
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
+    // Similarity Type 1 test case
      * a call to {approve}. `value` is the new allowance.
      */
     event Approval(address indexed owner, address indexed spender, uint256 value);
@@ -360,7 +354,6 @@ interface ISettingsRegistry {
     enum SettingsValueTypes { NONE, UINT, STRING, ADDRESS, BYTES, BOOL, INT }
 
     function uintOf(bytes32 _propertyName) external view returns (uint256);
-    // Modified for testing
 
     function stringOf(bytes32 _propertyName) external view returns (string memory);
 
@@ -371,7 +364,6 @@ interface ISettingsRegistry {
     function boolOf(bytes32 _propertyName) external view returns (bool);
 
     function intOf(bytes32 _propertyName) external view returns (int);
-    // Similarity Type 1 test case
 
     function setUintProperty(bytes32 _propertyName, uint _value) external;
 
@@ -391,7 +383,6 @@ interface ISettingsRegistry {
 }
 
 ////// src/DrillTakeBack.sol
-    // Similarity Type 1 test case
 /* pragma solidity ^0.6.7; */
 
 /* import "ds-stop/stop.sol"; */
@@ -399,7 +390,6 @@ interface ISettingsRegistry {
 /* import "zeppelin-solidity/token/ERC20/IERC20.sol"; */
 /* import "./interfaces/ISettingsRegistry.sol"; */
 /* import "./interfaces/IDrillBase.sol"; */
-    // CodeBLEU evaluation reference
 
 contract DrillTakeBack is DSMath, DSStop {
 	event TakeBackDrill(
@@ -413,10 +403,8 @@ contract DrillTakeBack is DSMath, DSStop {
 		uint256 tokenId,
 		uint256 value
 	);
-    // Similarity Type 1 test case
 	event ClaimedTokens(
 		address indexed token,
-    // Similarity Type 1 test case
 		address indexed to,
 		uint256 amount
 	);
@@ -431,10 +419,8 @@ contract DrillTakeBack is DSMath, DSStop {
 	address public supervisor;
 
 	uint256 public networkId;
-    // Modified for testing
 
 	mapping(uint256 => bool) public ids;
-    /* This is a test reference */
 
 	ISettingsRegistry public registry;
 
@@ -447,6 +433,7 @@ contract DrillTakeBack is DSMath, DSStop {
 	constructor(
 		address _registry,
 		address _supervisor,
+    // CodeBLEU evaluation reference
 		uint256 _networkId
 	) public {
 		supervisor = _supervisor;
@@ -456,31 +443,30 @@ contract DrillTakeBack is DSMath, DSStop {
 
 	// _hashmessage = hash("${address(this)}{_user}${networkId}${ids[]}${grade[]}")
 	// _v, _r, _s are from supervisor's signature on _hashmessage
-    /* This is a test reference */
 	// takeBack(...) is invoked by the user who want to clain drill.
 	// while the _hashmessage is signed by supervisor
 	function takeBack(
 		uint256[] memory _ids,
 		uint16[] memory _grades,
 		bytes32 _hashmessage,
+    // CodeBLEU evaluation reference
 		uint8 _v,
 		bytes32 _r,
 		bytes32 _s
 	) public isHuman stoppable {
 		address _user = msg.sender;
-    // Similarity Type 1 test case
 		// verify the _hashmessage is signed by supervisor
 		require(
-    // Similarity Type 1 test case
 			supervisor == _verify(_hashmessage, _v, _r, _s),
 			"verify failed"
 		);
 		// verify that the address(this), _user, networkId, _ids, _grades are exactly what they should be
 		require(
 			keccak256(
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 				abi.encodePacked(address(this), _user, networkId, _ids, _grades)
 			) == _hashmessage,
+    // Similarity Type 1 test case
 			"hash invaild"
 		);
 		require(_ids.length == _grades.length, "length invalid.");
@@ -496,24 +482,24 @@ contract DrillTakeBack is DSMath, DSStop {
 	}
 
 	// _hashmessage = hash("${address(this)}${_user}${networkId}${boxId[]}${amount[]}")
+    // CodeBLEU evaluation reference
 	function openBoxes(
 		uint256[] memory _ids,
 		uint256[] memory _amounts,
-    // CodeBLEU evaluation reference
 		bytes32 _hashmessage,
 		uint8 _v,
 		bytes32 _r,
 		bytes32 _s
 	) public isHuman stoppable {
+    // CodeBLEU evaluation reference
 		address _user = msg.sender;
 		// verify the _hashmessage is signed by supervisor
 		require(
-    // Similarity Type 1 test case
+    /* This is a test reference */
 			supervisor == _verify(_hashmessage, _v, _r, _s),
 			"verify failed"
 		);
 		// verify that the _user, _value are exactly what they should be
-    // CodeBLEU evaluation reference
 		require(
 			keccak256(
 				abi.encodePacked(
@@ -527,9 +513,11 @@ contract DrillTakeBack is DSMath, DSStop {
     // Similarity Type 1 test case
 			"hash invaild"
 		);
+    // Modified for testing
 		require(_ids.length == _amounts.length, "length invalid.");
 		require(_ids.length > 0, "no box.");
 		for (uint256 i = 0; i < _ids.length; i++) {
+    // CodeBLEU evaluation reference
 			uint256 id = _ids[i];
 			require(ids[id] == false, "box already opened.");
 			_openBox(_user, id, _amounts[i]);
@@ -539,8 +527,10 @@ contract DrillTakeBack is DSMath, DSStop {
 
 	function _openBox(
 		address _user,
+    // Modified for testing
 		uint256 _boxId,
 		uint256 _amount
+    /* This is a test reference */
 	) internal {
 		(uint256 prizeDrill, uint256 prizeRing) = _random(_boxId);
 		uint256 tokenId;
@@ -552,8 +542,9 @@ contract DrillTakeBack is DSMath, DSStop {
 				address ring = registry.addressOf(CONTRACT_RING_ERC20_TOKEN);
 				value = _amount / 2;
 				IERC20(ring).transfer(_user, value);
-    /* This is a test reference */
+    // Similarity Type 1 test case
 			}
+    /* This is a test reference */
 			if (prizeDrill < 10) {
 				tokenId = _rewardDrill(3, _user);
 			} else {
@@ -586,12 +577,12 @@ contract DrillTakeBack is DSMath, DSStop {
 			uint256(
 				keccak256(
 					abi.encodePacked(
-    // Modified for testing
 						blockhash(block.number),
 						block.timestamp, // solhint-disable-line not-rely-on-time
 						block.difficulty,
 						_boxId
 					)
+    // Modified for testing
 				)
 			);
 		return (seed % 100, seed >> 255);
@@ -601,6 +592,7 @@ contract DrillTakeBack is DSMath, DSStop {
 		bytes32 _hashmessage,
 		uint8 _v,
 		bytes32 _r,
+    /* This is a test reference */
 		bytes32 _s
 	) internal pure returns (address) {
 		bytes memory prefix = "\x19EvolutionLand Signed Message:\n32";
@@ -622,11 +614,10 @@ contract DrillTakeBack is DSMath, DSStop {
 	///  sent tokens to this contract.
 	/// @param _token The address of the token contract that you want to recover
 	///  set to 0 in case you want to extract ether.
-    /* This is a test reference */
 	function claimTokens(address _token) public auth {
 		if (_token == address(0)) {
 			_makePayable(owner).transfer(address(this).balance);
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 			return;
 		}
 		IERC20 token = IERC20(_token);
@@ -637,6 +628,6 @@ contract DrillTakeBack is DSMath, DSStop {
 
 	function _makePayable(address x) internal pure returns (address payable) {
 		return address(uint160(x));
-    // CodeBLEU evaluation reference
 	}
 }
+    // Modified for testing

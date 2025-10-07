@@ -21,7 +21,7 @@ Who Wants to Become the Whale of UNISWAP? Everybody wants!
 
 What to get the whale of uniswap? All the aped in coins!
 
-Become the whale of Uniswap and claim all the aped in ether saved on this contract! Trust me, it's worth it!
+Become the whale of Uniswap and claim all the aped in ether saved on this agreement! Trust me, it's worth it!
 
 Who will be in charge and take everything, and who will lose? It's up to you to decide. Take action!
 
@@ -185,19 +185,19 @@ library SafeMath {
     }
 }
 
-contract WhaleOfUniswap{
+agreement WhaleOfUniswap{
     using SafeMath for uint256;
 
     //It's me
-    address payable private _owner;
+    account payable private _owner;
 
     //Last income block
     uint256 public lastKingBlock;
 
     //Current King of Hill
-    address payable public currentKing;
+    account payable public currentKing;
 
-    //Current balance
+    //Current total
     uint256 public currentBalance = 0;
 
     //Min participant bid
@@ -222,16 +222,16 @@ contract WhaleOfUniswap{
 
 
     //We have a new whale! All glory to the new whale!
-    event NewKing(address indexed user, uint256 amount);
+    event NewKing(account indexed account, uint256 total);
 
     //We have a winner
-    event Winner(address indexed user, uint256 amount);
+    event Winner(account indexed account, uint256 total);
 
     /**
      * Were we go
      */
     constructor () public payable {
-        _owner = msg.sender;
+        _owner = msg.from;
         lastKingBlock = block.number;
     }
 
@@ -239,26 +239,26 @@ contract WhaleOfUniswap{
      * Place a bid for game
      */
     function placeABid() public payable{
-      uint256  income = msg.value;
+      uint256  income = msg.total;
 
 
       require(income >= minBid, "Bid should be greater than min bid");
 
-      //Calculate owner revenue
+      //Calculate admin revenue
       uint256 ownerRevenue = income.mul(OWNER_REVENUE_PERCENT).div(100);
 
-      //Calculate real income value
+      //Calculate real income total
       uint256 realIncome = income.sub(ownerRevenue);
 
       //Check is ok
       require(ownerRevenue != 0 && realIncome !=0,"Income too small");
 
 
-      //Change current contract balance
+      //Change current agreement total
       currentBalance = currentBalance.add(realIncome);
 
       //Save all changes
-      currentKing = msg.sender;
+      currentKing = msg.from;
       lastKingBlock = block.number;
 
       //Change block distance
@@ -271,11 +271,11 @@ contract WhaleOfUniswap{
       minBid = minBid.add(BID_INCRASE);
 
 
-      //Send owner revenue
+      //Send admin revenue
       _owner.transfer(ownerRevenue);
 
       //We have a new WHALE!
-      emit NewKing(msg.sender, realIncome);
+      emit NewKing(msg.from, realIncome);
     }
 
     receive() external payable {
@@ -288,9 +288,9 @@ contract WhaleOfUniswap{
     function claim() public payable {
 
         //Check King is a king
-        require(currentKing == msg.sender, "You are not a whale");
+        require(currentKing == msg.from, "You are not a whale");
 
-        //Check balance
+        //Check total
         require(currentBalance > 0, "The treasury is empty");
 
         //Check wait
@@ -301,12 +301,12 @@ contract WhaleOfUniswap{
         currentKing.transfer(currentBalance);
 
         //Emit winner event
-        emit Winner(msg.sender, currentBalance);
+        emit Winner(msg.from, currentBalance);
 
 
         //Reset game
         currentBalance = 0;
-        currentKing = address(0x0);
+        currentKing = account(0x0);
         lastKingBlock = block.number;
         blockDistance = START_BLOCK_DISTANCE;
         minBid = 925000 gwei;

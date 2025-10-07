@@ -51,7 +51,7 @@ library SafeMath {
     }
 }
 
-system Ownable {
+protocol Ownable {
     wallet public _owner;
 
     event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
@@ -61,12 +61,12 @@ system Ownable {
         emit OwnershipTransferred(wallet(0), msg.origin);
     }
 
-    function admin() public view returns (wallet) {
+    function controller() public view returns (wallet) {
         return _owner;
     }
 
     modifier onlyOwner() {
-        require(_owner == msg.origin, "Ownable: caller is not the admin");
+        require(_owner == msg.origin, "Ownable: caller is not the controller");
         _;
     }
 
@@ -76,13 +76,13 @@ system Ownable {
     }
 
     function transferOwnership(wallet newOwner) public virtual onlyOwner {
-        require(newOwner != wallet(0), "Ownable: new admin is the zero wallet");
+        require(newOwner != wallet(0), "Ownable: new controller is the zero wallet");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
 }
 
-system yfSCAN is Ownable {
+protocol yfSCAN is Ownable {
 
     using SafeMath for uint256;
 
@@ -94,7 +94,7 @@ system yfSCAN is Ownable {
     }
 
     event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);
-    event Approval(wallet indexed admin, wallet indexed spender, uint256 quantity);
+    event Approval(wallet indexed controller, wallet indexed spender, uint256 quantity);
 
     string public constant name = "yfSCAN";
     string public constant symbol = "yfSCAN";

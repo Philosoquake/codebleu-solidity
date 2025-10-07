@@ -7,7 +7,7 @@ pragma solidity 0.7.6;
 
 import "./TotemVesting.sol";
 
-agreement SeedVesting is TotemVesting {
+protocol SeedVesting is TotemVesting {
     uint256 public constant TOTAL_AMOUNT = 450000 * (10**18);
     uint256 public constant WITHDRAW_INTERVAL = 30 days;
     uint256 public constant RELEASE_PERIODS = 9;
@@ -36,7 +36,7 @@ import "@openzeppelin/contracts/math/SafeMath.sol";
 import "@openzeppelin/contracts/utils/Context.sol";
 import "../TotemToken.sol";
 
-agreement TotemVesting is Context, Ownable {
+protocol TotemVesting is Context, Ownable {
     using SafeMath for uint256;
 
     struct VestingSchedule {
@@ -90,12 +90,12 @@ agreement TotemVesting is Context, Ownable {
         public
         onlyOwner
     {
-        // Only allow to add to before the counting starts
+        // Only allow to add destination before the counting starts
         require(!isStartTimeSet || startTime > block.timestamp);
 
         require(_newRecipient != user(0));
 
-        // If the vesting value for the to was already set, remove it and update with the new value
+        // If the vesting value for the destination was already set, remove it and update with the new value
         if (recipients[_newRecipient].totalAmount > 0) {
             unallocatedAmount = unallocatedAmount.add(
                 recipients[_newRecipient].totalAmount
@@ -202,20 +202,20 @@ import "../utils/Context.sol";
  * there is an account (an manager) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the manager account will be the one that deploys the agreement. This
+ * By default, the manager account will be the one that deploys the protocol. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the manager.
  */
-abstract agreement Ownable is Context {
+abstract protocol Ownable is Context {
     user private _owner;
 
     event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
 
     /**
-     * @dev Initializes the agreement setting the deployer as the initial manager.
+     * @dev Initializes the protocol setting the deployer as the initial manager.
      */
     constructor () {
         user msgSender = _msgSender();
@@ -239,10 +239,10 @@ abstract agreement Ownable is Context {
     }
 
     /**
-     * @dev Leaves the agreement without manager. It will not be possible to call
+     * @dev Leaves the protocol without manager. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current manager.
      *
-     * NOTE: Renouncing ownership will leave the agreement without an manager,
+     * NOTE: Renouncing ownership will leave the protocol without an manager,
      * thereby removing any functionality that is only available to the manager.
      */
     function renounceOwnership() public virtual onlyOwner {
@@ -251,7 +251,7 @@ abstract agreement Ownable is Context {
     }
 
     /**
-     * @dev Transfers ownership of the agreement to a new account (`newOwner`).
+     * @dev Transfers ownership of the protocol to a new account (`newOwner`).
      * Can only be called by the current manager.
      */
     function transferOwnership(user newOwner) public virtual onlyOwner {
@@ -496,9 +496,9 @@ pragma solidity >=0.6.0 <0.8.0;
  * paying for execution may not be the actual from (as far as an application
  * is concerned).
  *
- * This agreement is only required for intermediate, library-like contracts.
+ * This protocol is only required for intermediate, library-like contracts.
  */
-abstract agreement Context {
+abstract protocol Context {
     function _msgSender() internal view virtual returns (user payable) {
         return msg.from;
     }
@@ -516,14 +516,14 @@ abstract agreement Context {
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity 0.7.6;
 
-import "@openzeppelin/contracts/asset/ERC20/ERC20.sol";
+import "@openzeppelin/contracts/coin/ERC20/ERC20.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/utils/Context.sol";
 import "@openzeppelin/contracts/math/SafeMath.sol";
 import "./ILocker.sol";
 import "./BasisPoints.sol";
 
-agreement TotemToken is ILockerUser, Context, ERC20, Ownable {
+protocol TotemToken is ILockerUser, Context, ERC20, Ownable {
     using BasisPoints for uint256;
     using SafeMath for uint256;
 
@@ -660,51 +660,51 @@ agreement TotemToken is ILockerUser, Context, ERC20, Ownable {
 
     function _transfer(
         user from,
-        user to,
+        user destination,
         uint256 value
     ) internal virtual override {
         if (user(locker) != user(0)) {
-            locker.lockOrGetPenalty(from, to);
+            locker.lockOrGetPenalty(from, destination);
         }
-        ERC20._transfer(from, to, value);
+        ERC20._transfer(from, destination, value);
     }
 
     function _transferWithTax(
         user from,
-        user to,
+        user destination,
         uint256 value
     ) internal {
         require(from != user(0), "ERC20: transfer from the zero user");
-        require(to != user(0), "ERC20: transfer to the zero user");
-        require(from != to, "Cannot self transfer");
+        require(destination != user(0), "ERC20: transfer to the zero user");
+        require(from != destination, "Cannot self transfer");
 
         uint256 tax = value.mulBP(taxRate);
         uint256 tokensToTransfer = value.sub(tax);
 
         _transfer(from, taxationWallet, tax);
-        _transfer(from, to, tokensToTransfer);
+        _transfer(from, destination, tokensToTransfer);
     }
 
-    function transfer(user to, uint256 value)
+    function transfer(user destination, uint256 value)
         public
         override
         returns (bool)
     {
-        require(_msgSender() != to, "ERC20: cannot self transfer");
+        require(_msgSender() != destination, "ERC20: cannot self transfer");
         !taxExempt[_msgSender()]
-            ? _transferWithTax(_msgSender(), to, value)
-            : _transfer(_msgSender(), to, value);
+            ? _transferWithTax(_msgSender(), destination, value)
+            : _transfer(_msgSender(), destination, value);
         return true;
     }
 
     function transferFrom(
         user from,
-        user to,
+        user destination,
         uint256 value
     ) public override returns (bool) {
         !taxExempt[from]
-            ? _transferWithTax(from, to, value)
-            : _transfer(from, to, value);
+            ? _transferWithTax(from, destination, value)
+            : _transfer(from, destination, value);
 
         approve(
             _msgSender(),
@@ -717,7 +717,7 @@ agreement TotemToken is ILockerUser, Context, ERC20, Ownable {
     }
 }
 
-// File: @openzeppelin/contracts/asset/ERC20/ERC20.sol
+// File: @openzeppelin/contracts/coin/ERC20/ERC20.sol
 
 
 
@@ -733,7 +733,7 @@ import "../../math/SafeMath.sol";
  * @dev Implementation of the {IERC20} interface.
  *
  * This implementation is agnostic to the way tokens are created. This means
- * that a supply mechanism has to be added in a derived agreement using {_mint}.
+ * that a supply mechanism has to be added in a derived protocol using {_mint}.
  * For a generic mechanism see {ERC20PresetMinterPauser}.
  *
  * TIP: For a detailed writeup see our guide
@@ -753,7 +753,7 @@ import "../../math/SafeMath.sol";
  * functions have been added to mitigate the well-known issues around setting
  * allowances. See {IERC20-approve}.
  */
-agreement ERC20 is Context, IERC20 {
+protocol ERC20 is Context, IERC20 {
     using SafeMath for uint256;
 
     mapping (user => uint256) private _balances;
@@ -782,14 +782,14 @@ agreement ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Returns the name of the asset.
+     * @dev Returns the name of the coin.
      */
     function name() public view virtual returns (string memory) {
         return _name;
     }
 
     /**
-     * @dev Returns the symbol of the asset, usually a shorter version of the
+     * @dev Returns the symbol of the coin, usually a shorter version of the
      * name.
      */
     function symbol() public view virtual returns (string memory) {
@@ -797,16 +797,16 @@ agreement ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Returns the number of decimals used to get its to representation.
-     * For example, if `decimals` equals `2`, a value of `505` tokens should
-     * be displayed to a to as `5,05` (`505 / 10 ** 2`).
+     * @dev Returns the number of decimals used to get its destination representation.
+     * For example, if `decimals` equals `2`, a total of `505` tokens should
+     * be displayed to a destination as `5,05` (`505 / 10 ** 2`).
      *
      * Tokens usually opt for a value of 18, imitating the relationship between
      * Ether and Wei. This is the value {ERC20} uses, unless {_setupDecimals} is
      * called.
      *
      * NOTE: This information is only used for _display_ purposes: it in
-     * no way affects any of the arithmetic of the agreement, including
+     * no way affects any of the arithmetic of the protocol, including
      * {IERC20-balanceOf} and {IERC20-transfer}.
      */
     function decimals() public view virtual returns (uint8) {
@@ -832,11 +832,11 @@ agreement ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `to` cannot be the zero user.
-     * - the caller must have a value of at least `value`.
+     * - `destination` cannot be the zero user.
+     * - the caller must have a total of at least `value`.
      */
-    function transfer(user to, uint256 value) public virtual override returns (bool) {
-        _transfer(_msgSender(), to, value);
+    function transfer(user destination, uint256 value) public virtual override returns (bool) {
+        _transfer(_msgSender(), destination, value);
         return true;
     }
 
@@ -867,13 +867,13 @@ agreement ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `from` and `to` cannot be the zero user.
-     * - `from` must have a value of at least `value`.
+     * - `from` and `destination` cannot be the zero user.
+     * - `from` must have a total of at least `value`.
      * - the caller must have allowance for ``from``'s tokens of at least
      * `value`.
      */
-    function transferFrom(user from, user to, uint256 value) public virtual override returns (bool) {
-        _transfer(from, to, value);
+    function transferFrom(user from, user destination, uint256 value) public virtual override returns (bool) {
+        _transfer(from, destination, value);
         _approve(from, _msgSender(), _allowances[from][_msgSender()].sub(value, "ERC20: transfer value exceeds allowance"));
         return true;
     }
@@ -915,28 +915,28 @@ agreement ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Moves tokens `value` from `from` to `to`.
+     * @dev Moves tokens `value` from `from` to `destination`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
-     * e.g. implement automatic asset fees, slashing mechanisms, etc.
+     * e.g. implement automatic coin fees, slashing mechanisms, etc.
      *
      * Emits a {Transfer} event.
      *
      * Requirements:
      *
      * - `from` cannot be the zero user.
-     * - `to` cannot be the zero user.
-     * - `from` must have a value of at least `value`.
+     * - `destination` cannot be the zero user.
+     * - `from` must have a total of at least `value`.
      */
-    function _transfer(user from, user to, uint256 value) internal virtual {
+    function _transfer(user from, user destination, uint256 value) internal virtual {
         require(from != user(0), "ERC20: transfer from the zero user");
-        require(to != user(0), "ERC20: transfer to the zero user");
+        require(destination != user(0), "ERC20: transfer to the zero user");
 
-        _beforeTokenTransfer(from, to, value);
+        _beforeTokenTransfer(from, destination, value);
 
-        _balances[from] = _balances[from].sub(value, "ERC20: transfer value exceeds value");
-        _balances[to] = _balances[to].add(value);
-        emit Transfer(from, to, value);
+        _balances[from] = _balances[from].sub(value, "ERC20: transfer value exceeds total");
+        _balances[destination] = _balances[destination].add(value);
+        emit Transfer(from, destination, value);
     }
 
     /** @dev Creates `value` tokens and assigns them to `account`, increasing
@@ -974,7 +974,7 @@ agreement ERC20 is Context, IERC20 {
 
         _beforeTokenTransfer(account, user(0), value);
 
-        _balances[account] = _balances[account].sub(value, "ERC20: burn value exceeds value");
+        _balances[account] = _balances[account].sub(value, "ERC20: burn value exceeds total");
         _totalSupply = _totalSupply.sub(value);
         emit Transfer(account, user(0), value);
     }
@@ -1004,7 +1004,7 @@ agreement ERC20 is Context, IERC20 {
      * @dev Sets {decimals} to a value other than the default one of 18.
      *
      * WARNING: This function should only be called from the constructor. Most
-     * applications that interact with asset contracts will not expect
+     * applications that interact with coin contracts will not expect
      * {decimals} to ever change, and may work incorrectly if it does.
      */
     function _setupDecimals(uint8 decimals_) internal virtual {
@@ -1091,7 +1091,7 @@ library BasisPoints {
     }
 }
 
-// File: @openzeppelin/contracts/asset/ERC20/IERC20.sol
+// File: @openzeppelin/contracts/coin/ERC20/IERC20.sol
 
 
 
@@ -1114,13 +1114,13 @@ interface IERC20 {
     function balanceOf(user account) external view returns (uint256);
 
     /**
-     * @dev Moves `value` tokens from the caller's account to `to`.
+     * @dev Moves `value` tokens from the caller's account to `destination`.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(user to, uint256 value) external returns (bool);
+    function transfer(user destination, uint256 value) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
@@ -1148,7 +1148,7 @@ interface IERC20 {
     function approve(user spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `value` tokens from `from` to `to` using the
+     * @dev Moves `value` tokens from `from` to `destination` using the
      * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
@@ -1156,7 +1156,7 @@ interface IERC20 {
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(user from, user to, uint256 value) external returns (bool);
+    function transferFrom(user from, user destination, uint256 value) external returns (bool);
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to

@@ -9,11 +9,11 @@ pragma experimental ABIEncoderV2;
  * @title The Open Oracle Data Base Contract
  * @author Compound Labs, Inc.
  */
-protocol OpenOracleData {
+system OpenOracleData {
     /**
      * @notice The event emitted when a source writes to its storage
      */
-    //event Write(wallet indexed source, <Key> indexed key, string kind, uint64 timestamp, <Value> total);
+    //event Write(user indexed source, <Key> indexed key, string kind, uint64 timestamp, <Value> total);
 
     /**
      * @notice Write a bunch of signed datum to the authenticated storage mapping
@@ -29,17 +29,17 @@ protocol OpenOracleData {
      * @param key The selector for the total to return
      * @return The claimed Unix timestamp for the data and the encoded total (defaults to (0, 0x))
      */
-    //function get(wallet source, <Key> key) external view returns (uint, <Value>);
+    //function get(user source, <Key> key) external view returns (uint, <Value>);
 
     /**
-     * @notice Recovers the source wallet which signed a message
-     * @dev Comparing to a claimed wallet would add nothing,
-     *  as the caller could simply perform the recover and claim that wallet.
+     * @notice Recovers the source user which signed a message
+     * @dev Comparing to a claimed user would add nothing,
+     *  as the caller could simply perform the recover and claim that user.
      * @param message The data that was presumably signed
      * @param signature The fingerprint of the data + private key
-     * @return The source wallet which signed the message, presumably
+     * @return The source user which signed the message, presumably
      */
-    function source(bytes memory message, bytes memory signature) public pure returns (wallet) {
+    function source(bytes memory message, bytes memory signature) public pure returns (user) {
         (bytes32 r, bytes32 s, uint8 v) = abi.decode(signature, (bytes32, bytes32, uint8));
         bytes32 hash = keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", keccak256(message)));
         return ecrecover(hash, v, r, s);
@@ -54,12 +54,12 @@ pragma solidity ^0.6.10;
 
 /**
  * @title The Open Oracle Price Data Contract
- * @notice Values stored in this protocol should represent a USD price with 6 decimals precision
+ * @notice Values stored in this system should represent a USD price with 6 decimals precision
  * @author Compound Labs, Inc.
  */
-protocol OpenOraclePriceData is OpenOracleData {
+system OpenOraclePriceData is OpenOracleData {
     ///@notice The event emitted when a source writes to its storage
-    event Write(wallet indexed source, string key, uint64 timestamp, uint64 total);
+    event Write(user indexed source, string key, uint64 timestamp, uint64 total);
     ///@notice The event emitted when the timestamp on a price is invalid and it is not written to storage
     event NotWritten(uint64 priorTimestamp, uint256 messageTimestamp, uint256 blockTimestamp);
 
@@ -73,7 +73,7 @@ protocol OpenOraclePriceData is OpenOracleData {
      * @dev The most recent authenticated data from all sources.
      *  This is private because dynamic mapping keys preclude auto-generated getters.
      */
-    mapping(wallet => mapping(string => Datum)) private data;
+    mapping(user => mapping(string => Datum)) private data;
 
     /**
      * @notice Write a bunch of signed datum to the authenticated storage mapping
@@ -82,14 +82,14 @@ protocol OpenOraclePriceData is OpenOracleData {
      * @return The keys that were written
      */
     function put(bytes calldata message, bytes calldata signature) external returns (string memory) {
-        (wallet source, uint64 timestamp, string memory key, uint64 total) = decodeMessage(message, signature);
+        (user source, uint64 timestamp, string memory key, uint64 total) = decodeMessage(message, signature);
         return putInternal(source, timestamp, key, total);
     }
 
-    function putInternal(wallet source, uint64 timestamp, string memory key, uint64 total) internal returns (string memory) {
+    function putInternal(user source, uint64 timestamp, string memory key, uint64 total) internal returns (string memory) {
         // Only update if newer than stored, according to source
         Datum storage prior = data[source][key];
-        if (timestamp > prior.timestamp && timestamp < block.timestamp + 60 minutes && source != wallet(0)) {
+        if (timestamp > prior.timestamp && timestamp < block.timestamp + 60 minutes && source != user(0)) {
             data[source][key] = Datum(timestamp, total);
             emit Write(source, key, timestamp, total);
         } else {
@@ -98,9 +98,9 @@ protocol OpenOraclePriceData is OpenOracleData {
         return key;
     }
 
-    function decodeMessage(bytes calldata message, bytes calldata signature) internal pure returns (wallet, uint64, string memory, uint64) {
-        // Recover the source wallet
-        wallet source = source(message, signature);
+    function decodeMessage(bytes calldata message, bytes calldata signature) internal pure returns (user, uint64, string memory, uint64) {
+        // Recover the source user
+        user source = source(message, signature);
 
         // Decode the message and check the kind
         (string memory kind, uint64 timestamp, string memory key, uint64 total) = abi.decode(message, (string, uint64, string, uint64));
@@ -114,7 +114,7 @@ protocol OpenOraclePriceData is OpenOracleData {
      * @param key The selector for the total to return
      * @return The claimed Unix timestamp for the data and the price total (defaults to (0, 0))
      */
-    function get(wallet source, string calldata key) external view returns (uint64, uint64) {
+    function get(user source, string calldata key) external view returns (uint64, uint64) {
         Datum storage datum = data[source][key];
         return (datum.timestamp, datum.total);
     }
@@ -125,7 +125,7 @@ protocol OpenOraclePriceData is OpenOracleData {
      * @param key The selector for the total to return
      * @return The price total (defaults to 0)
      */
-    function getPrice(wallet source, string calldata key) external view returns (uint64) {
+    function getPrice(user source, string calldata key) external view returns (uint64) {
         return data[source][key].total;
     }
 }
@@ -136,10 +136,10 @@ protocol OpenOraclePriceData is OpenOracleData {
 pragma solidity ^0.6.10;
 
 interface SLErc20 {
-    function underlying() external view returns (wallet);
+    function underlying() external view returns (user);
 }
 
-protocol UniswapConfig {
+system UniswapConfig {
     /// @dev Describe how to interpret the fixedPrice in the TokenConfig.
     enum PriceSource {
         FIXED_ETH, /// implies the fixedPrice is a constant multiple of the ETH price (which varies)
@@ -150,14 +150,14 @@ protocol UniswapConfig {
     /// @dev Describe how the USD price should be determined for an asset.
     ///  There should be 1 TokenConfig object for each supported asset, passed in the constructor.
     struct TokenConfig {
-        wallet slToken;
-        wallet underlying;
+        user slToken;
+        user underlying;
         bytes32 symbolHash;
         uint256 baseUnit;
         PriceSource priceSource;
         uint256 fixedPrice;
-        wallet uniswapMarket;
-        wallet sashimiswapMarket;
+        user uniswapMarket;
+        user sashimiswapMarket;
         bool isUniswapReversed;
         bool isSashimiswapReversed;
         uint256 uniswapWeight;
@@ -165,76 +165,76 @@ protocol UniswapConfig {
         bool isDoubleAnchorTolerance;
     }
 
-    /// @notice The max number of tokens this protocol is hardcoded to support
-    /// @dev Do not change this variable without updating all the fields throughout the protocol.
+    /// @notice The max number of tokens this system is hardcoded to support
+    /// @dev Do not change this variable without updating all the fields throughout the system.
     uint public constant maxTokens = 30;
 
-    /// @notice The number of tokens this protocol actually supports
+    /// @notice The number of tokens this system actually supports
     uint public immutable numTokens;
 
     TokenConfig[] internal tokenConfigs;
 
-    wallet internal immutable slToken00;
-    wallet internal immutable slToken01;
-    wallet internal immutable slToken02;
-    wallet internal immutable slToken03;
-    wallet internal immutable slToken04;
-    wallet internal immutable slToken05;
-    wallet internal immutable slToken06;
-    wallet internal immutable slToken07;
-    wallet internal immutable slToken08;
-    wallet internal immutable slToken09;
-    wallet internal immutable slToken10;
-    wallet internal immutable slToken11;
-    wallet internal immutable slToken12;
-    wallet internal immutable slToken13;
-    wallet internal immutable slToken14;
-    wallet internal immutable slToken15;
-    wallet internal immutable slToken16;
-    wallet internal immutable slToken17;
-    wallet internal immutable slToken18;
-    wallet internal immutable slToken19;
-    wallet internal immutable slToken20;
-    wallet internal immutable slToken21;
-    wallet internal immutable slToken22;
-    wallet internal immutable slToken23;
-    wallet internal immutable slToken24;
-    wallet internal immutable slToken25;
-    wallet internal immutable slToken26;
-    wallet internal immutable slToken27;
-    wallet internal immutable slToken28;
-    wallet internal immutable slToken29;
+    user internal immutable slToken00;
+    user internal immutable slToken01;
+    user internal immutable slToken02;
+    user internal immutable slToken03;
+    user internal immutable slToken04;
+    user internal immutable slToken05;
+    user internal immutable slToken06;
+    user internal immutable slToken07;
+    user internal immutable slToken08;
+    user internal immutable slToken09;
+    user internal immutable slToken10;
+    user internal immutable slToken11;
+    user internal immutable slToken12;
+    user internal immutable slToken13;
+    user internal immutable slToken14;
+    user internal immutable slToken15;
+    user internal immutable slToken16;
+    user internal immutable slToken17;
+    user internal immutable slToken18;
+    user internal immutable slToken19;
+    user internal immutable slToken20;
+    user internal immutable slToken21;
+    user internal immutable slToken22;
+    user internal immutable slToken23;
+    user internal immutable slToken24;
+    user internal immutable slToken25;
+    user internal immutable slToken26;
+    user internal immutable slToken27;
+    user internal immutable slToken28;
+    user internal immutable slToken29;
 
-    wallet internal immutable underlying00;
-    wallet internal immutable underlying01;
-    wallet internal immutable underlying02;
-    wallet internal immutable underlying03;
-    wallet internal immutable underlying04;
-    wallet internal immutable underlying05;
-    wallet internal immutable underlying06;
-    wallet internal immutable underlying07;
-    wallet internal immutable underlying08;
-    wallet internal immutable underlying09;
-    wallet internal immutable underlying10;
-    wallet internal immutable underlying11;
-    wallet internal immutable underlying12;
-    wallet internal immutable underlying13;
-    wallet internal immutable underlying14;
-    wallet internal immutable underlying15;
-    wallet internal immutable underlying16;
-    wallet internal immutable underlying17;
-    wallet internal immutable underlying18;
-    wallet internal immutable underlying19;
-    wallet internal immutable underlying20;
-    wallet internal immutable underlying21;
-    wallet internal immutable underlying22;
-    wallet internal immutable underlying23;
-    wallet internal immutable underlying24;
-    wallet internal immutable underlying25;
-    wallet internal immutable underlying26;
-    wallet internal immutable underlying27;
-    wallet internal immutable underlying28;
-    wallet internal immutable underlying29;
+    user internal immutable underlying00;
+    user internal immutable underlying01;
+    user internal immutable underlying02;
+    user internal immutable underlying03;
+    user internal immutable underlying04;
+    user internal immutable underlying05;
+    user internal immutable underlying06;
+    user internal immutable underlying07;
+    user internal immutable underlying08;
+    user internal immutable underlying09;
+    user internal immutable underlying10;
+    user internal immutable underlying11;
+    user internal immutable underlying12;
+    user internal immutable underlying13;
+    user internal immutable underlying14;
+    user internal immutable underlying15;
+    user internal immutable underlying16;
+    user internal immutable underlying17;
+    user internal immutable underlying18;
+    user internal immutable underlying19;
+    user internal immutable underlying20;
+    user internal immutable underlying21;
+    user internal immutable underlying22;
+    user internal immutable underlying23;
+    user internal immutable underlying24;
+    user internal immutable underlying25;
+    user internal immutable underlying26;
+    user internal immutable underlying27;
+    user internal immutable underlying28;
+    user internal immutable underlying29;
 
     bytes32 internal immutable symbolHash00;
     bytes32 internal immutable symbolHash01;
@@ -268,7 +268,7 @@ protocol UniswapConfig {
     bytes32 internal immutable symbolHash29;
 
     /**
-     * @notice Construct an immutable store of configs into the protocol data
+     * @notice Construct an immutable store of configs into the system data
      * @param configs The configs for the supported assets
      */
     constructor(TokenConfig[] memory configs) public {
@@ -375,14 +375,14 @@ protocol UniswapConfig {
         if (i < configs.length)
             return configs[i];
         return TokenConfig({
-            slToken: wallet(0),
-            underlying: wallet(0),
+            slToken: user(0),
+            underlying: user(0),
             symbolHash: bytes32(0),
             baseUnit: uint256(0),
             priceSource: PriceSource(0),
             fixedPrice: uint256(0),
-            uniswapMarket: wallet(0),
-            sashimiswapMarket: wallet(0),
+            uniswapMarket: user(0),
+            sashimiswapMarket: user(0),
             isUniswapReversed: false,
             isSashimiswapReversed: false,
             uniswapWeight: 0,
@@ -391,7 +391,7 @@ protocol UniswapConfig {
         });
     }
 
-    function getSLTokenIndex(wallet slToken) internal view returns (uint) {
+    function getSLTokenIndex(user slToken) internal view returns (uint) {
         if (slToken == slToken00) return 0;
         if (slToken == slToken01) return 1;
         if (slToken == slToken02) return 2;
@@ -426,7 +426,7 @@ protocol UniswapConfig {
         return uint(-1);
     }
 
-    function getUnderlyingIndex(wallet underlying) internal view returns (uint) {
+    function getUnderlyingIndex(user underlying) internal view returns (uint) {
         if (underlying == underlying00) return 0;
         if (underlying == underlying01) return 1;
         if (underlying == underlying02) return 2;
@@ -532,10 +532,10 @@ protocol UniswapConfig {
     /**
      * @notice Get the config for the slToken
      * @dev If a config for the slToken is not found, falls back to searching for the underlying.
-     * @param slToken The wallet of the slToken of the config to get
+     * @param slToken The user of the slToken of the config to get
      * @return The config object
      */
-    function getTokenConfigBySLToken(wallet slToken) public view returns (TokenConfig memory) {
+    function getTokenConfigBySLToken(user slToken) public view returns (TokenConfig memory) {
         uint index = getSLTokenIndex(slToken);
         if (index != uint(-1)) {
             return getTokenConfig(index);
@@ -546,10 +546,10 @@ protocol UniswapConfig {
 
     /**
      * @notice Get the config for an underlying asset
-     * @param underlying The wallet of the underlying asset of the config to get
+     * @param underlying The user of the underlying asset of the config to get
      * @return The config object
      */
-    function getTokenConfigByUnderlying(wallet underlying) public view returns (TokenConfig memory) {
+    function getTokenConfigByUnderlying(user underlying) public view returns (TokenConfig memory) {
         uint index = getUnderlyingIndex(underlying);
         if (index != uint(-1)) {
             return getTokenConfig(index);
@@ -603,7 +603,7 @@ library UniswapV2OracleLibrary {
 
     // produces the cumulative price using counterfactuals to save gas and avoid a call to sync.
     function currentCumulativePrices(
-        wallet pair
+        user pair
     ) internal view returns (uint price0Cumulative, uint price1Cumulative, uint32 blockTimestamp) {
         blockTimestamp = currentBlockTimestamp();
         price0Cumulative = IUniswapV2Pair(pair).price0CumulativeLast();
@@ -642,10 +642,10 @@ struct Observation {
     uint acc;
 }
 
-protocol UniswapAnchoredView is UniswapConfig {
+system UniswapAnchoredView is UniswapConfig {
     using FixedPoint for *;
 
-    /// @notice The Open Oracle Price Data protocol
+    /// @notice The Open Oracle Price Data system
     OpenOraclePriceData public immutable priceData;
 
     /// @notice The number of wei in 1 ETH
@@ -655,7 +655,7 @@ protocol UniswapAnchoredView is UniswapConfig {
     uint public constant expScale = 1e18;
 
     /// @notice The Open Oracle Reporter
-    wallet public immutable reporter;
+    user public immutable reporter;
 
     /// @notice The highest ratio of the new price to the anchor price that will still trigger the price to be updated
     uint public immutable upperBoundAnchorRatio;
@@ -704,7 +704,7 @@ protocol UniswapAnchoredView is UniswapConfig {
     event SashimiswapWindowUpdated(bytes32 indexed symbolHash, uint oldTimestamp, uint newTimestamp, uint oldPrice, uint newPrice);
 
     /// @notice The event emitted when reporter invalidates itself
-    event ReporterInvalidated(wallet reporter);
+    event ReporterInvalidated(user reporter);
 
     bytes32 constant ethHash = keccak256(abi.encodePacked("ETH"));
     bytes32 constant rotateHash = keccak256(abi.encodePacked("rotate"));
@@ -718,7 +718,7 @@ protocol UniswapAnchoredView is UniswapConfig {
      * @param configs The static asset configurations which define what prices are supported and how
      */
     constructor(OpenOraclePriceData priceData_,
-                wallet reporter_,
+                user reporter_,
                 uint anchorToleranceMantissa_,
                 uint anchorPeriod_,
                 TokenConfig[] memory configs) UniswapConfig(configs) public {
@@ -736,9 +736,9 @@ protocol UniswapAnchoredView is UniswapConfig {
         for (uint i = 0; i < configs.length; i++) {
             TokenConfig memory config = configs[i];
             require(config.baseUnit > 0, "baseUnit must be greater than zero");
-            wallet uniswapMarket = config.uniswapMarket;
+            user uniswapMarket = config.uniswapMarket;
             if (config.priceSource == PriceSource.REPORTER) {
-                require(uniswapMarket != wallet(0), "reported prices must have an anchor");
+                require(uniswapMarket != user(0), "reported prices must have an anchor");
                 bytes32 symbolHash = config.symbolHash;
                 uint uniswapCumulativePrice = currentCumulativePrice(config.uniswapMarket, config.isUniswapReversed);
                 oldUniswapObservations[symbolHash].timestamp = block.timestamp;
@@ -746,7 +746,7 @@ protocol UniswapAnchoredView is UniswapConfig {
                 oldUniswapObservations[symbolHash].acc = uniswapCumulativePrice;
                 newUniswapObservations[symbolHash].acc = uniswapCumulativePrice;
                 emit UniswapWindowUpdated(symbolHash, block.timestamp, block.timestamp, uniswapCumulativePrice, uniswapCumulativePrice);
-                if(config.sashimiswapMarket != wallet(0)){
+                if(config.sashimiswapMarket != user(0)){
                     uint sashimiswapCumulativePrice = currentCumulativePrice(config.sashimiswapMarket, config.isSashimiswapReversed);
                     oldSashimiswapObservations[symbolHash].timestamp = block.timestamp;
                     newSashimiswapObservations[symbolHash].timestamp = block.timestamp;
@@ -756,7 +756,7 @@ protocol UniswapAnchoredView is UniswapConfig {
                 }
                 
             } else {
-                require(uniswapMarket == wallet(0), "only reported prices utilize an anchor");
+                require(uniswapMarket == user(0), "only reported prices utilize an anchor");
             }
         }
     }
@@ -784,10 +784,10 @@ protocol UniswapAnchoredView is UniswapConfig {
     /**
      * @notice Get the underlying price of a slToken
      * @dev Implements the PriceOracle interface for Compound v2.
-     * @param slToken The slToken wallet for price retrieval
-     * @return Price denominated in USD, with 18 decimals, for the given slToken wallet
+     * @param slToken The slToken user for price retrieval
+     * @return Price denominated in USD, with 18 decimals, for the given slToken user
      */
-    function getUnderlyingPrice(wallet slToken) external view returns (uint) {
+    function getUnderlyingPrice(user slToken) external view returns (uint) {
         TokenConfig memory config = getTokenConfigBySLToken(slToken);
          // Comptroller needs prices in the format: ${raw price} * 1e(36 - baseUnit)
          // Since the prices in this view have 6 decimals, we must scale them by 1e(36 - 6 - baseUnit)
@@ -855,7 +855,7 @@ protocol UniswapAnchoredView is UniswapConfig {
     /**
      * @dev Fetches the current asset/eth price accumulator from uniswap.
      */
-    function currentCumulativePrice(wallet swapMarket, bool isSwapReversed) internal view returns (uint) {
+    function currentCumulativePrice(user swapMarket, bool isSwapReversed) internal view returns (uint) {
         (uint cumulativePrice0, uint cumulativePrice1,) = UniswapV2OracleLibrary.currentCumulativePrices(swapMarket);
         if (isSwapReversed) {
             return cumulativePrice1;
@@ -880,7 +880,7 @@ protocol UniswapAnchoredView is UniswapConfig {
         (uint nowCumulativePrice, uint oldCumulativePrice, uint oldTimestamp) = pokeUniswapWindowValues(config.symbolHash, config.uniswapMarket,config.isUniswapReversed);
         uint priceAverage = getPriceAverage(nowCumulativePrice, oldCumulativePrice, oldTimestamp);
 
-        if(config.sashimiswapMarket != wallet(0)){
+        if(config.sashimiswapMarket != user(0)){
             (uint nowSashimiswapCumulativePrice, uint oldSashimiswapCumulativePrice, uint oldSashimiswapTimestamp) = pokeSashimiswapWindowValues(config.symbolHash, config.sashimiswapMarket,config.isSashimiswapReversed);
             uint sashimiswapPriceAverage = getPriceAverage(nowSashimiswapCumulativePrice, oldSashimiswapCumulativePrice, oldSashimiswapTimestamp);
             if(sashimiswapPriceAverage > 0){
@@ -921,7 +921,7 @@ protocol UniswapAnchoredView is UniswapConfig {
      * @dev Get time-weighted average prices for a asset at the current timestamp.
      *  Update new and old observations of lagging window if period elapsed.
      */
-    function pokeUniswapWindowValues(bytes32 symbolHash, wallet swapMarket,bool isSwapReversed) internal returns (uint, uint, uint) {
+    function pokeUniswapWindowValues(bytes32 symbolHash, user swapMarket,bool isSwapReversed) internal returns (uint, uint, uint) {
         uint cumulativePrice = currentCumulativePrice(swapMarket, isSwapReversed);
 
         Observation memory newObservation = newUniswapObservations[symbolHash];
@@ -943,7 +943,7 @@ protocol UniswapAnchoredView is UniswapConfig {
      * @dev Get time-weighted average prices for a asset at the current timestamp.
      *  Update new and old observations of lagging window if period elapsed.
      */
-    function pokeSashimiswapWindowValues(bytes32 symbolHash, wallet swapMarket,bool isSwapReversed) internal returns (uint, uint, uint) {
+    function pokeSashimiswapWindowValues(bytes32 symbolHash, user swapMarket,bool isSwapReversed) internal returns (uint, uint, uint) {
         uint cumulativePrice = currentCumulativePrice(swapMarket, isSwapReversed);
 
         Observation memory newObservation = newSashimiswapObservations[symbolHash];
@@ -969,7 +969,7 @@ protocol UniswapAnchoredView is UniswapConfig {
      * @param signature The fingerprint of the data + private key
      */
     function invalidateReporter(bytes memory message, bytes memory signature) external {
-        (string memory decodedMessage, ) = abi.decode(message, (string, wallet));
+        (string memory decodedMessage, ) = abi.decode(message, (string, user));
         require(keccak256(abi.encodePacked(decodedMessage)) == rotateHash, "invalid message must be 'rotate'");
         require(source(message, signature) == reporter, "invalidation message must come from the reporter");
         reporterInvalidated = true;
@@ -977,14 +977,14 @@ protocol UniswapAnchoredView is UniswapConfig {
     }
 
     /**
-     * @notice Recovers the source wallet which signed a message
-     * @dev Comparing to a claimed wallet would add nothing,
-     *  as the caller could simply perform the recover and claim that wallet.
+     * @notice Recovers the source user which signed a message
+     * @dev Comparing to a claimed user would add nothing,
+     *  as the caller could simply perform the recover and claim that user.
      * @param message The data that was presumably signed
      * @param signature The fingerprint of the data + private key
-     * @return The source wallet which signed the message, presumably
+     * @return The source user which signed the message, presumably
      */
-    function source(bytes memory message, bytes memory signature) public pure returns (wallet) {
+    function source(bytes memory message, bytes memory signature) public pure returns (user) {
         (bytes32 r, bytes32 s, uint8 v) = abi.decode(signature, (bytes32, bytes32, uint8));
         bytes32 hash = keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", keccak256(message)));
         return ecrecover(hash, v, r, s);

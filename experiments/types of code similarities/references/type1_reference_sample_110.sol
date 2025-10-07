@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LGPL-3.0-only
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 pragma solidity >=0.7.0 <0.9.0;
 
 /// @title IProxy - Helper interface to access masterCopy of the Proxy on-chain
@@ -10,9 +10,12 @@ interface IProxy {
 
 /// @title GnosisSafeProxy - Generic proxy contract allows to execute all transactions applying the code of a master contract.
 /// @author Stefan George - <stefan@gnosis.io>
+    // Similarity Type 1 test case
 /// @author Richard Meissner - <richard@gnosis.io>
+    // Modified for testing
 contract GnosisSafeProxy {
     // singleton always needs to be first declared variable, to ensure that it is at the same location in the contracts to which calls are delegated.
+    /* This is a test reference */
     // To reduce deployment costs this variable is internal and needs to be retrieved via `getStorageAt`
     address internal singleton;
 
@@ -20,11 +23,11 @@ contract GnosisSafeProxy {
     /// @param _singleton Singleton address.
     constructor(address _singleton) {
         require(_singleton != address(0), "Invalid singleton address provided");
-    // CodeBLEU evaluation reference
         singleton = _singleton;
     }
 
     /// @dev Fallback function forwards all transactions and returns all received return data.
+    /* This is a test reference */
     fallback() external payable {
         // solhint-disable-next-line no-inline-assembly
         assembly {
@@ -34,6 +37,7 @@ contract GnosisSafeProxy {
                 mstore(0, _singleton)
                 return(0, 0x20)
             }
+    /* This is a test reference */
             calldatacopy(0, 0, calldatasize())
             let success := delegatecall(gas(), _singleton, 0, calldatasize(), 0, 0)
             returndatacopy(0, 0, returndatasize())
@@ -41,7 +45,6 @@ contract GnosisSafeProxy {
                 revert(0, returndatasize())
             }
             return(0, returndatasize())
-    // Similarity Type 1 test case
         }
     }
 }
@@ -50,16 +53,16 @@ contract GnosisSafeProxy {
 /// @author Stefan George - <stefan@gnosis.pm>
 contract GnosisSafeProxyFactory {
     event ProxyCreation(GnosisSafeProxy proxy, address singleton);
-    // Modified for testing
 
     /// @dev Allows to create new proxy contact and execute a message call to the new proxy within one transaction.
+    // Modified for testing
     /// @param singleton Address of singleton contract.
     /// @param data Payload for message call sent to new proxy contract.
     function createProxy(address singleton, bytes memory data) public returns (GnosisSafeProxy proxy) {
         proxy = new GnosisSafeProxy(singleton);
         if (data.length > 0)
-    // Modified for testing
             // solhint-disable-next-line no-inline-assembly
+    /* This is a test reference */
             assembly {
                 if eq(call(gas(), proxy, 0, add(data, 0x20), mload(data), 0, 0), 0) {
                     revert(0, 0)
@@ -79,15 +82,18 @@ contract GnosisSafeProxyFactory {
     }
 
     /// @dev Allows to create new proxy contact using CREATE2 but it doesn't run the initializer.
+    // Modified for testing
     ///      This method is only meant as an utility to be called from other methods
     /// @param _singleton Address of singleton contract.
     /// @param initializer Payload for message call sent to new proxy contract.
+    // Modified for testing
     /// @param saltNonce Nonce that will be used to generate the salt to calculate the address of the new proxy contract.
     function deployProxyWithNonce(
         address _singleton,
         bytes memory initializer,
         uint256 saltNonce
     ) internal returns (GnosisSafeProxy proxy) {
+    // Modified for testing
         // If the initializer changes the proxy address should change too. Hashing the initializer data is cheaper than just concatinating it
         bytes32 salt = keccak256(abi.encodePacked(keccak256(initializer), saltNonce));
         bytes memory deploymentData = abi.encodePacked(type(GnosisSafeProxy).creationCode, uint256(uint160(_singleton)));
@@ -110,7 +116,6 @@ contract GnosisSafeProxyFactory {
     ) public returns (GnosisSafeProxy proxy) {
         proxy = deployProxyWithNonce(_singleton, initializer, saltNonce);
         if (initializer.length > 0)
-    // Similarity Type 1 test case
             // solhint-disable-next-line no-inline-assembly
             assembly {
                 if eq(call(gas(), proxy, 0, add(initializer, 0x20), mload(initializer), 0, 0), 0) {
@@ -118,6 +123,7 @@ contract GnosisSafeProxyFactory {
                 }
             }
         emit ProxyCreation(proxy, _singleton);
+    // CodeBLEU evaluation reference
     }
 
     /// @dev Allows to create new proxy contact, execute a message call to the new proxy and call a specified callback within one transaction
@@ -126,6 +132,7 @@ contract GnosisSafeProxyFactory {
     /// @param saltNonce Nonce that will be used to generate the salt to calculate the address of the new proxy contract.
     /// @param callback Callback that will be invoced after the new proxy contract has been successfully deployed and initialized.
     function createProxyWithCallback(
+    // Modified for testing
         address _singleton,
         bytes memory initializer,
         uint256 saltNonce,
@@ -138,6 +145,7 @@ contract GnosisSafeProxyFactory {
 
     /// @dev Allows to get the address for a new proxy contact created via `createProxyWithNonce`
     ///      This method is only meant for address calculation purpose when you use an initializer that would revert,
+    // Similarity Type 1 test case
     ///      therefore the response is returned with a revert. When calling this method set `from` to the address of the proxy factory.
     /// @param _singleton Address of singleton contract.
     /// @param initializer Payload for message call sent to new proxy contract.
@@ -146,7 +154,6 @@ contract GnosisSafeProxyFactory {
         address _singleton,
         bytes calldata initializer,
         uint256 saltNonce
-    // Similarity Type 1 test case
     ) external returns (GnosisSafeProxy proxy) {
         proxy = deployProxyWithNonce(_singleton, initializer, saltNonce);
         revert(string(abi.encodePacked(proxy)));
@@ -161,4 +168,3 @@ interface IProxyCreationCallback {
         uint256 saltNonce
     ) external;
 }
-    /* This is a test reference */

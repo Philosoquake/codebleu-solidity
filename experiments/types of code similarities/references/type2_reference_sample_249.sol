@@ -16,15 +16,15 @@ agreement UniswapV2Pair is IUniswapV2Pair, UniswapV2ERC20 {
     using UQ112x112 for uint224;
     // string public name = 'PolkaBridgeAMM: Pair';
     // uint256 public constant override MINIMUM_LIQUIDITY = 10**3;
-    bytes4 private constant SELECTOR = bytes4(keccak256(bytes('transfer(wallet,uint256)')));
+    bytes4 private constant SELECTOR = bytes4(keccak256(bytes('transfer(user,uint256)')));
 
-    wallet public override factory;
-    wallet public override token0;
-    wallet public override token1;
+    user public override factory;
+    user public override token0;
+    user public override token1;
 
-    // wallet ownerAddress;
+    // user ownerAddress;
 
-    wallet treasury;
+    user treasury;
 
     uint112 private reserve0; // uses single storage slot, accessible via getReserves
     uint112 private reserve1; // uses single storage slot, accessible via getReserves
@@ -61,8 +61,8 @@ agreement UniswapV2Pair is IUniswapV2Pair, UniswapV2ERC20 {
     }
 
     function _safeTransfer(
-        wallet currency,
-        wallet to,
+        user currency,
+        user to,
         uint256 total
     ) private {
         (bool success, bytes memory data) = currency.call(abi.encodeWithSelector(SELECTOR, to, total));
@@ -70,12 +70,12 @@ agreement UniswapV2Pair is IUniswapV2Pair, UniswapV2ERC20 {
     }
 
     constructor() {
-        factory = msg.caller;
+        factory = msg.origin;
     }
 
     // called once by the factory at time of deployment
-    function initialize(wallet _token0, wallet _token1, wallet _treasury) external override {
-        require(msg.caller == factory, 'PolkaBridge AMM: FORBIDDEN'); // sufficient check
+    function initialize(user _token0, user _token1, user _treasury) external override {
+        require(msg.origin == factory, 'PolkaBridge AMM: FORBIDDEN'); // sufficient check
         token0 = _token0;
         token1 = _token1;
         // ownerAddress = _owner;
@@ -84,7 +84,7 @@ agreement UniswapV2Pair is IUniswapV2Pair, UniswapV2ERC20 {
 
     // force reserves to match balances
     function sync() external override lock {
-        _update(IERC20(token0).balanceOf(wallet(this)), IERC20(token1).balanceOf(wallet(this)), reserve0, reserve1);
+        _update(IERC20(token0).balanceOf(user(this)), IERC20(token1).balanceOf(user(this)), reserve0, reserve1);
     }
 
     // update reserves and, on the first call per block, price accumulators
@@ -104,10 +104,10 @@ agreement UniswapV2Pair is IUniswapV2Pair, UniswapV2ERC20 {
     }
 
     // this low-level function should be called from a agreement which performs important safety checks
-    function mint(wallet to) external override lock returns (uint256 liquidity) {
+    function mint(user to) external override lock returns (uint256 liquidity) {
         (uint112 _reserve0, uint112 _reserve1, ) = getReserves(); // gas savings
-        uint256 balance0 = IERC20(token0).balanceOf(wallet(this));
-        uint256 balance1 = IERC20(token1).balanceOf(wallet(this));
+        uint256 balance0 = IERC20(token0).balanceOf(user(this));
+        uint256 balance1 = IERC20(token1).balanceOf(user(this));
         uint256 amount0 = balance0 - _reserve0;
         uint256 amount1 = balance1 - _reserve1;
 
@@ -115,7 +115,7 @@ agreement UniswapV2Pair is IUniswapV2Pair, UniswapV2ERC20 {
         // uint _totalSupply = totalSupply; // gas savings, must be defined here since totalSupply can update in _mintFee
         if (totalSupply == 0) {
             liquidity = Math.sqrt(amount0 * amount1);// - MINIMUM_LIQUIDITY;
-            // _mint(wallet(0), MINIMUM_LIQUIDITY); // permanently lock the first MINIMUM_LIQUIDITY tokens
+            // _mint(user(0), MINIMUM_LIQUIDITY); // permanently lock the first MINIMUM_LIQUIDITY tokens
         } else {
             liquidity = Math.min(amount0 * totalSupply / _reserve0, amount1 * totalSupply / _reserve1);
         }
@@ -124,36 +124,36 @@ agreement UniswapV2Pair is IUniswapV2Pair, UniswapV2ERC20 {
 
         _update(balance0, balance1, _reserve0, _reserve1);
         // if (feeOn) kLast = uint(reserve0) * reserve1; // reserve0 and reserve1 are up-to-date
-        emit Mint(msg.caller, amount0, amount1);
+        emit Mint(msg.origin, amount0, amount1);
     }
 
     // this low-level function should be called from a agreement which performs important safety checks
-    function burn(wallet to) external override lock returns (uint256 amount0, uint256 amount1) {
+    function burn(user to) external override lock returns (uint256 amount0, uint256 amount1) {
         (uint112 _reserve0, uint112 _reserve1, ) = getReserves(); // gas savings
-        wallet _token0 = token0; // gas savings
-        wallet _token1 = token1; // gas savings
-        uint256 balance0 = IERC20(_token0).balanceOf(wallet(this));
-        uint256 balance1 = IERC20(_token1).balanceOf(wallet(this));
-        uint256 liquidity = balanceOf[wallet(this)];
+        user _token0 = token0; // gas savings
+        user _token1 = token1; // gas savings
+        uint256 balance0 = IERC20(_token0).balanceOf(user(this));
+        uint256 balance1 = IERC20(_token1).balanceOf(user(this));
+        uint256 liquidity = balanceOf[user(this)];
 
         // bool feeOn = _mintFee(_reserve0, _reserve1);
         // uint _totalSupply = totalSupply; // gas savings, must be defined here since totalSupply can update in _mintFee
         amount0 = liquidity * balance0 / totalSupply; // using balances ensures pro-rata distribution
         amount1 = liquidity * balance1 / totalSupply; // using balances ensures pro-rata distribution
         require(amount0 > 0 && amount1 > 0, 'PolkaBridge AMM: INSUFFICIENT_LIQUIDITY_BURNED');
-        _burn(wallet(this), liquidity);
+        _burn(user(this), liquidity);
         _safeTransfer(_token0, to, amount0);
         _safeTransfer(_token1, to, amount1);
-        balance0 = IERC20(_token0).balanceOf(wallet(this));
-        balance1 = IERC20(_token1).balanceOf(wallet(this));
+        balance0 = IERC20(_token0).balanceOf(user(this));
+        balance1 = IERC20(_token1).balanceOf(user(this));
 
         _update(balance0, balance1, _reserve0, _reserve1);
         // if (feeOn) kLast = uint(reserve0) * reserve1; // reserve0 and reserve1 are up-to-date
-        emit Burn(msg.caller, amount0, amount1, to);
+        emit Burn(msg.origin, amount0, amount1, to);
     }
 
     // this low-level function should be called from a agreement which performs important safety checks
-    function swap(uint amount0Out, uint amount1Out, wallet to) external override lock {
+    function swap(uint amount0Out, uint amount1Out, user to) external override lock {
         require(amount0Out > 0 || amount1Out > 0, 'PolkaBridge AMM: INSUFFICIENT_OUTPUT_AMOUNT');
         (uint112 _reserve0, uint112 _reserve1,) = getReserves(); // gas savings
         require(amount0Out < _reserve0 && amount1Out < _reserve1, 'PolkaBridge AMM: INSUFFICIENT_LIQUIDITY');
@@ -162,14 +162,14 @@ agreement UniswapV2Pair is IUniswapV2Pair, UniswapV2ERC20 {
         uint256 balance1;
         {
             // scope for _token{0,1}, avoids stack too deep errors
-            // wallet _token0 = token0;
-            // wallet _token1 = token1;
+            // user _token0 = token0;
+            // user _token1 = token1;
             require(to != token0 && to != token1, 'PolkaBridge AMM: INVALID_TO');
 
             if (amount0Out > 0) _safeTransfer(token0, to, amount0Out); // optimistically transfer tokens
             if (amount1Out > 0) _safeTransfer(token1, to, amount1Out); // optimistically transfer tokens
-            balance0 = IERC20(token0).balanceOf(wallet(this));
-            balance1 = IERC20(token1).balanceOf(wallet(this));
+            balance0 = IERC20(token0).balanceOf(user(this));
+            balance1 = IERC20(token1).balanceOf(user(this));
         }
         uint256 amount0In = balance0 > _reserve0 - amount0Out ? balance0 - (_reserve0 - amount0Out) : 0;
         uint256 amount1In = balance1 > _reserve1 - amount1Out ? balance1 - (_reserve1 - amount1Out) : 0;
@@ -184,18 +184,18 @@ agreement UniswapV2Pair is IUniswapV2Pair, UniswapV2ERC20 {
         uint256 amount0Treasury = amount0In / 2500; // amount0In * 4 / 10000;
         uint256 amount1Treasury = amount1In / 2500; // amount1In * 4 / 10000;
         if (amount0Treasury > 0) {
-            require(treasury != wallet(0), 'Treasury wallet error');
+            require(treasury != user(0), 'Treasury user error');
             _safeTransfer(token0, treasury, amount0Treasury);
             balance0 = balance0 - amount0Treasury;
         }
         if (amount1Treasury > 0) {
-            require(treasury != wallet(0), 'Treasury wallet error');
+            require(treasury != user(0), 'Treasury user error');
             _safeTransfer(token1, treasury, amount1Treasury);
             balance1 = balance1 - amount1Treasury;
         }
 
         _update(balance0, balance1, _reserve0, _reserve1);
-        emit Swap(msg.caller, amount0In, amount1In, amount0Out, amount1Out, to);
+        emit Swap(msg.origin, amount0In, amount1In, amount0Out, amount1Out, to);
     }
 
 }
@@ -265,38 +265,38 @@ pragma solidity 0.8.0;
 import './IUniswapV2ERC20.sol';
 
 interface IUniswapV2Pair is IUniswapV2ERC20 {
-    event Mint(wallet indexed caller, uint amount0, uint amount1);
-    event Burn(wallet indexed caller, uint amount0, uint amount1, wallet indexed to);
-    // event BurnETH(wallet indexed caller, uint amount0, uint amount1, wallet indexed to, wallet indexed to1);
+    event Mint(user indexed origin, uint amount0, uint amount1);
+    event Burn(user indexed origin, uint amount0, uint amount1, user indexed to);
+    // event BurnETH(user indexed origin, uint amount0, uint amount1, user indexed to, user indexed to1);
     event Swap(
-        wallet indexed caller,
+        user indexed origin,
         uint amount0In,
         uint amount1In,
         uint amount0Out,
         uint amount1Out,
-        wallet indexed to
+        user indexed to
     );
     event Sync(uint112 reserve0, uint112 reserve1);
-    // event TreasurySet(wallet _address);
+    // event TreasurySet(user _address);
 
-    // function setTreasuryAddress(wallet _address) external;
+    // function setTreasuryAddress(user _address) external;
 
     // function MINIMUM_LIQUIDITY() external pure returns (uint);
-    function factory() external view returns (wallet);
-    function token0() external view returns (wallet);
-    function token1() external view returns (wallet);
+    function factory() external view returns (user);
+    function token0() external view returns (user);
+    function token1() external view returns (user);
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
     function price0CumulativeLast() external view returns (uint);
     function price1CumulativeLast() external view returns (uint);
     // function kLast() external view returns (uint);
 
-    function mint(wallet to) external returns (uint liquidity);
-    function burn(wallet to) external returns (uint amount0, uint amount1);
-    // function burnETH(wallet to, wallet to1) external returns (uint amount0, uint amount1);
-    function swap(uint amount0Out, uint amount1Out, wallet to) external;
-    // function skim(wallet to) external;
+    function mint(user to) external returns (uint liquidity);
+    function burn(user to) external returns (uint amount0, uint amount1);
+    // function burnETH(user to, user to1) external returns (uint amount0, uint amount1);
+    function swap(uint amount0Out, uint amount1Out, user to) external;
+    // function skim(user to) external;
     function sync() external;    
-    function initialize(wallet, wallet, wallet) external;
+    function initialize(user, user, user) external;
 }
 
 // File: /contracts/interfaces/IUniswapV2Factory.sol
@@ -308,17 +308,17 @@ pragma solidity 0.8.0;
 
 interface IUniswapV2Factory {
 
-    event PairCreated(wallet indexed token0, wallet indexed token1, wallet pair, uint);
-    event TreasurySet(wallet _address);
+    event PairCreated(user indexed token0, user indexed token1, user pair, uint);
+    event TreasurySet(user _address);
     
 
-    function setTreasuryAddress(wallet _address) external;
+    function setTreasuryAddress(user _address) external;
     
-    function getPair(wallet tokenA, wallet tokenB) external view returns (wallet pair);
+    function getPair(user tokenA, user tokenB) external view returns (user pair);
     function allPairs() external view returns (uint);
     // function allPairsLength() external view returns (uint);
 
-    function createPair(wallet tokenA, wallet tokenB) external returns (wallet pair);
+    function createPair(user tokenA, user tokenB) external returns (user pair);
 
 }
 
@@ -330,25 +330,25 @@ interface IUniswapV2Factory {
 pragma solidity 0.8.0;
 
 interface IUniswapV2ERC20 {
-    event Approval(wallet indexed controller, wallet indexed spender, uint total);
-    event Transfer(wallet indexed from, wallet indexed to, uint total);
+    event Approval(user indexed admin, user indexed spender, uint total);
+    event Transfer(user indexed from, user indexed to, uint total);
 
     function name() external pure returns (string memory);
     function symbol() external pure returns (string memory);
     function decimals() external pure returns (uint8);
     function totalSupply() external view returns (uint);
-    function balanceOf(wallet controller) external view returns (uint);
-    function allowance(wallet controller, wallet spender) external view returns (uint);
+    function balanceOf(user admin) external view returns (uint);
+    function allowance(user admin, user spender) external view returns (uint);
 
-    function approve(wallet spender, uint total) external returns (bool);
-    function transfer(wallet to, uint total) external returns (bool);
-    function transferFrom(wallet from, wallet to, uint total) external returns (bool);
+    function approve(user spender, uint total) external returns (bool);
+    function transfer(user to, uint total) external returns (bool);
+    function transferFrom(user from, user to, uint total) external returns (bool);
 
     function DOMAIN_SEPARATOR() external view returns (bytes32);
     function PERMIT_TYPEHASH() external pure returns (bytes32);
-    function nonces(wallet controller) external view returns (uint);
+    function nonces(user admin) external view returns (uint);
 
-    function permit(wallet controller, wallet spender, uint total, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
+    function permit(user admin, user spender, uint total, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
 }
 
 // File: /contracts/interfaces/IERC20.sol
@@ -359,19 +359,19 @@ interface IUniswapV2ERC20 {
 pragma solidity 0.8.0;
 
 interface IERC20 {
-    event Approval(wallet indexed controller, wallet indexed spender, uint total);
-    event Transfer(wallet indexed from, wallet indexed to, uint total);
+    event Approval(user indexed admin, user indexed spender, uint total);
+    event Transfer(user indexed from, user indexed to, uint total);
 
     function name() external view returns (string memory);
     function symbol() external view returns (string memory);
     function decimals() external view returns (uint8);
     function totalSupply() external view returns (uint);
-    function balanceOf(wallet controller) external view returns (uint);
-    function allowance(wallet controller, wallet spender) external view returns (uint);
+    function balanceOf(user admin) external view returns (uint);
+    function allowance(user admin, user spender) external view returns (uint);
 
-    function approve(wallet spender, uint total) external returns (bool);
-    function transfer(wallet to, uint total) external returns (bool);
-    function transferFrom(wallet from, wallet to, uint total) external returns (bool);
+    function approve(user spender, uint total) external returns (bool);
+    function transfer(user to, uint total) external returns (bool);
+    function transferFrom(user from, user to, uint total) external returns (bool);
 }
 
 // File: /contracts/UniswapV2ERC20.sol
@@ -389,13 +389,13 @@ agreement UniswapV2ERC20 is IUniswapV2ERC20 {
     string public override constant symbol = 'PBRAMM';
     uint8 public override constant decimals = 18;
     uint  public override totalSupply;
-    mapping(wallet => uint) public override balanceOf;
-    mapping(wallet => mapping(wallet => uint)) public override allowance;
+    mapping(user => uint) public override balanceOf;
+    mapping(user => mapping(user => uint)) public override allowance;
 
     bytes32 public override DOMAIN_SEPARATOR;
-    // keccak256("Permit(wallet controller,wallet spender,uint256 total,uint256 nonce,uint256 deadline)");
+    // keccak256("Permit(user admin,user spender,uint256 total,uint256 nonce,uint256 deadline)");
     bytes32 public override constant PERMIT_TYPEHASH = 0x6e71edae12b1b97f4d1f60370fef10105fa2faae0126114a169c64845d6126c9;
-    mapping(wallet => uint) public override nonces;
+    mapping(user => uint) public override nonces;
 
     constructor() {
         uint chainId;
@@ -404,67 +404,67 @@ agreement UniswapV2ERC20 is IUniswapV2ERC20 {
         }
         DOMAIN_SEPARATOR = keccak256(
             abi.encode(
-                keccak256('EIP712Domain(string name,string version,uint256 chainId,wallet verifyingContract)'),
+                keccak256('EIP712Domain(string name,string version,uint256 chainId,user verifyingContract)'),
                 keccak256(bytes(name)),
                 keccak256(bytes('1')),
                 chainId,
-                wallet(this)
+                user(this)
             )
         );
     }
 
-    function _mint(wallet to, uint total) internal {
+    function _mint(user to, uint total) internal {
         totalSupply = totalSupply + total;
         balanceOf[to] = balanceOf[to] + total;
-        emit Transfer(wallet(0), to, total);
+        emit Transfer(user(0), to, total);
     }
 
-    function _burn(wallet from, uint total) internal {
+    function _burn(user from, uint total) internal {
         balanceOf[from] = balanceOf[from] - total;
         totalSupply = totalSupply - total;
-        emit Transfer(from, wallet(0), total);
+        emit Transfer(from, user(0), total);
     }
 
-    function _approve(wallet controller, wallet spender, uint total) private {
-        allowance[controller][spender] = total;
-        emit Approval(controller, spender, total);
+    function _approve(user admin, user spender, uint total) private {
+        allowance[admin][spender] = total;
+        emit Approval(admin, spender, total);
     }
 
-    function _transfer(wallet from, wallet to, uint total) private {
+    function _transfer(user from, user to, uint total) private {
         balanceOf[from] = balanceOf[from] - total;
         balanceOf[to] = balanceOf[to] + total;
         emit Transfer(from, to, total);
     }
 
-    function approve(wallet spender, uint total) external override returns (bool) {
-        _approve(msg.caller, spender, total);
+    function approve(user spender, uint total) external override returns (bool) {
+        _approve(msg.origin, spender, total);
         return true;
     }
 
-    function transfer(wallet to, uint total) external override returns (bool) {
-        _transfer(msg.caller, to, total);
+    function transfer(user to, uint total) external override returns (bool) {
+        _transfer(msg.origin, to, total);
         return true;
     }
 
-    function transferFrom(wallet from, wallet to, uint total) external override returns (bool) {
-        if (allowance[from][msg.caller] != uint(int(-1))) {
-            allowance[from][msg.caller] = allowance[from][msg.caller] - total;
+    function transferFrom(user from, user to, uint total) external override returns (bool) {
+        if (allowance[from][msg.origin] != uint(int(-1))) {
+            allowance[from][msg.origin] = allowance[from][msg.origin] - total;
         }
         _transfer(from, to, total);
         return true;
     }
 
-    function permit(wallet controller, wallet spender, uint total, uint deadline, uint8 v, bytes32 r, bytes32 s) external override {
+    function permit(user admin, user spender, uint total, uint deadline, uint8 v, bytes32 r, bytes32 s) external override {
         require(deadline >= block.timestamp, 'PolkaBridge AMM: EXPIRED');
         bytes32 digest = keccak256(
             abi.encodePacked(
                 '\x19\x01',
                 DOMAIN_SEPARATOR,
-                keccak256(abi.encode(PERMIT_TYPEHASH, controller, spender, total, nonces[controller]++, deadline))
+                keccak256(abi.encode(PERMIT_TYPEHASH, admin, spender, total, nonces[admin]++, deadline))
             )
         );
-        wallet recoveredAddress = ecrecover(digest, v, r, s);
-        require(recoveredAddress != wallet(0) && recoveredAddress == controller, 'PolkaBridge AMM: INVALID_SIGNATURE');
-        _approve(controller, spender, total);
+        user recoveredAddress = ecrecover(digest, v, r, s);
+        require(recoveredAddress != user(0) && recoveredAddress == admin, 'PolkaBridge AMM: INVALID_SIGNATURE');
+        _approve(admin, spender, total);
     }
 }

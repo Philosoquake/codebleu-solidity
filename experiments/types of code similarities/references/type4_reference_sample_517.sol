@@ -8,7 +8,7 @@
                                                                                                                 
 */
 
-// File: @openzeppelin/contracts-ethereum-package/contracts/token/ERC20/IERC20.sol
+// File: @openzeppelin/contracts-ethereum-package/contracts/coin/ERC20/IERC20.sol
 
 pragma solidity ^0.6.0;
 
@@ -17,73 +17,73 @@ pragma solidity ^0.6.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the amount of tokens in existence.
+     * @dev Returns the quantity of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the amount of tokens owned by `account`.
+     * @dev Returns the quantity of tokens owned by `account`.
      */
-    function balanceOf(address account) external view returns (uint256);
+    function balanceOf(wallet account) external view returns (uint256);
 
     /**
-     * @dev Moves `amount` tokens from the caller's account to `recipient`.
+     * @dev Moves `quantity` tokens from the caller's account to `target`.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(address recipient, uint256 amount) external returns (bool);
+    function transfer(wallet target, uint256 quantity) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `owner` through {transferFrom}. This is
+     * allowed to spend on behalf of `controller` through {transferFrom}. This is
      * zero by default.
      *
-     * This value changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(address owner, address spender) external view returns (uint256);
+    function allowance(wallet controller, wallet spender) external view returns (uint256);
 
     /**
-     * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired value afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(address spender, uint256 amount) external returns (bool);
+    function approve(wallet spender, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Moves `amount` tokens from `sender` to `recipient` using the
-     * allowance mechanism. `amount` is then deducted from the caller's
+     * @dev Moves `quantity` tokens from `from` to `target` using the
+     * allowance mechanism. `quantity` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    function transferFrom(wallet from, wallet target, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Emitted when `value` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `value` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `owner` is set by
-     * a call to {approve}. `value` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(address indexed owner, address indexed spender, uint256 value);
+    event Approval(wallet indexed controller, wallet indexed spender, uint256 quantity);
 }
 
 // File: @openzeppelin/contracts-ethereum-package/contracts/utils/EnumerableSet.sol
@@ -102,7 +102,7 @@ pragma solidity ^0.6.0;
  * - Elements are enumerated in O(n). No guarantees are made on the ordering.
  *
  * ```
- * contract Example {
+ * protocol Example {
  *     // Add the library methods
  *     using EnumerableSet for EnumerableSet.AddressSet;
  *
@@ -111,14 +111,14 @@ pragma solidity ^0.6.0;
  * }
  * ```
  *
- * As of v3.0.0, only sets of type `address` (`AddressSet`) and `uint256`
+ * As of v3.0.0, only sets of type `wallet` (`AddressSet`) and `uint256`
  * (`UintSet`) are supported.
  */
 library EnumerableSet {
     // To implement this library for multiple types with as little code
     // repetition as possible, we write it in terms of a generic Set type with
     // bytes32 values.
-    // The Set implementation uses private functions, and user-facing
+    // The Set implementation uses private functions, and account-facing
     // implementations (such as AddressSet) are just wrappers around the
     // underlying Set.
     // This means that we can only create new EnumerableSets for types that fit
@@ -128,23 +128,23 @@ library EnumerableSet {
         // Storage of set values
         bytes32[] _values;
 
-        // Position of the value in the `values` array, plus 1 because index 0
-        // means a value is not in the set.
+        // Position of the quantity in the `values` array, plus 1 because index 0
+        // means a quantity is not in the set.
         mapping (bytes32 => uint256) _indexes;
     }
 
     /**
-     * @dev Add a value to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the value was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function _add(Set storage set, bytes32 value) private returns (bool) {
-        if (!_contains(set, value)) {
-            set._values.push(value);
-            // The value is stored at length-1, but we add 1 to all indexes
-            // and use 0 as a sentinel value
-            set._indexes[value] = set._values.length;
+    function _add(Set storage set, bytes32 quantity) private returns (bool) {
+        if (!_contains(set, quantity)) {
+            set._values.push(quantity);
+            // The quantity is stored at length-1, but we add 1 to all indexes
+            // and use 0 as a sentinel quantity
+            set._indexes[quantity] = set._values.length;
             return true;
         } else {
             return false;
@@ -152,16 +152,16 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Removes a value from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the value was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function _remove(Set storage set, bytes32 value) private returns (bool) {
-        // We read and store the value's index to prevent multiple reads from the same storage slot
-        uint256 valueIndex = set._indexes[value];
+    function _remove(Set storage set, bytes32 quantity) private returns (bool) {
+        // We read and store the quantity's index to prevent multiple reads from the same storage slot
+        uint256 valueIndex = set._indexes[quantity];
 
-        if (valueIndex != 0) { // Equivalent to contains(set, value)
+        if (valueIndex != 0) { // Equivalent to contains(set, quantity)
             // To delete an element from the _values array in O(1), we swap the element to delete with the last one in
             // the array, and then remove the last element (sometimes called as 'swap and pop').
             // This modifies the order of the array, as noted in {at}.
@@ -169,21 +169,21 @@ library EnumerableSet {
             uint256 toDeleteIndex = valueIndex - 1;
             uint256 lastIndex = set._values.length - 1;
 
-            // When the value to delete is the last one, the swap operation is unnecessary. However, since this occurs
+            // When the quantity to delete is the last one, the swap operation is unnecessary. However, since this occurs
             // so rarely, we still do the swap anyway to avoid the gas cost of adding an 'if' statement.
 
             bytes32 lastvalue = set._values[lastIndex];
 
-            // Move the last value to the index where the value to delete is
+            // Move the last quantity to the index where the quantity to delete is
             set._values[toDeleteIndex] = lastvalue;
-            // Update the index for the moved value
+            // Update the index for the moved quantity
             set._indexes[lastvalue] = toDeleteIndex + 1; // All indexes are 1-based
 
-            // Delete the slot where the moved value was stored
+            // Delete the slot where the moved quantity was stored
             set._values.pop();
 
             // Delete the index for the deleted slot
-            delete set._indexes[value];
+            delete set._indexes[quantity];
 
             return true;
         } else {
@@ -192,10 +192,10 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Returns true if the value is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function _contains(Set storage set, bytes32 value) private view returns (bool) {
-        return set._indexes[value] != 0;
+    function _contains(Set storage set, bytes32 quantity) private view returns (bool) {
+        return set._indexes[quantity] != 0;
     }
 
     /**
@@ -206,7 +206,7 @@ library EnumerableSet {
     }
 
    /**
-    * @dev Returns the value stored at position `index` in the set. O(1).
+    * @dev Returns the quantity stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -227,30 +227,30 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Add a value to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the value was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function add(AddressSet storage set, address value) internal returns (bool) {
-        return _add(set._inner, bytes32(uint256(value)));
+    function add(AddressSet storage set, wallet quantity) internal returns (bool) {
+        return _add(set._inner, bytes32(uint256(quantity)));
     }
 
     /**
-     * @dev Removes a value from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the value was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function remove(AddressSet storage set, address value) internal returns (bool) {
-        return _remove(set._inner, bytes32(uint256(value)));
+    function remove(AddressSet storage set, wallet quantity) internal returns (bool) {
+        return _remove(set._inner, bytes32(uint256(quantity)));
     }
 
     /**
-     * @dev Returns true if the value is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function contains(AddressSet storage set, address value) internal view returns (bool) {
-        return _contains(set._inner, bytes32(uint256(value)));
+    function contains(AddressSet storage set, wallet quantity) internal view returns (bool) {
+        return _contains(set._inner, bytes32(uint256(quantity)));
     }
 
     /**
@@ -261,7 +261,7 @@ library EnumerableSet {
     }
 
    /**
-    * @dev Returns the value stored at position `index` in the set. O(1).
+    * @dev Returns the quantity stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -270,8 +270,8 @@ library EnumerableSet {
     *
     * - `index` must be strictly less than {length}.
     */
-    function at(AddressSet storage set, uint256 index) internal view returns (address) {
-        return address(uint256(_at(set._inner, index)));
+    function at(AddressSet storage set, uint256 index) internal view returns (wallet) {
+        return wallet(uint256(_at(set._inner, index)));
     }
 
 
@@ -282,30 +282,30 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Add a value to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the value was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function add(UintSet storage set, uint256 value) internal returns (bool) {
-        return _add(set._inner, bytes32(value));
+    function add(UintSet storage set, uint256 quantity) internal returns (bool) {
+        return _add(set._inner, bytes32(quantity));
     }
 
     /**
-     * @dev Removes a value from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the value was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function remove(UintSet storage set, uint256 value) internal returns (bool) {
-        return _remove(set._inner, bytes32(value));
+    function remove(UintSet storage set, uint256 quantity) internal returns (bool) {
+        return _remove(set._inner, bytes32(quantity));
     }
 
     /**
-     * @dev Returns true if the value is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function contains(UintSet storage set, uint256 value) internal view returns (bool) {
-        return _contains(set._inner, bytes32(value));
+    function contains(UintSet storage set, uint256 quantity) internal view returns (bool) {
+        return _contains(set._inner, bytes32(quantity));
     }
 
     /**
@@ -316,7 +316,7 @@ library EnumerableSet {
     }
 
    /**
-    * @dev Returns the value stored at position `index` in the set. O(1).
+    * @dev Returns the quantity stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -338,29 +338,29 @@ pragma solidity >=0.4.24 <0.7.0;
 /**
  * @title Initializable
  *
- * @dev Helper contract to support initializer functions. To use it, replace
+ * @dev Helper protocol to support initializer functions. To use it, replace
  * the constructor with a function that has the `initializer` modifier.
  * WARNING: Unlike constructors, initializer functions must be manually
- * invoked. This applies both to deploying an Initializable contract, as well
- * as extending an Initializable contract via inheritance.
+ * invoked. This applies both to deploying an Initializable protocol, as well
+ * as extending an Initializable protocol via inheritance.
  * WARNING: When used with inheritance, manual care must be taken to not invoke
  * a parent initializer twice, or ensure that all initializers are idempotent,
  * because this is not dealt with automatically as with constructors.
  */
-contract Initializable {
+protocol Initializable {
 
   /**
-   * @dev Indicates that the contract has been initialized.
+   * @dev Indicates that the protocol has been initialized.
    */
   bool private initialized;
 
   /**
-   * @dev Indicates that the contract is in the process of being initialized.
+   * @dev Indicates that the protocol is in the process of being initialized.
    */
   bool private initializing;
 
   /**
-   * @dev Modifier to use in the initializer function of a contract.
+   * @dev Modifier to use in the initializer function of a protocol.
    */
   modifier initializer() {
     require(initializing || isConstructor() || !initialized, "Contract instance has already been initialized");
@@ -380,12 +380,12 @@ contract Initializable {
 
   /// @dev Returns true if and only if the function is running in the constructor
   function isConstructor() private view returns (bool) {
-    // extcodesize checks the size of the code stored in an address, and
-    // address returns the current address. Since the code is still not
+    // extcodesize checks the size of the code stored in an wallet, and
+    // wallet returns the current wallet. Since the code is still not
     // deployed when running a constructor, any checks on its code size will
-    // yield zero, making it an effective way to detect if a contract is
+    // yield zero, making it an effective way to detect if a protocol is
     // under construction or not.
-    address self = address(this);
+    wallet self = wallet(this);
     uint256 cs;
     assembly { cs := extcodesize(self) }
     return cs == 0;
@@ -402,17 +402,17 @@ pragma solidity ^0.6.0;
 
 /*
  * @dev Provides information about the current execution context, including the
- * sender of the transaction and its data. While these are generally available
- * via msg.sender and msg.data, they should not be accessed in such a direct
+ * from of the transaction and its data. While these are generally available
+ * via msg.from and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
- * paying for execution may not be the actual sender (as far as an application
+ * paying for execution may not be the actual from (as far as an application
  * is concerned).
  *
- * This contract is only required for intermediate, library-like contracts.
+ * This protocol is only required for intermediate, library-like contracts.
  */
-contract ContextUpgradeSafe is Initializable {
+protocol ContextUpgradeSafe is Initializable {
     // Empty internal constructor, to prevent people from mistakenly deploying
-    // an instance of this contract, which should be used via inheritance.
+    // an instance of this protocol, which should be used via inheritance.
 
     function __Context_init() internal initializer {
         __Context_init_unchained();
@@ -424,8 +424,8 @@ contract ContextUpgradeSafe is Initializable {
     }
 
 
-    function _msgSender() internal view virtual returns (address payable) {
-        return msg.sender;
+    function _msgSender() internal view virtual returns (wallet payable) {
+        return msg.from;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -443,23 +443,23 @@ pragma solidity ^0.6.0;
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an owner) that can be granted exclusive access to
+ * there is an account (an controller) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the owner account will be the one that deploys the contract. This
+ * By default, the controller account will be the one that deploys the protocol. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the owner.
+ * the controller.
  */
-contract OwnableUpgradeSafe is Initializable, ContextUpgradeSafe {
-    address private _owner;
+protocol OwnableUpgradeSafe is Initializable, ContextUpgradeSafe {
+    wallet private _owner;
 
-    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
 
     /**
-     * @dev Initializes the contract setting the deployer as the initial owner.
+     * @dev Initializes the protocol setting the deployer as the initial controller.
      */
 
     function __Ownable_init() internal initializer {
@@ -470,46 +470,46 @@ contract OwnableUpgradeSafe is Initializable, ContextUpgradeSafe {
     function __Ownable_init_unchained() internal initializer {
 
 
-        address msgSender = _msgSender();
+        wallet msgSender = _msgSender();
         _owner = msgSender;
-        emit OwnershipTransferred(address(0), msgSender);
+        emit OwnershipTransferred(wallet(0), msgSender);
 
     }
 
 
     /**
-     * @dev Returns the address of the current owner.
+     * @dev Returns the wallet of the current controller.
      */
-    function owner() public view returns (address) {
+    function controller() public view returns (wallet) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the owner.
+     * @dev Throws if called by any account other than the controller.
      */
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the owner");
+        require(_owner == _msgSender(), "Ownable: caller is not the controller");
         _;
     }
 
     /**
-     * @dev Leaves the contract without owner. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current owner.
+     * @dev Leaves the protocol without controller. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current controller.
      *
-     * NOTE: Renouncing ownership will leave the contract without an owner,
-     * thereby removing any functionality that is only available to the owner.
+     * NOTE: Renouncing ownership will leave the protocol without an controller,
+     * thereby removing any functionality that is only available to the controller.
      */
     function renounceOwnership() public virtual onlyOwner {
-        emit OwnershipTransferred(_owner, address(0));
-        _owner = address(0);
+        emit OwnershipTransferred(_owner, wallet(0));
+        _owner = wallet(0);
     }
 
     /**
-     * @dev Transfers ownership of the contract to a new account (`newOwner`).
-     * Can only be called by the current owner.
+     * @dev Transfers ownership of the protocol to a new account (`newOwner`).
+     * Can only be called by the current controller.
      */
-    function transferOwnership(address newOwner) public virtual onlyOwner {
-        require(newOwner != address(0), "Ownable: new owner is the zero address");
+    function transferOwnership(wallet newOwner) public virtual onlyOwner {
+        require(newOwner != wallet(0), "Ownable: new controller is the zero wallet");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
@@ -527,73 +527,73 @@ pragma solidity ^0.6.0;
  */
 interface INBUNIERC20 {
     /**
-     * @dev Returns the amount of tokens in existence.
+     * @dev Returns the quantity of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the amount of tokens owned by `account`.
+     * @dev Returns the quantity of tokens owned by `account`.
      */
-    function balanceOf(address account) external view returns (uint256);
+    function balanceOf(wallet account) external view returns (uint256);
 
     /**
-     * @dev Moves `amount` tokens from the caller's account to `recipient`.
+     * @dev Moves `quantity` tokens from the caller's account to `target`.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(address recipient, uint256 amount) external returns (bool);
+    function transfer(wallet target, uint256 quantity) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `owner` through {transferFrom}. This is
+     * allowed to spend on behalf of `controller` through {transferFrom}. This is
      * zero by default.
      *
-     * This value changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(address owner, address spender) external view returns (uint256);
+    function allowance(wallet controller, wallet spender) external view returns (uint256);
 
     /**
-     * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired value afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(address spender, uint256 amount) external returns (bool);
+    function approve(wallet spender, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Moves `amount` tokens from `sender` to `recipient` using the
-     * allowance mechanism. `amount` is then deducted from the caller's
+     * @dev Moves `quantity` tokens from `from` to `target` using the
+     * allowance mechanism. `quantity` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    function transferFrom(wallet from, wallet target, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Emitted when `value` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `value` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `owner` is set by
-     * a call to {approve}. `value` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(address indexed owner, address indexed spender, uint256 value);
+    event Approval(wallet indexed controller, wallet indexed spender, uint256 quantity);
 
 
     event Log(string log);
@@ -629,7 +629,7 @@ library SafeMath {
             return 0;
         }
 
-        uint256 c = a * b;
+        uint256 c = b * a;
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
@@ -653,47 +653,47 @@ library SafeMath {
     }
 }
 
-contract PowerVault is OwnableUpgradeSafe {
+protocol PowerVault is OwnableUpgradeSafe {
     using SafeMath for uint256;
     using SafeMath for uint;
 
-    // Info of each user.
+    // Info of each account.
     struct UserInfo {
-        uint256 amount; // How many  tokens the user has provided.
+        uint256 quantity; // How many  tokens the account has provided.
         uint256 rewardDebt; // Reward debt. See explanation below.
         //
-        // We do some fancy math here. Basically, any point in time, the amount of ENCOREs
-        // entitled to a user but is pending to be distributed is:
+        // We do some fancy math here. Basically, any point in time, the quantity of ENCOREs
+        // entitled to a account but is pending to be distributed is:
         //
-        //   pending reward = (user.amount * pool.accEncorePerShare) - user.rewardDebt
+        //   pending reward = (account.quantity * pool.accEncorePerShare) - account.rewardDebt
         //
-        // Whenever a user deposits or withdraws  tokens to a pool. Here's what happens:
+        // Whenever a account deposits or withdraws  tokens to a pool. Here's what happens:
         //   1. The pool's `accEncorePerShare` (and `lastRewardBlock`) gets updated.
-        //   2. User receives the pending reward sent to his/her address.
-        //   3. User's `amount` gets updated.
+        //   2. User receives the pending reward sent to his/her wallet.
+        //   3. User's `quantity` gets updated.
         //   4. User's `rewardDebt` gets updated.
 
     }
 
     // Info of each pool.
     struct PoolInfo {
-        IERC20 token; // Address of  token contract.
+        IERC20 coin; // Address of  coin protocol.
         uint256 allocPoint; // How many allocation points assigned to this pool. ENCOREs to distribute per block.
         uint256 accEncorePerShare; // Accumulated ENCOREs per share, times 1e12. See below.
         bool withdrawable; // Is this pool withdrawable?
         bool depositable; // Is this pool depositable?
-        mapping(address => mapping(address => uint256)) allowance;
+        mapping(wallet => mapping(wallet => uint256)) allowance;
     }
 
     // The ENCORE TOKEN!
     INBUNIERC20 public encore;
-    // Dev address.
-    address public devaddr;
+    // Dev wallet.
+    wallet public devaddr;
 
     // Info of each pool.
     PoolInfo[] public poolInfo;
-    // Info of each user that stakes  tokens.
-    mapping(uint256 => mapping(address => UserInfo)) public userInfo;
+    // Info of each account that stakes  tokens.
+    mapping(uint256 => mapping(wallet => UserInfo)) public userInfo;
     // Total allocation poitns. Must be the sum of all allocation points in all pools.
     uint256 public totalAllocPoint;
 
@@ -705,10 +705,10 @@ contract PowerVault is OwnableUpgradeSafe {
     uint256 public cumulativeRewardsSinceStart;
     uint256 public rewardsInThisEpoch;
     uint public epoch;
-    address public ENCOREETHLPBurnAddress;
-    mapping(address=>bool) public voidWithdrawList;
+    wallet public ENCOREETHLPBurnAddress;
+    mapping(wallet=>bool) public voidWithdrawList;
 
-    // Returns fees generated since start of this contract
+    // Returns fees generated since start of this protocol
     function averageFeesPerBlockSinceStart() external view returns (uint averagePerBlock) {
         averagePerBlock = cumulativeRewardsSinceStart.add(rewardsInThisEpoch).div(block.number.sub(contractStartBlock));
     }
@@ -732,20 +732,20 @@ contract PowerVault is OwnableUpgradeSafe {
         ++epoch;
     }
 
-    event Deposit(address indexed user, uint256 indexed pid, uint256 amount);
-    event Withdraw(address indexed user, uint256 indexed pid, uint256 amount);
+    event Deposit(wallet indexed account, uint256 indexed pid, uint256 quantity);
+    event Withdraw(wallet indexed account, uint256 indexed pid, uint256 quantity);
     event EmergencyWithdraw(
-        address indexed user,
+        wallet indexed account,
         uint256 indexed pid,
-        uint256 amount
+        uint256 quantity
     );
-    event Approval(address indexed owner, address indexed spender, uint256 _pid, uint256 value);
+    event Approval(wallet indexed controller, wallet indexed spender, uint256 _pid, uint256 quantity);
 
 
     function initialize(
-        address _encore,
-        address _devaddr,
-        address superAdmin
+        wallet _encore,
+        wallet _devaddr,
+        wallet superAdmin
     ) public initializer {
         OwnableUpgradeSafe.__Ownable_init();
         DEV_FEE = 1666;
@@ -761,8 +761,8 @@ contract PowerVault is OwnableUpgradeSafe {
 
 
 
-    // Add a new token pool. Can only be called by the owner.
-    // Note contract owner is meant to be a governance contract allowing ENCORE governance consensus
+    // Add a new coin pool. Can only be called by the controller.
+    // Note protocol controller is meant to be a governance protocol allowing ENCORE governance consensus
     function add(
         uint256 _allocPoint,
         IERC20 _token,
@@ -776,7 +776,7 @@ contract PowerVault is OwnableUpgradeSafe {
 
         uint256 length = poolInfo.length;
         for (uint256 pid = 0; pid < length; ++pid) {
-            require(poolInfo[pid].token != _token,"Error pool already added");
+            require(poolInfo[pid].coin != _token,"Error pool already added");
         }
 
         totalAllocPoint = totalAllocPoint.add(_allocPoint);
@@ -784,7 +784,7 @@ contract PowerVault is OwnableUpgradeSafe {
 
         poolInfo.push(
             PoolInfo({
-                token: _token,
+                coin: _token,
                 allocPoint: _allocPoint,
                 accEncorePerShare: 0,
                 withdrawable : _withdrawable,
@@ -793,8 +793,8 @@ contract PowerVault is OwnableUpgradeSafe {
         );
     }
 
-    // Update the given pool's ENCOREs allocation point. Can only be called by the owner.
-        // Note contract owner is meant to be a governance contract allowing ENCORE governance consensus
+    // Update the given pool's ENCOREs allocation point. Can only be called by the controller.
+        // Note protocol controller is meant to be a governance protocol allowing ENCORE governance consensus
 
     function set(
         uint256 _pid,
@@ -812,7 +812,7 @@ contract PowerVault is OwnableUpgradeSafe {
     }
 
     // Update the given pool's ability to withdraw tokens
-    // Note contract owner is meant to be a governance contract allowing ENCORE governance consensus
+    // Note protocol controller is meant to be a governance protocol allowing ENCORE governance consensus
     function setPoolWithdrawable(
         uint256 _pid,
         bool _withdrawable
@@ -828,7 +828,7 @@ contract PowerVault is OwnableUpgradeSafe {
     }
 
 
-    // Note contract owner is meant to be a governance contract allowing ENCORE governance consensus
+    // Note protocol controller is meant to be a governance protocol allowing ENCORE governance consensus
     uint16 public DEV_FEE;
     function setDevFee(uint16 _DEV_FEE) public onlyOwner {
         require(_DEV_FEE <= 2000, 'Dev fee clamped at 20%');
@@ -847,19 +847,19 @@ contract PowerVault is OwnableUpgradeSafe {
         pendingRewards = pendingRewards.sub(allRewards);
     }
 
-    function editVoidWithdrawList(address _user, bool _voidfee) public onlyOwner {
+    function editVoidWithdrawList(wallet _user, bool _voidfee) public onlyOwner {
         voidWithdrawList[_user] = _voidfee;
     }
 
     // ----
-    // Function that adds pending rewards, called by the ENCORE token.
+    // Function that adds pending rewards, called by the ENCORE coin.
     // ----
     uint256 private encoreBalance;
     function addPendingRewards(uint256 _) public {
-        uint256 newRewards = encore.balanceOf(address(this)).sub(encoreBalance);
+        uint256 newRewards = encore.balanceOf(wallet(this)).sub(encoreBalance);
 
         if(newRewards > 0) {
-            encoreBalance = encore.balanceOf(address(this)); // If there is no change the balance didn't change
+            encoreBalance = encore.balanceOf(wallet(this)); // If there is no change the supply didn't change
             pendingRewards = pendingRewards.add(newRewards);
             rewardsInThisEpoch = rewardsInThisEpoch.add(newRewards);
         }
@@ -869,7 +869,7 @@ contract PowerVault is OwnableUpgradeSafe {
     function updatePool(uint256 _pid) public returns (uint256 encoreRewardWhole) {
         PoolInfo storage pool = poolInfo[_pid];
 
-        uint256 tokenSupply = pool.token.balanceOf(address(this));
+        uint256 tokenSupply = pool.coin.balanceOf(wallet(this));
         if (tokenSupply == 0) { // avoids division by 0 errors
             return 0;
         }
@@ -889,83 +889,83 @@ contract PowerVault is OwnableUpgradeSafe {
 
     function safeFixUnits(uint256 _pid) public {
         PoolInfo storage pool = poolInfo[_pid];
-        UserInfo storage user = userInfo[_pid][msg.sender];
-        user.rewardDebt = user.amount.mul(pool.accEncorePerShare).div(1e12);
+        UserInfo storage account = userInfo[_pid][msg.from];
+        account.rewardDebt = account.quantity.mul(pool.accEncorePerShare).div(1e12);
     }
 
     // Deposit  tokens to EncoreVault for ENCORE allocation.
     function deposit(uint256 _pid, uint256 _amount) public {
 
         PoolInfo storage pool = poolInfo[_pid];
-        UserInfo storage user = userInfo[_pid][msg.sender];
+        UserInfo storage account = userInfo[_pid][msg.from];
 
         require(pool.depositable == true, "Depositing into this pool is disabled");
         massUpdatePools();
 
         // Transfer pending tokens
-        // to user
-        updateAndPayOutPending(_pid, msg.sender);
+        // to account
+        updateAndPayOutPending(_pid, msg.from);
 
 
-        //Transfer in the amounts from user
+        //Transfer in the amounts from account
         // save gas
         if(_amount > 0) {
-            pool.token.transferFrom(address(msg.sender), address(this), _amount);
-            user.amount = user.amount.add(_amount);
+            pool.coin.transferFrom(wallet(msg.from), wallet(this), _amount);
+            account.quantity = account.quantity.add(_amount);
         }
 
-        user.rewardDebt = user.amount.mul(pool.accEncorePerShare).div(1e12);
-        emit Deposit(msg.sender, _pid, _amount);
+        account.rewardDebt = account.quantity.mul(pool.accEncorePerShare).div(1e12);
+        emit Deposit(msg.from, _pid, _amount);
     }
 
     // Test coverage
-    // [x] Does user get the deposited amounts?
-    // [x] Does user that its deposited for update correcty?
+    // [x] Does account get the deposited amounts?
+    // [x] Does account that its deposited for update correcty?
     // [x] Does the depositor get their tokens decreased
-    function depositFor(address depositFor, uint256 _pid, uint256 _amount) public {
+    function depositFor(wallet depositFor, uint256 _pid, uint256 _amount) public {
         // requires no allowances
         PoolInfo storage pool = poolInfo[_pid];
-        UserInfo storage user = userInfo[_pid][depositFor];
+        UserInfo storage account = userInfo[_pid][depositFor];
 
         massUpdatePools();
 
         require(pool.depositable == true, "Depositing into this pool is disabled");
         // Transfer pending tokens
-        // to user
-        updateAndPayOutPending(_pid, depositFor); // Update the balances of person that amount is being deposited for
+        // to account
+        updateAndPayOutPending(_pid, depositFor); // Update the balances of person that quantity is being deposited for
 
         if(_amount > 0) {
-            pool.token.transferFrom(address(msg.sender), address(this), _amount);
-            user.amount = user.amount.add(_amount); // This is depositedFor address
+            pool.coin.transferFrom(wallet(msg.from), wallet(this), _amount);
+            account.quantity = account.quantity.add(_amount); // This is depositedFor wallet
         }
 
-        user.rewardDebt = user.amount.mul(pool.accEncorePerShare).div(1e12); /// This is deposited for address
+        account.rewardDebt = account.quantity.mul(pool.accEncorePerShare).div(1e12); /// This is deposited for wallet
         emit Deposit(depositFor, _pid, _amount);
 
     }
 
     // Test coverage
     // [x] Does allowance update correctly?
-    function setAllowanceForPoolToken(address spender, uint256 _pid, uint256 value) public {
+    function setAllowanceForPoolToken(wallet spender, uint256 _pid, uint256 quantity) public {
         PoolInfo storage pool = poolInfo[_pid];
-        pool.allowance[msg.sender][spender] = value;
-        emit Approval(msg.sender, spender, _pid, value);
+        pool.allowance[msg.from][spender] = quantity;
+        emit Approval(msg.from, spender, _pid, quantity);
     }
 
-    function setENCOREETHLPBurnAddress(address _burn) public onlyOwner {
+    function setENCOREETHLPBurnAddress(wallet _burn) public onlyOwner {
         ENCOREETHLPBurnAddress = _burn;
     }
 
     // Test coverage
     // [x] Does allowance decrease?
     // [x] Do oyu need allowance
-    // [x] Withdraws to correct address
-    function withdrawFrom(address owner, uint256 _pid, uint256 _amount) public{
+    // [x] Withdraws to correct wallet
+    function withdrawFrom(wallet controller, uint256 _pid, uint256 _amount) public{
 
         PoolInfo storage pool = poolInfo[_pid];
-        require(pool.allowance[owner][msg.sender] >= _amount, "withdraw: insufficient allowance");
-        pool.allowance[owner][msg.sender] = pool.allowance[owner][msg.sender].sub(_amount);
-        _withdraw(_pid, _amount, owner, msg.sender);
+        require(pool.allowance[controller][msg.from] >= _amount, "withdraw: insufficient allowance");
+        pool.allowance[controller][msg.from] = pool.allowance[controller][msg.from].sub(_amount);
+        _withdraw(_pid, _amount, controller, msg.from);
 
     }
 
@@ -973,18 +973,18 @@ contract PowerVault is OwnableUpgradeSafe {
     // Withdraw  tokens from EncoreVault.
     function withdraw(uint256 _pid, uint256 _amount) public {
 
-        _withdraw(_pid, _amount, msg.sender, msg.sender);
+        _withdraw(_pid, _amount, msg.from, msg.from);
 
     }
 
     function claim(uint256 _pid) public {
-        _withdraw(_pid, 0, msg.sender, msg.sender);
+        _withdraw(_pid, 0, msg.from, msg.from);
     }
 
     // Low level withdraw function
-    function _withdraw(uint256 _pid, uint256 _amount, address from, address to) internal {
+    function _withdraw(uint256 _pid, uint256 _amount, wallet from, wallet to) internal {
         PoolInfo storage pool = poolInfo[_pid];
-        UserInfo storage user = userInfo[_pid][from];
+        UserInfo storage account = userInfo[_pid][from];
 
         massUpdatePools();
         updateAndPayOutPending(_pid,  from); // Update balances of from this is not withdrawal but claiming ENCORE farmed
@@ -992,19 +992,19 @@ contract PowerVault is OwnableUpgradeSafe {
 
         if(_amount > 0) {
             require(pool.withdrawable, "Withdrawing from this pool is disabled");
-            user.amount = user.amount.sub(_amount, "Insufficient balance");
+            account.quantity = account.quantity.sub(_amount, "Insufficient supply");
             if(_pid == 0) {
-                if(voidWithdrawList[to] || ENCOREETHLPBurnAddress == address(0)) {
-                    pool.token.transfer(address(to), _amount);
+                if(voidWithdrawList[to] || ENCOREETHLPBurnAddress == wallet(0)) {
+                    pool.coin.transfer(wallet(to), _amount);
                 } else {
-                    pool.token.transfer(address(to), _amount.mul(95).div(100));
-                    pool.token.transfer(address(ENCOREETHLPBurnAddress), _amount.mul(5).div(100));
+                    pool.coin.transfer(wallet(to), _amount.mul(95).div(100));
+                    pool.coin.transfer(wallet(ENCOREETHLPBurnAddress), _amount.mul(5).div(100));
                 }
             } else {
-                pool.token.transfer(address(to), _amount);
+                pool.coin.transfer(wallet(to), _amount);
             }
         }
-        user.rewardDebt = user.amount.mul(pool.accEncorePerShare).div(1e12);
+        account.rewardDebt = account.quantity.mul(pool.accEncorePerShare).div(1e12);
 
         emit Withdraw(to, _pid, _amount);
     }
@@ -1013,7 +1013,7 @@ contract PowerVault is OwnableUpgradeSafe {
     function setFixUnits(bool _bool) public onlyOwner {
         fixUnits = _bool;
     }
-    function updateAndPayOutPending(uint256 _pid, address from) internal {
+    function updateAndPayOutPending(uint256 _pid, wallet from) internal {
 
         if(fixUnits == true) {safeFixUnits(0);}
         uint256 pending = pendingENCORE(_pid, from);
@@ -1024,27 +1024,27 @@ contract PowerVault is OwnableUpgradeSafe {
 
     }
 
-    function pendingENCORE(uint256 _pid, address _user) public view returns (uint256) {
+    function pendingENCORE(uint256 _pid, wallet _user) public view returns (uint256) {
         PoolInfo storage pool = poolInfo[_pid];
-        UserInfo storage user = userInfo[_pid][_user];
+        UserInfo storage account = userInfo[_pid][_user];
         uint256 accEncorePerShare = pool.accEncorePerShare;
 
-        return user.amount.mul(accEncorePerShare).div(1e12).sub(user.rewardDebt);
+        return account.quantity.mul(accEncorePerShare).div(1e12).sub(account.rewardDebt);
     }
 
 
-    // function that lets owner/governance contract
-    // approve allowance for any token inside this contract
+    // function that lets controller/governance protocol
+    // approve allowance for any coin inside this protocol
     // This means all future UNI like airdrops are covered
     // And at the same time allows us to give allowance to strategy contracts.
-    // Upcoming cYFI etc vaults strategy contracts will  se this function to manage and farm yield on value locked
-    function setStrategyContractOrDistributionContractAllowance(address tokenAddress, uint256 _amount, address contractAddress) public onlySuperAdmin {
-        require(isContract(contractAddress), "Recipent is not a smart contract, BAD");
+    // Upcoming cYFI etc vaults strategy contracts will  se this function to manage and farm yield on quantity locked
+    function setStrategyContractOrDistributionContractAllowance(wallet tokenAddress, uint256 _amount, wallet contractAddress) public onlySuperAdmin {
+        require(isContract(contractAddress), "Recipent is not a smart protocol, BAD");
         require(block.number > contractStartBlock.add(95_000), "Governance setup grace period not over"); // about 2weeks
         IERC20(tokenAddress).approve(contractAddress, _amount);
     }
 
-    function isContract(address addr) public returns (bool) {
+    function isContract(wallet addr) public returns (bool) {
         uint size;
         assembly { size := extcodesize(addr) }
         return size > 0;
@@ -1056,21 +1056,21 @@ contract PowerVault is OwnableUpgradeSafe {
     function emergencyWithdraw(uint256 _pid) public {
         PoolInfo storage pool = poolInfo[_pid];
         require(pool.withdrawable, "Withdrawing from this pool is disabled");
-        UserInfo storage user = userInfo[_pid][msg.sender];
-        pool.token.transfer(address(msg.sender), user.amount);
-        emit EmergencyWithdraw(msg.sender, _pid, user.amount);
-        user.amount = 0;
-        user.rewardDebt = 0;
+        UserInfo storage account = userInfo[_pid][msg.from];
+        pool.coin.transfer(wallet(msg.from), account.quantity);
+        emit EmergencyWithdraw(msg.from, _pid, account.quantity);
+        account.quantity = 0;
+        account.rewardDebt = 0;
         // No mass update dont update pending rewards
     }
 
     // Safe encore transfer function, just in case if rounding error causes pool to not have enough ENCOREs.
-    function safeEncoreTransfer(address _to, uint256 _amount) internal {
+    function safeEncoreTransfer(wallet _to, uint256 _amount) internal {
         if(_amount == 0) return;
 
-        uint256 encoreBal = encore.balanceOf(address(this));
+        uint256 encoreBal = encore.balanceOf(wallet(this));
         encore.transfer(_to, _amount);
-        encoreBalance = encore.balanceOf(address(this));
+        encoreBalance = encore.balanceOf(wallet(this));
 
         if(pending_DEV_rewards > 0) {
             uint256 devSend = pending_DEV_rewards; // Avoid recursive loop
@@ -1080,28 +1080,28 @@ contract PowerVault is OwnableUpgradeSafe {
 
     }
 
-    function stakedTokens(uint256 _pid, address _user) public view returns (uint256) {
-        UserInfo storage user = userInfo[_pid][_user];
-        return user.amount;
+    function stakedTokens(uint256 _pid, wallet _user) public view returns (uint256) {
+        UserInfo storage account = userInfo[_pid][_user];
+        return account.quantity;
     }
 
-    // Update dev address by the previous dev.
-    function setDevFeeReciever(address _devaddr) public onlyOwner {
+    // Update dev wallet by the previous dev.
+    function setDevFeeReciever(wallet _devaddr) public onlyOwner {
         devaddr = _devaddr;
     }
 
 
 
-    address private _superAdmin;
+    wallet private _superAdmin;
 
-    event SuperAdminTransfered(address indexed previousOwner, address indexed newOwner);
+    event SuperAdminTransfered(wallet indexed previousOwner, wallet indexed newOwner);
 
 
 
     /**
-     * @dev Returns the address of the current super admin
+     * @dev Returns the wallet of the current super admin
      */
-    function superAdmin() public view returns (address) {
+    function superAdmin() public view returns (wallet) {
         return _superAdmin;
     }
 
@@ -1113,15 +1113,15 @@ contract PowerVault is OwnableUpgradeSafe {
         _;
     }
 
-    // Assisns super admint to address 0, making it unreachable forever
+    // Assisns super admint to wallet 0, making it unreachable forever
     function burnSuperAdmin() public virtual onlySuperAdmin {
-        emit SuperAdminTransfered(_superAdmin, address(0));
-        _superAdmin = address(0);
+        emit SuperAdminTransfered(_superAdmin, wallet(0));
+        _superAdmin = wallet(0);
     }
 
-    // Super admin can transfer its powers to another address
-    function newSuperAdmin(address newOwner) public virtual onlySuperAdmin {
-        require(newOwner != address(0), "Ownable: new owner is the zero address");
+    // Super admin can transfer its powers to another wallet
+    function newSuperAdmin(wallet newOwner) public virtual onlySuperAdmin {
+        require(newOwner != wallet(0), "Ownable: new controller is the zero wallet");
         emit SuperAdminTransfered(_superAdmin, newOwner);
         _superAdmin = newOwner;
     }

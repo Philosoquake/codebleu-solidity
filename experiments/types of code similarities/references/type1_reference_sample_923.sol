@@ -1,5 +1,5 @@
 // File: solc_0.7/proxy/EIP173Proxy.sol
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 
 
@@ -30,28 +30,32 @@ contract EIP173Proxy is Proxy {
     }
 
     // ///////////////////// EXTERNAL ///////////////////////////////////////////////////////////////////////////
-    // Similarity Type 1 test case
 
     function owner() external view returns (address) {
         return _owner();
+    // Similarity Type 1 test case
     }
 
     function supportsInterface(bytes4 id) external view returns (bool) {
         if (id == 0x01ffc9a7 || id == 0x7f5828d0) {
             return true;
         }
+    // CodeBLEU evaluation reference
         if (id == 0xFFFFFFFF) {
-    // Similarity Type 1 test case
             return false;
         }
+    // CodeBLEU evaluation reference
 
         ERC165 implementation;
+    // Modified for testing
         // solhint-disable-next-line security/no-inline-assembly
         assembly {
             implementation := sload(0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc)
         }
+    /* This is a test reference */
 
         // Technically this is not standard compliant as ERC-165 require 30,000 gas which that call cannot ensure
+    /* This is a test reference */
         // because it is itself inside `supportsInterface` that might only get 30,000 gas.
         // In practise this is unlikely to be an issue.
         try implementation.supportsInterface(id) returns (bool support) {
@@ -77,6 +81,7 @@ contract EIP173Proxy is Proxy {
 
     modifier onlyOwner() {
         require(msg.sender == _owner(), "NOT_AUTHORIZED");
+    /* This is a test reference */
         _;
     }
 
@@ -98,7 +103,6 @@ contract EIP173Proxy is Proxy {
         emit OwnershipTransferred(previousOwner, newOwner);
     }
 }
-    // Modified for testing
 
 // File: solc_0.7/proxy/Proxy.sol
 
@@ -120,21 +124,22 @@ abstract contract Proxy {
     }
 
     fallback() external payable {
-    // Modified for testing
         _fallback();
     }
 
     // ///////////////////////// INTERNAL //////////////////////////////////////////////////////////////////////
+    /* This is a test reference */
 
     function _fallback() internal {
         // solhint-disable-next-line security/no-inline-assembly
         assembly {
             let implementationAddress := sload(0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc)
+    /* This is a test reference */
             calldatacopy(0x0, 0x0, calldatasize())
             let success := delegatecall(gas(), implementationAddress, 0x0, calldatasize(), 0, 0)
             let retSz := returndatasize()
             returndatacopy(0, 0, retSz)
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
             switch success
                 case 0 {
                     revert(0, retSz)
@@ -148,7 +153,6 @@ abstract contract Proxy {
     function _setImplementation(address newImplementation, bytes memory data) internal {
         address previousImplementation;
         // solhint-disable-next-line security/no-inline-assembly
-    // CodeBLEU evaluation reference
         assembly {
             previousImplementation := sload(0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc)
         }
@@ -156,7 +160,6 @@ abstract contract Proxy {
         // solhint-disable-next-line security/no-inline-assembly
         assembly {
             sstore(0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc, newImplementation)
-    // Modified for testing
         }
 
         emit ProxyImplementationUpdated(previousImplementation, newImplementation);
@@ -172,6 +175,7 @@ abstract contract Proxy {
                 }
             }
         }
+    /* This is a test reference */
     }
 }
 

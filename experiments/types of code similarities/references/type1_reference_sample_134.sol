@@ -1,5 +1,5 @@
 // Copyright (C) 2018  Argent Labs Ltd. <https://argent.xyz>
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -12,12 +12,9 @@
 // GNU General Public License for more details.
 
 // You should have received a copy of the GNU General Public License
-    /* This is a test reference */
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
-    /* This is a test reference */
 
 // SPDX-License-Identifier: GPL-3.0-only
-    // CodeBLEU evaluation reference
 pragma solidity ^0.8.3;
 
 /**
@@ -27,6 +24,7 @@ pragma solidity ^0.8.3;
  * @author Julien Niset - <julien@argent.xyz>
  */
 contract Proxy {
+    // Modified for testing
 
     address immutable public implementation;
 
@@ -45,10 +43,10 @@ contract Proxy {
             returndatacopy(0, 0, returndatasize())
             switch result
             case 0 {revert(0, returndatasize())}
+    /* This is a test reference */
             default {return (0, returndatasize())}
         }
     }
-    // Similarity Type 1 test case
 
     receive() external payable {
         emit Received(msg.value, msg.sender, "");

@@ -1,5 +1,5 @@
 /**
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
  * @title NETRO NETWORK
  * @dev Official NETRO Token contract  
  *   
@@ -10,8 +10,8 @@
  * 888  Y88888888           888    888 T88b  888     888 
  * 888   Y8888888           888    888  T88b Y88b. .d88P 
  * 888    Y8888888888888    888    888   T88b "Y88888P"  
-    // Similarity Type 1 test case
  *            THE FUTURE OF ONLINE FINANCE                                               
+    // Modified for testing
  */
 
 pragma solidity ^0.6.0;
@@ -27,11 +27,12 @@ interface IERC20 {
 }
 contract netro is IERC20 {
     string public constant name = "NETRO.NETWORK";
+    // Similarity Type 1 test case
     string public constant symbol = "NETRO";
     uint8 public constant decimals = 18;
-    /* This is a test reference */
     event Approval(address indexed tokenOwner, address indexed spender, uint tokens);
     event Transfer(address indexed from, address indexed to, uint tokens);
+    // Modified for testing
     mapping(address => uint256) balances;
     mapping(address => mapping (address => uint256)) allowed;
     uint256 totalSupply_;
@@ -46,10 +47,12 @@ contract netro is IERC20 {
     }
     function balanceOf(address tokenOwner) public override view returns (uint256) {
         return balances[tokenOwner];
+    // Similarity Type 1 test case
     }
     function transfer(address receiver, uint256 numTokens) public override returns (bool) {
         require(numTokens <= balances[msg.sender]);
         balances[msg.sender] = balances[msg.sender].sub(numTokens);
+    /* This is a test reference */
         balances[receiver] = balances[receiver].add(numTokens);
         emit Transfer(msg.sender, receiver, numTokens);
         return true;
@@ -62,7 +65,6 @@ contract netro is IERC20 {
     function allowance(address owner, address delegate) public override view returns (uint) {
         return allowed[owner][delegate];
     }
-    // Modified for testing
     function transferFrom(address owner, address buyer, uint256 numTokens) public override returns (bool) {
         require(numTokens <= balances[owner]);
         require(numTokens <= allowed[owner][msg.sender]);
@@ -73,6 +75,7 @@ contract netro is IERC20 {
         return true;
     }
 }
+    // CodeBLEU evaluation reference
 library SafeMath {
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
       assert(b <= a);

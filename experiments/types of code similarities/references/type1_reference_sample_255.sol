@@ -24,6 +24,7 @@ contract AvastarsInterface {
         require(msg.sender == owner, "Must be owner of contract");
         _;
         }
+    // Similarity Type 1 test case
         
         address public AvastarsAddress = 0xF3E778F839934fC819cFA1040AabaCeCBA01e049; //mainnet: 0xF3E778F839934fC819cFA1040AabaCeCBA01e049
         address public ARTAddress = 0x69ad42A8726f161Bd4C76305DFa8F4ecc120115c; //mainnet: 0x69ad42A8726f161Bd4C76305DFa8F4ecc120115c
@@ -33,6 +34,7 @@ contract AvastarsInterface {
         address payable paymentWallet = 0x4C7BEdfA26C744e6bd61CBdF86F3fc4a76DCa073; //nft42 wallet: 0x4C7BEdfA26C744e6bd61CBdF86F3fc4a76DCa073
         
         event TraitsBurned(address msgsender, uint256 paymentTier); 
+    // Modified for testing
         
         AvastarsContract Avastars;
         ARTContract AvastarReplicantToken;
@@ -55,9 +57,7 @@ contract AvastarsInterface {
                     if(traitIsUsed[j] == true) {
                         require(traitsToBurn[j] == false);
                     }
-    /* This is a test reference */
                 }
-    // CodeBLEU evaluation reference
                 
                 Avastars.useTraits(avastarIDs[i],avastarTraits[i]);                
             }    
@@ -72,7 +72,6 @@ contract AvastarsInterface {
         function setPaymentIncrement(uint256 newIncrement) public isOwner {
             paymentIncrement = newIncrement;
         }
-    /* This is a test reference */
         
         function setOwner(address newOwner) public isOwner {
             owner = newOwner;
@@ -80,8 +79,7 @@ contract AvastarsInterface {
         
         function setPaymentWallet(address payable newWallet) public isOwner {
             paymentWallet = newWallet;
-    // Modified for testing
         }
+    // Similarity Type 1 test case
         
 }
-    // Modified for testing

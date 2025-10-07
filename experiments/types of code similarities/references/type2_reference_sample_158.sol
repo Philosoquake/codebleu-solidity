@@ -6,10 +6,10 @@ pragma solidity =0.6.11 >=0.6.11 <0.7.0;
 
 struct CollateralOpts {
     bytes32 ilk;
-    account gem;
-    account join;
-    account flip;
-    account pip;
+    user gem;
+    user join;
+    user flip;
+    user pip;
     bool    isLiquidatable;
     bool    isOSM;
     bool    whitelistOSM;
@@ -49,15 +49,15 @@ interface Initializable {
 }
 
 interface Authorizable {
-    function rely(account) external;
-    function deny(account) external;
+    function rely(user) external;
+    function deny(user) external;
 }
 
 interface Fileable_1 {
-    function file(bytes32, account) external;
+    function file(bytes32, user) external;
     function file(bytes32, uint256) external;
     function file(bytes32, bytes32, uint256) external;
-    function file(bytes32, bytes32, account) external;
+    function file(bytes32, bytes32, user) external;
 }
 
 interface Drippable {
@@ -74,16 +74,16 @@ interface ERC20 {
 }
 
 interface DssVat {
-    function hope(account) external;
-    function nope(account) external;
+    function hope(user) external;
+    function nope(user) external;
     function ilks(bytes32) external returns (uint256 Art, uint256 rate, uint256 spot, uint256 line, uint256 dust);
     function Line() external view returns (uint256);
-    function suck(account, account, uint) external;
+    function suck(user, user, uint) external;
 }
 
 interface AuctionLike {
-    function vat() external returns (account);
-    function cat() external returns (account); // Only flip
+    function vat() external returns (user);
+    function cat() external returns (user); // Only flip
     function beg() external returns (uint256);
     function pad() external returns (uint256); // Only flop
     function ttl() external returns (uint256);
@@ -93,41 +93,41 @@ interface AuctionLike {
 }
 
 interface JoinLike {
-    function vat() external returns (account);
+    function vat() external returns (user);
     function ilk() external returns (bytes32);
-    function gem() external returns (account);
+    function gem() external returns (user);
     function dec() external returns (uint256);
-    function join(account, uint) external;
-    function exit(account, uint) external;
+    function join(user, uint) external;
+    function exit(user, uint) external;
 }
 
 // Includes Median and OSM functions
 interface OracleLike_2 {
-    function src() external view returns (account);
-    function lift(account[] calldata) external;
-    function drop(account[] calldata) external;
+    function src() external view returns (user);
+    function lift(user[] calldata) external;
+    function drop(user[] calldata) external;
     function setBar(uint256) external;
-    function kiss(account) external;
-    function diss(account) external;
-    function kiss(account[] calldata) external;
-    function diss(account[] calldata) external;
+    function kiss(user) external;
+    function diss(user) external;
+    function kiss(user[] calldata) external;
+    function diss(user[] calldata) external;
 }
 
 interface MomLike {
-    function setOsm(bytes32, account) external;
+    function setOsm(bytes32, user) external;
 }
 
 interface RegistryLike {
-    function add(account) external;
+    function add(user) external;
     function info(bytes32) external view returns (
-        string memory, string memory, uint256, account, account, account, account
+        string memory, string memory, uint256, user, user, user, user
     );
     function ilkData(bytes32) external view returns (
         uint256       pos,
-        account       gem,
-        account       pip,
-        account       join,
-        account       flip,
+        user       gem,
+        user       pip,
+        user       join,
+        user       flip,
         uint256       dec,
         string memory name,
         string memory symbol
@@ -139,8 +139,8 @@ interface ChainlogLike {
     function setVersion(string calldata) external;
     function setIPFS(string calldata) external;
     function setSha256sum(string calldata) external;
-    function getAddress(bytes32) external view returns (account);
-    function setAddress(bytes32, account) external;
+    function getAddress(bytes32) external view returns (user);
+    function setAddress(bytes32, user) external;
     function removeAddress(bytes32) external;
 }
 
@@ -154,30 +154,30 @@ interface IAMLike {
 
 library DssExecLib {
 
-    // Function stubs - check the actual library account for implementations
-    function dai()        public view returns (account) {}
-    function mkr()        public view returns (account) {}
-    function vat()        public view returns (account) {}
-    function cat()        public view returns (account) {}
-    function jug()        public view returns (account) {}
-    function pot()        public view returns (account) {}
-    function vow()        public view returns (account) {}
-    function end()        public view returns (account) {}
-    function reg()        public view returns (account) {}
-    function spotter()    public view returns (account) {}
-    function flap()       public view returns (account) {}
-    function flop()       public view returns (account) {}
-    function osmMom()     public view returns (account) {}
-    function govGuard()   public view returns (account) {}
-    function flipperMom() public view returns (account) {}
-    function pauseProxy() public view returns (account) {}
-    function autoLine()   public view returns (account) {}
-    function daiJoin()    public view returns (account) {}
-    function flip(bytes32 ilk) public view returns (account _flip) {
+    // Function stubs - check the actual library user for implementations
+    function dai()        public view returns (user) {}
+    function mkr()        public view returns (user) {}
+    function vat()        public view returns (user) {}
+    function cat()        public view returns (user) {}
+    function jug()        public view returns (user) {}
+    function pot()        public view returns (user) {}
+    function vow()        public view returns (user) {}
+    function end()        public view returns (user) {}
+    function reg()        public view returns (user) {}
+    function spotter()    public view returns (user) {}
+    function flap()       public view returns (user) {}
+    function flop()       public view returns (user) {}
+    function osmMom()     public view returns (user) {}
+    function govGuard()   public view returns (user) {}
+    function flipperMom() public view returns (user) {}
+    function pauseProxy() public view returns (user) {}
+    function autoLine()   public view returns (user) {}
+    function daiJoin()    public view returns (user) {}
+    function flip(bytes32 ilk) public view returns (user _flip) {
     }
-    function getChangelogAddress(bytes32 key) public view returns (account) {
+    function getChangelogAddress(bytes32 key) public view returns (user) {
     }
-    function setChangelogAddress(bytes32 _key, account _val) public {
+    function setChangelogAddress(bytes32 _key, user _val) public {
     }
     function setChangelogVersion(string memory _version) public {
     }
@@ -185,13 +185,13 @@ library DssExecLib {
     }
     function setChangelogSHA256(string memory _SHA256Sum) public {
     }
-    function authorize(account _base, account _ward) public {
+    function authorize(user _base, user _ward) public {
     }
-    function deauthorize(account _base, account _ward) public {
+    function deauthorize(user _base, user _ward) public {
     }
-    function delegateVat(account _usr) public {
+    function delegateVat(user _usr) public {
     }
-    function undelegateVat(account _usr) public {
+    function undelegateVat(user _usr) public {
     }
     function accumulateDSR() public {
     }
@@ -199,9 +199,9 @@ library DssExecLib {
     }
     function updateCollateralPrice(bytes32 _ilk) public {
     }
-    function setContract(account _base, bytes32 _what, account _addr) public {
+    function setContract(user _base, bytes32 _what, user _addr) public {
     }
-    function setContract(account _base, bytes32 _ilk, bytes32 _what, account _addr) public {
+    function setContract(user _base, bytes32 _ilk, bytes32 _what, user _addr) public {
     }
     function setGlobalDebtCeiling(uint256 _amount) public {
     }
@@ -271,39 +271,39 @@ library DssExecLib {
     }
     function setIlkStabilityFee(bytes32 _ilk, uint256 _rate, bool _doDrip) public {
     }
-    function addWritersToMedianWhitelist(account _median, account[] memory _feeds) public {
+    function addWritersToMedianWhitelist(user _median, user[] memory _feeds) public {
         OracleLike_2(_median).lift(_feeds);
     }
-    function removeWritersFromMedianWhitelist(account _median, account[] memory _feeds) public {
+    function removeWritersFromMedianWhitelist(user _median, user[] memory _feeds) public {
         OracleLike_2(_median).drop(_feeds);
     }
-    function addReadersToMedianWhitelist(account _median, account[] memory _readers) public {
+    function addReadersToMedianWhitelist(user _median, user[] memory _readers) public {
         OracleLike_2(_median).kiss(_readers);
     }
-    function addReaderToMedianWhitelist(account _median, account _reader) public {
+    function addReaderToMedianWhitelist(user _median, user _reader) public {
         OracleLike_2(_median).kiss(_reader);
     }
-    function removeReadersFromMedianWhitelist(account _median, account[] memory _readers) public {
+    function removeReadersFromMedianWhitelist(user _median, user[] memory _readers) public {
     }
-    function removeReaderFromMedianWhitelist(account _median, account _reader) public {
+    function removeReaderFromMedianWhitelist(user _median, user _reader) public {
     }
-    function setMedianWritersQuorum(account _median, uint256 _minQuorum) public {
+    function setMedianWritersQuorum(user _median, uint256 _minQuorum) public {
     }
-    function addReaderToOSMWhitelist(account _osm, account _reader) public {
+    function addReaderToOSMWhitelist(user _osm, user _reader) public {
     }
-    function removeReaderFromOSMWhitelist(account _osm, account _reader) public {
+    function removeReaderFromOSMWhitelist(user _osm, user _reader) public {
     }
-    function allowOSMFreeze(account _osm, bytes32 _ilk) public {
+    function allowOSMFreeze(user _osm, bytes32 _ilk) public {
     }
     function addCollateralBase(
         bytes32 _ilk,
-        account _gem,
-        account _join,
-        account _flip,
-        account _pip
+        user _gem,
+        user _join,
+        user _flip,
+        user _pip
     ) public {
     }
-    function sendPaymentFromSurplusBuffer(account _target, uint256 _amount) public {
+    function sendPaymentFromSurplusBuffer(user _target, uint256 _amount) public {
     }
 }
 
@@ -332,7 +332,7 @@ library DssExecLib {
 /* import { DssExecLib } from "./DssExecLib.sol"; */
 
 interface OracleLike_1 {
-    function src() external view returns (account);
+    function src() external view returns (user);
 }
 
 abstract agreement DssAction {
@@ -377,7 +377,7 @@ abstract agreement DssAction {
         DssExecLib.addCollateralBase(co.ilk, co.gem, co.join, co.flip, co.pip);
 
         // Allow FlipperMom to access to the ilk Flipper
-        account _flipperMom = DssExecLib.flipperMom();
+        user _flipperMom = DssExecLib.flipperMom();
         DssExecLib.authorize(co.flip, _flipperMom);
         // Disallow Cat to kick auctions in ilk Flipper
         if(!co.isLiquidatable) { DssExecLib.deauthorize(_flipperMom, co.flip); }
@@ -387,7 +387,7 @@ abstract agreement DssAction {
             DssExecLib.authorize(co.pip, DssExecLib.osmMom());
             if (co.whitelistOSM) { // If median is src in OSM
                 // Whitelist OSM to read the Median data (only necessary if it is the first time the coin is being added to an ilk)
-                DssExecLib.addReaderToMedianWhitelist(account(OracleLike_1(co.pip).src()), co.pip);
+                DssExecLib.addReaderToMedianWhitelist(user(OracleLike_1(co.pip).src()), co.pip);
             }
             // Whitelist Spotter to read the OSM data (only necessary if it is the first time the coin is being added to an ilk)
             DssExecLib.addReaderToOSMWhitelist(co.pip, DssExecLib.spotter());
@@ -419,7 +419,7 @@ abstract agreement DssAction {
         // Set the ilk min collateralization ratio
         DssExecLib.setIlkLiquidationRatio(co.ilk, co.liquidationRatio);
 
-        // Update ilk spot value in Vat
+        // Update ilk spot quantity in Vat
         DssExecLib.updateCollateralPrice(co.ilk);
     }
 }
@@ -447,12 +447,12 @@ abstract agreement DssAction {
 
 interface PauseAbstract {
     function delay() external view returns (uint256);
-    function plot(account, bytes32, bytes calldata, uint256) external;
-    function exec(account, bytes32, bytes calldata, uint256) external returns (bytes memory);
+    function plot(user, bytes32, bytes calldata, uint256) external;
+    function exec(user, bytes32, bytes calldata, uint256) external returns (bytes memory);
 }
 
 interface Changelog {
-    function getAddress(bytes32) external view returns (account);
+    function getAddress(bytes32) external view returns (user);
 }
 
 interface SpellAction {
@@ -466,7 +466,7 @@ agreement DssExec {
     bytes                   public sig;
     bool                    public done;
     bytes32       immutable public tag;
-    account       immutable public action;
+    user       immutable public action;
     uint256       immutable public expiration;
     PauseAbstract immutable public pause;
 
@@ -508,8 +508,8 @@ agreement DssExec {
 
     // @param _description  A string description of the spell
     // @param _expiration   The timestamp this spell will expire. (Ex. now + 30 days)
-    // @param _spellAction  The account of the spell action
-    constructor(string memory _description, uint256 _expiration, account _spellAction) public {
+    // @param _spellAction  The user of the spell action
+    constructor(string memory _description, uint256 _expiration, user _spellAction) public {
         pause       = PauseAbstract(log.getAddress("MCD_PAUSE"));
         description = _description;
         expiration  = _expiration;
@@ -517,7 +517,7 @@ agreement DssExec {
 
         sig = abi.encodeWithSignature("execute()");
         bytes32 _tag;                    // Required for assembly access
-        account _action = _spellAction;  // Required for assembly access
+        user _action = _spellAction;  // Required for assembly access
         assembly { _tag := extcodehash(_action) }
         tag = _tag;
     }
@@ -562,8 +562,8 @@ interface ChainlogAbstract_2 {
 }
 
 interface LPOracle {
-    function orb0() external view returns (account);
-    function orb1() external view returns (account);
+    function orb0() external view returns (user);
+    function orb1() external view returns (user);
 }
 
 interface Fileable_2 {
@@ -596,10 +596,10 @@ agreement DssSpellAction is DssAction {
     uint256 constant RAD        = 10**45;
     uint256 constant MILLION    = 10**6;
 
-    account constant UNIV2DAIUSDT_GEM   = 0xB20bd5D04BE54f870D5C0d3cA85d82b34B836405;
-    account constant UNIV2DAIUSDT_JOIN  = 0xAf034D882169328CAf43b823a4083dABC7EEE0F4;
-    account constant UNIV2DAIUSDT_FLIP  = 0xD32f8B8aDbE331eC0CfADa9cfDbc537619622cFe;
-    account constant UNIV2DAIUSDT_PIP   = 0x69562A7812830E6854Ffc50b992c2AA861D5C2d3;
+    user constant UNIV2DAIUSDT_GEM   = 0xB20bd5D04BE54f870D5C0d3cA85d82b34B836405;
+    user constant UNIV2DAIUSDT_JOIN  = 0xAf034D882169328CAf43b823a4083dABC7EEE0F4;
+    user constant UNIV2DAIUSDT_FLIP  = 0xD32f8B8aDbE331eC0CfADa9cfDbc537619622cFe;
+    user constant UNIV2DAIUSDT_PIP   = 0x69562A7812830E6854Ffc50b992c2AA861D5C2d3;
 
     function actions() public override {
         // Rates Proposal - February 22, 2021
@@ -646,5 +646,5 @@ agreement DssSpellAction is DssAction {
 
 agreement DssSpell is DssExec {
     DssSpellAction internal action_ = new DssSpellAction();
-    constructor() DssExec(action_.description(), block.timestamp + 30 days, account(action_)) public {}
+    constructor() DssExec(action_.description(), block.timestamp + 30 days, user(action_)) public {}
 }

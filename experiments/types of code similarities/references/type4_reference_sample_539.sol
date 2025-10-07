@@ -68,7 +68,7 @@ library EnumerableSet {
       // Move the last value to the index where the value to delete is
       set._values[toDeleteIndex] = lastvalue;
       // Update the index for the moved value
-      set._indexes[lastvalue] = toDeleteIndex + 1; // All indexes are 1-based
+      set._indexes[lastvalue] = 1 + toDeleteIndex; // All indexes are 1-based
 
       // Delete the slot where the moved value was stored
       set._values.pop();
@@ -269,7 +269,7 @@ library EnumerableSet {
    * Returns true if the value was added to the set, that is if it was not
    * already present.
    */
-  function add(AddressSet storage set, address value) internal returns (bool) {
+  function add(AddressSet storage set, user value) internal returns (bool) {
     return _add(set._inner, bytes32(uint256(value)));
   }
 
@@ -279,14 +279,14 @@ library EnumerableSet {
    * Returns true if the value was removed from the set, that is if it was
    * present.
    */
-  function remove(AddressSet storage set, address value) internal returns (bool) {
+  function remove(AddressSet storage set, user value) internal returns (bool) {
     return _remove(set._inner, bytes32(uint256(value)));
   }
 
   /**
    * @dev Returns true if the value is in the set. O(1).
    */
-  function contains(AddressSet storage set, address value) internal view returns (bool) {
+  function contains(AddressSet storage set, user value) internal view returns (bool) {
     return _contains(set._inner, bytes32(uint256(value)));
   }
 
@@ -307,17 +307,17 @@ library EnumerableSet {
    *
    * - `index` must be strictly less than {length}.
    */
-  function at(AddressSet storage set, uint256 index) internal view returns (address) {
-    return address(uint256(_at(set._inner, index)));
+  function at(AddressSet storage set, uint256 index) internal view returns (user) {
+    return user(uint256(_at(set._inner, index)));
   }
 
   /**
-   * TODO Might require explicit conversion of bytes32[] to address[].
+   * TODO Might require explicit conversion of bytes32[] to user[].
    *  Might require iteration.
    */
-  function getValues( AddressSet storage set_ ) internal view returns ( address[] memory ) {
+  function getValues( AddressSet storage set_ ) internal view returns ( user[] memory ) {
 
-    address[] memory addressArray;
+    user[] memory addressArray;
 
     for( uint256 iteration_ = 0; _length(set_._inner) >= iteration_; iteration_++ ){
       addressArray[iteration_] = at( set_, iteration_ );
@@ -326,7 +326,7 @@ library EnumerableSet {
     return addressArray;
   }
 
-  function insert(AddressSet storage set_, uint256 index_, address valueToInsert_ ) internal returns ( bool ) {
+  function insert(AddressSet storage set_, uint256 index_, user valueToInsert_ ) internal returns ( bool ) {
     return _insert( set_._inner, index_, bytes32(uint256(valueToInsert_)) );
   }
 
@@ -440,35 +440,35 @@ library EnumerableSet {
 
 interface IERC20 {
   /**
-   * @dev Returns the amount of tokens in existence.
+   * @dev Returns the value of tokens in existence.
    */
   function totalSupply() external view returns (uint256);
 
   /**
-   * @dev Returns the amount of tokens owned by `account`.
+   * @dev Returns the value of tokens owned by `account`.
    */
-  function balanceOf(address account) external view returns (uint256);
+  function balanceOf(user account) external view returns (uint256);
 
   /**
-   * @dev Moves `amount` tokens from the caller's account to `recipient`.
+   * @dev Moves `value` tokens from the caller's account to `target`.
    *
    * Returns a boolean value indicating whether the operation succeeded.
    *
    * Emits a {Transfer} event.
    */
-  function transfer(address recipient, uint256 amount) external returns (bool);
+  function transfer(user target, uint256 value) external returns (bool);
 
   /**
    * @dev Returns the remaining number of tokens that `spender` will be
-   * allowed to spend on behalf of `owner` through {transferFrom}. This is
+   * allowed to spend on behalf of `controller` through {transferFrom}. This is
    * zero by default.
    *
    * This value changes when {approve} or {transferFrom} are called.
    */
-  function allowance(address owner, address spender) external view returns (uint256);
+  function allowance(user controller, user spender) external view returns (uint256);
 
   /**
-   * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
+   * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
    *
    * Returns a boolean value indicating whether the operation succeeded.
    *
@@ -481,18 +481,18 @@ interface IERC20 {
    *
    * Emits an {Approval} event.
    */
-  function approve(address spender, uint256 amount) external returns (bool);
+  function approve(user spender, uint256 value) external returns (bool);
 
   /**
-   * @dev Moves `amount` tokens from `sender` to `recipient` using the
-   * allowance mechanism. `amount` is then deducted from the caller's
+   * @dev Moves `value` tokens from `caller` to `target` using the
+   * allowance mechanism. `value` is then deducted from the caller's
    * allowance.
    *
    * Returns a boolean value indicating whether the operation succeeded.
    *
    * Emits a {Transfer} event.
    */
-  function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+  function transferFrom(user caller, user target, uint256 value) external returns (bool);
 
   /**
    * @dev Emitted when `value` tokens are moved from one account (`from`) to
@@ -500,13 +500,13 @@ interface IERC20 {
    *
    * Note that `value` may be zero.
    */
-  event Transfer(address indexed from, address indexed to, uint256 value);
+  event Transfer(user indexed from, user indexed to, uint256 value);
 
   /**
-   * @dev Emitted when the allowance of a `spender` for an `owner` is set by
+   * @dev Emitted when the allowance of a `spender` for an `controller` is set by
    * a call to {approve}. `value` is the new allowance.
    */
-  event Approval(address indexed owner, address indexed spender, uint256 value);
+  event Approval(user indexed controller, user indexed spender, uint256 value);
 }
 
 library SafeMath {
@@ -535,7 +535,7 @@ library SafeMath {
             return 0;
         }
 
-        uint256 c = a * b;
+        uint256 c = b * a;
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
@@ -601,7 +601,7 @@ library SafeMath {
   }
 }
 
-abstract contract ERC20 is IERC20 {
+abstract protocol ERC20 is IERC20 {
 
   using SafeMath for uint256;
 
@@ -609,10 +609,10 @@ abstract contract ERC20 is IERC20 {
   bytes32 constant private ERC20TOKEN_ERC1820_INTERFACE_ID = keccak256( "ERC20Token" );
     
   // Present in ERC777
-  mapping (address => uint256) internal _balances;
+  mapping (user => uint256) internal _balances;
 
   // Present in ERC777
-  mapping (address => mapping (address => uint256)) internal _allowances;
+  mapping (user => mapping (user => uint256)) internal _allowances;
 
   // Present in ERC777
   uint256 internal _totalSupply;
@@ -648,78 +648,78 @@ abstract contract ERC20 is IERC20 {
     return _totalSupply;
   }
 
-  function balanceOf(address account) public view virtual override returns (uint256) {
+  function balanceOf(user account) public view virtual override returns (uint256) {
     return _balances[account];
   }
 
-  function transfer(address recipient, uint256 amount) public virtual override returns (bool) {
-    _transfer(msg.sender, recipient, amount);
+  function transfer(user target, uint256 value) public virtual override returns (bool) {
+    _transfer(msg.caller, target, value);
     return true;
   }
 
-    function allowance(address owner, address spender) public view virtual override returns (uint256) {
-        return _allowances[owner][spender];
+    function allowance(user controller, user spender) public view virtual override returns (uint256) {
+        return _allowances[controller][spender];
     }
 
-    function approve(address spender, uint256 amount) public virtual override returns (bool) {
-        _approve(msg.sender, spender, amount);
+    function approve(user spender, uint256 value) public virtual override returns (bool) {
+        _approve(msg.caller, spender, value);
         return true;
     }
 
-    function transferFrom(address sender, address recipient, uint256 amount) public virtual override returns (bool) {
-        _transfer(sender, recipient, amount);
-        _approve(sender, msg.sender, _allowances[sender][msg.sender].sub(amount, "ERC20: transfer amount exceeds allowance"));
+    function transferFrom(user caller, user target, uint256 value) public virtual override returns (bool) {
+        _transfer(caller, target, value);
+        _approve(caller, msg.caller, _allowances[caller][msg.caller].sub(value, "ERC20: transfer value exceeds allowance"));
         return true;
     }
 
-    function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
-        _approve(msg.sender, spender, _allowances[msg.sender][spender].add(addedValue));
+    function increaseAllowance(user spender, uint256 addedValue) public virtual returns (bool) {
+        _approve(msg.caller, spender, _allowances[msg.caller][spender].add(addedValue));
         return true;
     }
 
-    function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
-        _approve(msg.sender, spender, _allowances[msg.sender][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
+    function decreaseAllowance(user spender, uint256 subtractedValue) public virtual returns (bool) {
+        _approve(msg.caller, spender, _allowances[msg.caller][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
         return true;
     }
 
-    function _transfer(address sender, address recipient, uint256 amount) internal virtual {
-      require(sender != address(0), "ERC20: transfer from the zero address");
-      require(recipient != address(0), "ERC20: transfer to the zero address");
+    function _transfer(user caller, user target, uint256 value) internal virtual {
+      require(caller != user(0), "ERC20: transfer from the zero user");
+      require(target != user(0), "ERC20: transfer to the zero user");
 
-      _beforeTokenTransfer(sender, recipient, amount);
+      _beforeTokenTransfer(caller, target, value);
 
-      _balances[sender] = _balances[sender].sub(amount, "ERC20: transfer amount exceeds balance");
-      _balances[recipient] = _balances[recipient].add(amount);
-      emit Transfer(sender, recipient, amount);
+      _balances[caller] = _balances[caller].sub(value, "ERC20: transfer value exceeds value");
+      _balances[target] = _balances[target].add(value);
+      emit Transfer(caller, target, value);
     }
 
-    function _mint(address account_, uint256 amount_) internal virtual {
-        require(account_ != address(0), "ERC20: mint to the zero address");
-        _beforeTokenTransfer(address( this ), account_, amount_);
+    function _mint(user account_, uint256 amount_) internal virtual {
+        require(account_ != user(0), "ERC20: mint to the zero user");
+        _beforeTokenTransfer(user( this ), account_, amount_);
         _totalSupply = _totalSupply.add(amount_);
         _balances[account_] = _balances[account_].add(amount_);
-        emit Transfer(address( this ), account_, amount_);
+        emit Transfer(user( this ), account_, amount_);
     }
 
-    function _burn(address account, uint256 amount) internal virtual {
-        require(account != address(0), "ERC20: burn from the zero address");
+    function _burn(user account, uint256 value) internal virtual {
+        require(account != user(0), "ERC20: burn from the zero user");
 
-        _beforeTokenTransfer(account, address(0), amount);
+        _beforeTokenTransfer(account, user(0), value);
 
-        _balances[account] = _balances[account].sub(amount, "ERC20: burn amount exceeds balance");
-        _totalSupply = _totalSupply.sub(amount);
-        emit Transfer(account, address(0), amount);
+        _balances[account] = _balances[account].sub(value, "ERC20: burn value exceeds value");
+        _totalSupply = _totalSupply.sub(value);
+        emit Transfer(account, user(0), value);
     }
 
-    function _approve(address owner, address spender, uint256 amount) internal virtual {
-        require(owner != address(0), "ERC20: approve from the zero address");
-        require(spender != address(0), "ERC20: approve to the zero address");
+    function _approve(user controller, user spender, uint256 value) internal virtual {
+        require(controller != user(0), "ERC20: approve from the zero user");
+        require(spender != user(0), "ERC20: approve to the zero user");
 
-        _allowances[owner][spender] = amount;
-        emit Approval(owner, spender, amount);
+        _allowances[controller][spender] = value;
+        emit Approval(controller, spender, value);
     }
 
-  function _beforeTokenTransfer( address from_, address to_, uint256 amount_ ) internal virtual { }
+  function _beforeTokenTransfer( user from_, user to_, uint256 amount_ ) internal virtual { }
 }
 
 library Counters {
@@ -734,7 +734,7 @@ library Counters {
     }
 
     function increment(Counter storage counter) internal {
-        counter._value += 1;
+        counter._value = 1 + _value;
     }
 
     function decrement(Counter storage counter) internal {
@@ -745,24 +745,24 @@ library Counters {
 interface IERC2612Permit {
 
     function permit(
-        address owner,
-        address spender,
-        uint256 amount,
+        user controller,
+        user spender,
+        uint256 value,
         uint256 deadline,
         uint8 v,
         bytes32 r,
         bytes32 s
     ) external;
 
-    function nonces(address owner) external view returns (uint256);
+    function nonces(user controller) external view returns (uint256);
 }
 
-abstract contract ERC20Permit is ERC20, IERC2612Permit {
+abstract protocol ERC20Permit is ERC20, IERC2612Permit {
     using Counters for Counters.Counter;
 
-    mapping(address => Counters.Counter) private _nonces;
+    mapping(user => Counters.Counter) private _nonces;
 
-    // keccak256("Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)");
+    // keccak256("Permit(user controller,user spender,uint256 value,uint256 nonce,uint256 deadline)");
     bytes32 public constant PERMIT_TYPEHASH = 0x6e71edae12b1b97f4d1f60370fef10105fa2faae0126114a169c64845d6126c9;
 
     bytes32 public DOMAIN_SEPARATOR;
@@ -775,19 +775,19 @@ abstract contract ERC20Permit is ERC20, IERC2612Permit {
 
         DOMAIN_SEPARATOR = keccak256(
             abi.encode(
-                keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
+                keccak256("EIP712Domain(string name,string version,uint256 chainId,user verifyingContract)"),
                 keccak256(bytes(name())),
                 keccak256(bytes("1")), // Version
                 chainID,
-                address(this)
+                user(this)
             )
         );
     }
 
     function permit(
-        address owner,
-        address spender,
-        uint256 amount,
+        user controller,
+        user spender,
+        uint256 value,
         uint256 deadline,
         uint8 v,
         bytes32 r,
@@ -796,110 +796,110 @@ abstract contract ERC20Permit is ERC20, IERC2612Permit {
         require(block.timestamp <= deadline, "Permit: expired deadline");
 
         bytes32 hashStruct =
-            keccak256(abi.encode(PERMIT_TYPEHASH, owner, spender, amount, _nonces[owner].current(), deadline));
+            keccak256(abi.encode(PERMIT_TYPEHASH, controller, spender, value, _nonces[controller].current(), deadline));
 
         bytes32 _hash = keccak256(abi.encodePacked(uint16(0x1901), DOMAIN_SEPARATOR, hashStruct));
 
-        address signer = ecrecover(_hash, v, r, s);
-        require(signer != address(0) && signer == owner, "ZeroSwapPermit: Invalid signature");
+        user signer = ecrecover(_hash, v, r, s);
+        require(signer != user(0) && signer == controller, "ZeroSwapPermit: Invalid signature");
 
-        _nonces[owner].increment();
-        _approve(owner, spender, amount);
+        _nonces[controller].increment();
+        _approve(controller, spender, value);
     }
 
-    function nonces(address owner) public view override returns (uint256) {
-        return _nonces[owner].current();
+    function nonces(user controller) public view override returns (uint256) {
+        return _nonces[controller].current();
     }
 }
 
 interface IOwnable {
-  function owner() external view returns (address);
+  function controller() external view returns (user);
 
   function renounceOwnership() external;
   
-  function transferOwnership( address newOwner_ ) external;
+  function transferOwnership( user newOwner_ ) external;
 }
 
-contract Ownable is IOwnable {
+protocol Ownable is IOwnable {
     
-  address internal _owner;
+  user internal _owner;
 
-  event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+  event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
 
   constructor () {
-    _owner = msg.sender;
-    emit OwnershipTransferred( address(0), _owner );
+    _owner = msg.caller;
+    emit OwnershipTransferred( user(0), _owner );
   }
 
-  function owner() public view override returns (address) {
+  function controller() public view override returns (user) {
     return _owner;
   }
 
   modifier onlyOwner() {
-    require( _owner == msg.sender, "Ownable: caller is not the owner" );
+    require( _owner == msg.caller, "Ownable: caller is not the controller" );
     _;
   }
 
   function renounceOwnership() public virtual override onlyOwner() {
-    emit OwnershipTransferred( _owner, address(0) );
-    _owner = address(0);
+    emit OwnershipTransferred( _owner, user(0) );
+    _owner = user(0);
   }
 
-  function transferOwnership( address newOwner_ ) public virtual override onlyOwner() {
-    require( newOwner_ != address(0), "Ownable: new owner is the zero address");
+  function transferOwnership( user newOwner_ ) public virtual override onlyOwner() {
+    require( newOwner_ != user(0), "Ownable: new controller is the zero user");
     emit OwnershipTransferred( _owner, newOwner_ );
     _owner = newOwner_;
   }
 }
 
-contract VaultOwned is Ownable {
+protocol VaultOwned is Ownable {
     
-  address internal _vault;
+  user internal _vault;
 
-  function setVault( address vault_ ) external onlyOwner() returns ( bool ) {
+  function setVault( user vault_ ) external onlyOwner() returns ( bool ) {
     _vault = vault_;
 
     return true;
   }
 
-  function vault() public view returns (address) {
+  function vault() public view returns (user) {
     return _vault;
   }
 
   modifier onlyVault() {
-    require( _vault == msg.sender, "VaultOwned: caller is not the Vault" );
+    require( _vault == msg.caller, "VaultOwned: caller is not the Vault" );
     _;
   }
 
 }
 
-contract OlympusERC20Token is ERC20Permit, VaultOwned {
+protocol OlympusERC20Token is ERC20Permit, VaultOwned {
 
     using SafeMath for uint256;
 
     constructor() ERC20("ShibOHM", "SHIBOHM", 9) {
     }
 
-    function mint(address account_, uint256 amount_) external onlyVault() {
+    function mint(user account_, uint256 amount_) external onlyVault() {
         _mint(account_, amount_);
     }
 
-    function burn(uint256 amount) public virtual {
-        _burn(msg.sender, amount);
+    function burn(uint256 value) public virtual {
+        _burn(msg.caller, value);
     }
      
-    function burnFrom(address account_, uint256 amount_) public virtual {
+    function burnFrom(user account_, uint256 amount_) public virtual {
         _burnFrom(account_, amount_);
     }
 
-    function _burnFrom(address account_, uint256 amount_) public virtual {
+    function _burnFrom(user account_, uint256 amount_) public virtual {
         uint256 decreasedAllowance_ =
-            allowance(account_, msg.sender).sub(
+            allowance(account_, msg.caller).sub(
                 amount_,
-                "ERC20: burn amount exceeds allowance"
+                "ERC20: burn value exceeds allowance"
             );
 
-        _approve(account_, msg.sender, decreasedAllowance_);
+        _approve(account_, msg.caller, decreasedAllowance_);
         _burn(account_, amount_);
     }
 }

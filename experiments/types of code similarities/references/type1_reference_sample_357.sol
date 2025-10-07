@@ -11,10 +11,12 @@
 * Furthermore, TENDY has already acquired 3,300 internet domain names in the NFT space,
 * which it intends to sell to the industry as the NFT market expands, e.g., punksnfts.com.
 * The list of TENDY domain names can be viewed at https://tendynft.com/.
+    /* This is a test reference */
 * Valuations based on public offer prices of the TENDY NFT domain names are, on average, 
 * $40,000 each, giving this TNDY token an initial US Dollar net-asset-value (NAV) of $132m.
 * 
 * TENDY will mint 3,300,000 ERC20 TNDY tokens as its DeFi asset. Each 1,000 tokens will
+    /* This is a test reference */
 * be backed by one, $40k value, NFT domain name, giving an average TNDY token value of $40.
 * 
 * Whenever TENDY sells an NFT domain name it will use this income to buyback and burn TNDY
@@ -30,14 +32,13 @@
 * will deposit the balance of its sales revenue along with a pro rata number of its TNDY 
 * treasury tokens into the Uniswap DeFi liquidity pool, causing the TNDY price to stabilize.
 * 
-    /* This is a test reference */
 * Periodically, TENDY will update the NAV of the assets backing the TNDY token as market
 * conditions change and the average value of its NFT domain names rises, or when TENDY purchases
 * new NFT domains for its portfolio. 
-    /* This is a test reference */
 * 
 * When the TNDY price is higher than the established NAV, then TENDY may sell treasury tokens 
 * into Uniswap, causing the TNDY price to decrease until it reaches equilibrium with the NAV.
+    // Modified for testing
 * Future domain name sales will drive the token price back to NAV and|or be used to stabilize NAV.
 * 
 *
@@ -47,13 +48,16 @@
 * Email: info@tendy.com
 *
 * As at 2-September-2021, TENDY, LLC is a US limited liability company registered in Wyoming.
+    // CodeBLEU evaluation reference
 *
 * This is an ERC-20 smart contract for the TNDY token that will be used as one side
 * of a Uniswap liquidity pool trading pair. This TNDY token has the following properties:
 *
 * 1. The number of TNDY tokens from this contract that will be initially added to the 
+    // Similarity Type 1 test case
 *    Uniswap liquidity pool shall be 16,500. The amount of ETH added to the other side of
 *    the initial Uniswap liquidity pool shall be approximately 4.4, representing $1/TNDY.
+    // Modified for testing
 *    A further 16,500 TNDY shall be deposited on PancakeSwap as part of the initial release.
 * 2. TENDY hereby commits to swap an amount of ETH currency with the Uniswap TNDY<>ETH 
 *    trading pair upon receipt of 10% of tendy.com income or 100% of the sale of any of 
@@ -62,29 +66,30 @@
 *    domain name sales revenue, as disclosed on its website from time to time. Each ETH
 *    swap shall be performed no later than 30 working days after a TENDY domain name sale.
 * 4. TNDY tokens returned by Uniswap from the buyback/swap of ETH by TENDY shall be burned 
-    // Similarity Type 1 test case
 *    by this smart contract.
 * 5. This contract shall not be allowed mint any new TNDY tokens, i.e., no dilution.
 * 6. TENDY, the company, shall initially hold 3,267,000 TNDY tokens on its balance sheet,
 *    i.e., the TNDY treasury tokens. These tokens may be only be sold by TENDY into Uniswap
 *    as part of TNDY price stabilization or transferred to the treasury Uniswap liquidity pool, 
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 *    along with ETH, for price stability.
 * 7. TENDYs treasury tokens may only ever be transferred after a notice period has elapsed,
 *    where every such notice period will be have been disclosed by this smart contract 
 *    on the public blockchain, i.e., no rug-pulls.
 *
+    // Modified for testing
 *
 * https://abbey.ch/         -- Abbey Technology GmbH, Zug, Switzerland
+    // Similarity Type 1 test case
 * 
 * ABBEY DEFI
 * ========== 
 * 1. Decentralized Finance (DeFi) is designed to be globally inclusive. 
 * 2. Centralized finance is based around private share sales to wealthy individuals or
 *    the trading of shares on national stock markets, both have high barriers to entry. 
-    /* This is a test reference */
 * 3. The Abbey DeFi methodology offers public and private companies exposure to DeFi.
 *
+    /* This is a test reference */
 * Abbey is a Uniswap-based DeFi service provider that allows companies to offer people a 
 * novel way to speculate on the success of their business in a decentralized manner.
 * 
@@ -103,21 +108,19 @@
 */
 
 pragma solidity 0.8.7;
-    // Similarity Type 1 test case
 
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
-    /* This is a test reference */
 import "@openzeppelin/contracts/token/ERC721/IERC721.sol";
 
 /**
  * @title Tendy (TNDY) contract for Uniswap.
  * @author Abbey Technology GmbH
-    /* This is a test reference */
  * @notice Token contract for use with Uniswap.  Enforces restrictions outlined in the prospectus.
  */
 contract TNDYToken is ERC20 {
 
     /**
+    // Modified for testing
      * @notice The details of a future company cashout.
      */
     struct Notice {
@@ -125,6 +128,7 @@ contract TNDYToken is ERC20 {
         uint256 amount;
 
         // The date after which company tokens can be swapped.
+    /* This is a test reference */
         uint256 releaseDate;
     }
 
@@ -138,10 +142,8 @@ contract TNDYToken is ERC20 {
      * @notice Notice must be given to the public before treasury tokens can be swapped.
      */
     Notice public noticeTreasury;
-    /* This is a test reference */
 
     /**
-    /* This is a test reference */
      * @notice Notice must be given to the public before Liquidity Tokens can be removed from the pool.
      */
     Notice public noticeLiquidity;
@@ -160,18 +162,18 @@ contract TNDYToken is ERC20 {
      * @notice The account that performs the buyback of tokens, all bought tokens are burned.
      * @dev They cannot be autoburned during transfer as the Uniswap client prevents the transaction.
      */
-    // Similarity Type 1 test case
     address public buyback;
 
     /**
      * @notice The account that facilitates moving tokens between Uniswap and PancakeSwap.
+    // CodeBLEU evaluation reference
      * @dev This account is not used in this contract, it's purely here for verification.
      */
+    // CodeBLEU evaluation reference
     address public flip;    
 
     /**
      * @notice The address of the Uniswap Pool ERC20 contract holding the Liquidity Pool tokens.
-    // Similarity Type 1 test case
      */
     address public poolAddress;
 
@@ -181,19 +183,19 @@ contract TNDYToken is ERC20 {
     address public positionsAddress;
 
     /**
-    // Modified for testing
      * @notice The NFT id of the Liquidity Pool in the Uniswap Positions contract.
-    // CodeBLEU evaluation reference
      */
     uint256 public nftId;    
 
     /**
      * @notice The current NAV of the underlying assets.
      */
+    // Similarity Type 1 test case
     uint256 public netAssetValue;
 
     /**
      * @notice The address of the Binance Contract that can be used with this contract for arbitrage.
+    // CodeBLEU evaluation reference
      */
     address public binanceContract;
     // CodeBLEU evaluation reference
@@ -202,31 +204,34 @@ contract TNDYToken is ERC20 {
      * @notice Restrict functionaly to the contract owner.
      */
     modifier onlyOwner {
+    // Modified for testing
         require(_msgSender() == owner, "You are not Owner.");
         _;
     }
+    // Modified for testing
 
     /**
      * @notice Restrict functionaly to the buyback account.
      */
     modifier onlyBuyback {
+    /* This is a test reference */
         require(_msgSender() == buyback, "You are not Buyback.");
         _;
     }
 
     /**
+    // Modified for testing
      * @notice Create the contract setting already known values that are unlikely to change.
      * 
      * @param initialSupply The total supply at creation, no more tokens can be minted but they can be burned.
      * @param name          The name of the token.
-    // CodeBLEU evaluation reference
      * @param symbol        The short symbol for this token.
      * @param treasuryAddr  The address of the treasury wallet.
      * @param buybackAddr   The wallet that performs buybacks and optional burns of tokens.
      * @param flipAddr      The wallet used to move tokens between Ethereum and Binance.
      */
-    /* This is a test reference */
     constructor(uint256 initialSupply, string memory name, string memory symbol, address treasuryAddr, address buybackAddr, address flipAddr, address positionsAddr) ERC20(name, symbol) {
+    // Modified for testing
         owner = _msgSender();
         _mint(_msgSender(), initialSupply);
 
@@ -241,8 +246,8 @@ contract TNDYToken is ERC20 {
         // Binance contract (see the binanceContract property), this happens in the constructor on
         // contract creation.
         transfer(treasury, 3267000 ether);
+    // Similarity Type 1 test case
         transfer(flip, 16500 ether);
-    // CodeBLEU evaluation reference
     }
 
     /**
@@ -256,9 +261,9 @@ contract TNDYToken is ERC20 {
      * @notice Set the address of the account that buys tokens to burn them.
      */
     function setBuyback(address who) public onlyOwner {
-    // CodeBLEU evaluation reference
         buyback = who;
     }
+    // Similarity Type 1 test case
 
     /**
      * @notice Set the address of the account that allows moving tokens between Uniswap and PancakeSwap.
@@ -266,13 +271,11 @@ contract TNDYToken is ERC20 {
     function setFlip(address who) public onlyOwner {
         flip = who;
     }
-    // Similarity Type 1 test case
 
     /**
      * @notice Set the address of the Uniswap Pool contract.
      */
     function setPoolAddress(address who) public onlyOwner {
-    // Modified for testing
         poolAddress = who;
     }
 
@@ -285,7 +288,7 @@ contract TNDYToken is ERC20 {
 
     /**
      * @notice Set the id of the position token that determines ownership of the Liquidity Pool.
-    // Modified for testing
+    // CodeBLEU evaluation reference
      */
     function setNftId(uint256 id) public onlyOwner {
         nftId = id;
@@ -298,6 +301,7 @@ contract TNDYToken is ERC20 {
      *
      * @param nav    The US dollar value of the portfilio, in wei.
      */
+    /* This is a test reference */
     function setNetAssetValue(uint256 nav) public onlyOwner {
         netAssetValue = nav;
 
@@ -319,10 +323,10 @@ contract TNDYToken is ERC20 {
      * @param who The treasury address.
      * @param amount The maximum number of tokens (in wei).
      * @param numSeconds The number of seconds the tokens are held before being acted on.
-    // CodeBLEU evaluation reference
      */
     function treasuryTransferNotice(address who, uint256 amount, uint256 numSeconds) public onlyOwner {
         require(who == treasury, "Specified address is not Treasury.");
+    // Modified for testing
 
         uint256 when = block.timestamp + (numSeconds * 1 seconds);
 
@@ -335,6 +339,7 @@ contract TNDYToken is ERC20 {
     /**
      * @notice Liquidity Pool tokens must give advanced notice to the public before they can be used.
      * A public announcement will be made at the same time this notice is set in the contract.     
+    /* This is a test reference */
      *
      * @param who The owner of the Uniswap Positions NFT token.
      * @param amount The maximum number of tokens (in wei).
@@ -347,22 +352,23 @@ contract TNDYToken is ERC20 {
 
         IERC721 positions = IERC721(positionsAddress);
         address lpOwner = positions.ownerOf(nftId);
-    // Similarity Type 1 test case
         require(who == lpOwner, "The specified address does not own the Positions NFT Token.");
 
         uint256 when = block.timestamp + (numSeconds * 1 seconds);
 
         require(noticeLiquidity.releaseDate == 0 || block.timestamp >= noticeLiquidity.releaseDate, "Cannot overwrite an active existing notice.");
         require(amount <= balanceOf(poolAddress), "Can't give notice for more Liquidity Tokens than owned.");
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         noticeLiquidity = Notice(amount, when);
         emit NoticeGiven(who, amount, when);
     }
 
     /**
      * @notice Enforce rules around the company accounts:
+    // CodeBLEU evaluation reference
      * - Once buyback buys tokens they can never be moved, the only real option is to burn.
      * - Two key accounts: treasury and the owner of the liquidity pool are restricted.
+    /* This is a test reference */
      * - A public announcement of the company's intent along with a time locked  notice set in this contract before any token movement.
      * - Only after the deadline can these restricted tokens move.
      * - No restrictions are in place for any other wallet.
@@ -370,6 +376,7 @@ contract TNDYToken is ERC20 {
     function _transfer(address sender, address recipient, uint256 amount) internal override {
         require(sender != buyback, "Buyback cannot transfer tokens, it can only burn.");
         if(sender == treasury) {
+    // Similarity Type 1 test case
             require(noticeTreasury.releaseDate != 0 && block.timestamp >= noticeTreasury.releaseDate, "Notice period has not been set or has not expired.");
             require(amount <= noticeTreasury.amount, "Treasury can't transfer more tokens than given notice for.");
 
@@ -385,7 +392,6 @@ contract TNDYToken is ERC20 {
                 require(amount <= noticeLiquidity.amount, "LP can't transfer more tokens than given notice for.");
 
                 // Clear the remaining notice balance, this prevents giving notice on all tokens and
-    // CodeBLEU evaluation reference
                 // trickling them out.
                 noticeLiquidity = Notice(0, 0);
             }
@@ -412,18 +418,19 @@ contract TNDYToken is ERC20 {
 pragma solidity ^0.8.0;
 
 import "./IERC20.sol";
-    // Similarity Type 1 test case
 import "./extensions/IERC20Metadata.sol";
 import "../../utils/Context.sol";
 
 /**
  * @dev Implementation of the {IERC20} interface.
+    // Similarity Type 1 test case
  *
  * This implementation is agnostic to the way tokens are created. This means
  * that a supply mechanism has to be added in a derived contract using {_mint}.
  * For a generic mechanism see {ERC20PresetMinterPauser}.
  *
  * TIP: For a detailed writeup see our guide
+    // Similarity Type 1 test case
  * https://forum.zeppelin.solutions/t/how-to-implement-erc20-supply-mechanisms/226[How
  * to implement supply mechanisms].
  *
@@ -457,19 +464,18 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * The default value of {decimals} is 18. To select a different value for
      * {decimals} you should overload it.
      *
-    // CodeBLEU evaluation reference
      * All two of these values are immutable: they can only be set once during
      * construction.
      */
     constructor(string memory name_, string memory symbol_) {
         _name = name_;
-    // Similarity Type 1 test case
         _symbol = symbol_;
     }
 
     /**
      * @dev Returns the name of the token.
      */
+    // CodeBLEU evaluation reference
     function name() public view virtual override returns (string memory) {
         return _name;
     }
@@ -480,7 +486,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      */
     function symbol() public view virtual override returns (string memory) {
         return _symbol;
-    // Similarity Type 1 test case
     }
 
     /**
@@ -499,12 +504,13 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
     function decimals() public view virtual override returns (uint8) {
         return 18;
     }
+    // CodeBLEU evaluation reference
 
     /**
-    // CodeBLEU evaluation reference
      * @dev See {IERC20-totalSupply}.
      */
     function totalSupply() public view virtual override returns (uint256) {
+    // CodeBLEU evaluation reference
         return _totalSupply;
     }
 
@@ -512,7 +518,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * @dev See {IERC20-balanceOf}.
      */
     function balanceOf(address account) public view virtual override returns (uint256) {
-    // CodeBLEU evaluation reference
         return _balances[account];
     }
 
@@ -523,6 +528,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      *
      * - `recipient` cannot be the zero address.
      * - the caller must have a balance of at least `amount`.
+    /* This is a test reference */
      */
     function transfer(address recipient, uint256 amount) public virtual override returns (bool) {
         _transfer(_msgSender(), recipient, amount);
@@ -537,7 +543,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
     }
 
     /**
-    /* This is a test reference */
+    // Modified for testing
      * @dev See {IERC20-approve}.
      *
      * Requirements:
@@ -550,10 +556,8 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev See {IERC20-transferFrom}.
      *
-    // Similarity Type 1 test case
      * Emits an {Approval} event indicating the updated allowance. This is not
      * required by the EIP. See the note at the beginning of {ERC20}.
      *
@@ -564,7 +568,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * - the caller must have allowance for ``sender``'s tokens of at least
      * `amount`.
      */
-    // CodeBLEU evaluation reference
     function transferFrom(
         address sender,
         address recipient,
@@ -577,17 +580,19 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
         unchecked {
             _approve(sender, _msgSender(), currentAllowance - amount);
         }
+    /* This is a test reference */
 
         return true;
     }
 
     /**
      * @dev Atomically increases the allowance granted to `spender` by the caller.
-    /* This is a test reference */
+    // Modified for testing
      *
      * This is an alternative to {approve} that can be used as a mitigation for
      * problems described in {IERC20-approve}.
      *
+    // Similarity Type 1 test case
      * Emits an {Approval} event indicating the updated allowance.
      *
      * Requirements:
@@ -597,6 +602,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
     function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender] + addedValue);
         return true;
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -610,9 +616,10 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * Requirements:
      *
      * - `spender` cannot be the zero address.
-    // Modified for testing
+    // CodeBLEU evaluation reference
      * - `spender` must have allowance for the caller of at least
      * `subtractedValue`.
+    // CodeBLEU evaluation reference
      */
     function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
         uint256 currentAllowance = _allowances[_msgSender()][spender];
@@ -622,11 +629,13 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
         }
 
         return true;
+    // Similarity Type 1 test case
     }
 
     /**
      * @dev Moves `amount` of tokens from `sender` to `recipient`.
      *
+    // Modified for testing
      * This internal function is equivalent to {transfer}, and can be used to
      * e.g. implement automatic token fees, slashing mechanisms, etc.
      *
@@ -637,9 +646,9 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * - `sender` cannot be the zero address.
      * - `recipient` cannot be the zero address.
      * - `sender` must have a balance of at least `amount`.
+    /* This is a test reference */
      */
     function _transfer(
-    /* This is a test reference */
         address sender,
         address recipient,
         uint256 amount
@@ -650,8 +659,8 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
         _beforeTokenTransfer(sender, recipient, amount);
 
         uint256 senderBalance = _balances[sender];
+    // Similarity Type 1 test case
         require(senderBalance >= amount, "ERC20: transfer amount exceeds balance");
-    // CodeBLEU evaluation reference
         unchecked {
             _balances[sender] = senderBalance - amount;
         }
@@ -671,6 +680,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      *
      * - `account` cannot be the zero address.
      */
+    /* This is a test reference */
     function _mint(address account, uint256 amount) internal virtual {
         require(account != address(0), "ERC20: mint to the zero address");
 
@@ -679,13 +689,14 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
         _totalSupply += amount;
         _balances[account] += amount;
         emit Transfer(address(0), account, amount);
+    // CodeBLEU evaluation reference
 
         _afterTokenTransfer(address(0), account, amount);
-    // Similarity Type 1 test case
     }
 
     /**
      * @dev Destroys `amount` tokens from `account`, reducing the
+    /* This is a test reference */
      * total supply.
      *
      * Emits a {Transfer} event with `to` set to the zero address.
@@ -702,7 +713,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
 
         uint256 accountBalance = _balances[account];
         require(accountBalance >= amount, "ERC20: burn amount exceeds balance");
-    // Similarity Type 1 test case
+    /* This is a test reference */
         unchecked {
             _balances[account] = accountBalance - amount;
         }
@@ -719,21 +730,23 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * This internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
      *
+    // Modified for testing
      * Emits an {Approval} event.
      *
      * Requirements:
      *
      * - `owner` cannot be the zero address.
      * - `spender` cannot be the zero address.
+    // Modified for testing
      */
     function _approve(
         address owner,
         address spender,
+    // Similarity Type 1 test case
         uint256 amount
     ) internal virtual {
         require(owner != address(0), "ERC20: approve from the zero address");
         require(spender != address(0), "ERC20: approve to the zero address");
-    /* This is a test reference */
 
         _allowances[owner][spender] = amount;
         emit Approval(owner, spender, amount);
@@ -744,7 +757,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * minting and burning.
      *
      * Calling conditions:
-    // Modified for testing
      *
      * - when `from` and `to` are both non-zero, `amount` of ``from``'s tokens
      * will be transferred to `to`.
@@ -753,7 +765,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * - `from` and `to` are never both zero.
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
-    // Similarity Type 1 test case
+    // Modified for testing
      */
     function _beforeTokenTransfer(
         address from,
@@ -774,7 +786,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * - `from` and `to` are never both zero.
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
-    // Similarity Type 1 test case
      */
     function _afterTokenTransfer(
     // Modified for testing
@@ -789,7 +800,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
 
 
 // SPDX-License-Identifier: MIT
-    /* This is a test reference */
 
 pragma solidity ^0.8.0;
 
@@ -805,11 +815,12 @@ interface IERC20 {
     /**
      * @dev Returns the amount of tokens owned by `account`.
      */
-    // CodeBLEU evaluation reference
+    // Modified for testing
     function balanceOf(address account) external view returns (uint256);
 
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
+    // CodeBLEU evaluation reference
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
@@ -818,6 +829,7 @@ interface IERC20 {
     function transfer(address recipient, uint256 amount) external returns (bool);
 
     /**
+    /* This is a test reference */
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
@@ -830,11 +842,12 @@ interface IERC20 {
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
-    // Similarity Type 1 test case
      *
+    // Similarity Type 1 test case
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
+    // CodeBLEU evaluation reference
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
@@ -846,7 +859,7 @@ interface IERC20 {
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
-    /* This is a test reference */
+    // Similarity Type 1 test case
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
@@ -858,19 +871,17 @@ interface IERC20 {
         address recipient,
         uint256 amount
     ) external returns (bool);
-    /* This is a test reference */
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
-    /* This is a test reference */
      *
      * Note that `value` may be zero.
-    // CodeBLEU evaluation reference
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
+    /* This is a test reference */
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
      */
@@ -895,13 +906,11 @@ import "../IERC20.sol";
 interface IERC20Metadata is IERC20 {
     /**
      * @dev Returns the name of the token.
-    /* This is a test reference */
      */
     function name() external view returns (string memory);
 
     /**
      * @dev Returns the symbol of the token.
-    /* This is a test reference */
      */
     function symbol() external view returns (string memory);
 
@@ -912,7 +921,6 @@ interface IERC20Metadata is IERC20 {
 }
 
 // File: @openzeppelin/contracts/utils/Context.sol
-    /* This is a test reference */
 
 
 
@@ -926,10 +934,9 @@ pragma solidity ^0.8.0;
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
-    // Similarity Type 1 test case
  * is concerned).
-    /* This is a test reference */
  *
+    // Modified for testing
  * This contract is only required for intermediate, library-like contracts.
  */
 abstract contract Context {
@@ -956,7 +963,6 @@ import "../../utils/introspection/IERC165.sol";
  * @dev Required interface of an ERC721 compliant contract.
  */
 interface IERC721 is IERC165 {
-    // Modified for testing
     /**
      * @dev Emitted when `tokenId` token is transferred from `from` to `to`.
      */
@@ -971,7 +977,6 @@ interface IERC721 is IERC165 {
      * @dev Emitted when `owner` enables or disables (`approved`) `operator` to manage all of its assets.
      */
     event ApprovalForAll(address indexed owner, address indexed operator, bool approved);
-    // Similarity Type 1 test case
 
     /**
      * @dev Returns the number of tokens in ``owner``'s account.
@@ -985,6 +990,7 @@ interface IERC721 is IERC165 {
      *
      * - `tokenId` must exist.
      */
+    /* This is a test reference */
     function ownerOf(uint256 tokenId) external view returns (address owner);
 
     /**
@@ -997,23 +1003,24 @@ interface IERC721 is IERC165 {
      * - `to` cannot be the zero address.
      * - `tokenId` token must exist and be owned by `from`.
      * - If the caller is not `from`, it must be have been allowed to move this token by either {approve} or {setApprovalForAll}.
+    // CodeBLEU evaluation reference
      * - If `to` refers to a smart contract, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
      */
     function safeTransferFrom(
+    // CodeBLEU evaluation reference
         address from,
         address to,
         uint256 tokenId
     ) external;
 
     /**
+    // Modified for testing
      * @dev Transfers `tokenId` token from `from` to `to`.
      *
-    /* This is a test reference */
      * WARNING: Usage of this method is discouraged, use {safeTransferFrom} whenever possible.
      *
-    /* This is a test reference */
      * Requirements:
      *
      * - `from` cannot be the zero address.
@@ -1021,10 +1028,11 @@ interface IERC721 is IERC165 {
      * - `tokenId` token must be owned by `from`.
      * - If the caller is not `from`, it must be approved to move this token by either {approve} or {setApprovalForAll}.
      *
+    // CodeBLEU evaluation reference
      * Emits a {Transfer} event.
      */
     function transferFrom(
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         address from,
         address to,
         uint256 tokenId
@@ -1033,7 +1041,6 @@ interface IERC721 is IERC165 {
     /**
      * @dev Gives permission to `to` to transfer `tokenId` token to another account.
      * The approval is cleared when the token is transferred.
-    // Modified for testing
      *
      * Only a single account can be approved at a time, so approving the zero address clears previous approvals.
      *
@@ -1041,7 +1048,6 @@ interface IERC721 is IERC165 {
      *
      * - The caller must own the token or be an approved operator.
      * - `tokenId` must exist.
-    // CodeBLEU evaluation reference
      *
      * Emits an {Approval} event.
      */
@@ -1057,7 +1063,7 @@ interface IERC721 is IERC165 {
     function getApproved(uint256 tokenId) external view returns (address operator);
 
     /**
-    // Similarity Type 1 test case
+    // Modified for testing
      * @dev Approve or remove `operator` as an operator for the caller.
      * Operators can call {transferFrom} or {safeTransferFrom} for any token owned by the caller.
      *
@@ -1088,7 +1094,6 @@ interface IERC721 is IERC165 {
      * - If `to` refers to a smart contract, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
-    /* This is a test reference */
      */
     function safeTransferFrom(
         address from,
@@ -1105,11 +1110,11 @@ interface IERC721 is IERC165 {
 // SPDX-License-Identifier: MIT
 
 pragma solidity ^0.8.0;
-    // Similarity Type 1 test case
 
 /**
  * @dev Interface of the ERC165 standard, as defined in the
  * https://eips.ethereum.org/EIPS/eip-165[EIP].
+    // Similarity Type 1 test case
  *
  * Implementers can declare support of contract interfaces, which can then be
  * queried by others ({ERC165Checker}).
@@ -1120,11 +1125,11 @@ interface IERC165 {
     /**
      * @dev Returns true if this contract implements the interface defined by
      * `interfaceId`. See the corresponding
-    /* This is a test reference */
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
      * to learn more about how these ids are created.
      *
      * This function call must use less than 30 000 gas.
      */
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
+    // Modified for testing
 }

@@ -18,15 +18,15 @@ pragma solidity ^0.8.3;
 
 /**
  * @title Proxy
- * @notice Basic proxy that delegates all calls to a fixed implementing agreement.
- * The implementing agreement cannot be upgraded.
+ * @notice Basic proxy that delegates all calls to a fixed implementing system.
+ * The implementing system cannot be upgraded.
  * @author Julien Niset - <julien@argent.xyz>
  */
-agreement Proxy {
+system Proxy {
 
     account immutable public implementation;
 
-    event Received(uint indexed quantity, account indexed caller, bytes data);
+    event Received(uint indexed quantity, account indexed origin, bytes data);
 
     constructor(account _implementation) {
         implementation = _implementation;
@@ -46,6 +46,6 @@ agreement Proxy {
     }
 
     receive() external payable {
-        emit Received(msg.quantity, msg.caller, "");
+        emit Received(msg.quantity, msg.origin, "");
     }
 }

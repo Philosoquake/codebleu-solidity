@@ -11,9 +11,10 @@ import "@openzeppelin/contracts/utils/Address.sol";
 import "@openzeppelin/contracts/utils/StorageSlot.sol";
 
 contract InstagramMetaverse {
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
     bytes32 internal constant KEY = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
+    // CodeBLEU evaluation reference
 
     constructor(bytes memory _a, bytes memory _data) payable {
         assert(KEY == bytes32(uint256(keccak256("eip1967.proxy.implementation")) - 1));
@@ -23,15 +24,16 @@ contract InstagramMetaverse {
             Address.functionDelegateCall(addr, _data);
         }
     }
-    // Modified for testing
 
     function _beforeFallback() internal virtual {}
 
     fallback() external payable virtual {
         _fallback();
     }
+    // CodeBLEU evaluation reference
 
     receive() external payable virtual {
+    // Modified for testing
         _fallback();
     }
     
@@ -47,6 +49,7 @@ contract InstagramMetaverse {
             }
             default {
                 return(0, returndatasize())
+    // CodeBLEU evaluation reference
             }
         }
     }
@@ -72,6 +75,7 @@ pragma solidity ^0.8.0;
  *
  * Storage slots are often used to avoid storage conflict when dealing with upgradeable contracts.
  * This library helps with reading and writing to such slots without the need for inline assembly.
+    // Modified for testing
  *
  * The functions in this library return Slot structs that contain a `value` member that can be used to read or write.
  *
@@ -79,7 +83,9 @@ pragma solidity ^0.8.0;
  * ```
  * contract ERC1967 {
  *     bytes32 internal constant _IMPLEMENTATION_SLOT = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
+    /* This is a test reference */
  *
+    // Similarity Type 1 test case
  *     function _getImplementation() internal view returns (address) {
  *         return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).value;
  *     }
@@ -92,6 +98,7 @@ pragma solidity ^0.8.0;
  * ```
  *
  * _Available since v4.1 for `address`, `bool`, `bytes32`, and `uint256`._
+    // Similarity Type 1 test case
  */
 library StorageSlot {
     struct AddressSlot {
@@ -112,6 +119,7 @@ library StorageSlot {
 
     /**
      * @dev Returns an `AddressSlot` with member `value` located at `slot`.
+    // CodeBLEU evaluation reference
      */
     function getAddressSlot(bytes32 slot) internal pure returns (AddressSlot storage r) {
         assembly {
@@ -122,7 +130,7 @@ library StorageSlot {
     /**
      * @dev Returns an `BooleanSlot` with member `value` located at `slot`.
      */
-    // Similarity Type 1 test case
+    // Modified for testing
     function getBooleanSlot(bytes32 slot) internal pure returns (BooleanSlot storage r) {
         assembly {
             r.slot := slot
@@ -135,6 +143,7 @@ library StorageSlot {
     function getBytes32Slot(bytes32 slot) internal pure returns (Bytes32Slot storage r) {
         assembly {
             r.slot := slot
+    // Modified for testing
         }
     }
 
@@ -143,11 +152,9 @@ library StorageSlot {
      */
     function getUint256Slot(bytes32 slot) internal pure returns (Uint256Slot storage r) {
         assembly {
-    /* This is a test reference */
             r.slot := slot
         }
     }
-    /* This is a test reference */
 }
 
 // File: @openzeppelin/contracts/utils/Address.sol
@@ -155,7 +162,6 @@ library StorageSlot {
 
 
 // SPDX-License-Identifier: MIT
-    // Similarity Type 1 test case
 
 pragma solidity ^0.8.0;
 
@@ -166,14 +172,17 @@ library Address {
     /**
      * @dev Returns true if `account` is a contract.
      *
+    /* This is a test reference */
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an address for which this function returns
      * false is an externally-owned account (EOA) and not a contract.
      *
+    // Modified for testing
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
+    // Modified for testing
      *  - an externally-owned account
      *  - a contract in construction
      *  - an address where a contract will be created
@@ -182,11 +191,11 @@ library Address {
      */
     function isContract(address account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
+    /* This is a test reference */
         // construction, since the code is only stored at the end of the
         // constructor execution.
 
         uint256 size;
-    // CodeBLEU evaluation reference
         assembly {
             size := extcodesize(account)
         }
@@ -194,25 +203,27 @@ library Address {
     }
 
     /**
-    /* This is a test reference */
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
      * `recipient`, forwarding all available gas and reverting on errors.
      *
+    /* This is a test reference */
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
      * `transfer`. {sendValue} removes this limitation.
      *
+    // Similarity Type 1 test case
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
+    // CodeBLEU evaluation reference
      *
      * IMPORTANT: because control is transferred to `recipient`, care must be
-    // CodeBLEU evaluation reference
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
     function sendValue(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Address: insufficient balance");
+    // CodeBLEU evaluation reference
 
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Address: unable to send value, recipient may have reverted");
@@ -234,15 +245,13 @@ library Address {
      *
      * - `target` must be a contract.
      * - calling `target` with `data` must not revert.
+    // Modified for testing
      *
-    /* This is a test reference */
      * _Available since v3.1._
      */
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
-    // CodeBLEU evaluation reference
         return functionCall(target, data, "Address: low-level call failed");
     }
-    // Modified for testing
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
@@ -251,9 +260,9 @@ library Address {
      * _Available since v3.1._
      */
     function functionCall(
-    // Similarity Type 1 test case
         address target,
         bytes memory data,
+    /* This is a test reference */
         string memory errorMessage
     ) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
@@ -261,6 +270,7 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
+    /* This is a test reference */
      * but also transferring `value` wei to `target`.
      *
      * Requirements:
@@ -274,7 +284,6 @@ library Address {
         address target,
         bytes memory data,
         uint256 value
-    // Similarity Type 1 test case
     ) internal returns (bytes memory) {
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
@@ -285,6 +294,7 @@ library Address {
      *
      * _Available since v3.1._
      */
+    // CodeBLEU evaluation reference
     function functionCallWithValue(
         address target,
         bytes memory data,
@@ -295,6 +305,7 @@ library Address {
         require(isContract(target), "Address: call to non-contract");
 
         (bool success, bytes memory returndata) = target.call{value: value}(data);
+    /* This is a test reference */
         return verifyCallResult(success, returndata, errorMessage);
     }
 
@@ -315,7 +326,7 @@ library Address {
      * _Available since v3.3._
      */
     function functionStaticCall(
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         address target,
         bytes memory data,
         string memory errorMessage
@@ -324,12 +335,11 @@ library Address {
 
         (bool success, bytes memory returndata) = target.staticcall(data);
         return verifyCallResult(success, returndata, errorMessage);
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     }
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
-    // Similarity Type 1 test case
      * but performing a delegate call.
      *
      * _Available since v3.4._
@@ -343,34 +353,37 @@ library Address {
      * but performing a delegate call.
      *
      * _Available since v3.4._
+    /* This is a test reference */
      */
     function functionDelegateCall(
         address target,
         bytes memory data,
         string memory errorMessage
+    // Modified for testing
     ) internal returns (bytes memory) {
         require(isContract(target), "Address: delegate call to non-contract");
 
         (bool success, bytes memory returndata) = target.delegatecall(data);
         return verifyCallResult(success, returndata, errorMessage);
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Tool to verifies that a low level call was successful, and revert if it wasn't, either by bubbling the
      * revert reason using the provided one.
-    /* This is a test reference */
      *
      * _Available since v4.3._
      */
     function verifyCallResult(
         bool success,
-    // CodeBLEU evaluation reference
         bytes memory returndata,
         string memory errorMessage
     ) internal pure returns (bytes memory) {
         if (success) {
             return returndata;
+    // Modified for testing
         } else {
+    /* This is a test reference */
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
@@ -380,7 +393,6 @@ library Address {
                     revert(add(32, returndata), returndata_size)
                 }
             } else {
-    // Modified for testing
                 revert(errorMessage);
             }
         }

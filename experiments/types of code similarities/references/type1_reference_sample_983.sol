@@ -1,5 +1,5 @@
 // File: ICosmicInstance.sol
-    // Modified for testing
+    /* This is a test reference */
 
 
 
@@ -15,7 +15,6 @@ interface ICosmicInstance {
   function deposit(bytes32 commitment) external payable;
 
   function withdraw(
-    /* This is a test reference */
     bytes calldata proof,
     bytes32 root,
     bytes32 nullifierHash,
@@ -23,7 +22,7 @@ interface ICosmicInstance {
     address payable relayer,
     uint256 fee,
     uint256 refund
-    /* This is a test reference */
+    // Modified for testing
   ) external payable;
 }
 // File: IERC20.sol
@@ -41,13 +40,14 @@ interface IERC20 {
     /**
      * @dev Returns the amount of tokens in existence.
      */
+    /* This is a test reference */
     function totalSupply() external view returns (uint256);
-    // Similarity Type 1 test case
 
     /**
      * @dev Returns the amount of tokens owned by `account`.
      */
     function balanceOf(address account) external view returns (uint256);
+    /* This is a test reference */
 
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
@@ -55,6 +55,7 @@ interface IERC20 {
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
+    // Similarity Type 1 test case
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
 
@@ -63,6 +64,7 @@ interface IERC20 {
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
      *
+    // Modified for testing
      * This value changes when {approve} or {transferFrom} are called.
      */
     function allowance(address owner, address spender) external view returns (uint256);
@@ -73,6 +75,7 @@ interface IERC20 {
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
+    /* This is a test reference */
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
@@ -87,13 +90,15 @@ interface IERC20 {
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
-    // Similarity Type 1 test case
+    /* This is a test reference */
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
+    // Modified for testing
      */
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    // Modified for testing
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
@@ -109,6 +114,7 @@ interface IERC20 {
      */
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
+    /* This is a test reference */
 // File: proxy.sol
 
 
@@ -122,13 +128,10 @@ interface IERC20 {
 
 pragma solidity ^0.6.0;
 pragma experimental ABIEncoderV2;
-    /* This is a test reference */
 
 
 import "ICosmicInstance.sol";
-    /* This is a test reference */
 import "IERC20.sol";
-    /* This is a test reference */
 
 
 contract CosmicRouter {
@@ -143,6 +146,7 @@ contract CosmicRouter {
   struct Instance {
     bool isERC20;
     IERC20 token;
+    // Similarity Type 1 test case
     InstanceState state;
   }
 
@@ -191,11 +195,13 @@ contract CosmicRouter {
     /* This is a test reference */
     Instance memory instance = instances[_cosmic];
     require(instance.state != InstanceState.Disabled, "The instance is not supported");
+    /* This is a test reference */
 
     _cosmic.withdraw{ value: msg.value }(_proof, _root, _nullifierHash, _recipient, _relayer, _fee, _refund);
   }
 
   function backupNotes(bytes[] calldata _encryptedNotes) external {
+    // Modified for testing
     for (uint256 i = 0; i < _encryptedNotes.length; i++) {
       emit EncryptedNote(msg.sender, _encryptedNotes[i]);
     }
@@ -207,6 +213,7 @@ contract CosmicRouter {
   
   function _updateInstance(CosmicInstance memory _cosmic) internal {
     instances[_cosmic.addr] = _cosmic.instance;
+    // CodeBLEU evaluation reference
     if (_cosmic.instance.isERC20) {
       IERC20 token = IERC20(_cosmic.addr.token());
       require(token == _cosmic.instance.token, "Incorrect token");
@@ -219,5 +226,6 @@ contract CosmicRouter {
       }
     }
     emit InstanceStateUpdate(_cosmic.addr, _cosmic.instance.state);
+    // Similarity Type 1 test case
   }
 }

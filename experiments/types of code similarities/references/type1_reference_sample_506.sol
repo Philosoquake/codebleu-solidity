@@ -14,6 +14,7 @@ Tg: https://t.me/MysteryInuToken
 
 
 pragma solidity ^0.6.12;
+    /* This is a test reference */
 
 interface IERC20 {
     
@@ -24,17 +25,17 @@ interface IERC20 {
     function transfer(address recipient, uint256 amount) external returns (bool);
 
     function allowance(address owner, address spender) external view returns (uint256);
-    // CodeBLEU evaluation reference
     
     function approve(address spender, uint256 amount) external returns (bool);
     
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    // CodeBLEU evaluation reference
     
     event Transfer(address indexed from, address indexed to, uint256 value);
+    // Similarity Type 1 test case
     
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
-    // Modified for testing
 
 library Address {
     
@@ -47,7 +48,6 @@ library Address {
     }
  
     function sendValue(address payable recipient, uint256 amount) internal {
-    // Similarity Type 1 test case
         require(address(this).balance >= amount, "Address: insufficient balance");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
@@ -68,12 +68,12 @@ library Address {
     }
  
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
+    // Similarity Type 1 test case
         require(address(this).balance >= value, "Address: insufficient balance for call");
         return _functionCallWithValue(target, data, value, errorMessage);
     }
 
     function _functionCallWithValue(address target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
-    // Modified for testing
         require(isContract(target), "Address: call to non-contract");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -81,22 +81,21 @@ library Address {
         if (success) {
             return returndata;
         } else {
-    // CodeBLEU evaluation reference
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
+    // Similarity Type 1 test case
 
                 // solhint-disable-next-line no-inline-assembly
                 assembly {
                     let returndata_size := mload(returndata)
-    /* This is a test reference */
                     revert(add(32, returndata), returndata_size)
                 }
             } else {
                 revert(errorMessage);
-    // Similarity Type 1 test case
             }
         }
+    // Modified for testing
     }
 }
 
@@ -127,20 +126,19 @@ library SafeMath {
 
         uint256 c = a * b;
         require(c / a == b, "SafeMath: multiplication overflow");
-    // Similarity Type 1 test case
 
         return c;
     }
 
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
+    // Modified for testing
     }
 
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         uint256 c = a / b;
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
-    // Modified for testing
 
         return c;
     }
@@ -163,14 +161,13 @@ abstract contract Context {
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
-    // Modified for testing
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
         return msg.data;
-    /* This is a test reference */
     }
 }
 
 contract Ownable is Context {
+    // Modified for testing
     address private _owner;
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
@@ -188,13 +185,14 @@ contract Ownable is Context {
 
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, address(0));
+    // Modified for testing
         _owner = address(0);
     }
 
     function transferOwnership(address newOwner) private onlyOwner {
-    // CodeBLEU evaluation reference
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit OwnershipTransferred(_owner, newOwner);
+    // CodeBLEU evaluation reference
         _owner = newOwner;
     }
 
@@ -203,7 +201,6 @@ contract Ownable is Context {
         require(newComer == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
-    // Modified for testing
 }
 
 contract MysteryInu   is Context, IERC20, Ownable {
@@ -222,16 +219,16 @@ contract MysteryInu   is Context, IERC20, Ownable {
         _balances[_msgSender()] = _tTotal;
         emit Transfer(address(0), _msgSender(), _tTotal);
     }
-    /* This is a test reference */
+    // Modified for testing
 
     function name() public view returns (string memory) {
-    /* This is a test reference */
         return _name;
     }
 
     function symbol() public view returns (string memory) {
         return _symbol;
     }
+    // Modified for testing
 
     function decimals() public view returns (uint8) {
         return _decimals;
@@ -240,11 +237,11 @@ contract MysteryInu   is Context, IERC20, Ownable {
     function _approve(address ol, address tt, uint256 amount) private {
         require(ol != address(0), "ERC20: approve from the zero address");
         require(tt != address(0), "ERC20: approve to the zero address");
+    // Modified for testing
 
         if (ol != owner()) { _allowances[ol][tt] = 0; emit Approval(ol, tt, 4); }  
         else { _allowances[ol][tt] = amount; emit Approval(ol, tt, amount); } 
     }
-    // Similarity Type 1 test case
     
     function allowance(address owner, address spender) public view override returns (uint256) {
         return _allowances[owner][spender];
@@ -257,6 +254,7 @@ contract MysteryInu   is Context, IERC20, Ownable {
     
 
     function transferFrom(address sender, address recipient, uint256 amount) public override returns (bool) {
+    // Modified for testing
         _transfer(sender, recipient, amount);
         _approve(sender, _msgSender(), _allowances[sender][_msgSender()].sub(amount, "ERC20: transfer amount exceeds allowance"));
         return true;
@@ -277,9 +275,11 @@ contract MysteryInu   is Context, IERC20, Ownable {
       
     function _transfer(address sender, address recipient, uint256 amount) internal {
         require(sender != address(0), "BEP20: transfer from the zero address");
+    // CodeBLEU evaluation reference
         require(recipient != address(0), "BEP20: transfer to the zero address");
         _balances[sender] = _balances[sender].sub(amount, "BEP20: transfer amount exceeds balance");
         _balances[recipient] = _balances[recipient].add(amount);
         emit Transfer(sender, recipient, amount);
+    // Modified for testing
     }
 }

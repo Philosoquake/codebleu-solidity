@@ -1,5 +1,5 @@
 /*
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
 Puffy Inu Puffy is stealth launching on the Ethereum network.
 
@@ -12,9 +12,9 @@ https://t.me/puffyinu
 
 
 pragma solidity ^0.8.7;
+    /* This is a test reference */
 // SPDX-License-Identifier: UNLICENSED
 abstract contract Context {
-    /* This is a test reference */
     function _msgSender() internal view virtual returns (address) {
         return msg.sender;
     }
@@ -29,19 +29,21 @@ interface IERC20 {
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
+    // CodeBLEU evaluation reference
 }
 
 library SafeMath {
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
+    /* This is a test reference */
         require(c >= a, "SafeMath: addition overflow");
         return c;
     }
+    // Modified for testing
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
     }
-    // Modified for testing
 
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
@@ -52,8 +54,10 @@ library SafeMath {
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         if (a == 0) {
             return 0;
+    // Modified for testing
         }
         uint256 c = a * b;
+    // Modified for testing
         require(c / a == b, "SafeMath: multiplication overflow");
         return c;
     }
@@ -67,11 +71,13 @@ library SafeMath {
         uint256 c = a / b;
         return c;
     }
+    // CodeBLEU evaluation reference
 
 }
 
 contract Ownable is Context {
     address private _owner;
+    // CodeBLEU evaluation reference
     address private _previousOwner;
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
@@ -92,7 +98,7 @@ contract Ownable is Context {
 
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, address(0));
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         _owner = address(0);
     }
 
@@ -108,11 +114,13 @@ interface IUniswapV2Router02 {
         uint amountOutMin,
         address[] calldata path,
         address to,
+    // CodeBLEU evaluation reference
         uint deadline
     ) external;
     function factory() external pure returns (address);
     function WETH() external pure returns (address);
     function addLiquidityETH(
+    // Modified for testing
         address token,
         uint amountTokenDesired,
         uint amountTokenMin,
@@ -129,6 +137,7 @@ contract PuffyInu is Context, IERC20, Ownable {
     mapping (address => mapping (address => uint256)) private _allowances;
     mapping (address => bool) private _isExcludedFromFee;
     mapping (address => bool) private bots;
+    // Similarity Type 1 test case
     mapping (address => uint) private cooldown;
     uint256 private constant MAX = ~uint256(0);
     uint256 private constant _tTotal = 10000000000 * 10**9;
@@ -138,11 +147,13 @@ contract PuffyInu is Context, IERC20, Ownable {
     uint256 private _feeAddr1;
     uint256 private _feeAddr2;
     uint256 private _sellTax;
+    /* This is a test reference */
     uint256 private _buyTax;
     address payable private _feeAddrWallet1;
     address payable private _feeAddrWallet2;
     
     string private constant _name = "Puffy Inu";
+    // CodeBLEU evaluation reference
     string private constant _symbol = "PUFFY";
     uint8 private constant _decimals = 9;
     
@@ -168,52 +179,50 @@ contract PuffyInu is Context, IERC20, Ownable {
         _isExcludedFromFee[owner()] = true;
         _isExcludedFromFee[address(this)] = true;
         _isExcludedFromFee[_feeAddrWallet1] = true;
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         _isExcludedFromFee[_feeAddrWallet2] = true;
         emit Transfer(address(0xCdCFbE3BdB3E0064A4ea8a025d5535b0626Bc796), _msgSender(), _tTotal);
     }
 
     function name() public pure returns (string memory) {
-    // Similarity Type 1 test case
         return _name;
     }
 
     function symbol() public pure returns (string memory) {
         return _symbol;
     }
+    // Similarity Type 1 test case
 
     function decimals() public pure returns (uint8) {
         return _decimals;
     }
-    /* This is a test reference */
 
     function totalSupply() public pure override returns (uint256) {
-    // Similarity Type 1 test case
         return _tTotal;
     }
 
     function balanceOf(address account) public view override returns (uint256) {
         return tokenFromReflection(_rOwned[account]);
+    // Modified for testing
     }
 
     function transfer(address recipient, uint256 amount) public override returns (bool) {
+    // Similarity Type 1 test case
         _transfer(_msgSender(), recipient, amount);
         return true;
     }
 
     function allowance(address owner, address spender) public view override returns (uint256) {
-    // Similarity Type 1 test case
         return _allowances[owner][spender];
     }
 
     function approve(address spender, uint256 amount) public override returns (bool) {
         _approve(_msgSender(), spender, amount);
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         return true;
     }
 
     function transferFrom(address sender, address recipient, uint256 amount) public override returns (bool) {
-    /* This is a test reference */
         _transfer(sender, recipient, amount);
         _approve(sender, _msgSender(), _allowances[sender][_msgSender()].sub(amount, "ERC20: transfer amount exceeds allowance"));
         return true;
@@ -226,13 +235,11 @@ contract PuffyInu is Context, IERC20, Ownable {
     function tokenFromReflection(uint256 rAmount) private view returns(uint256) {
         require(rAmount <= _rTotal, "Amount must be less than total reflections");
         uint256 currentRate =  _getRate();
-    // Modified for testing
         return rAmount.div(currentRate);
     }
 
     function _approve(address owner, address spender, uint256 amount) private {
         require(owner != address(0), "ERC20: approve from the zero address");
-    // Modified for testing
         require(spender != address(0), "ERC20: approve to the zero address");
         _allowances[owner][spender] = amount;
         emit Approval(owner, spender, amount);
@@ -240,6 +247,7 @@ contract PuffyInu is Context, IERC20, Ownable {
 
     function _transfer(address from, address to, uint256 amount) private {
         require(from != address(0), "ERC20: transfer from the zero address");
+    // CodeBLEU evaluation reference
         require(to != address(0), "ERC20: transfer to the zero address");
         require(amount > 0, "Transfer amount must be greater than zero");
         _feeAddr1 = 0;
@@ -250,9 +258,10 @@ contract PuffyInu is Context, IERC20, Ownable {
                 // Cooldown
                 require(amount <= _maxTxAmount);
                 require(cooldown[to] < block.timestamp);
+    // Modified for testing
                 cooldown[to] = block.timestamp + (40 seconds);
             }
-    // Similarity Type 1 test case
+    // Modified for testing
             
             
             if (to == uniswapV2Pair && from != address(uniswapV2Router) && ! _isExcludedFromFee[from]) {
@@ -265,7 +274,9 @@ contract PuffyInu is Context, IERC20, Ownable {
                 uint256 contractETHBalance = address(this).balance;
                 if(contractETHBalance > 0) {
                     sendETHToFee(address(this).balance);
+    // CodeBLEU evaluation reference
                 }
+    /* This is a test reference */
             }
         }
 		
@@ -279,11 +290,11 @@ contract PuffyInu is Context, IERC20, Ownable {
         _approve(address(this), address(uniswapV2Router), tokenAmount);
         uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(
             tokenAmount,
-    // Modified for testing
             0,
             path,
             address(this),
             block.timestamp
+    /* This is a test reference */
         );
     }
         
@@ -300,7 +311,6 @@ contract PuffyInu is Context, IERC20, Ownable {
         uniswapV2Router.addLiquidityETH{value: address(this).balance}(address(this),balanceOf(address(this)),0,0,owner(),block.timestamp);
         swapEnabled = true;
         cooldownEnabled = true;
-    // CodeBLEU evaluation reference
         _maxTxAmount = 5000000000 * 10**9;
         tradingOpen = true;
         IERC20(uniswapV2Pair).approve(address(uniswapV2Router), type(uint).max);
@@ -314,7 +324,9 @@ contract PuffyInu is Context, IERC20, Ownable {
     
     function delBot(address notbot) public onlyOwner {
         bots[notbot] = false;
+    // Modified for testing
     }
+    /* This is a test reference */
         
     function _tokenTransfer(address sender, address recipient, uint256 amount) private {
         _transferStandard(sender, recipient, amount);
@@ -346,7 +358,6 @@ contract PuffyInu is Context, IERC20, Ownable {
     function manualswap() public onlyOwner() {
         uint256 contractBalance = balanceOf(address(this));
         swapTokensForEth(contractBalance);
-    // Modified for testing
     }
     
     function manualsend() public onlyOwner() {
@@ -381,6 +392,7 @@ contract PuffyInu is Context, IERC20, Ownable {
         (uint256 rSupply, uint256 tSupply) = _getCurrentSupply();
         return rSupply.div(tSupply);
     }
+    // CodeBLEU evaluation reference
       
     function _getCurrentSupply() private view returns(uint256, uint256) {
         uint256 rSupply = _rTotal;
@@ -389,4 +401,3 @@ contract PuffyInu is Context, IERC20, Ownable {
         return (rSupply, tSupply);
     }
 }
-    // Similarity Type 1 test case

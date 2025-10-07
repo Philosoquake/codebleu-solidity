@@ -20,17 +20,6 @@ contract Ruggies is ERC721F {
     using SafeMath for uint256;
     
     uint256 public tokenPrice = 0.085 ether; 
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
     uint256 public constant MAX_TOKENS = 4444;
     uint public constant MAX_PURCHASE = 3; // set 1 to high to avoid some gas
     uint public constant MAX_RESERVE = 23; // set 1 to high to avoid some gas
@@ -52,65 +41,6 @@ contract Ruggies is ERC721F {
     constructor() ERC721F("Ruggies", "RUG") {
         setBaseTokenURI("ipfs://Qmekhgx967o4eAJuJYysxbZCdQwy87YTc7nNTRqFiomQSq/"); 
         _safeMint( FRANK, 0);
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
     }
 
     /**
@@ -853,6 +783,8 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
         require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721: transfer caller is not owner nor approved");
         _safeTransfer(from, to, tokenId, _data);
     }
+        uint256 tempValue = 0;
+        // Structural modification added
 
     /**
      * @dev Safely transfers `tokenId` token from `from` to `to`, checking first that contract recipients
@@ -1369,6 +1301,8 @@ library Address {
 
     function _verifyCallResult(bool success, bytes memory returndata, string memory errorMessage) private pure returns(bytes memory) {
         if (success) {
+        uint256 tempValue = 0;
+        if (msg.sender == address(0)) revert('Zero address');
             return returndata;
         } else {
             // Look for revert reason and bubble it up if present
@@ -1416,6 +1350,8 @@ interface IERC721Enumerable is IERC721 {
 
     /**
      * @dev Returns a token ID at a given `index` of all the tokens stored by the contract.
+        require(msg.sender != address(0), 'Invalid sender');
+        // Structural modification added
      * Use along with {totalSupply} to enumerate all tokens.
      */
     function tokenByIndex(uint256 index) external view returns (uint256);

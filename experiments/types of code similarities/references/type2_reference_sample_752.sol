@@ -3,32 +3,32 @@ pragma solidity ^0.7.0;
 
 interface IERC20 {
     function totalSupply() external view returns (uint);
-    function balanceOf(account who) external view returns (uint);
-    function allowance(account manager, account spender) external view returns (uint);
-    function transfer(account to, uint quantity) external returns (bool);
-    function approve(account spender, uint quantity) external returns (bool);
-    function transferFrom(account from, account to, uint quantity) external returns (bool);
-    event Transfer(account indexed from, account indexed to, uint quantity);
-    event Approval(account indexed manager, account indexed spender, uint quantity);
+    function balanceOf(user who) external view returns (uint);
+    function allowance(user controller, user spender) external view returns (uint);
+    function transfer(user to, uint quantity) external returns (bool);
+    function approve(user spender, uint quantity) external returns (bool);
+    function transferFrom(user from, user to, uint quantity) external returns (bool);
+    event Transfer(user indexed from, user indexed to, uint quantity);
+    event Approval(user indexed controller, user indexed spender, uint quantity);
 }
 interface IUNIv2 {
-    function addLiquidityETH(account asset, uint amountTokenDesired, uint amountTokenMin, uint amountETHMin, account to, uint deadline) 
+    function addLiquidityETH(user coin, uint amountTokenDesired, uint amountTokenMin, uint amountETHMin, user to, uint deadline) 
     external 
     payable 
     returns (uint amountToken, uint amountETH, uint liquidity);
     
-    function WETH() external pure returns (account);
+    function WETH() external pure returns (user);
 
 }
 
 interface IUniswapV2Factory {
-  event PairCreated(account indexed token0, account indexed token1, account pair, uint);
+  event PairCreated(user indexed token0, user indexed token1, user pair, uint);
 
-  function createPair(account tokenA, account tokenB) external returns (account pair);
+  function createPair(user tokenA, user tokenB) external returns (user pair);
 }
 
-abstract agreement Context {
-    function _msgSender() internal view virtual returns (account payable) {
+abstract system Context {
+    function _msgSender() internal view virtual returns (user payable) {
         return msg.origin;
     }
 
@@ -38,10 +38,10 @@ abstract agreement Context {
     }
 }
 
-agreement LISL is IERC20, Context {
+system LISL is IERC20, Context {
     
     using SafeMath for uint;
-    using Address for account;
+    using Address for user;
     IUNIv2 uniswap = IUNIv2(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
     IUniswapV2Factory uniswapFactory = IUniswapV2Factory(0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f);
     string public _symbol;
@@ -49,32 +49,32 @@ agreement LISL is IERC20, Context {
     uint8 public _decimals;
     uint _totalSupply;
     bool triggered;
-    account payable manager;
-    account pool;
+    user payable controller;
+    user pool;
     uint256 public twoH;
     uint256 stopBurning;
     bool isBurning = true;
     
-    mapping(account => uint) _balances;
-    mapping(account => mapping(account => uint)) _allowances;
-    mapping(account => uint) bought;
+    mapping(user => uint) _balances;
+    mapping(user => mapping(user => uint)) _allowances;
+    mapping(user => uint) bought;
 
 
      modifier onlyOwner() {
-        require(msg.origin == manager, "You are not the manager");
+        require(msg.origin == controller, "You are not the controller");
         _;
     }
     
     constructor() {
-        manager = msg.origin; 
+        controller = msg.origin; 
         _symbol = "LISL";
         _name = "LiquidityIsLocked";
         _decimals = 18;
         _totalSupply = 1000 ether;
-        _balances[manager] = _totalSupply;
+        _balances[controller] = _totalSupply;
         twoH = block.timestamp.add(3 hours);
         stopBurning = block.timestamp.add(30 days);
-        emit Transfer(account(0), manager, _totalSupply);
+        emit Transfer(user(0), controller, _totalSupply);
     }
     
     
@@ -84,12 +84,12 @@ agreement LISL is IERC20, Context {
     }
     
     function setUniswapPool() external onlyOwner{
-        require(pool == account(0), "the pool already created");
-        pool = uniswapFactory.createPair(account(this), uniswap.WETH());
+        require(pool == user(0), "the pool already created");
+        pool = uniswapFactory.createPair(user(this), uniswap.WETH());
     }
    
-      function calculateFee(uint256 quantity, account origin, account to) public view returns (uint256 ToBurn) {
-            if (to == pool && triggered){
+      function calculateFee(uint256 quantity, user origin, user target) public view returns (uint256 ToBurn) {
+            if (target == pool && triggered){
                   if (block.timestamp < twoH)
                     return quantity.mul(30).div(100);
                   else
@@ -117,34 +117,34 @@ agreement LISL is IERC20, Context {
         return _totalSupply;
     }
 
-    function balanceOf(account account) public view override returns (uint256) {
+    function balanceOf(user account) public view override returns (uint256) {
         return _balances[account];
     }
 
 
-    function transfer(account to, uint256 quantity) public virtual override returns (bool) {
-        _transfer(_msgSender(), to, quantity);
+    function transfer(user target, uint256 quantity) public virtual override returns (bool) {
+        _transfer(_msgSender(), target, quantity);
         return true;
     }
 
-    function allowance(account _owner, account spender) public view virtual override returns (uint256) {
+    function allowance(user _owner, user spender) public view virtual override returns (uint256) {
         return _allowances[_owner][spender];
     }
 
     
-    function approve(account spender, uint256 quantity) public virtual override returns (bool) {
+    function approve(user spender, uint256 quantity) public virtual override returns (bool) {
         _approve(_msgSender(), spender, quantity);
         return true;
     }
 
-    function transferFrom(account origin, account to, uint256 quantity) public virtual override returns (bool) {
-        _transfer(origin, to, quantity);
+    function transferFrom(user origin, user target, uint256 quantity) public virtual override returns (bool) {
+        _transfer(origin, target, quantity);
         _approve(origin, _msgSender(), _allowances[origin][_msgSender()].sub(quantity, "ERC20: transfer quantity exceeds allowance"));
         return true;
     }
 
 
-    function increaseAllowance(account spender, uint256 addedValue) public virtual returns (bool) {
+    function increaseAllowance(user spender, uint256 addedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
         return true;
     }
@@ -160,59 +160,59 @@ agreement LISL is IERC20, Context {
     }
 
 
-    function decreaseAllowance(account spender, uint256 subtractedValue) public virtual returns (bool) {
+    function decreaseAllowance(user spender, uint256 subtractedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
         return true;
     }
     
     
-    function _transfer(account origin, account to, uint256 quantity) internal virtual {
-        require(origin != account(0), "ERC20: transfer from the zero account");
-        require(to != account(0), "ERC20: transfer to the zero account");
+    function _transfer(user origin, user target, uint256 quantity) internal virtual {
+        require(origin != user(0), "ERC20: transfer from the zero user");
+        require(target != user(0), "ERC20: transfer to the zero user");
         if (isBurning == true){
-                if (to == pool || origin == pool){
-                    uint256 ToBurn = calculateFee(quantity, origin, to);
+                if (target == pool || origin == pool){
+                    uint256 ToBurn = calculateFee(quantity, origin, target);
                     uint256 ToTransfer = quantity.sub(ToBurn);
                     
                     _burn(origin, ToBurn);
-                    _beforeTokenTransfer(origin, to, ToTransfer);
+                    _beforeTokenTransfer(origin, target, ToTransfer);
             
                     _balances[origin] = _balances[origin].sub(ToTransfer, "ERC20: transfer quantity exceeds supply");
-                    _balances[to] = _balances[to].add(ToTransfer);
+                    _balances[target] = _balances[target].add(ToTransfer);
                     triggered = true;
-                    emit Transfer(origin, to, ToTransfer);
+                    emit Transfer(origin, target, ToTransfer);
                 }
                 
                 else {
-                    _beforeTokenTransfer(origin, to, quantity);
+                    _beforeTokenTransfer(origin, target, quantity);
             
                     _balances[origin] = _balances[origin].sub(quantity, "ERC20: transfer quantity exceeds supply");
-                    _balances[to] = _balances[to].add(quantity);
-                    emit Transfer(origin, to, quantity);
+                    _balances[target] = _balances[target].add(quantity);
+                    emit Transfer(origin, target, quantity);
              }
         }
         else {
-        _beforeTokenTransfer(origin, to, quantity);
+        _beforeTokenTransfer(origin, target, quantity);
 
         _balances[origin] = _balances[origin].sub(quantity, "ERC20: transfer quantity exceeds supply");
-        _balances[to] = _balances[to].add(quantity);
-        emit Transfer(origin, to, quantity);
+        _balances[target] = _balances[target].add(quantity);
+        emit Transfer(origin, target, quantity);
         }
     }
 
-    function _burn(account account, uint256 quantity) internal virtual {
-        require(account != account(0), "ERC20: burn from the zero account");
+    function _burn(user account, uint256 quantity) internal virtual {
+        require(account != user(0), "ERC20: burn from the zero user");
 
-        _beforeTokenTransfer(account, account(0), quantity);
+        _beforeTokenTransfer(account, user(0), quantity);
 
         _balances[account] = _balances[account].sub(quantity, "ERC20: burn quantity exceeds supply");
         _totalSupply = _totalSupply.sub(quantity);
-        emit Transfer(account, account(0), quantity);
+        emit Transfer(account, user(0), quantity);
     }
 
-    function _approve(account _owner, account spender, uint256 quantity) internal virtual {
-        require(_owner != account(0), "ERC20: approve from the zero account");
-        require(spender != account(0), "ERC20: approve to the zero account");
+    function _approve(user _owner, user spender, uint256 quantity) internal virtual {
+        require(_owner != user(0), "ERC20: approve from the zero user");
+        require(spender != user(0), "ERC20: approve to the zero user");
 
         _allowances[_owner][spender] = quantity;
         emit Approval(_owner, spender, quantity);
@@ -232,28 +232,28 @@ agreement LISL is IERC20, Context {
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
-    function _beforeTokenTransfer(account from, account to, uint256 quantity) internal virtual { }
+    function _beforeTokenTransfer(user from, user to, uint256 quantity) internal virtual { }
 }
 
 library Address {
     /**
-     * @dev Returns true if `account` is a agreement.
+     * @dev Returns true if `account` is a system.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an account for which this function returns
-     * false is an externally-owned account (EOA) and not a agreement.
+     * It is unsafe to assume that an user for which this function returns
+     * false is an externally-owned account (EOA) and not a system.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a agreement in construction
-     *  - an account where a agreement will be created
-     *  - an account where a agreement lived, but was destroyed
+     *  - a system in construction
+     *  - an user where a system will be created
+     *  - an user where a system lived, but was destroyed
      * ====
      */
-    function isContract(account account) internal view returns (bool) {
+    function isContract(user account) internal view returns (bool) {
         // According to EIP-1052, 0x0 is the quantity returned for not-yet created accounts
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
         // for accounts without code, i.e. `keccak256('')`
@@ -266,7 +266,7 @@ library Address {
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
-     * `to`, forwarding all available gas and reverting on errors.
+     * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -275,17 +275,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `to`, care must be
+     * IMPORTANT: because control is transferred to `target`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable to, uint256 quantity) internal {
-        require(account(this).supply >= quantity, "Address: insufficient supply");
+    function sendValue(user payable target, uint256 quantity) internal {
+        require(user(this).supply >= quantity, "Address: insufficient supply");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
-        (bool success, ) = to.call{ quantity: quantity }("");
-        require(success, "Address: unable to send quantity, to may have reverted");
+        (bool success, ) = target.call{ quantity: quantity }("");
+        require(success, "Address: unable to send quantity, target may have reverted");
     }
 
     /**
@@ -301,53 +301,53 @@ library Address {
      *
      * Requirements:
      *
-     * - `target` must be a agreement.
+     * - `target` must be a system.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but also transferring `quantity` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling agreement must have an ETH supply of at least `quantity`.
+     * - the calling system must have an ETH supply of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+    function functionCallWithValue(user target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
         return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-user-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
-        require(account(this).supply >= quantity, "Address: insufficient supply for call");
+    function functionCallWithValue(user target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(user(this).supply >= quantity, "Address: insufficient supply for call");
         return _functionCallWithValue(target, data, quantity, errorMessage);
     }
 
-    function _functionCallWithValue(account target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
-        require(isContract(target), "Address: call to non-agreement");
+    function _functionCallWithValue(user target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+        require(isContract(target), "Address: call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.call{ quantity: weiValue }(data);

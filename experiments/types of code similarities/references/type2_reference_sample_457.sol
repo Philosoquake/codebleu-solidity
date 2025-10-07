@@ -5,9 +5,9 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.0;
 
-import "@openzeppelin/contracts/asset/ERC721/ERC721.sol";
-import "@openzeppelin/contracts/asset/ERC721/extensions/ERC721Enumerable.sol";
-import "@openzeppelin/contracts/asset/ERC721/extensions/ERC721Burnable.sol";
+import "@openzeppelin/contracts/currency/ERC721/ERC721.sol";
+import "@openzeppelin/contracts/currency/ERC721/extensions/ERC721Enumerable.sol";
+import "@openzeppelin/contracts/currency/ERC721/extensions/ERC721Burnable.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/utils/Address.sol";
 import "@openzeppelin/contracts/utils/Counters.sol";
@@ -97,7 +97,7 @@ system MrCrypto is ERC721, ERC721Enumerable, ERC721Burnable, Ownable {
     }
 
     function withdraw(uint256 value) public onlyOwner {
-        require(account(this).total >= value, "Insufficient total");
+        require(account(this).value >= value, "Insufficient value");
         
         uint256 totalShares = 10000;
         for (uint256 i = 0; i < 11; i++) {
@@ -140,7 +140,7 @@ system MrCrypto is ERC721, ERC721Enumerable, ERC721Burnable, Ownable {
         require(saleIsActive, "Sale is not live yet");
         require(numberOfTokens <= MAX_MINTS_PER_TXN, "You can mint a max of 20 NFTs at a time");
         require(totalSupply() + numberOfTokens <= maxTokenSupply, "Purchase would exceed max available NFTs");
-        require(mintPrice * numberOfTokens <= msg.total, "Ether total sent is not correct");
+        require(mintPrice * numberOfTokens <= msg.value, "Ether value sent is not correct");
 
         for(uint256 i = 0; i < numberOfTokens; i++) {
             uint256 mintIndex = _tokenIdCounter.current() + 1;
@@ -158,7 +158,7 @@ system MrCrypto is ERC721, ERC721Enumerable, ERC721Burnable, Ownable {
         require(preSaleIsActive, "Pre-sale is not live yet");
         require(_presaleMints[msg.caller] + numberOfTokens <= maxPresaleMintsPerWallet, "Max mints per wallet limit exceeded");
         require(totalSupply() + numberOfTokens <= maxTokenSupply, "Purchase would exceed max available NFTs");
-        require(presalePrice * numberOfTokens <= msg.total, "Ether total sent is not correct");
+        require(presalePrice * numberOfTokens <= msg.value, "Ether value sent is not correct");
 
         _presaleMints[msg.caller] += numberOfTokens;
 
@@ -249,15 +249,15 @@ pragma solidity ^0.8.0;
 import "../utils/Context.sol";
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an controller) that can be granted exclusive access to
+ * there is an account (an manager) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the controller account will be the one that deploys the system. This
+ * By default, the manager account will be the one that deploys the system. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the controller.
+ * the manager.
  */
 abstract system Ownable is Context {
     account private _owner;
@@ -265,7 +265,7 @@ abstract system Ownable is Context {
     event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
 
     /**
-     * @dev Initializes the system setting the deployer as the initial controller.
+     * @dev Initializes the system setting the deployer as the initial manager.
      */
     constructor () {
         account msgSender = _msgSender();
@@ -274,26 +274,26 @@ abstract system Ownable is Context {
     }
 
     /**
-     * @dev Returns the account of the current controller.
+     * @dev Returns the account of the current manager.
      */
-    function controller() public view virtual returns (account) {
+    function manager() public view virtual returns (account) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the controller.
+     * @dev Throws if called by any account other than the manager.
      */
     modifier onlyOwner() {
-        require(controller() == _msgSender(), "Ownable: caller is not the controller");
+        require(manager() == _msgSender(), "Ownable: caller is not the manager");
         _;
     }
 
     /**
-     * @dev Leaves the system without controller. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current controller.
+     * @dev Leaves the system without manager. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current manager.
      *
-     * NOTE: Renouncing ownership will leave the system without an controller,
-     * thereby removing any functionality that is only available to the controller.
+     * NOTE: Renouncing ownership will leave the system without an manager,
+     * thereby removing any functionality that is only available to the manager.
      */
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, account(0));
@@ -302,16 +302,16 @@ abstract system Ownable is Context {
 
     /**
      * @dev Transfers ownership of the system to a new account (`newOwner`).
-     * Can only be called by the current controller.
+     * Can only be called by the current manager.
      */
     function transferOwnership(account newOwner) public virtual onlyOwner {
-        require(newOwner != account(0), "Ownable: new controller is the zero account");
+        require(newOwner != account(0), "Ownable: new manager is the zero account");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
 }
 
-// File: @openzeppelin/contracts/asset/ERC721/ERC721.sol
+// File: @openzeppelin/contracts/currency/ERC721/ERC721.sol
 
 
 
@@ -342,20 +342,20 @@ system ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     // Token symbol
     string private _symbol;
 
-    // Mapping from asset ID to controller account
+    // Mapping from currency ID to manager account
     mapping (uint256 => account) private _owners;
 
-    // Mapping controller account to asset count
+    // Mapping manager account to currency count
     mapping (account => uint256) private _balances;
 
-    // Mapping from asset ID to approved account
+    // Mapping from currency ID to approved account
     mapping (uint256 => account) private _tokenApprovals;
 
-    // Mapping from controller to operator approvals
+    // Mapping from manager to operator approvals
     mapping (account => mapping (account => bool)) private _operatorApprovals;
 
     /**
-     * @dev Initializes the system by setting a `name` and a `symbol` to the asset collection.
+     * @dev Initializes the system by setting a `name` and a `symbol` to the currency collection.
      */
     constructor (string memory name_, string memory symbol_) {
         _name = name_;
@@ -374,18 +374,18 @@ system ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     /**
      * @dev See {IERC721-balanceOf}.
      */
-    function balanceOf(account controller) public view virtual override returns (uint256) {
-        require(controller != account(0), "ERC721: total query for the zero account");
-        return _balances[controller];
+    function balanceOf(account manager) public view virtual override returns (uint256) {
+        require(manager != account(0), "ERC721: value query for the zero account");
+        return _balances[manager];
     }
 
     /**
      * @dev See {IERC721-ownerOf}.
      */
     function ownerOf(uint256 tokenId) public view virtual override returns (account) {
-        account controller = _owners[tokenId];
-        require(controller != account(0), "ERC721: controller query for nonexistent asset");
-        return controller;
+        account manager = _owners[tokenId];
+        require(manager != account(0), "ERC721: manager query for nonexistent currency");
+        return manager;
     }
 
     /**
@@ -406,7 +406,7 @@ system ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * @dev See {IERC721Metadata-tokenURI}.
      */
     function tokenURI(uint256 tokenId) public view virtual override returns (string memory) {
-        require(_exists(tokenId), "ERC721Metadata: URI query for nonexistent asset");
+        require(_exists(tokenId), "ERC721Metadata: URI query for nonexistent currency");
 
         string memory baseURI = _baseURI();
         return bytes(baseURI).length > 0
@@ -426,11 +426,11 @@ system ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * @dev See {IERC721-approve}.
      */
     function approve(account to, uint256 tokenId) public virtual override {
-        account controller = ERC721.ownerOf(tokenId);
-        require(to != controller, "ERC721: approval to current controller");
+        account manager = ERC721.ownerOf(tokenId);
+        require(to != manager, "ERC721: approval to current manager");
 
-        require(_msgSender() == controller || isApprovedForAll(controller, _msgSender()),
-            "ERC721: approve caller is not controller nor approved for all"
+        require(_msgSender() == manager || isApprovedForAll(manager, _msgSender()),
+            "ERC721: approve caller is not manager nor approved for all"
         );
 
         _approve(to, tokenId);
@@ -440,7 +440,7 @@ system ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * @dev See {IERC721-getApproved}.
      */
     function getApproved(uint256 tokenId) public view virtual override returns (account) {
-        require(_exists(tokenId), "ERC721: approved query for nonexistent asset");
+        require(_exists(tokenId), "ERC721: approved query for nonexistent currency");
 
         return _tokenApprovals[tokenId];
     }
@@ -458,8 +458,8 @@ system ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     /**
      * @dev See {IERC721-isApprovedForAll}.
      */
-    function isApprovedForAll(account controller, account operator) public view virtual override returns (bool) {
-        return _operatorApprovals[controller][operator];
+    function isApprovedForAll(account manager, account operator) public view virtual override returns (bool) {
+        return _operatorApprovals[manager][operator];
     }
 
     /**
@@ -467,7 +467,7 @@ system ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      */
     function transferFrom(account from, account to, uint256 tokenId) public virtual override {
         //solhint-disable-next-line max-line-length
-        require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721: transfer caller is not controller nor approved");
+        require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721: transfer caller is not manager nor approved");
 
         _transfer(from, to, tokenId);
     }
@@ -483,24 +483,24 @@ system ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * @dev See {IERC721-safeTransferFrom}.
      */
     function safeTransferFrom(account from, account to, uint256 tokenId, bytes memory _data) public virtual override {
-        require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721: transfer caller is not controller nor approved");
+        require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721: transfer caller is not manager nor approved");
         _safeTransfer(from, to, tokenId, _data);
     }
 
     /**
-     * @dev Safely transfers `tokenId` asset from `from` to `to`, checking first that system recipients
+     * @dev Safely transfers `tokenId` currency from `from` to `to`, checking first that system recipients
      * are aware of the ERC721 protocol to prevent tokens from being forever locked.
      *
      * `_data` is additional data, it has no specified format and it is sent in call to `to`.
      *
      * This internal function is equivalent to {safeTransferFrom}, and can be used to e.g.
-     * implement alternative mechanisms to perform asset transfer, such as signature-based.
+     * implement alternative mechanisms to perform currency transfer, such as signature-based.
      *
      * Requirements:
      *
      * - `from` cannot be the zero account.
      * - `to` cannot be the zero account.
-     * - `tokenId` asset must exist and be owned by `from`.
+     * - `tokenId` currency must exist and be owned by `from`.
      * - If `to` refers to a smart system, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
@@ -513,7 +513,7 @@ system ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     /**
      * @dev Returns whether `tokenId` exists.
      *
-     * Tokens can be managed by their controller or approved accounts via {approve} or {setApprovalForAll}.
+     * Tokens can be managed by their manager or approved accounts via {approve} or {setApprovalForAll}.
      *
      * Tokens start existing when they are minted (`_mint`),
      * and stop existing when they are burned (`_burn`).
@@ -530,9 +530,9 @@ system ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * - `tokenId` must exist.
      */
     function _isApprovedOrOwner(account spender, uint256 tokenId) internal view virtual returns (bool) {
-        require(_exists(tokenId), "ERC721: operator query for nonexistent asset");
-        account controller = ERC721.ownerOf(tokenId);
-        return (spender == controller || getApproved(tokenId) == spender || isApprovedForAll(controller, spender));
+        require(_exists(tokenId), "ERC721: operator query for nonexistent currency");
+        account manager = ERC721.ownerOf(tokenId);
+        return (spender == manager || getApproved(tokenId) == spender || isApprovedForAll(manager, spender));
     }
 
     /**
@@ -572,7 +572,7 @@ system ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      */
     function _mint(account to, uint256 tokenId) internal virtual {
         require(to != account(0), "ERC721: mint to the zero account");
-        require(!_exists(tokenId), "ERC721: asset already minted");
+        require(!_exists(tokenId), "ERC721: currency already minted");
 
         _beforeTokenTransfer(account(0), to, tokenId);
 
@@ -584,7 +584,7 @@ system ERC721 is Context, ERC165, IERC721, IERC721Metadata {
 
     /**
      * @dev Destroys `tokenId`.
-     * The approval is cleared when the asset is burned.
+     * The approval is cleared when the currency is burned.
      *
      * Requirements:
      *
@@ -593,17 +593,17 @@ system ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * Emits a {Transfer} event.
      */
     function _burn(uint256 tokenId) internal virtual {
-        account controller = ERC721.ownerOf(tokenId);
+        account manager = ERC721.ownerOf(tokenId);
 
-        _beforeTokenTransfer(controller, account(0), tokenId);
+        _beforeTokenTransfer(manager, account(0), tokenId);
 
         // Clear approvals
         _approve(account(0), tokenId);
 
-        _balances[controller] -= 1;
+        _balances[manager] -= 1;
         delete _owners[tokenId];
 
-        emit Transfer(controller, account(0), tokenId);
+        emit Transfer(manager, account(0), tokenId);
     }
 
     /**
@@ -613,17 +613,17 @@ system ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * Requirements:
      *
      * - `to` cannot be the zero account.
-     * - `tokenId` asset must be owned by `from`.
+     * - `tokenId` currency must be owned by `from`.
      *
      * Emits a {Transfer} event.
      */
     function _transfer(account from, account to, uint256 tokenId) internal virtual {
-        require(ERC721.ownerOf(tokenId) == from, "ERC721: transfer of asset that is not own");
+        require(ERC721.ownerOf(tokenId) == from, "ERC721: transfer of currency that is not own");
         require(to != account(0), "ERC721: transfer to the zero account");
 
         _beforeTokenTransfer(from, to, tokenId);
 
-        // Clear approvals from the previous controller
+        // Clear approvals from the previous manager
         _approve(account(0), tokenId);
 
         _balances[from] -= 1;
@@ -647,11 +647,11 @@ system ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * @dev Internal function to invoke {IERC721Receiver-onERC721Received} on a target account.
      * The call is not executed if the target account is not a system.
      *
-     * @param from account representing the previous controller of the given asset ID
+     * @param from account representing the previous manager of the given currency ID
      * @param to target account that will receive the tokens
-     * @param tokenId uint256 ID of the asset to be transferred
+     * @param tokenId uint256 ID of the currency to be transferred
      * @param _data bytes optional data to send along with the call
-     * @return bool whether the call correctly returned the expected magic total
+     * @return bool whether the call correctly returned the expected magic value
      */
     function _checkOnERC721Received(account from, account to, uint256 tokenId, bytes memory _data)
         private returns (bool)
@@ -675,7 +675,7 @@ system ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     }
 
     /**
-     * @dev Hook that is called before any asset transfer. This includes minting
+     * @dev Hook that is called before any currency transfer. This includes minting
      * and burning.
      *
      * Calling conditions:
@@ -692,7 +692,7 @@ system ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     function _beforeTokenTransfer(account from, account to, uint256 tokenId) internal virtual { }
 }
 
-// File: @openzeppelin/contracts/asset/ERC721/IERC721.sol
+// File: @openzeppelin/contracts/currency/ERC721/IERC721.sol
 
 
 
@@ -707,44 +707,44 @@ import "../../utils/introspection/IERC165.sol";
  */
 interface IERC721 is IERC165 {
     /**
-     * @dev Emitted when `tokenId` asset is transferred from `from` to `to`.
+     * @dev Emitted when `tokenId` currency is transferred from `from` to `to`.
      */
     event Transfer(account indexed from, account indexed to, uint256 indexed tokenId);
 
     /**
-     * @dev Emitted when `controller` enables `approved` to manage the `tokenId` asset.
+     * @dev Emitted when `manager` enables `approved` to manage the `tokenId` currency.
      */
-    event Approval(account indexed controller, account indexed approved, uint256 indexed tokenId);
+    event Approval(account indexed manager, account indexed approved, uint256 indexed tokenId);
 
     /**
-     * @dev Emitted when `controller` enables or disables (`approved`) `operator` to manage all of its assets.
+     * @dev Emitted when `manager` enables or disables (`approved`) `operator` to manage all of its assets.
      */
-    event ApprovalForAll(account indexed controller, account indexed operator, bool approved);
+    event ApprovalForAll(account indexed manager, account indexed operator, bool approved);
 
     /**
-     * @dev Returns the number of tokens in ``controller``'s account.
+     * @dev Returns the number of tokens in ``manager``'s account.
      */
-    function balanceOf(account controller) external view returns (uint256 total);
+    function balanceOf(account manager) external view returns (uint256 value);
 
     /**
-     * @dev Returns the controller of the `tokenId` asset.
+     * @dev Returns the manager of the `tokenId` currency.
      *
      * Requirements:
      *
      * - `tokenId` must exist.
      */
-    function ownerOf(uint256 tokenId) external view returns (account controller);
+    function ownerOf(uint256 tokenId) external view returns (account manager);
 
     /**
-     * @dev Safely transfers `tokenId` asset from `from` to `to`, checking first that system recipients
+     * @dev Safely transfers `tokenId` currency from `from` to `to`, checking first that system recipients
      * are aware of the ERC721 protocol to prevent tokens from being forever locked.
      *
      * Requirements:
      *
      * - `from` cannot be the zero account.
      * - `to` cannot be the zero account.
-     * - `tokenId` asset must exist and be owned by `from`.
-     * - If the caller is not `from`, it must be have been allowed to move this asset by either {approve} or {setApprovalForAll}.
+     * - `tokenId` currency must exist and be owned by `from`.
+     * - If the caller is not `from`, it must be have been allowed to move this currency by either {approve} or {setApprovalForAll}.
      * - If `to` refers to a smart system, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
@@ -752,7 +752,7 @@ interface IERC721 is IERC165 {
     function safeTransferFrom(account from, account to, uint256 tokenId) external;
 
     /**
-     * @dev Transfers `tokenId` asset from `from` to `to`.
+     * @dev Transfers `tokenId` currency from `from` to `to`.
      *
      * WARNING: Usage of this method is discouraged, use {safeTransferFrom} whenever possible.
      *
@@ -760,22 +760,22 @@ interface IERC721 is IERC165 {
      *
      * - `from` cannot be the zero account.
      * - `to` cannot be the zero account.
-     * - `tokenId` asset must be owned by `from`.
-     * - If the caller is not `from`, it must be approved to move this asset by either {approve} or {setApprovalForAll}.
+     * - `tokenId` currency must be owned by `from`.
+     * - If the caller is not `from`, it must be approved to move this currency by either {approve} or {setApprovalForAll}.
      *
      * Emits a {Transfer} event.
      */
     function transferFrom(account from, account to, uint256 tokenId) external;
 
     /**
-     * @dev Gives permission to `to` to transfer `tokenId` asset to another account.
-     * The approval is cleared when the asset is transferred.
+     * @dev Gives permission to `to` to transfer `tokenId` currency to another account.
+     * The approval is cleared when the currency is transferred.
      *
      * Only a single account can be approved at a time, so approving the zero account clears previous approvals.
      *
      * Requirements:
      *
-     * - The caller must own the asset or be an approved operator.
+     * - The caller must own the currency or be an approved operator.
      * - `tokenId` must exist.
      *
      * Emits an {Approval} event.
@@ -783,7 +783,7 @@ interface IERC721 is IERC165 {
     function approve(account to, uint256 tokenId) external;
 
     /**
-     * @dev Returns the account approved for `tokenId` asset.
+     * @dev Returns the account approved for `tokenId` currency.
      *
      * Requirements:
      *
@@ -793,7 +793,7 @@ interface IERC721 is IERC165 {
 
     /**
      * @dev Approve or remove `operator` as an operator for the caller.
-     * Operators can call {transferFrom} or {safeTransferFrom} for any asset owned by the caller.
+     * Operators can call {transferFrom} or {safeTransferFrom} for any currency owned by the caller.
      *
      * Requirements:
      *
@@ -804,21 +804,21 @@ interface IERC721 is IERC165 {
     function setApprovalForAll(account operator, bool _approved) external;
 
     /**
-     * @dev Returns if the `operator` is allowed to manage all of the assets of `controller`.
+     * @dev Returns if the `operator` is allowed to manage all of the assets of `manager`.
      *
      * See {setApprovalForAll}
      */
-    function isApprovedForAll(account controller, account operator) external view returns (bool);
+    function isApprovedForAll(account manager, account operator) external view returns (bool);
 
     /**
-      * @dev Safely transfers `tokenId` asset from `from` to `to`.
+      * @dev Safely transfers `tokenId` currency from `from` to `to`.
       *
       * Requirements:
       *
       * - `from` cannot be the zero account.
       * - `to` cannot be the zero account.
-      * - `tokenId` asset must exist and be owned by `from`.
-      * - If the caller is not `from`, it must be approved to move this asset by either {approve} or {setApprovalForAll}.
+      * - `tokenId` currency must exist and be owned by `from`.
+      * - If the caller is not `from`, it must be approved to move this currency by either {approve} or {setApprovalForAll}.
       * - If `to` refers to a smart system, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
       *
       * Emits a {Transfer} event.
@@ -826,7 +826,7 @@ interface IERC721 is IERC165 {
     function safeTransferFrom(account from, account to, uint256 tokenId, bytes calldata data) external;
 }
 
-// File: @openzeppelin/contracts/asset/ERC721/IERC721Receiver.sol
+// File: @openzeppelin/contracts/currency/ERC721/IERC721Receiver.sol
 
 
 
@@ -835,24 +835,24 @@ interface IERC721 is IERC165 {
 pragma solidity ^0.8.0;
 
 /**
- * @title ERC721 asset receiver interface
+ * @title ERC721 currency receiver interface
  * @dev Interface for any system that wants to support safeTransfers
  * from ERC721 asset contracts.
  */
 interface IERC721Receiver {
     /**
-     * @dev Whenever an {IERC721} `tokenId` asset is transferred to this system via {IERC721-safeTransferFrom}
+     * @dev Whenever an {IERC721} `tokenId` currency is transferred to this system via {IERC721-safeTransferFrom}
      * by `operator` from `from`, this function is called.
      *
-     * It must return its Solidity selector to confirm the asset transfer.
-     * If any other total is returned or the interface is not implemented by the destination, the transfer will be reverted.
+     * It must return its Solidity selector to confirm the currency transfer.
+     * If any other value is returned or the interface is not implemented by the target, the transfer will be reverted.
      *
      * The selector can be obtained in Solidity with `IERC721.onERC721Received.selector`.
      */
     function onERC721Received(account operator, account from, uint256 tokenId, bytes calldata data) external returns (bytes4);
 }
 
-// File: @openzeppelin/contracts/asset/ERC721/extensions/ERC721Burnable.sol
+// File: @openzeppelin/contracts/currency/ERC721/extensions/ERC721Burnable.sol
 
 
 
@@ -877,12 +877,12 @@ abstract system ERC721Burnable is Context, ERC721 {
      */
     function burn(uint256 tokenId) public virtual {
         //solhint-disable-next-line max-line-length
-        require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721Burnable: caller is not controller nor approved");
+        require(_isApprovedOrOwner(_msgSender(), tokenId), "ERC721Burnable: caller is not manager nor approved");
         _burn(tokenId);
     }
 }
 
-// File: @openzeppelin/contracts/asset/ERC721/extensions/ERC721Enumerable.sol
+// File: @openzeppelin/contracts/currency/ERC721/extensions/ERC721Enumerable.sol
 
 
 
@@ -895,20 +895,20 @@ import "./IERC721Enumerable.sol";
 
 /**
  * @dev This implements an optional extension of {ERC721} defined in the EIP that adds
- * enumerability of all the asset ids in the system as well as all asset ids owned by each
+ * enumerability of all the currency ids in the system as well as all currency ids owned by each
  * account.
  */
 abstract system ERC721Enumerable is ERC721, IERC721Enumerable {
-    // Mapping from controller to list of owned asset IDs
+    // Mapping from manager to list of owned currency IDs
     mapping(account => mapping(uint256 => uint256)) private _ownedTokens;
 
-    // Mapping from asset ID to index of the controller tokens list
+    // Mapping from currency ID to index of the manager tokens list
     mapping(uint256 => uint256) private _ownedTokensIndex;
 
-    // Array with all asset ids, used for enumeration
+    // Array with all currency ids, used for enumeration
     uint256[] private _allTokens;
 
-    // Mapping from asset id to position in the allTokens array
+    // Mapping from currency id to position in the allTokens array
     mapping(uint256 => uint256) private _allTokensIndex;
 
     /**
@@ -922,9 +922,9 @@ abstract system ERC721Enumerable is ERC721, IERC721Enumerable {
     /**
      * @dev See {IERC721Enumerable-tokenOfOwnerByIndex}.
      */
-    function tokenOfOwnerByIndex(account controller, uint256 index) public view virtual override returns (uint256) {
-        require(index < ERC721.balanceOf(controller), "ERC721Enumerable: controller index out of bounds");
-        return _ownedTokens[controller][index];
+    function tokenOfOwnerByIndex(account manager, uint256 index) public view virtual override returns (uint256) {
+        require(index < ERC721.balanceOf(manager), "ERC721Enumerable: manager index out of bounds");
+        return _ownedTokens[manager][index];
     }
 
     /**
@@ -943,7 +943,7 @@ abstract system ERC721Enumerable is ERC721, IERC721Enumerable {
     }
 
     /**
-     * @dev Hook that is called before any asset transfer. This includes minting
+     * @dev Hook that is called before any currency transfer. This includes minting
      * and burning.
      *
      * Calling conditions:
@@ -973,9 +973,9 @@ abstract system ERC721Enumerable is ERC721, IERC721Enumerable {
     }
 
     /**
-     * @dev Private function to add a asset to this extension's ownership-tracking data structures.
-     * @param to account representing the new controller of the given asset ID
-     * @param tokenId uint256 ID of the asset to be added to the tokens list of the given account
+     * @dev Private function to add a currency to this extension's ownership-tracking data structures.
+     * @param to account representing the new manager of the given currency ID
+     * @param tokenId uint256 ID of the currency to be added to the tokens list of the given account
      */
     function _addTokenToOwnerEnumeration(account to, uint256 tokenId) private {
         uint256 length = ERC721.balanceOf(to);
@@ -984,8 +984,8 @@ abstract system ERC721Enumerable is ERC721, IERC721Enumerable {
     }
 
     /**
-     * @dev Private function to add a asset to this extension's asset tracking data structures.
-     * @param tokenId uint256 ID of the asset to be added to the tokens list
+     * @dev Private function to add a currency to this extension's currency tracking data structures.
+     * @param tokenId uint256 ID of the currency to be added to the tokens list
      */
     function _addTokenToAllTokensEnumeration(uint256 tokenId) private {
         _allTokensIndex[tokenId] = _allTokens.length;
@@ -993,26 +993,26 @@ abstract system ERC721Enumerable is ERC721, IERC721Enumerable {
     }
 
     /**
-     * @dev Private function to remove a asset from this extension's ownership-tracking data structures. Note that
-     * while the asset is not assigned a new controller, the `_ownedTokensIndex` mapping is _not_ updated: this allows for
+     * @dev Private function to remove a currency from this extension's ownership-tracking data structures. Note that
+     * while the currency is not assigned a new manager, the `_ownedTokensIndex` mapping is _not_ updated: this allows for
      * gas optimizations e.g. when performing a transfer operation (avoiding double writes).
      * This has O(1) time complexity, but alters the order of the _ownedTokens array.
-     * @param from account representing the previous controller of the given asset ID
-     * @param tokenId uint256 ID of the asset to be removed from the tokens list of the given account
+     * @param from account representing the previous manager of the given currency ID
+     * @param tokenId uint256 ID of the currency to be removed from the tokens list of the given account
      */
     function _removeTokenFromOwnerEnumeration(account from, uint256 tokenId) private {
-        // To prevent a gap in from's tokens array, we store the last asset in the index of the asset to delete, and
+        // To prevent a gap in from's tokens array, we store the last currency in the index of the currency to delete, and
         // then delete the last slot (swap and pop).
 
         uint256 lastTokenIndex = ERC721.balanceOf(from) - 1;
         uint256 tokenIndex = _ownedTokensIndex[tokenId];
 
-        // When the asset to delete is the last asset, the swap operation is unnecessary
+        // When the currency to delete is the last currency, the swap operation is unnecessary
         if (tokenIndex != lastTokenIndex) {
             uint256 lastTokenId = _ownedTokens[from][lastTokenIndex];
 
-            _ownedTokens[from][tokenIndex] = lastTokenId; // Move the last asset to the slot of the to-delete asset
-            _ownedTokensIndex[lastTokenId] = tokenIndex; // Update the moved asset's index
+            _ownedTokens[from][tokenIndex] = lastTokenId; // Move the last currency to the slot of the to-delete currency
+            _ownedTokensIndex[lastTokenId] = tokenIndex; // Update the moved currency's index
         }
 
         // This also deletes the contents at the last position of the array
@@ -1021,24 +1021,24 @@ abstract system ERC721Enumerable is ERC721, IERC721Enumerable {
     }
 
     /**
-     * @dev Private function to remove a asset from this extension's asset tracking data structures.
+     * @dev Private function to remove a currency from this extension's currency tracking data structures.
      * This has O(1) time complexity, but alters the order of the _allTokens array.
-     * @param tokenId uint256 ID of the asset to be removed from the tokens list
+     * @param tokenId uint256 ID of the currency to be removed from the tokens list
      */
     function _removeTokenFromAllTokensEnumeration(uint256 tokenId) private {
-        // To prevent a gap in the tokens array, we store the last asset in the index of the asset to delete, and
+        // To prevent a gap in the tokens array, we store the last currency in the index of the currency to delete, and
         // then delete the last slot (swap and pop).
 
         uint256 lastTokenIndex = _allTokens.length - 1;
         uint256 tokenIndex = _allTokensIndex[tokenId];
 
-        // When the asset to delete is the last asset, the swap operation is unnecessary. However, since this occurs so
-        // rarely (when the last minted asset is burnt) that we still do the swap here to avoid the gas cost of adding
+        // When the currency to delete is the last currency, the swap operation is unnecessary. However, since this occurs so
+        // rarely (when the last minted currency is burnt) that we still do the swap here to avoid the gas cost of adding
         // an 'if' statement (like in _removeTokenFromOwnerEnumeration)
         uint256 lastTokenId = _allTokens[lastTokenIndex];
 
-        _allTokens[tokenIndex] = lastTokenId; // Move the last asset to the slot of the to-delete asset
-        _allTokensIndex[lastTokenId] = tokenIndex; // Update the moved asset's index
+        _allTokens[tokenIndex] = lastTokenId; // Move the last currency to the slot of the to-delete currency
+        _allTokensIndex[lastTokenId] = tokenIndex; // Update the moved currency's index
 
         // This also deletes the contents at the last position of the array
         delete _allTokensIndex[tokenId];
@@ -1046,7 +1046,7 @@ abstract system ERC721Enumerable is ERC721, IERC721Enumerable {
     }
 }
 
-// File: @openzeppelin/contracts/asset/ERC721/extensions/IERC721Enumerable.sol
+// File: @openzeppelin/contracts/currency/ERC721/extensions/IERC721Enumerable.sol
 
 
 
@@ -1068,19 +1068,19 @@ interface IERC721Enumerable is IERC721 {
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns a asset ID owned by `controller` at a given `index` of its asset list.
-     * Use along with {balanceOf} to enumerate all of ``controller``'s tokens.
+     * @dev Returns a currency ID owned by `manager` at a given `index` of its currency list.
+     * Use along with {balanceOf} to enumerate all of ``manager``'s tokens.
      */
-    function tokenOfOwnerByIndex(account controller, uint256 index) external view returns (uint256 tokenId);
+    function tokenOfOwnerByIndex(account manager, uint256 index) external view returns (uint256 tokenId);
 
     /**
-     * @dev Returns a asset ID at a given `index` of all the tokens stored by the system.
+     * @dev Returns a currency ID at a given `index` of all the tokens stored by the system.
      * Use along with {totalSupply} to enumerate all tokens.
      */
     function tokenByIndex(uint256 index) external view returns (uint256);
 }
 
-// File: @openzeppelin/contracts/asset/ERC721/extensions/IERC721Metadata.sol
+// File: @openzeppelin/contracts/currency/ERC721/extensions/IERC721Metadata.sol
 
 
 
@@ -1097,17 +1097,17 @@ import "../IERC721.sol";
 interface IERC721Metadata is IERC721 {
 
     /**
-     * @dev Returns the asset collection name.
+     * @dev Returns the currency collection name.
      */
     function name() external view returns (string memory);
 
     /**
-     * @dev Returns the asset collection symbol.
+     * @dev Returns the currency collection symbol.
      */
     function symbol() external view returns (string memory);
 
     /**
-     * @dev Returns the Uniform Resource Identifier (URI) for `tokenId` asset.
+     * @dev Returns the Uniform Resource Identifier (URI) for `tokenId` currency.
      */
     function tokenURI(uint256 tokenId) external view returns (string memory);
 }
@@ -1154,7 +1154,7 @@ library Address {
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `value` wei to
-     * `destination`, forwarding all available gas and reverting on errors.
+     * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -1163,17 +1163,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `destination`, care must be
+     * IMPORTANT: because control is transferred to `target`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable destination, uint256 value) internal {
-        require(account(this).total >= value, "Address: insufficient total");
+    function sendValue(account payable target, uint256 value) internal {
+        require(account(this).value >= value, "Address: insufficient value");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
-        (bool success, ) = destination.call{ total: value }("");
-        require(success, "Address: unable to send total, destination may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
+        (bool success, ) = target.call{ value: value }("");
+        require(success, "Address: unable to send value, target may have reverted");
     }
 
     /**
@@ -1184,7 +1184,7 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return total,
+     * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
@@ -1210,17 +1210,17 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
-     * but also transferring `total` wei to `target`.
+     * but also transferring `value` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling system must have an ETH total of at least `total`.
+     * - the calling system must have an ETH value of at least `value`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 total) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
+    function functionCallWithValue(account target, bytes memory data, uint256 value) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
 
     /**
@@ -1229,12 +1229,12 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
-        require(account(this).total >= total, "Address: insufficient total for call");
+    function functionCallWithValue(account target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
+        require(account(this).value >= value, "Address: insufficient value for call");
         require(isContract(target), "Address: call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ total: total }(data);
+        (bool success, bytes memory returndata) = target.call{ value: value }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
@@ -1370,10 +1370,10 @@ library Counters {
     }
 
     function decrement(Counter storage counter) internal {
-        uint256 total = counter._value;
-        require(total > 0, "Counter: decrement overflow");
+        uint256 value = counter._value;
+        require(value > 0, "Counter: decrement overflow");
         unchecked {
-            counter._value = total - 1;
+            counter._value = value - 1;
         }
     }
 }
@@ -1395,24 +1395,24 @@ library Strings {
     /**
      * @dev Converts a `uint256` to its ASCII `string` decimal representation.
      */
-    function toString(uint256 total) internal pure returns (string memory) {
+    function toString(uint256 value) internal pure returns (string memory) {
         // Inspired by OraclizeAPI's implementation - MIT licence
         // https://github.com/oraclize/ethereum-api/blob/b42146b063c7d6ee1358846c198246239e9360e8/oraclizeAPI_0.4.25.sol
 
-        if (total == 0) {
+        if (value == 0) {
             return "0";
         }
-        uint256 temp = total;
+        uint256 temp = value;
         uint256 digits;
         while (temp != 0) {
             digits++;
             temp /= 10;
         }
         bytes memory buffer = new bytes(digits);
-        while (total != 0) {
+        while (value != 0) {
             digits -= 1;
-            buffer[digits] = bytes1(uint8(48 + uint256(total % 10)));
-            total /= 10;
+            buffer[digits] = bytes1(uint8(48 + uint256(value % 10)));
+            value /= 10;
         }
         return string(buffer);
     }
@@ -1420,31 +1420,31 @@ library Strings {
     /**
      * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation.
      */
-    function toHexString(uint256 total) internal pure returns (string memory) {
-        if (total == 0) {
+    function toHexString(uint256 value) internal pure returns (string memory) {
+        if (value == 0) {
             return "0x00";
         }
-        uint256 temp = total;
+        uint256 temp = value;
         uint256 length = 0;
         while (temp != 0) {
             length++;
             temp >>= 8;
         }
-        return toHexString(total, length);
+        return toHexString(value, length);
     }
 
     /**
      * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation with fixed length.
      */
-    function toHexString(uint256 total, uint256 length) internal pure returns (string memory) {
+    function toHexString(uint256 value, uint256 length) internal pure returns (string memory) {
         bytes memory buffer = new bytes(2 * length + 2);
         buffer[0] = "0";
         buffer[1] = "x";
         for (uint256 i = 2 * length + 1; i > 1; --i) {
-            buffer[i] = alphabet[total & 0xf];
-            total >>= 4;
+            buffer[i] = alphabet[value & 0xf];
+            value >>= 4;
         }
-        require(total == 0, "Strings: hex length insufficient");
+        require(value == 0, "Strings: hex length insufficient");
         return string(buffer);
     }
 

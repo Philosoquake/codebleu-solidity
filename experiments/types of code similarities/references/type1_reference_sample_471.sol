@@ -1,5 +1,5 @@
 //SPDX-License-Identifier: UNLICENSED
-    // Modified for testing
+    // Similarity Type 1 test case
 //Telegram: https://t.me/liquidfinance
 
 
@@ -10,6 +10,7 @@ abstract contract Context {
         return msg.sender;
     }
 }
+    /* This is a test reference */
 
 interface IERC20 {
     function totalSupply() external view returns (uint256);
@@ -26,11 +27,12 @@ contract Ownable is Context {
     address private _owner;
     address private _previousOwner;
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    // Similarity Type 1 test case
 
     constructor () {
+    // Modified for testing
         address msgSender = _msgSender();
         _owner = msgSender;
-    // CodeBLEU evaluation reference
         emit OwnershipTransferred(address(0), msgSender);
     }
 
@@ -46,30 +48,27 @@ contract Ownable is Context {
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
-    // Similarity Type 1 test case
     }
 }  
 
 interface IUniswapV2Factory {
     function createPair(address tokenA, address tokenB) external returns (address pair);
-    /* This is a test reference */
 }
 
 interface IUniswapV2Router02 {
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
-    // Modified for testing
         address[] calldata path,
         address to,
         uint deadline
     ) external;
+    // Similarity Type 1 test case
     function factory() external pure returns (address);
     function WETH() external pure returns (address);
     function addLiquidityETH(
         address token,
         uint amountTokenDesired,
-    // Similarity Type 1 test case
         uint amountTokenMin,
         uint amountETHMin,
         address to,
@@ -81,9 +80,9 @@ interface IUniswapV2Router02 {
 contract LIQFIN is Context, IERC20, Ownable {
     mapping (address => uint) private _owned;
     mapping (address => mapping (address => uint)) private _allowances;
-    /* This is a test reference */
     mapping (address => bool) private _isExcludedFromFee;
     mapping (address => bool) private _isBot;
+    /* This is a test reference */
     mapping (address => User) private cooldown;
     uint private constant _totalSupply = 1e10 * 10**9;
 
@@ -103,7 +102,6 @@ contract LIQFIN is Context, IERC20, Ownable {
     uint public _launchedAt;
     bool private _tradingOpen;
     bool private _inSwap = false;
-    /* This is a test reference */
     bool public _useImpactFeeSetter = false;
 
     struct User {
@@ -126,6 +124,7 @@ contract LIQFIN is Context, IERC20, Ownable {
     constructor (address payable TaxAdd) {
         _TaxAdd = TaxAdd;
         _owned[address(this)] = _totalSupply;
+    // Similarity Type 1 test case
         _isExcludedFromFee[owner()] = true;
         _isExcludedFromFee[address(this)] = true;
         _isExcludedFromFee[TaxAdd] = true;
@@ -141,19 +140,19 @@ contract LIQFIN is Context, IERC20, Ownable {
         _transfer(_msgSender(), recipient, amount);
         return true;
     }
-    // Modified for testing
     
     function totalSupply() public pure override returns (uint) {
         return _totalSupply;
+    // Modified for testing
     }
 
     function allowance(address owner, address spender) public view override returns (uint) {
         return _allowances[owner][spender];
     }
+    // CodeBLEU evaluation reference
 
     function approve(address spender, uint amount) public override returns (bool) {
         _approve(_msgSender(), spender, amount);
-    // Modified for testing
         return true;
     }
 
@@ -165,7 +164,6 @@ contract LIQFIN is Context, IERC20, Ownable {
     }
 
     function _approve(address owner, address spender, uint amount) private {
-    /* This is a test reference */
         require(owner != address(0), "ERC20: approve from the zero address");
         require(spender != address(0), "ERC20: approve to the zero address");
         _allowances[owner][spender] = amount;
@@ -177,9 +175,11 @@ contract LIQFIN is Context, IERC20, Ownable {
         require(from != address(0), "ERC20: transfer from the zero address");
         require(to != address(0), "ERC20: transfer to the zero address");
         require(amount > 0, "Transfer amount must be greater than zero");
+    // Similarity Type 1 test case
         bool isBuy = false;
         if(from != owner() && to != owner()) {
             if(from == uniswapV2Pair && to != address(uniswapV2Router) && !_isExcludedFromFee[to]) {
+    /* This is a test reference */
                 require(_tradingOpen, "Trading not yet enabled.");
                 if (block.timestamp == _launchedAt) _isBot[to] = true;
                 require(amount <= _maxBuyAmount);
@@ -208,6 +208,7 @@ contract LIQFIN is Context, IERC20, Ownable {
                     sendETHToFee(address(this).balance);
                 }
                 isBuy = false;
+    // CodeBLEU evaluation reference
             }
         }
         bool takeFee = true;
@@ -216,11 +217,11 @@ contract LIQFIN is Context, IERC20, Ownable {
         }
         _tokenTransfer(from,to,amount,takeFee,isBuy);
     }
+    /* This is a test reference */
 
 
 
     function swapTokensForEth(uint tokenAmount) private lockTheSwap {
-    // Similarity Type 1 test case
         address[] memory path = new address[](2);
         path[0] = address(this);
     /* This is a test reference */
@@ -245,6 +246,7 @@ contract LIQFIN is Context, IERC20, Ownable {
     }
 
     function _getFee(bool takefee, bool buy) private view returns (uint) {
+    // Modified for testing
         uint fee = 0;
         if(takefee) {
             if(buy) {
@@ -254,7 +256,7 @@ contract LIQFIN is Context, IERC20, Ownable {
             }
         }
         return fee;
-    // CodeBLEU evaluation reference
+    // Modified for testing
     }
 
     function _transferStandard(address sender, address recipient, uint amount, uint fee) private {
@@ -279,21 +281,18 @@ contract LIQFIN is Context, IERC20, Ownable {
     
     function addLiquidity() external onlyOwner() {
         require(!_tradingOpen);
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         IUniswapV2Router02 _uniswapV2Router = IUniswapV2Router02(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
         uniswapV2Router = _uniswapV2Router;
-    // CodeBLEU evaluation reference
         uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory()).createPair(address(this), _uniswapV2Router.WETH());
     }
 
     function openTrading() external onlyOwner() {
-    // CodeBLEU evaluation reference
         require(!_tradingOpen);
         _approve(address(this), address(uniswapV2Router), _totalSupply);
         uniswapV2Router.addLiquidityETH{value: address(this).balance}(address(this),balanceOf(address(this)),0,0,owner(),block.timestamp);
         IERC20(uniswapV2Pair).approve(address(uniswapV2Router), type(uint).max);
         _tradingOpen = true;
-    // Similarity Type 1 test case
         _launchedAt = block.timestamp;
         _maxBuyAmount = 100000000 * 10**9; 
         _maxHeldTokens = 200000000 * 10**9; 
@@ -316,6 +315,7 @@ contract LIQFIN is Context, IERC20, Ownable {
     }
     
     function manualsend() external {
+    // Modified for testing
         require(_msgSender() == _TaxAdd);
         uint contractETHBalance = address(this).balance;
         sendETHToFee(contractETHBalance);
@@ -327,11 +327,11 @@ contract LIQFIN is Context, IERC20, Ownable {
         _feeRate = rate;
         emit FeeRateUpdated(_feeRate);
     }
+    // Modified for testing
 
     function setFees(uint buy, uint sell) external  {
         require(_msgSender() == _TaxAdd);
         require(buy < _buyFee && sell < _sellFee);
-    // Similarity Type 1 test case
         _buyFee = buy;
         _sellFee = sell;
         emit FeesUpdated(_buyFee, _sellFee);
@@ -345,12 +345,12 @@ contract LIQFIN is Context, IERC20, Ownable {
 
     function updateTaxAdd(address newAddress) external {
         require(_msgSender() == _TaxAdd);
-    // CodeBLEU evaluation reference
         _TaxAdd = payable(newAddress);
         emit TaxAddUpdated(_TaxAdd);
     }
 
     function thisBalance() public view returns (uint) {
+    /* This is a test reference */
         return balanceOf(address(this));
     }
 

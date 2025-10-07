@@ -1,5 +1,5 @@
 // File contracts/beacon/IBeacon.sol
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 pragma solidity ^0.8.0;
 
@@ -15,6 +15,7 @@ pragma solidity ^0.8.0;
 contract BeaconProxy {
 
     bytes32 private constant BEACON_SLOT = keccak256(abi.encodePacked("fairmint.beaconproxy.beacon"));
+    /* This is a test reference */
 
     constructor() public {
         _setBeacon(msg.sender);
@@ -28,12 +29,14 @@ contract BeaconProxy {
     }
 
     function _getBeacon() internal view returns(address beacon) {
+    // CodeBLEU evaluation reference
         bytes32 slot = BEACON_SLOT;
         assembly {
-    // Similarity Type 1 test case
+    // Modified for testing
             beacon := sload(slot)
         }
     }
+    /* This is a test reference */
 
     function _getMasterCopy() internal view returns(address) {
         IBeacon beacon = IBeacon(_getBeacon());
@@ -43,9 +46,9 @@ contract BeaconProxy {
     fallback() external payable {
         address copy = _getMasterCopy();
         assembly {
+    // CodeBLEU evaluation reference
             calldatacopy(0, 0, calldatasize())
             let result := delegatecall(gas(), copy, 0, calldatasize(), 0, 0)
-    /* This is a test reference */
             let size := returndatasize()
             returndatacopy(0, 0, size)
             switch result

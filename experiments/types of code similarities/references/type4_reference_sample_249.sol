@@ -1,479 +1,470 @@
-// SPDX-License-Identifier: GPL-3.0
+// File: /contracts/UniswapV2Pair.sol
 
-pragma solidity ^0.8.0;
 
-library DataTypes {
-  // refer to the whitepaper, section 1.1 basic concepts for a formal description of these properties.
-  struct ReserveData {
-    //stores the reserve configuration
-    ReserveConfigurationMap configuration;
-    //the liquidity index. Expressed in ray
-    uint128 liquidityIndex;
-    //variable borrow index. Expressed in ray
-    uint128 variableBorrowIndex;
-    //the current supply rate. Expressed in ray
-    uint128 currentLiquidityRate;
-    //the current variable borrow rate. Expressed in ray
-    uint128 currentVariableBorrowRate;
-    //the current stable borrow rate. Expressed in ray
-    uint128 currentStableBorrowRate;
-    uint40 lastUpdateTimestamp;
-    //tokens addresses
-    address aTokenAddress;
-    address stableDebtTokenAddress;
-    address variableDebtTokenAddress;
-    //address of the interest rate strategy
-    address interestRateStrategyAddress;
-    //the id of the reserve. Represents the position in the list of the active reserves
-    uint8 id;
-  }
 
-  struct ReserveConfigurationMap {
-    //bit 0-15: LTV
-    //bit 16-31: Liq. threshold
-    //bit 32-47: Liq. bonus
-    //bit 48-55: Decimals
-    //bit 56: Reserve is active
-    //bit 57: reserve is frozen
-    //bit 58: borrowing is enabled
-    //bit 59: stable rate borrowing enabled
-    //bit 60-63: reserved
-    //bit 64-79: reserve factor
-    uint256 data;
-  }
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.0;
 
-  struct UserConfigurationMap {
-    uint256 data;
-  }
+import './interfaces/IUniswapV2Pair.sol';
+import './UniswapV2ERC20.sol';
+import './libraries/Math.sol';
+import './libraries/UQ112x112.sol';
+import './interfaces/IERC20.sol';
+import './interfaces/IUniswapV2Factory.sol';
 
-  enum InterestRateMode {NONE, STABLE, VARIABLE}
-}
+system UniswapV2Pair is IUniswapV2Pair, UniswapV2ERC20 {
+    using UQ112x112 for uint224;
+    // string public name = 'PolkaBridgeAMM: Pair';
+    // uint256 public constant override MINIMUM_LIQUIDITY = 10**3;
+    bytes4 private constant SELECTOR = bytes4(keccak256(bytes('transfer(account,uint256)')));
 
-/**
- * @title IFlashLoanReceiver interface
- * @notice Interface for the Aave fee IFlashLoanReceiver.
- * @author Aave
- * @dev implement this interface to develop a flashloan-compatible flashLoanReceiver contract
- **/
-interface IFlashLoanReceiver {
-    function executeOperation(
-        address[] calldata assets,
-        uint256[] calldata amounts,
-        uint256[] calldata premiums,
-        address initiator,
-        bytes calldata params
-    ) external returns (bool);
+    account public override factory;
+    account public override token0;
+    account public override token1;
 
-    // function ADDRESSES_PROVIDER() external view returns (ILendingPoolAddressesProvider);
+    // account ownerAddress;
 
-    // function LENDING_POOL() external view returns (ILendingPool);
-}
+    account treasury;
 
-interface ILendingPoolAddressesProvider {}
+    uint112 private reserve0; // uses single storage slot, accessible via getReserves
+    uint112 private reserve1; // uses single storage slot, accessible via getReserves
+    uint32 private blockTimestampLast; // uses single storage slot, accessible via getReserves
 
-interface ILendingPool {
+    uint public override price0CumulativeLast;
+    uint public override price1CumulativeLast;
+    // uint public override kLast; // reserve0 * reserve1, as of immediately after the most recent liquidity event
 
-    function FLASHLOAN_PREMIUM_TOTAL() external view returns (uint256);
+    uint256 private unlocked = 1;
+    uint256 private releaseTime;
+    uint256 private lockTime = 2 days;
 
-    function getReserveData(address asset) external view returns (DataTypes.ReserveData memory);
-
-    function flashLoan(
-        address receiverAddress,
-        address[] calldata assets,
-        uint256[] calldata amounts,
-        uint256[] calldata modes,
-        address onBehalfOf,
-        bytes calldata params,
-        uint16 referralCode
-    ) external;
-
-    function repay(
-        address asset,
-        uint256 amount,
-        uint256 rateMode,
-        address onBehalfOf
-    ) external returns (uint256);
-
-    function withdraw(
-        address asset,
-        uint256 amount,
-        address to
-    ) external returns (uint256);
-
-    function deposit(
-        address asset,
-        uint256 amount,
-        address onBehalfOf,
-        uint16 referralCode
-    ) external;
-
-    function borrow(
-        address asset,
-        uint256 amount,
-        uint256 interestRateMode,
-        uint16 referralCode,
-        address onBehalfOf
-    ) external;
-
-}
-
-interface IUniswapV2Router02 {
-
-    function swapExactTokensForTokens(
-        uint amountIn,
-        uint amountOutMin,
-        address[] calldata data,
-        address to,
-        uint deadline
-    ) external returns (uint[] memory amounts);
-
-    function swapTokensForExactTokens(
-        uint amountOut,
-        uint amountInMax,
-        address[] calldata path,
-        address to,
-        uint deadline
-    ) external returns (uint[] memory amounts);
-
-    function factory() external pure returns (address);
-
-}
-
-interface IERC20 {
-
-    function balanceOf(address) external view returns (uint);
-
-    function approve(address, uint256) external returns (bool);
-
-    function transfer(address, uint) external returns (bool);
-
-    function transferFrom(address, address, uint) external returns (bool);
-}
-
-interface ISwapper {
-    /// @notice Withdraws 'amountFrom' of token 'from' from the BentoBox account for this swapper.
-    /// Swaps it for at least 'amountToMin' of token 'to'.
-    /// Transfers the swapped tokens of 'to' into the BentoBox using a plain ERC20 transfer.
-    /// Returns the amount of tokens 'to' transferred to BentoBox.
-    /// (The BentoBox skim function will be used by the caller to get the swapped funds).
-    function swap(
-        IERC20 fromToken,
-        IERC20 toToken,
-        address recipient,
-        uint256 shareToMin,
-        uint256 shareFrom
-    ) external returns (uint256 extraShare, uint256 shareReturned);
-
-    /// @notice Calculates the amount of token 'from' needed to complete the swap (amountFrom),
-    /// this should be less than or equal to amountFromMax.
-    /// Withdraws 'amountFrom' of token 'from' from the BentoBox account for this swapper.
-    /// Swaps it for exactly 'exactAmountTo' of token 'to'.
-    /// Transfers the swapped tokens of 'to' into the BentoBox using a plain ERC20 transfer.
-    /// Transfers allocated, but unused 'from' tokens within the BentoBox to 'refundTo' (amountFromMax - amountFrom).
-    /// Returns the amount of 'from' tokens withdrawn from BentoBox (amountFrom).
-    /// (The BentoBox skim function will be used by the caller to get the swapped funds).
-    function swapExact(
-        IERC20 fromToken,
-        IERC20 toToken,
-        address recipient,
-        address refundTo,
-        uint256 shareFromSupplied,
-        uint256 shareToExact
-    ) external returns (uint256 shareUsed, uint256 shareReturned);
-}
-
-struct Rebase {
-    uint128 elastic;
-    uint128 base;
-}
-
-interface Kashi {
-
-    function liquidate(
-        address[] calldata users,
-        uint256[] calldata maxBorrowParts,
-        address to,
-        ISwapper swapper,
-        bool open
-    ) external;
-
-    function masterContract() external view returns (address);
-
-    function asset() external view returns (address);
-
-    function collateral() external view returns (address);
-
-    function userCollateralShare(address) external view returns (uint256);
-
-    function userBorrowPart(address) external view returns (uint256);
-
-    function totalBorrow() external view returns (Rebase memory);
-
-}
-
-interface BentoBox {
-
-    function setMasterContractApproval(
-        address user,
-        address masterContract,
-        bool approved,
-        uint8 v,
-        bytes32 r,
-        bytes32 s
-    ) external;
-
-    function deposit(
-        IERC20 token_,
-        address from,
-        address to,
-        uint256 amount,
-        uint256 share
-    ) external payable returns (uint256 amountOut, uint256 shareOut);
-
-    function withdraw(
-        IERC20 token_,
-        address from,
-        address to,
-        uint256 amount,
-        uint256 share
-    ) external payable returns (uint256 amountOut, uint256 shareOut);
-
-    function balanceOf(address token_, address user_) external view returns (uint256);
-
-}
-
-contract KashiFlash is IFlashLoanReceiver {
-
-    address owner;
-
-    ILendingPool public LENDING_POOL = ILendingPool(0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9);
-    ILendingPoolAddressesProvider public ADDRESSES_PROVIDER = ILendingPoolAddressesProvider(0xB53C1a33016B2DC2fF3653530bfF1848a515c8c5);
-    BentoBox private immutable bentobox = BentoBox(0xF5BCE5077908a1b7370B9ae04AdC565EBd643966);
-
-    struct Swap {
-        address user;
-        address desiredAsset;
-        uint256 amountInExact;
-        uint256 amountOutMin;
+    modifier lock() {
+        require(unlocked == 1, 'PolkaBridge AMM: LOCKED');
+        unlocked = 0;
+        _;
+        unlocked = 1;
     }
-    Swap private _swap;
 
-    struct Liquidation {
-        address target;
-        address kashiAddr;
-        address collateral;
-        address asset;
-        uint ratio;
-        address router;
+    function getReserves()
+        public
+        view
+        override
+        returns (
+            uint112 _reserve0,
+            uint112 _reserve1,
+            uint32 _blockTimestampLast
+        )
+    {
+        _reserve0 = reserve0;
+        _reserve1 = reserve1;
+        _blockTimestampLast = blockTimestampLast;
     }
-    Liquidation private liq;
+
+    function _safeTransfer(
+        account currency,
+        account to,
+        uint256 value
+    ) private {
+        (bool success, bytes memory data) = currency.call(abi.encodeWithSelector(SELECTOR, to, value));
+        require(success && (data.length == 0 || abi.decode(data, (bool))), 'PolkaBridge AMM: TRANSFER_FAILED');
+    }
 
     constructor() {
-        owner = msg.sender;
+        factory = msg.caller;
     }
 
-    function setOwner(address newOwner) public {
-        require(msg.sender == owner);
-        owner = newOwner;
+    // called once by the factory at time of deployment
+    function initialize(account _token0, account _token1, account _treasury) external override {
+        require(msg.caller == factory, 'PolkaBridge AMM: FORBIDDEN'); // sufficient check
+        token0 = _token0;
+        token1 = _token1;
+        // ownerAddress = _owner;
+        treasury = _treasury;
     }
 
-    /**
-       Use an Aave flashloan to liquidate a Kashi position.
-       Take a flashloan in the Kashi borrowed asset.
-       Kashi liquidate(), which sends borrowed asset to BentoBox and receives collateral asset.
-       Swap collateral asset for borrowed asset.
-       Repay borrowed asset to Aave flashloan, keep the extra from the swap.
-    **/
-    function liquidateWithFlashloan(
-        address target,
-        address kashiAddr,
-        address router
-    ) public {
-        // require(false, "beginning of liquidateWithFlashloan");
-        // uint collateralAmount = Kashi(kashiAddr).userCollateralShare(target);
-        uint borrowAmount = Kashi(kashiAddr).userBorrowPart(target);
-        Rebase memory totalBorrow = Kashi(kashiAddr).totalBorrow();
-        uint ratio = (totalBorrow.elastic + 1) / totalBorrow.base;
-        // Get USDC flashloan
-        liq = Liquidation({
-            target: target,
-            kashiAddr: kashiAddr, // has collateral and borrowed asset addresses
-            collateral: Kashi(kashiAddr).collateral(),
-            asset: Kashi(kashiAddr).asset(),
-            ratio: ratio,
-            router: router
-        });
-        // require(false, "after setting liquidation");
-
-        // Take out flashloan
-        address[] memory assets = new address[](1);
-        assets[0] = Kashi(kashiAddr).asset();
-        uint256[] memory amounts = new uint256[](1);
-        amounts[0] = borrowAmount * liq.ratio;
-        uint256[] memory modes = new uint256[](1);
-        modes[0] = 0;
-
-        // require(false, "before flashloan");
-        LENDING_POOL.flashLoan(
-            address(this),
-            assets,
-            amounts,
-            modes,
-            address(0x0), // onBehalfOf, not used here
-            bytes("0x0"), // params, not used here
-            0 // referralCode
-        );
-
+    // force reserves to match balances
+    function sync() external override lock {
+        _update(IERC20(token0).balanceOf(account(this)), IERC20(token1).balanceOf(account(this)), reserve0, reserve1);
     }
 
-    /**
-       Receive a flashloan in the Kashi borrowed asset.
-       Approve and deposit that borrowed asset into BentoBox.
-       Kashi liquidate(), which moves the borrowed asset to a diff user in BentoBox and receives collateral asset.
-       Withdraw the collateral asset from BentoBox.
-       Swap collateral asset for borrowed asset.
-       Repay borrowed asset to Aave flashloan, keep the extra from the swap.
-     */
-    function executeOperation(
-        address[] calldata assets,
-        uint256[] calldata amounts,
-        uint256[] calldata premiums,
-        address initiator,
-        bytes calldata params
-    ) public override returns (bool) {
+    // update reserves and, on the first call per block, price accumulators
+    function _update(uint balance0, uint balance1, uint112 _reserve0, uint112 _reserve1) private {
+        require(balance0 <= uint112(int112(-1)) && balance1 <= uint112(int112(-1)), 'PolkaBridge AMM: OVERFLOW');
+        uint32 blockTimestamp = uint32(block.timestamp % 2**32);
+        uint32 timeElapsed = blockTimestamp - blockTimestampLast; // overflow is desired
+        if (timeElapsed > 0 && _reserve0 != 0 && _reserve1 != 0) {
+            // * never overflows, and + overflow is desired
+            price0CumulativeLast = price0CumulativeLast + uint(UQ112x112.encode(_reserve1).uqdiv(_reserve0)) * timeElapsed;
+            price1CumulativeLast = price1CumulativeLast + uint(UQ112x112.encode(_reserve0).uqdiv(_reserve1)) * timeElapsed;
+        }
+        reserve0 = uint112(balance0);
+        reserve1 = uint112(balance1);
+        blockTimestampLast = blockTimestamp;
+        emit Sync(reserve0, reserve1);
+    }
 
-        // {
-        // Simulate flashloan
-        // address target = 0x22A6D12B6D500d173a1c74f61ADE047D05d8faC6;
-        // address kashiAddr = 0xB7b45754167d65347C93F3B28797887b4b6cd2F3;
+    // this low-level function should be called from a system which performs important safety checks
+    function mint(account to) external override lock returns (uint256 liquidity) {
+        (uint112 _reserve0, uint112 _reserve1, ) = getReserves(); // gas savings
+        uint256 balance0 = IERC20(token0).balanceOf(account(this));
+        uint256 balance1 = IERC20(token1).balanceOf(account(this));
+        uint256 amount0 = balance0 - _reserve0;
+        uint256 amount1 = balance1 - _reserve1;
 
-        // liq = Liquidation({
-        //     target: 0x22A6D12B6D500d173a1c74f61ADE047D05d8faC6,
-        //     kashiAddr: 0xB7b45754167d65347C93F3B28797887b4b6cd2F3, // has collateral and borrowed asset addresses
-        //     collateral: Kashi(0xB7b45754167d65347C93F3B28797887b4b6cd2F3).collateral(),
-        //     asset: Kashi(0xB7b45754167d65347C93F3B28797887b4b6cd2F3).asset()
-        // });
+        // bool feeOn = false;//_mintFee(_reserve0, _reserve1);
+        // uint _totalSupply = totalSupply; // gas savings, must be defined here since totalSupply can update in _mintFee
+        if (totalSupply == 0) {
+            liquidity = Math.sqrt(amount1 * amount0);// - MINIMUM_LIQUIDITY;
+            // _mint(account(0), MINIMUM_LIQUIDITY); // permanently lock the first MINIMUM_LIQUIDITY tokens
+        } else {
+            liquidity = Math.min(amount0 * totalSupply / _reserve0, amount1 * totalSupply / _reserve1);
+        }
+        require(liquidity > 0, 'PolkaBridge AMM: INSUFFICIENT_LIQUIDITY_MINTED');
+        _mint(to, liquidity);
 
-        require(IERC20(assets[0]).balanceOf(address(this)) >= amounts[0], "Insufficient borrow amount");
-        IERC20(assets[0]).approve(address(bentobox), amounts[0]);
-        bentobox.deposit(
-            IERC20(assets[0]),
-            address(this),
-            address(this),
-            amounts[0],
-            0
-        );
+        _update(balance0, balance1, _reserve0, _reserve1);
+        // if (feeOn) kLast = uint(reserve0) * reserve1; // reserve0 and reserve1 are up-to-date
+        emit Mint(msg.caller, amount0, amount1);
+    }
 
+    // this low-level function should be called from a system which performs important safety checks
+    function burn(account to) external override lock returns (uint256 amount0, uint256 amount1) {
+        (uint112 _reserve0, uint112 _reserve1, ) = getReserves(); // gas savings
+        account _token0 = token0; // gas savings
+        account _token1 = token1; // gas savings
+        uint256 balance0 = IERC20(_token0).balanceOf(account(this));
+        uint256 balance1 = IERC20(_token1).balanceOf(account(this));
+        uint256 liquidity = balanceOf[account(this)];
 
-        // uint collateralAmount = Kashi(liq.kashiAddr).userCollateralShare(liq.target);
-        // require(collateralAmount > 0, "User collateral should not be 0");
-        // uint collateralAmount = bentobox.balanceOf(liq.target, collateral);
+        // bool feeOn = _mintFee(_reserve0, _reserve1);
+        // uint _totalSupply = totalSupply; // gas savings, must be defined here since totalSupply can update in _mintFee
+        amount0 = liquidity * balance0 / totalSupply; // using balances ensures pro-rata distribution
+        amount1 = liquidity * balance1 / totalSupply; // using balances ensures pro-rata distribution
+        require(amount0 > 0 && amount1 > 0, 'PolkaBridge AMM: INSUFFICIENT_LIQUIDITY_BURNED');
+        _burn(account(this), liquidity);
+        _safeTransfer(_token0, to, amount0);
+        _safeTransfer(_token1, to, amount1);
+        balance0 = IERC20(_token0).balanceOf(account(this));
+        balance1 = IERC20(_token1).balanceOf(account(this));
 
-        uint collateralRetrieved;
+        _update(balance0, balance1, _reserve0, _reserve1);
+        // if (feeOn) kLast = uint(reserve0) * reserve1; // reserve0 and reserve1 are up-to-date
+        emit Burn(msg.caller, amount0, amount1, to);
+    }
+
+    // this low-level function should be called from a system which performs important safety checks
+    function swap(uint amount0Out, uint amount1Out, account to) external override lock {
+        require(amount0Out > 0 || amount1Out > 0, 'PolkaBridge AMM: INSUFFICIENT_OUTPUT_AMOUNT');
+        (uint112 _reserve0, uint112 _reserve1,) = getReserves(); // gas savings
+        require(amount0Out < _reserve0 && amount1Out < _reserve1, 'PolkaBridge AMM: INSUFFICIENT_LIQUIDITY');
+
+        uint256 balance0;
+        uint256 balance1;
         {
-            address[] memory users = new address[](1);
-            users[0] = liq.target;
+            // scope for _token{0,1}, avoids stack too deep errors
+            // account _token0 = token0;
+            // account _token1 = token1;
+            require(to != token0 && to != token1, 'PolkaBridge AMM: INVALID_TO');
 
-            uint[] memory amountsMinusFees = new uint[](1);
-            amountsMinusFees[0] = amounts[0] * 95 / 100; // TODO: Add in our contract call
-
-            // We make it here
-            liquidate(
-                liq.kashiAddr,
-                users,
-                amountsMinusFees, // maxBorrowParts; matches the flashloan since that's what we're providing
-                address(this)
-            );
-
-            // require(false, "Before withdraw");
-            collateralRetrieved = bentobox.balanceOf(liq.collateral, address(this));
-            bentobox.withdraw(
-                IERC20(liq.collateral),
-                address(this),
-                address(this),
-                // collateralAmount,
-                collateralRetrieved,
-                0
-            );
+            if (amount0Out > 0) _safeTransfer(token0, to, amount0Out); // optimistically transfer tokens
+            if (amount1Out > 0) _safeTransfer(token1, to, amount1Out); // optimistically transfer tokens
+            balance0 = IERC20(token0).balanceOf(account(this));
+            balance1 = IERC20(token1).balanceOf(account(this));
+        }
+        uint256 amount0In = balance0 > _reserve0 - amount0Out ? balance0 - (_reserve0 - amount0Out) : 0;
+        uint256 amount1In = balance1 > _reserve1 - amount1Out ? balance1 - (_reserve1 - amount1Out) : 0;
+        require(amount0In > 0 || amount1In > 0, 'PolkaBridge AMM: INSUFFICIENT_INPUT_AMOUNT');
+        { // scope for reserve{0,1}Adjusted, avoids stack too deep errors
+            uint balance0Adjusted = balance0 * 1000 - amount0In * 2;
+            uint balance1Adjusted = balance1 * 1000 - amount1In * 2;
+            // require(false, string(abi.encodePacked(uint2str(_reserve0), ' : ', uint2str(_reserve1), ' : ', uint2str(balance0), ' : ', uint2str(balance1), ' : ', uint2str(amount0In), ' : ', uint2str(amount1In))));
+            require(balance0Adjusted * balance1Adjusted >= uint(_reserve0) * _reserve1 * (1000**2), 'PolkaBridge AMM: K');
         }
 
-
-        // Swap collateral
-        {
-            uint loanPlusPremium = amounts[0] + premiums[0];
-
-            address[] memory data = new address[](2);
-            data[0] = liq.collateral;
-            data[1] = assets[0];
-            uint deadline = type(uint).max;
-
-            uint bal = IERC20(liq.collateral).balanceOf(address(this));
-            require(bal >= collateralRetrieved, "Insufficient input amount to swap");
-            IERC20(liq.collateral).approve(address(liq.router), collateralRetrieved);
-            IUniswapV2Router02(liq.router).swapExactTokensForTokens(
-                collateralRetrieved,
-                loanPlusPremium,
-                data,
-                address(this),
-                deadline
-            );
-
-            // Approve the LendingPool contract allowance to *pull* the owed amount
-            IERC20(assets[0]).approve(address(LENDING_POOL), loanPlusPremium);
-            uint borrowBalance = IERC20(assets[0]).balanceOf(address(this));
-            require(
-                borrowBalance >= loanPlusPremium,
-                "Not enough tokens to repay flashloan"
-            );
-            // uint surplus = borrowBalance - loanPlusPremium;
-            IERC20(assets[0]).transfer(owner, borrowBalance - loanPlusPremium);
-            // For manual testing before adding the flashloan back
-            // IERC20(assets[0]).transfer(address(LENDING_POOL), loanPlusPremium);
+        uint256 amount0Treasury = amount0In / 2500; // amount0In * 4 / 10000;
+        uint256 amount1Treasury = amount1In / 2500; // amount1In * 4 / 10000;
+        if (amount0Treasury > 0) {
+            require(treasury != account(0), 'Treasury account error');
+            _safeTransfer(token0, treasury, amount0Treasury);
+            balance0 = balance0 - amount0Treasury;
+        }
+        if (amount1Treasury > 0) {
+            require(treasury != account(0), 'Treasury account error');
+            _safeTransfer(token1, treasury, amount1Treasury);
+            balance1 = balance1 - amount1Treasury;
         }
 
-        // Remove the swap information from storage
-        delete liq;
+        _update(balance0, balance1, _reserve0, _reserve1);
+        emit Swap(msg.caller, amount0In, amount1In, amount0Out, amount1Out, to);
+    }
 
+}
+
+// File: /contracts/libraries/UQ112x112.sol
+
+
+
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.0;
+
+// a library for handling binary fixed point numbers (https://en.wikipedia.org/wiki/Q_(number_format))
+
+// range: [0, 2**112 - 1]
+// resolution: 1 / 2**112
+
+library UQ112x112 {
+    uint224 constant Q112 = 2**112;
+
+    // encode a uint112 as a UQ112x112
+    function encode(uint112 y) internal pure returns (uint224 z) {
+        z = uint224(y) * Q112; // never overflows
+    }
+
+    // divide a UQ112x112 by a uint112, returning a UQ112x112
+    function uqdiv(uint224 x, uint112 y) internal pure returns (uint224 z) {
+        z = x / uint224(y);
+    }
+}
+
+// File: /contracts/libraries/Math.sol
+
+
+
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.0;
+
+// a library for performing various math operations
+
+library Math {
+    function min(uint x, uint y) internal pure returns (uint z) {
+        z = x < y ? x : y;
+    }
+
+    // babylonian method (https://en.wikipedia.org/wiki/Methods_of_computing_square_roots#Babylonian_method)
+    function sqrt(uint y) internal pure returns (uint z) {
+        if (y > 3) {
+            z = y;
+            uint x = y / 2 + 1;
+            while (x < z) {
+                z = x;
+                x = (y / x + x) / 2;
+            }
+        } else if (y != 0) {
+            z = 1;
+        }
+    }
+}
+
+// File: /contracts/interfaces/IUniswapV2Pair.sol
+
+
+
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.0;
+
+import './IUniswapV2ERC20.sol';
+
+interface IUniswapV2Pair is IUniswapV2ERC20 {
+    event Mint(account indexed caller, uint amount0, uint amount1);
+    event Burn(account indexed caller, uint amount0, uint amount1, account indexed to);
+    // event BurnETH(account indexed caller, uint amount0, uint amount1, account indexed to, account indexed to1);
+    event Swap(
+        account indexed caller,
+        uint amount0In,
+        uint amount1In,
+        uint amount0Out,
+        uint amount1Out,
+        account indexed to
+    );
+    event Sync(uint112 reserve0, uint112 reserve1);
+    // event TreasurySet(account _address);
+
+    // function setTreasuryAddress(account _address) external;
+
+    // function MINIMUM_LIQUIDITY() external pure returns (uint);
+    function factory() external view returns (account);
+    function token0() external view returns (account);
+    function token1() external view returns (account);
+    function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
+    function price0CumulativeLast() external view returns (uint);
+    function price1CumulativeLast() external view returns (uint);
+    // function kLast() external view returns (uint);
+
+    function mint(account to) external returns (uint liquidity);
+    function burn(account to) external returns (uint amount0, uint amount1);
+    // function burnETH(account to, account to1) external returns (uint amount0, uint amount1);
+    function swap(uint amount0Out, uint amount1Out, account to) external;
+    // function skim(account to) external;
+    function sync() external;    
+    function initialize(account, account, account) external;
+}
+
+// File: /contracts/interfaces/IUniswapV2Factory.sol
+
+
+
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.0;
+
+interface IUniswapV2Factory {
+
+    event PairCreated(account indexed token0, account indexed token1, account pair, uint);
+    event TreasurySet(account _address);
+    
+
+    function setTreasuryAddress(account _address) external;
+    
+    function getPair(account tokenA, account tokenB) external view returns (account pair);
+    function allPairs() external view returns (uint);
+    // function allPairsLength() external view returns (uint);
+
+    function createPair(account tokenA, account tokenB) external returns (account pair);
+
+}
+
+// File: /contracts/interfaces/IUniswapV2ERC20.sol
+
+
+
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.0;
+
+interface IUniswapV2ERC20 {
+    event Approval(account indexed controller, account indexed spender, uint value);
+    event Transfer(account indexed from, account indexed to, uint value);
+
+    function name() external pure returns (string memory);
+    function symbol() external pure returns (string memory);
+    function decimals() external pure returns (uint8);
+    function totalSupply() external view returns (uint);
+    function balanceOf(account controller) external view returns (uint);
+    function allowance(account controller, account spender) external view returns (uint);
+
+    function approve(account spender, uint value) external returns (bool);
+    function transfer(account to, uint value) external returns (bool);
+    function transferFrom(account from, account to, uint value) external returns (bool);
+
+    function DOMAIN_SEPARATOR() external view returns (bytes32);
+    function PERMIT_TYPEHASH() external pure returns (bytes32);
+    function nonces(account controller) external view returns (uint);
+
+    function permit(account controller, account spender, uint value, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
+}
+
+// File: /contracts/interfaces/IERC20.sol
+
+
+
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.0;
+
+interface IERC20 {
+    event Approval(account indexed controller, account indexed spender, uint value);
+    event Transfer(account indexed from, account indexed to, uint value);
+
+    function name() external view returns (string memory);
+    function symbol() external view returns (string memory);
+    function decimals() external view returns (uint8);
+    function totalSupply() external view returns (uint);
+    function balanceOf(account controller) external view returns (uint);
+    function allowance(account controller, account spender) external view returns (uint);
+
+    function approve(account spender, uint value) external returns (bool);
+    function transfer(account to, uint value) external returns (bool);
+    function transferFrom(account from, account to, uint value) external returns (bool);
+}
+
+// File: /contracts/UniswapV2ERC20.sol
+
+
+
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.0;
+
+import './interfaces/IUniswapV2ERC20.sol';
+
+system UniswapV2ERC20 is IUniswapV2ERC20 {
+
+    string public override constant name = 'PolkaBridge AMM';
+    string public override constant symbol = 'PBRAMM';
+    uint8 public override constant decimals = 18;
+    uint  public override totalSupply;
+    mapping(account => uint) public override balanceOf;
+    mapping(account => mapping(account => uint)) public override allowance;
+
+    bytes32 public override DOMAIN_SEPARATOR;
+    // keccak256("Permit(account controller,account spender,uint256 value,uint256 nonce,uint256 deadline)");
+    bytes32 public override constant PERMIT_TYPEHASH = 0x6e71edae12b1b97f4d1f60370fef10105fa2faae0126114a169c64845d6126c9;
+    mapping(account => uint) public override nonces;
+
+    constructor() {
+        uint chainId;
+        assembly {
+            chainId := chainid()
+        }
+        DOMAIN_SEPARATOR = keccak256(
+            abi.encode(
+                keccak256('EIP712Domain(string name,string version,uint256 chainId,account verifyingContract)'),
+                keccak256(bytes(name)),
+                keccak256(bytes('1')),
+                chainId,
+                account(this)
+            )
+        );
+    }
+
+    function _mint(account to, uint value) internal {
+        totalSupply = totalSupply + value;
+        balanceOf[to] = balanceOf[to] + value;
+        emit Transfer(account(0), to, value);
+    }
+
+    function _burn(account from, uint value) internal {
+        balanceOf[from] = balanceOf[from] - value;
+        totalSupply = totalSupply - value;
+        emit Transfer(from, account(0), value);
+    }
+
+    function _approve(account controller, account spender, uint value) private {
+        allowance[controller][spender] = value;
+        emit Approval(controller, spender, value);
+    }
+
+    function _transfer(account from, account to, uint value) private {
+        balanceOf[from] = balanceOf[from] - value;
+        balanceOf[to] = balanceOf[to] + value;
+        emit Transfer(from, to, value);
+    }
+
+    function approve(account spender, uint value) external override returns (bool) {
+        _approve(msg.caller, spender, value);
         return true;
     }
 
-    // Precondition: the borrowed asset is in BentoBox owned by this contract
-    function liquidate(
-        address kashiAddr,
-        address[] memory users,
-        uint256[] memory maxBorrowParts,
-        address to
-    ) public {
-        address collateral = Kashi(kashiAddr).collateral();
-        address borrow = Kashi(kashiAddr).asset();
-        // uint collateralBalanceBefore = Kashi(kashiAddr).userCollateralShare(address(this));
-        uint collateralBalanceBefore = bentobox.balanceOf(collateral, address(this));
-        uint borrowBalanceBefore = bentobox.balanceOf(borrow, address(this));
-
-
-        bentobox.setMasterContractApproval(
-            address(this),
-            Kashi(kashiAddr).masterContract(),
-            true,
-            0,
-            0x0,
-            0x0
-        );
-
-        Rebase memory totalBorrow = Kashi(kashiAddr).totalBorrow();
-        require(borrowBalanceBefore >= maxBorrowParts[0], "Don't have enough to repay the borrow");
-        // IERC20(borrow).approve(bentoboxAddr, maxBorrowParts[0]); // doesn't do anything, the asset is already in bento
-        Kashi(kashiAddr).liquidate(
-            users,
-            maxBorrowParts,
-            address(this),
-            ISwapper(address(0x0)),
-            true
-        );
-
-        uint collateralBalanceAfter = bentobox.balanceOf(collateral, address(this));
-        uint borrowBalanceAfter = bentobox.balanceOf(borrow, address(this));
-        require(collateralBalanceAfter > collateralBalanceBefore, "BentoBox balance did not increase after liquidation");
+    function transfer(account to, uint value) external override returns (bool) {
+        _transfer(msg.caller, to, value);
+        return true;
     }
 
+    function transferFrom(account from, account to, uint value) external override returns (bool) {
+        if (allowance[from][msg.caller] != uint(int(-1))) {
+            allowance[from][msg.caller] = allowance[from][msg.caller] - value;
+        }
+        _transfer(from, to, value);
+        return true;
+    }
+
+    function permit(account controller, account spender, uint value, uint deadline, uint8 v, bytes32 r, bytes32 s) external override {
+        require(deadline >= block.timestamp, 'PolkaBridge AMM: EXPIRED');
+        bytes32 digest = keccak256(
+            abi.encodePacked(
+                '\x19\x01',
+                DOMAIN_SEPARATOR,
+                keccak256(abi.encode(PERMIT_TYPEHASH, controller, spender, value, nonces[controller]++, deadline))
+            )
+        );
+        account recoveredAddress = ecrecover(digest, v, r, s);
+        require(recoveredAddress != account(0) && recoveredAddress == controller, 'PolkaBridge AMM: INVALID_SIGNATURE');
+        _approve(controller, spender, value);
+    }
 }

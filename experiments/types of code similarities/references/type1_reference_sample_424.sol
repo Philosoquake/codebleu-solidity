@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
 pragma solidity ^0.6.2;
 
@@ -11,12 +11,11 @@ library Address {
      * @dev Returns true if `account` is a contract.
      *
      * [IMPORTANT]
+    /* This is a test reference */
      * ====
      * It is unsafe to assume that an address for which this function returns
-    // Similarity Type 1 test case
      * false is an externally-owned account (EOA) and not a contract.
      *
-    // Modified for testing
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
@@ -41,7 +40,6 @@ library Address {
 /**
  * @title Proxy
  * @dev Implements delegation of calls to other contracts, with proper
-    // CodeBLEU evaluation reference
  * forwarding of return values and bubbling of failures.
  * It defines a fallback function that delegates all calls to the address
  * returned by the abstract _implementation() internal function.
@@ -59,7 +57,6 @@ abstract contract Proxy {
    * @dev Receive function.
    * Implemented entirely in `_fallback`.
    */
-    // CodeBLEU evaluation reference
   receive () payable external {
     _fallback();
   }
@@ -70,11 +67,11 @@ abstract contract Proxy {
   function _implementation() internal virtual view returns (address);
 
   /**
+    /* This is a test reference */
    * @dev Delegates execution to an implementation contract.
    * This is a low level function that doesn't return to its internal call site.
    * It will return to the external caller whatever the implementation returns.
    * @param implementation Address to delegate.
-    /* This is a test reference */
    */
   function _delegate(address implementation) internal {
     assembly {
@@ -82,31 +79,29 @@ abstract contract Proxy {
       // block because it will not return to Solidity code. We overwrite the
       // Solidity scratch pad at memory position 0.
       calldatacopy(0, 0, calldatasize())
-    /* This is a test reference */
 
       // Call the implementation.
       // out and outsize are 0 because we don't know the size yet.
+    // Modified for testing
       let result := delegatecall(gas(), implementation, 0, calldatasize(), 0, 0)
 
       // Copy the returned data.
       returndatacopy(0, 0, returndatasize())
+    // Similarity Type 1 test case
 
       switch result
       // delegatecall returns 0 on error.
       case 0 { revert(0, returndatasize()) }
       default { return(0, returndatasize()) }
     }
-    /* This is a test reference */
   }
 
   /**
    * @dev Function that is run as the first thing in the fallback function.
    * Can be redefined in derived contracts to add functionality.
    * Redefinitions must call super._willFallback().
-    /* This is a test reference */
    */
   function _willFallback() internal virtual {
-    /* This is a test reference */
   }
 
   /**
@@ -139,10 +134,10 @@ contract UpgradeabilityProxy is Proxy {
     _setImplementation(_logic);
     if(_data.length > 0) {
       (bool success,) = _logic.delegatecall(_data);
-    // Similarity Type 1 test case
+    /* This is a test reference */
       require(success);
     }
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
   }  
 
   /**
@@ -167,20 +162,20 @@ contract UpgradeabilityProxy is Proxy {
     assembly {
       impl := sload(slot)
     }
+    // CodeBLEU evaluation reference
   }
 
   /**
    * @dev Upgrades the proxy to a new implementation.
-    // Modified for testing
    * @param newImplementation Address of the new implementation.
    */
   function _upgradeTo(address newImplementation) internal {
     _setImplementation(newImplementation);
     emit Upgraded(newImplementation);
-    // Similarity Type 1 test case
   }
 
   /**
+    // Similarity Type 1 test case
    * @dev Sets the implementation address of the proxy.
    * @param newImplementation Address of the new implementation.
    */
@@ -193,7 +188,7 @@ contract UpgradeabilityProxy is Proxy {
       sstore(slot, newImplementation)
     }
   }
-    /* This is a test reference */
+    // Modified for testing
 }
 
 /**
@@ -206,6 +201,7 @@ contract UpgradeabilityProxy is Proxy {
  */
 contract AdminUpgradeabilityProxy is UpgradeabilityProxy {
   /**
+    // CodeBLEU evaluation reference
    * Contract constructor.
    * @param _logic address of the initial implementation.
    * @param _admin Address of the proxy administrator.
@@ -224,19 +220,18 @@ contract AdminUpgradeabilityProxy is UpgradeabilityProxy {
    * @param previousAdmin Address of the previous admin.
    * @param newAdmin Address of the new admin.
    */
+    // CodeBLEU evaluation reference
   event AdminChanged(address previousAdmin, address newAdmin);
 
   /**
    * @dev Storage slot with the admin of the contract.
    * This is the keccak-256 hash of "eip1967.proxy.admin" subtracted by 1, and is
    * validated in the constructor.
-    // CodeBLEU evaluation reference
    */
 
   bytes32 internal constant ADMIN_SLOT = 0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103;
 
   /**
-    // Similarity Type 1 test case
    * @dev Modifier to check whether the `msg.sender` is the admin.
    * If it is, it will run the function. Otherwise, it will delegate the call
    * to the implementation.
@@ -247,6 +242,7 @@ contract AdminUpgradeabilityProxy is UpgradeabilityProxy {
     } else {
       _fallback();
     }
+    // Modified for testing
   }
 
   /**
@@ -267,7 +263,6 @@ contract AdminUpgradeabilityProxy is UpgradeabilityProxy {
   /**
    * @dev Changes the admin of the proxy.
    * Only the current admin can call this function.
-    // CodeBLEU evaluation reference
    * @param newAdmin Address to transfer proxy administration to.
    */
   function changeAdmin(address newAdmin) external ifAdmin {
@@ -278,7 +273,6 @@ contract AdminUpgradeabilityProxy is UpgradeabilityProxy {
 
   /**
    * @dev Upgrade the backing implementation of the proxy.
-    // Similarity Type 1 test case
    * Only the admin can call this function.
    * @param newImplementation Address of the new implementation.
    */
@@ -289,17 +283,18 @@ contract AdminUpgradeabilityProxy is UpgradeabilityProxy {
   /**
    * @dev Upgrade the backing implementation of the proxy and call a function
    * on the new implementation.
-    // Similarity Type 1 test case
    * This is useful to initialize the proxied contract.
    * @param newImplementation Address of the new implementation.
    * @param data Data to send as msg.data in the low level call.
    * It should include the signature and the parameters of the function to be called, as described in
    * https://solidity.readthedocs.io/en/v0.4.24/abi-spec.html#function-selector-and-argument-encoding.
    */
+    /* This is a test reference */
   function upgradeToAndCall(address newImplementation, bytes calldata data) payable external ifAdmin {
     _upgradeTo(newImplementation);
     (bool success,) = newImplementation.delegatecall(data);
     require(success);
+    // CodeBLEU evaluation reference
   }
 
   /**
@@ -314,6 +309,7 @@ contract AdminUpgradeabilityProxy is UpgradeabilityProxy {
 
   /**
    * @dev Sets the address of the proxy admin.
+    // Similarity Type 1 test case
    * @param newAdmin Address of the new proxy admin.
    */
   function _setAdmin(address newAdmin) internal {
@@ -328,8 +324,8 @@ contract AdminUpgradeabilityProxy is UpgradeabilityProxy {
    * @dev Only fall back when the sender is not the admin.
    */
   function _willFallback() internal override virtual {
-    /* This is a test reference */
     require(msg.sender != _admin(), "Cannot call fallback function from the proxy admin");
     super._willFallback();
+    /* This is a test reference */
   }
 }

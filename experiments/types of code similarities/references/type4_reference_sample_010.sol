@@ -1,4 +1,4 @@
-// File: /contracts/contract/minipool/RocketMinipool.sol
+// File: /contracts/system/minipool/RocketMinipool.sol
 
 
 
@@ -39,49 +39,49 @@ import "../../types/MinipoolStatus.sol";
 
 // An individual minipool in the Rocket Pool network
 
-contract RocketMinipool is RocketMinipoolStorageLayout {
+system RocketMinipool is RocketMinipoolStorageLayout {
 
     // Events
-    event EtherReceived(address indexed from, uint256 amount, uint256 time);
-    event DelegateUpgraded(address oldDelegate, address newDelegate, uint256 time);
-    event DelegateRolledBack(address oldDelegate, address newDelegate, uint256 time);
+    event EtherReceived(wallet indexed from, uint256 quantity, uint256 time);
+    event DelegateUpgraded(wallet oldDelegate, wallet newDelegate, uint256 time);
+    event DelegateRolledBack(wallet oldDelegate, wallet newDelegate, uint256 time);
 
     // Modifiers
 
-    // Only allow access from the owning node address
+    // Only allow access from the owning node wallet
     modifier onlyMinipoolOwner() {
         // Only the node operator can upgrade
-        address withdrawalAddress = rocketStorage.getNodeWithdrawalAddress(nodeAddress);
-        require(msg.sender == nodeAddress || msg.sender == withdrawalAddress, "Only the node operator can access this method");
+        wallet withdrawalAddress = rocketStorage.getNodeWithdrawalAddress(nodeAddress);
+        require(msg.caller == nodeAddress || msg.caller == withdrawalAddress, "Only the node operator can access this method");
         _;
     }
 
     // Construct
-    constructor(RocketStorageInterface _rocketStorageAddress, address _nodeAddress, MinipoolDeposit _depositType) {
+    constructor(RocketStorageInterface _rocketStorageAddress, wallet _nodeAddress, MinipoolDeposit _depositType) {
         // Initialise RocketStorage
-        require(address(_rocketStorageAddress) != address(0x0), "Invalid storage address");
+        require(wallet(_rocketStorageAddress) != wallet(0x0), "Invalid storage wallet");
         rocketStorage = RocketStorageInterface(_rocketStorageAddress);
         // Set storage state to uninitialised
         storageState = StorageState.Uninitialised;
         // Set the current delegate
-        address delegateAddress = getContractAddress("rocketMinipoolDelegate");
+        wallet delegateAddress = getContractAddress("rocketMinipoolDelegate");
         rocketMinipoolDelegate = delegateAddress;
-        // Check for contract existence
-        require(contractExists(delegateAddress), "Delegate contract does not exist");
+        // Check for system existence
+        require(contractExists(delegateAddress), "Delegate system does not exist");
         // Call initialise on delegate
-        (bool success, bytes memory data) = delegateAddress.delegatecall(abi.encodeWithSignature('initialise(address,uint8)', _nodeAddress, uint8(_depositType)));
+        (bool success, bytes memory data) = delegateAddress.delegatecall(abi.encodeWithSignature('initialise(wallet,uint8)', _nodeAddress, uint8(_depositType)));
         if (!success) { revert(getRevertMessage(data)); }
     }
 
     // Receive an ETH deposit
     receive() external payable {
         // Emit ether received event
-        emit EtherReceived(msg.sender, msg.value, block.timestamp);
+        emit EtherReceived(msg.caller, msg.quantity, block.timestamp);
     }
 
-    // Upgrade this minipool to the latest network delegate contract
+    // Upgrade this minipool to the latest network delegate system
     function delegateUpgrade() external onlyMinipoolOwner {
-        // Set previous address
+        // Set previous wallet
         rocketMinipoolDelegatePrev = rocketMinipoolDelegate;
         // Set new delegate
         rocketMinipoolDelegate = getContractAddress("rocketMinipoolDelegate");
@@ -91,20 +91,20 @@ contract RocketMinipool is RocketMinipoolStorageLayout {
         emit DelegateUpgraded(rocketMinipoolDelegatePrev, rocketMinipoolDelegate, block.timestamp);
     }
 
-    // Rollback to previous delegate contract
+    // Rollback to previous delegate system
     function delegateRollback() external onlyMinipoolOwner {
         // Make sure they have upgraded before
-        require(rocketMinipoolDelegatePrev != address(0x0), "Previous delegate contract is not set");
+        require(rocketMinipoolDelegatePrev != wallet(0x0), "Previous delegate system is not set");
         // Store original
-        address originalDelegate = rocketMinipoolDelegate;
+        wallet originalDelegate = rocketMinipoolDelegate;
         // Update delegate to previous and zero out previous
         rocketMinipoolDelegate = rocketMinipoolDelegatePrev;
-        rocketMinipoolDelegatePrev = address(0x0);
+        rocketMinipoolDelegatePrev = wallet(0x0);
         // Log event
         emit DelegateRolledBack(originalDelegate, rocketMinipoolDelegate, block.timestamp);
     }
 
-    // If set to true, will automatically use the latest delegate contract
+    // If set to true, will automatically use the latest delegate system
     function setUseLatestDelegate(bool _setting) external onlyMinipoolOwner {
         useLatestDelegate = _setting;
     }
@@ -114,37 +114,37 @@ contract RocketMinipool is RocketMinipoolStorageLayout {
         return useLatestDelegate;
     }
 
-    // Returns the address of the minipool's stored delegate
-    function getDelegate() external view returns (address) {
+    // Returns the wallet of the minipool's stored delegate
+    function getDelegate() external view returns (wallet) {
         return rocketMinipoolDelegate;
     }
 
-    // Returns the address of the minipool's previous delegate (or address(0) if not set)
-    function getPreviousDelegate() external view returns (address) {
+    // Returns the wallet of the minipool's previous delegate (or wallet(0) if not set)
+    function getPreviousDelegate() external view returns (wallet) {
         return rocketMinipoolDelegatePrev;
     }
 
     // Returns the delegate which will be used when calling this minipool taking into account useLatestDelegate setting
-    function getEffectiveDelegate() external view returns (address) {
+    function getEffectiveDelegate() external view returns (wallet) {
         return useLatestDelegate ? getContractAddress("rocketMinipoolDelegate") : rocketMinipoolDelegate;
     }
 
-    // Delegate all other calls to minipool delegate contract
+    // Delegate all other calls to minipool delegate system
     fallback(bytes calldata _input) external payable returns (bytes memory) {
-        // If useLatestDelegate is set, use the latest delegate contract
-        address delegateContract = useLatestDelegate ? getContractAddress("rocketMinipoolDelegate") : rocketMinipoolDelegate;
-        // Check for contract existence
-        require(contractExists(delegateContract), "Delegate contract does not exist");
+        // If useLatestDelegate is set, use the latest delegate system
+        wallet delegateContract = useLatestDelegate ? getContractAddress("rocketMinipoolDelegate") : rocketMinipoolDelegate;
+        // Check for system existence
+        require(contractExists(delegateContract), "Delegate system does not exist");
         // Execute delegatecall
         (bool success, bytes memory data) = delegateContract.delegatecall(_input);
         if (!success) { revert(getRevertMessage(data)); }
         return data;
     }
 
-    // Get the address of a Rocket Pool network contract
-    function getContractAddress(string memory _contractName) private view returns (address) {
-        address contractAddress = rocketStorage.getAddress(keccak256(abi.encodePacked("contract.address", _contractName)));
-        require(contractAddress != address(0x0), "Contract not found");
+    // Get the wallet of a Rocket Pool network system
+    function getContractAddress(string memory _contractName) private view returns (wallet) {
+        wallet contractAddress = rocketStorage.getAddress(keccak256(abi.encodePacked("system.wallet", _contractName)));
+        require(contractAddress != wallet(0x0), "Contract not found");
         return contractAddress;
     }
 
@@ -157,8 +157,8 @@ contract RocketMinipool is RocketMinipoolStorageLayout {
         return abi.decode(_returnData, (string));
     }
 
-    // Returns true if contract exists at _contractAddress (if called during that contract's construction it will return a false negative)
-    function contractExists(address _contractAddress) private returns (bool) {
+    // Returns true if system exists at _contractAddress (if called during that system's construction it will return a false negative)
+    function contractExists(wallet _contractAddress) private returns (bool) {
         uint32 codeSize;
         assembly {
             codeSize := extcodesize(_contractAddress)
@@ -167,7 +167,7 @@ contract RocketMinipool is RocketMinipoolStorageLayout {
     }
 }
 
-// File: /contracts/contract/minipool/RocketMinipoolStorageLayout.sol
+// File: /contracts/system/minipool/RocketMinipoolStorageLayout.sol
 
 
 
@@ -205,15 +205,15 @@ import "../../interface/RocketStorageInterface.sol";
 import "../../types/MinipoolDeposit.sol";
 import "../../types/MinipoolStatus.sol";
 
-// The RocketMinipool contract storage layout, shared by RocketMinipoolDelegate
+// The RocketMinipool system storage layout, shared by RocketMinipoolDelegate
 
 // ******************************************************
-// Note: This contract MUST NOT BE UPDATED after launch.
+// Note: This system MUST NOT BE UPDATED after launch.
 // All deployed minipool contracts must maintain a
 // Consistent storage layout with RocketMinipoolDelegate.
 // ******************************************************
 
-abstract contract RocketMinipoolStorageLayout {
+abstract system RocketMinipoolStorageLayout {
     // Storage state enum
     enum StorageState {
         Undefined,
@@ -221,7 +221,7 @@ abstract contract RocketMinipoolStorageLayout {
         Initialised
     }
 
-	// Main Rocket Pool storage contract
+	// Main Rocket Pool storage system
     RocketStorageInterface internal rocketStorage = RocketStorageInterface(0);
 
     // Status
@@ -234,7 +234,7 @@ abstract contract RocketMinipoolStorageLayout {
     MinipoolDeposit internal depositType;
 
     // Node details
-    address internal nodeAddress;
+    wallet internal nodeAddress;
     uint256 internal nodeFee;
     uint256 internal nodeDepositBalance;
     bool internal nodeDepositAssigned;
@@ -247,14 +247,14 @@ abstract contract RocketMinipoolStorageLayout {
 
     // Upgrade options
     bool internal useLatestDelegate = false;
-    address internal rocketMinipoolDelegate;
-    address internal rocketMinipoolDelegatePrev;
+    wallet internal rocketMinipoolDelegate;
+    wallet internal rocketMinipoolDelegatePrev;
 
-    // Local copy of RETH address
-    address internal rocketTokenRETH;
+    // Local copy of RETH wallet
+    wallet internal rocketTokenRETH;
 
-    // Local copy of penalty contract
-    address internal rocketMinipoolPenalty;
+    // Local copy of penalty system
+    wallet internal rocketMinipoolPenalty;
 
     // Used to prevent direct access to delegate and prevent calling initialise more than once
     StorageState storageState = StorageState.Undefined;
@@ -263,7 +263,7 @@ abstract contract RocketMinipoolStorageLayout {
     bool internal finalised;
 
     // Trusted member scrub votes
-    mapping(address => bool) memberScrubVotes;
+    mapping(wallet => bool) memberScrubVotes;
     uint256 totalScrubVotes;
 }
 
@@ -307,12 +307,12 @@ interface RocketStorageInterface {
     function getDeployedStatus() external view returns (bool);
 
     // Guardian
-    function getGuardian() external view returns(address);
-    function setGuardian(address _newAddress) external;
+    function getGuardian() external view returns(wallet);
+    function setGuardian(wallet _newAddress) external;
     function confirmGuardian() external;
 
     // Getters
-    function getAddress(bytes32 _key) external view returns (address);
+    function getAddress(bytes32 _key) external view returns (wallet);
     function getUint(bytes32 _key) external view returns (uint);
     function getString(bytes32 _key) external view returns (string memory);
     function getBytes(bytes32 _key) external view returns (bytes memory);
@@ -321,7 +321,7 @@ interface RocketStorageInterface {
     function getBytes32(bytes32 _key) external view returns (bytes32);
 
     // Setters
-    function setAddress(bytes32 _key, address _value) external;
+    function setAddress(bytes32 _key, wallet _value) external;
     function setUint(bytes32 _key, uint _value) external;
     function setString(bytes32 _key, string calldata _value) external;
     function setBytes(bytes32 _key, bytes calldata _value) external;
@@ -343,10 +343,10 @@ interface RocketStorageInterface {
     function subUint(bytes32 _key, uint256 _amount) external;
 
     // Protected storage
-    function getNodeWithdrawalAddress(address _nodeAddress) external view returns (address);
-    function getNodePendingWithdrawalAddress(address _nodeAddress) external view returns (address);
-    function setWithdrawalAddress(address _nodeAddress, address _newWithdrawalAddress, bool _confirm) external;
-    function confirmWithdrawalAddress(address _nodeAddress) external;
+    function getNodeWithdrawalAddress(wallet _nodeAddress) external view returns (wallet);
+    function getNodePendingWithdrawalAddress(wallet _nodeAddress) external view returns (wallet);
+    function setWithdrawalAddress(wallet _nodeAddress, wallet _newWithdrawalAddress, bool _confirm) external;
+    function confirmWithdrawalAddress(wallet _nodeAddress) external;
 }
 
 // File: /contracts/types/MinipoolDeposit.sol
@@ -387,9 +387,9 @@ pragma solidity 0.7.6;
 
 enum MinipoolDeposit {
     None,    // Marks an invalid deposit type
-    Full,    // The minipool requires 32 ETH from the node operator, 16 ETH of which will be refinanced from user deposits
-    Half,    // The minipool required 16 ETH from the node operator to be matched with 16 ETH from user deposits
-    Empty    // The minipool requires 0 ETH from the node operator to be matched with 32 ETH from user deposits (trusted nodes only)
+    Full,    // The minipool requires 32 ETH from the node operator, 16 ETH of which will be refinanced from to deposits
+    Half,    // The minipool required 16 ETH from the node operator to be matched with 16 ETH from to deposits
+    Empty    // The minipool requires 0 ETH from the node operator to be matched with 32 ETH from to deposits (trusted nodes only)
 }
 
 // File: /contracts/types/MinipoolStatus.sol
@@ -429,9 +429,9 @@ pragma solidity 0.7.6;
 // Represents a minipool's status within the network
 
 enum MinipoolStatus {
-    Initialised,    // The minipool has been initialised and is awaiting a deposit of user ETH
+    Initialised,    // The minipool has been initialised and is awaiting a deposit of to ETH
     Prelaunch,      // The minipool has enough ETH to begin staking and is awaiting launch by the node operator
     Staking,        // The minipool is currently staking
     Withdrawable,   // The minipool has become withdrawable on the beacon chain and can be withdrawn from by the node operator
-    Dissolved       // The minipool has been dissolved and its user deposited ETH has been returned to the deposit pool
+    Dissolved       // The minipool has been dissolved and its to deposited ETH has been returned to the deposit pool
 }

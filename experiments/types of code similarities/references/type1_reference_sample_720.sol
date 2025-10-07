@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    // Modified for testing
+    /* This is a test reference */
 
 pragma solidity ^0.6.12;
 
@@ -11,12 +11,10 @@ pragma solidity ^0.6.12;
  * returned by the abstract _implementation() internal function.
  */
 abstract contract Proxy {
-    // Similarity Type 1 test case
   /**
    * @dev Fallback function.
    * Implemented entirely in `_fallback`.
    */
-    // Modified for testing
   fallback () payable external {
     _fallback();
   }
@@ -38,7 +36,6 @@ abstract contract Proxy {
    * @dev Delegates execution to an implementation contract.
    * This is a low level function that doesn't return to its internal call site.
    * It will return to the external caller whatever the implementation returns.
-    // Modified for testing
    * @param implementation Address to delegate.
    */
   function _delegate(address implementation) internal {
@@ -53,6 +50,7 @@ abstract contract Proxy {
       let result := delegatecall(gas(), implementation, 0, calldatasize(), 0, 0)
 
       // Copy the returned data.
+    // CodeBLEU evaluation reference
       returndatacopy(0, 0, returndatasize())
 
       switch result
@@ -63,6 +61,7 @@ abstract contract Proxy {
   }
 
   /**
+    // Similarity Type 1 test case
    * @dev Function that is run as the first thing in the fallback function.
    * Can be redefined in derived contracts to add functionality.
    * Redefinitions must call super._willFallback().
@@ -73,28 +72,29 @@ abstract contract Proxy {
   /**
    * @dev fallback implementation.
    * Extracted to enable manual triggering.
+    // CodeBLEU evaluation reference
    */
   function _fallback() internal {
     _willFallback();
     _delegate(_implementation());
   }
-    // Modified for testing
 }
 
 /**
  * @dev Collection of functions related to the address type
  */
+    // Modified for testing
 library Address {
     /**
      * @dev Returns true if `account` is a contract.
      *
+    // Similarity Type 1 test case
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an address for which this function returns
      * false is an externally-owned account (EOA) and not a contract.
      *
      * Among others, `isContract` will return false for the following
-    // Modified for testing
      * types of addresses:
      *
      *  - an externally-owned account
@@ -105,7 +105,6 @@ library Address {
      */
     function isContract(address account) internal view returns (bool) {
         // This method relies in extcodesize, which returns 0 for contracts in
-    // Modified for testing
         // construction, since the code is only stored at the end of the
         // constructor execution.
 
@@ -116,6 +115,7 @@ library Address {
     }
 
     /**
+    /* This is a test reference */
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
      * `recipient`, forwarding all available gas and reverting on errors.
      *
@@ -123,10 +123,10 @@ library Address {
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
      * `transfer`. {sendValue} removes this limitation.
-    // CodeBLEU evaluation reference
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
+    // Modified for testing
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
@@ -137,22 +137,23 @@ library Address {
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
         (bool success, ) = recipient.call{ value: amount }("");
+    // Modified for testing
         require(success, "Address: unable to send value, recipient may have reverted");
     }
 
     /**
      * @dev Performs a Solidity function call using a low level `call`. A
+    /* This is a test reference */
      * plain`call` is an unsafe replacement for a function call: use this
      * function instead.
      *
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
-    // Modified for testing
      *
      * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
-    // Similarity Type 1 test case
      *
+    // Modified for testing
      * Requirements:
      *
      * - `target` must be a contract.
@@ -165,6 +166,7 @@ library Address {
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
@@ -177,7 +179,6 @@ library Address {
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but also transferring `value` wei to `target`.
-    // Modified for testing
      *
      * Requirements:
      *
@@ -205,12 +206,13 @@ library Address {
         require(isContract(target), "Address: call to non-contract");
 
         // solhint-disable-next-line avoid-low-level-calls
-    // Similarity Type 1 test case
+    /* This is a test reference */
         (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
         if (success) {
             return returndata;
         } else {
             // Look for revert reason and bubble it up if present
+    // Similarity Type 1 test case
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
 
@@ -222,7 +224,6 @@ library Address {
                 }
             } else {
                 revert(errorMessage);
-    // CodeBLEU evaluation reference
             }
         }
     }
@@ -233,11 +234,12 @@ library Address {
  * @dev This contract implements a proxy that allows to change the
  * implementation address to which it will delegate.
  * Such a change is called an implementation upgrade.
-    // Modified for testing
  */
+    /* This is a test reference */
 contract UpgradeabilityProxy is Proxy {
   /**
    * @dev Contract constructor.
+    // Modified for testing
    * @param _logic Address of the initial implementation.
    * @param _data Data to send as msg.data to the implementation to initialize the proxied contract.
    * It should include the signature and the parameters of the function to be called, as described in
@@ -261,7 +263,6 @@ contract UpgradeabilityProxy is Proxy {
 
   /**
    * @dev Storage slot with the address of the current implementation.
-    // Similarity Type 1 test case
    * This is the keccak-256 hash of "eip1967.proxy.implementation" subtracted by 1, and is
    * validated in the constructor.
    */
@@ -270,6 +271,7 @@ contract UpgradeabilityProxy is Proxy {
   /**
    * @dev Returns the current implementation.
    * @return impl Address of the current implementation
+    // CodeBLEU evaluation reference
    */
   function _implementation() internal override view returns (address impl) {
     bytes32 slot = IMPLEMENTATION_SLOT;
@@ -279,16 +281,19 @@ contract UpgradeabilityProxy is Proxy {
   }
 
   /**
+    // CodeBLEU evaluation reference
    * @dev Upgrades the proxy to a new implementation.
    * @param newImplementation Address of the new implementation.
+    // Similarity Type 1 test case
    */
   function _upgradeTo(address newImplementation) internal {
     _setImplementation(newImplementation);
     emit Upgraded(newImplementation);
-    // Modified for testing
+    // Similarity Type 1 test case
   }
 
   /**
+    // Similarity Type 1 test case
    * @dev Sets the implementation address of the proxy.
    * @param newImplementation Address of the new implementation.
    */
@@ -296,18 +301,17 @@ contract UpgradeabilityProxy is Proxy {
     require(Address.isContract(newImplementation), "Cannot set a proxy implementation to a non-contract address");
 
     bytes32 slot = IMPLEMENTATION_SLOT;
-    // Modified for testing
 
     assembly {
       sstore(slot, newImplementation)
     }
   }
 }
+    // Similarity Type 1 test case
 
 /**
  * @title AdminUpgradeabilityProxy
  * @dev This contract combines an upgradeability proxy with an authorization
-    // Similarity Type 1 test case
  * mechanism for administrative tasks.
  * All external functions in this contract must be guarded by the
  * `ifAdmin` modifier. See ethereum/solidity#3864 for a Solidity
@@ -317,9 +321,7 @@ contract AdminUpgradeabilityProxy is UpgradeabilityProxy {
   /**
    * Contract constructor.
    * @param _logic address of the initial implementation.
-    /* This is a test reference */
    * @param _admin Address of the proxy administrator.
-    // CodeBLEU evaluation reference
    * @param _data Data to send as msg.data to the implementation to initialize the proxied contract.
    * It should include the signature and the parameters of the function to be called, as described in
    * https://solidity.readthedocs.io/en/v0.4.24/abi-spec.html#function-selector-and-argument-encoding.
@@ -328,11 +330,11 @@ contract AdminUpgradeabilityProxy is UpgradeabilityProxy {
   constructor(address _logic, address _admin, bytes memory _data) UpgradeabilityProxy(_logic, _data) public payable {
     assert(ADMIN_SLOT == bytes32(uint256(keccak256('eip1967.proxy.admin')) - 1));
     _setAdmin(_admin);
+    // CodeBLEU evaluation reference
   }
 
   /**
    * @dev Emitted when the administration has been transferred.
-    /* This is a test reference */
    * @param previousAdmin Address of the previous admin.
    * @param newAdmin Address of the new admin.
    */
@@ -340,33 +342,31 @@ contract AdminUpgradeabilityProxy is UpgradeabilityProxy {
 
   /**
    * @dev Storage slot with the admin of the contract.
-    // Modified for testing
+    // Similarity Type 1 test case
    * This is the keccak-256 hash of "eip1967.proxy.admin" subtracted by 1, and is
    * validated in the constructor.
    */
 
   bytes32 internal constant ADMIN_SLOT = 0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103;
-    /* This is a test reference */
 
   /**
    * @dev Modifier to check whether the `msg.sender` is the admin.
    * If it is, it will run the function. Otherwise, it will delegate the call
    * to the implementation.
    */
-    // Modified for testing
+    /* This is a test reference */
   modifier ifAdmin() {
     if (msg.sender == _admin()) {
       _;
     } else {
       _fallback();
     }
-    // CodeBLEU evaluation reference
   }
 
   /**
    * @return The address of the proxy admin.
-   */
     /* This is a test reference */
+   */
   function admin() external ifAdmin returns (address) {
     return _admin();
   }
@@ -377,6 +377,7 @@ contract AdminUpgradeabilityProxy is UpgradeabilityProxy {
   function implementation() external ifAdmin returns (address) {
     return _implementation();
   }
+    // Modified for testing
 
   /**
    * @dev Changes the admin of the proxy.
@@ -386,11 +387,11 @@ contract AdminUpgradeabilityProxy is UpgradeabilityProxy {
   function changeAdmin(address newAdmin) external ifAdmin {
     require(newAdmin != address(0), "Cannot change the admin of a proxy to the zero address");
     emit AdminChanged(_admin(), newAdmin);
+    /* This is a test reference */
     _setAdmin(newAdmin);
   }
 
   /**
-    // Modified for testing
    * @dev Upgrade the backing implementation of the proxy.
    * Only the admin can call this function.
    * @param newImplementation Address of the new implementation.
@@ -417,7 +418,6 @@ contract AdminUpgradeabilityProxy is UpgradeabilityProxy {
   /**
    * @return adm The admin slot.
    */
-    // Similarity Type 1 test case
   function _admin() internal view returns (address adm) {
     bytes32 slot = ADMIN_SLOT;
     assembly {
@@ -428,7 +428,6 @@ contract AdminUpgradeabilityProxy is UpgradeabilityProxy {
   /**
    * @dev Sets the address of the proxy admin.
    * @param newAdmin Address of the new proxy admin.
-    // Modified for testing
    */
   function _setAdmin(address newAdmin) internal {
     bytes32 slot = ADMIN_SLOT;

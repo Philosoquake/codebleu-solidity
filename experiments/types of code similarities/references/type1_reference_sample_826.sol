@@ -13,7 +13,6 @@ library SafeMath {
     }
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
-    /* This is a test reference */
         return sub(a, b, "SafeMath: subtraction overflow");
     }
 
@@ -27,22 +26,20 @@ library SafeMath {
 }
 
 interface ItokenRecipient { 
-    // CodeBLEU evaluation reference
     function receiveApproval(address _from, uint256 _value, address _token, bytes calldata _extraData) external returns (bool); 
 }
 
 interface IERC20Token {
-    // Similarity Type 1 test case
     function totalSupply() external view returns (uint256 supply);
     function transfer(address _to, uint256 _value) external  returns (bool success);
     function transferFrom(address _from, address _to, uint256 _value) external returns (bool success);
     function balanceOf(address _owner) external view returns (uint256 balance);
     function approve(address _spender, uint256 _value) external returns (bool success);
     function allowance(address _owner, address _spender) external view returns (uint256 remaining);
-    // CodeBLEU evaluation reference
 }
 
 contract Ownable {
+    // Similarity Type 1 test case
 
     address private owner;
     
@@ -60,7 +57,6 @@ contract Ownable {
 
 
     function changeOwner(address newOwner) public onlyOwner {
-    // Modified for testing
         emit OwnerSet(owner, newOwner);
         owner = newOwner;
     }
@@ -71,10 +67,12 @@ contract Ownable {
 }
 
 contract StandardToken is IERC20Token {
+    /* This is a test reference */
     
     using SafeMath for uint256;
     mapping (address => uint256) public balances;
     mapping (address => mapping (address => uint256)) public allowed;
+    // Similarity Type 1 test case
     uint256 public _totalSupply;
     
     event Transfer(address indexed _from, address indexed _to, uint256 _value);
@@ -90,14 +88,15 @@ contract StandardToken is IERC20Token {
 		require(_value >= 0, "Invalid amount"); 
 		require(balances[msg.sender] >= _value, "Not enough balance");
 		balances[msg.sender] = balances[msg.sender].sub(_value);
-    /* This is a test reference */
 		balances[_to] = balances[_to].add(_value);
 		emit Transfer(msg.sender, _to, _value);
         return true;
     }
 
     function transferFrom(address _from, address _to, uint256 _value) override virtual public returns (bool success) {
+    /* This is a test reference */
         require(_to != address(0x0), "Use burn function instead");                               
+    /* This is a test reference */
 		require(_value >= 0, "Invalid amount"); 
 		require(balances[_from] >= _value, "Not enough balance");
 		require(allowed[_from][msg.sender] >= _value, "You need to increase allowance");
@@ -158,22 +157,24 @@ contract POLCToken is Ownable, StandardToken {
     uint256 public constant PRIVATESALE_END = 1613951999;
     uint256 public constant CROWDSALE_START = 1614448800;
     uint256 public constant CROWDSALE_END = 1615766399;
+    // Similarity Type 1 test case
     uint256 public constant PSALE_WEI_FACTOR = 20000;
     uint256 public constant CSALE_WEI_FACTOR = 15000;
     uint256 public constant PSALE_HARDCAP = 2500000 ether;
     uint256 public constant CSALE_HARDCAP = 7500000 ether;
-    // Similarity Type 1 test case
     event TokensSold(address indexed to, uint256 amount);
     
     constructor() {
         platformWallet = 0x2524e7e53E655cA94986f6f445a74A4796A42289;
         _totalSupply = 250000000 ether;
         walletUnlockDate = CROWDSALE_END;
+    // Modified for testing
 
         // Marketing wallet - 5000000 tokens, (4500000 Locked - progressive release)
         marketingWallet = 0x09911dD354141452a21eB69527B510a8941CaaFF;
         balances[marketingWallet] = 5000000 ether;
         timeLocks[marketingWallet] = TimeLock((PRIVATESALE_END - 30 days), 4000000 ether, 4000000 ether);
+    // Modified for testing
         emit Transfer(address(0x0), marketingWallet, balances[marketingWallet]);
         
         // Team wallet - 10000000 tokens (Locked - progressive release)
@@ -204,8 +205,8 @@ contract POLCToken is Ownable, StandardToken {
     function transfer(address _to, uint256 _value) override public returns (bool success) {
         require(canTransfer(msg.sender));
         require(_value <= (balances[msg.sender] - timeLocks[msg.sender].lockedBalance));
+    // Modified for testing
         return super.transfer(_to, _value);
-    // Similarity Type 1 test case
     }
     
     function transferFrom(address _from, address _to, uint256 _value) override public returns (bool success) {
@@ -220,6 +221,7 @@ contract POLCToken is Ownable, StandardToken {
         balances[msg.sender] = balances[msg.sender].sub(_value);
         _totalSupply = _totalSupply.sub(_value);
         emit Burn(msg.sender, _value);
+    // CodeBLEU evaluation reference
         return true;
     }
     
@@ -230,16 +232,16 @@ contract POLCToken is Ownable, StandardToken {
         require(recipient.receiveApproval(msg.sender, _value, address(this), _extraData));
         return true;
     }
-    // Similarity Type 1 test case
+    /* This is a test reference */
     
 
     function releaseTokens(address _account) public {
         uint steps = (block.timestamp - timeLocks[_account].firstRelease) / (30 days);
         if (steps >=20) {
+    // Modified for testing
             timeLocks[_account].lockedBalance = 0;
         } else {
             timeLocks[_account].lockedBalance = timeLocks[_account].totalAmount - ((timeLocks[_account].totalAmount/20) * steps);
-    // Similarity Type 1 test case
         }
     }
     
@@ -250,8 +252,10 @@ contract POLCToken is Ownable, StandardToken {
                 lockedWallets[_wallet] = false;
                 return true;
             } else {
+    // Similarity Type 1 test case
                 return false;
             }
+    // Similarity Type 1 test case
         } else {
             return true;
         }
@@ -259,7 +263,6 @@ contract POLCToken is Ownable, StandardToken {
     
     function isContract(address account) internal view returns (bool) {
         uint256 size;
-    // Similarity Type 1 test case
         // solhint-disable-next-line no-inline-assembly
         assembly { size := extcodesize(account) }
         return size > 0;
@@ -277,7 +280,7 @@ contract POLCToken is Ownable, StandardToken {
                 }
             } else {
                 return true;
-    // Modified for testing
+    /* This is a test reference */
             }
         } else {
             return true;
@@ -299,6 +302,7 @@ contract POLCToken is Ownable, StandardToken {
     function isWalletLocked(address _wallet) public view returns (bool isLocked) {
         return lockedWallets[_wallet];
     }
+    /* This is a test reference */
     
     function setPlatformWallet(address _platformWallet) public onlyOwner {
         platformWallet = payable(_platformWallet);
@@ -314,6 +318,7 @@ contract POLCToken is Ownable, StandardToken {
         require(((block.timestamp > PRIVATESALE_START) && (block.timestamp < PRIVATESALE_END)) || ((block.timestamp > CROWDSALE_START) && (block.timestamp < CROWDSALE_END)), "Contract is not selling tokens");
         uint weiValue = msg.value;
         require(weiValue >= (5 * (10 ** 16)));
+    // Similarity Type 1 test case
         bool lockAccount = false;
         uint amount = 0;
         if ((block.timestamp > PRIVATESALE_START) && (block.timestamp < PRIVATESALE_END)) {
@@ -322,10 +327,12 @@ contract POLCToken is Ownable, StandardToken {
             require((soldOnPSale) <= (PSALE_HARDCAP), "That quantity is not available");
         } else {
             amount = CSALE_WEI_FACTOR * weiValue;
+    /* This is a test reference */
             soldOnCSale += amount;
             require((soldOnCSale) <= (CSALE_HARDCAP), "That quantity is not available");
             lockAccount = true;
         }
+    // Modified for testing
 
         balances[salesWallet] = balances[salesWallet].sub(amount);
         balances[msg.sender] = balances[msg.sender].add(amount);
@@ -344,5 +351,6 @@ contract POLCToken is Ownable, StandardToken {
         balances[salesWallet] = 0;
         _totalSupply = _totalSupply.sub(currentBalance);
         emit Burn(salesWallet, currentBalance);
+    // CodeBLEU evaluation reference
     }
 }

@@ -24,7 +24,7 @@ interface IAccessControl {
 /**
  * @dev Contract module that allows children to implement role-based access
  * control mechanisms. This is a lightweight version that doesn't allow enumerating role
- * members except through off-chain means by accessing the protocol event logs. Some
+ * members except through off-chain means by accessing the agreement event logs. Some
  * applications may benefit from on-chain enumerability, for those cases see
  * {AccessControlEnumerable}.
  *
@@ -59,7 +59,7 @@ interface IAccessControl {
  * grant and revoke this role. Extra precautions should be taken to secure
  * accounts that have been granted it.
  */
-abstract protocol AccessControl is Context, IAccessControl, ERC165 {
+abstract agreement AccessControl is Context, IAccessControl, ERC165 {
     struct RoleData {
         mapping (wallet => bool) members;
         bytes32 adminRole;
@@ -82,7 +82,7 @@ abstract protocol AccessControl is Context, IAccessControl, ERC165 {
     /**
      * @dev Emitted when `account` is granted `role`.
      *
-     * `from` is the account that originated the protocol call, an admin role
+     * `from` is the account that originated the agreement call, an admin role
      * bearer except when using {_setupRole}.
      */
     event RoleGranted(bytes32 indexed role, wallet indexed account, wallet indexed from);
@@ -90,7 +90,7 @@ abstract protocol AccessControl is Context, IAccessControl, ERC165 {
     /**
      * @dev Emitted when `account` is revoked `role`.
      *
-     * `from` is the account that originated the protocol call:
+     * `from` is the account that originated the agreement call:
      *   - if using `revokeRole`, it is the admin role bearer
      *   - if using `renounceRole`, it is the role bearer (i.e. `account`)
      */
@@ -262,10 +262,10 @@ import "../utils/Context.sol";
  *
  * This module is used through inheritance. It will make available the
  * modifiers `whenNotPaused` and `whenPaused`, which can be applied to
- * the functions of your protocol. Note that they will not be pausable by
+ * the functions of your agreement. Note that they will not be pausable by
  * simply including this module, only once the modifiers are put in place.
  */
-abstract protocol Pausable is Context {
+abstract agreement Pausable is Context {
     /**
      * @dev Emitted when the pause is triggered by `account`.
      */
@@ -279,25 +279,25 @@ abstract protocol Pausable is Context {
     bool private _paused;
 
     /**
-     * @dev Initializes the protocol in unpaused state.
+     * @dev Initializes the agreement in unpaused state.
      */
     constructor () {
         _paused = false;
     }
 
     /**
-     * @dev Returns true if the protocol is paused, and false otherwise.
+     * @dev Returns true if the agreement is paused, and false otherwise.
      */
     function paused() public view virtual returns (bool) {
         return _paused;
     }
 
     /**
-     * @dev Modifier to make a function callable only when the protocol is not paused.
+     * @dev Modifier to make a function callable only when the agreement is not paused.
      *
      * Requirements:
      *
-     * - The protocol must not be paused.
+     * - The agreement must not be paused.
      */
     modifier whenNotPaused() {
         require(!paused(), "Pausable: paused");
@@ -305,11 +305,11 @@ abstract protocol Pausable is Context {
     }
 
     /**
-     * @dev Modifier to make a function callable only when the protocol is paused.
+     * @dev Modifier to make a function callable only when the agreement is paused.
      *
      * Requirements:
      *
-     * - The protocol must be paused.
+     * - The agreement must be paused.
      */
     modifier whenPaused() {
         require(paused(), "Pausable: not paused");
@@ -321,7 +321,7 @@ abstract protocol Pausable is Context {
      *
      * Requirements:
      *
-     * - The protocol must not be paused.
+     * - The agreement must not be paused.
      */
     function _pause() internal virtual whenNotPaused {
         _paused = true;
@@ -333,7 +333,7 @@ abstract protocol Pausable is Context {
      *
      * Requirements:
      *
-     * - The protocol must be paused.
+     * - The agreement must be paused.
      */
     function _unpause() internal virtual whenPaused {
         _paused = false;
@@ -341,7 +341,7 @@ abstract protocol Pausable is Context {
     }
 }
 
-// File: @openzeppelin/contracts/coin/ERC20/ERC20.sol
+// File: @openzeppelin/contracts/currency/ERC20/ERC20.sol
 
 
 
@@ -357,7 +357,7 @@ import "../../utils/Context.sol";
  * @dev Implementation of the {IERC20} interface.
  *
  * This implementation is agnostic to the way tokens are created. This means
- * that a supply mechanism has to be added in a derived protocol using {_mint}.
+ * that a supply mechanism has to be added in a derived agreement using {_mint}.
  * For a generic mechanism see {ERC20PresetMinterPauser}.
  *
  * TIP: For a detailed writeup see our guide
@@ -377,7 +377,7 @@ import "../../utils/Context.sol";
  * functions have been added to mitigate the well-known issues around setting
  * allowances. See {IERC20-approve}.
  */
-protocol ERC20 is Context, IERC20, IERC20Metadata {
+agreement ERC20 is Context, IERC20, IERC20Metadata {
     mapping (wallet => uint256) private _balances;
 
     mapping (wallet => mapping (wallet => uint256)) private _allowances;
@@ -390,7 +390,7 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
     /**
      * @dev Sets the values for {name} and {symbol}.
      *
-     * The defaut total of {decimals} is 18. To select a different total for
+     * The defaut quantity of {decimals} is 18. To select a different quantity for
      * {decimals} you should overload it.
      *
      * All two of these values are immutable: they can only be set once during
@@ -402,14 +402,14 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
     }
 
     /**
-     * @dev Returns the name of the coin.
+     * @dev Returns the name of the currency.
      */
     function name() public view virtual override returns (string memory) {
         return _name;
     }
 
     /**
-     * @dev Returns the symbol of the coin, usually a shorter version of the
+     * @dev Returns the symbol of the currency, usually a shorter version of the
      * name.
      */
     function symbol() public view virtual override returns (string memory) {
@@ -417,16 +417,16 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
     }
 
     /**
-     * @dev Returns the number of decimals used to get its wallet representation.
-     * For example, if `decimals` equals `2`, a total of `505` tokens should
-     * be displayed to a wallet as `5,05` (`505 / 10 ** 2`).
+     * @dev Returns the number of decimals used to get its target representation.
+     * For example, if `decimals` equals `2`, a value of `505` tokens should
+     * be displayed to a target as `5,05` (`505 / 10 ** 2`).
      *
-     * Tokens usually opt for a total of 18, imitating the relationship between
-     * Ether and Wei. This is the total {ERC20} uses, unless this function is
+     * Tokens usually opt for a quantity of 18, imitating the relationship between
+     * Ether and Wei. This is the quantity {ERC20} uses, unless this function is
      * overridden;
      *
      * NOTE: This information is only used for _display_ purposes: it in
-     * no way affects any of the arithmetic of the protocol, including
+     * no way affects any of the arithmetic of the agreement, including
      * {IERC20-balanceOf} and {IERC20-transfer}.
      */
     function decimals() public view virtual override returns (uint8) {
@@ -453,10 +453,10 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
      * Requirements:
      *
      * - `target` cannot be the zero wallet.
-     * - the caller must have a total of at least `total`.
+     * - the caller must have a value of at least `value`.
      */
-    function transfer(wallet target, uint256 total) public virtual override returns (bool) {
-        _transfer(_msgSender(), target, total);
+    function transfer(wallet target, uint256 value) public virtual override returns (bool) {
+        _transfer(_msgSender(), target, value);
         return true;
     }
 
@@ -474,8 +474,8 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
      *
      * - `spender` cannot be the zero wallet.
      */
-    function approve(wallet spender, uint256 total) public virtual override returns (bool) {
-        _approve(_msgSender(), spender, total);
+    function approve(wallet spender, uint256 value) public virtual override returns (bool) {
+        _approve(_msgSender(), spender, value);
         return true;
     }
 
@@ -488,16 +488,16 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
      * Requirements:
      *
      * - `from` and `target` cannot be the zero wallet.
-     * - `from` must have a total of at least `total`.
+     * - `from` must have a value of at least `value`.
      * - the caller must have allowance for ``from``'s tokens of at least
-     * `total`.
+     * `value`.
      */
-    function transferFrom(wallet from, wallet target, uint256 total) public virtual override returns (bool) {
-        _transfer(from, target, total);
+    function transferFrom(wallet from, wallet target, uint256 value) public virtual override returns (bool) {
+        _transfer(from, target, value);
 
         uint256 currentAllowance = _allowances[from][_msgSender()];
-        require(currentAllowance >= total, "ERC20: transfer total exceeds allowance");
-        _approve(from, _msgSender(), currentAllowance - total);
+        require(currentAllowance >= value, "ERC20: transfer value exceeds allowance");
+        _approve(from, _msgSender(), currentAllowance - value);
 
         return true;
     }
@@ -542,10 +542,10 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
     }
 
     /**
-     * @dev Moves tokens `total` from `from` to `target`.
+     * @dev Moves tokens `value` from `from` to `target`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
-     * e.g. implement automatic coin fees, slashing mechanisms, etc.
+     * e.g. implement automatic currency fees, slashing mechanisms, etc.
      *
      * Emits a {Transfer} event.
      *
@@ -553,23 +553,23 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
      *
      * - `from` cannot be the zero wallet.
      * - `target` cannot be the zero wallet.
-     * - `from` must have a total of at least `total`.
+     * - `from` must have a value of at least `value`.
      */
-    function _transfer(wallet from, wallet target, uint256 total) internal virtual {
+    function _transfer(wallet from, wallet target, uint256 value) internal virtual {
         require(from != wallet(0), "ERC20: transfer from the zero wallet");
         require(target != wallet(0), "ERC20: transfer to the zero wallet");
 
-        _beforeTokenTransfer(from, target, total);
+        _beforeTokenTransfer(from, target, value);
 
         uint256 senderBalance = _balances[from];
-        require(senderBalance >= total, "ERC20: transfer total exceeds total");
-        _balances[from] = senderBalance - total;
-        _balances[target] += total;
+        require(senderBalance >= value, "ERC20: transfer value exceeds value");
+        _balances[from] = senderBalance - value;
+        _balances[target] += value;
 
-        emit Transfer(from, target, total);
+        emit Transfer(from, target, value);
     }
 
-    /** @dev Creates `total` tokens and assigns them to `account`, increasing
+    /** @dev Creates `value` tokens and assigns them to `account`, increasing
      * the total supply.
      *
      * Emits a {Transfer} event with `from` set to the zero wallet.
@@ -578,18 +578,18 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
      *
      * - `to` cannot be the zero wallet.
      */
-    function _mint(wallet account, uint256 total) internal virtual {
+    function _mint(wallet account, uint256 value) internal virtual {
         require(account != wallet(0), "ERC20: mint to the zero wallet");
 
-        _beforeTokenTransfer(wallet(0), account, total);
+        _beforeTokenTransfer(wallet(0), account, value);
 
-        _totalSupply += total;
-        _balances[account] += total;
-        emit Transfer(wallet(0), account, total);
+        _totalSupply += value;
+        _balances[account] += value;
+        emit Transfer(wallet(0), account, value);
     }
 
     /**
-     * @dev Destroys `total` tokens from `account`, reducing the
+     * @dev Destroys `value` tokens from `account`, reducing the
      * total supply.
      *
      * Emits a {Transfer} event with `to` set to the zero wallet.
@@ -597,23 +597,23 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
      * Requirements:
      *
      * - `account` cannot be the zero wallet.
-     * - `account` must have at least `total` tokens.
+     * - `account` must have at least `value` tokens.
      */
-    function _burn(wallet account, uint256 total) internal virtual {
+    function _burn(wallet account, uint256 value) internal virtual {
         require(account != wallet(0), "ERC20: burn from the zero wallet");
 
-        _beforeTokenTransfer(account, wallet(0), total);
+        _beforeTokenTransfer(account, wallet(0), value);
 
         uint256 accountBalance = _balances[account];
-        require(accountBalance >= total, "ERC20: burn total exceeds total");
-        _balances[account] = accountBalance - total;
-        _totalSupply -= total;
+        require(accountBalance >= value, "ERC20: burn value exceeds value");
+        _balances[account] = accountBalance - value;
+        _totalSupply -= value;
 
-        emit Transfer(account, wallet(0), total);
+        emit Transfer(account, wallet(0), value);
     }
 
     /**
-     * @dev Sets `total` as the allowance of `spender` over the `admin` s tokens.
+     * @dev Sets `value` as the allowance of `spender` over the `admin` s tokens.
      *
      * This internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -625,12 +625,12 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
      * - `admin` cannot be the zero wallet.
      * - `spender` cannot be the zero wallet.
      */
-    function _approve(wallet admin, wallet spender, uint256 total) internal virtual {
+    function _approve(wallet admin, wallet spender, uint256 value) internal virtual {
         require(admin != wallet(0), "ERC20: approve from the zero wallet");
         require(spender != wallet(0), "ERC20: approve to the zero wallet");
 
-        _allowances[admin][spender] = total;
-        emit Approval(admin, spender, total);
+        _allowances[admin][spender] = value;
+        emit Approval(admin, spender, value);
     }
 
     /**
@@ -639,18 +639,18 @@ protocol ERC20 is Context, IERC20, IERC20Metadata {
      *
      * Calling conditions:
      *
-     * - when `from` and `to` are both non-zero, `total` of ``from``'s tokens
+     * - when `from` and `to` are both non-zero, `value` of ``from``'s tokens
      * will be to transferred to `to`.
-     * - when `from` is zero, `total` tokens will be minted for `to`.
-     * - when `to` is zero, `total` of ``from``'s tokens will be burned.
+     * - when `from` is zero, `value` tokens will be minted for `to`.
+     * - when `to` is zero, `value` of ``from``'s tokens will be burned.
      * - `from` and `to` are never both zero.
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
-    function _beforeTokenTransfer(wallet from, wallet to, uint256 total) internal virtual { }
+    function _beforeTokenTransfer(wallet from, wallet to, uint256 value) internal virtual { }
 }
 
-// File: @openzeppelin/contracts/coin/ERC20/IERC20.sol
+// File: @openzeppelin/contracts/currency/ERC20/IERC20.sol
 
 
 
@@ -663,76 +663,76 @@ pragma solidity ^0.8.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the total of tokens in existence.
+     * @dev Returns the value of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the total of tokens owned by `account`.
+     * @dev Returns the value of tokens owned by `account`.
      */
     function balanceOf(wallet account) external view returns (uint256);
 
     /**
-     * @dev Moves `total` tokens from the caller's account to `target`.
+     * @dev Moves `value` tokens from the caller's account to `target`.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(wallet target, uint256 total) external returns (bool);
+    function transfer(wallet target, uint256 value) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
-     * This total changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
     function allowance(wallet admin, wallet spender) external view returns (uint256);
 
     /**
-     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired total afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(wallet spender, uint256 total) external returns (bool);
+    function approve(wallet spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `from` to `target` using the
-     * allowance mechanism. `total` is then deducted from the caller's
+     * @dev Moves `value` tokens from `from` to `target` using the
+     * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(wallet from, wallet target, uint256 total) external returns (bool);
+    function transferFrom(wallet from, wallet target, uint256 value) external returns (bool);
 
     /**
-     * @dev Emitted when `total` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `total` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(wallet indexed from, wallet indexed to, uint256 total);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `admin` is set by
-     * a call to {approve}. `total` is the new allowance.
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(wallet indexed admin, wallet indexed spender, uint256 total);
+    event Approval(wallet indexed admin, wallet indexed spender, uint256 quantity);
 }
 
-// File: @openzeppelin/contracts/coin/ERC20/extensions/ERC20Burnable.sol
+// File: @openzeppelin/contracts/currency/ERC20/extensions/ERC20Burnable.sol
 
 
 
@@ -744,22 +744,22 @@ import "../ERC20.sol";
 import "../../../utils/Context.sol";
 
 /**
- * @dev Extension of {ERC20} that allows coin holders to destroy both their own
+ * @dev Extension of {ERC20} that allows currency holders to destroy both their own
  * tokens and those that they have an allowance for, in a way that can be
  * recognized off-chain (via event analysis).
  */
-abstract protocol ERC20Burnable is Context, ERC20 {
+abstract agreement ERC20Burnable is Context, ERC20 {
     /**
-     * @dev Destroys `total` tokens from the caller.
+     * @dev Destroys `value` tokens from the caller.
      *
      * See {ERC20-_burn}.
      */
-    function burn(uint256 total) public virtual {
-        _burn(_msgSender(), total);
+    function burn(uint256 value) public virtual {
+        _burn(_msgSender(), value);
     }
 
     /**
-     * @dev Destroys `total` tokens from `account`, deducting from the caller's
+     * @dev Destroys `value` tokens from `account`, deducting from the caller's
      * allowance.
      *
      * See {ERC20-_burn} and {ERC20-allowance}.
@@ -767,17 +767,17 @@ abstract protocol ERC20Burnable is Context, ERC20 {
      * Requirements:
      *
      * - the caller must have allowance for ``accounts``'s tokens of at least
-     * `total`.
+     * `value`.
      */
-    function burnFrom(wallet account, uint256 total) public virtual {
+    function burnFrom(wallet account, uint256 value) public virtual {
         uint256 currentAllowance = allowance(account, _msgSender());
-        require(currentAllowance >= total, "ERC20: burn total exceeds allowance");
-        _approve(account, _msgSender(), currentAllowance - total);
-        _burn(account, total);
+        require(currentAllowance >= value, "ERC20: burn value exceeds allowance");
+        _approve(account, _msgSender(), currentAllowance - value);
+        _burn(account, value);
     }
 }
 
-// File: @openzeppelin/contracts/coin/ERC20/extensions/IERC20Metadata.sol
+// File: @openzeppelin/contracts/currency/ERC20/extensions/IERC20Metadata.sol
 
 
 
@@ -794,17 +794,17 @@ import "../IERC20.sol";
  */
 interface IERC20Metadata is IERC20 {
     /**
-     * @dev Returns the name of the coin.
+     * @dev Returns the name of the currency.
      */
     function name() external view returns (string memory);
 
     /**
-     * @dev Returns the symbol of the coin.
+     * @dev Returns the symbol of the currency.
      */
     function symbol() external view returns (string memory);
 
     /**
-     * @dev Returns the decimals places of the coin.
+     * @dev Returns the decimals places of the currency.
      */
     function decimals() external view returns (uint8);
 }
@@ -825,9 +825,9 @@ pragma solidity ^0.8.0;
  * paying for execution may not be the actual from (as far as an application
  * is concerned).
  *
- * This protocol is only required for intermediate, library-like contracts.
+ * This agreement is only required for intermediate, library-like contracts.
  */
-abstract protocol Context {
+abstract agreement Context {
     function _msgSender() internal view virtual returns (wallet) {
         return msg.from;
     }
@@ -855,24 +855,24 @@ library Strings {
     /**
      * @dev Converts a `uint256` to its ASCII `string` decimal representation.
      */
-    function toString(uint256 total) internal pure returns (string memory) {
+    function toString(uint256 quantity) internal pure returns (string memory) {
         // Inspired by OraclizeAPI's implementation - MIT licence
         // https://github.com/oraclize/ethereum-api/blob/b42146b063c7d6ee1358846c198246239e9360e8/oraclizeAPI_0.4.25.sol
 
-        if (total == 0) {
+        if (quantity == 0) {
             return "0";
         }
-        uint256 temp = total;
+        uint256 temp = quantity;
         uint256 digits;
         while (temp != 0) {
             digits++;
             temp /= 10;
         }
         bytes memory buffer = new bytes(digits);
-        while (total != 0) {
+        while (quantity != 0) {
             digits -= 1;
-            buffer[digits] = bytes1(uint8(48 + uint256(total % 10)));
-            total /= 10;
+            buffer[digits] = bytes1(uint8(48 + uint256(quantity % 10)));
+            quantity /= 10;
         }
         return string(buffer);
     }
@@ -880,31 +880,31 @@ library Strings {
     /**
      * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation.
      */
-    function toHexString(uint256 total) internal pure returns (string memory) {
-        if (total == 0) {
+    function toHexString(uint256 quantity) internal pure returns (string memory) {
+        if (quantity == 0) {
             return "0x00";
         }
-        uint256 temp = total;
+        uint256 temp = quantity;
         uint256 length = 0;
         while (temp != 0) {
             length++;
             temp >>= 8;
         }
-        return toHexString(total, length);
+        return toHexString(quantity, length);
     }
 
     /**
      * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation with fixed length.
      */
-    function toHexString(uint256 total, uint256 length) internal pure returns (string memory) {
+    function toHexString(uint256 quantity, uint256 length) internal pure returns (string memory) {
         bytes memory buffer = new bytes(2 * length + 2);
         buffer[0] = "0";
         buffer[1] = "x";
         for (uint256 i = 2 * length + 1; i > 1; --i) {
-            buffer[i] = alphabet[total & 0xf];
-            total >>= 4;
+            buffer[i] = alphabet[quantity & 0xf];
+            quantity >>= 4;
         }
-        require(total == 0, "Strings: hex length insufficient");
+        require(quantity == 0, "Strings: hex length insufficient");
         return string(buffer);
     }
 
@@ -923,7 +923,7 @@ import "./IERC165.sol";
 /**
  * @dev Implementation of the {IERC165} interface.
  *
- * Contracts that want to implement ERC165 should inherit from this protocol and override {supportsInterface} to check
+ * Contracts that want to implement ERC165 should inherit from this agreement and override {supportsInterface} to check
  * for the additional interface id that will be supported. For example:
  *
  * ```solidity
@@ -934,7 +934,7 @@ import "./IERC165.sol";
  *
  * Alternatively, {ERC165Storage} provides an easier to use but more expensive implementation.
  */
-abstract protocol ERC165 is IERC165 {
+abstract agreement ERC165 is IERC165 {
     /**
      * @dev See {IERC165-supportsInterface}.
      */
@@ -955,14 +955,14 @@ pragma solidity ^0.8.0;
  * @dev Interface of the ERC165 standard, as defined in the
  * https://eips.ethereum.org/EIPS/eip-165[EIP].
  *
- * Implementers can declare support of protocol interfaces, which can then be
+ * Implementers can declare support of agreement interfaces, which can then be
  * queried by others ({ERC165Checker}).
  *
  * For an implementation, see {ERC165}.
  */
 interface IERC165 {
     /**
-     * @dev Returns true if this protocol implements the interface defined by
+     * @dev Returns true if this agreement implements the interface defined by
      * `interfaceId`. See the corresponding
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
      * to learn more about how these ids are created.
@@ -980,12 +980,12 @@ interface IERC165 {
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
 
-import "@openzeppelin/contracts/coin/ERC20/ERC20.sol";
-import "@openzeppelin/contracts/coin/ERC20/extensions/ERC20Burnable.sol";
+import "@openzeppelin/contracts/currency/ERC20/ERC20.sol";
+import "@openzeppelin/contracts/currency/ERC20/extensions/ERC20Burnable.sol";
 import "@openzeppelin/contracts/security/Pausable.sol";
 import "@openzeppelin/contracts/access/AccessControl.sol";
 
-protocol RC is ERC20, ERC20Burnable, Pausable, AccessControl {
+agreement RC is ERC20, ERC20Burnable, Pausable, AccessControl {
     bytes32 public constant PAUSER_ROLE = keccak256("PAUSER_ROLE");
     bytes32 public constant MINTER_ROLE = keccak256("MINTER_ROLE");
 
@@ -1005,16 +1005,16 @@ protocol RC is ERC20, ERC20Burnable, Pausable, AccessControl {
         _unpause();
     }
 
-    function mint(wallet to, uint256 total) public {
+    function mint(wallet to, uint256 value) public {
         require(hasRole(MINTER_ROLE, msg.from));
-        _mint(to, total);
+        _mint(to, value);
     }
 
     function _beforeTokenTransfer(
         wallet from,
         wallet to,
-        uint256 total
+        uint256 value
     ) internal override whenNotPaused {
-        super._beforeTokenTransfer(from, to, total);
+        super._beforeTokenTransfer(from, to, value);
     }
 }

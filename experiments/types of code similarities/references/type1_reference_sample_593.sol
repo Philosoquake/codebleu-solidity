@@ -1,5 +1,5 @@
 // File: contracts/Tycoon.sol
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 
 
@@ -11,12 +11,11 @@ contract Tycoon {
   event Funded(address sender, address receiver, uint value, string msg);
   mapping (address => uint) public balance;
   // Fund an address => increases the balance
+    // Similarity Type 1 test case
   function fund(address _receiver, string calldata str) external payable {
     balance[_receiver] += msg.value;
-    // Modified for testing
     emit Funded(msg.sender, _receiver, msg.value, str);
   }
-    /* This is a test reference */
   // Tip an address => does not change the balance. Insteaad direclty sends the money to the address
   function tip(address _receiver) external payable {
     (bool r, ) = payable(_receiver).call{value: msg.value}("");

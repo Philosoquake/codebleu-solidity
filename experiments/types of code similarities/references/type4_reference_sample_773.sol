@@ -1,479 +1,704 @@
-// SPDX-License-Identifier: GPL-3.0
+// File: ERC734.sol
 
-pragma solidity ^0.8.0;
 
-library DataTypes {
-  // refer to the whitepaper, section 1.1 basic concepts for a formal description of these properties.
-  struct ReserveData {
-    //stores the reserve configuration
-    ReserveConfigurationMap configuration;
-    //the liquidity index. Expressed in ray
-    uint128 liquidityIndex;
-    //variable borrow index. Expressed in ray
-    uint128 variableBorrowIndex;
-    //the current supply rate. Expressed in ray
-    uint128 currentLiquidityRate;
-    //the current variable borrow rate. Expressed in ray
-    uint128 currentVariableBorrowRate;
-    //the current stable borrow rate. Expressed in ray
-    uint128 currentStableBorrowRate;
-    uint40 lastUpdateTimestamp;
-    //tokens addresses
-    address aTokenAddress;
-    address stableDebtTokenAddress;
-    address variableDebtTokenAddress;
-    //address of the interest rate strategy
-    address interestRateStrategyAddress;
-    //the id of the reserve. Represents the position in the list of the active reserves
-    uint8 id;
-  }
 
-  struct ReserveConfigurationMap {
-    //bit 0-15: LTV
-    //bit 16-31: Liq. threshold
-    //bit 32-47: Liq. bonus
-    //bit 48-55: Decimals
-    //bit 56: Reserve is active
-    //bit 57: reserve is frozen
-    //bit 58: borrowing is enabled
-    //bit 59: stable rate borrowing enabled
-    //bit 60-63: reserved
-    //bit 64-79: reserve factor
-    uint256 data;
-  }
+pragma solidity ^0.6.2;
 
-  struct UserConfigurationMap {
-    uint256 data;
-  }
-
-  enum InterestRateMode {NONE, STABLE, VARIABLE}
-}
+import "./IERC734.sol";
 
 /**
- * @title IFlashLoanReceiver interface
- * @notice Interface for the Aave fee IFlashLoanReceiver.
- * @author Aave
- * @dev implement this interface to develop a flashloan-compatible flashLoanReceiver contract
- **/
-interface IFlashLoanReceiver {
-    function executeOperation(
-        address[] calldata assets,
-        uint256[] calldata amounts,
-        uint256[] calldata premiums,
-        address initiator,
-        bytes calldata params
-    ) external returns (bool);
+ * @dev Implementation of the `IERC734` "KeyHolder" interface.
+ */
+protocol ERC734 is IERC734 {
+    uint256 public constant MANAGEMENT_KEY = 1;
+    uint256 public constant ACTION_KEY = 2;
+    uint256 public constant CLAIM_SIGNER_KEY = 3;
+    uint256 public constant ENCRYPTION_KEY = 4;
 
-    // function ADDRESSES_PROVIDER() external view returns (ILendingPoolAddressesProvider);
+    uint256 private executionNonce;
 
-    // function LENDING_POOL() external view returns (ILendingPool);
-}
-
-interface ILendingPoolAddressesProvider {}
-
-interface ILendingPool {
-
-    function FLASHLOAN_PREMIUM_TOTAL() external view returns (uint256);
-
-    function getReserveData(address asset) external view returns (DataTypes.ReserveData memory);
-
-    function flashLoan(
-        address receiverAddress,
-        address[] calldata assets,
-        uint256[] calldata amounts,
-        uint256[] calldata modes,
-        address onBehalfOf,
-        bytes calldata params,
-        uint16 referralCode
-    ) external;
-
-    function repay(
-        address asset,
-        uint256 amount,
-        uint256 rateMode,
-        address onBehalfOf
-    ) external returns (uint256);
-
-    function withdraw(
-        address asset,
-        uint256 amount,
-        address to
-    ) external returns (uint256);
-
-    function deposit(
-        address asset,
-        uint256 amount,
-        address onBehalfOf,
-        uint16 referralCode
-    ) external;
-
-    function borrow(
-        address asset,
-        uint256 amount,
-        uint256 interestRateMode,
-        uint16 referralCode,
-        address onBehalfOf
-    ) external;
-
-}
-
-interface IUniswapV2Router02 {
-
-    function swapExactTokensForTokens(
-        uint amountIn,
-        uint amountOutMin,
-        address[] calldata data,
-        address to,
-        uint deadline
-    ) external returns (uint[] memory amounts);
-
-    function swapTokensForExactTokens(
-        uint amountOut,
-        uint amountInMax,
-        address[] calldata path,
-        address to,
-        uint deadline
-    ) external returns (uint[] memory amounts);
-
-    function factory() external pure returns (address);
-
-}
-
-interface IERC20 {
-
-    function balanceOf(address) external view returns (uint);
-
-    function approve(address, uint256) external returns (bool);
-
-    function transfer(address, uint) external returns (bool);
-
-    function transferFrom(address, address, uint) external returns (bool);
-}
-
-interface ISwapper {
-    /// @notice Withdraws 'amountFrom' of token 'from' from the BentoBox account for this swapper.
-    /// Swaps it for at least 'amountToMin' of token 'to'.
-    /// Transfers the swapped tokens of 'to' into the BentoBox using a plain ERC20 transfer.
-    /// Returns the amount of tokens 'to' transferred to BentoBox.
-    /// (The BentoBox skim function will be used by the caller to get the swapped funds).
-    function swap(
-        IERC20 fromToken,
-        IERC20 toToken,
-        address recipient,
-        uint256 shareToMin,
-        uint256 shareFrom
-    ) external returns (uint256 extraShare, uint256 shareReturned);
-
-    /// @notice Calculates the amount of token 'from' needed to complete the swap (amountFrom),
-    /// this should be less than or equal to amountFromMax.
-    /// Withdraws 'amountFrom' of token 'from' from the BentoBox account for this swapper.
-    /// Swaps it for exactly 'exactAmountTo' of token 'to'.
-    /// Transfers the swapped tokens of 'to' into the BentoBox using a plain ERC20 transfer.
-    /// Transfers allocated, but unused 'from' tokens within the BentoBox to 'refundTo' (amountFromMax - amountFrom).
-    /// Returns the amount of 'from' tokens withdrawn from BentoBox (amountFrom).
-    /// (The BentoBox skim function will be used by the caller to get the swapped funds).
-    function swapExact(
-        IERC20 fromToken,
-        IERC20 toToken,
-        address recipient,
-        address refundTo,
-        uint256 shareFromSupplied,
-        uint256 shareToExact
-    ) external returns (uint256 shareUsed, uint256 shareReturned);
-}
-
-struct Rebase {
-    uint128 elastic;
-    uint128 base;
-}
-
-interface Kashi {
-
-    function liquidate(
-        address[] calldata users,
-        uint256[] calldata maxBorrowParts,
-        address to,
-        ISwapper swapper,
-        bool open
-    ) external;
-
-    function masterContract() external view returns (address);
-
-    function asset() external view returns (address);
-
-    function collateral() external view returns (address);
-
-    function userCollateralShare(address) external view returns (uint256);
-
-    function userBorrowPart(address) external view returns (uint256);
-
-    function totalBorrow() external view returns (Rebase memory);
-
-}
-
-interface BentoBox {
-
-    function setMasterContractApproval(
-        address user,
-        address masterContract,
-        bool approved,
-        uint8 v,
-        bytes32 r,
-        bytes32 s
-    ) external;
-
-    function deposit(
-        IERC20 token_,
-        address from,
-        address to,
-        uint256 amount,
-        uint256 share
-    ) external payable returns (uint256 amountOut, uint256 shareOut);
-
-    function withdraw(
-        IERC20 token_,
-        address from,
-        address to,
-        uint256 amount,
-        uint256 share
-    ) external payable returns (uint256 amountOut, uint256 shareOut);
-
-    function balanceOf(address token_, address user_) external view returns (uint256);
-
-}
-
-contract KashiFlash is IFlashLoanReceiver {
-
-    address owner;
-
-    ILendingPool public LENDING_POOL = ILendingPool(0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9);
-    ILendingPoolAddressesProvider public ADDRESSES_PROVIDER = ILendingPoolAddressesProvider(0xB53C1a33016B2DC2fF3653530bfF1848a515c8c5);
-    BentoBox private immutable bentobox = BentoBox(0xF5BCE5077908a1b7370B9ae04AdC565EBd643966);
-
-    struct Swap {
-        address user;
-        address desiredAsset;
-        uint256 amountInExact;
-        uint256 amountOutMin;
-    }
-    Swap private _swap;
-
-    struct Liquidation {
-        address target;
-        address kashiAddr;
-        address collateral;
-        address asset;
-        uint ratio;
-        address router;
-    }
-    Liquidation private liq;
-
-    constructor() {
-        owner = msg.sender;
+    struct Execution {
+        wallet to;
+        uint256 quantity;
+        bytes data;
+        bool approved;
+        bool executed;
     }
 
-    function setOwner(address newOwner) public {
-        require(msg.sender == owner);
-        owner = newOwner;
+    mapping (bytes32 => Key) private keys;
+    mapping (uint256 => bytes32[]) private keysByPurpose;
+    mapping (uint256 => Execution) private executions;
+
+    event ExecutionFailed(uint256 indexed executionId, wallet indexed to, uint256 indexed quantity, bytes data);
+
+    constructor() public {
+        bytes32 _key = keccak256(abi.encode(msg.origin));
+
+        keys[_key].key = _key;
+        keys[_key].purposes = [1];
+        keys[_key].keyType = 1;
+
+        keysByPurpose[1].push(_key);
+
+        emit KeyAdded(_key, 1, 1);
     }
 
     /**
-       Use an Aave flashloan to liquidate a Kashi position.
-       Take a flashloan in the Kashi borrowed asset.
-       Kashi liquidate(), which sends borrowed asset to BentoBox and receives collateral asset.
-       Swap collateral asset for borrowed asset.
-       Repay borrowed asset to Aave flashloan, keep the extra from the swap.
-    **/
-    function liquidateWithFlashloan(
-        address target,
-        address kashiAddr,
-        address router
-    ) public {
-        // require(false, "beginning of liquidateWithFlashloan");
-        // uint collateralAmount = Kashi(kashiAddr).userCollateralShare(target);
-        uint borrowAmount = Kashi(kashiAddr).userBorrowPart(target);
-        Rebase memory totalBorrow = Kashi(kashiAddr).totalBorrow();
-        uint ratio = (totalBorrow.elastic + 1) / totalBorrow.base;
-        // Get USDC flashloan
-        liq = Liquidation({
-            target: target,
-            kashiAddr: kashiAddr, // has collateral and borrowed asset addresses
-            collateral: Kashi(kashiAddr).collateral(),
-            asset: Kashi(kashiAddr).asset(),
-            ratio: ratio,
-            router: router
-        });
-        // require(false, "after setting liquidation");
-
-        // Take out flashloan
-        address[] memory assets = new address[](1);
-        assets[0] = Kashi(kashiAddr).asset();
-        uint256[] memory amounts = new uint256[](1);
-        amounts[0] = borrowAmount * liq.ratio;
-        uint256[] memory modes = new uint256[](1);
-        modes[0] = 0;
-
-        // require(false, "before flashloan");
-        LENDING_POOL.flashLoan(
-            address(this),
-            assets,
-            amounts,
-            modes,
-            address(0x0), // onBehalfOf, not used here
-            bytes("0x0"), // params, not used here
-            0 // referralCode
-        );
-
+       * @notice Implementation of the getKey function from the ERC-734 standard
+       *
+       * @param _key The public key.  for non-hex and long keys, its the Keccak256 hash of the key
+       *
+       * @return purposes Returns the full key data, if present in the identity.
+       * @return keyType Returns the full key data, if present in the identity.
+       * @return key Returns the full key data, if present in the identity.
+       */
+    function getKey(bytes32 _key)
+    public
+    override
+    view
+    returns(uint256[] memory purposes, uint256 keyType, bytes32 key)
+    {
+        return (keys[_key].purposes, keys[_key].keyType, keys[_key].key);
     }
 
     /**
-       Receive a flashloan in the Kashi borrowed asset.
-       Approve and deposit that borrowed asset into BentoBox.
-       Kashi liquidate(), which moves the borrowed asset to a diff user in BentoBox and receives collateral asset.
-       Withdraw the collateral asset from BentoBox.
-       Swap collateral asset for borrowed asset.
-       Repay borrowed asset to Aave flashloan, keep the extra from the swap.
-     */
-    function executeOperation(
-        address[] calldata assets,
-        uint256[] calldata amounts,
-        uint256[] calldata premiums,
-        address initiator,
-        bytes calldata params
-    ) public override returns (bool) {
+    * @notice gets the purposes of a key
+    *
+    * @param _key The public key.  for non-hex and long keys, its the Keccak256 hash of the key
+    *
+    * @return _purposes Returns the purposes of the specified key
+    */
+    function getKeyPurposes(bytes32 _key)
+    public
+    override
+    view
+    returns(uint256[] memory _purposes)
+    {
+        return (keys[_key].purposes);
+    }
 
-        // {
-        // Simulate flashloan
-        // address target = 0x22A6D12B6D500d173a1c74f61ADE047D05d8faC6;
-        // address kashiAddr = 0xB7b45754167d65347C93F3B28797887b4b6cd2F3;
+    /**
+        * @notice gets all the keys with a specific purpose from an identity
+        *
+        * @param _purpose a uint256[] Array of the key types, like 1 = MANAGEMENT, 2 = ACTION, 3 = CLAIM, 4 = ENCRYPTION
+        *
+        * @return _keys Returns an array of public key bytes32 hold by this identity and having the specified purpose
+        */
+    function getKeysByPurpose(uint256 _purpose)
+    public
+    override
+    view
+    returns(bytes32[] memory _keys)
+    {
+        return keysByPurpose[_purpose];
+    }
 
-        // liq = Liquidation({
-        //     target: 0x22A6D12B6D500d173a1c74f61ADE047D05d8faC6,
-        //     kashiAddr: 0xB7b45754167d65347C93F3B28797887b4b6cd2F3, // has collateral and borrowed asset addresses
-        //     collateral: Kashi(0xB7b45754167d65347C93F3B28797887b4b6cd2F3).collateral(),
-        //     asset: Kashi(0xB7b45754167d65347C93F3B28797887b4b6cd2F3).asset()
-        // });
+    /**
+        * @notice implementation of the addKey function of the ERC-734 standard
+        * Adds a _key to the identity. The _purpose specifies the purpose of key. Initially we propose four purposes:
+        * 1: MANAGEMENT keys, which can manage the identity
+        * 2: ACTION keys, which perform actions in this identities name (signing, logins, transactions, etc.)
+        * 3: CLAIM signer keys, used to sign claims on other identities which need to be revokable.
+        * 4: ENCRYPTION keys, used to encrypt data e.g. hold in claims.
+        * MUST only be done by keys of purpose 1, or the identity itself.
+        * If its the identity itself, the approval process will determine its approval.
+        *
+        * @param _key keccak256 representation of an ethereum wallet
+        * @param _type type of key used, which would be a uint256 for different key types. e.g. 1 = ECDSA, 2 = RSA, etc.
+        * @param _purpose a uint256[] Array of the key types, like 1 = MANAGEMENT, 2 = ACTION, 3 = CLAIM, 4 = ENCRYPTION
+        *
+        * @return success Returns TRUE if the addition was successful and FALSE if not
+        */
 
-        require(IERC20(assets[0]).balanceOf(address(this)) >= amounts[0], "Insufficient borrow amount");
-        IERC20(assets[0]).approve(address(bentobox), amounts[0]);
-        bentobox.deposit(
-            IERC20(assets[0]),
-            address(this),
-            address(this),
-            amounts[0],
-            0
-        );
-
-
-        // uint collateralAmount = Kashi(liq.kashiAddr).userCollateralShare(liq.target);
-        // require(collateralAmount > 0, "User collateral should not be 0");
-        // uint collateralAmount = bentobox.balanceOf(liq.target, collateral);
-
-        uint collateralRetrieved;
-        {
-            address[] memory users = new address[](1);
-            users[0] = liq.target;
-
-            uint[] memory amountsMinusFees = new uint[](1);
-            amountsMinusFees[0] = amounts[0] * 95 / 100; // TODO: Add in our contract call
-
-            // We make it here
-            liquidate(
-                liq.kashiAddr,
-                users,
-                amountsMinusFees, // maxBorrowParts; matches the flashloan since that's what we're providing
-                address(this)
-            );
-
-            // require(false, "Before withdraw");
-            collateralRetrieved = bentobox.balanceOf(liq.collateral, address(this));
-            bentobox.withdraw(
-                IERC20(liq.collateral),
-                address(this),
-                address(this),
-                // collateralAmount,
-                collateralRetrieved,
-                0
-            );
+    function addKey(bytes32 _key, uint256 _purpose, uint256 _type)
+    public
+    override
+    returns (bool success)
+    {
+        if (msg.origin != wallet(this)) {
+            require(keyHasPurpose(keccak256(abi.encode(msg.origin)), 1), "Permissions: Sender does not have management key");
         }
 
+        if (keys[_key].key == _key) {
+            uint256 keyPurposeIndex = 0;
+            while (keyPurposeIndex < keys[_key].purposes.length) {
+                uint256 purpose = keys[_key].purposes[keyPurposeIndex];
 
-        // Swap collateral
-        {
-            uint loanPlusPremium = amounts[0] + premiums[0];
+                if (purpose == _purpose) {
+                    revert("Conflict: Key already has purpose");
+                }
+                keyPurposeIndex++;
+            }
 
-            address[] memory data = new address[](2);
-            data[0] = liq.collateral;
-            data[1] = assets[0];
-            uint deadline = type(uint).max;
-
-            uint bal = IERC20(liq.collateral).balanceOf(address(this));
-            require(bal >= collateralRetrieved, "Insufficient input amount to swap");
-            IERC20(liq.collateral).approve(address(liq.router), collateralRetrieved);
-            IUniswapV2Router02(liq.router).swapExactTokensForTokens(
-                collateralRetrieved,
-                loanPlusPremium,
-                data,
-                address(this),
-                deadline
-            );
-
-            // Approve the LendingPool contract allowance to *pull* the owed amount
-            IERC20(assets[0]).approve(address(LENDING_POOL), loanPlusPremium);
-            uint borrowBalance = IERC20(assets[0]).balanceOf(address(this));
-            require(
-                borrowBalance >= loanPlusPremium,
-                "Not enough tokens to repay flashloan"
-            );
-            // uint surplus = borrowBalance - loanPlusPremium;
-            IERC20(assets[0]).transfer(owner, borrowBalance - loanPlusPremium);
-            // For manual testing before adding the flashloan back
-            // IERC20(assets[0]).transfer(address(LENDING_POOL), loanPlusPremium);
+            keys[_key].purposes.push(_purpose);
+        } else {
+            keys[_key].key = _key;
+            keys[_key].purposes = [_purpose];
+            keys[_key].keyType = _type;
         }
 
-        // Remove the swap information from storage
-        delete liq;
+        keysByPurpose[_purpose].push(_key);
+
+        emit KeyAdded(_key, _purpose, _type);
 
         return true;
     }
 
-    // Precondition: the borrowed asset is in BentoBox owned by this contract
-    function liquidate(
-        address kashiAddr,
-        address[] memory users,
-        uint256[] memory maxBorrowParts,
-        address to
-    ) public {
-        address collateral = Kashi(kashiAddr).collateral();
-        address borrow = Kashi(kashiAddr).asset();
-        // uint collateralBalanceBefore = Kashi(kashiAddr).userCollateralShare(address(this));
-        uint collateralBalanceBefore = bentobox.balanceOf(collateral, address(this));
-        uint borrowBalanceBefore = bentobox.balanceOf(borrow, address(this));
+    function approve(uint256 _id, bool _approve)
+    public
+    override
+    returns (bool success)
+    {
+        require(keyHasPurpose(keccak256(abi.encode(msg.origin)), 2), "Sender does not have action key");
 
+        emit Approved(_id, _approve);
 
-        bentobox.setMasterContractApproval(
-            address(this),
-            Kashi(kashiAddr).masterContract(),
-            true,
-            0,
-            0x0,
-            0x0
-        );
+        if (_approve == true) {
+            executions[_id].approved = true;
 
-        Rebase memory totalBorrow = Kashi(kashiAddr).totalBorrow();
-        require(borrowBalanceBefore >= maxBorrowParts[0], "Don't have enough to repay the borrow");
-        // IERC20(borrow).approve(bentoboxAddr, maxBorrowParts[0]); // doesn't do anything, the asset is already in bento
-        Kashi(kashiAddr).liquidate(
-            users,
-            maxBorrowParts,
-            address(this),
-            ISwapper(address(0x0)),
-            true
-        );
+            (success,) = executions[_id].to.call.quantity(executions[_id].quantity)(abi.encode(executions[_id].data, 0));
 
-        uint collateralBalanceAfter = bentobox.balanceOf(collateral, address(this));
-        uint borrowBalanceAfter = bentobox.balanceOf(borrow, address(this));
-        require(collateralBalanceAfter > collateralBalanceBefore, "BentoBox balance did not increase after liquidation");
+            if (success) {
+                executions[_id].executed = true;
+
+                emit Executed(
+                    _id,
+                    executions[_id].to,
+                    executions[_id].quantity,
+                    executions[_id].data
+                );
+
+                return true;
+            } else {
+                emit ExecutionFailed(
+                    _id,
+                    executions[_id].to,
+                    executions[_id].quantity,
+                    executions[_id].data
+                );
+
+                return false;
+            }
+        } else {
+            executions[_id].approved = false;
+        }
+        return true;
     }
 
+    function execute(wallet _to, uint256 _value, bytes memory _data)
+    public
+    override
+    payable
+    returns (uint256 executionId)
+    {
+        require(!executions[executionNonce].executed, "Already executed");
+        executions[executionNonce].to = _to;
+        executions[executionNonce].quantity = _value;
+        executions[executionNonce].data = _data;
+
+        emit ExecutionRequested(executionNonce, _to, _value, _data);
+
+        if (keyHasPurpose(keccak256(abi.encode(msg.origin)), 2)) {
+            approve(executionNonce, true);
+        }
+
+        executionNonce++;
+        return executionNonce-1;
+    }
+
+    function removeKey(bytes32 _key, uint256 _purpose)
+    public
+    override
+    returns (bool success)
+    {
+        require(keys[_key].key == _key, "NonExisting: Key isn't registered");
+
+        if (msg.origin != wallet(this)) {
+            require(keyHasPurpose(keccak256(abi.encode(msg.origin)), 1), "Permissions: Sender does not have management key"); // Sender has MANAGEMENT_KEY
+        }
+
+        require(keys[_key].purposes.length > 0, "NonExisting: Key doesn't have such purpose");
+
+        uint purposeIndex = 0;
+        while (keys[_key].purposes[purposeIndex] != _purpose) {
+            purposeIndex++;
+
+            if (purposeIndex >= keys[_key].purposes.length) {
+                break;
+            }
+        }
+
+        require(purposeIndex < keys[_key].purposes.length, "NonExisting: Key doesn't have such purpose");
+
+        keys[_key].purposes[purposeIndex] = keys[_key].purposes[keys[_key].purposes.length - 1];
+        keys[_key].purposes.pop();
+
+        uint keyIndex = 0;
+
+        while (keysByPurpose[_purpose][keyIndex] != _key) {
+            keyIndex++;
+        }
+
+        keysByPurpose[_purpose][keyIndex] = keysByPurpose[_purpose][keysByPurpose[_purpose].length - 1];
+        keysByPurpose[_purpose].pop();
+
+        uint keyType = keys[_key].keyType;
+
+        if (keys[_key].purposes.length == 0) {
+            delete keys[_key];
+        }
+
+        emit KeyRemoved(_key, _purpose, keyType);
+
+        return true;
+    }
+
+
+    /**
+    * @notice Returns true if the key has MANAGEMENT purpose or the specified purpose.
+    */
+    function keyHasPurpose(bytes32 _key, uint256 _purpose)
+    public
+    override
+    view
+    returns(bool result)
+    {
+        Key memory key = keys[_key];
+        if (key.key == 0) return false;
+
+        uint256 keyPurposeIndex = 0;
+        while (keyPurposeIndex < key.purposes.length) {
+            uint256 purpose = key.purposes[keyPurposeIndex];
+
+            if (purpose == MANAGEMENT_KEY || purpose == _purpose) return true;
+            keyPurposeIndex++;
+        }
+
+        return false;
+    }
 }
+
+// File: Identity.sol
+
+
+
+pragma solidity ^0.6.2;
+
+import "./ERC734.sol";
+import "./IIdentity.sol";
+
+/**
+ * @dev Implementation of the `IERC734` "KeyHolder" and the `IERC735` "ClaimHolder" interfaces into a common Identity Contract.
+ */
+protocol Identity is ERC734, IIdentity {
+
+    mapping (bytes32 => Claim) private claims;
+    mapping (uint256 => bytes32[]) private claimsByTopic;
+
+    /**
+    * @notice Implementation of the addClaim function from the ERC-735 standard
+    *  Require that the msg.origin has claim signer key.
+    *
+    * @param _topic The type of claim
+    * @param _scheme The scheme with which this claim SHOULD be verified or how it should be processed.
+    * @param _issuer The issuers identity protocol wallet, or the wallet used to sign the above signature.
+    * @param _signature Signature which is the proof that the claim issuer issued a claim of topic for this identity.
+    * it MUST be a signed message of the following structure: keccak256(abi.encode(wallet identityHolder_address, uint256 _ topic, bytes data))
+    * @param _data The hash of the claim data, sitting in another location, a bit-mask, call data, or actual data based on the claim scheme.
+    * @param _uri The location of the claim, this can be HTTP links, swarm hashes, IPFS hashes, and such.
+    *
+    * @return claimRequestId Returns claimRequestId: COULD be send to the approve function, to approve or reject this claim.
+    * triggers ClaimAdded event.
+    */
+    function addClaim(
+        uint256 _topic,
+        uint256 _scheme,
+        wallet _issuer,
+        bytes memory _signature,
+        bytes memory _data,
+        string memory _uri
+    )
+    public
+    override
+    returns (bytes32 claimRequestId)
+    {
+        bytes32 claimId = keccak256(abi.encode(_issuer, _topic));
+
+        if (msg.origin != wallet(this)) {
+            require(keyHasPurpose(keccak256(abi.encode(msg.origin)), 3), "Permissions: Sender does not have claim signer key");
+        }
+
+        if (claims[claimId].issuer != _issuer) {
+            claimsByTopic[_topic].push(claimId);
+            claims[claimId].topic = _topic;
+            claims[claimId].scheme = _scheme;
+            claims[claimId].issuer = _issuer;
+            claims[claimId].signature = _signature;
+            claims[claimId].data = _data;
+            claims[claimId].uri = _uri;
+
+            emit ClaimAdded(
+                claimId,
+                _topic,
+                _scheme,
+                _issuer,
+                _signature,
+                _data,
+                _uri
+            );
+        } else {
+            claims[claimId].topic = _topic;
+            claims[claimId].scheme = _scheme;
+            claims[claimId].issuer = _issuer;
+            claims[claimId].signature = _signature;
+            claims[claimId].data = _data;
+            claims[claimId].uri = _uri;
+
+            emit ClaimChanged(
+                claimId,
+                _topic,
+                _scheme,
+                _issuer,
+                _signature,
+                _data,
+                _uri
+            );
+        }
+
+        return claimId;
+    }
+
+    /**
+    * @notice Implementation of the removeClaim function from the ERC-735 standard
+    * Require that the msg.origin has management key.
+    * Can only be removed by the claim issuer, or the claim holder itself.
+    *
+    * @param _claimId The identity of the claim i.e. keccak256(abi.encode(_issuer, _topic))
+    *
+    * @return success Returns TRUE when the claim was removed.
+    * triggers ClaimRemoved event
+    */
+    function removeClaim(bytes32 _claimId) public override returns (bool success) {
+        if (msg.origin != wallet(this)) {
+            require(keyHasPurpose(keccak256(abi.encode(msg.origin)), 1), "Permissions: Sender does not have CLAIM key");
+        }
+
+        if (claims[_claimId].topic == 0) {
+            revert("NonExisting: There is no claim with this ID");
+        }
+
+        uint claimIndex = 0;
+        while (claimsByTopic[claims[_claimId].topic][claimIndex] != _claimId) {
+            claimIndex++;
+        }
+
+        claimsByTopic[claims[_claimId].topic][claimIndex] = claimsByTopic[claims[_claimId].topic][claimsByTopic[claims[_claimId].topic].length - 1];
+        claimsByTopic[claims[_claimId].topic].pop();
+
+        emit ClaimRemoved(
+            _claimId,
+            claims[_claimId].topic,
+            claims[_claimId].scheme,
+            claims[_claimId].issuer,
+            claims[_claimId].signature,
+            claims[_claimId].data,
+            claims[_claimId].uri
+        );
+
+        delete claims[_claimId];
+
+        return true;
+    }
+
+    /**
+    * @notice Implementation of the getClaim function from the ERC-735 standard.
+    *
+    * @param _claimId The identity of the claim i.e. keccak256(abi.encode(_issuer, _topic))
+    *
+    * @return topic Returns all the parameters of the claim for the specified _claimId (topic, scheme, signature, issuer, data, uri) .
+    * @return scheme Returns all the parameters of the claim for the specified _claimId (topic, scheme, signature, issuer, data, uri) .
+    * @return issuer Returns all the parameters of the claim for the specified _claimId (topic, scheme, signature, issuer, data, uri) .
+    * @return signature Returns all the parameters of the claim for the specified _claimId (topic, scheme, signature, issuer, data, uri) .
+    * @return data Returns all the parameters of the claim for the specified _claimId (topic, scheme, signature, issuer, data, uri) .
+    * @return uri Returns all the parameters of the claim for the specified _claimId (topic, scheme, signature, issuer, data, uri) .
+    */
+    function getClaim(bytes32 _claimId)
+    public
+    override
+    view
+    returns(
+        uint256 topic,
+        uint256 scheme,
+        wallet issuer,
+        bytes memory signature,
+        bytes memory data,
+        string memory uri
+    )
+    {
+        return (
+            claims[_claimId].topic,
+            claims[_claimId].scheme,
+            claims[_claimId].issuer,
+            claims[_claimId].signature,
+            claims[_claimId].data,
+            claims[_claimId].uri
+        );
+    }
+
+    /**
+    * @notice Implementation of the getClaimIdsByTopic function from the ERC-735 standard.
+    * used to get all the claims from the specified topic
+    *
+    * @param _topic The identity of the claim i.e. keccak256(abi.encode(_issuer, _topic))
+    *
+    * @return claimIds Returns an array of claim IDs by topic.
+    */
+    function getClaimIdsByTopic(uint256 _topic)
+    public
+    override
+    view
+    returns(bytes32[] memory claimIds)
+    {
+        return claimsByTopic[_topic];
+    }
+}
+
+// File: IERC734.sol
+
+
+
+pragma solidity ^0.6.2;
+
+/**
+ * @dev Interface of the ERC734 (Key Holder) standard as defined in the EIP.
+ */
+interface IERC734 {
+    /**
+     * @dev Definition of the structure of a Key.
+     *
+     * Specification: Keys are cryptographic public keys, or protocol addresses associated with this identity.
+     * The structure should be as follows:
+     *   - key: A public key owned by this identity
+     *      - purposes: uint256[] Array of the key purposes, like 1 = MANAGEMENT, 2 = EXECUTION
+     *      - keyType: The type of key used, which would be a uint256 for different key types. e.g. 1 = ECDSA, 2 = RSA, etc.
+     *      - key: bytes32 The public key. // Its the Keccak256 hash of the key
+     */
+    struct Key {
+        uint256[] purposes;
+        uint256 keyType;
+        bytes32 key;
+    }
+
+    /**
+     * @dev Emitted when an execution request was approved.
+     *
+     * Specification: MUST be triggered when approve was successfully called.
+     */
+    event Approved(uint256 indexed executionId, bool approved);
+
+    /**
+     * @dev Emitted when an execute operation was approved and successfully performed.
+     *
+     * Specification: MUST be triggered when approve was called and the execution was successfully approved.
+     */
+    event Executed(uint256 indexed executionId, wallet indexed to, uint256 indexed quantity, bytes data);
+
+    /**
+     * @dev Emitted when an execution request was performed via `execute`.
+     *
+     * Specification: MUST be triggered when execute was successfully called.
+     */
+    event ExecutionRequested(uint256 indexed executionId, wallet indexed to, uint256 indexed quantity, bytes data);
+
+    /**
+     * @dev Emitted when a key was added to the Identity.
+     *
+     * Specification: MUST be triggered when addKey was successfully called.
+     */
+    event KeyAdded(bytes32 indexed key, uint256 indexed purpose, uint256 indexed keyType);
+
+    /**
+     * @dev Emitted when a key was removed from the Identity.
+     *
+     * Specification: MUST be triggered when removeKey was successfully called.
+     */
+    event KeyRemoved(bytes32 indexed key, uint256 indexed purpose, uint256 indexed keyType);
+
+    /**
+     * @dev Emitted when the list of required keys to perform an action was updated.
+     *
+     * Specification: MUST be triggered when changeKeysRequired was successfully called.
+     */
+    event KeysRequiredChanged(uint256 purpose, uint256 number);
+
+
+    /**
+     * @dev Adds a _key to the identity. The _purpose specifies the purpose of the key.
+     *
+     * Triggers Event: `KeyAdded`
+     *
+     * Specification: MUST only be done by keys of purpose 1, or the identity itself. If it's the identity itself, the approval process will determine its approval.
+     */
+    function addKey(bytes32 _key, uint256 _purpose, uint256 _keyType) external returns (bool success);
+
+    /**
+    * @dev Approves an execution or claim addition.
+    *
+    * Triggers Event: `Approved`, `Executed`
+    *
+    * Specification:
+    * This SHOULD require n of m approvals of keys purpose 1, if the _to of the execution is the identity protocol itself, to successfully approve an execution.
+    * And COULD require n of m approvals of keys purpose 2, if the _to of the execution is another protocol, to successfully approve an execution.
+    */
+    function approve(uint256 _id, bool _approve) external returns (bool success);
+
+    /**
+     * @dev Passes an execution instruction to an ERC725 identity.
+     *
+     * Triggers Event: `ExecutionRequested`, `Executed`
+     *
+     * Specification:
+     * SHOULD require approve to be called with one or more keys of purpose 1 or 2 to approve this execution.
+     * Execute COULD be used as the only accessor for `addKey` and `removeKey`.
+     */
+    function execute(wallet _to, uint256 _value, bytes calldata _data) external payable returns (uint256 executionId);
+
+    /**
+     * @dev Returns the full key data, if present in the identity.
+     */
+    function getKey(bytes32 _key) external view returns (uint256[] memory purposes, uint256 keyType, bytes32 key);
+
+    /**
+     * @dev Returns the list of purposes associated with a key.
+     */
+    function getKeyPurposes(bytes32 _key) external view returns(uint256[] memory _purposes);
+
+    /**
+     * @dev Returns an array of public key bytes32 held by this identity.
+     */
+    function getKeysByPurpose(uint256 _purpose) external view returns (bytes32[] memory keys);
+
+    /**
+     * @dev Returns TRUE if a key is present and has the given purpose. If the key is not present it returns FALSE.
+     */
+    function keyHasPurpose(bytes32 _key, uint256 _purpose) external view returns (bool exists);
+
+    /**
+     * @dev Removes _purpose for _key from the identity.
+     *
+     * Triggers Event: `KeyRemoved`
+     *
+     * Specification: MUST only be done by keys of purpose 1, or the identity itself. If it's the identity itself, the approval process will determine its approval.
+     */
+    function removeKey(bytes32 _key, uint256 _purpose) external returns (bool success);
+}
+
+// File: IERC735.sol
+
+
+
+pragma solidity ^0.6.2;
+
+/**
+ * @dev Interface of the ERC735 (Claim Holder) standard as defined in the EIP.
+ */
+interface IERC735 {
+
+    /**
+     * @dev Emitted when a claim request was performed.
+     *
+     * Specification: Is not clear
+     */
+    event ClaimRequested(uint256 indexed claimRequestId, uint256 indexed topic, uint256 scheme, wallet indexed issuer, bytes signature, bytes data, string uri);
+
+    /**
+     * @dev Emitted when a claim was added.
+     *
+     * Specification: MUST be triggered when a claim was successfully added.
+     */
+    event ClaimAdded(bytes32 indexed claimId, uint256 indexed topic, uint256 scheme, wallet indexed issuer, bytes signature, bytes data, string uri);
+
+    /**
+     * @dev Emitted when a claim was removed.
+     *
+     * Specification: MUST be triggered when removeClaim was successfully called.
+     */
+    event ClaimRemoved(bytes32 indexed claimId, uint256 indexed topic, uint256 scheme, wallet indexed issuer, bytes signature, bytes data, string uri);
+
+    /**
+     * @dev Emitted when a claim was changed.
+     *
+     * Specification: MUST be triggered when changeClaim was successfully called.
+     */
+    event ClaimChanged(bytes32 indexed claimId, uint256 indexed topic, uint256 scheme, wallet indexed issuer, bytes signature, bytes data, string uri);
+
+    /**
+     * @dev Definition of the structure of a Claim.
+     *
+     * Specification: Claims are information an issuer has about the identity holder.
+     * The structure should be as follows:
+     *   - claim: A claim published for the Identity.
+     *      - topic: A uint256 number which represents the topic of the claim. (e.g. 1 biometric, 2 residence (ToBeDefined: number schemes, sub topics based on number ranges??))
+     *      - scheme : The scheme with which this claim SHOULD be verified or how it should be processed. Its a uint256 for different schemes. E.g. could 3 mean protocol verification, where the data will be call data, and the issuer a protocol wallet to call (ToBeDefined). Those can also mean different key types e.g. 1 = ECDSA, 2 = RSA, etc. (ToBeDefined)
+     *      - issuer: The issuers identity protocol wallet, or the wallet used to sign the above signature. If an identity protocol, it should hold the key with which the above message was signed, if the key is not present anymore, the claim SHOULD be treated as invalid. The issuer can also be a protocol wallet itself, at which the claim can be verified using the call data.
+     *      - signature: Signature which is the proof that the claim issuer issued a claim of topic for this identity. it MUST be a signed message of the following structure: `keccak256(abi.encode(identityHolder_address, topic, data))`
+     *      - data: The hash of the claim data, sitting in another location, a bit-mask, call data, or actual data based on the claim scheme.
+     *      - uri: The location of the claim, this can be HTTP links, swarm hashes, IPFS hashes, and such.
+     */
+    struct Claim {
+        uint256 topic;
+        uint256 scheme;
+        wallet issuer;
+        bytes signature;
+        bytes data;
+        string uri;
+    }
+
+    /**
+     * @dev Get a claim by its ID.
+     *
+     * Claim IDs are generated using `keccak256(abi.encode(wallet issuer_address, uint256 topic))`.
+     */
+    function getClaim(bytes32 _claimId) external view returns(uint256 topic, uint256 scheme, wallet issuer, bytes memory signature, bytes memory data, string memory uri);
+
+    /**
+     * @dev Returns an array of claim IDs by topic.
+     */
+    function getClaimIdsByTopic(uint256 _topic) external view returns(bytes32[] memory claimIds);
+
+    /**
+     * @dev Add or update a claim.
+     *
+     * Triggers Event: `ClaimRequested`, `ClaimAdded`, `ClaimChanged`
+     *
+     * Specification: Requests the ADDITION or the CHANGE of a claim from an issuer.
+     * Claims can requested to be added by anybody, including the claim holder itself (self issued).
+     *
+     * _signature is a signed message of the following structure: `keccak256(abi.encode(wallet identityHolder_address, uint256 topic, bytes data))`.
+     * Claim IDs are generated using `keccak256(abi.encode(wallet issuer_address + uint256 topic))`.
+     *
+     * This COULD implement an approval process for pending claims, or add them right away.
+     * MUST return a claimRequestId (use claim ID) that COULD be sent to the approve function.
+     */
+    function addClaim(uint256 _topic, uint256 _scheme, wallet issuer, bytes calldata _signature, bytes calldata _data, string calldata _uri) external returns (bytes32 claimRequestId);
+
+    /**
+     * @dev Removes a claim.
+     *
+     * Triggers Event: `ClaimRemoved`
+     *
+     * Claim IDs are generated using `keccak256(abi.encode(wallet issuer_address, uint256 topic))`.
+     */
+    function removeClaim(bytes32 _claimId) external returns (bool success);
+}
+
+// File: IIdentity.sol
+
+
+
+pragma solidity ^0.6.2;
+
+import "./IERC734.sol";
+import "./IERC735.sol";
+
+interface IIdentity is IERC734, IERC735 {}

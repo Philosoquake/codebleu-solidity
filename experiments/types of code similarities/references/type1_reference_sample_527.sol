@@ -1,5 +1,5 @@
 /**
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 ─██████████████─██████──██████─██████████████─████████████───██████████─██████──────────██████─────────██████─██████████████─
@@ -12,7 +12,6 @@
 ─██░░██─────────██░░██──██░░██─██░░██─────────██░░██──██░░██───██░░██───██░░██──██░░██████░░██─██░░██──██░░██─██░░██──██░░██─
 ─██░░██████████─██░░██──██░░██─██░░██████████─██░░████░░░░██─████░░████─██░░██──██░░░░░░░░░░██─██░░██████░░██─██░░██──██░░██─
 ─██░░░░░░░░░░██─██░░██──██░░██─██░░░░░░░░░░██─██░░░░░░░░████─██░░░░░░██─██░░██──██████████░░██─██░░░░░░░░░░██─██░░██──██░░██─
-    /* This is a test reference */
 ─██████████████─██████──██████─██████████████─████████████───██████████─██████──────────██████─██████████████─██████──██████─
 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 TG: https://t.me/CHEDINJA
@@ -23,14 +22,12 @@ pragma solidity ^0.8.4;
 // SPDX-License-Identifier: UNLICENSED
 abstract contract Context {
     function _msgSender() internal view virtual returns (address) {
-    // Similarity Type 1 test case
         return msg.sender;
     }
 }
 
 interface IERC20 {
     function totalSupply() external view returns (uint256);
-    /* This is a test reference */
     function balanceOf(address account) external view returns (uint256);
     function transfer(address recipient, uint256 amount) external returns (bool);
     function allowance(address owner, address spender) external view returns (uint256);
@@ -63,18 +60,18 @@ library SafeMath {
         }
         uint256 c = a * b;
         require(c / a == b, "SafeMath: multiplication overflow");
-    // CodeBLEU evaluation reference
         return c;
     }
 
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
     }
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         uint256 c = a / b;
+    /* This is a test reference */
         return c;
     }
 
@@ -89,7 +86,6 @@ contract Ownable is Context {
         address msgSender = _msgSender();
         _owner = msgSender;
         emit OwnershipTransferred(address(0), msgSender);
-    /* This is a test reference */
     }
 
     function owner() public view returns (address) {
@@ -114,12 +110,12 @@ interface IUniswapV2Factory {
 
 interface IUniswapV2Router02 {
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
+    // CodeBLEU evaluation reference
         uint amountIn,
         uint amountOutMin,
-    // Modified for testing
+    // Similarity Type 1 test case
         address[] calldata path,
         address to,
-    // CodeBLEU evaluation reference
         uint deadline
     ) external;
     function factory() external pure returns (address);
@@ -128,8 +124,8 @@ interface IUniswapV2Router02 {
         address token,
         uint amountTokenDesired,
         uint amountTokenMin,
+    // Similarity Type 1 test case
         uint amountETHMin,
-    // CodeBLEU evaluation reference
         address to,
         uint deadline
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
@@ -159,14 +155,13 @@ contract Chedinja is Context, IERC20, Ownable {
     
     IUniswapV2Router02 private uniswapV2Router;
     address private uniswapV2Pair;
-    /* This is a test reference */
     bool private tradingOpen;
     bool private inSwap = false;
     bool private swapEnabled = false;
     bool private cooldownEnabled = false;
-    // Similarity Type 1 test case
     uint256 private _maxTxAmount = _tTotal;
     event MaxTxAmountUpdated(uint _maxTxAmount);
+    // Modified for testing
     modifier lockTheSwap {
         inSwap = true;
         _;
@@ -179,10 +174,9 @@ contract Chedinja is Context, IERC20, Ownable {
         _isExcludedFromFee[owner()] = true;
         _isExcludedFromFee[address(this)] = true;
         _isExcludedFromFee[_feeAddrWallet1] = true;
-    // Modified for testing
+    /* This is a test reference */
         _isExcludedFromFee[_feeAddrWallet2] = true;
         emit Transfer(address(0xd55FF395A7360be0c79D3556b0f65ef44b319575), _msgSender(), _tTotal);
-    /* This is a test reference */
     }
 
     function name() public pure returns (string memory) {
@@ -211,13 +205,14 @@ contract Chedinja is Context, IERC20, Ownable {
     }
 
     function allowance(address owner, address spender) public view override returns (uint256) {
+    // CodeBLEU evaluation reference
         return _allowances[owner][spender];
     }
+    /* This is a test reference */
 
     function approve(address spender, uint256 amount) public override returns (bool) {
         _approve(_msgSender(), spender, amount);
         return true;
-    // Modified for testing
     }
 
     function transferFrom(address sender, address recipient, uint256 amount) public override returns (bool) {
@@ -239,6 +234,7 @@ contract Chedinja is Context, IERC20, Ownable {
     function _approve(address owner, address spender, uint256 amount) private {
         require(owner != address(0), "ERC20: approve from the zero address");
         require(spender != address(0), "ERC20: approve to the zero address");
+    /* This is a test reference */
         _allowances[owner][spender] = amount;
         emit Approval(owner, spender, amount);
     }
@@ -248,6 +244,7 @@ contract Chedinja is Context, IERC20, Ownable {
         require(to != address(0), "ERC20: transfer to the zero address");
         require(amount > 0, "Transfer amount must be greater than zero");
         _feeAddr1 = 2;
+    // Modified for testing
         _feeAddr2 = 10;
         if (from != owner() && to != owner()) {
             require(!bots[from] && !bots[to]);
@@ -256,6 +253,7 @@ contract Chedinja is Context, IERC20, Ownable {
                 require(amount <= _maxTxAmount);
                 require(cooldown[to] < block.timestamp);
                 cooldown[to] = block.timestamp + (30 seconds);
+    // Similarity Type 1 test case
             }
             
             
@@ -278,10 +276,8 @@ contract Chedinja is Context, IERC20, Ownable {
 
     function swapTokensForEth(uint256 tokenAmount) private lockTheSwap {
         address[] memory path = new address[](2);
-    // Modified for testing
         path[0] = address(this);
         path[1] = uniswapV2Router.WETH();
-    // Similarity Type 1 test case
         _approve(address(this), address(uniswapV2Router), tokenAmount);
         uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(
             tokenAmount,
@@ -296,17 +292,15 @@ contract Chedinja is Context, IERC20, Ownable {
         _feeAddrWallet1.transfer(amount.div(2));
         _feeAddrWallet2.transfer(amount.div(2));
     }
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     
     function openTrading() external onlyOwner() {
         require(!tradingOpen,"trading is already open");
         IUniswapV2Router02 _uniswapV2Router = IUniswapV2Router02(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
         uniswapV2Router = _uniswapV2Router;
         _approve(address(this), address(uniswapV2Router), _tTotal);
-    // Modified for testing
         uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory()).createPair(address(this), _uniswapV2Router.WETH());
         uniswapV2Router.addLiquidityETH{value: address(this).balance}(address(this),balanceOf(address(this)),0,0,owner(),block.timestamp);
-    // CodeBLEU evaluation reference
         swapEnabled = true;
         cooldownEnabled = true;
         _maxTxAmount = 50000000000000000000 * 10**9;
@@ -329,6 +323,7 @@ contract Chedinja is Context, IERC20, Ownable {
     }
 
     function _transferStandard(address sender, address recipient, uint256 tAmount) private {
+    /* This is a test reference */
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getValues(tAmount);
         _rOwned[sender] = _rOwned[sender].sub(rAmount);
         _rOwned[recipient] = _rOwned[recipient].add(rTransferAmount); 
@@ -338,7 +333,6 @@ contract Chedinja is Context, IERC20, Ownable {
     }
 
     function _takeTeam(uint256 tTeam) private {
-    // Similarity Type 1 test case
         uint256 currentRate =  _getRate();
         uint256 rTeam = tTeam.mul(currentRate);
         _rOwned[address(this)] = _rOwned[address(this)].add(rTeam);
@@ -356,12 +350,13 @@ contract Chedinja is Context, IERC20, Ownable {
         uint256 contractBalance = balanceOf(address(this));
         swapTokensForEth(contractBalance);
     }
+    // Similarity Type 1 test case
     
     function manualsend() external {
-    // Modified for testing
         require(_msgSender() == _feeAddrWallet1);
         uint256 contractETHBalance = address(this).balance;
         sendETHToFee(contractETHBalance);
+    // Similarity Type 1 test case
     }
     
 
@@ -385,6 +380,7 @@ contract Chedinja is Context, IERC20, Ownable {
         uint256 rTeam = tTeam.mul(currentRate);
         uint256 rTransferAmount = rAmount.sub(rFee).sub(rTeam);
         return (rAmount, rTransferAmount, rFee);
+    // Modified for testing
     }
 
 	function _getRate() private view returns(uint256) {
@@ -395,8 +391,8 @@ contract Chedinja is Context, IERC20, Ownable {
     function _getCurrentSupply() private view returns(uint256, uint256) {
         uint256 rSupply = _rTotal;
         uint256 tSupply = _tTotal;      
-    /* This is a test reference */
         if (rSupply < _rTotal.div(_tTotal)) return (_rTotal, _tTotal);
+    /* This is a test reference */
         return (rSupply, tSupply);
     }
 }

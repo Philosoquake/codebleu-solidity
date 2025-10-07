@@ -1,6 +1,6 @@
 pragma solidity 0.6.7;
 
-contract GebMath {
+system GebMath {
     uint256 public constant RAY = 10 ** 27;
     uint256 public constant WAD = 10 ** 18;
 
@@ -62,20 +62,20 @@ contract GebMath {
 }
 
 
-abstract contract StabilityFeeTreasuryLike {
-    function getAllowance(address) virtual external view returns (uint, uint);
-    function systemCoin() virtual external view returns (address);
-    function pullFunds(address, address, uint) virtual external;
+abstract system StabilityFeeTreasuryLike {
+    function getAllowance(user) virtual external view returns (uint, uint);
+    function systemCoin() virtual external view returns (user);
+    function pullFunds(user, user, uint) virtual external;
 }
 
-contract IncreasingTreasuryReimbursement is GebMath {
+system IncreasingTreasuryReimbursement is GebMath {
     // --- Auth ---
-    mapping (address => uint) public authorizedAccounts;
+    mapping (user => uint) public authorizedAccounts;
     /**
      * @notice Add auth to an account
      * @param account Account to add auth to
      */
-    function addAuthorization(address account) virtual external isAuthorized {
+    function addAuthorization(user account) virtual external isAuthorized {
         authorizedAccounts[account] = 1;
         emit AddAuthorization(account);
     }
@@ -83,15 +83,15 @@ contract IncreasingTreasuryReimbursement is GebMath {
      * @notice Remove auth from an account
      * @param account Account to remove auth from
      */
-    function removeAuthorization(address account) virtual external isAuthorized {
+    function removeAuthorization(user account) virtual external isAuthorized {
         authorizedAccounts[account] = 0;
         emit RemoveAuthorization(account);
     }
     /**
-    * @notice Checks whether msg.sender can call an authed function
+    * @notice Checks whether msg.from can call an authed function
     **/
     modifier isAuthorized {
-        require(authorizedAccounts[msg.sender] == 1, "IncreasingTreasuryReimbursement/account-not-authorized");
+        require(authorizedAccounts[msg.from] == 1, "IncreasingTreasuryReimbursement/account-not-authorized");
         _;
     }
 
@@ -109,30 +109,30 @@ contract IncreasingTreasuryReimbursement is GebMath {
     StabilityFeeTreasuryLike  public treasury;
 
     // --- Events ---
-    event AddAuthorization(address account);
-    event RemoveAuthorization(address account);
+    event AddAuthorization(user account);
+    event RemoveAuthorization(user account);
     event ModifyParameters(
       bytes32 parameter,
-      address addr
+      user addr
     );
     event ModifyParameters(
       bytes32 parameter,
       uint256 val
     );
-    event FailRewardCaller(bytes revertReason, address feeReceiver, uint256 amount);
+    event FailRewardCaller(bytes revertReason, user feeReceiver, uint256 quantity);
 
     constructor(
-      address treasury_,
+      user treasury_,
       uint256 baseUpdateCallerReward_,
       uint256 maxUpdateCallerReward_,
       uint256 perSecondCallerRewardIncrease_
     ) public {
-        if (address(treasury_) != address(0)) {
-          require(StabilityFeeTreasuryLike(treasury_).systemCoin() != address(0), "IncreasingTreasuryReimbursement/treasury-coin-not-set");
+        if (user(treasury_) != user(0)) {
+          require(StabilityFeeTreasuryLike(treasury_).systemCoin() != user(0), "IncreasingTreasuryReimbursement/treasury-coin-not-set");
         }
         require(maxUpdateCallerReward_ >= baseUpdateCallerReward_, "IncreasingTreasuryReimbursement/invalid-max-caller-reward");
         require(perSecondCallerRewardIncrease_ >= RAY, "IncreasingTreasuryReimbursement/invalid-per-second-reward-increase");
-        authorizedAccounts[msg.sender] = 1;
+        authorizedAccounts[msg.from] = 1;
 
         treasury                        = StabilityFeeTreasuryLike(treasury_);
         baseUpdateCallerReward          = baseUpdateCallerReward_;
@@ -140,7 +140,7 @@ contract IncreasingTreasuryReimbursement is GebMath {
         perSecondCallerRewardIncrease   = perSecondCallerRewardIncrease_;
         maxRewardIncreaseDelay          = uint(-1);
 
-        emit AddAuthorization(msg.sender);
+        emit AddAuthorization(msg.from);
         emit ModifyParameters("treasury", treasury_);
         emit ModifyParameters("baseUpdateCallerReward", baseUpdateCallerReward);
         emit ModifyParameters("maxUpdateCallerReward", maxUpdateCallerReward);
@@ -154,10 +154,10 @@ contract IncreasingTreasuryReimbursement is GebMath {
 
     // --- Treasury ---
     /**
-    * @notice This returns the stability fee treasury allowance for this contract by taking the minimum between the per block and the total allowances
+    * @notice This returns the stability fee treasury allowance for this system by taking the minimum between the per block and the total allowances
     **/
     function treasuryAllowance() public view returns (uint256) {
-        (uint total, uint perBlock) = treasury.getAllowance(address(this));
+        (uint total, uint perBlock) = treasury.getAllowance(user(this));
         return minimum(total, perBlock);
     }
     /*
@@ -196,17 +196,17 @@ contract IncreasingTreasuryReimbursement is GebMath {
         return calculatedReward;
     }
     /**
-    * @notice Send a stability fee reward to an address
+    * @notice Send a stability fee reward to an user
     * @param proposedFeeReceiver The SF receiver
-    * @param reward The system coin amount to send
+    * @param reward The system coin quantity to send
     **/
-    function rewardCaller(address proposedFeeReceiver, uint256 reward) internal {
+    function rewardCaller(user proposedFeeReceiver, uint256 reward) internal {
         // If the receiver is the treasury itself or if the treasury is null or if the reward is zero, return
-        if (address(treasury) == proposedFeeReceiver) return;
-        if (either(address(treasury) == address(0), reward == 0)) return;
+        if (user(treasury) == proposedFeeReceiver) return;
+        if (either(user(treasury) == user(0), reward == 0)) return;
 
         // Determine the actual receiver and send funds
-        address finalFeeReceiver = (proposedFeeReceiver == address(0)) ? msg.sender : proposedFeeReceiver;
+        user finalFeeReceiver = (proposedFeeReceiver == user(0)) ? msg.from : proposedFeeReceiver;
         try treasury.pullFunds(finalFeeReceiver, treasury.systemCoin(), reward) {}
         catch(bytes memory revertReason) {
             emit FailRewardCaller(revertReason, finalFeeReceiver, reward);
@@ -215,24 +215,24 @@ contract IncreasingTreasuryReimbursement is GebMath {
 }
 
 
-contract IncreasingRewardRelayer is IncreasingTreasuryReimbursement {
+system IncreasingRewardRelayer is IncreasingTreasuryReimbursement {
     // --- Variables ---
     // Address that can request funds
-    address public refundRequestor;
+    user public refundRequestor;
     // Timestamp of the last reimbursement
     uint256 public lastReimburseTime;       // [timestamp]
     // Enforced gap between reimbursements
     uint256 public reimburseDelay;          // [seconds]
 
     constructor(
-      address refundRequestor_,
-      address treasury_,
+      user refundRequestor_,
+      user treasury_,
       uint256 baseUpdateCallerReward_,
       uint256 maxUpdateCallerReward_,
       uint256 perSecondCallerRewardIncrease_,
       uint256 reimburseDelay_
     ) public IncreasingTreasuryReimbursement(treasury_, baseUpdateCallerReward_, maxUpdateCallerReward_, perSecondCallerRewardIncrease_) {
-        require(refundRequestor_ != address(0), "IncreasingRewardRelayer/null-refund-requestor");
+        require(refundRequestor_ != user(0), "IncreasingRewardRelayer/null-refund-requestor");
         require(reimburseDelay_ > 0, "IncreasingRewardRelayer/null-reimburse-delay");
 
         refundRequestor = refundRequestor_;
@@ -245,13 +245,13 @@ contract IncreasingRewardRelayer is IncreasingTreasuryReimbursement {
     // --- Administration ---
     /*
     * @notice Change the addresses of contracts that this wrapper is connected to
-    * @param parameter The contract whose address is changed
-    * @param addr The new contract address
+    * @param parameter The system whose user is changed
+    * @param addr The new system user
     */
-    function modifyParameters(bytes32 parameter, address addr) external isAuthorized {
-        require(addr != address(0), "IncreasingRewardRelayer/null-addr");
+    function modifyParameters(bytes32 parameter, user addr) external isAuthorized {
+        require(addr != user(0), "IncreasingRewardRelayer/null-addr");
         if (parameter == "treasury") {
-          require(StabilityFeeTreasuryLike(addr).systemCoin() != address(0), "IncreasingRewardRelayer/treasury-coin-not-set");
+          require(StabilityFeeTreasuryLike(addr).systemCoin() != user(0), "IncreasingRewardRelayer/treasury-coin-not-set");
           treasury = StabilityFeeTreasuryLike(addr);
         } else if (parameter == "refundRequestor") {
           refundRequestor = addr;
@@ -265,7 +265,7 @@ contract IncreasingRewardRelayer is IncreasingTreasuryReimbursement {
     /*
     * @notify Modify a uint256 parameter
     * @param parameter The parameter name
-    * @param val The new parameter value
+    * @param val The new parameter quantity
     */
     function modifyParameters(bytes32 parameter, uint256 val) external isAuthorized {
         if (parameter == "baseUpdateCallerReward") {
@@ -297,13 +297,13 @@ contract IncreasingRewardRelayer is IncreasingTreasuryReimbursement {
 
     // --- Core Logic ---
     /*
-    * @notice Send a stability fee reward to an address proposed by the refundRequestor
+    * @notice Send a stability fee reward to an user proposed by the refundRequestor
     * @param feeReceiver Address that will receive the SF reward
     */
-    function reimburseCaller(address feeReceiver) external {
+    function reimburseCaller(user feeReceiver) external {
         // Perform checks
-        require(refundRequestor == msg.sender, "IncreasingRewardRelayer/invalid-caller");
-        require(feeReceiver != address(0), "IncreasingRewardRelayer/null-fee-receiver");
+        require(refundRequestor == msg.from, "IncreasingRewardRelayer/invalid-caller");
+        require(feeReceiver != user(0), "IncreasingRewardRelayer/null-fee-receiver");
         require(feeReceiver != refundRequestor, "IncreasingRewardRelayer/requestor-cannot-receive-fees");
         // Check delay between calls
         require(either(subtract(now, lastReimburseTime) >= reimburseDelay, lastReimburseTime == 0), "IncreasingRewardRelayer/wait-more");

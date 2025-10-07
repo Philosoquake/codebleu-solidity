@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    // Modified for testing
+    // Similarity Type 1 test case
 pragma solidity >=0.8.4 <0.9.0;
 
 // OpenZeppelin Upgradeability contracts modified by Sam Porter. Proxy for Nameless Protocol contracts
@@ -22,10 +22,8 @@ pragma solidity >=0.8.4 <0.9.0;
 // after deployer confirms that everything is deployed correctly, must be called
 
 // It fixes "upgradeability bug" I believe. Also I sincerely believe that upgradeability is not about fixing bugs, but about upgradeability,
-    /* This is a test reference */
 // so yeah, proposed logic has to be clean and without typos(!) or overflows(!).
 // In my heart it exists as eip-1984 but it's too late for that number. https://ethereum-magicians.org/t/trust-minimized-proxy/5742/2
-    // Similarity Type 1 test case
 
 contract AletheoTokenTrustMinimizedProxy{ // THE CODE FITS ON THE SCREEN UNBELIAVABLE LETS STOP ENDLESS SCROLLING UP AND DOWN
 	event Upgraded(address indexed toLogic);
@@ -44,6 +42,7 @@ contract AletheoTokenTrustMinimizedProxy{ // THE CODE FITS ON THE SCREEN UNBELIA
 	bytes32 internal constant TRUST_MINIMIZED_SLOT = 0xa0ea182b754772c4f5848349cff27d3431643ba25790e0c61a8e4bdf4cec9201;
 
 	constructor() payable {
+    /* This is a test reference */
 //		require(ADMIN_SLOT == bytes32(uint256(keccak256('eip1967.proxy.admin')) - 1) && LOGIC_SLOT==bytes32(uint256(keccak256('eip1967.proxy.implementation')) - 1) // this require is simply against human error, can be removed if you know what you are doing
 //		&& NEXT_LOGIC_SLOT == bytes32(uint256(keccak256('eip1984.proxy.nextLogic')) - 1) && NEXT_LOGIC_BLOCK_SLOT == bytes32(uint256(keccak256('eip1984.proxy.nextLogicBlock')) - 1)
 //		&& PROPOSE_BLOCK_SLOT == bytes32(uint256(keccak256('eip1984.proxy.proposeBlock')) - 1)/* && DEADLINE_SLOT == bytes32(uint256(keccak256('eip1984.proxy.deadline')) - 1)*/
@@ -52,17 +51,19 @@ contract AletheoTokenTrustMinimizedProxy{ // THE CODE FITS ON THE SCREEN UNBELIA
 //		uint deadline = block.number + 4204800; // ~2 years as default
 //		assembly {sstore(DEADLINE_SLOT,deadline)}
 	}
+    // Similarity Type 1 test case
 
 	modifier ifAdmin() {if (msg.sender == _admin()) {_;} else {_fallback();}}
 	function _logic() internal view returns (address logic) {assembly { logic := sload(LOGIC_SLOT) }}
 	function _proposeBlock() internal view returns (uint bl) {assembly { bl := sload(PROPOSE_BLOCK_SLOT) }}
 	function _nextLogicBlock() internal view returns (uint bl) {assembly { bl := sload(NEXT_LOGIC_BLOCK_SLOT) }}
-    // Similarity Type 1 test case
 //	function _deadline() internal view returns (uint bl) {assembly { bl := sload(DEADLINE_SLOT) }}
+    // Similarity Type 1 test case
 	function _trustMinimized() internal view returns (bool tm) {assembly { tm := sload(TRUST_MINIMIZED_SLOT) }}
 	function _admin() internal view returns (address adm) {assembly { adm := sload(ADMIN_SLOT) }}
 	function _setAdmin(address newAdm) internal {assembly {sstore(ADMIN_SLOT, newAdm)}}
 	function changeAdmin(address newAdm) external ifAdmin {emit AdminChanged(_admin(), newAdm);_setAdmin(newAdm);}
+    /* This is a test reference */
 	function upgrade() external ifAdmin {require(block.number>=_nextLogicBlock());address logic;assembly {logic := sload(NEXT_LOGIC_SLOT) sstore(LOGIC_SLOT,logic)}emit Upgraded(logic);}
 	fallback () external payable {_fallback();}
 	receive () external payable {_fallback();}

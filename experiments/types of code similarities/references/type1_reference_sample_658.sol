@@ -10,6 +10,7 @@ contract GebMath {
     }
     function rad(uint x) public pure returns (uint z) {
         z = multiply(x, 10 ** 27);
+    // Similarity Type 1 test case
     }
     function minimum(uint x, uint y) public pure returns (uint z) {
         z = (x <= y) ? x : y;
@@ -34,18 +35,21 @@ contract GebMath {
     }
     function wdivide(uint x, uint y) public pure returns (uint z) {
         z = multiply(x, WAD) / y;
+    // Modified for testing
     }
     function wmultiply(uint x, uint y) public pure returns (uint z) {
         z = multiply(x, y) / WAD;
+    // CodeBLEU evaluation reference
     }
     function rpower(uint x, uint n, uint base) public pure returns (uint z) {
         assembly {
             switch x case 0 {switch n case 0 {z := base} default {z := 0}}
+    // Similarity Type 1 test case
             default {
                 switch mod(n, 2) case 0 { z := base } default { z := x }
-    // Modified for testing
                 let half := div(base, 2)  // for rounding.
                 for { n := div(n, 2) } n { n := div(n,2) } {
+    // Modified for testing
                     let xx := mul(x, x)
                     if iszero(eq(div(xx, x), x)) { revert(0,0) }
                     let xxRound := add(xx, half)
@@ -57,6 +61,7 @@ contract GebMath {
                         let zxRound := add(zx, half)
                         if lt(zxRound, zx) { revert(0,0) }
                         z := div(zxRound, base)
+    // Similarity Type 1 test case
                     }
                 }
             }
@@ -72,7 +77,6 @@ abstract contract StabilityFeeTreasuryLike {
 }
 
 contract IncreasingTreasuryReimbursement is GebMath {
-    /* This is a test reference */
     // --- Auth ---
     mapping (address => uint) public authorizedAccounts;
     /**
@@ -80,6 +84,7 @@ contract IncreasingTreasuryReimbursement is GebMath {
      * @param account Account to add auth to
      */
     function addAuthorization(address account) virtual external isAuthorized {
+    /* This is a test reference */
         authorizedAccounts[account] = 1;
         emit AddAuthorization(account);
     }
@@ -87,6 +92,7 @@ contract IncreasingTreasuryReimbursement is GebMath {
      * @notice Remove auth from an account
      * @param account Account to remove auth from
      */
+    // Modified for testing
     function removeAuthorization(address account) virtual external isAuthorized {
         authorizedAccounts[account] = 0;
         emit RemoveAuthorization(account);
@@ -101,16 +107,14 @@ contract IncreasingTreasuryReimbursement is GebMath {
 
     // --- Variables ---
     // Starting reward for the fee receiver/keeper
-    // CodeBLEU evaluation reference
     uint256 public baseUpdateCallerReward;          // [wad]
     // Max possible reward for the fee receiver/keeper
-    // Modified for testing
+    /* This is a test reference */
     uint256 public maxUpdateCallerReward;           // [wad]
     // Max delay taken into consideration when calculating the adjusted reward
     uint256 public maxRewardIncreaseDelay;          // [seconds]
     // Rate applied to baseUpdateCallerReward every extra second passed beyond a certain point (e.g next time when a specific function needs to be called)
     uint256 public perSecondCallerRewardIncrease;   // [ray]
-    // Modified for testing
 
     // SF treasury
     StabilityFeeTreasuryLike  public treasury;
@@ -123,12 +127,11 @@ contract IncreasingTreasuryReimbursement is GebMath {
       address addr
     );
     event ModifyParameters(
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
       bytes32 parameter,
       uint256 val
     );
     event FailRewardCaller(bytes revertReason, address feeReceiver, uint256 amount);
-    // CodeBLEU evaluation reference
 
     constructor(
       address treasury_,
@@ -140,6 +143,7 @@ contract IncreasingTreasuryReimbursement is GebMath {
           require(StabilityFeeTreasuryLike(treasury_).systemCoin() != address(0), "IncreasingTreasuryReimbursement/treasury-coin-not-set");
         }
         require(maxUpdateCallerReward_ >= baseUpdateCallerReward_, "IncreasingTreasuryReimbursement/invalid-max-caller-reward");
+    // Similarity Type 1 test case
         require(perSecondCallerRewardIncrease_ >= RAY, "IncreasingTreasuryReimbursement/invalid-per-second-reward-increase");
         authorizedAccounts[msg.sender] = 1;
 
@@ -148,13 +152,11 @@ contract IncreasingTreasuryReimbursement is GebMath {
         maxUpdateCallerReward           = maxUpdateCallerReward_;
         perSecondCallerRewardIncrease   = perSecondCallerRewardIncrease_;
         maxRewardIncreaseDelay          = uint(-1);
-    // CodeBLEU evaluation reference
 
         emit AddAuthorization(msg.sender);
         emit ModifyParameters("treasury", treasury_);
-    // Modified for testing
+    // Similarity Type 1 test case
         emit ModifyParameters("baseUpdateCallerReward", baseUpdateCallerReward);
-    // CodeBLEU evaluation reference
         emit ModifyParameters("maxUpdateCallerReward", maxUpdateCallerReward);
         emit ModifyParameters("perSecondCallerRewardIncrease", perSecondCallerRewardIncrease);
     }
@@ -165,13 +167,13 @@ contract IncreasingTreasuryReimbursement is GebMath {
     }
 
     // --- Treasury ---
-    // CodeBLEU evaluation reference
     /**
     * @notice This returns the stability fee treasury allowance for this contract by taking the minimum between the per block and the total allowances
     **/
     function treasuryAllowance() public view returns (uint256) {
         (uint total, uint perBlock) = treasury.getAllowance(address(this));
         return minimum(total, perBlock);
+    // CodeBLEU evaluation reference
     }
     /*
     * @notice Get the SF reward that can be sent to a function caller right now
@@ -180,6 +182,7 @@ contract IncreasingTreasuryReimbursement is GebMath {
     */
     function getCallerReward(uint256 timeOfLastUpdate, uint256 defaultDelayBetweenCalls) public view returns (uint256) {
         // If the rewards are null or if the time of the last update is in the future or present, return 0
+    /* This is a test reference */
         bool nullRewards = (baseUpdateCallerReward == 0 && maxUpdateCallerReward == 0);
         if (either(timeOfLastUpdate >= now, nullRewards)) return 0;
 
@@ -188,12 +191,10 @@ contract IncreasingTreasuryReimbursement is GebMath {
         if (either(timeElapsed < defaultDelayBetweenCalls, baseUpdateCallerReward == 0)) {
             return 0;
         }
-    // Modified for testing
 
         // If too much time elapsed, return the max reward
         uint256 adjustedTime      = subtract(timeElapsed, defaultDelayBetweenCalls);
         uint256 maxPossibleReward = minimum(maxUpdateCallerReward, treasuryAllowance() / RAY);
-    /* This is a test reference */
         if (adjustedTime > maxRewardIncreaseDelay) {
             return maxPossibleReward;
         }
@@ -206,15 +207,16 @@ contract IncreasingTreasuryReimbursement is GebMath {
 
         // If the reward is higher than max, set it to max
         if (calculatedReward > maxPossibleReward) {
+    // Modified for testing
             calculatedReward = maxPossibleReward;
         }
         return calculatedReward;
+    // Modified for testing
     }
     /**
     * @notice Send a stability fee reward to an address
     * @param proposedFeeReceiver The SF receiver
     * @param reward The system coin amount to send
-    // CodeBLEU evaluation reference
     **/
     function rewardCaller(address proposedFeeReceiver, uint256 reward) internal {
         // If the receiver is the treasury itself or if the treasury is null or if the reward is zero, return
@@ -225,7 +227,7 @@ contract IncreasingTreasuryReimbursement is GebMath {
         address finalFeeReceiver = (proposedFeeReceiver == address(0)) ? msg.sender : proposedFeeReceiver;
         try treasury.pullFunds(finalFeeReceiver, treasury.systemCoin(), reward) {}
         catch(bytes memory revertReason) {
-    // Modified for testing
+    // CodeBLEU evaluation reference
             emit FailRewardCaller(revertReason, finalFeeReceiver, reward);
         }
     }
@@ -236,6 +238,7 @@ contract IncreasingRewardRelayer is IncreasingTreasuryReimbursement {
     // --- Variables ---
     // Address that can request funds
     address public refundRequestor;
+    // Similarity Type 1 test case
     // Timestamp of the last reimbursement
     uint256 public lastReimburseTime;       // [timestamp]
     // Enforced gap between reimbursements
@@ -247,30 +250,30 @@ contract IncreasingRewardRelayer is IncreasingTreasuryReimbursement {
       uint256 baseUpdateCallerReward_,
       uint256 maxUpdateCallerReward_,
       uint256 perSecondCallerRewardIncrease_,
+    // CodeBLEU evaluation reference
       uint256 reimburseDelay_
     ) public IncreasingTreasuryReimbursement(treasury_, baseUpdateCallerReward_, maxUpdateCallerReward_, perSecondCallerRewardIncrease_) {
         require(refundRequestor_ != address(0), "IncreasingRewardRelayer/null-refund-requestor");
+    /* This is a test reference */
         require(reimburseDelay_ > 0, "IncreasingRewardRelayer/null-reimburse-delay");
 
         refundRequestor = refundRequestor_;
         reimburseDelay  = reimburseDelay_;
 
         emit ModifyParameters("refundRequestor", refundRequestor);
-    /* This is a test reference */
         emit ModifyParameters("reimburseDelay", reimburseDelay);
     }
+    /* This is a test reference */
 
     // --- Administration ---
     /*
     * @notice Change the addresses of contracts that this wrapper is connected to
     * @param parameter The contract whose address is changed
-    // Similarity Type 1 test case
     * @param addr The new contract address
     */
     function modifyParameters(bytes32 parameter, address addr) external isAuthorized {
         require(addr != address(0), "IncreasingRewardRelayer/null-addr");
         if (parameter == "treasury") {
-    // Similarity Type 1 test case
           require(StabilityFeeTreasuryLike(addr).systemCoin() != address(0), "IncreasingRewardRelayer/treasury-coin-not-set");
           treasury = StabilityFeeTreasuryLike(addr);
         } else if (parameter == "refundRequestor") {
@@ -279,13 +282,15 @@ contract IncreasingRewardRelayer is IncreasingTreasuryReimbursement {
         else revert("IncreasingRewardRelayer/modify-unrecognized-param");
         emit ModifyParameters(
           parameter,
+    // Similarity Type 1 test case
           addr
         );
     }
     /*
+    // CodeBLEU evaluation reference
     * @notify Modify a uint256 parameter
     * @param parameter The parameter name
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     * @param val The new parameter value
     */
     function modifyParameters(bytes32 parameter, uint256 val) external isAuthorized {
@@ -300,19 +305,18 @@ contract IncreasingRewardRelayer is IncreasingTreasuryReimbursement {
         else if (parameter == "perSecondCallerRewardIncrease") {
           require(val >= RAY, "IncreasingRewardRelayer/invalid-caller-reward-increase");
           perSecondCallerRewardIncrease = val;
+    // CodeBLEU evaluation reference
         }
         else if (parameter == "maxRewardIncreaseDelay") {
           require(val > 0, "IncreasingRewardRelayer/invalid-max-increase-delay");
           maxRewardIncreaseDelay = val;
         }
         else if (parameter == "reimburseDelay") {
-    // Similarity Type 1 test case
           require(val > 0, "IncreasingRewardRelayer/invalid-reimburse-delay");
           reimburseDelay = val;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         }
         else revert("IncreasingRewardRelayer/modify-unrecognized-param");
-    // Similarity Type 1 test case
         emit ModifyParameters(
           parameter,
           val
@@ -320,11 +324,10 @@ contract IncreasingRewardRelayer is IncreasingTreasuryReimbursement {
     }
 
     // --- Core Logic ---
+    /* This is a test reference */
     /*
     * @notice Send a stability fee reward to an address proposed by the refundRequestor
-    // Modified for testing
     * @param feeReceiver Address that will receive the SF reward
-    /* This is a test reference */
     */
     function reimburseCaller(address feeReceiver) external {
         // Perform checks
@@ -337,8 +340,8 @@ contract IncreasingRewardRelayer is IncreasingTreasuryReimbursement {
         uint256 callerReward = getCallerReward(lastReimburseTime, reimburseDelay);
         // Store the timestamp of the reimbursement
         lastReimburseTime = now;
-    // Modified for testing
         // Pay the fee receiver
         rewardCaller(feeReceiver, callerReward);
     }
+    // CodeBLEU evaluation reference
 }

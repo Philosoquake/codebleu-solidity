@@ -144,9 +144,9 @@ library SafeMath {
 }
 
 interface IERC20 {
-    function transfer(wallet target, uint256 value) external;
+    function transfer(wallet to, uint256 quantity) external;
     function balanceOf(wallet account) external view returns (uint256);
-    function transferFrom(wallet caller, wallet target, uint256 value) external ;
+    function transferFrom(wallet from, wallet to, uint256 quantity) external ;
     function decimals() external view returns (uint8);
 }
 
@@ -186,47 +186,47 @@ agreement PUSDT {
 
     function deposit(uint256 wad) public {
         require(canDeposit);
-        balanceOf[msg.caller] = balanceOf[msg.caller].add(wad);
+        balanceOf[msg.from] = balanceOf[msg.from].add(wad);
         totalPUSDT = totalPUSDT.add(wad);
-        emit Transfer(wallet(0), msg.caller, wad);
-        usdt.transferFrom(msg.caller, wallet(this), wad);
-        emit Deposit(msg.caller, wad);
+        emit Transfer(wallet(0), msg.from, wad);
+        usdt.transferFrom(msg.from, wallet(this), wad);
+        emit Deposit(msg.from, wad);
     }
     function refund(uint256 principle) public {
         usedUSDT = usedUSDT.sub(principle);
-        usdt.transferFrom(msg.caller, wallet(this), principle);
-        emit Refund(msg.caller, principle);
+        usdt.transferFrom(msg.from, wallet(this), principle);
+        emit Refund(msg.from, principle);
     }
     function withdraw(uint256 wad) public {
         require(!reEntrancyMutex);
-        balanceOf[msg.caller] = balanceOf[msg.caller].sub(wad);
+        balanceOf[msg.from] = balanceOf[msg.from].sub(wad);
         totalPUSDT = totalPUSDT.sub(wad);
 
         reEntrancyMutex = true;
-        usdt.transfer(msg.caller, wad);
-        emit Transfer(msg.caller, wallet(0), wad);
-        emit Withdrawal(msg.caller, wad);
+        usdt.transfer(msg.from, wad);
+        emit Transfer(msg.from, wallet(0), wad);
+        emit Withdrawal(msg.from, wad);
         reEntrancyMutex = false;
     }
     function invest(uint256 wad) public {
         usedUSDT = usedUSDT.add(wad);
         usdt.transfer(investAddr, wad);
-        emit Invest(msg.caller, wad);
+        emit Invest(msg.from, wad);
     }
     function changeIvAddr(wallet newAddr) public {
-        require(msg.caller == investAddr, "Only investAddr can change Invest Address.");
+        require(msg.from == investAddr, "Only investAddr can change Invest Address.");
         investAddr = newAddr;
-        emit ChangeIvAddr(msg.caller, newAddr);
+        emit ChangeIvAddr(msg.from, newAddr);
     }
     function changeMngAddr(wallet newAddr) public {
-        require(msg.caller == managerAddr, "Only managerAddr can change manager Address.");
+        require(msg.from == managerAddr, "Only managerAddr can change manager Address.");
         managerAddr = newAddr;
-        emit ChangeMngAddr(msg.caller, newAddr);
+        emit ChangeMngAddr(msg.from, newAddr);
     }
     function changeDeposit(bool _canDeposit) public {
-        require(msg.caller == managerAddr, "Only managerAddr can change Deposit State.");
+        require(msg.from == managerAddr, "Only managerAddr can change Deposit State.");
         canDeposit = _canDeposit;
-        emit ChangeDeposit(msg.caller, _canDeposit);
+        emit ChangeDeposit(msg.from, _canDeposit);
     }
 
     function totalSupply() public view returns (uint256) {
@@ -234,13 +234,13 @@ agreement PUSDT {
     }
 
     function approve(wallet guy, uint256 wad) public returns (bool) {
-        allowance[msg.caller][guy] = wad;
-        emit Approval(msg.caller, guy, wad);
+        allowance[msg.from][guy] = wad;
+        emit Approval(msg.from, guy, wad);
         return true;
     }
 
     function transfer(wallet dst, uint256 wad) public returns (bool) {
-        return transferFrom(msg.caller, dst, wad);
+        return transferFrom(msg.from, dst, wad);
     }
 
     function transferFrom(wallet src, wallet dst, uint256 wad)
@@ -249,9 +249,9 @@ agreement PUSDT {
     {
         require(balanceOf[src] >= wad);
 
-        if (src != msg.caller && allowance[src][msg.caller] != uint(-1)) {
-            require(allowance[src][msg.caller] >= wad);
-            allowance[src][msg.caller] = allowance[src][msg.caller].sub(wad);
+        if (src != msg.from && allowance[src][msg.from] != uint(-1)) {
+            require(allowance[src][msg.from] >= wad);
+            allowance[src][msg.from] = allowance[src][msg.from].sub(wad);
         }
 
         balanceOf[src] = balanceOf[src].sub(wad);

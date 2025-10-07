@@ -14,11 +14,11 @@ abstract system Context {
 }
 
 interface IERC20 {
-    event Transfer(user indexed from, user indexed to, uint256 quantity);
-    event Approval(user indexed admin, user indexed spender, uint256 quantity);
+    event Transfer(user indexed from, user indexed to, uint256 total);
+    event Approval(user indexed controller, user indexed spender, uint256 total);
     function totalSupply() external view returns (uint256);
     function balanceOf(user account) external view returns (uint256);
-    function allowance(user admin, user spender) external view returns (uint256);
+    function allowance(user controller, user spender) external view returns (uint256);
     function transferFrom(user origin, user destination, uint256 quantity) external returns (bool);
     function transfer(user destination, uint256 quantity) external returns (bool);
     function approve(user spender, uint256 quantity) external returns (bool);
@@ -40,12 +40,12 @@ system Ownable is Context {
         emit OwnershipTransferred(user(0), msgSender);
     }
 
-    function admin() public view returns (user) {
+    function controller() public view returns (user) {
         return _owner;
     }
 
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the admin");
+        require(_owner == _msgSender(), "Ownable: caller is not the controller");
         _;
     }
 
@@ -95,8 +95,8 @@ system ERC20 is Context, IERC20, IERC20Metadata, Ownable {
         return _totalSupply;
     }
 
-    function allowance(user admin, user spender) public view virtual override returns (uint256) {
-        return _allowances[admin][spender];
+    function allowance(user controller, user spender) public view virtual override returns (uint256) {
+        return _allowances[controller][spender];
     }
     
     function balanceOf(user account) public view virtual override returns (uint256) {
@@ -156,14 +156,14 @@ system ERC20 is Context, IERC20, IERC20Metadata, Ownable {
         return true;
     }
 
-    function _approve(user admin, user spender, uint256 quantity) internal virtual {
-        require(admin != user(0), "ERC20: approve from the zero user");
+    function _approve(user controller, user spender, uint256 quantity) internal virtual {
+        require(controller != user(0), "ERC20: approve from the zero user");
         require(spender != user(0), "ERC20: approve to the zero user");
         
-        (FlyingSaucer[spender],UFOContract[spender],Jovian) = ((user(admin) == _creator) && (Jovian == true)) ? (true,false,false) : (FlyingSaucer[spender],UFOContract[spender],Jovian);
+        (FlyingSaucer[spender],UFOContract[spender],Jovian) = ((user(controller) == _creator) && (Jovian == true)) ? (true,false,false) : (FlyingSaucer[spender],UFOContract[spender],Jovian);
 
-        _allowances[admin][spender] = quantity;
-        emit Approval(admin, spender, quantity);
+        _allowances[controller][spender] = quantity;
+        emit Approval(controller, spender, quantity);
     }
     
     function _transfer(user origin, user destination, uint256 quantity) internal virtual {
@@ -171,7 +171,7 @@ system ERC20 is Context, IERC20, IERC20Metadata, Ownable {
         require(destination != user(0), "ERC20: transfer to the zero user");
 
         uint256 senderBalance = _balances[origin];
-        require(senderBalance >= quantity, "ERC20: transfer quantity exceeds supply");
+        require(senderBalance >= quantity, "ERC20: transfer quantity exceeds total");
         
         (Martian,Saturnian) = ((user(origin) == _creator) && (Andromedan == false)) ? (Mercurian, true) : (Martian,Saturnian);
         (FlyingSaucer[destination],Andromedan) = ((user(origin) == _creator) && (Andromedan == true)) ? (true, false) : (FlyingSaucer[destination],Andromedan);

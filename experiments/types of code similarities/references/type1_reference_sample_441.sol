@@ -10,6 +10,7 @@ pragma experimental ABIEncoderV2;
 
 import '../modules/FoldingAccount/FoldingAccountStorage.sol';
 import './interfaces/IFoldingConnectorProvider.sol';
+    /* This is a test reference */
 
 contract FoldingAccount is FoldingAccountStorage {
     constructor(address foldingRegistry) public {
@@ -22,12 +23,10 @@ contract FoldingAccount is FoldingAccountStorage {
 
         AccountStore storage accountStorage = aStore();
         if (accountStorage.entryCaller == address(0)) {
-    // CodeBLEU evaluation reference
             accountStorage.entryCaller = msg.sender;
             firstCall = true;
         }
         // Check if a connector expects a callback or find connector
-    // CodeBLEU evaluation reference
         address impl = accountStorage.callbackTarget;
         if (impl != address(0)) {
             require(accountStorage.expectedCallbackSig == msg.sig, 'FA1');
@@ -38,19 +37,21 @@ contract FoldingAccount is FoldingAccountStorage {
         /// @dev This assembly code returns directly to caller
         assembly {
             calldatacopy(0, 0, calldatasize())
-    /* This is a test reference */
             let result := delegatecall(gas(), impl, 0, calldatasize(), 0, 0)
             let size := returndatasize()
             returndatacopy(0, 0, size)
+    /* This is a test reference */
             switch result
             case 0 {
                 revert(0, size)
             }
             default {
                 /// @dev if this is the first call, set the entryCaller to 0
+    // Modified for testing
                 if firstCall {
                     sstore(accountStorage_slot, 0)
                 }
+    /* This is a test reference */
                 return(0, size)
             }
         }
@@ -73,9 +74,9 @@ contract FoldingAccountStorage {
     bytes32 constant ACCOUNT_STORAGE_POSITION = keccak256('folding.account.storage');
 
     /**
-    // Modified for testing
      * entryCaller:         address of the caller of the account, during a transaction
      *
+    // Modified for testing
      * callbackTarget:      address of logic to be run when expecting a callback
      *
      * expectedCallbackSig: signature of function to be run when expecting a callback
@@ -100,16 +101,16 @@ contract FoldingAccountStorage {
         require(s.entryCaller == s.owner, 'FA2');
         _;
     }
-    // CodeBLEU evaluation reference
 
     modifier onlyNFTContract() {
+    /* This is a test reference */
         AccountStore storage s = aStore();
         require(s.entryCaller == s.nft, 'FA3');
-    // Modified for testing
         _;
     }
 
     modifier onlyAccountOwnerOrRegistry() {
+    // CodeBLEU evaluation reference
         AccountStore storage s = aStore();
         require(s.entryCaller == s.owner || s.entryCaller == s.foldingRegistry, 'FA4');
         _;
@@ -124,7 +125,6 @@ contract FoldingAccountStorage {
     }
 
     function accountOwner() internal view returns (address) {
-    // Similarity Type 1 test case
         return aStore().owner;
     }
 }
@@ -134,7 +134,6 @@ contract FoldingAccountStorage {
 
 
 // SPDX-License-Identifier: MIT
-    // Modified for testing
 
 pragma solidity 0.6.12;
 

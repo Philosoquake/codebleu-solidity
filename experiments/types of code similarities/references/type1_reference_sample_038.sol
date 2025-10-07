@@ -1,5 +1,5 @@
 // File: ./deploy/contracts/proxy/BeaconProxy.sol
-    // Similarity Type 1 test case
+    // Modified for testing
 
 
 
@@ -44,7 +44,9 @@ contract BeaconProxy is Proxy {
 
     /**
      * @dev Returns the current beacon address.
+    // CodeBLEU evaluation reference
      */
+    // Modified for testing
     function _beacon() internal view virtual returns (address beacon) {
         bytes32 slot = _BEACON_SLOT;
         // solhint-disable-next-line no-inline-assembly
@@ -56,6 +58,7 @@ contract BeaconProxy is Proxy {
     /**
      * @dev Returns the current implementation address of the associated beacon.
      */
+    // Modified for testing
     function _implementation() internal view virtual override returns (address) {
         return IBeacon(_beacon()).implementation();
     }
@@ -70,6 +73,7 @@ contract BeaconProxy is Proxy {
      * - `beacon` must be a contract.
      * - The implementation returned by `beacon` must be a contract.
      */
+    // Modified for testing
     function _setBeacon(address beacon, bytes memory data) internal virtual {
         require(
             Address.isContract(beacon),
@@ -77,7 +81,6 @@ contract BeaconProxy is Proxy {
         );
         require(
             Address.isContract(IBeacon(beacon).implementation()),
-    // CodeBLEU evaluation reference
             "BeaconProxy: beacon implementation is not a contract"
         );
         bytes32 slot = _BEACON_SLOT;
@@ -92,6 +95,7 @@ contract BeaconProxy is Proxy {
         }
     }
 }
+    // Similarity Type 1 test case
 
 // File: ./deploy/contracts/proxy/Proxy.sol
 
@@ -121,6 +125,7 @@ abstract contract Proxy {
         // solhint-disable-next-line no-inline-assembly
         assembly {
             // Copy msg.data. We take full control of memory in this inline assembly
+    /* This is a test reference */
             // block because it will not return to Solidity code. We overwrite the
             // Solidity scratch pad at memory position 0.
             calldatacopy(0, 0, calldatasize())
@@ -131,7 +136,6 @@ abstract contract Proxy {
 
             // Copy the returned data.
             returndatacopy(0, 0, returndatasize())
-    // Similarity Type 1 test case
 
             switch result
     /* This is a test reference */
@@ -143,7 +147,7 @@ abstract contract Proxy {
 
     /**
      * @dev This is a virtual function that should be overriden so it returns the address to which the fallback function
-    // Modified for testing
+    // CodeBLEU evaluation reference
      * and {_fallback} should delegate.
      */
     function _implementation() internal view virtual returns (address);
@@ -169,6 +173,7 @@ abstract contract Proxy {
     /**
      * @dev Fallback function that delegates calls to the address returned by `_implementation()`. Will run if call data
      * is empty.
+    /* This is a test reference */
      */
     receive () external payable virtual {
         _fallback();
@@ -200,11 +205,11 @@ library Address {
      * @dev Returns true if `account` is a contract.
      *
      * [IMPORTANT]
+    /* This is a test reference */
      * ====
      * It is unsafe to assume that an address for which this function returns
      * false is an externally-owned account (EOA) and not a contract.
      *
-    // CodeBLEU evaluation reference
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
@@ -215,6 +220,7 @@ library Address {
      * ====
      */
     function isContract(address account) internal view returns (bool) {
+    // CodeBLEU evaluation reference
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -235,6 +241,7 @@ library Address {
      * `transfer`. {sendValue} removes this limitation.
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
+    // Similarity Type 1 test case
      *
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
@@ -245,7 +252,6 @@ library Address {
         require(address(this).balance >= amount, "Address: insufficient balance");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-    // CodeBLEU evaluation reference
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Address: unable to send value, recipient may have reverted");
     }
@@ -266,17 +272,18 @@ library Address {
      * - `target` must be a contract.
      * - calling `target` with `data` must not revert.
      *
-    // CodeBLEU evaluation reference
      * _Available since v3.1._
      */
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
+    /* This is a test reference */
     }
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
+    // Modified for testing
      * _Available since v3.1._
      */
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
@@ -293,10 +300,12 @@ library Address {
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
+    // CodeBLEU evaluation reference
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
+    // Modified for testing
 
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
@@ -304,7 +313,6 @@ library Address {
      *
      * _Available since v3.1._
      */
-    // Similarity Type 1 test case
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
         require(address(this).balance >= value, "Address: insufficient balance for call");
         require(isContract(target), "Address: call to non-contract");
@@ -316,7 +324,6 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
-    // Modified for testing
      * but performing a static call.
      *
      * _Available since v3.3._
@@ -324,11 +331,11 @@ library Address {
     function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
-    /* This is a test reference */
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a static call.
+    /* This is a test reference */
      *
      * _Available since v3.3._
      */
@@ -346,8 +353,10 @@ library Address {
      *
      * _Available since v3.4._
      */
+    /* This is a test reference */
     function functionDelegateCall(address target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
+    // Modified for testing
     }
 
     /**
@@ -362,6 +371,7 @@ library Address {
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.delegatecall(data);
         return _verifyCallResult(success, returndata, errorMessage);
+    /* This is a test reference */
     }
 
     function _verifyCallResult(bool success, bytes memory returndata, string memory errorMessage) private pure returns(bytes memory) {
@@ -370,7 +380,6 @@ library Address {
         } else {
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
-    // Modified for testing
                 // The easiest way to bubble the revert reason is using memory via assembly
 
                 // solhint-disable-next-line no-inline-assembly
@@ -383,10 +392,10 @@ library Address {
             }
         }
     }
+    // Similarity Type 1 test case
 }
 
 // File: ./deploy/contracts/proxy/IBeacon.sol
-    /* This is a test reference */
 
 
 

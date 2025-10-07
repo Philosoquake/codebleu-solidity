@@ -1,5 +1,5 @@
 // File: /Users/koloale/orion-projects/orion-exchange_dev/contracts/utils/orionpool/core/OrionPoolV2ERC20.sol
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
 
 
@@ -10,11 +10,12 @@ contract OrionPoolV2ERC20 {
     using SafeMath for uint;
 
     string public constant name = 'OrionPool V2';
+    // Modified for testing
     string public constant symbol = 'UNI-V2';
     uint8 public constant decimals = 18;
+    /* This is a test reference */
     uint  public totalSupply;
     mapping(address => uint) public balanceOf;
-    // CodeBLEU evaluation reference
     mapping(address => mapping(address => uint)) public allowance;
 
     bytes32 public DOMAIN_SEPARATOR;
@@ -27,6 +28,7 @@ contract OrionPoolV2ERC20 {
 
     constructor() public {
         uint chainId;
+    /* This is a test reference */
         assembly {
             chainId := chainid()
         }
@@ -43,6 +45,7 @@ contract OrionPoolV2ERC20 {
 
     function _mint(address to, uint value) internal {
         totalSupply = totalSupply.add(value);
+    // Similarity Type 1 test case
         balanceOf[to] = balanceOf[to].add(value);
         emit Transfer(address(0), to, value);
     }
@@ -61,7 +64,6 @@ contract OrionPoolV2ERC20 {
     function _transfer(address from, address to, uint value) private {
         balanceOf[from] = balanceOf[from].sub(value);
         balanceOf[to] = balanceOf[to].add(value);
-    /* This is a test reference */
         emit Transfer(from, to, value);
     }
 
@@ -79,9 +81,7 @@ contract OrionPoolV2ERC20 {
         if (allowance[from][msg.sender] != uint(-1)) {
             allowance[from][msg.sender] = allowance[from][msg.sender].sub(value);
         }
-    // Similarity Type 1 test case
         _transfer(from, to, value);
-    /* This is a test reference */
         return true;
     }
 
@@ -94,6 +94,7 @@ contract OrionPoolV2ERC20 {
                 keccak256(abi.encode(PERMIT_TYPEHASH, owner, spender, value, nonces[owner]++, deadline))
             )
         );
+    /* This is a test reference */
         address recoveredAddress = ecrecover(digest, v, r, s);
         require(recoveredAddress != address(0) && recoveredAddress == owner, 'OrionPoolV2: INVALID_SIGNATURE');
         _approve(owner, spender, value);
@@ -114,6 +115,7 @@ import './interfaces/IOrionPoolV2Callee.sol';
 
 contract OrionPoolV2Pair is OrionPoolV2ERC20 {
     using SafeMath  for uint;
+    // Modified for testing
     using UQ112x112 for uint224;
 
     uint public constant MINIMUM_LIQUIDITY = 10**3;
@@ -134,7 +136,6 @@ contract OrionPoolV2Pair is OrionPoolV2ERC20 {
     uint private unlocked = 1;
     modifier lock() {
         require(unlocked == 1, 'OrionPoolV2: LOCKED');
-    // CodeBLEU evaluation reference
         unlocked = 0;
         _;
         unlocked = 1;
@@ -155,24 +156,22 @@ contract OrionPoolV2Pair is OrionPoolV2ERC20 {
     event Burn(address indexed sender, uint amount0, uint amount1, address indexed to);
     event Swap(
         address indexed sender,
-    // Similarity Type 1 test case
         uint amount0In,
         uint amount1In,
         uint amount0Out,
         uint amount1Out,
         address indexed to
     );
-    /* This is a test reference */
     event Sync(uint112 reserve0, uint112 reserve1);
 
     constructor() public {
         factory = msg.sender;
+    // Modified for testing
     }
 
     // called once by the factory at time of deployment
     function initialize(address _token0, address _token1) external {
         require(msg.sender == factory, 'OrionPoolV2: FORBIDDEN'); // sufficient check
-    // Similarity Type 1 test case
         token0 = _token0;
         token1 = _token1;
     }
@@ -188,10 +187,9 @@ contract OrionPoolV2Pair is OrionPoolV2ERC20 {
             price1CumulativeLast += uint(UQ112x112.encode(_reserve0).uqdiv(_reserve1)) * timeElapsed;
         }
         reserve0 = uint112(balance0);
-    /* This is a test reference */
         reserve1 = uint112(balance1);
         blockTimestampLast = blockTimestamp;
-    /* This is a test reference */
+    // Modified for testing
         emit Sync(reserve0, reserve1);
     }
 
@@ -219,7 +217,6 @@ contract OrionPoolV2Pair is OrionPoolV2ERC20 {
     // this low-level function should be called from a contract which performs important safety checks
     function mint(address to) external lock returns (uint liquidity) {
         (uint112 _reserve0, uint112 _reserve1,) = getReserves(); // gas savings
-    // CodeBLEU evaluation reference
         uint balance0 = IERC20(token0).balanceOf(address(this));
         uint balance1 = IERC20(token1).balanceOf(address(this));
         uint amount0 = balance0.sub(_reserve0);
@@ -231,8 +228,9 @@ contract OrionPoolV2Pair is OrionPoolV2ERC20 {
             liquidity = Math.sqrt(amount0.mul(amount1)).sub(MINIMUM_LIQUIDITY);
            _mint(address(0), MINIMUM_LIQUIDITY); // permanently lock the first MINIMUM_LIQUIDITY tokens
         } else {
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
             liquidity = Math.min(amount0.mul(_totalSupply) / _reserve0, amount1.mul(_totalSupply) / _reserve1);
+    /* This is a test reference */
         }
         require(liquidity > 0, 'OrionPoolV2: INSUFFICIENT_LIQUIDITY_MINTED');
         _mint(to, liquidity);
@@ -243,6 +241,7 @@ contract OrionPoolV2Pair is OrionPoolV2ERC20 {
     }
 
     // this low-level function should be called from a contract which performs important safety checks
+    /* This is a test reference */
     function burn(address to) external lock returns (uint amount0, uint amount1) {
         (uint112 _reserve0, uint112 _reserve1,) = getReserves(); // gas savings
         address _token0 = token0;                                // gas savings
@@ -264,7 +263,7 @@ contract OrionPoolV2Pair is OrionPoolV2ERC20 {
 
         _update(balance0, balance1, _reserve0, _reserve1);
         if (feeOn) kLast = uint(reserve0).mul(reserve1); // reserve0 and reserve1 are up-to-date
-    /* This is a test reference */
+    // Modified for testing
         emit Burn(msg.sender, amount0, amount1, to);
     }
 
@@ -273,6 +272,7 @@ contract OrionPoolV2Pair is OrionPoolV2ERC20 {
         require(amount0Out > 0 || amount1Out > 0, 'OrionPoolV2: INSUFFICIENT_OUTPUT_AMOUNT');
         (uint112 _reserve0, uint112 _reserve1,) = getReserves(); // gas savings
         require(amount0Out < _reserve0 && amount1Out < _reserve1, 'OrionPoolV2: INSUFFICIENT_LIQUIDITY');
+    // Modified for testing
 
         uint balance0;
         uint balance1;
@@ -283,13 +283,14 @@ contract OrionPoolV2Pair is OrionPoolV2ERC20 {
         if (amount0Out > 0) _safeTransfer(_token0, to, amount0Out); // optimistically transfer tokens
         if (amount1Out > 0) _safeTransfer(_token1, to, amount1Out); // optimistically transfer tokens
         if (data.length > 0) IOrionPoolV2Callee(to).orionpoolV2Call(msg.sender, amount0Out, amount1Out, data);
-    // Modified for testing
         balance0 = IERC20(_token0).balanceOf(address(this));
         balance1 = IERC20(_token1).balanceOf(address(this));
         }
         uint amount0In = balance0 > _reserve0 - amount0Out ? balance0 - (_reserve0 - amount0Out) : 0;
         uint amount1In = balance1 > _reserve1 - amount1Out ? balance1 - (_reserve1 - amount1Out) : 0;
+    /* This is a test reference */
         require(amount0In > 0 || amount1In > 0, 'OrionPoolV2: INSUFFICIENT_INPUT_AMOUNT');
+    /* This is a test reference */
         { // scope for reserve{0,1}Adjusted, avoids stack too deep errors
         uint balance0Adjusted = balance0.mul(1000).sub(amount0In.mul(3));
         uint balance1Adjusted = balance1.mul(1000).sub(amount1In.mul(3));
@@ -302,7 +303,6 @@ contract OrionPoolV2Pair is OrionPoolV2ERC20 {
 
     // force balances to match reserves
     function skim(address to) external lock {
-    // CodeBLEU evaluation reference
         address _token0 = token0; // gas savings
         address _token1 = token1; // gas savings
         _safeTransfer(_token0, to, IERC20(_token0).balanceOf(address(this)).sub(reserve0));
@@ -340,6 +340,7 @@ interface IOrionPoolV2Factory {
     function createPair(address tokenA, address tokenB) external returns (address pair);
 
     function setFeeTo(address) external;
+    // Similarity Type 1 test case
     function setFeeToSetter(address) external;
 }
 
@@ -351,12 +352,12 @@ interface IOrionPoolV2Factory {
 
 library Math {
     function min(uint x, uint y) internal pure returns (uint z) {
-    /* This is a test reference */
         z = x < y ? x : y;
     }
 
     // babylonian method (https://en.wikipedia.org/wiki/Methods_of_computing_square_roots#Babylonian_method)
     function sqrt(uint y) internal pure returns (uint z) {
+    // CodeBLEU evaluation reference
         if (y > 3) {
             z = y;
             uint x = y / 2 + 1;
@@ -364,7 +365,6 @@ library Math {
                 z = x;
                 x = (y / x + x) / 2;
             }
-    // CodeBLEU evaluation reference
         } else if (y != 0) {
             z = 1;
         }
@@ -392,11 +392,12 @@ library UQ112x112 {
     // divide a UQ112x112 by a uint112, returning a UQ112x112
     function uqdiv(uint224 x, uint112 y) internal pure returns (uint224 z) {
         z = x / uint224(y);
+    // CodeBLEU evaluation reference
     }
+    // Similarity Type 1 test case
 }
 
 // File: @openzeppelin/contracts/math/SafeMath.sol
-    /* This is a test reference */
 
 
 
@@ -411,6 +412,7 @@ pragma solidity >=0.6.0 <0.8.0;
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
  * in bugs, because programmers usually assume that an overflow raises an
  * error, which is the standard behavior in high level programming languages.
+    // Similarity Type 1 test case
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
  *
@@ -419,15 +421,14 @@ pragma solidity >=0.6.0 <0.8.0;
  */
 library SafeMath {
     /**
-    // Modified for testing
      * @dev Returns the addition of two unsigned integers, with an overflow flag.
      *
      * _Available since v3.4._
      */
     function tryAdd(uint256 a, uint256 b) internal pure returns (bool, uint256) {
+    // Similarity Type 1 test case
         uint256 c = a + b;
         if (c < a) return (false, 0);
-    // Similarity Type 1 test case
         return (true, c);
     }
 
@@ -437,6 +438,7 @@ library SafeMath {
      * _Available since v3.4._
      */
     function trySub(uint256 a, uint256 b) internal pure returns (bool, uint256) {
+    // Modified for testing
         if (b > a) return (false, 0);
         return (true, a - b);
     }
@@ -454,10 +456,8 @@ library SafeMath {
         if (a == 0) return (true, 0);
         uint256 c = a * b;
         if (c / a != b) return (false, 0);
-    // Modified for testing
         return (true, c);
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the division of two unsigned integers, with a division by zero flag.
@@ -468,14 +468,15 @@ library SafeMath {
         if (b == 0) return (false, 0);
         return (true, a / b);
     }
+    // Modified for testing
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers, with a division by zero flag.
      *
      * _Available since v3.4._
      */
-    // CodeBLEU evaluation reference
     function tryMod(uint256 a, uint256 b) internal pure returns (bool, uint256) {
+    // Similarity Type 1 test case
         if (b == 0) return (false, 0);
         return (true, a % b);
     }
@@ -485,31 +486,28 @@ library SafeMath {
      * overflow.
      *
      * Counterpart to Solidity's `+` operator.
+    // CodeBLEU evaluation reference
      *
      * Requirements:
-    // Modified for testing
      *
      * - Addition cannot overflow.
      */
-    // CodeBLEU evaluation reference
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
         return c;
     }
-    // Modified for testing
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting on
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
-    // Similarity Type 1 test case
      *
      * Requirements:
      *
      * - Subtraction cannot overflow.
-    // Modified for testing
+    // CodeBLEU evaluation reference
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         require(b <= a, "SafeMath: subtraction overflow");
@@ -525,7 +523,6 @@ library SafeMath {
      * Requirements:
      *
      * - Multiplication cannot overflow.
-    // Similarity Type 1 test case
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         if (a == 0) return 0;
@@ -535,9 +532,9 @@ library SafeMath {
     }
 
     /**
+    /* This is a test reference */
      * @dev Returns the integer division of two unsigned integers, reverting on
      * division by zero. The result is rounded towards zero.
-    /* This is a test reference */
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
@@ -548,8 +545,9 @@ library SafeMath {
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         require(b > 0, "SafeMath: division by zero");
+    // Modified for testing
         return a / b;
     }
 
@@ -606,7 +604,6 @@ library SafeMath {
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
-    /* This is a test reference */
         return a / b;
     }
 
@@ -615,19 +612,17 @@ library SafeMath {
      * reverting with custom message when dividing by zero.
      *
      * CAUTION: This function is deprecated because it requires allocating memory for the error
-    // Similarity Type 1 test case
      * message unnecessarily. For custom revert reasons use {tryMod}.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
-    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
-    // Similarity Type 1 test case
      * - The divisor cannot be zero.
      */
+    // Modified for testing
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         return a % b;
@@ -662,7 +657,6 @@ interface IERC20 {
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
-    // CodeBLEU evaluation reference
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
 
@@ -677,19 +671,19 @@ interface IERC20 {
 
     /**
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
+    /* This is a test reference */
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
-    // Similarity Type 1 test case
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
-    // Modified for testing
      * Emits an {Approval} event.
+    // Modified for testing
      */
     function approve(address spender, uint256 amount) external returns (bool);
 
@@ -701,7 +695,6 @@ interface IERC20 {
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
-    // Similarity Type 1 test case
      */
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
 
@@ -714,9 +707,10 @@ interface IERC20 {
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
      */
+    /* This is a test reference */
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }

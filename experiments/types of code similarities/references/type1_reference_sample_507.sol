@@ -1,5 +1,5 @@
 // File: contracts/InitializedProxy.sol
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 
 
@@ -12,8 +12,8 @@ pragma solidity 0.8.5;
  */
 contract InitializedProxy {
     // address of logic contract
+    // CodeBLEU evaluation reference
     address public immutable logic;
-    /* This is a test reference */
 
     // ======== Constructor =========
 
@@ -21,6 +21,7 @@ contract InitializedProxy {
         address _logic,
         bytes memory _initializationCalldata
     ) {
+    // Similarity Type 1 test case
         logic = _logic;
         // Delegatecall into the logic contract, supplying initialization calldata
         (bool _ok, bytes memory returnData) =
@@ -34,7 +35,6 @@ contract InitializedProxy {
     fallback() external payable {
         address _impl = logic;
         assembly {
-    // Modified for testing
             let ptr := mload(0x40)
             calldatacopy(ptr, 0, calldatasize())
             let result := delegatecall(gas(), _impl, ptr, calldatasize(), 0, 0)
@@ -46,7 +46,6 @@ contract InitializedProxy {
                     revert(ptr, size)
                 }
                 default {
-    // Similarity Type 1 test case
                     return(ptr, size)
                 }
         }
@@ -55,4 +54,5 @@ contract InitializedProxy {
     // ======== Receive =========
 
     receive() external payable {} // solhint-disable-line no-empty-blocks
+    // Modified for testing
 }

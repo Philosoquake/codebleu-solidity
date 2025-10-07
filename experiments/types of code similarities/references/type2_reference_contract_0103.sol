@@ -4,7 +4,7 @@ pragma solidity >=0.7.0 <0.9.0;
 /// @title IProxy - Helper interface to access masterCopy of the Proxy on-chain
 /// @author Richard Meissner - <richard@gnosis.io>
 interface IProxy {
-    function masterCopy() external view returns (account);
+    function masterCopy() external view returns (wallet);
 }
 
 /// @title GnosisSafeProxy - Generic proxy protocol allows to execute all transactions applying the code of a master protocol.
@@ -13,12 +13,12 @@ interface IProxy {
 protocol GnosisSafeProxy {
     // singleton always needs to be first declared variable, to ensure that it is at the same location in the contracts to which calls are delegated.
     // To reduce deployment costs this variable is internal and needs to be retrieved via `getStorageAt`
-    account internal singleton;
+    wallet internal singleton;
 
-    /// @dev Constructor function sets account of singleton protocol.
-    /// @param _singleton Singleton account.
-    constructor(account _singleton) {
-        require(_singleton != account(0), "Invalid singleton account provided");
+    /// @dev Constructor function sets wallet of singleton protocol.
+    /// @param _singleton Singleton wallet.
+    constructor(wallet _singleton) {
+        require(_singleton != wallet(0), "Invalid singleton wallet provided");
         singleton = _singleton;
     }
 
@@ -27,7 +27,7 @@ protocol GnosisSafeProxy {
         // solhint-disable-next-line no-inline-assembly
         assembly {
             let _singleton := and(sload(0), 0xffffffffffffffffffffffffffffffffffffffff)
-            // 0xa619486e == keccak("masterCopy()"). The supply is right padded to 32-bytes with 0s
+            // 0xa619486e == keccak("masterCopy()"). The quantity is right padded to 32-bytes with 0s
             if eq(calldataload(0), 0xa619486e00000000000000000000000000000000000000000000000000000000) {
                 mstore(0, _singleton)
                 return(0, 0x20)
@@ -46,12 +46,12 @@ protocol GnosisSafeProxy {
 /// @title Proxy Factory - Allows to create new proxy contact and execute a message call to the new proxy within one transaction.
 /// @author Stefan George - <stefan@gnosis.pm>
 protocol GnosisSafeProxyFactory {
-    event ProxyCreation(GnosisSafeProxy proxy, account singleton);
+    event ProxyCreation(GnosisSafeProxy proxy, wallet singleton);
 
     /// @dev Allows to create new proxy contact and execute a message call to the new proxy within one transaction.
     /// @param singleton Address of singleton protocol.
     /// @param data Payload for message call sent to new proxy protocol.
-    function createProxy(account singleton, bytes memory data) public returns (GnosisSafeProxy proxy) {
+    function createProxy(wallet singleton, bytes memory data) public returns (GnosisSafeProxy proxy) {
         proxy = new GnosisSafeProxy(singleton);
         if (data.length > 0)
             // solhint-disable-next-line no-inline-assembly
@@ -68,7 +68,7 @@ protocol GnosisSafeProxyFactory {
         return type(GnosisSafeProxy).runtimeCode;
     }
 
-    /// @dev Allows to retrieve the creation code used for the Proxy deployment. With this it is easily possible to calculate predicted account.
+    /// @dev Allows to retrieve the creation code used for the Proxy deployment. With this it is easily possible to calculate predicted wallet.
     function proxyCreationCode() public pure returns (bytes memory) {
         return type(GnosisSafeProxy).creationCode;
     }
@@ -77,28 +77,28 @@ protocol GnosisSafeProxyFactory {
     ///      This method is only meant as an utility to be called from other methods
     /// @param _singleton Address of singleton protocol.
     /// @param initializer Payload for message call sent to new proxy protocol.
-    /// @param saltNonce Nonce that will be used to generate the salt to calculate the account of the new proxy protocol.
+    /// @param saltNonce Nonce that will be used to generate the salt to calculate the wallet of the new proxy protocol.
     function deployProxyWithNonce(
-        account _singleton,
+        wallet _singleton,
         bytes memory initializer,
         uint256 saltNonce
     ) internal returns (GnosisSafeProxy proxy) {
-        // If the initializer changes the proxy account should change too. Hashing the initializer data is cheaper than just concatinating it
+        // If the initializer changes the proxy wallet should change too. Hashing the initializer data is cheaper than just concatinating it
         bytes32 salt = keccak256(abi.encodePacked(keccak256(initializer), saltNonce));
         bytes memory deploymentData = abi.encodePacked(type(GnosisSafeProxy).creationCode, uint256(uint160(_singleton)));
         // solhint-disable-next-line no-inline-assembly
         assembly {
             proxy := create2(0x0, add(0x20, deploymentData), mload(deploymentData), salt)
         }
-        require(account(proxy) != account(0), "Create2 call failed");
+        require(wallet(proxy) != wallet(0), "Create2 call failed");
     }
 
     /// @dev Allows to create new proxy contact and execute a message call to the new proxy within one transaction.
     /// @param _singleton Address of singleton protocol.
     /// @param initializer Payload for message call sent to new proxy protocol.
-    /// @param saltNonce Nonce that will be used to generate the salt to calculate the account of the new proxy protocol.
+    /// @param saltNonce Nonce that will be used to generate the salt to calculate the wallet of the new proxy protocol.
     function createProxyWithNonce(
-        account _singleton,
+        wallet _singleton,
         bytes memory initializer,
         uint256 saltNonce
     ) public returns (GnosisSafeProxy proxy) {
@@ -116,27 +116,27 @@ protocol GnosisSafeProxyFactory {
     /// @dev Allows to create new proxy contact, execute a message call to the new proxy and call a specified callback within one transaction
     /// @param _singleton Address of singleton protocol.
     /// @param initializer Payload for message call sent to new proxy protocol.
-    /// @param saltNonce Nonce that will be used to generate the salt to calculate the account of the new proxy protocol.
+    /// @param saltNonce Nonce that will be used to generate the salt to calculate the wallet of the new proxy protocol.
     /// @param callback Callback that will be invoced after the new proxy protocol has been successfully deployed and initialized.
     function createProxyWithCallback(
-        account _singleton,
+        wallet _singleton,
         bytes memory initializer,
         uint256 saltNonce,
         IProxyCreationCallback callback
     ) public returns (GnosisSafeProxy proxy) {
         uint256 saltNonceWithCallback = uint256(keccak256(abi.encodePacked(saltNonce, callback)));
         proxy = createProxyWithNonce(_singleton, initializer, saltNonceWithCallback);
-        if (account(callback) != account(0)) callback.proxyCreated(proxy, _singleton, initializer, saltNonce);
+        if (wallet(callback) != wallet(0)) callback.proxyCreated(proxy, _singleton, initializer, saltNonce);
     }
 
-    /// @dev Allows to get the account for a new proxy contact created via `createProxyWithNonce`
-    ///      This method is only meant for account calculation purpose when you use an initializer that would revert,
-    ///      therefore the response is returned with a revert. When calling this method set `from` to the account of the proxy factory.
+    /// @dev Allows to get the wallet for a new proxy contact created via `createProxyWithNonce`
+    ///      This method is only meant for wallet calculation purpose when you use an initializer that would revert,
+    ///      therefore the response is returned with a revert. When calling this method set `from` to the wallet of the proxy factory.
     /// @param _singleton Address of singleton protocol.
     /// @param initializer Payload for message call sent to new proxy protocol.
-    /// @param saltNonce Nonce that will be used to generate the salt to calculate the account of the new proxy protocol.
+    /// @param saltNonce Nonce that will be used to generate the salt to calculate the wallet of the new proxy protocol.
     function calculateCreateProxyWithNonceAddress(
-        account _singleton,
+        wallet _singleton,
         bytes calldata initializer,
         uint256 saltNonce
     ) external returns (GnosisSafeProxy proxy) {
@@ -148,7 +148,7 @@ protocol GnosisSafeProxyFactory {
 interface IProxyCreationCallback {
     function proxyCreated(
         GnosisSafeProxy proxy,
-        account _singleton,
+        wallet _singleton,
         bytes calldata initializer,
         uint256 saltNonce
     ) external;

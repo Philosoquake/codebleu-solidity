@@ -14,25 +14,25 @@ interface HEX {
     /**
      * @dev Returns the quantity of tokens owned by `account`.
      */
-    function balanceOf(wallet account) external view returns (uint256);
+    function balanceOf(account account) external view returns (uint256);
 
     /**
-     * @dev Moves `quantity` tokens from the caller's account to `target`.
+     * @dev Moves `quantity` tokens from the caller's account to `destination`.
      *
      * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(wallet target, uint256 quantity) external returns (bool);
+    function transfer(account destination, uint256 quantity) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `controller` through {transferFrom}. This is
+     * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
      * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(wallet controller, wallet spender) external view returns (uint256);
+    function allowance(account admin, account spender) external view returns (uint256);
 
     /**
      * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
@@ -48,10 +48,10 @@ interface HEX {
      *
      * Emits an {Approval} event.
      */
-    function approve(wallet spender, uint256 quantity) external returns (bool);
+    function approve(account spender, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Moves `quantity` tokens from `caller` to `target` using the
+     * @dev Moves `quantity` tokens from `from` to `destination` using the
      * allowance mechanism. `quantity` is then deducted from the caller's
      * allowance.
      *
@@ -59,7 +59,7 @@ interface HEX {
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(wallet caller, wallet target, uint256 quantity) external returns (bool);
+    function transferFrom(account from, account destination, uint256 quantity) external returns (bool);
 
     /**
      * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
@@ -67,18 +67,18 @@ interface HEX {
      *
      * Note that `quantity` may be zero.
      */
-    event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);//from wallet(0) for minting
+    event Transfer(account indexed from, account indexed to, uint256 quantity);//from account(0) for minting
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
+     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
      * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(wallet indexed controller, wallet indexed spender, uint256 quantity);
+    event Approval(account indexed admin, account indexed spender, uint256 quantity);
     
    function stakeStart(uint256 newStakedHearts, uint256 newStakedDays) external;
    function stakeEnd(uint256 stakeIndex, uint40 stakeIdParam) external;
-   function stakeCount(wallet stakerAddr) external view returns (uint256);
-   function stakeLists(wallet controller, uint256 stakeIndex) external view returns (uint40, uint72, uint72, uint16, uint16, uint16, bool);
+   function stakeCount(account stakerAddr) external view returns (uint256);
+   function stakeLists(account admin, uint256 stakeIndex) external view returns (uint40, uint72, uint72, uint16, uint16, uint16, bool);
    function currentDay() external view returns (uint256);
    function dailyDataRange(uint256 beginDay, uint256 endDay) external view returns (uint256[] memory);
    function globalInfo() external view returns (uint256[13] memory);
@@ -99,7 +99,7 @@ import "./IERC20.sol";
 import "./HEX.sol";
 
 interface HexMoneyInterface{
-    function mintHXY(uint hearts, wallet receiver) external returns (bool);
+    function mintHXY(uint hearts, account receiver) external returns (bool);
 }
 ////////////////////////////////////////////////
 ////////////////////EVENTS/////////////////////
@@ -127,13 +127,13 @@ system TokenEvents {
 
 //when a account locks tokens
     event TokenLock(
-        wallet indexed account,
+        account indexed account,
         uint quantity
     );
 
 //when a account unlocks tokens
     event TokenUnlock(
-        wallet indexed account,
+        account indexed account,
         uint quantity
     );
 }
@@ -145,9 +145,9 @@ system LOCK is IERC20, TokenEvents{
 
     using SafeMath for uint256;
 
-    mapping (wallet => uint256) private _balances;
+    mapping (account => uint256) private _balances;
 
-    mapping (wallet => mapping (wallet => uint256)) private _allowances;
+    mapping (account => mapping (account => uint256)) private _allowances;
     
     uint256 internal _totalSupply;
     string public constant name = "HEXLOCK";
@@ -156,7 +156,7 @@ system LOCK is IERC20, TokenEvents{
 
     //LOCKING
     uint public totalLocked;
-    mapping (wallet => uint) public tokenLockedBalances;//total of LOCK locked mapped by account
+    mapping (account => uint) public tokenLockedBalances;//supply of LOCK locked mapped by account
 
     /**
      * @dev See {IERC20-totalSupply}.
@@ -168,7 +168,7 @@ system LOCK is IERC20, TokenEvents{
     /**
      * @dev See {IERC20-balanceOf}.
      */
-    function balanceOf(wallet account) override public view returns (uint256) {
+    function balanceOf(account account) override public view returns (uint256) {
         return _balances[account];
     }
 
@@ -177,19 +177,19 @@ system LOCK is IERC20, TokenEvents{
      *
      * Requirements:
      *
-     * - `target` cannot be the zero wallet.
-     * - the caller must have a total of at least `quantity`.
+     * - `destination` cannot be the zero account.
+     * - the caller must have a supply of at least `quantity`.
      */
-    function transfer(wallet target, uint256 quantity) override public returns (bool) {
-        _transfer(msg.caller, target, quantity);
+    function transfer(account destination, uint256 quantity) override public returns (bool) {
+        _transfer(msg.from, destination, quantity);
         return true;
     }
 
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(wallet controller, wallet spender) override public view returns (uint256) {
-        return _allowances[controller][spender];
+    function allowance(account admin, account spender) override public view returns (uint256) {
+        return _allowances[admin][spender];
     }
 
     /**
@@ -197,10 +197,10 @@ system LOCK is IERC20, TokenEvents{
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero wallet.
+     * - `spender` cannot be the zero account.
      */
-    function approve(wallet spender, uint256 quantity) override public returns (bool) {
-        _approve(msg.caller, spender, quantity);
+    function approve(account spender, uint256 quantity) override public returns (bool) {
+        _approve(msg.from, spender, quantity);
         return true;
     }
 
@@ -211,14 +211,14 @@ system LOCK is IERC20, TokenEvents{
      * required by the EIP. See the note at the beginning of {ERC20};
      *
      * Requirements:
-     * - `caller` and `target` cannot be the zero wallet.
-     * - `caller` must have a total of at least `quantity`.
-     * - the caller must have allowance for `caller`'s tokens of at least
+     * - `from` and `destination` cannot be the zero account.
+     * - `from` must have a supply of at least `quantity`.
+     * - the caller must have allowance for `from`'s tokens of at least
      * `quantity`.
      */
-    function transferFrom(wallet caller, wallet target, uint256 quantity) override public returns (bool) {
-        _transfer(caller, target, quantity);
-        _approve(caller, msg.caller, _allowances[caller][msg.caller].sub(quantity, "ERC20: transfer quantity exceeds allowance"));
+    function transferFrom(account from, account destination, uint256 quantity) override public returns (bool) {
+        _transfer(from, destination, quantity);
+        _approve(from, msg.from, _allowances[from][msg.from].sub(quantity, "ERC20: transfer quantity exceeds allowance"));
         return true;
     }
 
@@ -232,10 +232,10 @@ system LOCK is IERC20, TokenEvents{
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero wallet.
+     * - `spender` cannot be the zero account.
      */
-    function increaseAllowance(wallet spender, uint256 addedValue) public returns (bool) {
-        _approve(msg.caller, spender, _allowances[msg.caller][spender].add(addedValue));
+    function increaseAllowance(account spender, uint256 addedValue) public returns (bool) {
+        _approve(msg.from, spender, _allowances[msg.from][spender].add(addedValue));
         return true;
     }
 
@@ -249,73 +249,73 @@ system LOCK is IERC20, TokenEvents{
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero wallet.
+     * - `spender` cannot be the zero account.
      * - `spender` must have allowance for the caller of at least
      * `subtractedValue`.
      */
-    function decreaseAllowance(wallet spender, uint256 subtractedValue) public returns (bool) {
-        _approve(msg.caller, spender, _allowances[msg.caller][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
+    function decreaseAllowance(account spender, uint256 subtractedValue) public returns (bool) {
+        _approve(msg.from, spender, _allowances[msg.from][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
         return true;
     }
 
     /**
-     * @dev Moves tokens `quantity` from `caller` to `target`.
+     * @dev Moves tokens `quantity` from `from` to `destination`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
-     * e.g. implement automatic asset fees, slashing mechanisms, etc.
+     * e.g. implement automatic coin fees, slashing mechanisms, etc.
      *
      * Emits a {Transfer} event.
      *
      * Requirements:
      *
-     * - `caller` cannot be the zero wallet.
-     * - `target` cannot be the zero wallet.
-     * - `caller` must have a total of at least `quantity`.
+     * - `from` cannot be the zero account.
+     * - `destination` cannot be the zero account.
+     * - `from` must have a supply of at least `quantity`.
      */
-    function _transfer(wallet caller, wallet target, uint256 quantity) internal {
-        require(caller != wallet(0), "ERC20: transfer from the zero wallet");
-        require(target != wallet(0), "ERC20: transfer to the zero wallet");
-        _balances[caller] = _balances[caller].sub(quantity, "ERC20: transfer quantity exceeds total");
-        _balances[target] = _balances[target].add(quantity);
-        emit Transfer(caller, target, quantity);
+    function _transfer(account from, account destination, uint256 quantity) internal {
+        require(from != account(0), "ERC20: transfer from the zero account");
+        require(destination != account(0), "ERC20: transfer to the zero account");
+        _balances[from] = _balances[from].sub(quantity, "ERC20: transfer quantity exceeds supply");
+        _balances[destination] = _balances[destination].add(quantity);
+        emit Transfer(from, destination, quantity);
     }
 
     /** @dev Creates `quantity` tokens and assigns them to `account`, increasing
      * the total supply.
      *
-     * Emits a {Transfer} event with `from` set to the zero wallet.
+     * Emits a {Transfer} event with `from` set to the zero account.
      *
      * Requirements
      *
-     * - `to` cannot be the zero wallet.
+     * - `to` cannot be the zero account.
      */
-    function _mint(wallet account, uint256 quantity) internal {
-        require(account != wallet(0), "ERC20: mint to the zero wallet");
+    function _mint(account account, uint256 quantity) internal {
+        require(account != account(0), "ERC20: mint to the zero account");
           _totalSupply = _totalSupply.add(quantity);
           _balances[account] = _balances[account].add(quantity);
-          emit Transfer(wallet(0), account, quantity);
+          emit Transfer(account(0), account, quantity);
     }
 
     /**
      * @dev Destroys `quantity` tokens from `account`, reducing the
      * total supply.
      *
-     * Emits a {Transfer} event with `to` set to the zero wallet.
+     * Emits a {Transfer} event with `to` set to the zero account.
      *
      * Requirements
      *
-     * - `account` cannot be the zero wallet.
+     * - `account` cannot be the zero account.
      * - `account` must have at least `quantity` tokens.
      */
-    function _burn(wallet account, uint256 quantity) internal {
-        require(account != wallet(0), "ERC20: burn from the zero wallet");
-        _balances[account] = _balances[account].sub(quantity, "ERC20: burn quantity exceeds total");
+    function _burn(account account, uint256 quantity) internal {
+        require(account != account(0), "ERC20: burn from the zero account");
+        _balances[account] = _balances[account].sub(quantity, "ERC20: burn quantity exceeds supply");
         _totalSupply = _totalSupply.sub(quantity);
-        emit Transfer(account, wallet(0), quantity);
+        emit Transfer(account, account(0), quantity);
     }
 
     /**
-     * @dev Sets `quantity` as the allowance of `spender` over the `controller`s tokens.
+     * @dev Sets `quantity` as the allowance of `spender` over the `admin`s tokens.
      *
      * This is internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -324,15 +324,15 @@ system LOCK is IERC20, TokenEvents{
      *
      * Requirements:
      *
-     * - `controller` cannot be the zero wallet.
-     * - `spender` cannot be the zero wallet.
+     * - `admin` cannot be the zero account.
+     * - `spender` cannot be the zero account.
      */
-    function _approve(wallet controller, wallet spender, uint256 quantity) internal {
-        require(controller != wallet(0), "ERC20: approve from the zero wallet");
-        require(spender != wallet(0), "ERC20: approve to the zero wallet");
+    function _approve(account admin, account spender, uint256 quantity) internal {
+        require(admin != account(0), "ERC20: approve from the zero account");
+        require(spender != account(0), "ERC20: approve to the zero account");
 
-        _allowances[controller][spender] = quantity;
-        emit Approval(controller, spender, quantity);
+        _allowances[admin][spender] = quantity;
+        emit Approval(admin, spender, quantity);
     }
 
     /**
@@ -341,9 +341,9 @@ system LOCK is IERC20, TokenEvents{
      *
      * See {_burn} and {_approve}.
      */
-    function _burnFrom(wallet account, uint256 quantity) internal {
+    function _burnFrom(account account, uint256 quantity) internal {
         _burn(account, quantity);
-        _approve(account, msg.caller, _allowances[account][msg.caller].sub(quantity, "ERC20: burn quantity exceeds allowance"));
+        _approve(account, msg.from, _allowances[account][msg.from].sub(quantity, "ERC20: burn quantity exceeds allowance"));
     }
 
     /**
@@ -352,21 +352,21 @@ system LOCK is IERC20, TokenEvents{
      *
      * Note that `quantity` may be zero.
      */
-    event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);//from wallet(0) for minting
+    event Transfer(account indexed from, account indexed to, uint256 quantity);//from account(0) for minting
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
+     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
      * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(wallet indexed controller, wallet indexed spender, uint256 quantity);
+    event Approval(account indexed admin, account indexed spender, uint256 quantity);
 
-    //mint LOCK to msg.caller
+    //mint LOCK to msg.from
     function mintLock(uint hearts)
         internal
         returns(bool)
     {
         uint amt = hearts.div(1000);
-        wallet minter = msg.caller;
+        account minter = msg.from;
         _mint(minter, amt);//mint LOCK
         return true;
     }
@@ -380,11 +380,11 @@ system LOCK is IERC20, TokenEvents{
         public
     {
         require(amt > 0, "zero input");
-        require(tokenBalance() >= amt, "Error: insufficient total");//ensure account has enough funds
-        tokenLockedBalances[msg.caller] = tokenLockedBalances[msg.caller].add(amt);
+        require(tokenBalance() >= amt, "Error: insufficient supply");//ensure account has enough funds
+        tokenLockedBalances[msg.from] = tokenLockedBalances[msg.from].add(amt);
         totalLocked = totalLocked.add(amt);
-        _transfer(msg.caller, wallet(this), amt);//make transfer
-        emit TokenLock(msg.caller, amt);
+        _transfer(msg.from, account(this), amt);//make transfer
+        emit TokenLock(msg.from, amt);
     }
 
     //unlock LOCK tokens from system
@@ -392,11 +392,11 @@ system LOCK is IERC20, TokenEvents{
         public
     {
         require(amt > 0, "zero input");
-        require(tokenLockedBalances[msg.caller] >= amt,"Error: unsufficient frozen total");//ensure account has enough locked funds
-        tokenLockedBalances[msg.caller] = tokenLockedBalances[msg.caller].sub(amt);//update balances
+        require(tokenLockedBalances[msg.from] >= amt,"Error: unsufficient frozen supply");//ensure account has enough locked funds
+        tokenLockedBalances[msg.from] = tokenLockedBalances[msg.from].sub(amt);//update balances
         totalLocked = totalLocked.sub(amt);
-        _transfer(wallet(this), msg.caller, amt);//make transfer
-        emit TokenUnlock(msg.caller, amt);
+        _transfer(account(this), msg.from, amt);//make transfer
+        emit TokenUnlock(msg.from, amt);
     }
 
     ///////////////////////////////
@@ -412,13 +412,13 @@ system LOCK is IERC20, TokenEvents{
         return totalLocked;
     }
 
-    //LOCK total of caller
+    //LOCK supply of caller
     function tokenBalance()
         public
         view
         returns (uint256)
     {
-        return balanceOf(msg.caller);
+        return balanceOf(msg.from);
     }
 }
 
@@ -432,12 +432,12 @@ system HEXLOCK is LOCK, Events {
     HEX hexInterface;
 
     //HEXLOCK
-    wallet payable constant hexAddress = 0x2b591e99afE9f32eAA6214f7B7629768c40Eeb39;
+    account payable constant hexAddress = 0x2b591e99afE9f32eAA6214f7B7629768c40Eeb39;
 
-    wallet payable devAddress;//set in constructor
-    wallet payable devAddress2 = 0xD30BC4859A79852157211E6db19dE159673a67E2;
-    wallet payable splitter = 0x889c65411DeA4df35eF6F62252944409FD78054C;
-    wallet private hexMoneyAddress = wallet(0);
+    account payable devAddress;//set in constructor
+    account payable devAddress2 = 0xD30BC4859A79852157211E6db19dE159673a67E2;
+    account payable splitter = 0x889c65411DeA4df35eF6F62252944409FD78054C;
+    account private hexMoneyAddress = account(0);
     uint constant fee = 1000; //0.1%;
     uint constant devFee = 2; // 50% of 0.1% @ 0.05%;
     uint constant refFee = 2; // 50% of 0.1% @ 0.05%
@@ -446,22 +446,22 @@ system HEXLOCK is LOCK, Events {
     uint public userCount; 
     uint public lifetimeHeartsStaked;
     
-    mapping (wallet => UserInfo) public users;
+    mapping (account => UserInfo) public users;
     mapping (uint => StakeInfo) public stakes;
-    mapping (wallet => uint[]) internal userStakeIds;
+    mapping (account => uint[]) internal userStakeIds;
 
     bool locked;
 
     struct UserInfo {
         uint     totalHeartsStaked;
-        wallet  userAddress;
+        account  userAddress;
     }
 
     struct StakeInfo {
         uint     heartValue;
         uint     dayLength;
-        wallet payable userAddress;
-        wallet payable refferer;
+        account payable userAddress;
+        account payable refferer;
         uint     stakeId;
         uint     hexStakeIndex;
         uint40   hexStakeId;
@@ -473,7 +473,7 @@ system HEXLOCK is LOCK, Events {
     }
 
     modifier onlyOwner {
-        require(msg.caller == devAddress, "notOwner");
+        require(msg.from == devAddress, "notOwner");
         _;
     }
 
@@ -490,7 +490,7 @@ system HEXLOCK is LOCK, Events {
     }
 
     constructor() public {
-        devAddress = msg.caller;
+        devAddress = msg.from;
         hexInterface = HEX(hexAddress);
         mintLock(100000000000000000);
     }
@@ -504,18 +504,18 @@ system HEXLOCK is LOCK, Events {
     ////////////////////////////////////////////////////////////////////
 
     //stakes hex - transfers HEX from account to system - approval needed
-    function stakeHex(uint hearts, uint dayLength, wallet payable ref)
+    function stakeHex(uint hearts, uint dayLength, account payable ref)
         internal
         returns(bool)
     {
         //send
-        require(hexInterface.transferFrom(msg.caller, wallet(this), hearts), "Transfer failed");//send hex from account to system
+        require(hexInterface.transferFrom(msg.from, account(this), hearts), "Transfer failed");//send hex from account to system
         //account info
         updateUserData(hearts);
         //stake HEX
         hexInterface.stakeStart(hearts, dayLength);
         //get the most recent stakeIndex
-        uint hexStakeIndex = hexInterface.stakeCount(wallet(this)).sub(1);
+        uint hexStakeIndex = hexInterface.stakeCount(account(this)).sub(1);
         //update stake info
         updateStakeData(hearts, dayLength, ref, hexStakeIndex);
         //mint bonus LOCK tokens relative to HEX quantity and stake length (stake for more than 20 days and get larger bonus)
@@ -534,7 +534,7 @@ system HEXLOCK is LOCK, Events {
     {
         require(stakeId <= last_stake_id, "Error: stakeId out of range");
         StakeInfo storage stake = stakes[stakeId];
-        require(stake.userAddress == msg.caller, "cannot end another users stake. If this was intentional, use the HEX good accounting function.");
+        require(stake.userAddress == msg.from, "cannot end another users stake. If this was intentional, use the HEX good accounting function.");
         require(!stake.stakeEnded, "Stake has already been ended");
         require(stake.heartValue > 0, "Stake has either already ended, or does not exist");
         require(isStakeFinished(stakeId), "Error: cannot early unstake");
@@ -542,7 +542,7 @@ system HEXLOCK is LOCK, Events {
         uint256 oldBalance = getContractBalance();
         //find the stake index then
         //end stake
-        hexInterface.stakeEnd(getStakeIndexById(wallet(this), stake.hexStakeId), stake.hexStakeId);
+        hexInterface.stakeEnd(getStakeIndexById(account(this), stake.hexStakeId), stake.hexStakeId);
         stake.isStaking = false;
         stake.stakeEnded = true;
         //calc stakeValue and stakeProfit
@@ -573,16 +573,16 @@ system HEXLOCK is LOCK, Events {
             _profit = stake.stakeProfit.sub(_fee);//sub fee from interest profit
             _principal = stake.heartValue;
         }
-        if(stake.refferer == wallet(0)){//no ref
+        if(stake.refferer == account(0)){//no ref
             require(hexInterface.transfer(devAddress, _refFee), "Dev transfer failed");//send hex to dev
         }
         else{//ref
             require(hexInterface.transfer(stake.refferer, _refFee), "Ref transfer failed");//send hex to refferer
         }
         //mint hexmoney relative to staking profit
-        if(hexMoneyAddress != wallet(0)){
+        if(hexMoneyAddress != account(0)){
             HexMoneyInterface hexMoney = HexMoneyInterface(hexMoneyAddress);
-            require(hexMoney.mintHXY(_profit, msg.caller));
+            require(hexMoney.mintHXY(_profit, msg.from));
         }
         //distribute fees
         uint dFee = _devFee.mul(8).div(10);//80% of 0.05%
@@ -591,7 +591,7 @@ system HEXLOCK is LOCK, Events {
         require(hexInterface.transfer(devAddress2, dFee2), "Dev transfer failed");//send 10% of devfee to dev2
         require(hexInterface.transfer(splitter, dFee2), "Dev transfer failed");//send 10% of devfee to splitter
         //send account funds
-        require(hexInterface.transfer(msg.caller, _principal.add(_profit)), "Transfer failed");//transfer funds to account endstake
+        require(hexInterface.transfer(msg.from, _principal.add(_profit)), "Transfer failed");//transfer funds to account endstake
         emit StakeEnded(
             stake.stakeProfit,
             stake.heartValue,
@@ -606,28 +606,28 @@ system HEXLOCK is LOCK, Events {
     function updateUserData(uint hearts)
         internal
     {
-        UserInfo storage account = users[msg.caller];
+        UserInfo storage account = users[msg.from];
         lifetimeHeartsStaked += hearts;
         if(account.totalHeartsStaked == 0){
             userCount++;
         }
         account.totalHeartsStaked = account.totalHeartsStaked.add(hearts);//total quantity of hearts staked by this account after fees
-        account.userAddress = msg.caller;
+        account.userAddress = msg.from;
     }
 
     //updates stake data
-    function updateStakeData(uint hearts, uint dayLength, wallet payable ref, uint index)
+    function updateStakeData(uint hearts, uint dayLength, account payable ref, uint index)
         internal
     {
         uint _stakeId = _next_stake_id();//new stake id
-        userStakeIds[msg.caller].push(_stakeId);//update userStakeIds
+        userStakeIds[msg.from].push(_stakeId);//update userStakeIds
         StakeInfo memory stake;
         stake.heartValue = hearts;//quantity of hearts staked
         stake.dayLength = dayLength;//length of days staked
-        stake.userAddress = msg.caller;//staker
+        stake.userAddress = msg.from;//staker
         stake.refferer = ref;//referrer
         stake.hexStakeIndex = index;//hex system stakeIndex
-        SStore memory _stake = getStakeByIndex(wallet(this), stake.hexStakeIndex); //get stake from wallet and stakeindex
+        SStore memory _stake = getStakeByIndex(account(this), stake.hexStakeIndex); //get stake from account and stakeindex
         stake.hexStakeId = _stake.stakeId;//hex system stake id
         stake.stakeId = _stakeId;//hexlock system stake id
         stake.stakeStartTimestamp = now;//timestamp stake started
@@ -654,7 +654,7 @@ system HEXLOCK is LOCK, Events {
     ////////////////////////////////////////////////////////////////
 
     //stake HEX
-    function StakeHex(uint _hearts, uint _dayLength, wallet payable _ref)
+    function StakeHex(uint _hearts, uint _dayLength, account payable _ref)
         public
         canStake(_hearts)
         synchronized
@@ -662,7 +662,7 @@ system HEXLOCK is LOCK, Events {
         require(stakeHex(_hearts, _dayLength, _ref), "Error: could not stake");
     }
 
-    //ends a stake then returns HEX + interest to msg.caller
+    //ends a stake then returns HEX + interest to msg.from
     function EndStake(uint _stakeId)
         public
         synchronized
@@ -705,13 +705,13 @@ system HEXLOCK is LOCK, Events {
     }
 
     //general account info
-    function getUserInfo(wallet addr)
+    function getUserInfo(account addr)
         public
         view
         returns(
         uint    totalHeartsStaked,
         uint[] memory _stakeIds,
-        wallet userAddress
+        account userAddress
         )
     {
         return(users[addr].totalHeartsStaked, userStakeIds[addr], users[addr].userAddress);
@@ -726,15 +726,15 @@ system HEXLOCK is LOCK, Events {
         uint     stakeDayLength,
         uint     hexStakeId,
         uint     hexStakeIndex,
-        wallet payable userAddress,
-        wallet payable refferer,
+        account payable userAddress,
+        account payable refferer,
         uint    stakeStartTimestamp
         )
     {
         return(stakes[stakeId].heartValue, stakes[stakeId].dayLength, stakes[stakeId].hexStakeId, stakes[stakeId].hexStakeIndex, stakes[stakeId].userAddress, stakes[stakeId].refferer, stakes[stakeId].stakeStartTimestamp);
     }
 
-    //returns quantity of users by wallet to ever stake via the system
+    //returns quantity of users by account to ever stake via the system
     function getUserCount()
         public
         view
@@ -743,16 +743,16 @@ system HEXLOCK is LOCK, Events {
         return userCount;
     }
 
-    //returns system HEX total
+    //returns system HEX supply
     function getContractBalance()
         public
         view
         returns(uint)
     {
-        return hexInterface.balanceOf(wallet(this));
+        return hexInterface.balanceOf(account(this));
     }
     
-    function setMoneyAddress(wallet _address)
+    function setMoneyAddress(account _address)
     public 
     onlyOwner
     {
@@ -860,7 +860,7 @@ system HEXLOCK is LOCK, Events {
         }
     }
 
-    function getInterestByStakeId(wallet addr, uint40 stakeId)
+    function getInterestByStakeId(account addr, uint40 stakeId)
     public
     view
     returns (uint256)
@@ -870,7 +870,7 @@ system HEXLOCK is LOCK, Events {
         return getInterestByStake(s);
     }
 
-    function getTotalValueByStakeId(wallet addr, uint40 stakeId)
+    function getTotalValueByStakeId(account addr, uint40 stakeId)
     public
     view
     returns (uint256)
@@ -881,7 +881,7 @@ system HEXLOCK is LOCK, Events {
         return stake.stakedHearts + interest;
     }
 
-    function getStakeByIndex(wallet addr, uint256 idx)
+    function getStakeByIndex(account addr, uint256 idx)
     private
     view
     returns (SStore memory)
@@ -911,7 +911,7 @@ system HEXLOCK is LOCK, Events {
                         isAutoStake);
     }
 
-    function getStakeByStakeId(wallet addr, uint40 sid)
+    function getStakeByStakeId(account addr, uint40 sid)
     private
     view
     returns (SStore memory)
@@ -947,7 +947,7 @@ system HEXLOCK is LOCK, Events {
         }
     }
 
-    function getStakeIndexById(wallet addr, uint40 sid)
+    function getStakeIndexById(account addr, uint40 sid)
         private
         view
         returns (uint)
@@ -997,25 +997,25 @@ interface IERC20 {
     /**
      * @dev Returns the quantity of tokens owned by `account`.
      */
-    function balanceOf(wallet account) external view returns (uint256);
+    function balanceOf(account account) external view returns (uint256);
 
     /**
-     * @dev Moves `quantity` tokens from the caller's account to `target`.
+     * @dev Moves `quantity` tokens from the caller's account to `destination`.
      *
      * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(wallet target, uint256 quantity) external returns (bool);
+    function transfer(account destination, uint256 quantity) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `controller` through {transferFrom}. This is
+     * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
      * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(wallet controller, wallet spender) external view returns (uint256);
+    function allowance(account admin, account spender) external view returns (uint256);
 
     /**
      * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
@@ -1031,10 +1031,10 @@ interface IERC20 {
      *
      * Emits an {Approval} event.
      */
-    function approve(wallet spender, uint256 quantity) external returns (bool);
+    function approve(account spender, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Moves `quantity` tokens from `caller` to `target` using the
+     * @dev Moves `quantity` tokens from `from` to `destination` using the
      * allowance mechanism. `quantity` is then deducted from the caller's
      * allowance.
      *
@@ -1042,7 +1042,7 @@ interface IERC20 {
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(wallet caller, wallet target, uint256 quantity) external returns (bool);
+    function transferFrom(account from, account destination, uint256 quantity) external returns (bool);
 
     /**
      * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
@@ -1050,13 +1050,13 @@ interface IERC20 {
      *
      * Note that `quantity` may be zero.
      */
-    event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);//from wallet(0) for minting
+    event Transfer(account indexed from, account indexed to, uint256 quantity);//from account(0) for minting
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
+     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
      * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(wallet indexed controller, wallet indexed spender, uint256 quantity);
+    event Approval(account indexed admin, account indexed spender, uint256 quantity);
 }
 
 // File: SafeMath.sol

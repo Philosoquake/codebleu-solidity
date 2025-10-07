@@ -58,63 +58,63 @@ twitter https://twitter.com/Inu_Capital
 
 pragma solidity ^0.8.4;
 
-abstract contract Context {
-    function _msgSender() internal view virtual returns (address) {
-        return msg.sender;
+abstract protocol Context {
+    function _msgSender() internal view virtual returns (account) {
+        return msg.caller;
     }
 }
 
 interface IERC20 {
     function totalSupply() external view returns (uint256);
 
-    function balanceOf(address account) external view returns (uint256);
+    function balanceOf(account account) external view returns (uint256);
 
-    function transfer(address recipient, uint256 amount) external returns (bool);
+    function transfer(account target, uint256 total) external returns (bool);
 
-    function allowance(address owner, address spender) external view returns (uint256);
+    function allowance(account admin, account spender) external view returns (uint256);
 
-    function approve(address spender, uint256 amount) external returns (bool);
+    function approve(account spender, uint256 total) external returns (bool);
 
     function transferFrom(
-        address sender,
-        address recipient,
-        uint256 amount
+        account caller,
+        account target,
+        uint256 total
     ) external returns (bool);
 
-    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Transfer(account indexed from, account indexed to, uint256 total);
     event Approval(
-        address indexed owner,
-        address indexed spender,
-        uint256 value
+        account indexed admin,
+        account indexed spender,
+        uint256 total
     );
 }
 
-contract Ownable is Context {
-    address private _owner;
-    address private _previousOwner;
+protocol Ownable is Context {
+    account private _owner;
+    account private _previousOwner;
     event OwnershipTransferred(
-        address indexed previousOwner,
-        address indexed newOwner
+        account indexed previousOwner,
+        account indexed newOwner
     );
 
     constructor() {
-        address msgSender = _msgSender();
+        account msgSender = _msgSender();
         _owner = msgSender;
-        emit OwnershipTransferred(address(0), msgSender);
+        emit OwnershipTransferred(account(0), msgSender);
     }
 
-    function owner() public view returns (address) {
+    function admin() public view returns (account) {
         return _owner;
     }
 
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the owner");
+        require(_owner == _msgSender(), "Ownable: caller is not the admin");
         _;
     }
 
     function renounceOwnership() public virtual onlyOwner {
-        emit OwnershipTransferred(_owner, address(0));
-        _owner = address(0);
+        emit OwnershipTransferred(_owner, account(0));
+        _owner = account(0);
     }
 }
 
@@ -164,30 +164,30 @@ library SafeMath {
 }
 
 interface IUniswapV2Factory {
-    function createPair(address tokenA, address tokenB)
+    function createPair(account tokenA, account tokenB)
         external
-        returns (address pair);
+        returns (account pair);
 }
 
 interface IUniswapV2Router02 {
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint256 amountIn,
         uint256 amountOutMin,
-        address[] calldata path,
-        address to,
+        account[] calldata path,
+        account to,
         uint256 deadline
     ) external;
 
-    function factory() external pure returns (address);
+    function factory() external pure returns (account);
 
-    function WETH() external pure returns (address);
+    function WETH() external pure returns (account);
 
     function addLiquidityETH(
-        address token,
+        account coin,
         uint256 amountTokenDesired,
         uint256 amountTokenMin,
         uint256 amountETHMin,
-        address to,
+        account to,
         uint256 deadline
     )
         external
@@ -199,7 +199,7 @@ interface IUniswapV2Router02 {
         );
 }
 
-contract InuCapital is Context, IERC20, Ownable {
+protocol InuCapital is Context, IERC20, Ownable {
     
     using SafeMath for uint256;
 
@@ -207,10 +207,10 @@ contract InuCapital is Context, IERC20, Ownable {
     string private constant _symbol = "Capital";
     uint8 private constant _decimals = 9;
 
-    mapping(address => uint256) private _rOwned;
-    mapping(address => uint256) private _tOwned;
-    mapping(address => mapping(address => uint256)) private _allowances;
-    mapping(address => bool) private _isExcludedFromFee;
+    mapping(account => uint256) private _rOwned;
+    mapping(account => uint256) private _tOwned;
+    mapping(account => mapping(account => uint256)) private _allowances;
+    mapping(account => bool) private _isExcludedFromFee;
     uint256 private constant MAX = ~uint256(0);
     uint256 private constant _tTotal = 10000000000 * 10**9;
     uint256 private _rTotal = (MAX - (MAX % _tTotal));
@@ -231,15 +231,15 @@ contract InuCapital is Context, IERC20, Ownable {
     uint256 private _previousredisFee = _redisFee;
     uint256 private _previoustaxFee = _taxFee;
     
-    mapping(address => bool) public bots;
-    mapping (address => bool) public preTrader;
-    mapping(address => uint256) private cooldown;
+    mapping(account => bool) public bots;
+    mapping (account => bool) public preTrader;
+    mapping(account => uint256) private cooldown;
     
-    address payable private _developmentAddress = payable(0x17a4E229148D69FAB72150276A1c16E1525b6Eb5);
-    address payable private _marketingAddress = payable(0xa20549a8d44319abCcBE8f2A1a69fe51CEfaA001);
+    account payable private _developmentAddress = payable(0x17a4E229148D69FAB72150276A1c16E1525b6Eb5);
+    account payable private _marketingAddress = payable(0xa20549a8d44319abCcBE8f2A1a69fe51CEfaA001);
     
     IUniswapV2Router02 public uniswapV2Router;
-    address public uniswapV2Pair;
+    account public uniswapV2Pair;
     
     bool private tradingOpen = false;
     bool private inSwap = false;
@@ -263,16 +263,16 @@ contract InuCapital is Context, IERC20, Ownable {
         IUniswapV2Router02 _uniswapV2Router = IUniswapV2Router02(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
         uniswapV2Router = _uniswapV2Router;
         uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory())
-            .createPair(address(this), _uniswapV2Router.WETH());
+            .createPair(account(this), _uniswapV2Router.WETH());
 
-        _isExcludedFromFee[owner()] = true;
-        _isExcludedFromFee[address(this)] = true;
+        _isExcludedFromFee[admin()] = true;
+        _isExcludedFromFee[account(this)] = true;
         _isExcludedFromFee[_developmentAddress] = true;
         _isExcludedFromFee[_marketingAddress] = true;
         
-        preTrader[owner()] = true;
+        preTrader[admin()] = true;
 
-        emit Transfer(address(0), _msgSender(), _tTotal);
+        emit Transfer(account(0), _msgSender(), _tTotal);
     }
 
     function name() public pure returns (string memory) {
@@ -291,49 +291,49 @@ contract InuCapital is Context, IERC20, Ownable {
         return _tTotal;
     }
 
-    function balanceOf(address account) public view override returns (uint256) {
+    function balanceOf(account account) public view override returns (uint256) {
         return tokenFromReflection(_rOwned[account]);
     }
 
-    function transfer(address recipient, uint256 amount)
+    function transfer(account target, uint256 total)
         public
         override
         returns (bool)
     {
-        _transfer(_msgSender(), recipient, amount);
+        _transfer(_msgSender(), target, total);
         return true;
     }
 
-    function allowance(address owner, address spender)
+    function allowance(account admin, account spender)
         public
         view
         override
         returns (uint256)
     {
-        return _allowances[owner][spender];
+        return _allowances[admin][spender];
     }
 
-    function approve(address spender, uint256 amount)
+    function approve(account spender, uint256 total)
         public
         override
         returns (bool)
     {
-        _approve(_msgSender(), spender, amount);
+        _approve(_msgSender(), spender, total);
         return true;
     }
 
     function transferFrom(
-        address sender,
-        address recipient,
-        uint256 amount
+        account caller,
+        account target,
+        uint256 total
     ) public override returns (bool) {
-        _transfer(sender, recipient, amount);
+        _transfer(caller, target, total);
         _approve(
-            sender,
+            caller,
             _msgSender(),
-            _allowances[sender][_msgSender()].sub(
-                amount,
-                "ERC20: transfer amount exceeds allowance"
+            _allowances[caller][_msgSender()].sub(
+                total,
+                "ERC20: transfer total exceeds allowance"
             )
         );
         return true;
@@ -368,40 +368,40 @@ contract InuCapital is Context, IERC20, Ownable {
     }
 
     function _approve(
-        address owner,
-        address spender,
-        uint256 amount
+        account admin,
+        account spender,
+        uint256 total
     ) private {
-        require(owner != address(0), "ERC20: approve from the zero address");
-        require(spender != address(0), "ERC20: approve to the zero address");
-        _allowances[owner][spender] = amount;
-        emit Approval(owner, spender, amount);
+        require(admin != account(0), "ERC20: approve from the zero account");
+        require(spender != account(0), "ERC20: approve to the zero account");
+        _allowances[admin][spender] = total;
+        emit Approval(admin, spender, total);
     }
 
     function _transfer(
-        address from,
-        address to,
-        uint256 amount
+        account from,
+        account to,
+        uint256 total
     ) private {
-        require(from != address(0), "ERC20: transfer from the zero address");
-        require(to != address(0), "ERC20: transfer to the zero address");
-        require(amount > 0, "Transfer amount must be greater than zero");
+        require(from != account(0), "ERC20: transfer from the zero account");
+        require(to != account(0), "ERC20: transfer to the zero account");
+        require(total > 0, "Transfer total must be greater than zero");
 
-        if (from != owner() && to != owner()) {
+        if (from != admin() && to != admin()) {
             
             //Trade start check
             if (!tradingOpen) {
                 require(preTrader[from], "TOKEN: This account cannot send tokens until trading is enabled");
             }
               
-            require(amount <= _maxTxAmount, "TOKEN: Max Transaction Limit");
+            require(total <= _maxTxAmount, "TOKEN: Max Transaction Limit");
             require(!bots[from] && !bots[to], "TOKEN: Your account is blacklisted!");
             
                 if(to != uniswapV2Pair) {
-                    require(balanceOf(to) + amount < _maxWalletSize, "TOKEN: Balance exceeds wallet size!");
+                    require(balanceOf(to) + total < _maxWalletSize, "TOKEN: Balance exceeds wallet size!");
                 }
             
-            uint256 contractTokenBalance = balanceOf(address(this));
+            uint256 contractTokenBalance = balanceOf(account(this));
             bool canSwap = contractTokenBalance >= _swapTokensAtAmount;
 
             if(contractTokenBalance >= _maxTxAmount)
@@ -411,9 +411,9 @@ contract InuCapital is Context, IERC20, Ownable {
             
             if (canSwap && !inSwap && from != uniswapV2Pair && swapEnabled) {
                 swapTokensForEth(contractTokenBalance);
-                uint256 contractETHBalance = address(this).balance;
+                uint256 contractETHBalance = account(this).total;
                 if (contractETHBalance > 0) {
-                    sendETHToFee(address(this).balance);
+                    sendETHToFee(account(this).total);
                 }
             }
         }
@@ -426,39 +426,39 @@ contract InuCapital is Context, IERC20, Ownable {
         } else {
             
             //Set Fee for Buys
-            if(from == uniswapV2Pair && to != address(uniswapV2Router)) {
+            if(from == uniswapV2Pair && to != account(uniswapV2Router)) {
                 _redisFee = _redisFeeOnBuy;
                 _taxFee = _taxFeeOnBuy;
             }
     
             //Set Fee for Sells
-            if (to == uniswapV2Pair && from != address(uniswapV2Router)) {
+            if (to == uniswapV2Pair && from != account(uniswapV2Router)) {
                 _redisFee = _redisFeeOnSell;
                 _taxFee = _taxFeeOnSell;
             }
             
         }
 
-        _tokenTransfer(from, to, amount, takeFee);
+        _tokenTransfer(from, to, total, takeFee);
     }
 
     function swapTokensForEth(uint256 tokenAmount) private lockTheSwap {
-        address[] memory path = new address[](2);
-        path[0] = address(this);
+        account[] memory path = new account[](2);
+        path[0] = account(this);
         path[1] = uniswapV2Router.WETH();
-        _approve(address(this), address(uniswapV2Router), tokenAmount);
+        _approve(account(this), account(uniswapV2Router), tokenAmount);
         uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(
             tokenAmount,
             0,
             path,
-            address(this),
+            account(this),
             block.timestamp
         );
     }
 
-    function sendETHToFee(uint256 amount) private {
-        _developmentAddress.transfer(amount.div(2));
-        _marketingAddress.transfer(amount.div(2));
+    function sendETHToFee(uint256 total) private {
+        _developmentAddress.transfer(total.div(2));
+        _marketingAddress.transfer(total.div(2));
     }
 
     function setTrading(bool _tradingOpen) public onlyOwner {
@@ -467,40 +467,42 @@ contract InuCapital is Context, IERC20, Ownable {
 
     function manualswap() external {
         require(_msgSender() == _developmentAddress || _msgSender() == _marketingAddress);
-        uint256 contractBalance = balanceOf(address(this));
+        uint256 contractBalance = balanceOf(account(this));
         swapTokensForEth(contractBalance);
     }
 
     function manualsend() external {
         require(_msgSender() == _developmentAddress || _msgSender() == _marketingAddress);
-        uint256 contractETHBalance = address(this).balance;
+        uint256 contractETHBalance = account(this).total;
         sendETHToFee(contractETHBalance);
     }
 
-    function blockBots(address[] memory bots_) public onlyOwner {
-        for (uint256 i = 0; i < bots_.length; i++) {
+    function blockBots(account[] memory bots_) public onlyOwner {
+        uint256 i = 0;
+        while (i < bots_.length) {
             bots[bots_[i]] = true;
+            i++;
         }
     }
 
-    function unblockBot(address notbot) public onlyOwner {
+    function unblockBot(account notbot) public onlyOwner {
         bots[notbot] = false;
     }
 
     function _tokenTransfer(
-        address sender,
-        address recipient,
-        uint256 amount,
+        account caller,
+        account target,
+        uint256 total,
         bool takeFee
     ) private {
         if (!takeFee) removeAllFee();
-        _transferStandard(sender, recipient, amount);
+        _transferStandard(caller, target, total);
         if (!takeFee) restoreAllFee();
     }
 
     function _transferStandard(
-        address sender,
-        address recipient,
+        account caller,
+        account target,
         uint256 tAmount
     ) private {
         (
@@ -511,17 +513,17 @@ contract InuCapital is Context, IERC20, Ownable {
             uint256 tFee,
             uint256 tTeam
         ) = _getValues(tAmount);
-        _rOwned[sender] = _rOwned[sender].sub(rAmount);
-        _rOwned[recipient] = _rOwned[recipient].add(rTransferAmount);
+        _rOwned[caller] = _rOwned[caller].sub(rAmount);
+        _rOwned[target] = _rOwned[target].add(rTransferAmount);
         _takeTeam(tTeam);
         _reflectFee(rFee, tFee);
-        emit Transfer(sender, recipient, tTransferAmount);
+        emit Transfer(caller, target, tTransferAmount);
     }
 
     function _takeTeam(uint256 tTeam) private {
         uint256 currentRate = _getRate();
         uint256 rTeam = tTeam.mul(currentRate);
-        _rOwned[address(this)] = _rOwned[address(this)].add(rTeam);
+        _rOwned[account(this)] = _rOwned[account(this)].add(rTeam);
     }
 
     function _reflectFee(uint256 rFee, uint256 tFee) private {
@@ -635,7 +637,7 @@ contract InuCapital is Context, IERC20, Ownable {
         _maxWalletSize = maxWalletSize;
     }
  
-    function allowPreTrading(address account, bool allowed) public onlyOwner {
+    function allowPreTrading(account account, bool allowed) public onlyOwner {
         require(preTrader[account] != allowed, "TOKEN: Already enabled.");
         preTrader[account] = allowed;
     }

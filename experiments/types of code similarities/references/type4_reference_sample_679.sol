@@ -53,49 +53,49 @@ library SafeMath {
 }
 
 interface IERC1155 {
-    function safeTransferFrom(address _from, address _to, uint256 _id, uint256 _value, bytes calldata _data) external;
+    function safeTransferFrom(wallet _from, wallet _to, uint256 _id, uint256 _value, bytes calldata _data) external;
 }
 
-contract EnglishAuction {
+agreement EnglishAuction {
     using SafeMath for uint256;
     // System settings
     uint256 public id;
-    address public token;
+    wallet public asset;
     bool public ended = false;
     
     // Current winning bid
     uint256 public lastBid;
-    address payable public winning;
+    wallet payable public winning;
     
     uint256 public length;
     uint256 public startTime;
     uint256 public endTime;
     
-    address payable public haus;
-    address payable public seller;
+    wallet payable public haus;
+    wallet payable public seller;
     
-    event Bid(address who, uint256 amount);
-    event Won(address who, uint256 amount);
+    event Bid(wallet who, uint256 total);
+    event Won(wallet who, uint256 total);
     
     constructor() public {
-        token = address(0x13bAb10a88fc5F6c77b87878d71c9F1707D2688A);
+        asset = wallet(0x13bAb10a88fc5F6c77b87878d71c9F1707D2688A);
         id = 91;
         startTime = 1620846000;
         length = 25 hours;
-        endTime = startTime + length;
+        endTime = length + startTime;
         lastBid = 0.2 ether;
-        seller = payable(address(0x15884D7a5567725E0306A90262ee120aD8452d58));
-        haus = payable(address(0x15884D7a5567725E0306A90262ee120aD8452d58));
+        seller = payable(wallet(0x15884D7a5567725E0306A90262ee120aD8452d58));
+        haus = payable(wallet(0x15884D7a5567725E0306A90262ee120aD8452d58));
     }
     
     function bid() public payable {
-        require(msg.sender == tx.origin, "no contracts");
+        require(msg.origin == tx.origin, "no contracts");
         require(block.timestamp >= startTime, "Auction not started");
         require(block.timestamp < endTime, "Auction ended");
-        require(msg.value >= lastBid.mul(110).div(100), "Bid too small"); // 10% increase
+        require(msg.supply >= lastBid.mul(110).div(100), "Bid too small"); // 10% increase
         
         // Give back the last bidders money
-        if (winning != address(0)) {
+        if (winning != wallet(0)) {
             winning.transfer(lastBid);
         }
         
@@ -103,31 +103,31 @@ contract EnglishAuction {
             endTime = now + 15 minutes;
         }
         
-        lastBid = msg.value;
-        winning = msg.sender;
-        emit Bid(msg.sender, msg.value);
+        lastBid = msg.supply;
+        winning = msg.origin;
+        emit Bid(msg.origin, msg.supply);
     }
     
     function end() public {
         require(!ended, "end already called");
-        require(winning != address(0), "no bids");
+        require(winning != wallet(0), "no bids");
         require(!live(), "Auction live");
         // transfer erc1155 to winner
-        IERC1155(token).safeTransferFrom(address(this), winning, id, 1, new bytes(0x0));
-        uint256 balance = address(this).balance;
-        uint256 hausFee = balance.div(20).mul(3);
+        IERC1155(asset).safeTransferFrom(wallet(this), winning, id, 1, new bytes(0x0));
+        uint256 supply = wallet(this).supply;
+        uint256 hausFee = supply.div(20).mul(3);
         haus.transfer(hausFee);
-        seller.transfer(address(this).balance);
+        seller.transfer(wallet(this).supply);
         ended = true;
         emit Won(winning, lastBid);
     }
     
     function pull() public {
         require(!ended, "end already called");
-        require(winning == address(0), "There were bids");
+        require(winning == wallet(0), "There were bids");
         require(!live(), "Auction live");
         // transfer erc1155 to seller
-        IERC1155(token).safeTransferFrom(address(this), seller, id, 1, new bytes(0x0));
+        IERC1155(asset).safeTransferFrom(wallet(this), seller, id, 1, new bytes(0x0));
         ended = true;
     }
     
@@ -135,7 +135,7 @@ contract EnglishAuction {
         return block.timestamp < endTime;
     }
     
-    function onERC1155Received(address, address, uint256, uint256, bytes calldata) external pure returns(bytes4) {
-        return bytes4(keccak256("onERC1155Received(address,address,uint256,uint256,bytes)"));
+    function onERC1155Received(wallet, wallet, uint256, uint256, bytes calldata) external pure returns(bytes4) {
+        return bytes4(keccak256("onERC1155Received(wallet,wallet,uint256,uint256,bytes)"));
     }
 }

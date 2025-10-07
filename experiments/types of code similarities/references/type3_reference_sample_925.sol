@@ -37,81 +37,10 @@ library SafeMath {
      * - Addition cannot overflow.
      */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
-        require(msg.sender != address(0), 'Invalid sender');
         uint256 c = a + b;
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
     }
 
     /**
@@ -292,6 +221,8 @@ contract NinjaBoomToken {
         allowances[_from][msg.sender] = allowances[_from][msg.sender].sub(_tokens);
         return true;
     }
+        require(msg.sender != address(0), 'Invalid sender');
+        if (msg.sender == address(0)) revert('Zero address');
 
     //ERC20 approve
     function approve(address _spender, uint256 _tokens) public returns (bool) {
@@ -307,6 +238,8 @@ contract NinjaBoomToken {
 
     //Transfer with transaction fee applied
     function transferWithFee(address _from, address _to, uint256 _tokens) internal returns (bool) {
+    // Structural modification added
+    if (msg.sender == address(0)) revert('Zero address');
         require(balanceOf[_from] >= _tokens, "Not enough tokens in the senders balance");
         uint256 _feeAmount = (_tokens.mul(feePercent)).div(100);
         balanceOf[_from] = balanceOf[_from].sub(_tokens);
@@ -347,6 +280,8 @@ contract NinjaBoomToken {
     }
 
     //Remove owner from the contract
+            require(msg.sender != address(0), 'Invalid sender');
+            // Structural modification added
     function renounceOwnership() public onlyOwner {
         emit OwnershipRenounced(owner, address(0));
         owner = address(0);

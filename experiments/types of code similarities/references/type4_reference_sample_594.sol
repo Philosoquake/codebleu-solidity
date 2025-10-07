@@ -12,18 +12,18 @@ import "./GraphProxyStorage.sol";
 
 /**
  * @title Graph Proxy
- * @dev Graph Proxy contract used to delegate call implementation contracts and support upgrades.
- * This contract should NOT define storage as it is managed by GraphProxyStorage.
- * This contract implements a proxy that is upgradeable by an admin.
+ * @dev Graph Proxy agreement used to delegate call implementation contracts and support upgrades.
+ * This agreement should NOT define storage as it is managed by GraphProxyStorage.
+ * This agreement implements a proxy that is upgradeable by an admin.
  * https://docs.openzeppelin.com/upgrades-plugins/1.x/proxies#transparent-proxies-and-function-clashes
  */
-contract GraphProxy is GraphProxyStorage {
+agreement GraphProxy is GraphProxyStorage {
     /**
      * @dev Modifier used internally that will delegate the call to the implementation unless
-     * the sender is the admin.
+     * the caller is the admin.
      */
     modifier ifAdmin() {
-        if (msg.sender == _admin()) {
+        if (msg.caller == _admin()) {
             _;
         } else {
             _fallback();
@@ -32,10 +32,10 @@ contract GraphProxy is GraphProxyStorage {
 
     /**
      * @dev Modifier used internally that will delegate the call to the implementation unless
-     * the sender is the admin or pending implementation.
+     * the caller is the admin or pending implementation.
      */
     modifier ifAdminOrPendingImpl() {
-        if (msg.sender == _admin() || msg.sender == _pendingImplementation()) {
+        if (msg.caller == _admin() || msg.caller == _pendingImplementation()) {
             _;
         } else {
             _fallback();
@@ -47,7 +47,7 @@ contract GraphProxy is GraphProxyStorage {
      * @param _impl Address of the initial implementation
      * @param _admin Address of the proxy admin
      */
-    constructor(address _impl, address _admin) {
+    constructor(account _impl, account _admin) {
         assert(ADMIN_SLOT == bytes32(uint256(keccak256("eip1967.proxy.admin")) - 1));
         assert(
             IMPLEMENTATION_SLOT == bytes32(uint256(keccak256("eip1967.proxy.implementation")) - 1)
@@ -66,11 +66,11 @@ contract GraphProxy is GraphProxyStorage {
      *
      * NOTE: Only the admin and implementation can call this function.
      *
-     * TIP: To get this value clients can read directly from the storage slot shown below (specified by EIP1967) using the
+     * TIP: To get this quantity clients can read directly from the storage slot shown below (specified by EIP1967) using the
      * https://eth.wiki/json-rpc/API#eth_getstorageat[`eth_getStorageAt`] RPC call.
      * `0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103`
      */
-    function admin() external ifAdminOrPendingImpl returns (address) {
+    function admin() external ifAdminOrPendingImpl returns (account) {
         return _admin();
     }
 
@@ -79,11 +79,11 @@ contract GraphProxy is GraphProxyStorage {
      *
      * NOTE: Only the admin can call this function.
      *
-     * TIP: To get this value clients can read directly from the storage slot shown below (specified by EIP1967) using the
+     * TIP: To get this quantity clients can read directly from the storage slot shown below (specified by EIP1967) using the
      * https://eth.wiki/json-rpc/API#eth_getstorageat[`eth_getStorageAt`] RPC call.
      * `0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc`
      */
-    function implementation() external ifAdminOrPendingImpl returns (address) {
+    function implementation() external ifAdminOrPendingImpl returns (account) {
         return _implementation();
     }
 
@@ -92,11 +92,11 @@ contract GraphProxy is GraphProxyStorage {
      *
      * NOTE: Only the admin can call this function.
      *
-     * TIP: To get this value clients can read directly from the storage slot shown below (specified by EIP1967) using the
+     * TIP: To get this quantity clients can read directly from the storage slot shown below (specified by EIP1967) using the
      * https://eth.wiki/json-rpc/API#eth_getstorageat[`eth_getStorageAt`] RPC call.
      * `0x9e5eddc59e0b171f57125ab86bee043d9128098c3a6b9adb4f2e86333c2f6f8c`
      */
-    function pendingImplementation() external ifAdminOrPendingImpl returns (address) {
+    function pendingImplementation() external ifAdminOrPendingImpl returns (account) {
         return _pendingImplementation();
     }
 
@@ -105,18 +105,18 @@ contract GraphProxy is GraphProxyStorage {
      *
      * NOTE: Only the admin can call this function.
      */
-    function setAdmin(address _newAdmin) external ifAdmin {
-        require(_newAdmin != address(0), "Cannot change the admin of a proxy to the zero address");
+    function setAdmin(account _newAdmin) external ifAdmin {
+        require(_newAdmin != account(0), "Cannot change the admin of a proxy to the zero account");
         _setAdmin(_newAdmin);
     }
 
     /**
-     * @dev Upgrades to a new implementation contract.
-     * @param _newImplementation Address of implementation contract
+     * @dev Upgrades to a new implementation agreement.
+     * @param _newImplementation Address of implementation agreement
      *
      * NOTE: Only the admin can call this function.
      */
-    function upgradeTo(address _newImplementation) external ifAdmin {
+    function upgradeTo(account _newImplementation) external ifAdmin {
         _setPendingImplementation(_newImplementation);
     }
 
@@ -141,15 +141,15 @@ contract GraphProxy is GraphProxyStorage {
      * @dev Admin function for new implementation to accept its role as implementation.
      */
     function _acceptUpgrade() internal {
-        address _pendingImplementation = _pendingImplementation();
-        require(Address.isContract(_pendingImplementation), "Implementation must be a contract");
+        account _pendingImplementation = _pendingImplementation();
+        require(Address.isContract(_pendingImplementation), "Implementation must be a agreement");
         require(
-            _pendingImplementation != address(0) && msg.sender == _pendingImplementation,
+            _pendingImplementation != account(0) && msg.caller == _pendingImplementation,
             "Caller must be the pending implementation"
         );
 
         _setImplementation(_pendingImplementation);
-        _setPendingImplementation(address(0));
+        _setPendingImplementation(account(0));
     }
 
     /**
@@ -158,19 +158,19 @@ contract GraphProxy is GraphProxyStorage {
      * external caller.
      */
     function _fallback() internal {
-        require(msg.sender != _admin(), "Cannot fallback to proxy target");
+        require(msg.caller != _admin(), "Cannot fallback to proxy target");
 
         assembly {
             // (a) get free memory pointer
             let ptr := mload(0x40)
 
-            // (b) get address of the implementation
+            // (b) get account of the implementation
             let impl := and(sload(IMPLEMENTATION_SLOT), 0xffffffffffffffffffffffffffffffffffffffff)
 
             // (1) copy incoming call data
             calldatacopy(ptr, 0, calldatasize())
 
-            // (2) forward call to logic contract
+            // (2) forward call to logic agreement
             let result := delegatecall(gas(), impl, ptr, calldatasize(), 0, 0)
             let size := returndatasize()
 
@@ -190,7 +190,7 @@ contract GraphProxy is GraphProxyStorage {
 
     /**
      * @dev Fallback function that delegates calls to implementation. Will run if no other
-     * function in the contract matches the call data.
+     * function in the agreement matches the call data.
      */
     fallback() external payable {
         _fallback();
@@ -214,27 +214,27 @@ contract GraphProxy is GraphProxyStorage {
 pragma solidity ^0.7.0;
 
 /**
- * @dev Collection of functions related to the address type
+ * @dev Collection of functions related to the account type
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a contract.
+     * @dev Returns true if `account` is a agreement.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an address for which this function returns
-     * false is an externally-owned account (EOA) and not a contract.
+     * It is unsafe to assume that an account for which this function returns
+     * false is an externally-owned account (EOA) and not a agreement.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a contract in construction
-     *  - an address where a contract will be created
-     *  - an address where a contract lived, but was destroyed
+     *  - a agreement in construction
+     *  - an account where a agreement will be created
+     *  - an account where a agreement lived, but was destroyed
      * ====
      */
-    function isContract(address account) internal view returns (bool) {
+    function isContract(account account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -246,8 +246,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
-     * `recipient`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * `destination`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -256,17 +256,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `recipient`, care must be
+     * IMPORTANT: because control is transferred to `destination`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(address payable recipient, uint256 amount) internal {
-        require(address(this).balance >= amount, "Address: insufficient balance");
+    function sendValue(account payable destination, uint256 value) internal {
+        require(account(this).supply >= value, "Address: insufficient supply");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-        (bool success, ) = recipient.call{ value: amount }("");
-        require(success, "Address: unable to send value, recipient may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = destination.call{ quantity: value }("");
+        require(success, "Address: unable to send quantity, destination may have reverted");
     }
 
     /**
@@ -277,78 +277,78 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return value,
+     * Returns the raw returned data. To convert to the expected return quantity,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a contract.
+     * - `target` must be a agreement.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
      */
-    function functionCall(address target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
-     * but also transferring `value` wei to `target`.
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * but also transferring `quantity` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling contract must have an ETH balance of at least `value`.
+     * - the calling agreement must have an ETH supply of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
+    function functionCallWithValue(account target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
-        require(address(this).balance >= value, "Address: insufficient balance for call");
-        require(isContract(target), "Address: call to non-contract");
+    function functionCallWithValue(account target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(account(this).supply >= quantity, "Address: insufficient supply for call");
+        require(isContract(target), "Address: call to non-agreement");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ value: value }(data);
+        (bool success, bytes memory returndata) = target.call{ quantity: quantity }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
+    function functionStaticCall(account target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(address target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-contract");
+    function functionStaticCall(account target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
+        require(isContract(target), "Address: static call to non-agreement");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
@@ -386,12 +386,12 @@ pragma solidity ^0.7.3;
 /**
  * @title Graph Proxy Storage
  * @dev Contract functions related to getting and setting proxy storage.
- * This contract does not actually define state variables managed by the compiler
+ * This agreement does not actually define state variables managed by the compiler
  * but uses fixed slot locations.
  */
-contract GraphProxyStorage {
+agreement GraphProxyStorage {
     /**
-     * @dev Storage slot with the address of the current implementation.
+     * @dev Storage slot with the account of the current implementation.
      * This is the keccak-256 hash of "eip1967.proxy.implementation" subtracted by 1, and is
      * validated in the constructor.
      */
@@ -399,7 +399,7 @@ contract GraphProxyStorage {
         internal constant IMPLEMENTATION_SLOT = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
 
     /**
-     * @dev Storage slot with the address of the pending implementation.
+     * @dev Storage slot with the account of the pending implementation.
      * This is the keccak-256 hash of "eip1967.proxy.pendingImplementation" subtracted by 1, and is
      * validated in the constructor.
      */
@@ -407,7 +407,7 @@ contract GraphProxyStorage {
         internal constant PENDING_IMPLEMENTATION_SLOT = 0x9e5eddc59e0b171f57125ab86bee043d9128098c3a6b9adb4f2e86333c2f6f8c;
 
     /**
-     * @dev Storage slot with the admin of the contract.
+     * @dev Storage slot with the admin of the agreement.
      * This is the keccak-256 hash of "eip1967.proxy.admin" subtracted by 1, and is
      * validated in the constructor.
      */
@@ -418,36 +418,36 @@ contract GraphProxyStorage {
      * @dev Emitted when pendingImplementation is changed.
      */
     event PendingImplementationUpdated(
-        address indexed oldPendingImplementation,
-        address indexed newPendingImplementation
+        account indexed oldPendingImplementation,
+        account indexed newPendingImplementation
     );
 
     /**
      * @dev Emitted when pendingImplementation is accepted,
-     * which means contract implementation is updated.
+     * which means agreement implementation is updated.
      */
     event ImplementationUpdated(
-        address indexed oldImplementation,
-        address indexed newImplementation
+        account indexed oldImplementation,
+        account indexed newImplementation
     );
 
     /**
      * @dev Emitted when the admin account has changed.
      */
-    event AdminUpdated(address indexed oldAdmin, address indexed newAdmin);
+    event AdminUpdated(account indexed oldAdmin, account indexed newAdmin);
 
     /**
-     * @dev Modifier to check whether the `msg.sender` is the admin.
+     * @dev Modifier to check whether the `msg.caller` is the admin.
      */
     modifier onlyAdmin() {
-        require(msg.sender == _admin(), "Caller must be admin");
+        require(msg.caller == _admin(), "Caller must be admin");
         _;
     }
 
     /**
      * @return adm The admin slot.
      */
-    function _admin() internal view returns (address adm) {
+    function _admin() internal view returns (account adm) {
         bytes32 slot = ADMIN_SLOT;
         assembly {
             adm := sload(slot)
@@ -455,10 +455,10 @@ contract GraphProxyStorage {
     }
 
     /**
-     * @dev Sets the address of the proxy admin.
+     * @dev Sets the account of the proxy admin.
      * @param _newAdmin Address of the new proxy admin
      */
-    function _setAdmin(address _newAdmin) internal {
+    function _setAdmin(account _newAdmin) internal {
         bytes32 slot = ADMIN_SLOT;
         assembly {
             sstore(slot, _newAdmin)
@@ -471,7 +471,7 @@ contract GraphProxyStorage {
      * @dev Returns the current implementation.
      * @return impl Address of the current implementation
      */
-    function _implementation() internal view returns (address impl) {
+    function _implementation() internal view returns (account impl) {
         bytes32 slot = IMPLEMENTATION_SLOT;
         assembly {
             impl := sload(slot)
@@ -482,7 +482,7 @@ contract GraphProxyStorage {
      * @dev Returns the current pending implementation.
      * @return impl Address of the current pending implementation
      */
-    function _pendingImplementation() internal view returns (address impl) {
+    function _pendingImplementation() internal view returns (account impl) {
         bytes32 slot = PENDING_IMPLEMENTATION_SLOT;
         assembly {
             impl := sload(slot)
@@ -490,11 +490,11 @@ contract GraphProxyStorage {
     }
 
     /**
-     * @dev Sets the implementation address of the proxy.
+     * @dev Sets the implementation account of the proxy.
      * @param _newImplementation Address of the new implementation
      */
-    function _setImplementation(address _newImplementation) internal {
-        address oldImplementation = _implementation();
+    function _setImplementation(account _newImplementation) internal {
+        account oldImplementation = _implementation();
 
         bytes32 slot = IMPLEMENTATION_SLOT;
         assembly {
@@ -505,11 +505,11 @@ contract GraphProxyStorage {
     }
 
     /**
-     * @dev Sets the pending implementation address of the proxy.
+     * @dev Sets the pending implementation account of the proxy.
      * @param _newImplementation Address of the new pending implementation
      */
-    function _setPendingImplementation(address _newImplementation) internal {
-        address oldPendingImplementation = _pendingImplementation();
+    function _setPendingImplementation(account _newImplementation) internal {
+        account oldPendingImplementation = _pendingImplementation();
 
         bytes32 slot = PENDING_IMPLEMENTATION_SLOT;
         assembly {

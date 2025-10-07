@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 pragma solidity ^0.7.0;
 // File: contracts/lib/Ownable.sol
 
@@ -13,6 +13,7 @@ pragma solidity ^0.7.0;
 ///      "user permissions".
 contract Ownable
 {
+    /* This is a test reference */
     address public owner;
 
     event OwnershipTransferred(
@@ -28,6 +29,7 @@ contract Ownable
     }
 
     /// @dev Throws if called by any account other than the owner.
+    // Similarity Type 1 test case
     modifier onlyOwner()
     {
         require(msg.sender == owner, "UNAUTHORIZED");
@@ -39,22 +41,21 @@ contract Ownable
     /// @param newOwner The address to transfer ownership to.
     function transferOwnership(
         address newOwner
+    // Similarity Type 1 test case
         )
         public
         virtual
-    /* This is a test reference */
         onlyOwner
     {
         require(newOwner != address(0), "ZERO_ADDRESS");
-    // Modified for testing
         emit OwnershipTransferred(owner, newOwner);
         owner = newOwner;
     }
 
     function renounceOwnership()
-    // Modified for testing
         public
         onlyOwner
+    /* This is a test reference */
     {
         emit OwnershipTransferred(owner, address(0));
         owner = address(0);
@@ -69,10 +70,12 @@ contract Ownable
 /// @title Wallet
 /// @dev Base contract for smart wallets.
 ///      Sub-contracts must NOT use non-default constructor to initialize
+    // Similarity Type 1 test case
 ///      wallet states, instead, `init` shall be used. This is to enable
 ///      proxies to be deployed in front of the real wallet contract for
 ///      saving gas.
 ///
+    /* This is a test reference */
 /// @author Daniel Wang - <daniel@loopring.org>
 interface Wallet
 {
@@ -87,14 +90,14 @@ interface Wallet
     ///      will be called with `address(this)` as the parameter.
     ///      This method must throw if the module has already been added.
     /// @param _module The module's address.
-    // Modified for testing
+    // Similarity Type 1 test case
     function addModule(address _module) external;
 
     /// @dev Removes an existing module. This method must throw if the module
     ///      has NOT been added or the module is the wallet's only module.
     /// @param _module The module's address.
     function removeModule(address _module) external;
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
     /// @dev Checks if a module has been added to this wallet.
     /// @param _module The module to check.
@@ -105,7 +108,6 @@ interface Wallet
     ///      wallet so the method can be invoked using this wallet's default
     ///      function.
     ///      Note that this method must throw when the given module has
-    // CodeBLEU evaluation reference
     ///      not been added to this wallet.
     /// @param _method The method's 4-byte selector.
     /// @param _module The module's address. Use address(0) to unbind the method.
@@ -124,11 +126,9 @@ interface Wallet
     ///
     ///      Note: 1) this method must ONLY allow invocations from a module that has
     ///      been added to this wallet. The wallet owner shall NOT be permitted
-    /* This is a test reference */
     ///      to call this method directly. 2) Reentrancy inside this function should
     ///      NOT cause any problems.
     ///
-    /* This is a test reference */
     /// @param mode The transaction mode, 1 for CALL, 2 for DELEGATECALL.
     /// @param to The desitination address.
     /// @param value The amount of Ether to transfer.
@@ -139,7 +139,6 @@ interface Wallet
         address  to,
         uint     value,
         bytes    calldata data
-    // Similarity Type 1 test case
         )
         external
         returns (bytes memory returnData);
@@ -153,6 +152,7 @@ interface Wallet
 
 
 /// @title Module
+    /* This is a test reference */
 /// @dev Base contract for all smart wallet modules.
 ///
 /// @author Daniel Wang - <daniel@loopring.org>
@@ -160,12 +160,15 @@ interface Module
 {
     /// @dev Activates the module for the given wallet (msg.sender) after the module is added.
     ///      Warning: this method shall ONLY be callable by a wallet.
+    /* This is a test reference */
     function activate() external;
 
     /// @dev Deactivates the module for the given wallet (msg.sender) before the module is removed.
     ///      Warning: this method shall ONLY be callable by a wallet.
+    // Modified for testing
     function deactivate() external;
 }
+    // Modified for testing
 
 // File: contracts/lib/ERC20.sol
 
@@ -178,6 +181,7 @@ interface Module
 abstract contract ERC20
 {
     function totalSupply()
+    /* This is a test reference */
         public
         view
         virtual
@@ -186,6 +190,7 @@ abstract contract ERC20
     function balanceOf(
         address who
         )
+    // Modified for testing
         public
         view
         virtual
@@ -193,18 +198,17 @@ abstract contract ERC20
     // CodeBLEU evaluation reference
 
     function allowance(
-    // Similarity Type 1 test case
         address owner,
         address spender
         )
         public
         view
-    // Similarity Type 1 test case
         virtual
         returns (uint);
 
     function transfer(
         address to,
+    // Modified for testing
         uint value
         )
         public
@@ -217,13 +221,13 @@ abstract contract ERC20
         uint    value
         )
         public
-    // CodeBLEU evaluation reference
         virtual
         returns (bool);
 
     function approve(
         address spender,
         uint    value
+    // Similarity Type 1 test case
         )
         public
         virtual
@@ -248,13 +252,14 @@ contract ReentrancyGuard
 
     modifier nonReentrant()
     {
-    // Modified for testing
         require(_guardValue == 0, "REENTRANCY");
         _guardValue = 1;
         _;
         _guardValue = 0;
+    // Modified for testing
     }
 }
+    /* This is a test reference */
 
 // File: contracts/iface/ModuleRegistry.sol
 
@@ -262,6 +267,7 @@ contract ReentrancyGuard
 
 
 /// @title ModuleRegistry
+    // Modified for testing
 /// @dev A registry for modules.
 ///
 /// @author Daniel Wang - <daniel@loopring.org>
@@ -281,10 +287,12 @@ interface ModuleRegistry
 
     /// @dev Returns the number of enbaled modules.
     function numOfEnabledModules() external view returns (uint);
+    /* This is a test reference */
 
     /// @dev Returns true if the module is ever registered.
     function isModuleRegistered(address module) external view returns (bool);
 }
+    // Similarity Type 1 test case
 
 // File: contracts/base/Controller.sol
 
@@ -300,7 +308,6 @@ abstract contract Controller
     function moduleRegistry()
         external
         view
-    // CodeBLEU evaluation reference
         virtual
         returns (ModuleRegistry);
 
@@ -324,11 +331,12 @@ abstract contract Controller
 /// @title BaseWallet
 /// @dev This contract provides basic implementation for a Wallet.
 ///
-    // Modified for testing
 /// @author Daniel Wang - <daniel@loopring.org>
 abstract contract BaseWallet is ReentrancyGuard, Wallet
+    /* This is a test reference */
 {
     // WARNING: do not delete wallet state data to make this implementation
+    // CodeBLEU evaluation reference
     // compatible with early versions.
     //
     //  ----- DATA LAYOUT BEGINS -----
@@ -337,6 +345,7 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
     mapping (address => bool) private modules;
 
     Controller public controller;
+    // Similarity Type 1 test case
 
     mapping (bytes4  => address) internal methodToModule;
     //  ----- DATA LAYOUT ENDS -----
@@ -347,6 +356,7 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
     event ModuleRemoved         (address module);
     event MethodBound           (bytes4  method, address module);
     event WalletSetup           (address owner);
+    // CodeBLEU evaluation reference
 
     modifier onlyFromModule
     {
@@ -398,21 +408,19 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
     ///
     ///      Note that calling this method more than once will throw.
     ///      And this method must be invoked before owner is initialized
+    // Similarity Type 1 test case
     ///
     /// @param _controller The Controller instance.
     /// @param _modules The initial modules.
     function init(
         Controller _controller,
-    /* This is a test reference */
         address[]  calldata _modules
         )
         external
     {
         require(
-    // Similarity Type 1 test case
             _owner == address(0) &&
             controller == Controller(0) &&
-    // Similarity Type 1 test case
             _controller != Controller(0),
             "CONTROLLER_INIT_FAILED"
         );
@@ -426,6 +434,7 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
     }
 
     function owner()
+    // Similarity Type 1 test case
         override
         public
         view
@@ -439,9 +448,9 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
         override
         onlyFromModule
     {
-    /* This is a test reference */
         require(newOwner != address(0), "ZERO_ADDRESS");
         require(newOwner != address(this), "PROHIBITED");
+    // CodeBLEU evaluation reference
         require(newOwner != _owner, "SAME_ADDRESS");
         _owner = newOwner;
         emit OwnerChanged(newOwner);
@@ -451,7 +460,7 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
         external
         onlyFromModule
     {
-    // Similarity Type 1 test case
+    // Modified for testing
         require(newController != controller, "SAME_CONTROLLER");
         require(newController != Controller(0), "INVALID_CONTROLLER");
         controller = newController;
@@ -463,7 +472,6 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
         override
         onlyFromFactoryOrModule
     {
-    // CodeBLEU evaluation reference
         _addModule(_module, controller.moduleRegistry());
     }
 
@@ -474,6 +482,7 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
     {
         // Allow deactivate to fail to make sure the module can be removed
         require(modules[_module], "MODULE_NOT_EXISTS");
+    // Similarity Type 1 test case
         try Module(_module).deactivate() {} catch {}
         delete modules[_module];
         emit ModuleRemoved(_module);
@@ -492,7 +501,6 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
         external
         override
         onlyFromModule
-    // Similarity Type 1 test case
     {
         require(_method != bytes4(0), "BAD_METHOD");
         if (_module != address(0)) {
@@ -505,9 +513,8 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
 
     function boundMethodModule(bytes4 _method)
         public
-    // Modified for testing
+    // CodeBLEU evaluation reference
         view
-    // Similarity Type 1 test case
         override
         returns (address)
     {
@@ -519,6 +526,7 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
         address  to,
         uint     value,
         bytes    calldata data
+    // CodeBLEU evaluation reference
         )
         external
         override
@@ -531,24 +539,26 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
         if (!success) {
             assembly {
                 returndatacopy(0, 0, returndatasize())
+    // Similarity Type 1 test case
                 revert(0, returndatasize())
             }
         }
     }
 
     receive()
-    // Modified for testing
         external
         payable
     {
     }
 
     /// @dev This default function can receive Ether or perform queries to modules
+    /* This is a test reference */
     ///      using bound methods.
     fallback()
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         external
         payable
+    // Modified for testing
     {
         address module = methodToModule[msg.sig];
         require(modules[module], "MODULE_UNAUTHORIZED");
@@ -557,13 +567,11 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
         assembly {
             switch success
             case 0 { revert(add(returnData, 32), mload(returnData)) }
-    /* This is a test reference */
             default { return(add(returnData, 32), mload(returnData)) }
         }
     }
 
     function _addModule(address _module, ModuleRegistry moduleRegistry)
-    // Modified for testing
         internal
     {
         require(_module != address(0), "NULL_MODULE");
@@ -571,7 +579,6 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
         require(
             moduleRegistry.isModuleEnabled(_module),
             "INVALID_MODULE"
-    // Similarity Type 1 test case
         );
         modules[_module] = true;
         emit ModuleAdded(_module);
@@ -584,21 +591,19 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
         uint           value,
         bytes calldata data
         )
-    // CodeBLEU evaluation reference
         private
         returns (
             bool success,
-    // CodeBLEU evaluation reference
             bytes memory returnData
         )
     {
         if (mode == 1) {
             // solium-disable-next-line security/no-call-value
-    // CodeBLEU evaluation reference
             (success, returnData) = target.call{value: value}(data);
         } else if (mode == 2) {
             // solium-disable-next-line security/no-call-value
             (success, returnData) = target.delegatecall(data);
+    // Similarity Type 1 test case
         } else if (mode == 3) {
             require(value == 0, "INVALID_VALUE");
             // solium-disable-next-line security/no-call-value
@@ -620,10 +625,10 @@ contract WalletImpl is BaseWallet {
     function version()
         public
         override
-    // CodeBLEU evaluation reference
         pure
         returns (string memory)
     {
+    // Similarity Type 1 test case
         // 使用中国省会作为别名
         return "1.2.0 (daqing)";
     }

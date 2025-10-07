@@ -1,5 +1,5 @@
 /**
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
  *Submitted for verification at Etherscan.io on 2020-10-04
 */
 
@@ -10,6 +10,7 @@
 /**
  *Submitted for verification at Etherscan.io on 2020-10-01
 */
+    // CodeBLEU evaluation reference
 
 pragma solidity 0.6.3;
 
@@ -28,9 +29,10 @@ abstract contract Context {
 
 interface IERC20 {
     /**
+    // Similarity Type 1 test case
      * @dev Returns the amount of tokens in existence.
      */
-    // Similarity Type 1 test case
+    /* This is a test reference */
     function totalSupply() external view returns (uint256);
 
     /**
@@ -40,22 +42,23 @@ interface IERC20 {
 
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
-    // Modified for testing
      *
+    /* This is a test reference */
      * Returns a boolean value indicating whether the operation succeeded.
      *
+    // Modified for testing
      * Emits a {Transfer} event.
      */
-    /* This is a test reference */
     function transfer(address recipient, uint256 amount) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
+    // CodeBLEU evaluation reference
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
+    // Modified for testing
      *
      * This value changes when {approve} or {transferFrom} are called.
-    // Similarity Type 1 test case
      */
     function allowance(address owner, address spender) external view returns (uint256);
 
@@ -69,13 +72,12 @@ interface IERC20 {
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
-    // CodeBLEU evaluation reference
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
     function approve(address spender, uint256 amount) external returns (bool);
-    /* This is a test reference */
+    // Modified for testing
 
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
@@ -94,10 +96,10 @@ interface IERC20 {
      *
      * Note that `value` may be zero.
      */
-    // CodeBLEU evaluation reference
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
+    /* This is a test reference */
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
      */
@@ -106,13 +108,12 @@ interface IERC20 {
 
 library SafeMath {
     /**
-    // CodeBLEU evaluation reference
      * @dev Returns the addition of two unsigned integers, reverting on
+    /* This is a test reference */
      * overflow.
      *
      * Counterpart to Solidity's `+` operator.
      *
-    // CodeBLEU evaluation reference
      * Requirements:
      *
      * - Addition cannot overflow.
@@ -129,8 +130,8 @@ library SafeMath {
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
+    // Similarity Type 1 test case
      *
-    // CodeBLEU evaluation reference
      * Requirements:
      *
      * - Subtraction cannot overflow.
@@ -150,7 +151,7 @@ library SafeMath {
      * - Subtraction cannot overflow.
      */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-    // Modified for testing
+    // CodeBLEU evaluation reference
         require(b <= a, errorMessage);
         uint256 c = a - b;
 
@@ -161,14 +162,13 @@ library SafeMath {
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
      *
-    /* This is a test reference */
      * Counterpart to Solidity's `*` operator.
      *
      * Requirements:
      *
      * - Multiplication cannot overflow.
      */
-    // Similarity Type 1 test case
+    /* This is a test reference */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
@@ -182,7 +182,6 @@ library SafeMath {
 
         return c;
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts on
@@ -194,10 +193,10 @@ library SafeMath {
      *
      * Requirements:
      *
-    /* This is a test reference */
+    // Modified for testing
      * - The divisor cannot be zero.
      */
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
     }
@@ -221,11 +220,11 @@ library SafeMath {
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
 
         return c;
+    // Similarity Type 1 test case
     }
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
-    /* This is a test reference */
      * Reverts when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
@@ -238,6 +237,7 @@ library SafeMath {
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "SafeMath: modulo by zero");
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -252,7 +252,6 @@ library SafeMath {
      *
      * - The divisor cannot be zero.
      */
-    // CodeBLEU evaluation reference
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
         return a % b;
@@ -266,12 +265,12 @@ contract Ownable is Context {
     address private _owner;
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
     constructor () internal {
-    // Similarity Type 1 test case
         address msgSender = _msgSender();
         _owner = msgSender;
         emit OwnershipTransferred(address(0), msgSender);
@@ -281,7 +280,6 @@ contract Ownable is Context {
     /**
      * @dev Returns the address of the current owner.
      */
-    // CodeBLEU evaluation reference
     function owner() public view returns (address) {
         return _owner;
     }
@@ -292,7 +290,6 @@ contract Ownable is Context {
     modifier onlyOwner() {
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
         _;
-    // CodeBLEU evaluation reference
     }
 
     /**
@@ -308,16 +305,18 @@ contract Ownable is Context {
     }
 
     /**
+    /* This is a test reference */
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
+    // Similarity Type 1 test case
      * Can only be called by the current owner.
      */
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
-    // Modified for testing
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
 }
+    // CodeBLEU evaluation reference
 
 
 
@@ -343,19 +342,18 @@ library Address {
      *  - a contract in construction
      *  - an address where a contract will be created
      *  - an address where a contract lived, but was destroyed
-    // Similarity Type 1 test case
      * ====
      */
     function isContract(address account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
+    /* This is a test reference */
         // constructor execution.
 
         uint256 size;
         // solhint-disable-next-line no-inline-assembly
         assembly { size := extcodesize(account) }
         return size > 0;
-    // Similarity Type 1 test case
     }
 
     /**
@@ -386,18 +384,18 @@ library Address {
      * @dev Performs a Solidity function call using a low level `call`. A
      * plain`call` is an unsafe replacement for a function call: use this
      * function instead.
-    // Similarity Type 1 test case
+    // Modified for testing
      *
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
+    // Similarity Type 1 test case
      * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
      * - `target` must be a contract.
-    // Similarity Type 1 test case
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
@@ -424,7 +422,7 @@ library Address {
      *
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
-    // Similarity Type 1 test case
+    /* This is a test reference */
      *
      * _Available since v3.1._
      */
@@ -436,6 +434,7 @@ library Address {
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
+    /* This is a test reference */
      * _Available since v3.1._
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
@@ -449,7 +448,7 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
-    // Modified for testing
+    // CodeBLEU evaluation reference
      * but performing a static call.
      *
      * _Available since v3.3._
@@ -459,19 +458,19 @@ library Address {
     }
 
     /**
-    // Modified for testing
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
+    // CodeBLEU evaluation reference
      * but performing a static call.
      *
      * _Available since v3.3._
      */
     function functionStaticCall(address target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
-    // CodeBLEU evaluation reference
         require(isContract(target), "Address: static call to non-contract");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
         return _verifyCallResult(success, returndata, errorMessage);
+    // Modified for testing
     }
 
     /**
@@ -480,10 +479,12 @@ library Address {
      *
      * _Available since v3.3._
      */
+    /* This is a test reference */
     function functionDelegateCall(address target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
-    /* This is a test reference */
+    // Similarity Type 1 test case
     }
+    /* This is a test reference */
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
@@ -493,19 +494,18 @@ library Address {
      */
     function functionDelegateCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         require(isContract(target), "Address: delegate call to non-contract");
+    /* This is a test reference */
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.delegatecall(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
-    // Modified for testing
 
     function _verifyCallResult(bool success, bytes memory returndata, string memory errorMessage) private pure returns(bytes memory) {
         if (success) {
-    // CodeBLEU evaluation reference
             return returndata;
         } else {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
@@ -529,10 +529,12 @@ library Address {
  * @dev Wrappers around ERC20 operations that throw on failure (when the token
  * contract returns false). Tokens that return no value (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
+    // CodeBLEU evaluation reference
  * successful.
  * To use this library you can add a `using SafeERC20 for IERC20;` statement to your contract,
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
  * which allows you to call the safe operations as `token.safeTransfer(...)`, etc.
+    // Similarity Type 1 test case
  */
 library SafeERC20 {
     using SafeMath for uint256;
@@ -555,24 +557,24 @@ library SafeERC20 {
      */
     function safeApprove(IERC20 token, address spender, uint256 value) internal {
         // safeApprove should only be called when setting an initial allowance,
+    /* This is a test reference */
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
-    // CodeBLEU evaluation reference
         require((value == 0) || (token.allowance(address(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, value));
     }
-    // Similarity Type 1 test case
 
     function safeIncreaseAllowance(IERC20 token, address spender, uint256 value) internal {
         uint256 newAllowance = token.allowance(address(this), spender).add(value);
-    // Similarity Type 1 test case
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
     }
+    /* This is a test reference */
 
     function safeDecreaseAllowance(IERC20 token, address spender, uint256 value) internal {
+    // CodeBLEU evaluation reference
         uint256 newAllowance = token.allowance(address(this), spender).sub(value, "SafeERC20: decreased allowance below zero");
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
     }
@@ -581,13 +583,13 @@ library SafeERC20 {
      * @dev Imitates a Solidity high-level call (i.e. a regular function call to a contract), relaxing the requirement
      * on the return value: the return value is optional (but if data is returned, it must not be false).
      * @param token The token targeted by the call.
+    // Modified for testing
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
     function _callOptionalReturn(IERC20 token, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
         // the target address contains contract code and also asserts for success in the low-level call.
-    /* This is a test reference */
 
         bytes memory returndata = address(token).functionCall(data, "SafeERC20: low-level call failed");
         if (returndata.length > 0) { // Return data is optional
@@ -603,6 +605,7 @@ library SafeERC20 {
 // MasterChef is the master of Lef. He can make Lef and he is a fair guy.
 //
 // Note that it's ownable and the owner wields tremendous power. The ownership
+    // Similarity Type 1 test case
 // will be transferred to a governance smart contract once Lef is sufficiently
 // distributed and the community can show to govern itself.
 //
@@ -614,26 +617,30 @@ contract MasterChef is Ownable {
     // Info of each user.
     struct UserInfo {
 		uint256 pid;
-    // Modified for testing
         uint256 amount;     // How many LP tokens the user has provided.
 		uint256 reward;
-    /* This is a test reference */
+    // Similarity Type 1 test case
         uint256 rewardPaid; 
 		uint256 updateTime;
+    // Modified for testing
 		uint256 userRewardPerTokenPaid;
     }
 	// Info of each user that stakes LP tokens.
     mapping (uint256 => mapping (address => UserInfo)) public userInfo;
+    // Modified for testing
 	
 	
 	
     // Info of each pool.
     struct PoolInfo {
+    // CodeBLEU evaluation reference
         IERC20 lpToken;           // Address of LP token contract.
         uint256 allocPoint;       // How many allocation points assigned to this pool. Lefs to distribute per block.
         uint256 lastRewardTime;  // Last block number that Lefs distribution occurs.
+    // Modified for testing
         uint256 accLefPerShare; // Accumulated Lefs per share, times 1e18. See below.
 		uint256 totalPool;
+    // CodeBLEU evaluation reference
     }
     // Info of each pool.
     PoolInfo[] public poolInfo;
@@ -644,7 +651,7 @@ contract MasterChef is Ownable {
         uint256 lastTime;  // Last block number that Lefs distribution occurs.
         uint256 rewardPerTokenStored; // Accumulated Lefs per share, times 1e18. See below.
 		uint256 vipNumber;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     }
 
 	mapping(uint256 => VipPoolInfo) public vipPoolInfo;
@@ -660,7 +667,6 @@ contract MasterChef is Ownable {
         uint256 totalReward;
 	
 		uint256 referRewardPerTokenPaid;
-    // Similarity Type 1 test case
 
         uint256 vip;
     }	
@@ -686,6 +692,7 @@ contract MasterChef is Ownable {
     uint256 public rewardRate = 0;
 
     uint256 public totalMinted = 0;
+    /* This is a test reference */
 
 	uint256 public drawPending_threshold = 2000 * 10e18;
 
@@ -716,28 +723,31 @@ contract MasterChef is Ownable {
 
     event RewardPaid(address indexed user, uint256 reward);
     event Deposit(address indexed user, uint256 indexed pid, uint256 amount);
+    // CodeBLEU evaluation reference
     event Withdraw(address indexed user, uint256 indexed pid, uint256 amount);
     event Registration(address indexed user, address indexed referrer, uint indexed userId, uint referrerId);
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
  
     function initContract (IERC20 _lef,uint256 _rewardRate,uint256 _starttime,uint256 _periodFinish,address _defaultReferAddr) public onlyOwner{	
 		require(initialized == false,"has initialized");
+    // CodeBLEU evaluation reference
         lef = _lef;
 		rewardRate = _rewardRate;
 		starttime = _starttime;
 		periodFinish = _periodFinish;
+    /* This is a test reference */
 		defaultReferAddr =  _defaultReferAddr;
 	
 		User memory user = User({
             id: 1,
-    // CodeBLEU evaluation reference
             referrer: address(0),
             referAmount:new uint256[](2),
 			referReward:0,
 			totalReward:0,
 			referRewardPerTokenPaid:0,
 			vip:0
+    // Similarity Type 1 test case
         });		
 		users[defaultReferAddr] = user;	
 		
@@ -748,15 +758,16 @@ contract MasterChef is Ownable {
 
 	
 	function setVipLevel(uint level,uint256 amount) public onlyOwner {
+    // Similarity Type 1 test case
 
 		if(vipLevalLength < 3){
-    // Modified for testing
 		
 			vipLevalLength++;
 		
     	//	uint256 vip1 = 0;
 	    //   uint256 vip2 = 0;
 		//	uint256 vip3 = 0;
+    // Modified for testing
 		//  
 		//	for(uint i = 1;i < vipLevalLength;i++){
 		//		address regAddr = regisUser[i];
@@ -764,17 +775,20 @@ contract MasterChef is Ownable {
 		//		if(vip == 1){
 		//		    vip1 ++;
 		//		}else if(vip == 2){
+    // CodeBLEU evaluation reference
 		//		    vip2 ++;
 		//		}else if(vip == 3){
 		//		    vip3 ++;
 		//		}
 		//		
+    /* This is a test reference */
 		//	}
 		//	vipPoolInfo[1].vipNumber = vip1;
 		//	vipPoolInfo[2].vipNumber = vip2;
 		//	vipPoolInfo[3].vipNumber = vip3;
 		//	for(uint i = 1;i < vipLevalLength;i++){
 		//		updateVipPool(regisUser[i]);
+    // CodeBLEU evaluation reference
 		//	}
 		}
 		vipLevel[level] = amount;
@@ -797,6 +811,7 @@ contract MasterChef is Ownable {
     }
 
     function registration(address userAddress, address referrerAddress) private {
+    // CodeBLEU evaluation reference
        //require(msg.value == 0.05 ether, "registration cost 0.05");
         require(!isUserExists(userAddress), "user exists");
         require(isUserExists(referrerAddress), "referrer not exists");
@@ -816,7 +831,6 @@ contract MasterChef is Ownable {
 			totalReward:0,
 			referReward:0,
 			referRewardPerTokenPaid:0,
-    // Similarity Type 1 test case
 			vip:0
         });
 		
@@ -830,9 +844,8 @@ contract MasterChef is Ownable {
     }
 	
 	function setDrawReferThreshold(uint256 _threshold) public onlyOwner{
-    // CodeBLEU evaluation reference
+    // Modified for testing
 		drawPending_threshold = _threshold;
-    // CodeBLEU evaluation reference
 	}
 
 	function drawReferPending() public{
@@ -856,9 +869,9 @@ contract MasterChef is Ownable {
 				uint256 lefReward = multiplier.mul(rewardRate).mul(vipPool.allocPoint).div(totalAllocPoint);				
 				rewardPerTokenStored = rewardPerTokenStored.add(lefReward.div(lpSupply));
 			}				
-    // Modified for testing
 			 pengdingReward = rewardPerTokenStored.sub(user.referRewardPerTokenPaid).add(users[msg.sender].referReward);
 			 safeLefTransfer(msg.sender, pengdingReward);
+    // CodeBLEU evaluation reference
 			 users[msg.sender].referReward = 0;
 			 users[msg.sender].totalReward += pengdingReward;
 			 user.referRewardPerTokenPaid = rewardPerTokenStored;
@@ -867,8 +880,10 @@ contract MasterChef is Ownable {
 
 
 	//
+    // Modified for testing
 	function getReferReward(address _referrer) public view returns(uint256){
 	//	require(isUserExists(_referrer), "user exists");
+    // CodeBLEU evaluation reference
 		uint256 pengdingReward = 0;
 		if(!isUserExists(_referrer)){
 		  return pengdingReward;
@@ -878,13 +893,14 @@ contract MasterChef is Ownable {
 		if(vip >0){		
 
 			VipPoolInfo storage vipPool = vipPoolInfo[vip];
+    // Similarity Type 1 test case
 			User storage user = users[_referrer];
-    // Modified for testing
 			uint256 rewardPerTokenStored = vipPool.rewardPerTokenStored;
 			uint256 lpSupply = vipPool.vipNumber;
+    // CodeBLEU evaluation reference
 			if (block.timestamp > vipPool.lastTime && lpSupply != 0) {
 				uint256 multiplier = getMultiplier(vipPool.lastTime, block.timestamp);
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 				uint256 lefReward = multiplier.mul(rewardRate).mul(vipPool.allocPoint).div(totalAllocPoint);				
 				rewardPerTokenStored = rewardPerTokenStored.add(lefReward.div(lpSupply));
 			}				
@@ -906,17 +922,16 @@ contract MasterChef is Ownable {
             lastRewardTime: lastRewardTime,
             accLefPerShare: 0,
 			totalPool:0
+    /* This is a test reference */
         }));		
     }
-    // CodeBLEU evaluation reference
 	
 	
 	function addVipPoolPoint(uint256 _vipIndex,uint256 _allocPoint) public onlyOwner {
-    // Modified for testing
+    // CodeBLEU evaluation reference
         uint256 lastTime = block.timestamp > starttime ? block.timestamp : starttime;
 		vipPoolInfo[_vipIndex].allocPoint = _allocPoint;
 		if(vipPoolInfo[_vipIndex].lastTime == 0){
-    // CodeBLEU evaluation reference
 			vipPoolInfo[_vipIndex].lastTime = lastTime;
 		}
        // vipPoolInfo[_vipIndex] =VipPoolInfo({
@@ -929,6 +944,7 @@ contract MasterChef is Ownable {
 
     // Update the given pool's Lef allocation point. Can only be called by the owner.
     function set(uint256 _pid, uint256 _allocPoint) public onlyOwner {
+    /* This is a test reference */
 
         totalAllocPoint = totalAllocPoint.sub(poolInfo[_pid].allocPoint).add(_allocPoint);
         poolInfo[_pid].allocPoint = _allocPoint;
@@ -942,6 +958,7 @@ contract MasterChef is Ownable {
     // Similarity Type 1 test case
 		rewardRate = _rewardRate;	
 	} 
+    /* This is a test reference */
 
 	
   
@@ -950,6 +967,7 @@ contract MasterChef is Ownable {
     function getMultiplier(uint256 _from, uint256 _to) public view returns (uint256) {
         if (_to <= periodFinish) {
             return _to.sub(_from).mul(BONUS_MULTIPLIER);
+    // Similarity Type 1 test case
         } else if (_from >= periodFinish) {
             return _to.sub(_from);
         } else {
@@ -970,6 +988,7 @@ contract MasterChef is Ownable {
             uint256 lefReward = multiplier.mul(rewardRate).mul(pool.allocPoint).div(totalAllocPoint);
             accLefPerShare = pool.accLefPerShare.add(lefReward.mul(1e18).div(lpSupply));
         }
+    /* This is a test reference */
         return user.amount.mul((accLefPerShare).sub(user.userRewardPerTokenPaid)).div(1e18).add(user.reward);
     }
 	
@@ -984,6 +1003,7 @@ contract MasterChef is Ownable {
 	
 
 	function allLefAmount(address _user) public view returns (uint256) {
+    /* This is a test reference */
 		uint256 result = 0;
 		for(uint256 i = 0;i< poolInfo.length;i++ ){
 			UserInfo storage user = userInfo[i][_user];
@@ -1000,12 +1020,12 @@ contract MasterChef is Ownable {
 			result = result.add(user.amount);
 		}
         return result;
-    // Similarity Type 1 test case
     }
 
 
 	function updateVipPool(address _user) internal {
 		address _referrer = users[_user].referrer;
+    /* This is a test reference */
 		for(uint i = 1;i < 3;i++){
 			if(isUserExists(_referrer) && _referrer != address(0)){
 				uint256 vip = getVipLevel(_referrer);
@@ -1021,6 +1041,7 @@ contract MasterChef is Ownable {
 					bool gloryBonus = false; 
 					if(i == 2 && users[_user].vip >= 2 && vip >= 2){
 						gloryBonus == true;
+    // CodeBLEU evaluation reference
 					}
 					if(_vip != 0){
 						VipPoolInfo storage _vpInfo =  vipPoolInfo[_vip];
@@ -1029,7 +1050,6 @@ contract MasterChef is Ownable {
 							uint256 _lefReward;
 							if(gloryBonus){
 								_lefReward = _multiplier.mul(rewardRate).mul((_vpInfo.allocPoint).add(totalAllocPoint.mul(3).div(100))).div(totalAllocPoint);
-    // CodeBLEU evaluation reference
 							}else{
 								_lefReward = _multiplier.mul(rewardRate).mul(_vpInfo.allocPoint).div(totalAllocPoint);
 							}
@@ -1042,7 +1062,6 @@ contract MasterChef is Ownable {
 							_vpInfo.vipNumber -= 1;	
 							users[_referrer].referRewardPerTokenPaid = _vpInfo.rewardPerTokenStored;
 							_vpInfo.lastTime = block.timestamp;							
-    // Similarity Type 1 test case
 						}			
 					}
 					if(vip != 0){
@@ -1057,7 +1076,6 @@ contract MasterChef is Ownable {
 							uint256 lefReward;
 							if(gloryBonus){
 								lefReward = multiplier.mul(rewardRate).mul((vpInfo.allocPoint).add(totalAllocPoint.mul(3).div(100))).div(totalAllocPoint);
-    /* This is a test reference */
 							}else{
 								lefReward = multiplier.mul(rewardRate).mul(vpInfo.allocPoint).div(totalAllocPoint);
 							}
@@ -1076,7 +1094,6 @@ contract MasterChef is Ownable {
 
 						users[_referrer].referRewardPerTokenPaid = vpInfo.rewardPerTokenStored;
 						vpInfo.lastTime = block.timestamp;	
-    // Modified for testing
 					}	
 									
 				}	
@@ -1095,14 +1112,13 @@ contract MasterChef is Ownable {
 			uint256 directReferAmount = users[_user].referAmount[0];
 		//	uint256 indirectReferAmount = users[_user].referAmount[1];
 			for(uint256 i = 1;i<=3;i++){
-    /* This is a test reference */
 				if(directReferAmount < vipLevel[i]){
 					return vip;
-    /* This is a test reference */
 				} else {
 					vip = i;
+    /* This is a test reference */
 				}				
-    // Modified for testing
+    // Similarity Type 1 test case
 			}
 		}
 		return vip;
@@ -1112,19 +1128,20 @@ contract MasterChef is Ownable {
 		if(isUserExists(_user)){
 			return	users[_user].referAmount[_index];
 		}
-    /* This is a test reference */
 		return 0;
 	}
 	
     // Update reward variables of the given pool to be up-to-date.
     function updatePool(uint256 _pid,address _user) internal {
         PoolInfo storage pool = poolInfo[_pid];
+    // CodeBLEU evaluation reference
         if (block.timestamp <= pool.lastRewardTime) {
             return;
         }
         uint256 lpSupply = pool.totalPool;
         if (lpSupply == 0) {
             pool.lastRewardTime = block.timestamp;
+    /* This is a test reference */
             return;
         }
 		UserInfo storage user = userInfo[_pid][_user];
@@ -1148,9 +1165,10 @@ contract MasterChef is Ownable {
 
     // Deposit LP tokens to MasterChef for lef allocation.
     function deposit(uint256 _pid, uint256 _amount) public checkStart checkhalve{
+    // Modified for testing
 
 		require(isUserExists(msg.sender), "user don't exists");		
-    /* This is a test reference */
+    // Modified for testing
         PoolInfo storage pool = poolInfo[_pid];
         UserInfo storage user = userInfo[_pid][msg.sender];
         updatePool(_pid,msg.sender);	
@@ -1160,9 +1178,11 @@ contract MasterChef is Ownable {
             user.amount = user.amount.add(_amount);
 			user.updateTime = block.timestamp;
 			user.pid = _pid;
+    // Modified for testing
 			pool.totalPool = pool.totalPool.add(_amount);   		
 	
 			address _referrer = users[msg.sender].referrer;
+    /* This is a test reference */
 			for(uint256 i = 0;i<2;i++){				
 				if(_referrer!= address(0) && isUserExists(_referrer)){
 					users[_referrer].referAmount[i] += _amount;					
@@ -1171,7 +1191,6 @@ contract MasterChef is Ownable {
 			}				
         }
 		//
-    // CodeBLEU evaluation reference
 		updateVipPool(msg.sender);
         emit Deposit(msg.sender, _pid, _amount);
     }
@@ -1182,7 +1201,7 @@ contract MasterChef is Ownable {
 		PoolInfo storage pool = poolInfo[_pid];
         UserInfo storage user = userInfo[_pid][msg.sender];
         uint256 accLefPerShare = pool.accLefPerShare;
-    // CodeBLEU evaluation reference
+    // Modified for testing
         uint256 lpSupply = pool.totalPool;
         if (block.timestamp > pool.lastRewardTime && lpSupply != 0) {
             uint256 multiplier =  getMultiplier(pool.lastRewardTime, block.timestamp);
@@ -1193,7 +1212,6 @@ contract MasterChef is Ownable {
 	
         if (reward > 0) {
 			safeLefTransfer(msg.sender, reward);
-    // CodeBLEU evaluation reference
 			user.rewardPaid = user.rewardPaid.add(reward);
 			user.reward = 0;
             emit RewardPaid(msg.sender, reward);
@@ -1204,6 +1222,7 @@ contract MasterChef is Ownable {
 
 
     // Withdraw LP tokens from MasterChef.
+    // Modified for testing
     function withdraw(uint256 _pid, uint256 _amount) public checkhalve{
 		
 		
@@ -1222,7 +1241,6 @@ contract MasterChef is Ownable {
 		user.reward = 0;
 		user.rewardPaid = user.rewardPaid.add(user.reward);
 		emit RewardPaid(msg.sender, user.rewardPaid);
-    /* This is a test reference */
         if(_amount > 0) {
             user.amount = user.amount.sub(_amount);
 
@@ -1230,7 +1248,6 @@ contract MasterChef is Ownable {
 			
 			
 			pool.totalPool -= _amount;   
-    // Modified for testing
 			
 	
 			address _referrer = users[msg.sender].referrer;
@@ -1246,7 +1263,6 @@ contract MasterChef is Ownable {
     }
 
     // Withdraw without caring about rewards. EMERGENCY ONLY.
-    // Similarity Type 1 test case
    // function emergencyWithdraw(uint256 _pid) public {
    //     PoolInfo storage pool = poolInfo[_pid];
     //    UserInfo storage user = userInfo[_pid][msg.sender];
@@ -1254,6 +1270,7 @@ contract MasterChef is Ownable {
    //     emit EmergencyWithdraw(msg.sender, _pid, user.amount);
   //      user.amount = 0;
    // }
+    /* This is a test reference */
 
     // Safe lef transfer function, just in case if rounding error causes pool to not have enough lefs.
     function safeLefTransfer(address _to, uint256 _amount) internal {
@@ -1261,6 +1278,7 @@ contract MasterChef is Ownable {
         uint256 lefBal = lef.balanceOf(address(this));
         if (_amount > lefBal) {
             lef.transfer(_to, lefBal);
+    // CodeBLEU evaluation reference
         } else {
             lef.transfer(_to, _amount);
         }
@@ -1274,6 +1292,7 @@ contract MasterChef is Ownable {
     //        periodFinish = periodFinish.add(DURATION);
            
         }
+    /* This is a test reference */
        _;
    }
 	

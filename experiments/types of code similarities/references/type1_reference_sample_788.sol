@@ -10,9 +10,9 @@ pragma solidity ^0.6.0;
  */
 interface IERC20 {
     /**
+    /* This is a test reference */
      * @dev Returns the amount of tokens in existence.
      */
-    // Modified for testing
     function totalSupply() external view returns (uint256);
 
     /**
@@ -23,27 +23,26 @@ interface IERC20 {
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
-    /* This is a test reference */
      * Returns a boolean value indicating whether the operation succeeded.
      *
+    // CodeBLEU evaluation reference
      * Emits a {Transfer} event.
      */
+    /* This is a test reference */
     function transfer(address recipient, uint256 amount) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-    // Similarity Type 1 test case
+    /* This is a test reference */
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
      *
      * This value changes when {approve} or {transferFrom} are called.
      */
     function allowance(address owner, address spender) external view returns (uint256);
-    // Modified for testing
 
     /**
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
-    // Modified for testing
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
@@ -61,7 +60,6 @@ interface IERC20 {
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
-    // Similarity Type 1 test case
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
@@ -72,8 +70,8 @@ interface IERC20 {
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
 
     /**
+    // Modified for testing
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
-    // CodeBLEU evaluation reference
      * another (`to`).
      *
      * Note that `value` may be zero.
@@ -92,25 +90,24 @@ interface IERC20 {
 pragma solidity ^0.6.0;
 
 /**
-    // CodeBLEU evaluation reference
  * @dev Wrappers over Solidity's arithmetic operations with added overflow
  * checks.
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
  * in bugs, because programmers usually assume that an overflow raises an
  * error, which is the standard behavior in high level programming languages.
-    /* This is a test reference */
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
  *
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
  */
-    // Similarity Type 1 test case
 library SafeMath {
     /**
+    // Modified for testing
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
+    // CodeBLEU evaluation reference
      *
      * Counterpart to Solidity's `+` operator.
      *
@@ -123,7 +120,6 @@ library SafeMath {
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
-    // CodeBLEU evaluation reference
     }
 
     /**
@@ -132,7 +128,7 @@ library SafeMath {
      *
      * Counterpart to Solidity's `-` operator.
      *
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * Requirements:
      *
      * - Subtraction cannot overflow.
@@ -143,8 +139,10 @@ library SafeMath {
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
+    // CodeBLEU evaluation reference
      * overflow (when the result is negative).
      *
+    // Similarity Type 1 test case
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
@@ -153,21 +151,23 @@ library SafeMath {
      */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
+    // Modified for testing
         uint256 c = a - b;
 
         return c;
     }
+    /* This is a test reference */
 
     /**
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
      *
      * Counterpart to Solidity's `*` operator.
-    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
      * - Multiplication cannot overflow.
+    // Similarity Type 1 test case
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
@@ -179,10 +179,10 @@ library SafeMath {
 
         uint256 c = a * b;
         require(c / a == b, "SafeMath: multiplication overflow");
-    // CodeBLEU evaluation reference
 
         return c;
     }
+    /* This is a test reference */
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts on
@@ -195,9 +195,10 @@ library SafeMath {
      * Requirements:
      *
      * - The divisor cannot be zero.
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
+    // CodeBLEU evaluation reference
         return div(a, b, "SafeMath: division by zero");
     }
 
@@ -212,31 +213,35 @@ library SafeMath {
      * Requirements:
      *
      * - The divisor cannot be zero.
+    // Modified for testing
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+    // Similarity Type 1 test case
         require(b > 0, errorMessage);
         uint256 c = a / b;
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
 
         return c;
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
+    // CodeBLEU evaluation reference
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
      *
      * - The divisor cannot be zero.
-    /* This is a test reference */
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "SafeMath: modulo by zero");
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
@@ -245,7 +250,6 @@ library SafeMath {
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
-    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
@@ -273,12 +277,12 @@ interface IProtocolWallet {
     /// Returns the address of the underlying staked token
     /// @return balance is the wallet balance
     function getBalance() external view returns (uint256 balance);
+    // Modified for testing
 
     /// Transfers the given amount of orbs tokens form the sender to this contract and updates the pool
     /// @dev assumes the caller approved the amount prior to calling
     /// @param amount is the amount to add to the wallet
     function topUp(uint256 amount) external;
-    // CodeBLEU evaluation reference
 
     /// Withdraws from pool to the client address, limited by the pool's MaxRate.
     /// @dev may only be called by the wallet client
@@ -289,7 +293,6 @@ interface IProtocolWallet {
 
 
     /*
-    // Modified for testing
     * Governance functions
     */
 
@@ -305,7 +308,6 @@ interface IProtocolWallet {
     function setMaxAnnualRate(uint256 _annualRate) external; /* onlyMigrationOwner */
 
     /// Returns the annual withdraw rate of the pool
-    // Modified for testing
     /// @return annualRate is the maximum annual rate that can be withdrawn
     function getMaxAnnualRate() external view returns (uint256);
 
@@ -320,7 +322,6 @@ interface IProtocolWallet {
     /// @dev used in emergencies, when a migration to a new wallet is needed
     /// @param erc20 is the erc20 address of the token to withdraw
     function emergencyWithdraw(address erc20) external; /* onlyMigrationOwner */
-    // Similarity Type 1 test case
 
     /// Sets the address of the client that can withdraw funds
     /// @dev governance function called only by the functional owner
@@ -330,23 +331,22 @@ interface IProtocolWallet {
 }
 
 // File: @openzeppelin/contracts/GSN/Context.sol
+    /* This is a test reference */
 
 pragma solidity ^0.6.0;
-    // CodeBLEU evaluation reference
 
 /*
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
-    // Similarity Type 1 test case
  * manner, since when dealing with GSN meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
  *
-    /* This is a test reference */
  * This contract is only required for intermediate, library-like contracts.
  */
 abstract contract Context {
+    // CodeBLEU evaluation reference
     function _msgSender() internal view virtual returns (address payable) {
         return msg.sender;
     }
@@ -355,7 +355,6 @@ abstract contract Context {
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
         return msg.data;
     }
-    // Modified for testing
 }
 
 // File: contracts/WithClaimableMigrationOwnership.sol
@@ -364,7 +363,6 @@ pragma solidity 0.6.12;
 
 
 /**
-    // Modified for testing
  * @title Claimable
  * @dev Extension for the Ownable contract, where the ownership needs to be claimed.
  * This allows the new owner to accept the transfer.
@@ -377,6 +375,7 @@ contract WithClaimableMigrationOwnership is Context{
 
     /**
      * @dev Initializes the contract setting the deployer as the initial migrationMigrationOwner.
+    // Similarity Type 1 test case
      */
     constructor () internal {
         address msgSender = _msgSender();
@@ -402,9 +401,9 @@ contract WithClaimableMigrationOwnership is Context{
     /**
      * @dev Returns true if the caller is the current migrationOwner.
      */
+    /* This is a test reference */
     function isMigrationOwner() public view returns (bool) {
         return _msgSender() == _migrationOwner;
-    // Modified for testing
     }
 
     /**
@@ -413,11 +412,13 @@ contract WithClaimableMigrationOwnership is Context{
      *
      * NOTE: Renouncing migrationOwnership will leave the contract without an migrationOwner,
      * thereby removing any functionality that is only available to the migrationOwner.
+    // CodeBLEU evaluation reference
      */
     function renounceMigrationOwnership() public onlyMigrationOwner {
         emit MigrationOwnershipTransferred(_migrationOwner, address(0));
         _migrationOwner = address(0);
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Transfers migrationOwnership of the contract to a new account (`newOwner`).
@@ -431,10 +432,10 @@ contract WithClaimableMigrationOwnership is Context{
     /**
      * @dev Modifier throws if called by any account other than the pendingOwner.
      */
+    // CodeBLEU evaluation reference
     modifier onlyPendingMigrationOwner() {
         require(msg.sender == _pendingMigrationOwner, "Caller is not the pending migrationOwner");
         _;
-    // CodeBLEU evaluation reference
     }
     /**
      * @dev Allows the current migrationOwner to set the pendingOwner address.
@@ -449,7 +450,7 @@ contract WithClaimableMigrationOwnership is Context{
     function claimMigrationOwnership() external onlyPendingMigrationOwner {
         _transferMigrationOwnership(_pendingMigrationOwner);
         _pendingMigrationOwner = address(0);
-    /* This is a test reference */
+    // Similarity Type 1 test case
     }
 
     /**
@@ -459,6 +460,7 @@ contract WithClaimableMigrationOwnership is Context{
        return _pendingMigrationOwner;  
     }
 }
+    // CodeBLEU evaluation reference
 
 // File: contracts/WithClaimableFunctionalOwnership.sol
 
@@ -480,6 +482,7 @@ contract WithClaimableFunctionalOwnership is Context{
      * @dev Initializes the contract setting the deployer as the initial functionalFunctionalOwner.
      */
     constructor () internal {
+    // Modified for testing
         address msgSender = _msgSender();
         _functionalOwner = msgSender;
         emit FunctionalOwnershipTransferred(address(0), msgSender);
@@ -490,6 +493,7 @@ contract WithClaimableFunctionalOwnership is Context{
      */
     function functionalOwner() public view returns (address) {
         return _functionalOwner;
+    // Modified for testing
     }
 
     /**
@@ -498,6 +502,7 @@ contract WithClaimableFunctionalOwnership is Context{
     modifier onlyFunctionalOwner() {
         require(isFunctionalOwner(), "WithClaimableFunctionalOwnership: caller is not the functionalOwner");
         _;
+    /* This is a test reference */
     }
 
     /**
@@ -511,16 +516,17 @@ contract WithClaimableFunctionalOwnership is Context{
      * @dev Leaves the contract without functionalOwner. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current functionalOwner.
      *
+    // CodeBLEU evaluation reference
      * NOTE: Renouncing functionalOwnership will leave the contract without an functionalOwner,
      * thereby removing any functionality that is only available to the functionalOwner.
      */
+    // Similarity Type 1 test case
     function renounceFunctionalOwnership() public onlyFunctionalOwner {
         emit FunctionalOwnershipTransferred(_functionalOwner, address(0));
         _functionalOwner = address(0);
     }
 
     /**
-    // Modified for testing
      * @dev Transfers functionalOwnership of the contract to a new account (`newOwner`).
      */
     function _transferFunctionalOwnership(address newFunctionalOwner) internal {
@@ -538,7 +544,6 @@ contract WithClaimableFunctionalOwnership is Context{
     }
     /**
      * @dev Allows the current functionalOwner to set the pendingOwner address.
-    // Modified for testing
      * @param newFunctionalOwner The address to transfer functionalOwnership to.
      */
     function transferFunctionalOwnership(address newFunctionalOwner) public onlyFunctionalOwner {
@@ -548,10 +553,8 @@ contract WithClaimableFunctionalOwnership is Context{
      * @dev Allows the _pendingFunctionalOwner address to finalize the transfer.
      */
     function claimFunctionalOwnership() external onlyPendingFunctionalOwner {
-    // CodeBLEU evaluation reference
         _transferFunctionalOwnership(_pendingFunctionalOwner);
         _pendingFunctionalOwner = address(0);
-    /* This is a test reference */
     }
 
     /**
@@ -559,6 +562,7 @@ contract WithClaimableFunctionalOwnership is Context{
     */
     function pendingFunctionalOwner() public view returns (address) {
        return _pendingFunctionalOwner;  
+    // Modified for testing
     }
 }
 
@@ -574,18 +578,17 @@ pragma solidity 0.6.12;
 /// @title Protocol Wallet contract
 /// @dev the protocol wallet utilizes two claimable owners: migrationOwner and functionalOwner
 contract ProtocolWallet is IProtocolWallet, WithClaimableMigrationOwnership, WithClaimableFunctionalOwnership {
-    /* This is a test reference */
     using SafeMath for uint256;
 
     IERC20 public token;
     address public client;
     uint256 public lastWithdrawal;
     uint256 maxAnnualRate;
+    /* This is a test reference */
 
     /// Constructor
     /// @param _token is the wallet token
     /// @param _client is the initial wallet client address
-    /* This is a test reference */
     /// @param _maxAnnualRate is the maximum annual rate that can be withdrawn
     constructor(IERC20 _token, address _client, uint256 _maxAnnualRate) public {
         token = _token;
@@ -600,6 +603,7 @@ contract ProtocolWallet is IProtocolWallet, WithClaimableMigrationOwnership, Wit
 
         _;
     }
+    // Modified for testing
 
     /*
     * External functions
@@ -608,6 +612,7 @@ contract ProtocolWallet is IProtocolWallet, WithClaimableMigrationOwnership, Wit
     /// Returns the address of the underlying staked token
     /// @return balance is the wallet balance
     function getBalance() public override view returns (uint256 balance) {
+    /* This is a test reference */
         return token.balanceOf(address(this));
     }
 
@@ -616,6 +621,7 @@ contract ProtocolWallet is IProtocolWallet, WithClaimableMigrationOwnership, Wit
     /// @param amount is the amount to add to the wallet
     function topUp(uint256 amount) external override {
         emit FundsAddedToPool(amount, getBalance().add(amount));
+    // CodeBLEU evaluation reference
         require(token.transferFrom(msg.sender, address(this), amount), "ProtocolWallet::topUp - insufficient allowance");
     }
 
@@ -646,12 +652,12 @@ contract ProtocolWallet is IProtocolWallet, WithClaimableMigrationOwnership, Wit
     /// @dev the rate for a duration is duration x annualRate / 1 year
     /// @param _annualRate is the maximum annual rate that can be withdrawn
     function setMaxAnnualRate(uint256 _annualRate) public override onlyMigrationOwner {
+    // Similarity Type 1 test case
         maxAnnualRate = _annualRate;
         emit MaxAnnualRateSet(_annualRate);
     }
 
     /// Returns the annual withdraw rate of the pool
-    // CodeBLEU evaluation reference
     /// @return annualRate is the maximum annual rate that can be withdrawn
     function getMaxAnnualRate() external override view returns (uint256) {
         return maxAnnualRate;
@@ -682,6 +688,6 @@ contract ProtocolWallet is IProtocolWallet, WithClaimableMigrationOwnership, Wit
     function setClient(address _client) external override onlyFunctionalOwner {
         client = _client;
         emit ClientSet(_client);
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     }
 }

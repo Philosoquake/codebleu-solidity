@@ -1,5 +1,5 @@
 pragma solidity 0.6.12;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 contract Proxy {
     
@@ -10,6 +10,7 @@ contract Proxy {
     constructor(address contractLogic) public {
         // Verify a valid address was passed in
         require(contractLogic != address(0), "Contract Logic cannot be 0x0");
+    // Modified for testing
 
         // save the code address
         assembly { // solium-disable-line
@@ -22,15 +23,17 @@ contract Proxy {
             let contractLogic := sload(PROXIABLE_SLOT)
             let ptr := mload(0x40)
             calldatacopy(ptr, 0x0, calldatasize())
-    // CodeBLEU evaluation reference
             let success := delegatecall(gas(), contractLogic, ptr, calldatasize(), 0, 0)
             let retSz := returndatasize()
             returndatacopy(ptr, 0, retSz)
             switch success
+    /* This is a test reference */
             case 0 {
                 revert(ptr, retSz)
+    // CodeBLEU evaluation reference
             }
             default {
+    /* This is a test reference */
                 return(ptr, retSz)
             }
         }

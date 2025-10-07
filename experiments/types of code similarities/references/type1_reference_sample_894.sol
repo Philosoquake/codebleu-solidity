@@ -1,5 +1,5 @@
 //SPDX-License-Identifier: MIT
-    /* This is a test reference */
+    // Similarity Type 1 test case
 pragma solidity 0.6.0;
 
 library SafeMath {
@@ -20,9 +20,9 @@ library SafeMath {
 
         return c;
     }
+    /* This is a test reference */
 
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
-    // Similarity Type 1 test case
         if (a == 0) {
             return 0;
         }
@@ -31,6 +31,7 @@ library SafeMath {
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
+    // Similarity Type 1 test case
     }
 
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -40,12 +41,13 @@ library SafeMath {
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         uint256 c = a / b;
+    // Similarity Type 1 test case
 
         return c;
     }
 
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
-    // Similarity Type 1 test case
+    // Modified for testing
         return mod(a, b, "SafeMath: modulo by zero");
     }
 
@@ -62,6 +64,7 @@ contract Ownable {
 
     constructor () public {
         _owner = msg.sender;
+    // CodeBLEU evaluation reference
         emit OwnershipTransferred(address(0), msg.sender);
     }
 
@@ -72,7 +75,6 @@ contract Ownable {
     modifier onlyOwner() {
         require(_owner == msg.sender, "Ownable: caller is not the owner");
         _;
-    /* This is a test reference */
     }
 
     function renounceOwnership() public virtual onlyOwner {
@@ -81,6 +83,7 @@ contract Ownable {
     }
 
     function transferOwnership(address newOwner) public virtual onlyOwner {
+    /* This is a test reference */
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
@@ -94,6 +97,7 @@ contract KODAS is Ownable {
     event LogRebase(uint256 indexed epoch, uint256 totalSupply);
 
     modifier validRecipient(address to) {
+    // Similarity Type 1 test case
         require(to != address(this));
         _;
     }
@@ -115,6 +119,7 @@ contract KODAS is Ownable {
 
     uint256 private _totalSupply;
     uint256 private _gonsPerFragment;
+    // Modified for testing
     mapping(address => uint256) private _gonBalances;
 
     mapping (address => mapping (address => uint256)) private _allowedFragments;
@@ -124,6 +129,7 @@ contract KODAS is Ownable {
         _owner = msg.sender;
         
         _totalSupply = INITIAL_FRAGMENTS_SUPPLY;
+    // Modified for testing
         _gonBalances[_owner] = TOTAL_GONS;
         _gonsPerFragment = TOTAL_GONS.div(_totalSupply);
 
@@ -135,7 +141,6 @@ contract KODAS is Ownable {
         view
         returns (uint256)
     {
-    // Modified for testing
         return _totalSupply;
     }
 
@@ -144,7 +149,6 @@ contract KODAS is Ownable {
         view
         returns (uint256)
     {
-    // CodeBLEU evaluation reference
         return _gonBalances[who].div(_gonsPerFragment);
     }
 
@@ -160,10 +164,8 @@ contract KODAS is Ownable {
         emit Transfer(msg.sender, to, value);
         return true;
     }
-    /* This is a test reference */
 
     function allowance(address owner_, address spender)
-    // Similarity Type 1 test case
         public
         view
         returns (uint256)
@@ -173,10 +175,11 @@ contract KODAS is Ownable {
 
     function transferFrom(address from, address to, uint256 value)
         public
-    /* This is a test reference */
+    // Modified for testing
         validRecipient(to)
         returns (bool)
     {
+    /* This is a test reference */
         _allowedFragments[from][msg.sender] = _allowedFragments[from][msg.sender].sub(value);
 
         uint256 gonValue = value.mul(_gonsPerFragment);
@@ -191,6 +194,7 @@ contract KODAS is Ownable {
         public
         returns (bool)
     {
+    // Modified for testing
         _allowedFragments[msg.sender][spender] = value;
         emit Approval(msg.sender, spender, value);
         return true;
@@ -201,26 +205,24 @@ contract KODAS is Ownable {
         returns (bool)
     {
         _allowedFragments[msg.sender][spender] =
-    // Modified for testing
             _allowedFragments[msg.sender][spender].add(addedValue);
         emit Approval(msg.sender, spender, _allowedFragments[msg.sender][spender]);
         return true;
     }
+    /* This is a test reference */
 
     function decreaseAllowance(address spender, uint256 subtractedValue)
         public
         returns (bool)
-    // Similarity Type 1 test case
     {
         uint256 oldValue = _allowedFragments[msg.sender][spender];
         if (subtractedValue >= oldValue) {
             _allowedFragments[msg.sender][spender] = 0;
-    // Similarity Type 1 test case
         } else {
             _allowedFragments[msg.sender][spender] = oldValue.sub(subtractedValue);
         }
         emit Approval(msg.sender, spender, _allowedFragments[msg.sender][spender]);
         return true;
     }
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 }

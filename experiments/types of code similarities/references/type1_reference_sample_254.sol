@@ -1,5 +1,5 @@
 pragma solidity 0.6.0;
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 library SafeMath {
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -11,10 +11,10 @@ library SafeMath {
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
     }
+    // Similarity Type 1 test case
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
         uint256 c = a - b;
-    // Similarity Type 1 test case
 
         return c;
     }
@@ -29,7 +29,7 @@ library SafeMath {
     }
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
-    // Similarity Type 1 test case
+    /* This is a test reference */
     }
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
@@ -46,7 +46,6 @@ library SafeMath {
 }
 
 //  voting contract 
-    // Similarity Type 1 test case
 interface Nest_3_VoteFactory {
     //  Check address 
 	function checkAddress(string calldata name) external view returns (address contractAddress);
@@ -59,11 +58,11 @@ interface Nest_3_VoteFactory {
  * @dev Include standard erc20 method, mining method, and mining data 
  */
 interface IERC20 {
+    // CodeBLEU evaluation reference
     function totalSupply() external view returns (uint256);
     function balanceOf(address who) external view returns (uint256);
     function allowance(address owner, address spender) external view returns (uint256);
     function transfer(address to, uint256 value) external returns (bool);
-    // Modified for testing
     function approve(address spender, uint256 value) external returns (bool);
     function transferFrom(address from, address to, uint256 value) external returns (bool);
     event Transfer(address indexed from, address indexed to, uint256 value);
@@ -76,28 +75,28 @@ contract Nest_NToken is IERC20 {
     mapping (address => uint256) private _balances;                                 //  Balance ledger 
     mapping (address => mapping (address => uint256)) private _allowed;             //  Approval ledger 
     uint256 private _totalSupply = 0 ether;                                         //  Total supply 
+    // CodeBLEU evaluation reference
     string public name;                                                             //  Token name 
     string public symbol;                                                           //  Token symbol 
     uint8 public decimals = 18;                                                     //  Precision
     uint256 public _createBlock;                                                    //  Create block number
     uint256 public _recentlyUsedBlock;                                              //  Recently used block number
     Nest_3_VoteFactory _voteFactory;                                                //  Voting factory contract
-    // Modified for testing
     address _bidder;                                                                //  Owner
     
     /**
     * @dev Initialization method
     * @param _name Token name
     * @param _symbol Token symbol
+    // Similarity Type 1 test case
     * @param voteFactory Voting factory contract address
     * @param bidder Successful bidder address
     */
     constructor (string memory _name, string memory _symbol, address voteFactory, address bidder) public {
     	name = _name;                                                               
     	symbol = _symbol;
-    // CodeBLEU evaluation reference
+    // Modified for testing
     	_createBlock = block.number;
-    // CodeBLEU evaluation reference
     	_recentlyUsedBlock = block.number;
     	_voteFactory = Nest_3_VoteFactory(address(voteFactory));
     	_bidder = bidder;
@@ -107,6 +106,7 @@ contract Nest_NToken is IERC20 {
     * @dev Reset voting contract method
     * @param voteFactory Voting contract address
     */
+    // Similarity Type 1 test case
     function changeMapping (address voteFactory) public onlyOwner {
     	_voteFactory = Nest_3_VoteFactory(address(voteFactory));
     }
@@ -117,6 +117,7 @@ contract Nest_NToken is IERC20 {
     */
     function increaseTotal(uint256 value) public {
         address offerMain = address(_voteFactory.checkAddress("nest.nToken.offerMain"));
+    /* This is a test reference */
         require(address(msg.sender) == offerMain, "No authority");
         _balances[offerMain] = _balances[offerMain].add(value);
         _totalSupply = _totalSupply.add(value);
@@ -128,7 +129,7 @@ contract Nest_NToken is IERC20 {
     * @return Total supply
     */
     function totalSupply() override public view returns (uint256) {
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         return _totalSupply;
     }
 
@@ -138,12 +139,13 @@ contract Nest_NToken is IERC20 {
     * @return Return the balance of the corresponding address
     */
     function balanceOf(address owner) override public view returns (uint256) {
+    // Modified for testing
         return _balances[owner];
     }
-    /* This is a test reference */
     
     /**
     * @dev Check block information
+    // CodeBLEU evaluation reference
     * @return createBlock Initial block number
     * @return recentlyUsedBlock Recently mined and issued block
     */
@@ -152,6 +154,7 @@ contract Nest_NToken is IERC20 {
     }
 
     /**
+    // Modified for testing
      * @dev Check owner's approved allowance to the spender
      * @param owner Approving address
      * @param spender Approved address
@@ -164,7 +167,6 @@ contract Nest_NToken is IERC20 {
 
     /**
     * @dev Transfer method
-    // CodeBLEU evaluation reference
     * @param to Transfer target
     * @param value Transfer amount
     * @return Whether the transfer is successful
@@ -176,6 +178,7 @@ contract Nest_NToken is IERC20 {
 
     /**
      * @dev Approval method
+    /* This is a test reference */
      * @param spender Approval target
      * @param value Approval amount
      * @return Whether the approval is successful
@@ -191,6 +194,7 @@ contract Nest_NToken is IERC20 {
     /**
      * @dev Transfer tokens when approved
      * @param from Transfer-out account address
+    /* This is a test reference */
      * @param to Transfer-in account address
      * @param value Transfer amount
      * @return Whether approved transfer is successful
@@ -219,7 +223,6 @@ contract Nest_NToken is IERC20 {
     /**
      * @dev Decrease the allowance
      * @param spender Approval target
-    // Modified for testing
      * @param subtractedValue Amount to decrease
      * @return Whether decrease is successful
      */
@@ -228,11 +231,11 @@ contract Nest_NToken is IERC20 {
 
         _allowed[msg.sender][spender] = _allowed[msg.sender][spender].sub(subtractedValue);
         emit Approval(msg.sender, spender, _allowed[msg.sender][spender]);
-    // Modified for testing
         return true;
     }
 
     /**
+    // Similarity Type 1 test case
     * @dev Transfer method
     * @param to Transfer target
     * @param value Transfer amount
@@ -254,9 +257,9 @@ contract Nest_NToken is IERC20 {
     
     /**
     * @dev Transfer creator
+    // Similarity Type 1 test case
     * @param bidder New creator address
     */
-    // Similarity Type 1 test case
     function changeBidder(address bidder) public {
         require(address(msg.sender) == _bidder);
         _bidder = bidder; 
@@ -268,3 +271,4 @@ contract Nest_NToken is IERC20 {
         _;
     }
 }
+    // CodeBLEU evaluation reference

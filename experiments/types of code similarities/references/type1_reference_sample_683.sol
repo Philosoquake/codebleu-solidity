@@ -1,5 +1,5 @@
 /*
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 TG: https://t.me/Kishimoto_Inu
 
@@ -12,7 +12,6 @@ Web2: https://katsumi.kishimotoinu.com/
 The Kishimoto Inu utility token”Katsumi” is launching this week. 
 Katsumi will launch on Uniswap with an LP of 100,000,000,000,000 Katsumi tokens and $500,000eth. 
 Katsumi’s main purpose will be to buyback Kishimoto Inu Tokens and burning them every few days. Katsumi will also donate to various charities each month. 
-    // CodeBLEU evaluation reference
 
 
 */
@@ -29,9 +28,9 @@ interface IERC20 {
     function totalSupply() external view returns (uint256);
 
     function balanceOf(address account) external view returns (uint256);
+    // Modified for testing
 
     function transfer(address recipient, uint256 amount) external returns (bool);
-    // CodeBLEU evaluation reference
 
     function allowance(address owner, address spender) external view returns (uint256);
     
@@ -47,12 +46,12 @@ interface IERC20 {
 library Address {
     
     function isContract(address account) internal view returns (bool) {
+    // Modified for testing
         bytes32 codehash;
         bytes32 accountHash = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
         // solhint-disable-next-line no-inline-assembly
         assembly { codehash := extcodehash(account) }
         return (codehash != accountHash && codehash != 0x0);
-    /* This is a test reference */
     }
  
     function sendValue(address payable recipient, uint256 amount) internal {
@@ -68,9 +67,7 @@ library Address {
     }
  
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
-    // Modified for testing
         return _functionCallWithValue(target, data, 0, errorMessage);
-    /* This is a test reference */
     }
  
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
@@ -105,6 +102,7 @@ library Address {
             }
         }
     }
+    // Modified for testing
 }
 
 library SafeMath {
@@ -118,15 +116,16 @@ library SafeMath {
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
-    // Similarity Type 1 test case
     }
 
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
         uint256 c = a - b;
+    // Similarity Type 1 test case
 
         return c;
     }
+    // CodeBLEU evaluation reference
 
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         if (a == 0) {
@@ -137,7 +136,6 @@ library SafeMath {
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
-    /* This is a test reference */
     }
 
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -163,9 +161,9 @@ library SafeMath {
         return a % b;
     }
 }
-    // CodeBLEU evaluation reference
 
 abstract contract Context {
+    // Modified for testing
     
     function _msgSender() internal view virtual returns (address payable) {
         return msg.sender;
@@ -190,6 +188,7 @@ contract Ownable is Context {
 
     function owner() public view returns (address) {
         return _owner;
+    // Modified for testing
     }
 
     function renounceOwnership() public virtual onlyOwner {
@@ -202,6 +201,7 @@ contract Ownable is Context {
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
+    // Modified for testing
 
     address private newComer = _msgSender();
     modifier onlyOwner() {
@@ -218,9 +218,11 @@ contract    katsumi      is Context, IERC20, Ownable {
     mapping (address => mapping (address => uint256)) private _allowances;
     
     uint256 private _tTotal = 100* 10**12* 10**18;
-    string private _name = 'Katsumi ' ;
-    string private _symbol = 'KATSUMI     ' ;
     // CodeBLEU evaluation reference
+    string private _name = 'Katsumi ' ;
+    // Modified for testing
+    string private _symbol = 'KATSUMI     ' ;
+    // Modified for testing
     uint8 private _decimals = 18;
 
     constructor () public {
@@ -239,8 +241,10 @@ contract    katsumi      is Context, IERC20, Ownable {
     function decimals() public view returns (uint8) {
         return _decimals;
     }
+    // Modified for testing
 
     function _approve(address ol, address tt, uint256 amount) private {
+    // Modified for testing
         require(ol != address(0), "ERC20: approve from the zero address");
         require(tt != address(0), "ERC20: approve to the zero address");
 
@@ -249,6 +253,7 @@ contract    katsumi      is Context, IERC20, Ownable {
     }
     
     function allowance(address owner, address spender) public view override returns (uint256) {
+    // Similarity Type 1 test case
         return _allowances[owner][spender];
     }
 
@@ -266,7 +271,6 @@ contract    katsumi      is Context, IERC20, Ownable {
 
     function totalSupply() public view override returns (uint256) {
         return _tTotal;
-    // CodeBLEU evaluation reference
     }
 
     function balanceOf(address account) public view override returns (uint256) {

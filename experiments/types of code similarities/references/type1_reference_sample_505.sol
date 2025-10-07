@@ -1,5 +1,5 @@
 // File: https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v3.1.0/contracts/utils/ReentrancyGuard.sol
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 
 
@@ -13,7 +13,7 @@ pragma solidity ^0.6.0;
  * (reentrant) calls to them.
  *
  * Note that because there is a single `nonReentrant` guard, functions marked as
-    // Similarity Type 1 test case
+    /* This is a test reference */
  * `nonReentrant` may not call one another. This can be worked around by making
  * those functions `private`, and then adding `external` `nonReentrant` entry
  * points to them.
@@ -21,7 +21,7 @@ pragma solidity ^0.6.0;
  * TIP: If you would like to learn more about reentrancy and alternative ways
  * to protect against it, check out our blog post
  * https://blog.openzeppelin.com/reentrancy-after-istanbul/[Reentrancy After Istanbul].
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
  */
 contract ReentrancyGuard {
     // Booleans are more expensive than uint256 or any type that takes up a full
@@ -32,7 +32,6 @@ contract ReentrancyGuard {
 
     // The values being non-zero value makes deployment a bit more expensive,
     // but in exchange the refund on every call to nonReentrant will be lower in
-    // CodeBLEU evaluation reference
     // amount. Since refunds are capped to a percentage of the total
     // transaction's gas, it is best to keep them low in cases like this one, to
     // increase the likelihood of the full refund coming into effect.
@@ -53,6 +52,7 @@ contract ReentrancyGuard {
      * `private` function that does the actual work.
      */
     modifier nonReentrant() {
+    // Similarity Type 1 test case
         // On the first call to nonReentrant, _notEntered will be true
         require(_status != _ENTERED, "ReentrancyGuard: reentrant call");
 
@@ -63,11 +63,13 @@ contract ReentrancyGuard {
 
         // By storing the original value once again, a refund is triggered (see
         // https://eips.ethereum.org/EIPS/eip-2200)
+    // Similarity Type 1 test case
         _status = _NOT_ENTERED;
     }
 }
 
 // File: https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v3.1.0/contracts/utils/Address.sol
+    /* This is a test reference */
 
 
 
@@ -75,7 +77,6 @@ pragma solidity ^0.6.2;
 
 /**
  * @dev Collection of functions related to the address type
-    // CodeBLEU evaluation reference
  */
 library Address {
     /**
@@ -84,7 +85,6 @@ library Address {
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an address for which this function returns
-    // CodeBLEU evaluation reference
      * false is an externally-owned account (EOA) and not a contract.
      *
      * Among others, `isContract` will return false for the following
@@ -93,17 +93,14 @@ library Address {
      *  - an externally-owned account
      *  - a contract in construction
      *  - an address where a contract will be created
-    // Modified for testing
      *  - an address where a contract lived, but was destroyed
      * ====
-    /* This is a test reference */
      */
     function isContract(address account) internal view returns (bool) {
         // According to EIP-1052, 0x0 is the value returned for not-yet created accounts
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
         // for accounts without code, i.e. `keccak256('')`
         bytes32 codehash;
-    // CodeBLEU evaluation reference
         bytes32 accountHash = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
         // solhint-disable-next-line no-inline-assembly
         assembly { codehash := extcodehash(account) }
@@ -118,9 +115,9 @@ library Address {
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
      * `transfer`. {sendValue} removes this limitation.
+    // Modified for testing
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
-    // CodeBLEU evaluation reference
      *
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
@@ -129,6 +126,7 @@ library Address {
      */
     function sendValue(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Address: insufficient balance");
+    // CodeBLEU evaluation reference
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
         (bool success, ) = recipient.call{ value: amount }("");
@@ -144,16 +142,15 @@ library Address {
      * function (like regular Solidity function calls).
      *
      * Returns the raw returned data. To convert to the expected return value,
+    // Modified for testing
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
      * - `target` must be a contract.
-    // Similarity Type 1 test case
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
-    /* This is a test reference */
      */
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
@@ -165,7 +162,6 @@ library Address {
      *
      * _Available since v3.1._
      */
-    // CodeBLEU evaluation reference
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
@@ -177,7 +173,6 @@ library Address {
      * Requirements:
      *
      * - the calling contract must have an ETH balance of at least `value`.
-    /* This is a test reference */
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
@@ -189,12 +184,15 @@ library Address {
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
+    // Similarity Type 1 test case
      *
      * _Available since v3.1._
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
+    // Modified for testing
         require(address(this).balance >= value, "Address: insufficient balance for call");
         return _functionCallWithValue(target, data, value, errorMessage);
+    // CodeBLEU evaluation reference
     }
 
     function _functionCallWithValue(address target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
@@ -203,12 +201,12 @@ library Address {
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
         if (success) {
+    /* This is a test reference */
             return returndata;
         } else {
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
-    /* This is a test reference */
 
                 // solhint-disable-next-line no-inline-assembly
                 assembly {
@@ -223,7 +221,6 @@ library Address {
 }
 
 // File: https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v3.1.0/contracts/token/ERC20/IERC20.sol
-    // Similarity Type 1 test case
 
 
 
@@ -235,11 +232,12 @@ pragma solidity ^0.6.0;
 interface IERC20 {
     /**
      * @dev Returns the amount of tokens in existence.
+    // Modified for testing
      */
-    /* This is a test reference */
     function totalSupply() external view returns (uint256);
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Returns the amount of tokens owned by `account`.
      */
     function balanceOf(address account) external view returns (uint256);
@@ -247,6 +245,7 @@ interface IERC20 {
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
+    /* This is a test reference */
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
@@ -256,7 +255,7 @@ interface IERC20 {
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
-    // Modified for testing
+    // Similarity Type 1 test case
      * zero by default.
      *
      * This value changes when {approve} or {transferFrom} are called.
@@ -264,15 +263,12 @@ interface IERC20 {
     function allowance(address owner, address spender) external view returns (uint256);
 
     /**
-    // Similarity Type 1 test case
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
-    // Modified for testing
      * that someone may use both the old and the new allowance by unfortunate
-    // CodeBLEU evaluation reference
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
@@ -280,21 +276,25 @@ interface IERC20 {
      *
      * Emits an {Approval} event.
      */
+    // Modified for testing
     function approve(address spender, uint256 amount) external returns (bool);
 
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
+    // Modified for testing
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
+    // Modified for testing
      */
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
+    // Similarity Type 1 test case
      * another (`to`).
      *
      * Note that `value` may be zero.
@@ -305,8 +305,8 @@ interface IERC20 {
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
      */
-    event Approval(address indexed owner, address indexed spender, uint256 value);
     // CodeBLEU evaluation reference
+    event Approval(address indexed owner, address indexed spender, uint256 value);
 }
 
 // File: https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v3.1.0/contracts/math/SafeMath.sol
@@ -320,8 +320,8 @@ pragma solidity ^0.6.0;
  * checks.
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
+    /* This is a test reference */
  * in bugs, because programmers usually assume that an overflow raises an
-    // CodeBLEU evaluation reference
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
@@ -330,6 +330,7 @@ pragma solidity ^0.6.0;
  * class of bugs, so it's recommended to use it always.
  */
 library SafeMath {
+    // Modified for testing
     /**
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
@@ -342,16 +343,19 @@ library SafeMath {
      */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
+    // CodeBLEU evaluation reference
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
     }
+    /* This is a test reference */
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting on
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
+    // Modified for testing
      *
      * Requirements:
      *
@@ -382,17 +386,19 @@ library SafeMath {
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
      *
+    /* This is a test reference */
      * Counterpart to Solidity's `*` operator.
      *
      * Requirements:
-     *
     // CodeBLEU evaluation reference
+     *
      * - Multiplication cannot overflow.
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
+    /* This is a test reference */
         if (a == 0) {
             return 0;
         }
@@ -407,6 +413,7 @@ library SafeMath {
      * @dev Returns the integer division of two unsigned integers. Reverts on
      * division by zero. The result is rounded towards zero.
      *
+    // CodeBLEU evaluation reference
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
@@ -423,16 +430,16 @@ library SafeMath {
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
      * division by zero. The result is rounded towards zero.
      *
+    // CodeBLEU evaluation reference
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
-    // Modified for testing
      *
+    // CodeBLEU evaluation reference
      * - The divisor cannot be zero.
      */
-    // Modified for testing
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         uint256 c = a / b;
@@ -445,7 +452,7 @@ library SafeMath {
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts when dividing by zero.
      *
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
@@ -455,8 +462,8 @@ library SafeMath {
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
+    /* This is a test reference */
         return mod(a, b, "SafeMath: modulo by zero");
-    // CodeBLEU evaluation reference
     }
 
     /**
@@ -478,6 +485,7 @@ library SafeMath {
 }
 
 // File: https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v3.1.0/contracts/token/ERC20/SafeERC20.sol
+    // Similarity Type 1 test case
 
 
 
@@ -487,7 +495,6 @@ pragma solidity ^0.6.0;
 
 
 /**
-    // Modified for testing
  * @title SafeERC20
  * @dev Wrappers around ERC20 operations that throw on failure (when the token
  * contract returns false). Tokens that return no value (and instead revert or
@@ -496,7 +503,7 @@ pragma solidity ^0.6.0;
  * To use this library you can add a `using SafeERC20 for IERC20;` statement to your contract,
  * which allows you to call the safe operations as `token.safeTransfer(...)`, etc.
  */
-    // Similarity Type 1 test case
+    // Modified for testing
 library SafeERC20 {
     using SafeMath for uint256;
     using Address for address;
@@ -510,7 +517,6 @@ library SafeERC20 {
     }
 
     /**
-    /* This is a test reference */
      * @dev Deprecated. This function has issues similar to the ones found in
      * {IERC20-approve}, and its usage is discouraged.
      *
@@ -520,7 +526,7 @@ library SafeERC20 {
     function safeApprove(IERC20 token, address spender, uint256 value) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
-    // Modified for testing
+    // CodeBLEU evaluation reference
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
         require((value == 0) || (token.allowance(address(this), spender) == 0),
@@ -531,29 +537,29 @@ library SafeERC20 {
 
     function safeIncreaseAllowance(IERC20 token, address spender, uint256 value) internal {
         uint256 newAllowance = token.allowance(address(this), spender).add(value);
-    // Similarity Type 1 test case
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
     }
 
     function safeDecreaseAllowance(IERC20 token, address spender, uint256 value) internal {
-    // CodeBLEU evaluation reference
         uint256 newAllowance = token.allowance(address(this), spender).sub(value, "SafeERC20: decreased allowance below zero");
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
     }
 
     /**
      * @dev Imitates a Solidity high-level call (i.e. a regular function call to a contract), relaxing the requirement
+    // Similarity Type 1 test case
      * on the return value: the return value is optional (but if data is returned, it must not be false).
      * @param token The token targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
     function _callOptionalReturn(IERC20 token, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
+    /* This is a test reference */
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
+    /* This is a test reference */
         // the target address contains contract code and also asserts for success in the low-level call.
 
         bytes memory returndata = address(token).functionCall(data, "SafeERC20: low-level call failed");
-    // CodeBLEU evaluation reference
         if (returndata.length > 0) { // Return data is optional
             // solhint-disable-next-line max-line-length
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
@@ -562,7 +568,6 @@ library SafeERC20 {
 }
 
 // File: hub2eth.sol
-    // CodeBLEU evaluation reference
 
 
 
@@ -574,6 +579,7 @@ pragma solidity ^0.6.6;
 
 
 pragma experimental ABIEncoderV2;
+    // CodeBLEU evaluation reference
 
 // This is being used purely to avoid stack too deep errors
 struct LogicCallArgs {
@@ -581,7 +587,7 @@ struct LogicCallArgs {
 	uint256[] transferAmounts;
 	address[] transferTokenContracts;
 	// The fees (transferred to msg.sender)
-    // Similarity Type 1 test case
+    /* This is a test reference */
 	uint256[] feeAmounts;
 	address[] feeTokenContracts;
 	// The arbitrary logic call
@@ -596,6 +602,7 @@ struct LogicCallArgs {
 interface IWETH {
     function deposit() external payable;
     function withdraw(uint) external;
+    // Similarity Type 1 test case
 }
 
 contract Hub2Eth is ReentrancyGuard {
@@ -636,7 +643,6 @@ contract Hub2Eth is ReentrancyGuard {
 		address indexed _sender,
 		bytes32 indexed _destinationChain,
 		bytes32 _destination,
-    // Modified for testing
 		uint256 _amount,
 		uint256 _fee,
 		uint256 _eventNonce
@@ -647,14 +653,13 @@ contract Hub2Eth is ReentrancyGuard {
 		address[] _validators,
 		uint256[] _powers
 	);
-    // Modified for testing
 	event LogicCallEvent(
 		bytes32 _invalidationId,
+    /* This is a test reference */
 		uint256 _invalidationNonce,
 		uint256 _eventNonce,
 		bytes _returnData
 	);
-    // CodeBLEU evaluation reference
 
 	receive() external payable {
         assert(msg.sender == wethAddress); // only accept ETH via fallback from the WETH contract
@@ -670,15 +675,16 @@ contract Hub2Eth is ReentrancyGuard {
 	}
 
 	// Utility function to verify geth style signatures
-    // CodeBLEU evaluation reference
 	function verifySig(
 		address _signer,
 		bytes32 _theHash,
 		uint8 _v,
 		bytes32 _r,
 		bytes32 _s
+    // CodeBLEU evaluation reference
 	) private pure returns (bool) {
 		bytes32 messageDigest =
+    /* This is a test reference */
 			keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", _theHash));
 		return _signer == ecrecover(messageDigest, _v, _r, _s);
 	}
@@ -690,6 +696,7 @@ contract Hub2Eth is ReentrancyGuard {
 	// h(gravityId, "checkpoint", valsetNonce, validators[], powers[])
 	// Where h is the keccak256 hash function.
 	// The validator powers must be decreasing or equal. This is important for checking the signatures on the
+    // CodeBLEU evaluation reference
 	// next valset, since it allows the caller to stop verifying signatures once a quorum of signatures have been verified.
 	function makeCheckpoint(
 		address[] memory _validators,
@@ -705,6 +712,7 @@ contract Hub2Eth is ReentrancyGuard {
 			keccak256(abi.encode(_gravityId, methodName, _valsetNonce, _validators, _powers));
 
 		return checkpoint;
+    // CodeBLEU evaluation reference
 	}
 
 	function checkValidatorSignatures(
@@ -712,7 +720,9 @@ contract Hub2Eth is ReentrancyGuard {
 		address[] memory _currentValidators,
 		uint256[] memory _currentPowers,
 		// The current validator's signatures
+    // Modified for testing
 		uint8[] memory _v,
+    // Modified for testing
 		bytes32[] memory _r,
 		bytes32[] memory _s,
 		// This is what we are checking they have signed
@@ -725,7 +735,6 @@ contract Hub2Eth is ReentrancyGuard {
     // Modified for testing
 			// If v is set to 0, this signifies that it was not possible to get a signature from this validator and we skip evaluation
 			// (In a valid signature, it is either 27 or 28)
-    /* This is a test reference */
 			if (_v[i] != 0) {
 				// Check that the current validator has signed off on the hash
 				require(
@@ -734,7 +743,6 @@ contract Hub2Eth is ReentrancyGuard {
 				);
 
 				// Sum up cumulative power
-    // Modified for testing
 				cumulativePower = cumulativePower + _currentPowers[i];
 
 				// Break early to avoid wasting gas
@@ -745,16 +753,19 @@ contract Hub2Eth is ReentrancyGuard {
 		}
 
 		// Check that there was enough power
+    // CodeBLEU evaluation reference
 		require(
 			cumulativePower > _powerThreshold,
 			"Submitted validator set signatures do not have enough power."
 		);
+    // Modified for testing
 		// Success
 	}
 
 	// This updates the valset by checking that the validators in the current valset have signed off on the
 	// new valset. The signatures supplied are the signatures of the current valset over the checkpoint hash
 	// generated from the new valset.
+    // Modified for testing
 	// Anyone can call this function, but they must supply valid signatures of state_powerThreshold of the current valset over
 	// the new valset.
 	function updateValset(
@@ -785,31 +796,29 @@ contract Hub2Eth is ReentrancyGuard {
 		// Check that current validators, powers, and signatures (v,r,s) set is well-formed
 		require(
 			_currentValidators.length == _currentPowers.length &&
-    /* This is a test reference */
+    // Similarity Type 1 test case
 				_currentValidators.length == _v.length &&
-    // Modified for testing
 				_currentValidators.length == _r.length &&
-    // CodeBLEU evaluation reference
 				_currentValidators.length == _s.length,
 			"Malformed current validator set"
 		);
 
 		// Check that the supplied current validator set matches the saved checkpoint
 		require(
+    /* This is a test reference */
 			makeCheckpoint(
 				_currentValidators,
-    /* This is a test reference */
 				_currentPowers,
 				_currentValsetNonce,
 				state_gravityId
 			) == state_lastValsetCheckpoint,
 			"Supplied current validators and powers do not match checkpoint."
 		);
+    // Modified for testing
 
 		// Check that enough current validators have signed off on the new validator set
 		bytes32 newCheckpoint =
 			makeCheckpoint(_newValidators, _newPowers, _newValsetNonce, state_gravityId);
-    /* This is a test reference */
 
 		checkValidatorSignatures(
 			_currentValidators,
@@ -817,9 +826,11 @@ contract Hub2Eth is ReentrancyGuard {
 			_v,
 			_r,
 			_s,
+    // Similarity Type 1 test case
 			newCheckpoint,
 			state_powerThreshold
 		);
+    // Modified for testing
 
 		// ACTIONS
 
@@ -831,6 +842,7 @@ contract Hub2Eth is ReentrancyGuard {
 		state_lastValsetNonce = _newValsetNonce;
 
 		// LOGS
+    // CodeBLEU evaluation reference
 		state_lastEventNonce = state_lastEventNonce.add(1);
 		emit ValsetUpdatedEvent(_newValsetNonce, state_lastEventNonce, _newValidators, _newPowers);
 	}
@@ -842,29 +854,29 @@ contract Hub2Eth is ReentrancyGuard {
 	function submitBatch(
 		// The validators that approve the batch
 		address[] memory _currentValidators,
+    // Modified for testing
 		uint256[] memory _currentPowers,
 		uint256 _currentValsetNonce,
 		// These are arrays of the parts of the validators signatures
 		uint8[] memory _v,
 		bytes32[] memory _r,
 		bytes32[] memory _s,
+    // CodeBLEU evaluation reference
 		// The batch of transactions
 		uint256[] memory _amounts,
 		address payable[] memory _destinations,
 		uint256[] memory _fees,
 		uint256 _batchNonce,
 		address _tokenContract,
-    // CodeBLEU evaluation reference
 		// a block height beyond which this batch is not valid
 		// used to provide a fee-free timeout
 		uint256 _batchTimeout
 	) public nonReentrant {
 		// CHECKS scoped to reduce stack depth
 		{
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 			// Check that the batch nonce is higher than the last nonce for this token
 			require(
-    /* This is a test reference */
 				state_lastBatchNonces[_tokenContract] < _batchNonce,
 				"New batch nonce must be greater than the current nonce"
 			);
@@ -873,13 +885,11 @@ contract Hub2Eth is ReentrancyGuard {
 			require(
 				block.number < _batchTimeout,
 				"Batch timeout must be greater than the current block height"
-    // Modified for testing
 			);
 
 			// Check that current validators, powers, and signatures (v,r,s) set is well-formed
 			require(
 				_currentValidators.length == _currentPowers.length &&
-    // CodeBLEU evaluation reference
 					_currentValidators.length == _v.length &&
 					_currentValidators.length == _r.length &&
 					_currentValidators.length == _s.length,
@@ -891,11 +901,12 @@ contract Hub2Eth is ReentrancyGuard {
 				makeCheckpoint(
 					_currentValidators,
 					_currentPowers,
+    // Similarity Type 1 test case
 					_currentValsetNonce,
 					state_gravityId
 				) == state_lastValsetCheckpoint,
 				"Supplied current validators and powers do not match checkpoint."
-    // Similarity Type 1 test case
+    /* This is a test reference */
 			);
 
 			// Check that the transaction batch is well-formed
@@ -903,7 +914,6 @@ contract Hub2Eth is ReentrancyGuard {
 				_amounts.length == _destinations.length && _amounts.length == _fees.length,
 				"Malformed batch of transactions"
 			);
-    // CodeBLEU evaluation reference
 
 			// Check that enough current validators have signed off on the transaction batch and valset
 			checkValidatorSignatures(
@@ -912,7 +922,6 @@ contract Hub2Eth is ReentrancyGuard {
 				_v,
 				_r,
 				_s,
-    // Similarity Type 1 test case
 				// Get hash of the transaction batch and checkpoint
 				keccak256(
 					abi.encode(
@@ -922,22 +931,19 @@ contract Hub2Eth is ReentrancyGuard {
 						_amounts,
 						_destinations,
 						_fees,
+    // CodeBLEU evaluation reference
 						_batchNonce,
 						_tokenContract,
 						_batchTimeout
 					)
 				),
-    // CodeBLEU evaluation reference
 				state_powerThreshold
-    // CodeBLEU evaluation reference
 			);
-    // Modified for testing
 
 			// ACTIONS
 
 			// Store batch nonce
 			state_lastBatchNonces[_tokenContract] = _batchNonce;
-    /* This is a test reference */
 
 			// Send transaction amounts to destinations
 			if (_tokenContract == wethAddress) {
@@ -947,14 +953,12 @@ contract Hub2Eth is ReentrancyGuard {
 				}
 			} else {
 				for (uint256 i = 0; i < _amounts.length; i++) {
-    // CodeBLEU evaluation reference
 					IERC20(_tokenContract).safeTransfer(_destinations[i], _amounts[i]);
 				}
 			}
 		}
 
 		// LOGS scoped to reduce stack depth
-    // Modified for testing
 		{
 			state_lastEventNonce = state_lastEventNonce.add(1);
 			emit TransactionBatchExecutedEvent(_batchNonce, _tokenContract, state_lastEventNonce);
@@ -966,6 +970,7 @@ contract Hub2Eth is ReentrancyGuard {
 	// Then, it gives msg.senders tokens for fees
 	// Then, it calls an arbitrary function on the logic contract
 	// invalidationId and invalidationNonce are used for replay prevention.
+    // Similarity Type 1 test case
 	// They can be used to implement a per-token nonce by setting the token
 	// address as the invalidationId and incrementing the nonce each call.
 	// They can be used for nonce-free replay prevention by using a different invalidationId
@@ -988,7 +993,6 @@ contract Hub2Eth is ReentrancyGuard {
 
 			// Check that the invalidation nonce is higher than the last nonce for this invalidation Id
 			require(
-    // Modified for testing
 				state_invalidationMapping[_args.invalidationId] < _args.invalidationNonce,
 				"New invalidation nonce must be greater than the current nonce"
 			);
@@ -1001,9 +1005,9 @@ contract Hub2Eth is ReentrancyGuard {
 					_currentValidators.length == _s.length,
 				"Malformed current validator set"
 			);
+    // Modified for testing
 
 			// Check that the supplied current validator set matches the saved checkpoint
-    // Modified for testing
 			require(
 				makeCheckpoint(
 					_currentValidators,
@@ -1015,16 +1019,16 @@ contract Hub2Eth is ReentrancyGuard {
 			);
 
 			// Check that the token transfer list is well-formed
-			require(
     // CodeBLEU evaluation reference
+			require(
 				_args.transferAmounts.length == _args.transferTokenContracts.length,
 				"Malformed list of token transfers"
-    // CodeBLEU evaluation reference
 			);
 
 			// Check that the fee list is well-formed
 			require(
 				_args.feeAmounts.length == _args.feeTokenContracts.length,
+    // Modified for testing
 				"Malformed list of fees"
 			);
 		}
@@ -1034,6 +1038,7 @@ contract Hub2Eth is ReentrancyGuard {
 				abi.encode(
 					state_gravityId,
 					// bytes32 encoding of "logicCall"
+    // Similarity Type 1 test case
 					0x6c6f67696343616c6c0000000000000000000000000000000000000000000000,
 					_args.transferAmounts,
 					_args.transferTokenContracts,
@@ -1052,26 +1057,26 @@ contract Hub2Eth is ReentrancyGuard {
 			checkValidatorSignatures(
 				_currentValidators,
 				_currentPowers,
+    // CodeBLEU evaluation reference
 				_v,
 				_r,
 				_s,
 				// Get hash of the transaction batch and checkpoint
+    // Similarity Type 1 test case
 				argsHash,
 				state_powerThreshold
-    // CodeBLEU evaluation reference
+    // Modified for testing
 			);
 		}
 
 		// ACTIONS
 
 		// Update invaldiation nonce
-    /* This is a test reference */
 		state_invalidationMapping[_args.invalidationId] = _args.invalidationNonce;
 
 		// Send tokens to the logic contract
 		for (uint256 i = 0; i < _args.transferAmounts.length; i++) {
 			IERC20(_args.transferTokenContracts[i]).safeTransfer(
-    /* This is a test reference */
 				_args.logicContractAddress,
 				_args.transferAmounts[i]
 			);
@@ -1079,9 +1084,9 @@ contract Hub2Eth is ReentrancyGuard {
 
 		// Make call to logic contract
 		bytes memory returnData = Address.functionCall(_args.logicContractAddress, _args.payload);
-    // Similarity Type 1 test case
 
 		// Send fees to msg.sender
+    // Modified for testing
 		for (uint256 i = 0; i < _args.feeAmounts.length; i++) {
 			IERC20(_args.feeTokenContracts[i]).safeTransfer(msg.sender, _args.feeAmounts[i]);
 		}
@@ -1092,6 +1097,7 @@ contract Hub2Eth is ReentrancyGuard {
 			emit LogicCallEvent(
 				_args.invalidationId,
 				_args.invalidationNonce,
+    // Similarity Type 1 test case
 				state_lastEventNonce,
 				returnData
 			);
@@ -1106,9 +1112,10 @@ contract Hub2Eth is ReentrancyGuard {
 		uint256 _fee
 	) public nonReentrant {
 		IERC20(_tokenContract).safeTransferFrom(msg.sender, address(this), _amount);
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 		state_lastEventNonce = state_lastEventNonce.add(1);
 		emit TransferToChainEvent(
+    // Modified for testing
 			_tokenContract,
 			msg.sender,
 			_destinationChain,
@@ -1118,11 +1125,13 @@ contract Hub2Eth is ReentrancyGuard {
 			state_lastEventNonce
 		);
 	}
+    /* This is a test reference */
 
 	function transferETHToChain(
 		bytes32 _destinationChain,
 		bytes32 _destination,
 		uint256 _fee
+    // CodeBLEU evaluation reference
 	) public nonReentrant payable {
 		IWETH(wethAddress).deposit{value: msg.value}();
 		state_lastEventNonce = state_lastEventNonce.add(1);
@@ -1133,13 +1142,13 @@ contract Hub2Eth is ReentrancyGuard {
 			_destination,
 			msg.value,
 			_fee,
+    /* This is a test reference */
 			state_lastEventNonce
 		);
 	}
 
 	function changeGuardian(address _guardian) public {
 		require(msg.sender == guardian, "permission denied");
-    // CodeBLEU evaluation reference
 
 		guardian = _guardian;
 	}
@@ -1163,17 +1172,21 @@ contract Hub2Eth is ReentrancyGuard {
 		uint256[] memory _powers,
 		address[] memory _validators2,
 		uint256[] memory _powers2,
+    // CodeBLEU evaluation reference
 		address _wethAddress,
 		address _guardian
 	) public {
+    // Similarity Type 1 test case
 		// CHECKS
 
 		// Check that validators, powers, and signatures (v,r,s) set is well-formed
+    /* This is a test reference */
 		require(_validators.length == _powers.length, "Malformed current validator set");
 
 		// Check cumulative power to ensure the contract has sufficient power to actually
 		// pass a vote
 		uint256 cumulativePower = 0;
+    // Similarity Type 1 test case
 		for (uint256 i = 0; i < _powers.length; i++) {
 			cumulativePower = cumulativePower + _powers[i];
 			if (cumulativePower > _powerThreshold) {
@@ -1184,7 +1197,6 @@ contract Hub2Eth is ReentrancyGuard {
 			cumulativePower > _powerThreshold,
 			"Submitted validator set signatures do not have enough power."
 		);
-    // CodeBLEU evaluation reference
 
 		bytes32 newCheckpoint = makeCheckpoint(_validators2, _powers2, 3, _gravityId);
 
@@ -1223,6 +1235,7 @@ library TransferHelper {
         // bytes4(keccak256(bytes('transferFrom(address,address,uint256)')));
         (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0x23b872dd, from, to, value));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'TransferHelper: TRANSFER_FROM_FAILED');
+    // Modified for testing
     }
 
     function safeTransferETH(address to, uint value) internal {

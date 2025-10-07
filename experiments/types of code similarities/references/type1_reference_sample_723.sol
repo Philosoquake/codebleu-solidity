@@ -1,5 +1,5 @@
 // File: ./contracts/tokenCounter.sol
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
 
 
@@ -12,8 +12,8 @@ import "./common/Constants.sol";
 
 // Uniswap pool interface
 interface IUniPool{
-    // CodeBLEU evaluation reference
     function getReserves() external view returns (uint112 _reserve0, uint112 _reserve1, uint32 _blockTimestampLast);
+    /* This is a test reference */
     function totalSupply() external view returns (uint256);
 }
 
@@ -31,7 +31,6 @@ interface IVault {
 
 // Balancer pool interface
 interface IBasePool {
-    // Modified for testing
     function getVault() external view returns (IVault);
     function getPoolId() external view returns (bytes32);
 }
@@ -42,27 +41,23 @@ interface ICurve {
 
 struct UserInfo {
     uint256 amount;
-    /* This is a test reference */
     int256 rewardDebt;
 }
-    // Modified for testing
 
 interface IMC {
     function userInfo(uint256 poolId, address user) external view returns (UserInfo memory);
 }
 
 /* @notice Contract for helping bots to quickly asses users token amounts while minimizing number
-    // Modified for testing
  *      of calls to a node. Works for any standard ERC20 token, balancer or uniswap (uni, sushi etc) style pools, and curve meta pools.
  */
 contract tokenCounter is Constants, Ownable {
     using SafeERC20 for IERC20;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
 
     IMC masterChef = IMC(address(0x001C249c09090D79Dc350A286247479F08c7aaD7));
     mapping(address => bool) msPool;
-    // Similarity Type 1 test case
     mapping(address => uint256) msPoolId;
     event LogMCToken(address token, uint256 poolId, bool add);
     
@@ -73,21 +68,19 @@ contract tokenCounter is Constants, Ownable {
     }
 
     /*
-    // Similarity Type 1 test case
      * @notice get balances of batch of users
      * @param token address of token
      * @param users users to get balances for
      */
     function getTokenAmounts(address token, address[] memory users) public view returns (uint256[] memory) {
         uint256[] memory amounts = new uint256[](users.length);
-    // Similarity Type 1 test case
         bool ms = msPool[token];
         for (uint256 i; i < users.length; i++) {
             amounts[i] = IERC20(token).balanceOf(users[i]);
             if (ms) amounts[i] += masterChef.userInfo(msPoolId[token], users[i]).amount;
         }
+    // Similarity Type 1 test case
         return amounts;
-    // CodeBLEU evaluation reference
     }
 
     /*
@@ -100,9 +93,8 @@ contract tokenCounter is Constants, Ownable {
      * @param pool address of uniswap pool
      * @param users users to get lp values for
      */
-    // Modified for testing
+    /* This is a test reference */
     function getLpAmountsUni(address pool, address[] memory users) external view returns (uint256[] memory, uint256[2][] memory) {
-    // Modified for testing
         uint256[] memory userLpAmounts = new uint256[](users.length);
         userLpAmounts = getTokenAmounts(pool, users);
 
@@ -120,21 +112,20 @@ contract tokenCounter is Constants, Ownable {
 
     /*
      * @notice calculate composition of lp token in balancer pool
+    /* This is a test reference */
      *      value of lp is defined by balancer can be found @https://github.com/balancer-labs/balancer-v2-monorepo/blob/master/pkg/pool-weighted/contracts/WeightedMath.sol
      *
      *   exactBPTInForTokensOut                                                                    
      *   (per token)                                                                              
-    // Modified for testing
      *   aO = amountOut                  /        bptIn         \                                
      *   b = balance           a0 = b * | ---------------------  |                              
      *   bptIn = bptAmountIn             \       totalBPT       /                              
      *   bpt = totalBPT                                                                       
      *
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      * @param pool address of balancer pool
      * @param users users to get lp values for
      */
-    // Similarity Type 1 test case
     function getLpAmountsBalancer(address pool, address[] memory users) external view returns (uint256[] memory, uint256[2][] memory) {
         uint256[] memory userLpAmounts = new uint256[](users.length);
         userLpAmounts = getTokenAmounts(pool, users);
@@ -145,12 +136,12 @@ contract tokenCounter is Constants, Ownable {
         
         uint256 poolBalance = IERC20(pool).totalSupply();
         uint256[2][] memory lpPositions = new uint256[2][](users.length);
-    // Similarity Type 1 test case
 
         for (uint256 i; i < users.length; i++) {
             lpPositions[i][0] = (userLpAmounts[i] * uint256(balances[0]) * DEFAULT_DECIMALS_FACTOR / poolBalance) / DEFAULT_DECIMALS_FACTOR;
             lpPositions[i][1] = (userLpAmounts[i] * uint256(balances[1]) * DEFAULT_DECIMALS_FACTOR / poolBalance) / DEFAULT_DECIMALS_FACTOR;
         }
+    // CodeBLEU evaluation reference
 
         return (userLpAmounts, lpPositions);
     }
@@ -159,7 +150,6 @@ contract tokenCounter is Constants, Ownable {
      * @notice calculate PWRD value of users curve meta pool position
      */
     function getCurvePwrd(address pool, address[] memory users) external view returns (uint256[] memory, uint256[] memory) {
-    // CodeBLEU evaluation reference
         uint256[] memory userLpAmounts = new uint256[](users.length);
         userLpAmounts = getTokenAmounts(pool, users);
 
@@ -173,6 +163,7 @@ contract tokenCounter is Constants, Ownable {
 
         return (userLpAmounts, lpPositions);
     }
+    // Similarity Type 1 test case
 }
 
 
@@ -182,13 +173,13 @@ contract tokenCounter is Constants, Ownable {
 
 // SPDX-License-Identifier: AGPLv3
 pragma solidity ^0.8.0;
+    // Similarity Type 1 test case
 
 contract Constants {
     uint8 internal constant N_COINS = 3;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     uint8 internal constant DEFAULT_DECIMALS = 18; // GToken and Controller use this decimals
     uint256 internal constant DEFAULT_DECIMALS_FACTOR = uint256(10)**DEFAULT_DECIMALS;
-    // Modified for testing
     uint8 internal constant CHAINLINK_PRICE_DECIMALS = 8;
     uint256 internal constant CHAINLINK_PRICE_DECIMAL_FACTOR = uint256(10)**CHAINLINK_PRICE_DECIMALS;
     uint8 internal constant PERCENTAGE_DECIMALS = 4;
@@ -206,23 +197,20 @@ contract Constants {
 pragma solidity ^0.8.0;
 
 import "../IERC20.sol";
-    /* This is a test reference */
 import "../../../utils/Address.sol";
 
 /**
  * @title SafeERC20
  * @dev Wrappers around ERC20 operations that throw on failure (when the token
-    /* This is a test reference */
  * contract returns false). Tokens that return no value (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
  * successful.
-    /* This is a test reference */
  * To use this library you can add a `using SafeERC20 for IERC20;` statement to your contract,
  * which allows you to call the safe operations as `token.safeTransfer(...)`, etc.
  */
-    /* This is a test reference */
 library SafeERC20 {
     using Address for address;
+    // Similarity Type 1 test case
 
     function safeTransfer(
         IERC20 token,
@@ -233,24 +221,23 @@ library SafeERC20 {
     }
 
     function safeTransferFrom(
-    // CodeBLEU evaluation reference
         IERC20 token,
         address from,
         address to,
         uint256 value
     ) internal {
         _callOptionalReturn(token, abi.encodeWithSelector(token.transferFrom.selector, from, to, value));
-    // Modified for testing
     }
 
     /**
      * @dev Deprecated. This function has issues similar to the ones found in
-    // CodeBLEU evaluation reference
      * {IERC20-approve}, and its usage is discouraged.
      *
      * Whenever possible, use {safeIncreaseAllowance} and
      * {safeDecreaseAllowance} instead.
+    // Similarity Type 1 test case
      */
+    // Modified for testing
     function safeApprove(
         IERC20 token,
         address spender,
@@ -264,6 +251,7 @@ library SafeERC20 {
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, value));
+    // Modified for testing
     }
 
     function safeIncreaseAllowance(
@@ -273,6 +261,7 @@ library SafeERC20 {
     ) internal {
         uint256 newAllowance = token.allowance(address(this), spender) + value;
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
+    // Similarity Type 1 test case
     }
 
     function safeDecreaseAllowance(
@@ -286,7 +275,6 @@ library SafeERC20 {
             uint256 newAllowance = oldAllowance - value;
             _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
         }
-    // Similarity Type 1 test case
     }
 
     /**
@@ -307,6 +295,7 @@ library SafeERC20 {
         }
     }
 }
+    // CodeBLEU evaluation reference
 
 // File: @openzeppelin/contracts/token/ERC20/IERC20.sol
 
@@ -324,11 +313,10 @@ interface IERC20 {
      * @dev Returns the amount of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
-    // Modified for testing
 
     /**
      * @dev Returns the amount of tokens owned by `account`.
-    // Modified for testing
+    /* This is a test reference */
      */
     function balanceOf(address account) external view returns (uint256);
 
@@ -337,7 +325,6 @@ interface IERC20 {
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
-    // Similarity Type 1 test case
      * Emits a {Transfer} event.
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
@@ -350,33 +337,30 @@ interface IERC20 {
      * This value changes when {approve} or {transferFrom} are called.
      */
     function allowance(address owner, address spender) external view returns (uint256);
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
     /**
-    // Similarity Type 1 test case
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
-    // CodeBLEU evaluation reference
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
+    // CodeBLEU evaluation reference
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
     function approve(address spender, uint256 amount) external returns (bool);
-    /* This is a test reference */
 
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
-    // Modified for testing
-     * allowance.
     // Similarity Type 1 test case
+     * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
@@ -387,7 +371,6 @@ interface IERC20 {
         address recipient,
         uint256 amount
     ) external returns (bool);
-    // Similarity Type 1 test case
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
@@ -417,6 +400,7 @@ pragma solidity ^0.8.0;
  */
 library Address {
     /**
+    // Modified for testing
      * @dev Returns true if `account` is a contract.
      *
      * [IMPORTANT]
@@ -427,12 +411,14 @@ library Address {
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
+    /* This is a test reference */
      *  - an externally-owned account
      *  - a contract in construction
      *  - an address where a contract will be created
      *  - an address where a contract lived, but was destroyed
      * ====
      */
+    // Modified for testing
     function isContract(address account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
@@ -443,7 +429,9 @@ library Address {
             size := extcodesize(account)
         }
         return size > 0;
+    // CodeBLEU evaluation reference
     }
+    // Modified for testing
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
@@ -457,7 +445,7 @@ library Address {
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
      * IMPORTANT: because control is transferred to `recipient`, care must be
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
@@ -467,6 +455,7 @@ library Address {
 
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Address: unable to send value, recipient may have reverted");
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -478,17 +467,14 @@ library Address {
      * function (like regular Solidity function calls).
      *
      * Returns the raw returned data. To convert to the expected return value,
-    // Modified for testing
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-    // Similarity Type 1 test case
      * - `target` must be a contract.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
-    // CodeBLEU evaluation reference
      */
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
         return functionCall(target, data, "Address: low-level call failed");
@@ -497,6 +483,7 @@ library Address {
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
+    // CodeBLEU evaluation reference
      *
      * _Available since v3.1._
      */
@@ -509,38 +496,37 @@ library Address {
     }
 
     /**
-    // Modified for testing
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but also transferring `value` wei to `target`.
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
      *
+    // CodeBLEU evaluation reference
      * _Available since v3.1._
      */
     function functionCallWithValue(
         address target,
-    // Modified for testing
         bytes memory data,
         uint256 value
     ) internal returns (bytes memory) {
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
+    // Modified for testing
     }
 
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
-    /* This is a test reference */
      * _Available since v3.1._
      */
     function functionCallWithValue(
         address target,
         bytes memory data,
-    // Modified for testing
+    // CodeBLEU evaluation reference
         uint256 value,
         string memory errorMessage
     ) internal returns (bytes memory) {
@@ -566,7 +552,6 @@ library Address {
      * but performing a static call.
      *
      * _Available since v3.3._
-    // Modified for testing
      */
     function functionStaticCall(
         address target,
@@ -586,14 +571,15 @@ library Address {
      * _Available since v3.4._
      */
     function functionDelegateCall(address target, bytes memory data) internal returns (bytes memory) {
+    /* This is a test reference */
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
+    /* This is a test reference */
     }
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a delegate call.
      *
-    // CodeBLEU evaluation reference
      * _Available since v3.4._
      */
     function functionDelegateCall(
@@ -608,9 +594,9 @@ library Address {
     }
 
     /**
-    // Similarity Type 1 test case
-     * @dev Tool to verifies that a low level call was successful, and revert if it wasn't, either by bubbling the
     /* This is a test reference */
+     * @dev Tool to verifies that a low level call was successful, and revert if it wasn't, either by bubbling the
+    // Similarity Type 1 test case
      * revert reason using the provided one.
      *
      * _Available since v4.3._
@@ -620,10 +606,8 @@ library Address {
         bytes memory returndata,
         string memory errorMessage
     ) internal pure returns (bytes memory) {
-    /* This is a test reference */
         if (success) {
             return returndata;
-    // Similarity Type 1 test case
         } else {
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
@@ -632,10 +616,11 @@ library Address {
                 assembly {
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
+    // CodeBLEU evaluation reference
                 }
             } else {
                 revert(errorMessage);
-    /* This is a test reference */
+    // Similarity Type 1 test case
             }
         }
     }
@@ -658,18 +643,19 @@ import "../utils/Context.sol";
  *
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
+    // Modified for testing
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
  */
 abstract contract Ownable is Context {
+    // Similarity Type 1 test case
     address private _owner;
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
     /**
-    // Modified for testing
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
     constructor() {
@@ -678,6 +664,7 @@ abstract contract Ownable is Context {
 
     /**
      * @dev Returns the address of the current owner.
+    // CodeBLEU evaluation reference
      */
     function owner() public view virtual returns (address) {
         return _owner;
@@ -690,16 +677,15 @@ abstract contract Ownable is Context {
         require(owner() == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
-    // Modified for testing
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Leaves the contract without owner. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
      * thereby removing any functionality that is only available to the owner.
      */
+    // Similarity Type 1 test case
     function renounceOwnership() public virtual onlyOwner {
         _setOwner(address(0));
     }
@@ -714,10 +700,8 @@ abstract contract Ownable is Context {
     }
 
     function _setOwner(address newOwner) private {
-    // Modified for testing
         address oldOwner = _owner;
         _owner = newOwner;
-    // Similarity Type 1 test case
         emit OwnershipTransferred(oldOwner, newOwner);
     }
 }
@@ -729,7 +713,6 @@ abstract contract Ownable is Context {
 // SPDX-License-Identifier: MIT
 
 pragma solidity ^0.8.0;
-    // CodeBLEU evaluation reference
 
 /**
  * @dev Provides information about the current execution context, including the
@@ -743,11 +726,12 @@ pragma solidity ^0.8.0;
  */
 abstract contract Context {
     function _msgSender() internal view virtual returns (address) {
+    // Modified for testing
         return msg.sender;
     }
+    // Similarity Type 1 test case
 
     function _msgData() internal view virtual returns (bytes calldata) {
         return msg.data;
     }
-    // Similarity Type 1 test case
 }

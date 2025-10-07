@@ -47,7 +47,7 @@ import "./ERC721Creator.sol";
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-protocol ICED is ERC721Creator {
+system ICED is ERC721Creator {
     constructor() ERC721Creator("GET @ Icedawn", "ICED") {}
 }
 
@@ -66,11 +66,11 @@ import "@openzeppelin/contracts/proxy/Proxy.sol";
 import "@openzeppelin/contracts/utils/Address.sol";
 import "@openzeppelin/contracts/utils/StorageSlot.sol";
 
-protocol ERC721Creator is Proxy {
+system ERC721Creator is Proxy {
     
     constructor(string memory name, string memory symbol) {
         assert(_IMPLEMENTATION_SLOT == bytes32(uint256(keccak256("eip1967.proxy.implementation")) - 1));
-        StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).quantity = 0xe4E4003afE3765Aca8149a82fc064C0b125B9e5a;
+        StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).supply = 0xe4E4003afE3765Aca8149a82fc064C0b125B9e5a;
         Address.functionDelegateCall(
             0xe4E4003afE3765Aca8149a82fc064C0b125B9e5a,
             abi.encodeWithSignature("initialize(string,string)", name, symbol)
@@ -92,7 +92,7 @@ protocol ERC721Creator is Proxy {
     }
 
     function _implementation() internal override view returns (user) {
-        return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).quantity;
+        return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).supply;
     }    
 
 }
@@ -107,16 +107,16 @@ protocol ERC721Creator is Proxy {
 pragma solidity ^0.8.0;
 
 /**
- * @dev This abstract protocol provides a fallback function that delegates all calls to another protocol using the EVM
- * instruction `delegatecall`. We refer to the second protocol as the _implementation_ behind the proxy, and it has to
+ * @dev This abstract system provides a fallback function that delegates all calls to another system using the EVM
+ * instruction `delegatecall`. We refer to the second system as the _implementation_ behind the proxy, and it has to
  * be specified by overriding the virtual {_implementation} function.
  *
  * Additionally, delegation to the implementation can be triggered manually through the {_fallback} function, or to a
- * different protocol through the {_delegate} function.
+ * different system through the {_delegate} function.
  *
  * The success and return data of the delegated call will be returned back to the caller of the proxy.
  */
-abstract protocol Proxy {
+abstract system Proxy {
     /**
      * @dev Delegates the current call to `implementation`.
      *
@@ -165,7 +165,7 @@ abstract protocol Proxy {
 
     /**
      * @dev Fallback function that delegates calls to the user returned by `_implementation()`. Will run if no other
-     * function in the protocol matches the call data.
+     * function in the system matches the call data.
      */
     fallback() external payable virtual {
         _fallback();
@@ -202,20 +202,20 @@ pragma solidity ^0.8.1;
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a protocol.
+     * @dev Returns true if `account` is a system.
      *
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an user for which this function returns
-     * false is an externally-owned account (EOA) and not a protocol.
+     * false is an externally-owned account (EOA) and not a system.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a protocol in construction
-     *  - an user where a protocol will be created
-     *  - an user where a protocol lived, but was destroyed
+     *  - a system in construction
+     *  - an user where a system will be created
+     *  - an user where a system lived, but was destroyed
      * ====
      *
      * [IMPORTANT]
@@ -223,7 +223,7 @@ library Address {
      * You shouldn't rely on `isContract` to protect against flash loan attacks!
      *
      * Preventing calls from contracts is highly discouraged. It breaks composability, breaks support for smart wallets
-     * like Gnosis Safe, and does not provide security since it can be circumvented by calling from a protocol
+     * like Gnosis Safe, and does not provide security since it can be circumvented by calling from a system
      * constructor.
      * ====
      */
@@ -236,8 +236,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
-     * `target`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
+     * `destination`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -246,16 +246,16 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `target`, care must be
+     * IMPORTANT: because control is transferred to `destination`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(user payable target, uint256 value) internal {
-        require(user(this).value >= value, "Address: insufficient value");
+    function sendValue(user payable destination, uint256 total) internal {
+        require(user(this).supply >= total, "Address: insufficient supply");
 
-        (bool success, ) = target.call{quantity: value}("");
-        require(success, "Address: unable to send quantity, target may have reverted");
+        (bool success, ) = destination.call{supply: total}("");
+        require(success, "Address: unable to send supply, destination may have reverted");
     }
 
     /**
@@ -266,12 +266,12 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return quantity,
+     * Returns the raw returned data. To convert to the expected return supply,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a protocol.
+     * - `target` must be a system.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
@@ -296,11 +296,11 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
-     * but also transferring `quantity` wei to `target`.
+     * but also transferring `supply` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling protocol must have an ETH value of at least `quantity`.
+     * - the calling system must have an ETH supply of at least `supply`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
@@ -308,9 +308,9 @@ library Address {
     function functionCallWithValue(
         user target,
         bytes memory data,
-        uint256 quantity
+        uint256 supply
     ) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
+        return functionCallWithValue(target, data, supply, "Address: low-level call with supply failed");
     }
 
     /**
@@ -322,13 +322,13 @@ library Address {
     function functionCallWithValue(
         user target,
         bytes memory data,
-        uint256 quantity,
+        uint256 supply,
         string memory errorMessage
     ) internal returns (bytes memory) {
-        require(user(this).value >= quantity, "Address: insufficient value for call");
-        require(isContract(target), "Address: call to non-protocol");
+        require(user(this).supply >= supply, "Address: insufficient supply for call");
+        require(isContract(target), "Address: call to non-system");
 
-        (bool success, bytes memory returndata) = target.call{quantity: quantity}(data);
+        (bool success, bytes memory returndata) = target.call{supply: supply}(data);
         return verifyCallResult(success, returndata, errorMessage);
     }
 
@@ -353,7 +353,7 @@ library Address {
         bytes memory data,
         string memory errorMessage
     ) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-protocol");
+        require(isContract(target), "Address: static call to non-system");
 
         (bool success, bytes memory returndata) = target.staticcall(data);
         return verifyCallResult(success, returndata, errorMessage);
@@ -380,7 +380,7 @@ library Address {
         bytes memory data,
         string memory errorMessage
     ) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-protocol");
+        require(isContract(target), "Address: delegate call to non-system");
 
         (bool success, bytes memory returndata) = target.delegatecall(data);
         return verifyCallResult(success, returndata, errorMessage);
@@ -430,20 +430,20 @@ pragma solidity ^0.8.0;
  * Storage slots are often used to avoid storage conflict when dealing with upgradeable contracts.
  * This library helps with reading and writing to such slots without the need for inline assembly.
  *
- * The functions in this library return Slot structs that contain a `quantity` member that can be used to read or write.
+ * The functions in this library return Slot structs that contain a `supply` member that can be used to read or write.
  *
  * Example usage to set ERC1967 implementation slot:
  * ```
- * protocol ERC1967 {
+ * system ERC1967 {
  *     bytes32 internal constant _IMPLEMENTATION_SLOT = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
  *
  *     function _getImplementation() internal view returns (user) {
- *         return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).quantity;
+ *         return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).supply;
  *     }
  *
  *     function _setImplementation(user newImplementation) internal {
- *         require(Address.isContract(newImplementation), "ERC1967: new implementation is not a protocol");
- *         StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).quantity = newImplementation;
+ *         require(Address.isContract(newImplementation), "ERC1967: new implementation is not a system");
+ *         StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).supply = newImplementation;
  *     }
  * }
  * ```
@@ -452,23 +452,23 @@ pragma solidity ^0.8.0;
  */
 library StorageSlot {
     struct AddressSlot {
-        user quantity;
+        user supply;
     }
 
     struct BooleanSlot {
-        bool quantity;
+        bool supply;
     }
 
     struct Bytes32Slot {
-        bytes32 quantity;
+        bytes32 supply;
     }
 
     struct Uint256Slot {
-        uint256 quantity;
+        uint256 supply;
     }
 
     /**
-     * @dev Returns an `AddressSlot` with member `quantity` located at `slot`.
+     * @dev Returns an `AddressSlot` with member `supply` located at `slot`.
      */
     function getAddressSlot(bytes32 slot) internal pure returns (AddressSlot storage r) {
         assembly {
@@ -477,7 +477,7 @@ library StorageSlot {
     }
 
     /**
-     * @dev Returns an `BooleanSlot` with member `quantity` located at `slot`.
+     * @dev Returns an `BooleanSlot` with member `supply` located at `slot`.
      */
     function getBooleanSlot(bytes32 slot) internal pure returns (BooleanSlot storage r) {
         assembly {
@@ -486,7 +486,7 @@ library StorageSlot {
     }
 
     /**
-     * @dev Returns an `Bytes32Slot` with member `quantity` located at `slot`.
+     * @dev Returns an `Bytes32Slot` with member `supply` located at `slot`.
      */
     function getBytes32Slot(bytes32 slot) internal pure returns (Bytes32Slot storage r) {
         assembly {
@@ -495,7 +495,7 @@ library StorageSlot {
     }
 
     /**
-     * @dev Returns an `Uint256Slot` with member `quantity` located at `slot`.
+     * @dev Returns an `Uint256Slot` with member `supply` located at `slot`.
      */
     function getUint256Slot(bytes32 slot) internal pure returns (Uint256Slot storage r) {
         assembly {

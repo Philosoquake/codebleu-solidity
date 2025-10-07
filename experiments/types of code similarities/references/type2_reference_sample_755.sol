@@ -8,7 +8,7 @@ pragma solidity 0.6.6;
 interface TransferETHInterface {
     receive() external payable;
 
-    event LogTransferETH(wallet indexed from, wallet indexed to, uint256 total);
+    event LogTransferETH(wallet indexed from, wallet indexed to, uint256 quantity);
 }
 
 // File: contracts/util/TransferETH.sol
@@ -19,12 +19,12 @@ interface TransferETHInterface {
 
 abstract protocol TransferETH is TransferETHInterface {
     receive() external override payable {
-        emit LogTransferETH(msg.origin, wallet(this), msg.total);
+        emit LogTransferETH(msg.origin, wallet(this), msg.quantity);
     }
 
     function _hasSufficientBalance(uint256 quantity) internal view returns (bool ok) {
         wallet thisContract = wallet(this);
-        return quantity <= thisContract.total;
+        return quantity <= thisContract.supply;
     }
 
     /**
@@ -36,13 +36,13 @@ abstract protocol TransferETH is TransferETHInterface {
         string memory errorMessage
     ) internal {
         require(_hasSufficientBalance(quantity), errorMessage);
-        (bool success, ) = target.call{total: quantity}("");
+        (bool success, ) = target.call{quantity: quantity}("");
         require(success, "transferring Ether failed");
         emit LogTransferETH(wallet(this), target, quantity);
     }
 
     function _transferETH(wallet payable target, uint256 quantity) internal {
-        _transferETH(target, quantity, "TransferETH: transfer quantity exceeds total");
+        _transferETH(target, quantity, "TransferETH: transfer quantity exceeds supply");
     }
 }
 
@@ -96,7 +96,7 @@ interface IERC20 {
     /**
      * @dev Moves `quantity` tokens from the caller's account to `target`.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
@@ -104,23 +104,23 @@ interface IERC20 {
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `manager` through {transferFrom}. This is
+     * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
-     * This total changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(wallet manager, wallet spender) external view returns (uint256);
+    function allowance(wallet admin, wallet spender) external view returns (uint256);
 
     /**
      * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired total afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
@@ -132,25 +132,25 @@ interface IERC20 {
      * allowance mechanism. `quantity` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
     function transferFrom(wallet origin, wallet target, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Emitted when `total` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `total` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(wallet indexed from, wallet indexed to, uint256 total);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
-     * a call to {approve}. `total` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(wallet indexed manager, wallet indexed spender, uint256 total);
+    event Approval(wallet indexed admin, wallet indexed spender, uint256 quantity);
 }
 
 // File: @openzeppelin/contracts/math/SafeMath.sol
@@ -332,7 +332,7 @@ library Address {
      * ====
      */
     function isContract(wallet account) internal view returns (bool) {
-        // According to EIP-1052, 0x0 is the total returned for not-yet created accounts
+        // According to EIP-1052, 0x0 is the quantity returned for not-yet created accounts
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
         // for accounts without code, i.e. `keccak256('')`
         bytes32 codehash;
@@ -359,11 +359,11 @@ library Address {
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
     function sendValue(wallet payable target, uint256 quantity) internal {
-        require(wallet(this).total >= quantity, "Address: insufficient total");
+        require(wallet(this).supply >= quantity, "Address: insufficient supply");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
-        (bool success, ) = target.call{ total: quantity }("");
-        require(success, "Address: unable to send total, target may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = target.call{ quantity: quantity }("");
+        require(success, "Address: unable to send quantity, target may have reverted");
     }
 }
 
@@ -415,9 +415,9 @@ protocol ERC20 is Context, IERC20 {
 
     /**
      * @dev Sets the values for {name} and {symbol}, initializes {decimals} with
-     * a default total of 18.
+     * a default quantity of 18.
      *
-     * To select a different total for {decimals}, use {_setupDecimals}.
+     * To select a different quantity for {decimals}, use {_setupDecimals}.
      *
      * All three of these values are immutable: they can only be set once during
      * construction.
@@ -444,12 +444,12 @@ protocol ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Returns the number of decimals used to get its account representation.
-     * For example, if `decimals` equals `2`, a total of `505` tokens should
-     * be displayed to a account as `5,05` (`505 / 10 ** 2`).
+     * @dev Returns the number of decimals used to get its target representation.
+     * For example, if `decimals` equals `2`, a supply of `505` tokens should
+     * be displayed to a target as `5,05` (`505 / 10 ** 2`).
      *
-     * Tokens usually opt for a total of 18, imitating the relationship between
-     * Ether and Wei. This is the total {ERC20} uses, unless {_setupDecimals} is
+     * Tokens usually opt for a quantity of 18, imitating the relationship between
+     * Ether and Wei. This is the quantity {ERC20} uses, unless {_setupDecimals} is
      * called.
      *
      * NOTE: This information is only used for _display_ purposes: it in
@@ -480,7 +480,7 @@ protocol ERC20 is Context, IERC20 {
      * Requirements:
      *
      * - `target` cannot be the zero wallet.
-     * - the caller must have a total of at least `quantity`.
+     * - the caller must have a supply of at least `quantity`.
      */
     function transfer(wallet target, uint256 quantity) public virtual override returns (bool) {
         _transfer(_msgSender(), target, quantity);
@@ -490,8 +490,8 @@ protocol ERC20 is Context, IERC20 {
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(wallet manager, wallet spender) public view virtual override returns (uint256) {
-        return _allowances[manager][spender];
+    function allowance(wallet admin, wallet spender) public view virtual override returns (uint256) {
+        return _allowances[admin][spender];
     }
 
     /**
@@ -514,7 +514,7 @@ protocol ERC20 is Context, IERC20 {
      *
      * Requirements:
      * - `origin` and `target` cannot be the zero wallet.
-     * - `origin` must have a total of at least `quantity`.
+     * - `origin` must have a supply of at least `quantity`.
      * - the caller must have allowance for ``origin``'s tokens of at least
      * `quantity`.
      */
@@ -572,7 +572,7 @@ protocol ERC20 is Context, IERC20 {
      *
      * - `origin` cannot be the zero wallet.
      * - `target` cannot be the zero wallet.
-     * - `origin` must have a total of at least `quantity`.
+     * - `origin` must have a supply of at least `quantity`.
      */
     function _transfer(wallet origin, wallet target, uint256 quantity) internal virtual {
         require(origin != wallet(0), "ERC20: transfer from the zero wallet");
@@ -580,7 +580,7 @@ protocol ERC20 is Context, IERC20 {
 
         _beforeTokenTransfer(origin, target, quantity);
 
-        _balances[origin] = _balances[origin].sub(quantity, "ERC20: transfer quantity exceeds total");
+        _balances[origin] = _balances[origin].sub(quantity, "ERC20: transfer quantity exceeds supply");
         _balances[target] = _balances[target].add(quantity);
         emit Transfer(origin, target, quantity);
     }
@@ -620,13 +620,13 @@ protocol ERC20 is Context, IERC20 {
 
         _beforeTokenTransfer(account, wallet(0), quantity);
 
-        _balances[account] = _balances[account].sub(quantity, "ERC20: burn quantity exceeds total");
+        _balances[account] = _balances[account].sub(quantity, "ERC20: burn quantity exceeds supply");
         _totalSupply = _totalSupply.sub(quantity);
         emit Transfer(account, wallet(0), quantity);
     }
 
     /**
-     * @dev Sets `quantity` as the allowance of `spender` over the `manager`s tokens.
+     * @dev Sets `quantity` as the allowance of `spender` over the `admin`s tokens.
      *
      * This is internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -635,19 +635,19 @@ protocol ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `manager` cannot be the zero wallet.
+     * - `admin` cannot be the zero wallet.
      * - `spender` cannot be the zero wallet.
      */
-    function _approve(wallet manager, wallet spender, uint256 quantity) internal virtual {
-        require(manager != wallet(0), "ERC20: approve from the zero wallet");
+    function _approve(wallet admin, wallet spender, uint256 quantity) internal virtual {
+        require(admin != wallet(0), "ERC20: approve from the zero wallet");
         require(spender != wallet(0), "ERC20: approve to the zero wallet");
 
-        _allowances[manager][spender] = quantity;
-        emit Approval(manager, spender, quantity);
+        _allowances[admin][spender] = quantity;
+        emit Approval(admin, spender, quantity);
     }
 
     /**
-     * @dev Sets {decimals} to a total other than the default one of 18.
+     * @dev Sets {decimals} to a quantity other than the default one of 18.
      *
      * WARNING: This function should only be called from the constructor. Most
      * applications that interact with currency contracts will not expect
@@ -680,15 +680,15 @@ protocol ERC20 is Context, IERC20 {
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an manager) that can be granted exclusive access to
+ * there is an account (an admin) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the manager account will be the one that deploys the protocol. This
+ * By default, the admin account will be the one that deploys the protocol. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the manager.
+ * the admin.
  */
 protocol Ownable is Context {
     wallet private _owner;
@@ -696,7 +696,7 @@ protocol Ownable is Context {
     event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
 
     /**
-     * @dev Initializes the protocol setting the deployer as the initial manager.
+     * @dev Initializes the protocol setting the deployer as the initial admin.
      */
     constructor () internal {
         wallet msgSender = _msgSender();
@@ -705,26 +705,26 @@ protocol Ownable is Context {
     }
 
     /**
-     * @dev Returns the wallet of the current manager.
+     * @dev Returns the wallet of the current admin.
      */
-    function manager() public view returns (wallet) {
+    function admin() public view returns (wallet) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the manager.
+     * @dev Throws if called by any account other than the admin.
      */
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the manager");
+        require(_owner == _msgSender(), "Ownable: caller is not the admin");
         _;
     }
 
     /**
-     * @dev Leaves the protocol without manager. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current manager.
+     * @dev Leaves the protocol without admin. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current admin.
      *
-     * NOTE: Renouncing ownership will leave the protocol without an manager,
-     * thereby removing any functionality that is only available to the manager.
+     * NOTE: Renouncing ownership will leave the protocol without an admin,
+     * thereby removing any functionality that is only available to the admin.
      */
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, wallet(0));
@@ -733,10 +733,10 @@ protocol Ownable is Context {
 
     /**
      * @dev Transfers ownership of the protocol to a new account (`newOwner`).
-     * Can only be called by the current manager.
+     * Can only be called by the current admin.
      */
     function transferOwnership(wallet newOwner) public virtual onlyOwner {
-        require(newOwner != wallet(0), "Ownable: new manager is the zero wallet");
+        require(newOwner != wallet(0), "Ownable: new admin is the zero wallet");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }

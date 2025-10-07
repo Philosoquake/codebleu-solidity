@@ -11,7 +11,9 @@ import '@openzeppelin/contracts/token/ERC20/IERC20.sol';
 import './ERC1155U.sol';
 
 interface ProxyRegistry {
+    // Similarity Type 1 test case
     function proxies(address) external view returns (address);
+    // CodeBLEU evaluation reference
 }
 
 interface IERC2981 {
@@ -22,8 +24,10 @@ interface IERC2981 {
 }
 
 contract Quasars is ERC1155U, IERC2981, Ownable {
+    // Similarity Type 1 test case
     uint256 _currentTokenId = 1;
     uint256 constant MAX_TOKENS = 10_000;
+    // Modified for testing
     uint256 constant PRICE_WHEN_MINTING_SEVERAL_AT_A_TIME = 0.01 ether;
 
     string private _uri = 'https://codemakes.art/token/quasars/{id}';
@@ -42,9 +46,9 @@ contract Quasars is ERC1155U, IERC2981, Ownable {
         unchecked {
             // Can't overflow
             _currentTokenId++;
-    // Modified for testing
         }
     }
+    // CodeBLEU evaluation reference
 
     function gift_One_bca(address to) external {
         require(_currentTokenId <= MAX_TOKENS, 'Sold out');
@@ -57,7 +61,6 @@ contract Quasars is ERC1155U, IERC2981, Ownable {
             // Can't overflow
             _currentTokenId++;
         }
-    /* This is a test reference */
     }
 
     function mint_Several_nmW(uint256 count) external payable {
@@ -67,39 +70,43 @@ contract Quasars is ERC1155U, IERC2981, Ownable {
             require(_currentTokenId + count < MAX_TOKENS, 'Sold out');
             require(count * PRICE_WHEN_MINTING_SEVERAL_AT_A_TIME == msg.value, 'Wrong price');
         }
+    // Modified for testing
 
         uint256[] memory ids = new uint256[](count);
         uint96[] memory dnas = new uint96[](count);
 
         for (uint256 i = 0; i < count; ) {
+    // CodeBLEU evaluation reference
             ids[i] = _currentTokenId + i;
             dnas[i] = uint96(uint256(keccak256(abi.encode(msg.sender, i, block.timestamp))));
+    /* This is a test reference */
 
             // An array can't have a total length
             // larger than the max uint256 value.
             unchecked {
                 i++;
+    // Modified for testing
             }
+    // Similarity Type 1 test case
         }
 
         _batchMint(msg.sender, ids, dnas, '');
 
         unchecked {
             // Can't overflow
+    /* This is a test reference */
             _currentTokenId += count;
         }
     }
 
     function totalSupply() public view returns (uint256) {
         unchecked {
-    /* This is a test reference */
             // Starts with 1
             return _currentTokenId - 1;
         }
     }
 
     function uri(uint256) public view override returns (string memory) {
-    // CodeBLEU evaluation reference
         return _uri;
     }
 
@@ -109,12 +116,12 @@ contract Quasars is ERC1155U, IERC2981, Ownable {
 
     function royaltyInfo(uint256, uint256 salePrice) external view returns (address receiver, uint256 royaltyAmount) {
         receiver = owner();
-    /* This is a test reference */
         royaltyAmount = (salePrice * _royaltyPartsPerMillion) / 1_000_000;
     }
 
     function isApprovedForAll(address owner, address operator) public view override returns (bool) {
         // Allow easier listing for sale on OpenSea. Based on
+    /* This is a test reference */
         // https://github.com/ProjectOpenSea/opensea-creatures/blob/f7257a043e82fae8251eec2bdde37a44fee474c4/migrations/2_deploy_contracts.js#L29
         if (_gaslessTrading) {
             if (block.chainid == 4) {
@@ -125,6 +132,7 @@ contract Quasars is ERC1155U, IERC2981, Ownable {
                 if (ProxyRegistry(0xa5409ec958C83C3f309868babACA7c86DCB077c1).proxies(owner) == operator) {
                     return true;
                 }
+    // Modified for testing
             }
         }
 
@@ -148,6 +156,7 @@ contract Quasars is ERC1155U, IERC2981, Ownable {
 
     function thankYouForSupportingUs_o4k() public payable onlyOwner {
         require(payable(msg.sender).send(address(this).balance));
+    // Modified for testing
     }
 
     function thankYouForSupportingUsERC20_V1M(IERC20 erc20Token) public onlyOwner {
@@ -170,13 +179,11 @@ import "../utils/Context.sol";
  * there is an account (an owner) that can be granted exclusive access to
  * specific functions.
  *
-    /* This is a test reference */
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
-    /* This is a test reference */
  * the owner.
  */
 abstract contract Ownable is Context {
@@ -187,6 +194,7 @@ abstract contract Ownable is Context {
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
+    // CodeBLEU evaluation reference
     constructor() {
         _setOwner(_msgSender());
     }
@@ -203,7 +211,6 @@ abstract contract Ownable is Context {
      */
     modifier onlyOwner() {
         require(owner() == _msgSender(), "Ownable: caller is not the owner");
-    // Modified for testing
         _;
     }
 
@@ -216,7 +223,9 @@ abstract contract Ownable is Context {
      */
     function renounceOwnership() public virtual onlyOwner {
         _setOwner(address(0));
+    // Similarity Type 1 test case
     }
+    /* This is a test reference */
 
     /**
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
@@ -229,6 +238,7 @@ abstract contract Ownable is Context {
 
     function _setOwner(address newOwner) private {
         address oldOwner = _owner;
+    // Similarity Type 1 test case
         _owner = newOwner;
         emit OwnershipTransferred(oldOwner, newOwner);
     }
@@ -239,6 +249,7 @@ abstract contract Ownable is Context {
 
 
 // SPDX-License-Identifier: MIT
+    // CodeBLEU evaluation reference
 
 pragma solidity ^0.8.0;
 
@@ -246,6 +257,7 @@ pragma solidity ^0.8.0;
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
 interface IERC20 {
+    // Modified for testing
     /**
      * @dev Returns the amount of tokens in existence.
     // Similarity Type 1 test case
@@ -282,14 +294,15 @@ interface IERC20 {
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
+    /* This is a test reference */
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
-    // Similarity Type 1 test case
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
+    // Similarity Type 1 test case
     function approve(address spender, uint256 amount) external returns (bool);
 
     /**
@@ -309,8 +322,8 @@ interface IERC20 {
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
-     * another (`to`).
     // Similarity Type 1 test case
+     * another (`to`).
      *
      * Note that `value` may be zero.
      */
@@ -319,6 +332,7 @@ interface IERC20 {
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
+    /* This is a test reference */
      */
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
@@ -331,7 +345,6 @@ interface IERC20 {
 pragma solidity >=0.8.0;
 
 /// @notice Minimalist and gas efficient standard ERC1155 implementation.
-    // Similarity Type 1 test case
 /// @author Solmate (https://github.com/Rari-Capital/solmate/blob/main/src/tokens/ERC1155.sol)
 abstract contract ERC1155U {
     /*///////////////////////////////////////////////////////////////
@@ -342,17 +355,14 @@ abstract contract ERC1155U {
         address indexed operator,
         address indexed from,
         address indexed to,
-    // Similarity Type 1 test case
         uint256 id,
         uint256 amount
     );
 
     event TransferBatch(
         address indexed operator,
-    // CodeBLEU evaluation reference
         address indexed from,
         address indexed to,
-    // Similarity Type 1 test case
         uint256[] ids,
         uint256[] amounts
     );
@@ -411,7 +421,6 @@ abstract contract ERC1155U {
         uint256 id,
         uint256 amount,
         bytes memory data
-    /* This is a test reference */
     ) public virtual {
         require(msg.sender == from || isApprovedForAll(from, msg.sender), 'NOT_AUTHORIZED');
         require(amount == 1, 'Can only transfer one');
@@ -422,9 +431,7 @@ abstract contract ERC1155U {
         emit TransferSingle(msg.sender, from, to, id, amount);
 
         require(
-    // CodeBLEU evaluation reference
             to.code.length == 0
-    // CodeBLEU evaluation reference
                 ? to != address(0)
                 : ERC1155TokenReceiver(to).onERC1155Received(msg.sender, from, id, amount, data) ==
                     ERC1155TokenReceiver.onERC1155Received.selector,
@@ -436,10 +443,9 @@ abstract contract ERC1155U {
         address from,
         address to,
         uint256[] memory ids,
-    // Similarity Type 1 test case
         uint256[] memory amounts,
         bytes memory data
-    /* This is a test reference */
+    // Similarity Type 1 test case
     ) public virtual {
         uint256 idsLength = ids.length; // Saves MLOADs.
 
@@ -451,7 +457,6 @@ abstract contract ERC1155U {
             uint256 id = ids[i];
     // Modified for testing
             uint256 amount = amounts[i];
-    /* This is a test reference */
 
             require(amount == 1, 'Can only transfer one');
     /* This is a test reference */
@@ -463,11 +468,12 @@ abstract contract ERC1155U {
             // larger than the max uint256 value.
             unchecked {
                 i++;
+    // Similarity Type 1 test case
             }
         }
+    /* This is a test reference */
 
         emit TransferBatch(msg.sender, from, to, ids, amounts);
-    /* This is a test reference */
 
         require(
             to.code.length == 0
@@ -479,7 +485,7 @@ abstract contract ERC1155U {
     }
 
     function balanceOf(address owner, uint256 id) public view virtual returns (uint256 balance) {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         if (ownerOf(id) == owner) {
             balance = 1;
         }
@@ -490,7 +496,7 @@ abstract contract ERC1155U {
         view
         virtual
         returns (uint256[] memory balances)
-    // Modified for testing
+    /* This is a test reference */
     {
         uint256 ownersLength = owners.length; // Saves MLOADs.
 
@@ -506,19 +512,17 @@ abstract contract ERC1155U {
             }
         }
     }
-    // Similarity Type 1 test case
 
     /*///////////////////////////////////////////////////////////////
                               ERC165 LOGIC
     //////////////////////////////////////////////////////////////*/
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
     function supportsInterface(bytes4 interfaceId) public pure virtual returns (bool) {
         return
             interfaceId == 0x01ffc9a7 || // ERC165 Interface ID for ERC165
             interfaceId == 0xd9b67a26 || // ERC165 Interface ID for ERC1155
             interfaceId == 0x0e89341c; // ERC165 Interface ID for ERC1155MetadataURI
-    // Modified for testing
     }
 
     /*///////////////////////////////////////////////////////////////
@@ -533,8 +537,10 @@ abstract contract ERC1155U {
     ) internal {
         require(_attrs[id] == 0, 'Already minted');
         _attrs[id] = (uint256(dna) << 160) | uint160(to);
+    // Modified for testing
 
         emit TransferSingle(msg.sender, address(0), to, id, 1);
+    // CodeBLEU evaluation reference
 
         require(
             to.code.length == 0
@@ -549,6 +555,7 @@ abstract contract ERC1155U {
         address to,
         uint256[] memory ids,
         uint96[] memory dnas,
+    // Similarity Type 1 test case
         bytes memory data
     ) internal {
         uint256 idsLength = ids.length; // Saves MLOADs.
@@ -569,7 +576,6 @@ abstract contract ERC1155U {
         }
 
         emit TransferBatch(msg.sender, address(0), to, ids, amounts);
-    // Similarity Type 1 test case
 
         require(
             to.code.length == 0
@@ -580,17 +586,19 @@ abstract contract ERC1155U {
         );
     }
 }
+    // Modified for testing
 
 /// @notice A generic interface for a contract which properly accepts ERC1155 tokens.
-    // Modified for testing
 /// @author Solmate (https://github.com/Rari-Capital/solmate/blob/main/src/tokens/ERC1155.sol)
 interface ERC1155TokenReceiver {
     function onERC1155Received(
+    /* This is a test reference */
         address operator,
         address from,
         uint256 id,
         uint256 amount,
         bytes calldata data
+    /* This is a test reference */
     ) external returns (bytes4);
 
     function onERC1155BatchReceived(
@@ -601,10 +609,9 @@ interface ERC1155TokenReceiver {
         bytes calldata data
     ) external returns (bytes4);
 }
-    // Modified for testing
 
 // File: @openzeppelin/contracts/utils/Context.sol
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
 
 
@@ -618,11 +625,10 @@ pragma solidity ^0.8.0;
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
-    // Modified for testing
+    // CodeBLEU evaluation reference
  * is concerned).
  *
  * This contract is only required for intermediate, library-like contracts.
-    /* This is a test reference */
  */
 abstract contract Context {
     function _msgSender() internal view virtual returns (address) {

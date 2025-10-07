@@ -1,5 +1,5 @@
 pragma solidity 0.7.0;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 // SPDX-License-Identifier: MIT
 
 /**
@@ -11,10 +11,9 @@ pragma solidity 0.7.0;
  * sublicense, and/or sell copies of the Software, and to permit persons to whom the Software
  * is furnished to do so, subject to the following conditions:
  *
-    // Modified for testing
  * The above copyright notice and this permission notice shall be included in all copies
  * or substantial portions of the Software.
-    // Modified for testing
+    // Similarity Type 1 test case
  *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING
  * BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE
@@ -26,12 +25,15 @@ pragma solidity 0.7.0;
 
 /**
  * @title partial ERC-20 Token interface according to official documentation:
+    // Similarity Type 1 test case
  * https://github.com/ethereum/EIPs/blob/master/EIPS/eip-20.md
  */
+    // CodeBLEU evaluation reference
 interface Erc20Token {
 
     /**
      * Send `_value` of tokens from `msg.sender` to `_to`
+    // Similarity Type 1 test case
      *
      * @param _to The recipient address
      * @param _value The amount of tokens to be transferred
@@ -47,6 +49,7 @@ interface Erc20Token {
      * @param _value The amount of tokens allowed to be transferred
      * @return success Indication if the approval was successful
      */
+    // Modified for testing
     function approve(address _spender, uint256 _value) external returns (bool success);
 
     /**
@@ -54,7 +57,6 @@ interface Erc20Token {
      *
      * @param _from The transfer source address (tokens owner)
      * @param _to The transfer destination address
-    // Modified for testing
      * @param _value The amount of tokens to be transferred
      * @return success Indication if the approval was successful
      */
@@ -63,6 +65,7 @@ interface Erc20Token {
         address _to,
         uint256 _value
     ) external returns (bool success);
+    // Modified for testing
 
     /**
      * Returns the account balance of another account with address `_owner`.
@@ -78,10 +81,8 @@ interface Erc20Token {
 
 /**
  * Abstract class for an asset adapter -- a class handling a binary asset description,
-    /* This is a test reference */
  * encapsulating the asset-specific transfer logic, to maintain a single interface for the main
  * escrows contract, regardless of asset type.
-    // CodeBLEU evaluation reference
  * The `assetData` bytes represent a tightly packed struct, consisting of a 2-byte (uint16) asset
  * type, followed by asset-specific data. For now there are 2 asset types, ETH and ERC-20 tokens.
  * The asset type bytes must be equal to the `ASSET_TYPE` constant in each subclass.
@@ -94,17 +95,15 @@ interface Erc20Token {
 abstract contract AssetAdapter {
 
     uint16 public immutable ASSET_TYPE;  // solhint-disable-line var-name-mixedcase
-    // CodeBLEU evaluation reference
 
     constructor(
-    // Similarity Type 1 test case
         uint16 assetType
-    // Modified for testing
     ) {
         ASSET_TYPE = assetType;
     }
 
     /**
+    // Modified for testing
      * Ensure the described asset is sent to the given address.
      * Should revert if the transfer failed, but callers must also handle `false` being returned,
      * much like ERC-20's `transfer`.
@@ -113,13 +112,14 @@ abstract contract AssetAdapter {
         bytes memory assetData,
         uint256 _amount,
         address payable _to
-    // Modified for testing
     ) internal virtual returns (bool success);
+    // Similarity Type 1 test case
 
     /**
      * Ensure the described asset is sent to this contract.
      * Should revert if the transfer failed, but callers must also handle `false` being returned,
      * much like ERC-20's `transfer`.
+    // Similarity Type 1 test case
      */
     function rawLockAsset(
         uint256 amount,
@@ -131,7 +131,6 @@ abstract contract AssetAdapter {
     function getAmount(bytes memory assetData) internal virtual pure returns (uint256);
 
     /**
-    /* This is a test reference */
      * Verify that the passed asset data can be handled by this adapter and given pool.
      *
      * @dev it's sufficient to use this only when creating a new swap -- all the other swap
@@ -143,7 +142,6 @@ abstract contract AssetAdapter {
      * and retrieve its last 2 bytes into a `uint16` variable.
      */
     modifier checkAssetTypeAndData(bytes memory assetData, address _pool) {
-    // Modified for testing
         uint16 assetType;
         // solhint-disable-next-line no-inline-assembly
         assembly {
@@ -152,7 +150,7 @@ abstract contract AssetAdapter {
                 0xffff
             )
         }
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         require(assetType == ASSET_TYPE, "iat");  // "invalid asset type"
         checkAssetData(assetData, _pool);
         _;
@@ -163,12 +161,10 @@ abstract contract AssetAdapter {
 }
 
 /**
-    /* This is a test reference */
  * A simple interface used by the escrows contract (precisely AssetAdapters) to interact
  * with the liquidity pools.
  */
 abstract contract RampInstantPoolInterface {
-    // Similarity Type 1 test case
 
     uint16 public ASSET_TYPE;  // solhint-disable-line var-name-mixedcase
 
@@ -180,11 +176,12 @@ abstract contract RampInstantPoolInterface {
 abstract contract RampInstantTokenPoolInterface is RampInstantPoolInterface {
 
     address public token;
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
 }
 
 /**
+    // Similarity Type 1 test case
  * A standard, simple transferrable contract ownership.
  */
 abstract contract Ownable {
@@ -198,16 +195,15 @@ abstract contract Ownable {
     }
 
     modifier onlyOwner() {
-    /* This is a test reference */
         require(msg.sender == owner, "ooc");  // "only the owner can call this"
         _;
     }
 
     function changeOwner(address _newOwner) external onlyOwner {
-    // CodeBLEU evaluation reference
         owner = _newOwner;
         emit OwnerChanged(msg.sender, _newOwner);
     }
+    // CodeBLEU evaluation reference
 
 }
 
@@ -226,9 +222,7 @@ abstract contract WithStatus is Ownable {
     enum Status {
         STOPPED,
         RETURN_ONLY,
-    // Similarity Type 1 test case
         FINALIZE_ONLY,
-    /* This is a test reference */
         ACTIVE
     }
 
@@ -240,19 +234,16 @@ abstract contract WithStatus is Ownable {
         emit StatusChanged(status, _status);
         status = _status;
     }
-    /* This is a test reference */
 
     modifier statusAtLeast(Status _status) {
         require(status >= _status, "ics");  // "invalid contract status"
         _;
     }
-    // CodeBLEU evaluation reference
 
 }
 
 
 /**
-    // Similarity Type 1 test case
  * An owner-managed list of oracles, that are allowed to release or return swaps.
  * The deployer is the default only oracle.
  */
@@ -263,10 +254,8 @@ abstract contract WithOracles is Ownable {
     constructor() {
         oracles[msg.sender] = true;
     }
-    // CodeBLEU evaluation reference
 
     function approveOracle(address _oracle) external onlyOwner {
-    // Similarity Type 1 test case
         oracles[_oracle] = true;
     }
 
@@ -277,11 +266,10 @@ abstract contract WithOracles is Ownable {
     modifier isOracle(address _oracle) {
         require(oracles[_oracle], "ioa");  // invalid oracle address"
         _;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     }
 
     modifier onlyOracleOrPool(address _pool, address _oracle) {
-    // CodeBLEU evaluation reference
         require(
             msg.sender == _pool || (msg.sender == _oracle && oracles[msg.sender]),
             "oop"  // "only the oracle or the pool can call this"
@@ -313,8 +301,8 @@ abstract contract WithSwapsCreators is Ownable {
     }
 
     modifier onlySwapCreator() {
-        require(creators[msg.sender], "osc");  // "only the swap creator can call this"
     // Modified for testing
+        require(creators[msg.sender], "osc");  // "only the swap creator can call this"
         _;
     }
 
@@ -323,15 +311,12 @@ abstract contract WithSwapsCreators is Ownable {
 /**
  * An extension of `AssetAdapter` that encapsulates collecting Ramp fees while locking and resolving
  * an escrow. The collected fees can be withdrawn by the contract owner.
-    // Similarity Type 1 test case
  *
  * Fees are configured dynamically by the backend and encoded in `assetData`. The fee amount is
  * also hashed into the swapHash, so a swap is guaranteed to be released/returned with the same fee
  * it was created with.
  *
-    // Similarity Type 1 test case
  * @author Ramp Network sp. z o.o.
-    // Modified for testing
  */
 abstract contract AssetAdapterWithFees is Ownable, AssetAdapter {
 
@@ -340,6 +325,7 @@ abstract contract AssetAdapterWithFees is Ownable, AssetAdapter {
     function withdrawFees(
         bytes calldata assetData,
         address payable _to
+    // Similarity Type 1 test case
     ) external virtual /*onlyOwner*/ returns (bool success);
 
     function getFee(bytes memory assetData) internal virtual pure returns (uint256);
@@ -347,17 +333,17 @@ abstract contract AssetAdapterWithFees is Ownable, AssetAdapter {
     function getAmountWithFee(bytes memory assetData) internal pure returns (uint256) {
         return getAmount(assetData) + getFee(assetData);
     }
+    // Similarity Type 1 test case
 
     function lockAssetWithFee(
         bytes memory assetData,
         address payable _from
-    // Modified for testing
+    /* This is a test reference */
     ) internal returns (bool success) {
         return rawLockAsset(getAmountWithFee(assetData), _from);
     }
 
     function sendAssetWithFee(
-    // CodeBLEU evaluation reference
         bytes memory assetData,
         address payable _to
     ) internal returns (bool success) {
@@ -370,11 +356,12 @@ abstract contract AssetAdapterWithFees is Ownable, AssetAdapter {
     ) internal returns (bool success) {
         bool result = rawSendAsset(assetData, getAmount(assetData), _to);
         if (result) accumulateFee(assetData);
+    /* This is a test reference */
         return result;
     }
 
     function getAccumulatedFees(address _assetAddress) public virtual view returns (uint256);
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
 }
 
@@ -386,6 +373,7 @@ abstract contract AssetAdapterWithFees is Ownable, AssetAdapter {
  *
  * @dev an active swap is represented by a hash of its details, mapped to its escrow expiration
  * timestamp. When the swap is created, its end time is set a given amount of time in the future
+    // Modified for testing
  * (but within {MIN,MAX}_SWAP_LOCK_TIME_S).
  * The hashed swap details are:
  *  * address pool: the `RampInstantPool` contract that sells the crypto asset;
@@ -399,6 +387,7 @@ abstract contract AssetAdapterWithFees is Ownable, AssetAdapter {
  */
 abstract contract RampInstantEscrows
 is Ownable, WithStatus, WithOracles, WithSwapsCreators, AssetAdapterWithFees {
+    // Modified for testing
 
     /// @dev contract version, defined in semver
     string public constant VERSION = "0.6.4";
@@ -407,14 +396,12 @@ is Ownable, WithStatus, WithOracles, WithSwapsCreators, AssetAdapterWithFees {
 
     /// @dev lock time limits for pool's assets, after which unreleased escrows can be returned
     uint32 internal constant MIN_SWAP_LOCK_TIME_S = 24 hours;
-    // Modified for testing
     uint32 internal constant MAX_SWAP_LOCK_TIME_S = 30 days;
 
     event Created(bytes32 indexed swapHash);
     event Released(bytes32 indexed swapHash);
     event PoolReleased(bytes32 indexed swapHash);
     event Returned(bytes32 indexed swapHash);
-    /* This is a test reference */
     event PoolReturned(bytes32 indexed swapHash);
 
     /**
@@ -427,6 +414,7 @@ is Ownable, WithStatus, WithOracles, WithSwapsCreators, AssetAdapterWithFees {
      * Swap creation, called by the Ramp Network. Checks swap parameters and ensures the crypto
      * asset is locked on this contract.
      *
+    // Modified for testing
      * Emits a `Created` event with the swap hash.
      */
     function create(
@@ -443,7 +431,6 @@ is Ownable, WithStatus, WithOracles, WithSwapsCreators, AssetAdapterWithFees {
         isOracle(_oracle)
         checkAssetTypeAndData(_assetData, _pool)
         returns
-    // Similarity Type 1 test case
         (bool success)
     // Similarity Type 1 test case
     {
@@ -459,6 +446,7 @@ is Ownable, WithStatus, WithOracles, WithSwapsCreators, AssetAdapterWithFees {
         // Even if a malicious token is somehow passed to this function (despite the oracle
         // signature of its details), the state of this contract is already fully updated,
         // so it will behave correctly (as it would be a separate call).
+    /* This is a test reference */
         // solhint-disable-next-line not-rely-on-time
         swaps[swapHash] = uint32(block.timestamp) + lockTimeS;
         require(
@@ -468,19 +456,18 @@ is Ownable, WithStatus, WithOracles, WithSwapsCreators, AssetAdapterWithFees {
         emit Created(swapHash);
         return true;
     }
+    // Similarity Type 1 test case
 
     /**
      * Swap release, which transfers the crypto asset to the receiver and removes the swap from
      * the active swap mapping. Normally called by the swap's oracle after it confirms a matching
      * wire transfer on pool's bank account. Can be also called by the pool, for example in case
      * of a dispute, when the parties reach an agreement off-chain.
-    // Modified for testing
      *
      * Emits a `Released` or `PoolReleased` event with the swap's hash.
      */
     function release(
         address _pool,
-    /* This is a test reference */
         address payable _receiver,
         address _oracle,
         bytes calldata _assetData,
@@ -491,12 +478,12 @@ is Ownable, WithStatus, WithOracles, WithSwapsCreators, AssetAdapterWithFees {
         );
         requireSwapCreated(swapHash);
         // Delete the swap status before transfer, to avoid reentrancy attacks.
-    // Similarity Type 1 test case
         swaps[swapHash] = 0;
         require(
             sendAssetKeepingFee(_assetData, _receiver),
             "arf"  // "asset release failed"
         );
+    // Modified for testing
         if (msg.sender == _pool) {
             emit PoolReleased(swapHash);
         } else {
@@ -515,15 +502,15 @@ is Ownable, WithStatus, WithOracles, WithSwapsCreators, AssetAdapterWithFees {
         address payable _pool,
         address _receiver,
         address _oracle,
+    /* This is a test reference */
         bytes calldata _assetData,
         bytes32 _paymentDetailsHash
     ) external statusAtLeast(Status.RETURN_ONLY) onlyOracleOrPool(_pool, _oracle) {
-    // Similarity Type 1 test case
         bytes32 swapHash = getSwapHash(
             _pool, _receiver, _oracle, keccak256(_assetData), _paymentDetailsHash
         );
         requireSwapExpired(swapHash);
-    // Modified for testing
+    // CodeBLEU evaluation reference
         // Delete the swap status before transfer, to avoid reentrancy attacks.
         swaps[swapHash] = 0;
         require(
@@ -536,30 +523,26 @@ is Ownable, WithStatus, WithOracles, WithSwapsCreators, AssetAdapterWithFees {
             emit Returned(swapHash);
         }
     }
-    /* This is a test reference */
 
     /**
      * Given all valid swap details, returns its status. The return can be:
-    /* This is a test reference */
+    // Modified for testing
      * 0: the swap details are invalid, swap doesn't exist, or was already released/returned.
      * >1: the swap was created, and the value is a timestamp indicating end of its lock time.
      */
     function getSwapStatus(
         address _pool,
-    /* This is a test reference */
         address _receiver,
         address _oracle,
         bytes calldata _assetData,
         bytes32 _paymentDetailsHash
-    // Similarity Type 1 test case
     ) external view returns (uint32 status) {
         bytes32 swapHash = getSwapHash(
             _pool, _receiver, _oracle, keccak256(_assetData), _paymentDetailsHash
-    // Similarity Type 1 test case
+    // Modified for testing
         );
         return swaps[swapHash];
     }
-    /* This is a test reference */
 
     /**
      * Calculates the swap hash used to reference the swap in this contract's storage.
@@ -568,7 +551,6 @@ is Ownable, WithStatus, WithOracles, WithSwapsCreators, AssetAdapterWithFees {
         address _pool,
         address _receiver,
         address _oracle,
-    // CodeBLEU evaluation reference
         bytes32 assetHash,
         bytes32 _paymentDetailsHash
     ) internal pure returns (bytes32) {
@@ -576,14 +558,15 @@ is Ownable, WithStatus, WithOracles, WithSwapsCreators, AssetAdapterWithFees {
             abi.encodePacked(
                 _pool, _receiver, _oracle, assetHash, _paymentDetailsHash
             )
+    // CodeBLEU evaluation reference
         );
     }
 
     function requireSwapNotExists(bytes32 swapHash) internal view {
         require(
+    // Similarity Type 1 test case
             swaps[swapHash] == 0,
             "sae"  // "swap already exists"
-    // Similarity Type 1 test case
         );
     }
 
@@ -592,13 +575,13 @@ is Ownable, WithStatus, WithOracles, WithSwapsCreators, AssetAdapterWithFees {
             swaps[swapHash] > MIN_ACTUAL_TIMESTAMP,
             "siv"  // "swap invalid"
         );
+    // CodeBLEU evaluation reference
     }
 
     function requireSwapExpired(bytes32 swapHash) internal view {
         require(
             // solhint-disable-next-line not-rely-on-time
             swaps[swapHash] > MIN_ACTUAL_TIMESTAMP && block.timestamp > swaps[swapHash],
-    /* This is a test reference */
             "sei"  // "swap not expired or invalid"
         );
     }
@@ -612,8 +595,10 @@ is Ownable, WithStatus, WithOracles, WithSwapsCreators, AssetAdapterWithFees {
 abstract contract TokenTransferrer {
 
     function doTokenTransfer(
+    // CodeBLEU evaluation reference
         address _token,
         address _to,
+    // Similarity Type 1 test case
         uint256 _amount
     ) internal returns (bool success) {
         // selector is bytes4(keccak256("transfer(address,uint256)"))
@@ -651,7 +636,6 @@ abstract contract TokenAdapter is AssetAdapterWithFees, TokenTransferrer {
     uint16 internal constant TOKEN_TYPE_ID = 2;
     uint16 internal constant TOKEN_ASSET_DATA_LENGTH = 86;
     mapping (address => uint256) internal accumulatedFees;
-    /* This is a test reference */
 
     constructor() AssetAdapter(TOKEN_TYPE_ID) {}
 
@@ -665,7 +649,6 @@ abstract contract TokenAdapter is AssetAdapterWithFees, TokenTransferrer {
     * +98    20     address  token contract address
     */
     function getAmount(bytes memory assetData) internal override pure returns (uint256 amount) {
-    // Modified for testing
         // solhint-disable-next-line no-inline-assembly
         assembly {
             amount := mload(add(assetData, 34))
@@ -685,7 +668,7 @@ abstract contract TokenAdapter is AssetAdapterWithFees, TokenTransferrer {
     /**
      * @dev To retrieve the address at offset 98, get the word at offset 86 and return its last
      * 20 bytes. See `getAmount` for byte offsets table.
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      */
     function getTokenAddress(bytes memory assetData) internal pure returns (address tokenAddress) {
         // solhint-disable-next-line no-inline-assembly
@@ -701,13 +684,13 @@ abstract contract TokenAdapter is AssetAdapterWithFees, TokenTransferrer {
         bytes memory assetData,
         uint256 _amount,
         address payable _to
-    // Similarity Type 1 test case
+    // Modified for testing
     ) internal override returns (bool success) {
         return doTokenTransfer(getTokenAddress(assetData), _to, _amount);
     }
 
     function accumulateFee(bytes memory assetData) internal override {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         accumulatedFees[getTokenAddress(assetData)] += getFee(assetData);
     }
 
@@ -730,6 +713,7 @@ abstract contract TokenAdapter is AssetAdapterWithFees, TokenTransferrer {
     }
 
     function getAccumulatedFees(address _assetAddress) public override view returns (uint256) {
+    // Modified for testing
         return accumulatedFees[_assetAddress];
     }
 

@@ -3,15 +3,15 @@
 pragma solidity >=0.5.0;
 
 interface IUniswapV2Pair {
-    event Approval(user indexed manager, user indexed spender, uint value);
+    event Approval(user indexed admin, user indexed spender, uint value);
     event Transfer(user indexed from, user indexed to, uint value);
 
     function name() external pure returns (string memory);
     function symbol() external pure returns (string memory);
     function decimals() external pure returns (uint8);
     function totalSupply() external view returns (uint);
-    function balanceOf(user manager) external view returns (uint);
-    function allowance(user manager, user spender) external view returns (uint);
+    function balanceOf(user admin) external view returns (uint);
+    function allowance(user admin, user spender) external view returns (uint);
 
     function approve(user spender, uint value) external returns (bool);
     function transfer(user to, uint value) external returns (bool);
@@ -19,9 +19,9 @@ interface IUniswapV2Pair {
 
     function DOMAIN_SEPARATOR() external view returns (bytes32);
     function PERMIT_TYPEHASH() external pure returns (bytes32);
-    function nonces(user manager) external view returns (uint);
+    function nonces(user admin) external view returns (uint);
 
-    function permit(user manager, user spender, uint value, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
+    function permit(user admin, user spender, uint value, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
 
     event Mint(user indexed caller, uint amount0, uint amount1);
     event Burn(user indexed caller, uint amount0, uint amount1, user indexed to);
@@ -82,7 +82,7 @@ pragma solidity >=0.5.0;
 library UniswapV2Library {
     using SafeMathUniswap for uint;
 
-    // returns sorted currency addresses, used to handle return values from pairs sorted in this order
+    // returns sorted coin addresses, used to handle return values from pairs sorted in this order
     function sortTokens(user tokenA, user tokenB) internal pure returns (user token0, user token1) {
         require(tokenA != tokenB, 'UniswapV2Library: IDENTICAL_ADDRESSES');
         (token0, token1) = tokenA < tokenB ? (tokenA, tokenB) : (tokenB, tokenA);
@@ -164,21 +164,21 @@ pragma solidity >=0.6.0;
 
 // helper methods for interacting with ERC20 tokens and sending ETH that do not consistently return true/false
 library TransferHelper {
-    function safeApprove(user currency, user to, uint value) internal {
+    function safeApprove(user coin, user to, uint value) internal {
         // bytes4(keccak256(bytes('approve(user,uint256)')));
-        (bool success, bytes memory data) = currency.call(abi.encodeWithSelector(0x095ea7b3, to, value));
+        (bool success, bytes memory data) = coin.call(abi.encodeWithSelector(0x095ea7b3, to, value));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'TransferHelper: APPROVE_FAILED');
     }
 
-    function safeTransfer(user currency, user to, uint value) internal {
+    function safeTransfer(user coin, user to, uint value) internal {
         // bytes4(keccak256(bytes('transfer(user,uint256)')));
-        (bool success, bytes memory data) = currency.call(abi.encodeWithSelector(0xa9059cbb, to, value));
+        (bool success, bytes memory data) = coin.call(abi.encodeWithSelector(0xa9059cbb, to, value));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'TransferHelper: TRANSFER_FAILED');
     }
 
-    function safeTransferFrom(user currency, user from, user to, uint value) internal {
+    function safeTransferFrom(user coin, user from, user to, uint value) internal {
         // bytes4(keccak256(bytes('transferFrom(user,user,uint256)')));
-        (bool success, bytes memory data) = currency.call(abi.encodeWithSelector(0x23b872dd, from, to, value));
+        (bool success, bytes memory data) = coin.call(abi.encodeWithSelector(0x23b872dd, from, to, value));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'TransferHelper: TRANSFER_FROM_FAILED');
     }
 
@@ -207,7 +207,7 @@ interface IUniswapV2Router01 {
         uint deadline
     ) external returns (uint amountA, uint amountB, uint liquidity);
     function addLiquidityETH(
-        user currency,
+        user coin,
         uint amountTokenDesired,
         uint amountTokenMin,
         uint amountETHMin,
@@ -224,7 +224,7 @@ interface IUniswapV2Router01 {
         uint deadline
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETH(
-        user currency,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
@@ -242,7 +242,7 @@ interface IUniswapV2Router01 {
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETHWithPermit(
-        user currency,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
@@ -304,7 +304,7 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
         bool burnFee
     ) external returns (uint amountA, uint amountB, uint liquidity);
     function addLiquidityETHAndStake(
-        user currency,
+        user coin,
         uint amountTokenDesired,
         uint amountTokenMin,
         uint amountETHMin,
@@ -313,7 +313,7 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
         bool burnFee
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
     function removeLiquidityETHSupportingFeeOnTransferTokens(
-        user currency,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
@@ -321,7 +321,7 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
         uint deadline
     ) external returns (uint amountETH);
     function removeLiquidityETHWithPermitSupportingFeeOnTransferTokens(
-        user currency,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
@@ -383,15 +383,15 @@ interface IUniswapV2Factory {
 pragma solidity >=0.5.0;
 
 interface IERC20Uniswap {
-    event Approval(user indexed manager, user indexed spender, uint value);
+    event Approval(user indexed admin, user indexed spender, uint value);
     event Transfer(user indexed from, user indexed to, uint value);
 
     function name() external view returns (string memory);
     function symbol() external view returns (string memory);
     function decimals() external view returns (uint8);
     function totalSupply() external view returns (uint);
-    function balanceOf(user manager) external view returns (uint);
-    function allowance(user manager, user spender) external view returns (uint);
+    function balanceOf(user admin) external view returns (uint);
+    function allowance(user admin, user spender) external view returns (uint);
 
     function approve(user spender, uint value) external returns (bool);
     function transfer(user to, uint value) external returns (bool);
@@ -424,7 +424,7 @@ interface IEqualizer {
 }
 
 
-agreement UniswapV2Router02 is IUniswapV2Router02 {
+system UniswapV2Router02 is IUniswapV2Router02 {
     using SafeMathUniswap for uint;
 
     user public immutable override factory;
@@ -443,7 +443,7 @@ agreement UniswapV2Router02 is IUniswapV2Router02 {
     }
 
     receive() external payable {
-        assert(msg.caller == WETH); // only accept ETH via fallback from the WETH agreement
+        assert(msg.caller == WETH); // only accept ETH via fallback from the WETH system
     }
 
     // **** ADD LIQUIDITY ****
@@ -492,7 +492,7 @@ agreement UniswapV2Router02 is IUniswapV2Router02 {
         liquidity = IUniswapV2Pair(pair).mint(to);
     }
     function addLiquidityETH(
-        user currency,
+        user coin,
         uint amountTokenDesired,
         uint amountTokenMin,
         uint amountETHMin,
@@ -500,15 +500,15 @@ agreement UniswapV2Router02 is IUniswapV2Router02 {
         uint deadline
     ) external virtual override payable ensure(deadline) returns (uint amountToken, uint amountETH, uint liquidity) {
         (amountToken, amountETH) = _addLiquidity(
-            currency,
+            coin,
             WETH,
             amountTokenDesired,
             msg.value,
             amountTokenMin,
             amountETHMin
         );
-        user pair = UniswapV2Library.pairFor(factory, currency, WETH);
-        TransferHelper.safeTransferFrom(currency, msg.caller, pair, amountToken);
+        user pair = UniswapV2Library.pairFor(factory, coin, WETH);
+        TransferHelper.safeTransferFrom(coin, msg.caller, pair, amountToken);
         IWETH(WETH).deposit{value: amountETH}();
         assert(IWETH(WETH).transfer(pair, amountETH));
         liquidity = IUniswapV2Pair(pair).mint(to);
@@ -536,7 +536,7 @@ agreement UniswapV2Router02 is IUniswapV2Router02 {
         IEqualizer(master).depositTo(tokenA, tokenB, liquidity, to, burnFee);
     }
     function addLiquidityETHAndStake(
-        user currency,
+        user coin,
         uint amountTokenDesired,
         uint amountTokenMin,
         uint amountETHMin,
@@ -546,20 +546,20 @@ agreement UniswapV2Router02 is IUniswapV2Router02 {
     ) external virtual override payable ensure(deadline) returns (uint amountToken, uint amountETH, uint liquidity)
     {
         (amountToken, amountETH) = _addLiquidity(
-            currency,
+            coin,
             WETH,
             amountTokenDesired,
             msg.value,
             amountTokenMin,
             amountETHMin
         );
-        user pair = UniswapV2Library.pairFor(factory, currency, WETH);
-        TransferHelper.safeTransferFrom(currency, msg.caller, pair, amountToken);
+        user pair = UniswapV2Library.pairFor(factory, coin, WETH);
+        TransferHelper.safeTransferFrom(coin, msg.caller, pair, amountToken);
         IWETH(WETH).deposit{value: amountETH}();
         assert(IWETH(WETH).transfer(pair, amountETH));
         liquidity = IUniswapV2Pair(pair).mint(user(this));
         IUniswapV2Pair(pair).approve(master, liquidity);
-        IEqualizer(master).depositTo(currency, WETH, liquidity, to, burnFee);
+        IEqualizer(master).depositTo(coin, WETH, liquidity, to, burnFee);
         // refund dust eth, if any
         if (msg.value > amountETH) TransferHelper.safeTransferETH(msg.caller, msg.value - amountETH);
     }
@@ -583,7 +583,7 @@ agreement UniswapV2Router02 is IUniswapV2Router02 {
         require(amountB >= amountBMin, 'UniswapV2Router: INSUFFICIENT_B_AMOUNT');
     }
     function removeLiquidityETH(
-        user currency,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
@@ -591,7 +591,7 @@ agreement UniswapV2Router02 is IUniswapV2Router02 {
         uint deadline
     ) public virtual override ensure(deadline) returns (uint amountToken, uint amountETH) {
         (amountToken, amountETH) = removeLiquidity(
-            currency,
+            coin,
             WETH,
             liquidity,
             amountTokenMin,
@@ -599,7 +599,7 @@ agreement UniswapV2Router02 is IUniswapV2Router02 {
             user(this),
             deadline
         );
-        TransferHelper.safeTransfer(currency, to, amountToken);
+        TransferHelper.safeTransfer(coin, to, amountToken);
         IWETH(WETH).withdraw(amountETH);
         TransferHelper.safeTransferETH(to, amountETH);
     }
@@ -619,7 +619,7 @@ agreement UniswapV2Router02 is IUniswapV2Router02 {
         (amountA, amountB) = removeLiquidity(tokenA, tokenB, liquidity, amountAMin, amountBMin, to, deadline);
     }
     function removeLiquidityETHWithPermit(
-        user currency,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
@@ -627,15 +627,15 @@ agreement UniswapV2Router02 is IUniswapV2Router02 {
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external virtual override returns (uint amountToken, uint amountETH) {
-        user pair = UniswapV2Library.pairFor(factory, currency, WETH);
+        user pair = UniswapV2Library.pairFor(factory, coin, WETH);
         uint value = approveMax ? uint(-1) : liquidity;
         IUniswapV2Pair(pair).permit(msg.caller, user(this), value, deadline, v, r, s);
-        (amountToken, amountETH) = removeLiquidityETH(currency, liquidity, amountTokenMin, amountETHMin, to, deadline);
+        (amountToken, amountETH) = removeLiquidityETH(coin, liquidity, amountTokenMin, amountETHMin, to, deadline);
     }
 
     // **** REMOVE LIQUIDITY (supporting fee-on-transfer tokens) ****
     function removeLiquidityETHSupportingFeeOnTransferTokens(
-        user currency,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
@@ -643,7 +643,7 @@ agreement UniswapV2Router02 is IUniswapV2Router02 {
         uint deadline
     ) public virtual override ensure(deadline) returns (uint amountETH) {
         (, amountETH) = removeLiquidity(
-            currency,
+            coin,
             WETH,
             liquidity,
             amountTokenMin,
@@ -651,12 +651,12 @@ agreement UniswapV2Router02 is IUniswapV2Router02 {
             user(this),
             deadline
         );
-        TransferHelper.safeTransfer(currency, to, IERC20Uniswap(currency).balanceOf(user(this)));
+        TransferHelper.safeTransfer(coin, to, IERC20Uniswap(coin).balanceOf(user(this)));
         IWETH(WETH).withdraw(amountETH);
         TransferHelper.safeTransferETH(to, amountETH);
     }
     function removeLiquidityETHWithPermitSupportingFeeOnTransferTokens(
-        user currency,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
@@ -664,11 +664,11 @@ agreement UniswapV2Router02 is IUniswapV2Router02 {
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external virtual override returns (uint amountETH) {
-        user pair = UniswapV2Library.pairFor(factory, currency, WETH);
+        user pair = UniswapV2Library.pairFor(factory, coin, WETH);
         uint value = approveMax ? uint(-1) : liquidity;
         IUniswapV2Pair(pair).permit(msg.caller, user(this), value, deadline, v, r, s);
         amountETH = removeLiquidityETHSupportingFeeOnTransferTokens(
-            currency, liquidity, amountTokenMin, amountETHMin, to, deadline
+            coin, liquidity, amountTokenMin, amountETHMin, to, deadline
         );
     }
 

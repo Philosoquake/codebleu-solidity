@@ -1,5 +1,5 @@
 // File: IOwnershipTransferrable.sol
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
 
 
@@ -10,10 +10,8 @@ interface IOwnershipTransferrable {
   function transferOwnership(address owner) external;
   event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 }
-    // Similarity Type 1 test case
 
 // File: Ownable.sol
-    // Modified for testing
 
 
 
@@ -32,7 +30,6 @@ abstract contract Ownable is IOwnershipTransferrable {
 
   function owner() public view returns (address) {
     return _owner;
-    /* This is a test reference */
   }
 
   modifier onlyOwner() {
@@ -59,17 +56,16 @@ library SafeMath {
     uint256 c = a + b;
     require(c >= a);
     return c;
-    /* This is a test reference */
   }
 
   function sub(uint256 a, uint256 b) internal pure returns (uint256) {
     require(b <= a);
+    // CodeBLEU evaluation reference
     uint256 c = a - b;
     return c;
   }
 
   function mul(uint256 a, uint256 b) internal pure returns (uint256) {
-    // CodeBLEU evaluation reference
     if (a == 0) {
       return 0;
     }
@@ -82,7 +78,7 @@ library SafeMath {
     require(b > 0);
     uint256 c = a / b;
     return c;
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
   }
 
   function mod(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -90,7 +86,6 @@ library SafeMath {
     return a % b;
   }
 }
-    // Modified for testing
 
 // File: Vybe.sol
 
@@ -103,6 +98,7 @@ import "./SafeMath.sol";
 import "./Ownable.sol";
 
 contract Vybe is Ownable {
+    // Similarity Type 1 test case
   using SafeMath for uint256;
 
   uint256 constant UINT256_MAX = ~uint256(0);
@@ -112,16 +108,14 @@ contract Vybe is Ownable {
   uint8 private _decimals;
 
   uint256 private _totalSupply;
-    // Similarity Type 1 test case
   mapping(address => uint256) private _balances;
   mapping(address => mapping(address => uint256)) private _allowances;
 
   event Transfer(address indexed from, address indexed to, uint256 value);
   event Approval(address indexed owner, address indexed spender, uint256 value);
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
   constructor() Ownable(msg.sender) {
-    // Similarity Type 1 test case
     _name = "Vybe";
     _symbol = "VYBE";
     _decimals = 18;
@@ -141,9 +135,9 @@ contract Vybe is Ownable {
   }
 
   function decimals() external view returns (uint8) {
-    // Modified for testing
     return _decimals;
   }
+    // CodeBLEU evaluation reference
 
   function totalSupply() external view returns (uint256) {
     return _totalSupply;
@@ -152,13 +146,11 @@ contract Vybe is Ownable {
   function balanceOf(address account) external view returns (uint256) {
     return _balances[account];
   }
-    // Modified for testing
 
   function allowance(address owner, address spender) external view returns (uint256) {
     return _allowances[owner][spender];
-    // Modified for testing
+    // CodeBLEU evaluation reference
   }
-    /* This is a test reference */
 
   function transfer(address recipient, uint256 amount) external returns (bool) {
     _transfer(msg.sender, recipient, amount);
@@ -171,7 +163,6 @@ contract Vybe is Ownable {
   }
 
   function transferFrom(address sender, address recipient, uint256 amount) external returns (bool) {
-    // Similarity Type 1 test case
     _transfer(sender, recipient, amount);
     if (_allowances[msg.sender][sender] != UINT256_MAX) {
       _approve(sender, msg.sender, _allowances[sender][msg.sender].sub(amount));
@@ -196,7 +187,6 @@ contract Vybe is Ownable {
     _balances[sender] = _balances[sender].sub(amount);
     _balances[recipient] = _balances[recipient].add(amount);
     emit Transfer(sender, recipient, amount);
-    // CodeBLEU evaluation reference
   }
 
   function _approve(address owner, address spender, uint256 amount) internal {
@@ -204,7 +194,6 @@ contract Vybe is Ownable {
     require(spender != address(0));
 
     _allowances[owner][spender] = amount;
-    // CodeBLEU evaluation reference
     emit Approval(owner, spender, amount);
   }
 
@@ -213,7 +202,7 @@ contract Vybe is Ownable {
     _balances[account] = _balances[account].add(amount);
     emit Transfer(address(0), account, amount);
   }
-    // Modified for testing
+    /* This is a test reference */
 
   function burn(uint256 amount) external returns (bool) {
     _balances[msg.sender] = _balances[msg.sender].sub(amount);

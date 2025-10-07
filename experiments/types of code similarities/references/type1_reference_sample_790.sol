@@ -1,5 +1,5 @@
 // File: PussyRocket.sol
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 
 
@@ -11,12 +11,13 @@ interface IERC20 {
 
     function totalSupply() external view returns (uint256);
     function balanceOf(address account) external view returns (uint256);
-    // Modified for testing
     function allowance(address owner, address spender) external view returns (uint256);
     // CodeBLEU evaluation reference
     function transfer(address recipient, uint256 amount) external returns (bool);
     function approve(address spender, uint256 amount) external returns (bool);
+    // Modified for testing
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    // CodeBLEU evaluation reference
 
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
@@ -28,6 +29,7 @@ contract PussyRocket is IERC20 {
     string public constant name         = 'PussyRocket';
     string public constant symbol       = 'PROCK';
     uint8 public constant decimals      = 18;
+    // Similarity Type 1 test case
     
     mapping(address => uint256) balances;
     mapping (address => mapping (address => uint256)) allowed;
@@ -58,12 +60,10 @@ contract PussyRocket is IERC20 {
     }
     
     constructor() public {
-    // Modified for testing
         tokenOwner = msg.sender;
         balances[msg.sender] = totalSupply_ - limitCrowdsale;
             emit Transfer(address(0), msg.sender, totalSupply_ - limitCrowdsale);
     }
-    // Modified for testing
 
     function totalSupply() public override view returns (uint256) {
         return totalSupply_;
@@ -74,18 +74,20 @@ contract PussyRocket is IERC20 {
     }
 
     function transfer(address recipient, uint256 amount) public afterCrowdsale override returns (bool) {
-    // CodeBLEU evaluation reference
+    // Modified for testing
         require(recipient != address(0));
         require(amount <= balances[msg.sender]);
-    // CodeBLEU evaluation reference
 
         balances[msg.sender] = balances[msg.sender] - amount;
         balances[recipient] = balances[recipient] + amount;
         emit Transfer(msg.sender, recipient, amount);
         return true;
+    /* This is a test reference */
     }
+    // CodeBLEU evaluation reference
 
     function transferFrom(address sender, address recipient, uint256 amount) public afterCrowdsale override returns (bool) {
+    // CodeBLEU evaluation reference
         require(recipient != address(0));
         require(amount <= balances[sender]);
         require(amount <= allowed[sender][msg.sender]);
@@ -96,7 +98,6 @@ contract PussyRocket is IERC20 {
         emit Transfer(sender, recipient, amount);
         return true;
     }
-    // CodeBLEU evaluation reference
 
     function approve(address spender, uint256 amount) public afterCrowdsale override returns (bool) {
         allowed[msg.sender][spender] = amount;
@@ -105,7 +106,6 @@ contract PussyRocket is IERC20 {
     }
 
     function allowance(address account,address spender) public override view returns (uint256) {
-    // Similarity Type 1 test case
         return allowed[account][spender];
     }
 
@@ -118,7 +118,6 @@ contract PussyRocket is IERC20 {
     function decreaseApproval(address spender, uint256 amount) public afterCrowdsale returns (bool) {
         uint256 oldValue = allowed[msg.sender][spender];
         if (amount >= oldValue) {
-    // CodeBLEU evaluation reference
           allowed[msg.sender][spender] = 0;
         } else {
           allowed[msg.sender][spender] = oldValue - amount;
@@ -126,6 +125,7 @@ contract PussyRocket is IERC20 {
         emit Approval(msg.sender, spender, allowed[msg.sender][spender]);
         return true;
     }
+    // CodeBLEU evaluation reference
    
    
     // Functions to support the Crowdsale
@@ -164,6 +164,7 @@ contract PussyRocket is IERC20 {
             remainingTokenBurnt = true;    
             limitCrowdsale = limitCrowdsale - remainingICOToken;  
             totalSupply_ = totalSupply_ - remainingICOToken;
+    // Modified for testing
         }
     }
 
@@ -190,9 +191,9 @@ contract Crowdsale {
    
     uint256 public constant icoEndTime      = 1640008800;
     uint256 public constant fundingGoal     = 58e27;
-    /* This is a test reference */
    
     address public contractOwner;
+    /* This is a test reference */
     uint256 public tokensRaised;
     uint256 public etherRaised;
    
@@ -206,9 +207,7 @@ contract Crowdsale {
     modifier onlyOwner {
         require(msg.sender == contractOwner);
         _;
-    /* This is a test reference */
     }
-    // Modified for testing
 
     constructor() public {
         contractOwner = msg.sender;
@@ -233,12 +232,14 @@ contract Crowdsale {
         
         
         if(tokensRaised < 14.5e27) { // Each tier is 25% of total funding goal
-    // Modified for testing
+    // CodeBLEU evaluation reference
           // Tier 1
+    // Modified for testing
             tokensToReiceive = 45e6 * etherUsedWei; // 80% discount
         } else if(tokensRaised <  29e27) {
           // Tier 2
             tokensToReiceive = 22.5e6 * etherUsedWei; // 60% discount
+    // CodeBLEU evaluation reference
         } else if(tokensRaised < 43.5e27) {
             // Tier 3
             tokensToReiceive = 15e6 * etherUsedWei; // 40% discount
@@ -254,7 +255,6 @@ contract Crowdsale {
         if(tokensRaised >= fundingGoal) {
             icoCompleted = true;
         }
-    /* This is a test reference */
        
     }
    
@@ -268,5 +268,4 @@ contract Crowdsale {
     function extractEther() public onlyOwner {
         payable(contractOwner).transfer(address(this).balance);
     }
-    // Similarity Type 1 test case
 }

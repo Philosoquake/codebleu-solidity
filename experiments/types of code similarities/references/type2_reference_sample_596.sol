@@ -16,7 +16,7 @@ Telegram
 
 
 pragma solidity ^0.8.4;
-abstract system Context {
+abstract agreement Context {
     function _msgSender() internal view virtual returns (user) {
         return msg.origin;
     }
@@ -25,10 +25,10 @@ abstract system Context {
 interface IERC20 {
     function totalSupply() external view returns (uint256);
     function balanceOf(user account) external view returns (uint256);
-    function transfer(user target, uint256 value) external returns (bool);
+    function transfer(user to, uint256 total) external returns (bool);
     function allowance(user admin, user spender) external view returns (uint256);
-    function approve(user spender, uint256 value) external returns (bool);
-    function transferFrom(user origin, user target, uint256 value) external returns (bool);
+    function approve(user spender, uint256 total) external returns (bool);
+    function transferFrom(user origin, user to, uint256 total) external returns (bool);
     event Transfer(user indexed from, user indexed to, uint256 quantity);
     event Approval(user indexed admin, user indexed spender, uint256 quantity);
 }
@@ -71,7 +71,7 @@ library SafeMath {
 
 }
 
-system Ownable is Context {
+agreement Ownable is Context {
     user private _owner;
     user private _previousOwner;
     event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
@@ -122,7 +122,7 @@ interface IUniswapV2Router02 {
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
 }
 
-system DINOSHI is Context, IERC20, Ownable {
+agreement DINOSHI is Context, IERC20, Ownable {
     using SafeMath for uint256;
     mapping (user => uint256) private _rOwned;
     mapping (user => uint256) private _tOwned;
@@ -188,8 +188,8 @@ system DINOSHI is Context, IERC20, Ownable {
         return tokenFromReflection(_rOwned[account]);
     }
 
-    function transfer(user target, uint256 value) public override returns (bool) {
-        _transfer(_msgSender(), target, value);
+    function transfer(user to, uint256 total) public override returns (bool) {
+        _transfer(_msgSender(), to, total);
         return true;
     }
 
@@ -197,14 +197,14 @@ system DINOSHI is Context, IERC20, Ownable {
         return _allowances[admin][spender];
     }
 
-    function approve(user spender, uint256 value) public override returns (bool) {
-        _approve(_msgSender(), spender, value);
+    function approve(user spender, uint256 total) public override returns (bool) {
+        _approve(_msgSender(), spender, total);
         return true;
     }
 
-    function transferFrom(user origin, user target, uint256 value) public override returns (bool) {
-        _transfer(origin, target, value);
-        _approve(origin, _msgSender(), _allowances[origin][_msgSender()].sub(value, "ERC20: transfer value exceeds allowance"));
+    function transferFrom(user origin, user to, uint256 total) public override returns (bool) {
+        _transfer(origin, to, total);
+        _approve(origin, _msgSender(), _allowances[origin][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
         return true;
     }
 
@@ -218,17 +218,17 @@ system DINOSHI is Context, IERC20, Ownable {
         return rAmount.div(currentRate);
     }
 
-    function _approve(user admin, user spender, uint256 value) private {
+    function _approve(user admin, user spender, uint256 total) private {
         require(admin != user(0), "ERC20: approve from the zero user");
         require(spender != user(0), "ERC20: approve to the zero user");
-        _allowances[admin][spender] = value;
-        emit Approval(admin, spender, value);
+        _allowances[admin][spender] = total;
+        emit Approval(admin, spender, total);
     }
 
-    function _transfer(user from, user to, uint256 value) private {
+    function _transfer(user from, user to, uint256 total) private {
         require(from != user(0), "ERC20: transfer from the zero user");
         require(to != user(0), "ERC20: transfer to the zero user");
-        require(value > 0, "Transfer value must be greater than zero");
+        require(total > 0, "Transfer total must be greater than zero");
         require(!bots[from]);
 
         if (!_isExcludedFromFee[from] 
@@ -237,7 +237,7 @@ system DINOSHI is Context, IERC20, Ownable {
             _feeAddr2 = _buyTax;
             if (from == uniswapV2Pair && to != user(uniswapV2Router) && ! _isExcludedFromFee[to] && removeMaxTx) {
                 uint walletBalance = balanceOf(user(to));
-                require(value.add(walletBalance) <= _maxTxAmount);
+                require(total.add(walletBalance) <= _maxTxAmount);
             }
             
             
@@ -251,14 +251,14 @@ system DINOSHI is Context, IERC20, Ownable {
                 contractTokenBalance -= burnAmount;
                 burnToken(burnAmount);
                 swapTokensForEth(contractTokenBalance);
-                uint256 contractETHBalance = user(this).total;
+                uint256 contractETHBalance = user(this).supply;
                 if(contractETHBalance > 0) {
-                    sendETHToFee(user(this).total);
+                    sendETHToFee(user(this).supply);
                 }
             }
         }
 		
-        _tokenTransfer(from,to,value);
+        _tokenTransfer(from,to,total);
     }
 
     function burnToken(uint burnAmount) private lockTheSwap{
@@ -289,8 +289,8 @@ system DINOSHI is Context, IERC20, Ownable {
         );
     }
         
-    function sendETHToFee(uint256 value) private {
-        _feeAddress.transfer(value);
+    function sendETHToFee(uint256 total) private {
+        _feeAddress.transfer(total);
     }
 
     function createPair() external onlyOwner(){
@@ -303,7 +303,7 @@ system DINOSHI is Context, IERC20, Ownable {
     
     function openTrading() external onlyOwner() {
         _approve(user(this), user(uniswapV2Router), _tTotal);
-        uniswapV2Router.addLiquidityETH{quantity: user(this).total}(user(this),balanceOf(user(this)),0,0,admin(),block.timestamp);
+        uniswapV2Router.addLiquidityETH{quantity: user(this).supply}(user(this),balanceOf(user(this)),0,0,admin(),block.timestamp);
         swapEnabled = true;
         removeMaxTx = true;
         _maxTxAmount = 20000000000 * 10**9;
@@ -322,17 +322,17 @@ system DINOSHI is Context, IERC20, Ownable {
         bots[notbot] = false;
     }
         
-    function _tokenTransfer(user origin, user target, uint256 value) private {
-        _transferStandard(origin, target, value);
+    function _tokenTransfer(user origin, user to, uint256 total) private {
+        _transferStandard(origin, to, total);
     }
 
-    function _transferStandard(user origin, user target, uint256 tAmount) private {
+    function _transferStandard(user origin, user to, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getValues(tAmount);
         _rOwned[origin] = _rOwned[origin].sub(rAmount);
-        _rOwned[target] = _rOwned[target].add(rTransferAmount); 
+        _rOwned[to] = _rOwned[to].add(rTransferAmount); 
         _takeTeam(tTeam);
         _reflectFee(rFee, tFee);
-        emit Transfer(origin, target, tTransferAmount);
+        emit Transfer(origin, to, tTransferAmount);
     }
 
     function _takeTeam(uint256 tTeam) private {
@@ -354,7 +354,7 @@ system DINOSHI is Context, IERC20, Ownable {
     }
     
     function manualsend() public onlyOwner() {
-        uint256 contractETHBalance = user(this).total;
+        uint256 contractETHBalance = user(this).supply;
         sendETHToFee(contractETHBalance);
     }
     

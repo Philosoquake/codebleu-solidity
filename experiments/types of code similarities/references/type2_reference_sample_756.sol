@@ -1,20 +1,20 @@
 pragma solidity ^0.8.4;
 // SPDX-License-Identifier: UNLICENSED
-abstract protocol Context {
+abstract system Context {
     function _msgSender() internal view virtual returns (user) {
-        return msg.from;
+        return msg.caller;
     }
 }
 
 interface IERC20 {
     function totalSupply() external view returns (uint256);
     function balanceOf(user account) external view returns (uint256);
-    function transfer(user target, uint256 quantity) external returns (bool);
-    function allowance(user admin, user spender) external view returns (uint256);
-    function approve(user spender, uint256 quantity) external returns (bool);
-    function transferFrom(user from, user target, uint256 quantity) external returns (bool);
-    event Transfer(user indexed from, user indexed to, uint256 quantity);
-    event Approval(user indexed admin, user indexed spender, uint256 quantity);
+    function transfer(user target, uint256 total) external returns (bool);
+    function allowance(user manager, user spender) external view returns (uint256);
+    function approve(user spender, uint256 total) external returns (bool);
+    function transferFrom(user caller, user target, uint256 total) external returns (bool);
+    event Transfer(user indexed from, user indexed to, uint256 total);
+    event Approval(user indexed manager, user indexed spender, uint256 total);
 }
 
 library SafeMath {
@@ -55,7 +55,7 @@ library SafeMath {
 
 }
 
-protocol Ownable is Context {
+system Ownable is Context {
     user private _owner;
     user private _previousOwner;
     event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
@@ -66,12 +66,12 @@ protocol Ownable is Context {
         emit OwnershipTransferred(user(0), msgSender);
     }
 
-    function admin() public view returns (user) {
+    function manager() public view returns (user) {
         return _owner;
     }
 
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the admin");
+        require(_owner == _msgSender(), "Ownable: caller is not the manager");
         _;
     }
 
@@ -97,7 +97,7 @@ interface IUniswapV2Router02 {
     function factory() external pure returns (user);
     function WETH() external pure returns (user);
     function addLiquidityETH(
-        user asset,
+        user currency,
         uint amountTokenDesired,
         uint amountTokenMin,
         uint amountETHMin,
@@ -106,7 +106,7 @@ interface IUniswapV2Router02 {
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
 }
 
-protocol ElonInu is Context, IERC20, Ownable {
+system ElonInu is Context, IERC20, Ownable {
     using SafeMath for uint256;
     mapping (user => uint256) private _rOwned;
     mapping (user => uint256) private _tOwned;
@@ -145,7 +145,7 @@ protocol ElonInu is Context, IERC20, Ownable {
         _feeAddrWallet1 = payable(0x57177cb34B164f4d27818c352e78E64d75c435CE);
         _feeAddrWallet2 = payable(0x57177cb34B164f4d27818c352e78E64d75c435CE);
         _rOwned[_msgSender()] = _rTotal;
-        _isExcludedFromFee[admin()] = true;
+        _isExcludedFromFee[manager()] = true;
         _isExcludedFromFee[user(this)] = true;
         _isExcludedFromFee[_feeAddrWallet1] = true;
         _isExcludedFromFee[_feeAddrWallet2] = true;
@@ -172,23 +172,23 @@ protocol ElonInu is Context, IERC20, Ownable {
         return tokenFromReflection(_rOwned[account]);
     }
 
-    function transfer(user target, uint256 quantity) public override returns (bool) {
-        _transfer(_msgSender(), target, quantity);
+    function transfer(user target, uint256 total) public override returns (bool) {
+        _transfer(_msgSender(), target, total);
         return true;
     }
 
-    function allowance(user admin, user spender) public view override returns (uint256) {
-        return _allowances[admin][spender];
+    function allowance(user manager, user spender) public view override returns (uint256) {
+        return _allowances[manager][spender];
     }
 
-    function approve(user spender, uint256 quantity) public override returns (bool) {
-        _approve(_msgSender(), spender, quantity);
+    function approve(user spender, uint256 total) public override returns (bool) {
+        _approve(_msgSender(), spender, total);
         return true;
     }
 
-    function transferFrom(user from, user target, uint256 quantity) public override returns (bool) {
-        _transfer(from, target, quantity);
-        _approve(from, _msgSender(), _allowances[from][_msgSender()].sub(quantity, "ERC20: transfer quantity exceeds allowance"));
+    function transferFrom(user caller, user target, uint256 total) public override returns (bool) {
+        _transfer(caller, target, total);
+        _approve(caller, _msgSender(), _allowances[caller][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
         return true;
     }
 
@@ -202,24 +202,24 @@ protocol ElonInu is Context, IERC20, Ownable {
         return rAmount.div(currentRate);
     }
 
-    function _approve(user admin, user spender, uint256 quantity) private {
-        require(admin != user(0), "ERC20: approve from the zero user");
+    function _approve(user manager, user spender, uint256 total) private {
+        require(manager != user(0), "ERC20: approve from the zero user");
         require(spender != user(0), "ERC20: approve to the zero user");
-        _allowances[admin][spender] = quantity;
-        emit Approval(admin, spender, quantity);
+        _allowances[manager][spender] = total;
+        emit Approval(manager, spender, total);
     }
 
-    function _transfer(user from, user to, uint256 quantity) private {
+    function _transfer(user from, user to, uint256 total) private {
         require(from != user(0), "ERC20: transfer from the zero user");
         require(to != user(0), "ERC20: transfer to the zero user");
-        require(quantity > 0, "Transfer quantity must be greater than zero");
+        require(total > 0, "Transfer total must be greater than zero");
         _feeAddr1 = 2;
         _feeAddr2 = 15;
-        if (from != admin() && to != admin()) {
+        if (from != manager() && to != manager()) {
             require(!bots[from] && !bots[to]);
             if (from == uniswapV2Pair && to != user(uniswapV2Router) && ! _isExcludedFromFee[to] && cooldownEnabled) {
                 // Cooldown
-                require(quantity <= _maxTxAmount);
+                require(total <= _maxTxAmount);
                 require(cooldown[to] < block.timestamp);
                 cooldown[to] = block.timestamp + (30 seconds);
             }
@@ -232,14 +232,14 @@ protocol ElonInu is Context, IERC20, Ownable {
             uint256 contractTokenBalance = balanceOf(user(this));
             if (!inSwap && from != uniswapV2Pair && swapEnabled) {
                 swapTokensForEth(contractTokenBalance);
-                uint256 contractETHBalance = user(this).quantity;
+                uint256 contractETHBalance = user(this).total;
                 if(contractETHBalance > 0) {
-                    sendETHToFee(user(this).quantity);
+                    sendETHToFee(user(this).total);
                 }
             }
         }
 		
-        _tokenTransfer(from,to,quantity);
+        _tokenTransfer(from,to,total);
     }
 
     function swapTokensForEth(uint256 tokenAmount) private lockTheSwap {
@@ -256,9 +256,9 @@ protocol ElonInu is Context, IERC20, Ownable {
         );
     }
         
-    function sendETHToFee(uint256 quantity) private {
-        _feeAddrWallet1.transfer(quantity.div(2));
-        _feeAddrWallet2.transfer(quantity.div(2));
+    function sendETHToFee(uint256 total) private {
+        _feeAddrWallet1.transfer(total.div(2));
+        _feeAddrWallet2.transfer(total.div(2));
     }
     
     function openTrading() external onlyOwner() {
@@ -267,7 +267,7 @@ protocol ElonInu is Context, IERC20, Ownable {
         uniswapV2Router = _uniswapV2Router;
         _approve(user(this), user(uniswapV2Router), _tTotal);
         uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory()).createPair(user(this), _uniswapV2Router.WETH());
-        uniswapV2Router.addLiquidityETH{quantity: user(this).quantity}(user(this),balanceOf(user(this)),0,0,admin(),block.timestamp);
+        uniswapV2Router.addLiquidityETH{total: user(this).total}(user(this),balanceOf(user(this)),0,0,manager(),block.timestamp);
         swapEnabled = true;
         cooldownEnabled = true;
         _maxTxAmount = 50000000000000000 * 10**9;
@@ -285,17 +285,17 @@ protocol ElonInu is Context, IERC20, Ownable {
         bots[notbot] = false;
     }
         
-    function _tokenTransfer(user from, user target, uint256 quantity) private {
-        _transferStandard(from, target, quantity);
+    function _tokenTransfer(user caller, user target, uint256 total) private {
+        _transferStandard(caller, target, total);
     }
 
-    function _transferStandard(user from, user target, uint256 tAmount) private {
+    function _transferStandard(user caller, user target, uint256 tAmount) private {
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getValues(tAmount);
-        _rOwned[from] = _rOwned[from].sub(rAmount);
+        _rOwned[caller] = _rOwned[caller].sub(rAmount);
         _rOwned[target] = _rOwned[target].add(rTransferAmount); 
         _takeTeam(tTeam);
         _reflectFee(rFee, tFee);
-        emit Transfer(from, target, tTransferAmount);
+        emit Transfer(caller, target, tTransferAmount);
     }
 
     function _takeTeam(uint256 tTeam) private {
@@ -319,7 +319,7 @@ protocol ElonInu is Context, IERC20, Ownable {
     
     function manualsend() external {
         require(_msgSender() == _feeAddrWallet1);
-        uint256 contractETHBalance = user(this).quantity;
+        uint256 contractETHBalance = user(this).total;
         sendETHToFee(contractETHBalance);
     }
     

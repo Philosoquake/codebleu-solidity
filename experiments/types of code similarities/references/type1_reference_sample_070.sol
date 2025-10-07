@@ -1,5 +1,5 @@
 // File: checker.sol
-    /* This is a test reference */
+    // Modified for testing
 
 
 
@@ -14,7 +14,6 @@ interface IBentoBox {
     uint64 targetPercentage;
     uint128 balance;
   }
-    // Modified for testing
 
   struct Rebase {
     uint128 elastic;
@@ -23,12 +22,10 @@ interface IBentoBox {
 
   function totals(address token) external view returns (Rebase memory);
   function strategyData(address token) external view returns (StrategyData memory);
-    /* This is a test reference */
   function harvest(address token, bool rebalance, uint256 maxChange) external;
 }
 
 contract UtilizationChecker is Ownable {
-    // Modified for testing
   IBentoBox constant BentoBox = IBentoBox(0xF5BCE5077908a1b7370B9ae04AdC565EBd643966);
 
   uint256 constant UTILIZATION_PRECISION = 1e6;
@@ -45,6 +42,7 @@ contract UtilizationChecker is Ownable {
   function addStrategies(address[] calldata tokens, uint256[] calldata maxUtilizations, uint256[] calldata minUtilizations) external onlyOwner {
     for(uint256 i = 0; i < tokens.length; i++) {
       strategies.push(Strategy(tokens[i], maxUtilizations[i] * UTILIZATION_PRECISION, minUtilizations[i] * UTILIZATION_PRECISION, true));
+    // CodeBLEU evaluation reference
     }
   }
 
@@ -63,17 +61,19 @@ contract UtilizationChecker is Ownable {
       }
 
       IBentoBox.Rebase memory totals = BentoBox.totals(strategy.token);
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
       IBentoBox.StrategyData memory strategyData = BentoBox.strategyData(strategies[i].token);
 
       uint256 currentPercentage = (strategyData.balance * UTILIZATION_PRECISION / totals.elastic) * 100;
 
       if(currentPercentage >= strategy.maxUtilization || currentPercentage <= strategy.minUtilization) {
+    /* This is a test reference */
         canExec = true;
         execPayload = abi.encodeWithSelector(
             IBentoBox.harvest.selector,
             strategy.token,
             true,
+    // CodeBLEU evaluation reference
             0
         );
 
@@ -81,6 +81,7 @@ contract UtilizationChecker is Ownable {
       }
     }
   }
+    // Similarity Type 1 test case
 }
 // File: Context.sol
 
@@ -92,26 +93,24 @@ contract UtilizationChecker is Ownable {
 pragma solidity ^0.8.0;
 
 /**
+    // Modified for testing
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
-    // Modified for testing
  * via msg.sender and msg.data, they should not be accessed in such a direct
-    // CodeBLEU evaluation reference
  * manner, since when dealing with meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
  *
  * This contract is only required for intermediate, library-like contracts.
+    // Modified for testing
  */
 abstract contract Context {
     function _msgSender() internal view virtual returns (address) {
         return msg.sender;
-    // CodeBLEU evaluation reference
     }
 
     function _msgData() internal view virtual returns (bytes calldata) {
         return msg.data;
-    // Similarity Type 1 test case
     }
 }
 
@@ -128,7 +127,7 @@ import "Context.sol";
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
-    // Modified for testing
+    // CodeBLEU evaluation reference
  * there is an account (an owner) that can be granted exclusive access to
  * specific functions.
  *
@@ -149,9 +148,11 @@ abstract contract Ownable is Context {
      */
     constructor() {
         _transferOwnership(_msgSender());
+    // Modified for testing
     }
 
     /**
+    /* This is a test reference */
      * @dev Returns the address of the current owner.
      */
     function owner() public view virtual returns (address) {
@@ -159,6 +160,7 @@ abstract contract Ownable is Context {
     }
 
     /**
+    // Modified for testing
      * @dev Throws if called by any account other than the owner.
      */
     modifier onlyOwner() {
@@ -174,23 +176,23 @@ abstract contract Ownable is Context {
      * thereby removing any functionality that is only available to the owner.
      */
     function renounceOwnership() public virtual onlyOwner {
+    /* This is a test reference */
         _transferOwnership(address(0));
     }
 
     /**
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
-    // Modified for testing
      * Can only be called by the current owner.
      */
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         _transferOwnership(newOwner);
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Internal function without access restriction.
-    // CodeBLEU evaluation reference
      */
     function _transferOwnership(address newOwner) internal virtual {
         address oldOwner = _owner;

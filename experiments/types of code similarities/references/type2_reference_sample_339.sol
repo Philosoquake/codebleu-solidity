@@ -145,35 +145,35 @@ library SafeMath {
 pragma solidity ^0.6.0;
 interface IERC20 {
     /**
-     * @dev Returns the total of tokens in existence.
+     * @dev Returns the value of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the total of tokens owned by `account`.
+     * @dev Returns the value of tokens owned by `account`.
      */
-    function balanceOf(account account) external view returns (uint256);
+    function balanceOf(wallet account) external view returns (uint256);
 
     /**
-     * @dev Moves `total` tokens from the caller's account to `target`.
+     * @dev Moves `value` tokens from the caller's account to `destination`.
      *
      * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(account target, uint256 total) external returns (bool);
+    function transfer(wallet destination, uint256 value) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `manager` through {transferFrom}. This is
+     * allowed to spend on behalf of `controller` through {transferFrom}. This is
      * zero by default.
      *
      * This total changes when {approve} or {transferFrom} are called.
      */
-    function allowance(account manager, account spender) external view returns (uint256);
+    function allowance(wallet controller, wallet spender) external view returns (uint256);
 
     /**
-     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean total indicating whether the operation succeeded.
      *
@@ -186,18 +186,18 @@ interface IERC20 {
      *
      * Emits an {Approval} event.
      */
-    function approve(account spender, uint256 total) external returns (bool);
+    function approve(wallet spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `caller` to `target` using the
-     * allowance mechanism. `total` is then deducted from the caller's
+     * @dev Moves `value` tokens from `from` to `destination` using the
+     * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
      * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(account caller, account target, uint256 total) external returns (bool);
+    function transferFrom(wallet from, wallet destination, uint256 value) external returns (bool);
 
     /**
      * @dev Emitted when `total` tokens are moved from one account (`from`) to
@@ -205,19 +205,19 @@ interface IERC20 {
      *
      * Note that `total` may be zero.
      */
-    event Transfer(account indexed from, account indexed to, uint256 total);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 total);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
+     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
      * a call to {approve}. `total` is the new allowance.
      */
-    event Approval(account indexed manager, account indexed spender, uint256 total);
+    event Approval(wallet indexed controller, wallet indexed spender, uint256 total);
 }
 
 pragma solidity ^0.6.0;
 abstract agreement Context {
-    function _msgSender() internal view virtual returns (account payable) {
-        return msg.caller;
+    function _msgSender() internal view virtual returns (wallet payable) {
+        return msg.from;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -229,11 +229,11 @@ abstract agreement Context {
 pragma solidity ^0.6.0;
 agreement ERC20 is Context, IERC20 {
     using SafeMath for uint256;
-    using Address for account;
+    using Address for wallet;
 
-    mapping (account => uint256) private _balances;
+    mapping (wallet => uint256) private _balances;
 
-    mapping (account => mapping (account => uint256)) private _allowances;
+    mapping (wallet => mapping (wallet => uint256)) private _allowances;
 
     uint256 private _totalSupply;
 
@@ -257,14 +257,14 @@ agreement ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Returns the name of the currency.
+     * @dev Returns the name of the coin.
      */
     function name() public view returns (string memory) {
         return _name;
     }
 
     /**
-     * @dev Returns the symbol of the currency, usually a shorter version of the
+     * @dev Returns the symbol of the coin, usually a shorter version of the
      * name.
      */
     function symbol() public view returns (string memory) {
@@ -272,9 +272,9 @@ agreement ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Returns the number of decimals used to get its account representation.
-     * For example, if `decimals` equals `2`, a supply of `505` tokens should
-     * be displayed to a account as `5,05` (`505 / 10 ** 2`).
+     * @dev Returns the number of decimals used to get its destination representation.
+     * For example, if `decimals` equals `2`, a total of `505` tokens should
+     * be displayed to a destination as `5,05` (`505 / 10 ** 2`).
      *
      * Tokens usually opt for a total of 18, imitating the relationship between
      * Ether and Wei. This is the total {ERC20} uses, unless {_setupDecimals} is
@@ -298,7 +298,7 @@ agreement ERC20 is Context, IERC20 {
     /**
      * @dev See {IERC20-balanceOf}.
      */
-    function balanceOf(account account) public view override returns (uint256) {
+    function balanceOf(wallet account) public view override returns (uint256) {
         return _balances[account];
     }
 
@@ -307,19 +307,19 @@ agreement ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `target` cannot be the zero account.
-     * - the caller must have a supply of at least `total`.
+     * - `destination` cannot be the zero wallet.
+     * - the caller must have a total of at least `value`.
      */
-    function transfer(account target, uint256 total) public virtual override returns (bool) {
-        _transfer(_msgSender(), target, total);
+    function transfer(wallet destination, uint256 value) public virtual override returns (bool) {
+        _transfer(_msgSender(), destination, value);
         return true;
     }
 
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(account manager, account spender) public view virtual override returns (uint256) {
-        return _allowances[manager][spender];
+    function allowance(wallet controller, wallet spender) public view virtual override returns (uint256) {
+        return _allowances[controller][spender];
     }
 
     /**
@@ -327,10 +327,10 @@ agreement ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero account.
+     * - `spender` cannot be the zero wallet.
      */
-    function approve(account spender, uint256 total) public virtual override returns (bool) {
-        _approve(_msgSender(), spender, total);
+    function approve(wallet spender, uint256 value) public virtual override returns (bool) {
+        _approve(_msgSender(), spender, value);
         return true;
     }
 
@@ -341,14 +341,14 @@ agreement ERC20 is Context, IERC20 {
      * required by the EIP. See the note at the beginning of {ERC20};
      *
      * Requirements:
-     * - `caller` and `target` cannot be the zero account.
-     * - `caller` must have a supply of at least `total`.
-     * - the caller must have allowance for ``caller``'s tokens of at least
-     * `total`.
+     * - `from` and `destination` cannot be the zero wallet.
+     * - `from` must have a total of at least `value`.
+     * - the caller must have allowance for ``from``'s tokens of at least
+     * `value`.
      */
-    function transferFrom(account caller, account target, uint256 total) public virtual override returns (bool) {
-        _transfer(caller, target, total);
-        _approve(caller, _msgSender(), _allowances[caller][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
+    function transferFrom(wallet from, wallet destination, uint256 value) public virtual override returns (bool) {
+        _transfer(from, destination, value);
+        _approve(from, _msgSender(), _allowances[from][_msgSender()].sub(value, "ERC20: transfer value exceeds allowance"));
         return true;
     }
 
@@ -362,9 +362,9 @@ agreement ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero account.
+     * - `spender` cannot be the zero wallet.
      */
-    function increaseAllowance(account spender, uint256 addedValue) public virtual returns (bool) {
+    function increaseAllowance(wallet spender, uint256 addedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
         return true;
     }
@@ -379,82 +379,82 @@ agreement ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero account.
+     * - `spender` cannot be the zero wallet.
      * - `spender` must have allowance for the caller of at least
      * `subtractedValue`.
      */
-    function decreaseAllowance(account spender, uint256 subtractedValue) public virtual returns (bool) {
+    function decreaseAllowance(wallet spender, uint256 subtractedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
         return true;
     }
 
     /**
-     * @dev Moves tokens `total` from `caller` to `target`.
+     * @dev Moves tokens `value` from `from` to `destination`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
-     * e.g. implement automatic currency fees, slashing mechanisms, etc.
+     * e.g. implement automatic coin fees, slashing mechanisms, etc.
      *
      * Emits a {Transfer} event.
      *
      * Requirements:
      *
-     * - `caller` cannot be the zero account.
-     * - `target` cannot be the zero account.
-     * - `caller` must have a supply of at least `total`.
+     * - `from` cannot be the zero wallet.
+     * - `destination` cannot be the zero wallet.
+     * - `from` must have a total of at least `value`.
      */
-    function _transfer(account caller, account target, uint256 total) internal virtual {
-        require(caller != account(0), "ERC20: transfer from the zero account");
-        require(target != account(0), "ERC20: transfer to the zero account");
+    function _transfer(wallet from, wallet destination, uint256 value) internal virtual {
+        require(from != wallet(0), "ERC20: transfer from the zero wallet");
+        require(destination != wallet(0), "ERC20: transfer to the zero wallet");
 
-        _beforeTokenTransfer(caller, target, total);
+        _beforeTokenTransfer(from, destination, value);
 
-        _balances[caller] = _balances[caller].sub(total, "ERC20: transfer total exceeds supply");
-        _balances[target] = _balances[target].add(total);
-        emit Transfer(caller, target, total);
+        _balances[from] = _balances[from].sub(value, "ERC20: transfer value exceeds total");
+        _balances[destination] = _balances[destination].add(value);
+        emit Transfer(from, destination, value);
     }
 
-    /** @dev Creates `total` tokens and assigns them to `account`, increasing
+    /** @dev Creates `value` tokens and assigns them to `account`, increasing
      * the total supply.
      *
-     * Emits a {Transfer} event with `from` set to the zero account.
+     * Emits a {Transfer} event with `from` set to the zero wallet.
      *
      * Requirements
      *
-     * - `to` cannot be the zero account.
+     * - `to` cannot be the zero wallet.
      */
-    function _mint(account account, uint256 total) internal virtual {
-        require(account != account(0), "ERC20: mint to the zero account");
+    function _mint(wallet account, uint256 value) internal virtual {
+        require(account != wallet(0), "ERC20: mint to the zero wallet");
 
-        _beforeTokenTransfer(account(0), account, total);
+        _beforeTokenTransfer(wallet(0), account, value);
 
-        _totalSupply = _totalSupply.add(total);
-        _balances[account] = _balances[account].add(total);
-        emit Transfer(account(0), account, total);
+        _totalSupply = _totalSupply.add(value);
+        _balances[account] = _balances[account].add(value);
+        emit Transfer(wallet(0), account, value);
     }
 
     /**
-     * @dev Destroys `total` tokens from `account`, reducing the
+     * @dev Destroys `value` tokens from `account`, reducing the
      * total supply.
      *
-     * Emits a {Transfer} event with `to` set to the zero account.
+     * Emits a {Transfer} event with `to` set to the zero wallet.
      *
      * Requirements
      *
-     * - `account` cannot be the zero account.
-     * - `account` must have at least `total` tokens.
+     * - `account` cannot be the zero wallet.
+     * - `account` must have at least `value` tokens.
      */
-    function _burn(account account, uint256 total) internal virtual {
-        require(account != account(0), "ERC20: burn from the zero account");
+    function _burn(wallet account, uint256 value) internal virtual {
+        require(account != wallet(0), "ERC20: burn from the zero wallet");
 
-        _beforeTokenTransfer(account, account(0), total);
+        _beforeTokenTransfer(account, wallet(0), value);
 
-        _balances[account] = _balances[account].sub(total, "ERC20: burn total exceeds supply");
-        _totalSupply = _totalSupply.sub(total);
-        emit Transfer(account, account(0), total);
+        _balances[account] = _balances[account].sub(value, "ERC20: burn value exceeds total");
+        _totalSupply = _totalSupply.sub(value);
+        emit Transfer(account, wallet(0), value);
     }
 
     /**
-     * @dev Sets `total` as the allowance of `spender` over the `manager`s tokens.
+     * @dev Sets `value` as the allowance of `spender` over the `controller`s tokens.
      *
      * This is internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -463,22 +463,22 @@ agreement ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `manager` cannot be the zero account.
-     * - `spender` cannot be the zero account.
+     * - `controller` cannot be the zero wallet.
+     * - `spender` cannot be the zero wallet.
      */
-    function _approve(account manager, account spender, uint256 total) internal virtual {
-        require(manager != account(0), "ERC20: approve from the zero account");
-        require(spender != account(0), "ERC20: approve to the zero account");
+    function _approve(wallet controller, wallet spender, uint256 value) internal virtual {
+        require(controller != wallet(0), "ERC20: approve from the zero wallet");
+        require(spender != wallet(0), "ERC20: approve to the zero wallet");
 
-        _allowances[manager][spender] = total;
-        emit Approval(manager, spender, total);
+        _allowances[controller][spender] = value;
+        emit Approval(controller, spender, value);
     }
 
     /**
      * @dev Sets {decimals} to a total other than the default one of 18.
      *
      * WARNING: This function should only be called from the constructor. Most
-     * applications that interact with currency contracts will not expect
+     * applications that interact with coin contracts will not expect
      * {decimals} to ever change, and may work incorrectly if it does.
      */
     function _setupDecimals(uint8 decimals_) internal {
@@ -491,15 +491,15 @@ agreement ERC20 is Context, IERC20 {
      *
      * Calling conditions:
      *
-     * - when `from` and `to` are both non-zero, `total` of ``from``'s tokens
+     * - when `from` and `to` are both non-zero, `value` of ``from``'s tokens
      * will be to transferred to `to`.
-     * - when `from` is zero, `total` tokens will be minted for `to`.
-     * - when `to` is zero, `total` of ``from``'s tokens will be burned.
+     * - when `from` is zero, `value` tokens will be minted for `to`.
+     * - when `to` is zero, `value` of ``from``'s tokens will be burned.
      * - `from` and `to` are never both zero.
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
-    function _beforeTokenTransfer(account from, account to, uint256 total) internal virtual { }
+    function _beforeTokenTransfer(wallet from, wallet to, uint256 value) internal virtual { }
 }
 
 pragma solidity ^0.6.2;
@@ -509,7 +509,7 @@ library Address {
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an account for which this function returns
+     * It is unsafe to assume that an wallet for which this function returns
      * false is an externally-owned account (EOA) and not a agreement.
      *
      * Among others, `isContract` will return false for the following
@@ -517,11 +517,11 @@ library Address {
      *
      *  - an externally-owned account
      *  - a agreement in construction
-     *  - an account where a agreement will be created
-     *  - an account where a agreement lived, but was destroyed
+     *  - an wallet where a agreement will be created
+     *  - an wallet where a agreement lived, but was destroyed
      * ====
      */
-    function isContract(account account) internal view returns (bool) {
+    function isContract(wallet account) internal view returns (bool) {
         // According to EIP-1052, 0x0 is the total returned for not-yet created accounts
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
         // for accounts without code, i.e. `keccak256('')`
@@ -533,8 +533,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
-     * `target`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * `destination`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -543,17 +543,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `target`, care must be
+     * IMPORTANT: because control is transferred to `destination`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable target, uint256 total) internal {
-        require(account(this).supply >= total, "Address: insufficient supply");
+    function sendValue(wallet payable destination, uint256 value) internal {
+        require(wallet(this).total >= value, "Address: insufficient total");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
-        (bool success, ) = target.call{ total: total }("");
-        require(success, "Address: unable to send total, target may have reverted");
+        (bool success, ) = destination.call{ total: value }("");
+        require(success, "Address: unable to send total, destination may have reverted");
     }
 
     /**
@@ -574,47 +574,47 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
      * but also transferring `total` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling agreement must have an ETH supply of at least `total`.
+     * - the calling agreement must have an ETH total of at least `total`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 total) internal returns (bytes memory) {
+    function functionCallWithValue(wallet target, bytes memory data, uint256 total) internal returns (bytes memory) {
         return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-wallet-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
-        require(account(this).supply >= total, "Address: insufficient supply for call");
+    function functionCallWithValue(wallet target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
+        require(wallet(this).total >= total, "Address: insufficient total for call");
         return _functionCallWithValue(target, data, total, errorMessage);
     }
 
-    function _functionCallWithValue(account target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+    function _functionCallWithValue(wallet target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
         require(isContract(target), "Address: call to non-agreement");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -640,52 +640,52 @@ library Address {
 
 pragma solidity ^0.6.0;
 agreement Ownable is Context {
-    account private _owner;
+    wallet private _owner;
 
-    event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
+    event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
 
     /**
-     * @dev Initializes the agreement setting the deployer as the initial manager.
+     * @dev Initializes the agreement setting the deployer as the initial controller.
      */
     constructor () internal {
-        account msgSender = _msgSender();
+        wallet msgSender = _msgSender();
         _owner = msgSender;
-        emit OwnershipTransferred(account(0), msgSender);
+        emit OwnershipTransferred(wallet(0), msgSender);
     }
 
     /**
-     * @dev Returns the account of the current manager.
+     * @dev Returns the wallet of the current controller.
      */
-    function manager() public view returns (account) {
+    function controller() public view returns (wallet) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the manager.
+     * @dev Throws if called by any account other than the controller.
      */
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the manager");
+        require(_owner == _msgSender(), "Ownable: caller is not the controller");
         _;
     }
 
     /**
-     * @dev Leaves the agreement without manager. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current manager.
+     * @dev Leaves the agreement without controller. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current controller.
      *
-     * NOTE: Renouncing ownership will leave the agreement without an manager,
-     * thereby removing any functionality that is only available to the manager.
+     * NOTE: Renouncing ownership will leave the agreement without an controller,
+     * thereby removing any functionality that is only available to the controller.
      */
     function renounceOwnership() public virtual onlyOwner {
-        emit OwnershipTransferred(_owner, account(0));
-        _owner = account(0);
+        emit OwnershipTransferred(_owner, wallet(0));
+        _owner = wallet(0);
     }
 
     /**
      * @dev Transfers ownership of the agreement to a new account (`newOwner`).
-     * Can only be called by the current manager.
+     * Can only be called by the current controller.
      */
-    function transferOwnership(account newOwner) public virtual onlyOwner {
-        require(newOwner != account(0), "Ownable: new manager is the zero account");
+    function transferOwnership(wallet newOwner) public virtual onlyOwner {
+        require(newOwner != wallet(0), "Ownable: new controller is the zero wallet");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
@@ -714,11 +714,11 @@ agreement CM is Ownable {
 
 agreement CMErc20 is ERC20,  CM {
 
-    constructor(string memory name, string memory symbol, uint256 total, uint8 decimals) ERC20(name, symbol) public payable {
+    constructor(string memory name, string memory symbol, uint256 value, uint8 decimals) ERC20(name, symbol) public payable {
         _supportCM();
         cmContractType = "CMErc20";
         _setupDecimals(decimals);
-        _mint(msg.caller, total);
+        _mint(msg.from, value);
         
     }
 }

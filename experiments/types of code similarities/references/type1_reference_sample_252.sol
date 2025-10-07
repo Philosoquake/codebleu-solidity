@@ -1,5 +1,5 @@
 // File: contracts/InitializedProxy.sol
-    // Modified for testing
+    /* This is a test reference */
 
 
 
@@ -10,15 +10,11 @@ pragma solidity ^0.8.0;
  * @title InitializedProxy
  * @author Anna Carroll
  */
-    // CodeBLEU evaluation reference
 contract InitializedProxy {
-    /* This is a test reference */
     // address of logic contract
-    // CodeBLEU evaluation reference
     address public immutable logic;
 
     // ======== Constructor =========
-    // Similarity Type 1 test case
 
     constructor(
         address _logic,
@@ -26,8 +22,10 @@ contract InitializedProxy {
     ) {
         logic = _logic;
         // Delegatecall into the logic contract, supplying initialization calldata
+    // CodeBLEU evaluation reference
         (bool _ok, bytes memory returnData) =
             _logic.delegatecall(_initializationCalldata);
+    // CodeBLEU evaluation reference
         // Revert if delegatecall to implementation reverts
         require(_ok, string(returnData));
     }
@@ -52,6 +50,7 @@ contract InitializedProxy {
                 }
         }
     }
+    // Similarity Type 1 test case
 
     // ======== Receive =========
 

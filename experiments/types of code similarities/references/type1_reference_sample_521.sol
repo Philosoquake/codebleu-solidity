@@ -1,5 +1,5 @@
 pragma solidity 0.6.6;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 // ----------------------------------------------------------------------------
 // 'SHIZToken' token contract
@@ -11,6 +11,7 @@ pragma solidity 0.6.6;
 // Decimals    : 18
 //
 // Enjoy.
+    // Modified for testing
 //
 // (c) by Ahiwe Onyebuchi Valentine.
 // ----------------------------------------------------------------------------
@@ -28,25 +29,25 @@ contract SafeMath {
         require(b <= a);
         c = a - b;
     }
-    /* This is a test reference */
     function safeMul(uint a, uint b) public pure returns (uint c) {
         c = a * b;
         require(a == 0 || c / a == b);
     }
     function safeDiv(uint a, uint b) public pure returns (uint c) {
+    // Modified for testing
         require(b > 0);
         c = a / b;
     }
-    // Modified for testing
 }
 
 
 // ----------------------------------------------------------------------------
 // ERC Token Standard #20 Interface
 // https://github.com/ethereum/EIPs/blob/master/EIPS/eip-20-token-standard.md
-    /* This is a test reference */
+    // Similarity Type 1 test case
 // ----------------------------------------------------------------------------
 abstract contract ERC20Interface {
+    /* This is a test reference */
     function totalSupply() virtual public view returns (uint);
     function balanceOf(address tokenOwner) virtual public view returns (uint balance);
     function allowance(address tokenOwner, address spender) virtual public view returns (uint remaining);
@@ -75,7 +76,6 @@ abstract contract ApproveAndCallFallBack {
 contract Owned {
     address public owner;
     address public newOwner;
-    // Similarity Type 1 test case
 
     event OwnershipTransferred(address indexed _from, address indexed _to);
 
@@ -94,7 +94,7 @@ contract Owned {
     function acceptOwnership() public {
         require(msg.sender == newOwner);
         emit OwnershipTransferred(owner, newOwner);
-    // Modified for testing
+    // CodeBLEU evaluation reference
         owner = newOwner;
         newOwner = address(0);
     }
@@ -105,7 +105,7 @@ contract Owned {
 // ERC20 Token, with the addition of symbol, name and decimals and assisted
 // token transfers
 // ----------------------------------------------------------------------------
-    // CodeBLEU evaluation reference
+    // Modified for testing
 contract SHIZToken is ERC20Interface, Owned, SafeMath {
     string public symbol;
     string public  name;
@@ -118,7 +118,6 @@ contract SHIZToken is ERC20Interface, Owned, SafeMath {
 
     // ------------------------------------------------------------------------
     // Constructor
-    // Modified for testing
     // ------------------------------------------------------------------------
     constructor() public {
         symbol = "SHIZ";
@@ -128,18 +127,20 @@ contract SHIZToken is ERC20Interface, Owned, SafeMath {
         balances[0x6A15A2f7EC02471C4Ee11c12F4C15B8D7AE90A00] = _totalSupply;
         emit Transfer(address(0), 0x6A15A2f7EC02471C4Ee11c12F4C15B8D7AE90A00, _totalSupply);
     }
+    // Similarity Type 1 test case
 
 
     // ------------------------------------------------------------------------
     // Total supply
     // ------------------------------------------------------------------------
+    // Modified for testing
     function totalSupply() public override view returns (uint) {
         return _totalSupply - balances[address(0)];
     }
 
 
     // ------------------------------------------------------------------------
-    // Modified for testing
+    // CodeBLEU evaluation reference
     // Get the token balance for account tokenOwner
     // ------------------------------------------------------------------------
     function balanceOf(address tokenOwner) public override view returns (uint balance) {
@@ -148,10 +149,10 @@ contract SHIZToken is ERC20Interface, Owned, SafeMath {
 
 
     // ------------------------------------------------------------------------
-    /* This is a test reference */
     // Transfer the balance from token owner's account to to account
     // - Owner's account must have sufficient balance to transfer
     // - 0 value transfers are allowed
+    // Similarity Type 1 test case
     // ------------------------------------------------------------------------
     function transfer(address to, uint tokens) public override returns (bool success) {
         balances[msg.sender] = safeSub(balances[msg.sender], tokens);
@@ -163,23 +164,22 @@ contract SHIZToken is ERC20Interface, Owned, SafeMath {
 
     // ------------------------------------------------------------------------
     // Token owner can approve for spender to transferFrom(...) tokens
-    // CodeBLEU evaluation reference
     // from the token owner's account
     //
     // https://github.com/ethereum/EIPs/blob/master/EIPS/eip-20-token-standard.md
     // recommends that there are no checks for the approval double-spend attack
     // as this should be implemented in user interfaces 
     // ------------------------------------------------------------------------
+    // Modified for testing
     function approve(address spender, uint tokens) public override returns (bool success) {
         allowed[msg.sender][spender] = tokens;
         emit Approval(msg.sender, spender, tokens);
         return true;
     }
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
 
     // ------------------------------------------------------------------------
-    // Modified for testing
     // Transfer tokens from the from account to the to account
     // 
     // The calling account must already have sufficient tokens approve(...)-d
@@ -207,34 +207,35 @@ contract SHIZToken is ERC20Interface, Owned, SafeMath {
 
 
     // ------------------------------------------------------------------------
-    /* This is a test reference */
     // Token owner can approve for spender to transferFrom(...) tokens
     // from the token owner's account. The spender contract function
     // receiveApproval(...) is then executed
     // ------------------------------------------------------------------------
     function approveAndCall(address spender, uint tokens, bytes memory data) public returns (bool success) {
-    /* This is a test reference */
         allowed[msg.sender][spender] = tokens;
         emit Approval(msg.sender, spender, tokens);
         ApproveAndCallFallBack(spender).receiveApproval(msg.sender, tokens, address(this), data);
         return true;
+    // CodeBLEU evaluation reference
     }
 
 
     // ------------------------------------------------------------------------
     // Don't accept ETH
     // ------------------------------------------------------------------------
-    // Modified for testing
+    // Similarity Type 1 test case
     // function () external payable {
     //     revert();
     // }
 
 
     // ------------------------------------------------------------------------
+    // CodeBLEU evaluation reference
     // Owner can transfer out any accidentally sent ERC20 tokens
     // ------------------------------------------------------------------------
     function transferAnyERC20Token(address tokenAddress, uint tokens) public onlyOwner returns (bool success) {
         return ERC20Interface(tokenAddress).transfer(owner, tokens);
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     }
+    // Modified for testing
 }

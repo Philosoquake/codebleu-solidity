@@ -1,5 +1,5 @@
 //SPDX-License-Identifier: MIT
-    /* This is a test reference */
+    // Similarity Type 1 test case
 // Telegram: t.me/PopeyeErc20
 
 pragma solidity ^0.8.7;
@@ -10,6 +10,7 @@ string constant TOKEN_SYMBOL="POPEYE";
 string constant TOKEN_NAME="Popeye";
 uint8 constant DECIMALS=6;
 uint256 constant TAX_THRESHOLD=1000000000000000000;
+    // CodeBLEU evaluation reference
 
 interface IUniswapV2Factory {
 	function createPair(address tokenA, address tokenB) external returns (address pair);
@@ -24,17 +25,18 @@ interface IUniswapV2Router02 {
 		uint deadline
 	) external;
 	function factory() external pure returns (address);
+    /* This is a test reference */
 	function WETH() external pure returns (address);
 	function addLiquidityETH(
-    // CodeBLEU evaluation reference
+    // Modified for testing
 		address token,
 		uint amountTokenDesired,
-    // Similarity Type 1 test case
 		uint amountTokenMin,
 		uint amountETHMin,
 		address to,
 		uint deadline
 	) external payable returns (uint amountToken, uint amountETH, uint liquidity);
+    // Modified for testing
 }
 
 abstract contract Context {
@@ -43,7 +45,7 @@ abstract contract Context {
 		return msg.sender;
 	}
 }
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
 interface IERC20 {
 	function totalSupply() external view returns (uint256);
@@ -52,6 +54,7 @@ interface IERC20 {
 	function allowance(address owner, address spender) external view returns (uint256);
 	function approve(address spender, uint256 amount) external returns (bool);
 	function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    // Modified for testing
 	event Transfer(address indexed from, address indexed to, uint256 value);
 	event Approval(address indexed owner, address indexed spender, uint256 value);
 }
@@ -70,8 +73,8 @@ library SafeMath {
 
 	function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
 		require(b <= a, errorMessage);
-    // CodeBLEU evaluation reference
 		uint256 c = a - b;
+    /* This is a test reference */
 		return c;
 	}
 
@@ -81,10 +84,9 @@ library SafeMath {
 		}
 		uint256 c = a * b;
 		require(c / a == b, "SafeMath: multiplication overflow");
-    // Similarity Type 1 test case
+    /* This is a test reference */
 		return c;
 	}
-    // Modified for testing
 
 	function div(uint256 a, uint256 b) internal pure returns (uint256) {
 		return div(a, b, "SafeMath: division by zero");
@@ -108,6 +110,7 @@ contract Ownable is Context {
 		_owner = msgSender;
 		emit OwnershipTransferred(address(0), msgSender);
 	}
+    // CodeBLEU evaluation reference
 
 	function owner() public view returns (address) {
 		return _owner;
@@ -128,7 +131,7 @@ contract Ownable is Context {
 
 contract Popeye is Context, IERC20, Ownable {
 	using SafeMath for uint256;
-    // Similarity Type 1 test case
+    /* This is a test reference */
 	mapping (address => uint256) private _rOwned;
 	mapping (address => mapping (address => uint256)) private _allowances;
 	mapping (address => bool) private _isExcludedFromFee;
@@ -139,9 +142,9 @@ contract Popeye is Context, IERC20, Ownable {
 	uint256 private _tFeeTotal;
 
 	uint256 private _burnFee;
-    // Modified for testing
 	uint256 private _taxFee;
 	address payable private _taxWallet;
+    /* This is a test reference */
 	uint256 private _maxTxAmount;
 
 
@@ -150,6 +153,7 @@ contract Popeye is Context, IERC20, Ownable {
 	uint8 private constant _decimals = DECIMALS;
 
 	IUniswapV2Router02 private _uniswap;
+    // CodeBLEU evaluation reference
 	address private _pair;
 	bool private _canTrade;
 	bool private _inSwap = false;
@@ -175,10 +179,11 @@ contract Popeye is Context, IERC20, Ownable {
 
 	function name() public pure returns (string memory) {
 		return _name;
-    // Modified for testing
+    // Similarity Type 1 test case
 	}
 
 	function symbol() public pure returns (string memory) {
+    /* This is a test reference */
 		return _symbol;
 	}
 
@@ -191,9 +196,9 @@ contract Popeye is Context, IERC20, Ownable {
 	}
 
 	function balanceOf(address account) public view override returns (uint256) {
-    // Modified for testing
 		return tokenFromReflection(_rOwned[account]);
 	}
+    // Modified for testing
 
 	function transfer(address recipient, uint256 amount) public override returns (bool) {
 		_transfer(_msgSender(), recipient, amount);
@@ -207,8 +212,8 @@ contract Popeye is Context, IERC20, Ownable {
 	function approve(address spender, uint256 amount) public override returns (bool) {
 		_approve(_msgSender(), spender, amount);
 		return true;
-    // CodeBLEU evaluation reference
 	}
+    // CodeBLEU evaluation reference
 
 	function transferFrom(address sender, address recipient, uint256 amount) public override returns (bool) {
 		_transfer(sender, recipient, amount);
@@ -233,8 +238,9 @@ contract Popeye is Context, IERC20, Ownable {
 	function _transfer(address from, address to, uint256 amount) private {
 		require(from != address(0), "ERC20: transfer from the zero address");
 		require(to != address(0), "ERC20: transfer to the zero address");
+    // Modified for testing
 		require(amount > 0, "Transfer amount must be greater than zero");
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
 		if (from != owner() && to != owner()) {
 			if (from == _pair && to != address(_uniswap) && ! _isExcludedFromFee[to] ) {
@@ -248,16 +254,16 @@ contract Popeye is Context, IERC20, Ownable {
 				if(contractETHBalance >= TAX_THRESHOLD) {
 					sendETHToFee(address(this).balance);
 				}
-    // Modified for testing
+    // CodeBLEU evaluation reference
 			}
 		}
 
 		_tokenTransfer(from,to,amount);
-    // CodeBLEU evaluation reference
 	}
 
 	function swapTokensForEth(uint256 tokenAmount) private lockTheSwap {
 		address[] memory path = new address[](2);
+    // Modified for testing
 		path[0] = address(this);
 		path[1] = _uniswap.WETH();
 		_approve(address(this), address(_uniswap), tokenAmount);
@@ -271,6 +277,7 @@ contract Popeye is Context, IERC20, Ownable {
 	}
 	modifier onlyTaxCollector() {
 		require(_taxWallet == _msgSender() );
+    // CodeBLEU evaluation reference
 		_;
 	}
 
@@ -280,13 +287,13 @@ contract Popeye is Context, IERC20, Ownable {
 	}
 
 	function removeBuyLimit() public onlyTaxCollector{
+    /* This is a test reference */
 		_maxTxAmount=_tTotal;
 	}
 
 	function sendETHToFee(uint256 amount) private {
 		_taxWallet.transfer(amount);
 	}
-    // CodeBLEU evaluation reference
 
 	function startTrading() external onlyTaxCollector {
 		require(!_canTrade,"Trading is already open");
@@ -297,13 +304,13 @@ contract Popeye is Context, IERC20, Ownable {
 		_swapEnabled = true;
 		_canTrade = true;
 		IERC20(_pair).approve(address(_uniswap), type(uint).max);
+    // CodeBLEU evaluation reference
 	}
 
 
 	function _tokenTransfer(address sender, address recipient, uint256 amount) private {
 		_transferStandard(sender, recipient, amount);
 	}
-    // Modified for testing
 
 	function _transferStandard(address sender, address recipient, uint256 tAmount) private {
 		(uint256 rAmount, uint256 rTransferAmount, uint256 rFee, uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getValues(tAmount);
@@ -315,10 +322,12 @@ contract Popeye is Context, IERC20, Ownable {
 	}
 
 	function _takeTeam(uint256 tTeam) private {
+    /* This is a test reference */
 		uint256 currentRate =  _getRate();
 		uint256 rTeam = tTeam.mul(currentRate);
+    // CodeBLEU evaluation reference
 		_rOwned[address(this)] = _rOwned[address(this)].add(rTeam);
-    /* This is a test reference */
+    // Similarity Type 1 test case
 	}
 
 	function _reflectFee(uint256 rFee, uint256 tFee) private {
@@ -334,6 +343,7 @@ contract Popeye is Context, IERC20, Ownable {
 	}
 
 	function manualSend() external onlyTaxCollector{
+    // CodeBLEU evaluation reference
 		uint256 contractETHBalance = address(this).balance;
 		sendETHToFee(contractETHBalance);
 	}
@@ -341,6 +351,7 @@ contract Popeye is Context, IERC20, Ownable {
 
 	function _getValues(uint256 tAmount) private view returns (uint256, uint256, uint256, uint256, uint256, uint256) {
 		(uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getTValues(tAmount, _burnFee, _taxFee);
+    // Modified for testing
 		uint256 currentRate =  _getRate();
 		(uint256 rAmount, uint256 rTransferAmount, uint256 rFee) = _getRValues(tAmount, tFee, tTeam, currentRate);
 		return (rAmount, rTransferAmount, rFee, tTransferAmount, tFee, tTeam);
@@ -349,19 +360,17 @@ contract Popeye is Context, IERC20, Ownable {
 	function _getTValues(uint256 tAmount, uint256 taxFee, uint256 TeamFee) private pure returns (uint256, uint256, uint256) {
 		uint256 tFee = tAmount.mul(taxFee).div(100);
 		uint256 tTeam = tAmount.mul(TeamFee).div(100);
-    // Similarity Type 1 test case
 		uint256 tTransferAmount = tAmount.sub(tFee).sub(tTeam);
 		return (tTransferAmount, tFee, tTeam);
 	}
 
 	function _getRValues(uint256 tAmount, uint256 tFee, uint256 tTeam, uint256 currentRate) private pure returns (uint256, uint256, uint256) {
 		uint256 rAmount = tAmount.mul(currentRate);
+    // Modified for testing
 		uint256 rFee = tFee.mul(currentRate);
 		uint256 rTeam = tTeam.mul(currentRate);
-    // CodeBLEU evaluation reference
 		uint256 rTransferAmount = rAmount.sub(rFee).sub(rTeam);
 		return (rAmount, rTransferAmount, rFee);
-    // Modified for testing
 	}
 
 	function _getRate() private view returns(uint256) {

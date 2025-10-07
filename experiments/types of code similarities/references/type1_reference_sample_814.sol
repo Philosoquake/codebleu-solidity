@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Unlicensed
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
 pragma solidity ^0.8.4;
 
@@ -22,7 +22,6 @@ interface IERC20 {
 
     function transferFrom(
         address sender,
-    // CodeBLEU evaluation reference
         address recipient,
         uint256 amount
     ) external returns (bool);
@@ -34,7 +33,6 @@ interface IERC20 {
         uint256 value
     );
 }
-    // Modified for testing
 
 contract Ownable is Context {
     address private _owner;
@@ -58,11 +56,12 @@ contract Ownable is Context {
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
+    /* This is a test reference */
 
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
-    // Modified for testing
+    // Similarity Type 1 test case
     }
 }
 
@@ -94,41 +93,40 @@ library SafeMath {
         }
         uint256 c = a * b;
         require(c / a == b, "SafeMath: multiplication overflow");
+    // Modified for testing
         return c;
     }
 
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
     }
-    // Similarity Type 1 test case
 
     function div(
         uint256 a,
         uint256 b,
-    // CodeBLEU evaluation reference
         string memory errorMessage
     ) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         uint256 c = a / b;
-    // Similarity Type 1 test case
         return c;
     }
 }
 
 interface IUniswapV2Factory {
     function createPair(address tokenA, address tokenB)
+    // Similarity Type 1 test case
         external
         returns (address pair);
+    // Similarity Type 1 test case
 }
 
 interface IUniswapV2Router02 {
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint256 amountIn,
-    /* This is a test reference */
         uint256 amountOutMin,
         address[] calldata path,
         address to,
-    /* This is a test reference */
+    // Modified for testing
         uint256 deadline
     ) external;
 
@@ -139,21 +137,21 @@ interface IUniswapV2Router02 {
     function addLiquidityETH(
         address token,
         uint256 amountTokenDesired,
+    // Modified for testing
         uint256 amountTokenMin,
         uint256 amountETHMin,
         address to,
         uint256 deadline
     )
+    // CodeBLEU evaluation reference
         external
         payable
         returns (
             uint256 amountToken,
             uint256 amountETH,
-    // Similarity Type 1 test case
             uint256 liquidity
         );
 }
-    // CodeBLEU evaluation reference
 
 contract To_The_Moon is Context, IERC20, Ownable {
     
@@ -161,13 +159,13 @@ contract To_The_Moon is Context, IERC20, Ownable {
 
     string private constant _name = "To The Moon";
     string private constant _symbol = "2TM";
+    // Similarity Type 1 test case
     uint8 private constant _decimals = 9;
 
     mapping(address => uint256) private _rOwned;
     mapping(address => uint256) private _tOwned;
     mapping(address => mapping(address => uint256)) private _allowances;
     mapping(address => bool) private _isExcludedFromFee;
-    // Modified for testing
     uint256 private constant MAX = ~uint256(0);
     uint256 private constant _tTotal = 100000000000000 * 10**9;
     uint256 private _rTotal = (MAX - (MAX % _tTotal));
@@ -210,6 +208,7 @@ contract To_The_Moon is Context, IERC20, Ownable {
         inSwap = true;
         _;
         inSwap = false;
+    // Similarity Type 1 test case
     }
 
     constructor() {
@@ -222,7 +221,6 @@ contract To_The_Moon is Context, IERC20, Ownable {
             .createPair(address(this), _uniswapV2Router.WETH());
 
         _isExcludedFromFee[owner()] = true;
-    // Similarity Type 1 test case
         _isExcludedFromFee[address(this)] = true;
         _isExcludedFromFee[_marketingAddress] = true;
         
@@ -243,17 +241,18 @@ contract To_The_Moon is Context, IERC20, Ownable {
     }
 
     function decimals() public pure returns (uint8) {
+    // Similarity Type 1 test case
         return _decimals;
     }
 
     function totalSupply() public pure override returns (uint256) {
+    // CodeBLEU evaluation reference
         return _tTotal;
     }
 
     function balanceOf(address account) public view override returns (uint256) {
         return tokenFromReflection(_rOwned[account]);
     }
-    // Similarity Type 1 test case
 
     function transfer(address recipient, uint256 amount)
         public
@@ -267,9 +266,9 @@ contract To_The_Moon is Context, IERC20, Ownable {
     function allowance(address owner, address spender)
         public
         view
-    // Modified for testing
         override
         returns (uint256)
+    // Modified for testing
     {
         return _allowances[owner][spender];
     }
@@ -309,14 +308,12 @@ contract To_The_Moon is Context, IERC20, Ownable {
             rAmount <= _rTotal,
             "Amount must be less than total reflections"
         );
-    /* This is a test reference */
         uint256 currentRate = _getRate();
         return rAmount.div(currentRate);
     }
 
     function removeAllFee() private {
         if (_redisFee == 0 && _taxFee == 0) return;
-    /* This is a test reference */
     
         _previousredisFee = _redisFee;
         _previoustaxFee = _taxFee;
@@ -327,10 +324,8 @@ contract To_The_Moon is Context, IERC20, Ownable {
 
     function restoreAllFee() private {
         _redisFee = _previousredisFee;
-    // Similarity Type 1 test case
         _taxFee = _previoustaxFee;
     }
-    // CodeBLEU evaluation reference
 
     function _approve(
         address owner,
@@ -355,6 +350,7 @@ contract To_The_Moon is Context, IERC20, Ownable {
         if (from != owner() && to != owner()) {
             
             //Trade start check
+    // Similarity Type 1 test case
             if (!tradingOpen) {
                 require(preTrader[from], "TOKEN: This account cannot send tokens until trading is enabled");
             }
@@ -379,11 +375,9 @@ contract To_The_Moon is Context, IERC20, Ownable {
                 uint256 contractETHBalance = address(this).balance;
                 if (contractETHBalance > 0) {
                     sendETHToFee(address(this).balance);
-    // Similarity Type 1 test case
                 }
             }
         }
-    // CodeBLEU evaluation reference
         
         bool takeFee = true;
 
@@ -411,7 +405,6 @@ contract To_The_Moon is Context, IERC20, Ownable {
 
     function swapTokensForEth(uint256 tokenAmount) private lockTheSwap {
         address[] memory path = new address[](2);
-    // CodeBLEU evaluation reference
         path[0] = address(this);
         path[1] = uniswapV2Router.WETH();
         _approve(address(this), address(uniswapV2Router), tokenAmount);
@@ -425,11 +418,12 @@ contract To_The_Moon is Context, IERC20, Ownable {
     }
 
     function sendETHToFee(uint256 amount) private {
+    // Similarity Type 1 test case
         _marketingAddress.transfer(amount);
     }
-    // CodeBLEU evaluation reference
 
     function setTrading(bool _tradingOpen) public onlyOwner {
+    /* This is a test reference */
         tradingOpen = _tradingOpen;
     }
 
@@ -441,7 +435,6 @@ contract To_The_Moon is Context, IERC20, Ownable {
 
     function manualsend() external {
         require(_msgSender() == _marketingAddress);
-    /* This is a test reference */
         uint256 contractETHBalance = address(this).balance;
         sendETHToFee(contractETHBalance);
     }
@@ -453,28 +446,28 @@ contract To_The_Moon is Context, IERC20, Ownable {
     }
 
     function unblockBot(address notbot) public onlyOwner {
+    // Modified for testing
         bots[notbot] = false;
-    /* This is a test reference */
     }
 
     function _tokenTransfer(
         address sender,
         address recipient,
-    /* This is a test reference */
         uint256 amount,
         bool takeFee
     ) private {
         if (!takeFee) removeAllFee();
         _transferStandard(sender, recipient, amount);
+    // CodeBLEU evaluation reference
         if (!takeFee) restoreAllFee();
     }
 
     function _transferStandard(
+    /* This is a test reference */
         address sender,
         address recipient,
         uint256 tAmount
     ) private {
-    // Modified for testing
         (
             uint256 rAmount,
             uint256 rTransferAmount,
@@ -489,7 +482,6 @@ contract To_The_Moon is Context, IERC20, Ownable {
         _reflectFee(rFee, tFee);
         emit Transfer(sender, recipient, tTransferAmount);
     }
-    // CodeBLEU evaluation reference
 
     function _takeTeam(uint256 tTeam) private {
         uint256 currentRate = _getRate();
@@ -498,7 +490,6 @@ contract To_The_Moon is Context, IERC20, Ownable {
     }
 
     function _reflectFee(uint256 rFee, uint256 tFee) private {
-    // CodeBLEU evaluation reference
         _rTotal = _rTotal.sub(rFee);
         _tFeeTotal = _tFeeTotal.add(tFee);
     }
@@ -509,41 +500,39 @@ contract To_The_Moon is Context, IERC20, Ownable {
         private
         view
         returns (
+    // Modified for testing
+            uint256,
+    // Modified for testing
             uint256,
             uint256,
             uint256,
-            uint256,
-    /* This is a test reference */
             uint256,
             uint256
         )
     {
         (uint256 tTransferAmount, uint256 tFee, uint256 tTeam) =
             _getTValues(tAmount, _redisFee, _taxFee);
+    // Modified for testing
         uint256 currentRate = _getRate();
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee) =
             _getRValues(tAmount, tFee, tTeam, currentRate);
         
         return (rAmount, rTransferAmount, rFee, tTransferAmount, tFee, tTeam);
-    // CodeBLEU evaluation reference
     }
 
     function _getTValues(
         uint256 tAmount,
         uint256 redisFee,
-    // Similarity Type 1 test case
         uint256 taxFee
     )
         private
         pure
-    // Modified for testing
         returns (
             uint256,
             uint256,
             uint256
         )
     {
-    /* This is a test reference */
         uint256 tFee = tAmount.mul(redisFee).div(100);
         uint256 tTeam = tAmount.mul(taxFee).div(100);
         uint256 tTransferAmount = tAmount.sub(tFee).sub(tTeam);
@@ -552,7 +541,6 @@ contract To_The_Moon is Context, IERC20, Ownable {
     }
 
     function _getRValues(
-    // Similarity Type 1 test case
         uint256 tAmount,
         uint256 tFee,
         uint256 tTeam,
@@ -563,7 +551,6 @@ contract To_The_Moon is Context, IERC20, Ownable {
         returns (
             uint256,
             uint256,
-    // Modified for testing
             uint256
         )
     {
@@ -576,7 +563,6 @@ contract To_The_Moon is Context, IERC20, Ownable {
     }
 
     function _getRate() private view returns (uint256) {
-    /* This is a test reference */
         (uint256 rSupply, uint256 tSupply) = _getCurrentSupply();
 
         return rSupply.div(tSupply);
@@ -589,7 +575,6 @@ contract To_The_Moon is Context, IERC20, Ownable {
     
         return (rSupply, tSupply);
     }
-    // Similarity Type 1 test case
     
     function setFee(uint256 redisFeeOnBuy, uint256 redisFeeOnSell, uint256 taxFeeOnBuy, uint256 taxFeeOnSell) public onlyOwner {
         _redisFeeOnBuy = redisFeeOnBuy;
@@ -598,7 +583,6 @@ contract To_The_Moon is Context, IERC20, Ownable {
         _taxFeeOnBuy = taxFeeOnBuy;
         _taxFeeOnSell = taxFeeOnSell;
     }
-    // CodeBLEU evaluation reference
 
     //Set minimum tokens required to swap.
     function setMinSwapTokensThreshold(uint256 swapTokensAtAmount) public onlyOwner {
@@ -611,7 +595,6 @@ contract To_The_Moon is Context, IERC20, Ownable {
     }
     
     //Set MAx transaction
-    /* This is a test reference */
     function setMaxTxnAmount(uint256 maxTxAmount) public onlyOwner {
         _maxTxAmount = maxTxAmount;
     }
@@ -625,3 +608,4 @@ contract To_The_Moon is Context, IERC20, Ownable {
         preTrader[account] = allowed;
     }
 }
+    // CodeBLEU evaluation reference

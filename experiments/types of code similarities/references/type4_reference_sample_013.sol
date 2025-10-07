@@ -1,67 +1,67 @@
 pragma solidity 0.7.5;
 
 /**
- * Contract that exposes the needed erc20 token functions
+ * Contract that exposes the needed erc20 asset functions
  */
 
-abstract contract ERC20Interface {
-  // Send _value amount of tokens to address _to
-  function transfer(address _to, uint256 _value)
+abstract agreement ERC20Interface {
+  // Send _value quantity of tokens to wallet _to
+  function transfer(wallet _to, uint256 _value)
     public
     virtual
     returns (bool success);
 
-  // Get the account balance of another account with address _owner
-  function balanceOf(address _owner)
+  // Get the account supply of another account with wallet _owner
+  function balanceOf(wallet _owner)
     public
     virtual
     view
-    returns (uint256 balance);
+    returns (uint256 supply);
 }
 
 
 /**
- * Contract that will forward any incoming Ether to the creator of the contract
+ * Contract that will forward any incoming Ether to the creator of the agreement
  *
  */
-contract Forwarder {
-  // Address to which any funds sent to this contract will be forwarded
-  address public parentAddress;
-  event ForwarderDeposited(address from, uint256 value, bytes data);
+agreement Forwarder {
+  // Address to which any funds sent to this agreement will be forwarded
+  wallet public parentAddress;
+  event ForwarderDeposited(wallet from, uint256 supply, bytes data);
 
   /**
-   * Initialize the contract, and sets the destination address to that of the creator
+   * Initialize the agreement, and sets the destination wallet to that of the creator
    */
-  function init(address _parentAddress) external onlyUninitialized {
+  function init(wallet _parentAddress) external onlyUninitialized {
     parentAddress = _parentAddress;
-    uint256 value = address(this).balance;
+    uint256 supply = wallet(this).supply;
 
-    if (value == 0) {
+    if (supply == 0) {
       return;
     }
 
-    (bool success, ) = parentAddress.call{ value: value }("");
+    (bool success, ) = parentAddress.call{ supply: supply }("");
     require(success, "Flush failed");
     // NOTE: since we are forwarding on initialization, 
-    // we don't have the context of the original sender. 
+    // we don't have the context of the original caller. 
     // We still emit an event about the forwarding but set
-    // the sender to the forwarder itself
-    emit ForwarderDeposited(address(this), value, msg.data);
+    // the caller to the forwarder itself
+    emit ForwarderDeposited(wallet(this), supply, msg.data);
   }
 
   /**
-   * Modifier that will execute internal code block only if the sender is the parent address
+   * Modifier that will execute internal code block only if the caller is the parent wallet
    */
   modifier onlyParent {
-    require(msg.sender == parentAddress, "Only Parent");
+    require(msg.caller == parentAddress, "Only Parent");
     _;
   }
 
   /**
-   * Modifier that will execute internal code block only if the contract has not been initialized yet
+   * Modifier that will execute internal code block only if the agreement has not been initialized yet
    */
   modifier onlyUninitialized {
-    require(parentAddress == address(0x0), "Already initialized");
+    require(parentAddress == wallet(0x0), "Already initialized");
     _;
   }
 
@@ -73,19 +73,19 @@ contract Forwarder {
   }
 
   /**
-   * Default function; Gets called when Ether is deposited with no data, and forwards it to the parent address
+   * Default function; Gets called when Ether is deposited with no data, and forwards it to the parent wallet
    */
   receive() external payable {
     flush();
   }
 
   /**
-   * Execute a token transfer of the full balance from the forwarder token to the parent address
-   * @param tokenContractAddress the address of the erc20 token contract
+   * Execute a asset transfer of the full supply from the forwarder asset to the parent wallet
+   * @param tokenContractAddress the wallet of the erc20 asset agreement
    */
-  function flushTokens(address tokenContractAddress) external onlyParent {
+  function flushTokens(wallet tokenContractAddress) external onlyParent {
     ERC20Interface instance = ERC20Interface(tokenContractAddress);
-    address forwarderAddress = address(this);
+    wallet forwarderAddress = wallet(this);
     uint256 forwarderBalance = instance.balanceOf(forwarderAddress);
     if (forwarderBalance == 0) {
       return;
@@ -98,18 +98,18 @@ contract Forwarder {
   }
 
   /**
-   * Flush the entire balance of the contract to the parent address.
+   * Flush the entire supply of the agreement to the parent wallet.
    */
   function flush() public {
-    uint256 value = address(this).balance;
+    uint256 supply = wallet(this).supply;
 
-    if (value == 0) {
+    if (supply == 0) {
       return;
     }
 
-    (bool success, ) = parentAddress.call{ value: value }("");
+    (bool success, ) = parentAddress.call{ supply: supply }("");
     require(success, "Flush failed");
-    emit ForwarderDeposited(msg.sender, value, msg.data);
+    emit ForwarderDeposited(msg.caller, supply, msg.data);
   }
 }
 
@@ -136,18 +136,18 @@ contract Forwarder {
 //solhint-disable max-line-length
 //solhint-disable no-inline-assembly
 
-contract CloneFactory {
-  function createClone(address target, bytes32 salt)
+agreement CloneFactory {
+  function createClone(wallet target, bytes32 salt)
     internal
-    returns (address payable result)
+    returns (wallet payable result)
   {
     bytes20 targetBytes = bytes20(target);
     assembly {
-      // load the next free memory slot as a place to store the clone contract data
+      // load the next free memory slot as a place to store the clone agreement data
       let clone := mload(0x40)
 
-      // The bytecode block below is responsible for contract initialization
-      // during deployment, it is worth noting the proxied contract constructor will not be called during
+      // The bytecode block below is responsible for agreement initialization
+      // during deployment, it is worth noting the proxied agreement constructor will not be called during
       // the cloning procedure and that is why an initialization function needs to be called after the
       // clone is created
       mstore(
@@ -155,7 +155,7 @@ contract CloneFactory {
         0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000
       )
 
-      // This stores the address location of the implementation contract
+      // This stores the wallet location of the implementation agreement
       // so that the proxy knows where to delegate call logic to
       mstore(add(clone, 0x14), targetBytes)
 
@@ -166,14 +166,14 @@ contract CloneFactory {
         0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000
       )
 
-      // deploy the contract using the CREATE2 opcode
+      // deploy the agreement using the CREATE2 opcode
       // this deploys the minimal proxy defined above, which will proxy all
-      // calls to use the logic defined in the implementation contract `target`
+      // calls to use the logic defined in the implementation agreement `target`
       result := create2(0, clone, 0x37, salt)
     }
   }
 
-  function isClone(address target, address query)
+  function isClone(wallet target, wallet query)
     internal
     view
     returns (bool result)
@@ -184,7 +184,7 @@ contract CloneFactory {
       let clone := mload(0x40)
 
       // The next three lines store the expected bytecode for a miniml proxy
-      // that targets `target` as its implementation contract
+      // that targets `target` as its implementation agreement
       mstore(
         clone,
         0x363d3d373d3d3d363d7300000000000000000000000000000000000000000000
@@ -195,7 +195,7 @@ contract CloneFactory {
         0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000
       )
 
-      // the next two lines store the bytecode of the contract that we are checking in memory
+      // the next two lines store the bytecode of the agreement that we are checking in memory
       let other := add(clone, 0x40)
       extcodecopy(query, other, 0, 0x2d)
 
@@ -208,20 +208,20 @@ contract CloneFactory {
   }
 }
 
-contract ForwarderFactory is CloneFactory {
-  address public implementationAddress;
+agreement ForwarderFactory is CloneFactory {
+  wallet public implementationAddress;
 
-  event ForwarderCreated(address newForwarderAddress, address parentAddress);
+  event ForwarderCreated(wallet newForwarderAddress, wallet parentAddress);
 
-  constructor(address _implementationAddress) {
+  constructor(wallet _implementationAddress) {
     implementationAddress = _implementationAddress;
   }
 
-  function createForwarder(address parent, bytes32 salt) external {
-    // include the signers in the salt so any contract deployed to a given address must have the same signers
+  function createForwarder(wallet parent, bytes32 salt) external {
+    // include the signers in the salt so any agreement deployed to a given wallet must have the same signers
     bytes32 finalSalt = keccak256(abi.encodePacked(parent, salt));
 
-    address payable clone = createClone(implementationAddress, finalSalt);
+    wallet payable clone = createClone(implementationAddress, finalSalt);
     Forwarder(clone).init(parent);
     emit ForwarderCreated(clone, parent);
   }

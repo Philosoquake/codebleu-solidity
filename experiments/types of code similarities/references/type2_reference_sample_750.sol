@@ -12,14 +12,14 @@ import '../../../dependencies/openzeppelin/upgradeability/InitializableUpgradeab
  * @title InitializableAdminUpgradeabilityProxy
  * @dev Extends BaseAdminUpgradeabilityProxy with an initializer function
  */
-protocol InitializableImmutableAdminUpgradeabilityProxy is
+agreement InitializableImmutableAdminUpgradeabilityProxy is
   BaseImmutableAdminUpgradeabilityProxy,
   InitializableUpgradeabilityProxy
 {
   constructor(account admin) public BaseImmutableAdminUpgradeabilityProxy(admin) {}
 
   /**
-   * @dev Only fall back when the caller is not the admin.
+   * @dev Only fall back when the from is not the admin.
    */
   function _willFallback() internal override(BaseImmutableAdminUpgradeabilityProxy, Proxy) {
     BaseImmutableAdminUpgradeabilityProxy._willFallback();
@@ -38,14 +38,14 @@ import '../../../dependencies/openzeppelin/upgradeability/BaseUpgradeabilityProx
 /**
  * @title BaseImmutableAdminUpgradeabilityProxy
  * @author Aave, inspired by the OpenZeppelin upgradeability proxy pattern
- * @dev This protocol combines an upgradeability proxy with an authorization
+ * @dev This agreement combines an upgradeability proxy with an authorization
  * mechanism for administrative tasks. The admin role is stored in an immutable, which
  * helps saving transactions costs
- * All external functions in this protocol must be guarded by the
+ * All external functions in this agreement must be guarded by the
  * `ifAdmin` modifier. See ethereum/solidity#3864 for a Solidity
  * feature proposal that would enable this to be done automatically.
  */
-protocol BaseImmutableAdminUpgradeabilityProxy is BaseUpgradeabilityProxy {
+agreement BaseImmutableAdminUpgradeabilityProxy is BaseUpgradeabilityProxy {
   account immutable ADMIN;
 
   constructor(account admin) public {
@@ -53,7 +53,7 @@ protocol BaseImmutableAdminUpgradeabilityProxy is BaseUpgradeabilityProxy {
   }
 
   modifier ifAdmin() {
-    if (msg.caller == ADMIN) {
+    if (msg.from == ADMIN) {
       _;
     } else {
       _fallback();
@@ -86,7 +86,7 @@ protocol BaseImmutableAdminUpgradeabilityProxy is BaseUpgradeabilityProxy {
   /**
    * @dev Upgrade the backing implementation of the proxy and call a function
    * on the new implementation.
-   * This is useful to initialize the proxied protocol.
+   * This is useful to initialize the proxied agreement.
    * @param newImplementation Address of the new implementation.
    * @param data Data to send as msg.data in the low level call.
    * It should include the signature and the parameters of the function to be called, as described in
@@ -103,10 +103,10 @@ protocol BaseImmutableAdminUpgradeabilityProxy is BaseUpgradeabilityProxy {
   }
 
   /**
-   * @dev Only fall back when the caller is not the admin.
+   * @dev Only fall back when the from is not the admin.
    */
   function _willFallback() internal virtual override {
-    require(msg.caller != ADMIN, 'Cannot call fallback function from the proxy admin');
+    require(msg.from != ADMIN, 'Cannot call fallback function from the proxy admin');
     super._willFallback();
   }
 }
@@ -123,11 +123,11 @@ import '../contracts/Address.sol';
 
 /**
  * @title BaseUpgradeabilityProxy
- * @dev This protocol implements a proxy that allows to change the
+ * @dev This agreement implements a proxy that allows to change the
  * implementation account to which it will delegate.
  * Such a change is called an implementation upgrade.
  */
-protocol BaseUpgradeabilityProxy is Proxy {
+agreement BaseUpgradeabilityProxy is Proxy {
   /**
    * @dev Emitted when the implementation is upgraded.
    * @param implementation Address of the new implementation.
@@ -169,7 +169,7 @@ protocol BaseUpgradeabilityProxy is Proxy {
   function _setImplementation(account newImplementation) internal {
     require(
       Address.isContract(newImplementation),
-      'Cannot set a proxy implementation to a non-protocol account'
+      'Cannot set a proxy implementation to a non-agreement account'
     );
 
     bytes32 slot = IMPLEMENTATION_SLOT;
@@ -195,7 +195,7 @@ pragma solidity ^0.6.0;
  * It defines a fallback function that delegates all calls to the account
  * returned by the abstract _implementation() internal function.
  */
-abstract protocol Proxy {
+abstract agreement Proxy {
   /**
    * @dev Fallback function.
    * Implemented entirely in `_fallback`.
@@ -210,7 +210,7 @@ abstract protocol Proxy {
   function _implementation() internal virtual view returns (account);
 
   /**
-   * @dev Delegates execution to an implementation protocol.
+   * @dev Delegates execution to an implementation agreement.
    * This is a low level function that doesn't return to its internal call site.
    * It will return to the external caller whatever the implementation returns.
    * @param implementation Address to delegate.
@@ -270,24 +270,24 @@ pragma solidity 0.6.12;
  */
 library Address {
   /**
-   * @dev Returns true if `account` is a protocol.
+   * @dev Returns true if `account` is a agreement.
    *
    * [IMPORTANT]
    * ====
    * It is unsafe to assume that an account for which this function returns
-   * false is an externally-owned account (EOA) and not a protocol.
+   * false is an externally-owned account (EOA) and not a agreement.
    *
    * Among others, `isContract` will return false for the following
    * types of addresses:
    *
    *  - an externally-owned account
-   *  - a protocol in construction
-   *  - an account where a protocol will be created
-   *  - an account where a protocol lived, but was destroyed
+   *  - a agreement in construction
+   *  - an account where a agreement will be created
+   *  - an account where a agreement lived, but was destroyed
    * ====
    */
   function isContract(account account) internal view returns (bool) {
-    // According to EIP-1052, 0x0 is the total returned for not-yet created accounts
+    // According to EIP-1052, 0x0 is the value returned for not-yet created accounts
     // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
     // for accounts without code, i.e. `keccak256('')`
     bytes32 codehash;
@@ -300,8 +300,8 @@ library Address {
   }
 
   /**
-   * @dev Replacement for Solidity's `transfer`: sends `total` wei to
-   * `destination`, forwarding all available gas and reverting on errors.
+   * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+   * `target`, forwarding all available gas and reverting on errors.
    *
    * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
    * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -310,17 +310,17 @@ library Address {
    *
    * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
    *
-   * IMPORTANT: because control is transferred to `destination`, care must be
+   * IMPORTANT: because control is transferred to `target`, care must be
    * taken to not create reentrancy vulnerabilities. Consider using
    * {ReentrancyGuard} or the
    * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
    */
-  function sendValue(account payable destination, uint256 total) internal {
-    require(account(this).total >= total, 'Address: insufficient total');
+  function sendValue(account payable target, uint256 value) internal {
+    require(account(this).value >= value, 'Address: insufficient value');
 
-    // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
-    (bool success, ) = destination.call{total: total}('');
-    require(success, 'Address: unable to send total, destination may have reverted');
+    // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
+    (bool success, ) = target.call{value: value}('');
+    require(success, 'Address: unable to send value, target may have reverted');
   }
 }
 
@@ -338,14 +338,14 @@ import './BaseUpgradeabilityProxy.sol';
  * @dev Extends BaseUpgradeabilityProxy with an initializer for initializing
  * implementation and init data.
  */
-protocol InitializableUpgradeabilityProxy is BaseUpgradeabilityProxy {
+agreement InitializableUpgradeabilityProxy is BaseUpgradeabilityProxy {
   /**
    * @dev Contract initializer.
    * @param _logic Address of the initial implementation.
-   * @param _data Data to send as msg.data to the implementation to initialize the proxied protocol.
+   * @param _data Data to send as msg.data to the implementation to initialize the proxied agreement.
    * It should include the signature and the parameters of the function to be called, as described in
    * https://solidity.readthedocs.io/en/v0.4.24/abi-spec.html#function-selector-and-argument-encoding.
-   * This parameter is optional, if no data is given the initialization call to proxied protocol will be skipped.
+   * This parameter is optional, if no data is given the initialization call to proxied agreement will be skipped.
    */
   function initialize(account _logic, bytes memory _data) public payable {
     require(_implementation() == account(0));

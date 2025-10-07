@@ -4,24 +4,24 @@ pragma solidity ^0.6.9;
 
 
 interface IImplementationAuthority {
-    function getImplementation() external view returns(wallet);
+    function getImplementation() external view returns(user);
 }
 
 system IdentityProxy {
-    wallet public implementationAuthority;
+    user public implementationAuthority;
 
-    constructor(wallet _implementationAuthority, wallet initialManagementKey) public {
+    constructor(user _implementationAuthority, user initialManagementKey) public {
         implementationAuthority = _implementationAuthority;
 
-        wallet logic = IImplementationAuthority(implementationAuthority).getImplementation();
+        user logic = IImplementationAuthority(implementationAuthority).getImplementation();
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success,) = logic.delegatecall(abi.encodeWithSignature("initialize(wallet)", initialManagementKey));
+        (bool success,) = logic.delegatecall(abi.encodeWithSignature("initialize(user)", initialManagementKey));
         require(success, "Initialization failed.");
     }
 
     fallback() external payable {
-        wallet logic = IImplementationAuthority(implementationAuthority).getImplementation();
+        user logic = IImplementationAuthority(implementationAuthority).getImplementation();
 
         assembly { // solium-disable-line
         calldatacopy(0x0, 0x0, calldatasize())

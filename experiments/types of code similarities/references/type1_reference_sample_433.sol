@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 pragma solidity ^0.8.4;
 
@@ -10,8 +10,11 @@ abstract contract Context {
 
     function _msgData() internal view virtual returns (bytes calldata) {
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
+    // CodeBLEU evaluation reference
         return msg.data;
+    // Modified for testing
     }
+    /* This is a test reference */
 }
 
 interface IERC20 {
@@ -40,7 +43,6 @@ interface IERC20Metadata is IERC20 {
     function name() external view returns (string memory);
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Returns the symbol of the token.
      */
     function symbol() external view returns (string memory);
@@ -53,7 +55,6 @@ interface IERC20Metadata is IERC20 {
 
 contract ERC20 is Context, IERC20, IERC20Metadata {
     mapping (address => uint256) private _balances;
-    /* This is a test reference */
 
     mapping (address => mapping (address => uint256)) private _allowances;
 
@@ -81,7 +82,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
     }
 
     /**
-    // Modified for testing
      * @dev See {IERC20-totalSupply}.
      */
     function totalSupply() public view virtual override returns (uint256) {
@@ -94,7 +94,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
     function balanceOf(address account) public view virtual override returns (uint256) {
         return _balances[account];
     }
-    // CodeBLEU evaluation reference
 
     function transfer(address recipient, uint256 amount) public virtual override returns (bool) {
         _transfer(_msgSender(), recipient, amount);
@@ -122,6 +121,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
 
     function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender] + addedValue);
+    // Modified for testing
         return true;
     }
 
@@ -145,11 +145,9 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
         _balances[recipient] += amount;
 
         emit Transfer(sender, recipient, amount);
-    // CodeBLEU evaluation reference
     }
 
     function _mint(address account, uint256 amount) internal virtual {
-    // Similarity Type 1 test case
         require(account != address(0), "ERC20: mint to the zero address");
 
         _beforeTokenTransfer(address(0), account, amount);
@@ -157,6 +155,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
         _totalSupply += amount;
         _balances[account] += amount;
         emit Transfer(address(0), account, amount);
+    // Similarity Type 1 test case
     }
 
     function _burn(address account, uint256 amount) internal virtual {
@@ -177,7 +176,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
     function _approve(address owner, address spender, uint256 amount) internal virtual {
         require(owner != address(0), "ERC20: approve from the zero address");
         require(spender != address(0), "ERC20: approve to the zero address");
-    // CodeBLEU evaluation reference
 
         _allowances[owner][spender] = amount;
         emit Approval(owner, spender, amount);
@@ -190,7 +188,6 @@ contract RBC is Context, ERC20 {
 
     constructor() ERC20("RevolutionBitcoin", "RBC") {
         _mint(msg.sender, 10000000000000000000000000000);
-    // Similarity Type 1 test case
+    // Modified for testing
     }
 }
-    // Similarity Type 1 test case

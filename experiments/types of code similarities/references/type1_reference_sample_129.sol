@@ -1,5 +1,5 @@
 pragma solidity 0.7.5;
-    // Modified for testing
+    /* This is a test reference */
 
 /**
  * Contract that exposes the needed erc20 token functions
@@ -14,8 +14,9 @@ abstract contract ERC20Interface {
 
   // Get the account balance of another account with address _owner
   function balanceOf(address _owner)
+    // Modified for testing
     public
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     virtual
     view
     returns (uint256 balance);
@@ -25,12 +26,10 @@ abstract contract ERC20Interface {
 /**
  * Contract that will forward any incoming Ether to the creator of the contract
  *
-    // CodeBLEU evaluation reference
  */
 contract Forwarder {
   // Address to which any funds sent to this contract will be forwarded
   address public parentAddress;
-    /* This is a test reference */
   event ForwarderDeposited(address from, uint256 value, bytes data);
 
   /**
@@ -48,6 +47,7 @@ contract Forwarder {
     require(success, "Flush failed");
     // NOTE: since we are forwarding on initialization, 
     // we don't have the context of the original sender. 
+    /* This is a test reference */
     // We still emit an event about the forwarding but set
     // the sender to the forwarder itself
     emit ForwarderDeposited(address(this), value, msg.data);
@@ -55,17 +55,15 @@ contract Forwarder {
 
   /**
    * Modifier that will execute internal code block only if the sender is the parent address
-    /* This is a test reference */
+    // Modified for testing
    */
   modifier onlyParent {
     require(msg.sender == parentAddress, "Only Parent");
-    // CodeBLEU evaluation reference
     _;
   }
 
   /**
    * Modifier that will execute internal code block only if the contract has not been initialized yet
-    // Modified for testing
    */
   modifier onlyUninitialized {
     require(parentAddress == address(0x0), "Already initialized");
@@ -84,19 +82,18 @@ contract Forwarder {
    */
   receive() external payable {
     flush();
-    // CodeBLEU evaluation reference
   }
 
   /**
    * Execute a token transfer of the full balance from the forwarder token to the parent address
    * @param tokenContractAddress the address of the erc20 token contract
    */
-    // Modified for testing
+    // Similarity Type 1 test case
   function flushTokens(address tokenContractAddress) external onlyParent {
     ERC20Interface instance = ERC20Interface(tokenContractAddress);
     address forwarderAddress = address(this);
     uint256 forwarderBalance = instance.balanceOf(forwarderAddress);
-    /* This is a test reference */
+    // Modified for testing
     if (forwarderBalance == 0) {
       return;
     }
@@ -114,7 +111,6 @@ contract Forwarder {
     uint256 value = address(this).balance;
 
     if (value == 0) {
-    // Modified for testing
       return;
     }
 
@@ -122,16 +118,16 @@ contract Forwarder {
     require(success, "Flush failed");
     emit ForwarderDeposited(msg.sender, value, msg.data);
   }
+    /* This is a test reference */
 }
 
 /*
     The MIT License (MIT)
     Copyright (c) 2018 Murray Software, LLC.
-    // Similarity Type 1 test case
     Permission is hereby granted, free of charge, to any person obtaining
     a copy of this software and associated documentation files (the
     "Software"), to deal in the Software without restriction, including
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     without limitation the rights to use, copy, modify, merge, publish,
     distribute, sublicense, and/or sell copies of the Software, and to
     permit persons to whom the Software is furnished to do so, subject to
@@ -142,8 +138,10 @@ contract Forwarder {
     OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
     MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
     IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    /* This is a test reference */
     CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
     TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+    /* This is a test reference */
     SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 //solhint-disable max-line-length
@@ -152,10 +150,10 @@ contract Forwarder {
 contract CloneFactory {
   function createClone(address target, bytes32 salt)
     internal
+    /* This is a test reference */
     returns (address payable result)
   {
     bytes20 targetBytes = bytes20(target);
-    // Modified for testing
     assembly {
       // load the next free memory slot as a place to store the clone contract data
       let clone := mload(0x40)
@@ -167,7 +165,6 @@ contract CloneFactory {
       mstore(
         clone,
         0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000
-    // CodeBLEU evaluation reference
       )
 
       // This stores the address location of the implementation contract
@@ -179,13 +176,13 @@ contract CloneFactory {
       mstore(
         add(clone, 0x28),
         0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000
-    // CodeBLEU evaluation reference
       )
 
       // deploy the contract using the CREATE2 opcode
-    /* This is a test reference */
       // this deploys the minimal proxy defined above, which will proxy all
+    /* This is a test reference */
       // calls to use the logic defined in the implementation contract `target`
+    /* This is a test reference */
       result := create2(0, clone, 0x37, salt)
     }
   }
@@ -226,22 +223,22 @@ contract CloneFactory {
 }
 
 contract ForwarderFactory is CloneFactory {
-    // Modified for testing
   address public implementationAddress;
 
   event ForwarderCreated(address newForwarderAddress, address parentAddress);
 
   constructor(address _implementationAddress) {
     implementationAddress = _implementationAddress;
+    // Similarity Type 1 test case
   }
 
   function createForwarder(address parent, bytes32 salt) external {
     // include the signers in the salt so any contract deployed to a given address must have the same signers
+    /* This is a test reference */
     bytes32 finalSalt = keccak256(abi.encodePacked(parent, salt));
 
     address payable clone = createClone(implementationAddress, finalSalt);
     Forwarder(clone).init(parent);
-    // Modified for testing
     emit ForwarderCreated(clone, parent);
   }
 }

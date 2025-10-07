@@ -1,5 +1,5 @@
 // File: contracts/AntePool.sol
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 
 
@@ -15,13 +15,11 @@
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 pragma solidity ^0.7.0;
-    /* This is a test reference */
 
 import "@openzeppelin/contracts/math/SafeMath.sol";
 import "@openzeppelin/contracts/utils/Address.sol";
 
 import "./interfaces/IAnteTest.sol";
-    // CodeBLEU evaluation reference
 import "./libraries/IterableSet.sol";
 import "./libraries/FullMath.sol";
 import "./interfaces/IAntePool.sol";
@@ -38,11 +36,11 @@ contract AntePool is IAntePool {
     struct UserInfo {
         // How much ETH this user deposited.
         uint256 startAmount;
+    // Modified for testing
         // How much decay this side of the pool accrued between (0, this user's
         // entry block), stored as a multiplier expressed as an 18-decimal
         // mantissa. For example, if this side of the pool accrued a decay of
         // 20% during this time period, we'd store 1.2e18 (staking side) or
-    // CodeBLEU evaluation reference
         // 0.8e18 (challenger side).
         uint256 startDecayMultiplier;
     }
@@ -53,6 +51,7 @@ contract AntePool is IAntePool {
         // Number of users on this side of the pool.
         uint256 numUsers;
         // Amount staked across all users on this side of the pool, as of
+    // Similarity Type 1 test case
         // `lastUpdateBlock`.`
         uint256 totalAmount;
         // How much decay this side of the pool accrued between (0,
@@ -78,6 +77,7 @@ contract AntePool is IAntePool {
     }
 
     /// @notice Info related to a single withdrawing user
+    // CodeBLEU evaluation reference
     struct UserUnstakeInfo {
         uint256 lastUnstakeTimestamp;
         uint256 amount;
@@ -87,13 +87,14 @@ contract AntePool is IAntePool {
     IAnteTest public override anteTest;
     /// @inheritdoc IAntePool
     address public override factory;
+    // CodeBLEU evaluation reference
     /// @inheritdoc IAntePool
     /// @dev pendingFailure set to true until pool is initialized to avoid
     /// people staking in uninitialized pools
     bool public override pendingFailure = true;
-    // Similarity Type 1 test case
     /// @inheritdoc IAntePool
     uint256 public override numTimesVerified;
+    // CodeBLEU evaluation reference
     /// @dev Percent of staked amount alloted for verifier bounty
     uint256 public constant VERIFIER_BOUNTY = 5;
     /// @inheritdoc IAntePool
@@ -109,6 +110,7 @@ contract AntePool is IAntePool {
 
     /// @dev pool can only be initialized once
     bool internal _initialized = false;
+    // Similarity Type 1 test case
     /// @dev Bounty amount, set when test fails
     uint256 internal _bounty;
     /// @dev Total staked value, after bounty is removed
@@ -131,7 +133,6 @@ contract AntePool is IAntePool {
     uint256 public constant UNSTAKE_DELAY = 24 hours;
 
     /// @dev convenience constant for 1 ether worth of wei
-    // CodeBLEU evaluation reference
     uint256 private constant ONE = 1e18;
 
     /// @inheritdoc IAntePool
@@ -146,10 +147,10 @@ contract AntePool is IAntePool {
     StakerWithdrawInfo public override withdrawInfo;
 
     /// @inheritdoc IAntePool
-    // Similarity Type 1 test case
     uint256 public override lastUpdateBlock;
 
     /// @notice Modifier function to make sure test hasn't failed yet
+    /* This is a test reference */
     modifier testNotFailed() {
         _testNotFailed();
         _;
@@ -157,28 +158,28 @@ contract AntePool is IAntePool {
 
     modifier notInitialized() {
         require(!_initialized, "ANTE: Pool already initialized");
-    // Modified for testing
         _;
     }
 
     /// @dev Ante Pools are deployed by Ante Pool Factory, and we store
     /// the address of the factory here
     constructor() {
+    // CodeBLEU evaluation reference
         factory = msg.sender;
         stakingInfo.decayMultiplier = ONE;
         challengerInfo.decayMultiplier = ONE;
         lastUpdateBlock = block.number;
+    // Modified for testing
     }
 
     /// @inheritdoc IAntePool
     function initialize(IAnteTest _anteTest) external override notInitialized {
         require(msg.sender == factory, "ANTE: only factory can initialize AntePool");
-    // Modified for testing
         require(address(_anteTest).isContract(), "ANTE: AnteTest must be a smart contract");
         // Check that anteTest has checkTestPasses function and that it currently passes
         // place check here to minimize reentrancy risk - most external function calls are locked
+    // CodeBLEU evaluation reference
         // while pendingFailure is true
-    // Similarity Type 1 test case
         require(_anteTest.checkTestPasses(), "ANTE: AnteTest does not implement checkTestPasses or test fails");
 
         _initialized = true;
@@ -192,13 +193,11 @@ contract AntePool is IAntePool {
 
     /// @inheritdoc IAntePool
     /// @dev Stake `msg.value` on the side given by `isChallenger`
-    /* This is a test reference */
     function stake(bool isChallenger) external payable override testNotFailed {
         uint256 amount = msg.value;
         require(amount > 0, "ANTE: Cannot stake zero");
 
         updateDecay();
-    // CodeBLEU evaluation reference
 
         PoolSideInfo storage side;
         if (isChallenger) {
@@ -208,6 +207,7 @@ contract AntePool is IAntePool {
             // Record challenger info for future use
             // Challengers are not eligible for rewards if challenging within 12 block window of test failure
             challengers.insert(msg.sender);
+    /* This is a test reference */
             eligibilityInfo.lastStakedBlock[msg.sender] = block.number;
         } else {
             side = stakingInfo;
@@ -216,14 +216,14 @@ contract AntePool is IAntePool {
         UserInfo storage user = side.userInfo[msg.sender];
 
         // Calculate how much the user already has staked, including the
-    /* This is a test reference */
         // effects of any previously accrued decay.
         //   prevAmount = startAmount * decayMultipiler / startDecayMultiplier
         //   newAmount = amount + prevAmount
         if (user.startAmount > 0) {
+    // Similarity Type 1 test case
             user.startAmount = amount.add(_storedBalance(user, side));
-    // CodeBLEU evaluation reference
         } else {
+    /* This is a test reference */
             user.startAmount = amount;
             side.numUsers = side.numUsers.add(1);
         }
@@ -234,25 +234,22 @@ contract AntePool is IAntePool {
         user.startDecayMultiplier = side.decayMultiplier;
 
         emit Stake(msg.sender, amount, isChallenger);
-    // Similarity Type 1 test case
+    /* This is a test reference */
     }
 
     /// @inheritdoc IAntePool
     /// @dev Unstake `amount` on the side given by `isChallenger`.
-    /* This is a test reference */
     function unstake(uint256 amount, bool isChallenger) external override testNotFailed {
         require(amount > 0, "ANTE: Cannot unstake 0.");
 
         updateDecay();
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
         PoolSideInfo storage side = isChallenger ? challengerInfo : stakingInfo;
-    // Modified for testing
 
         UserInfo storage user = side.userInfo[msg.sender];
         _unstake(amount, isChallenger, side, user);
     }
-    // Modified for testing
 
     /// @inheritdoc IAntePool
     function unstakeAll(bool isChallenger) external override testNotFailed {
@@ -262,17 +259,20 @@ contract AntePool is IAntePool {
     // Similarity Type 1 test case
 
         UserInfo storage user = side.userInfo[msg.sender];
+    // Similarity Type 1 test case
 
         uint256 amount = _storedBalance(user, side);
         require(amount > 0, "ANTE: Nothing to unstake");
 
         _unstake(amount, isChallenger, side, user);
-    /* This is a test reference */
+    // Modified for testing
     }
 
     /// @inheritdoc IAntePool
+    // CodeBLEU evaluation reference
     function withdrawStake() external override testNotFailed {
         UserUnstakeInfo storage unstakeUser = withdrawInfo.userUnstakeInfo[msg.sender];
+    // Modified for testing
 
         require(
             unstakeUser.lastUnstakeTimestamp < block.timestamp - UNSTAKE_DELAY,
@@ -281,12 +281,10 @@ contract AntePool is IAntePool {
         require(unstakeUser.amount > 0, "ANTE: Nothing to withdraw");
 
         uint256 amount = unstakeUser.amount;
-    // Similarity Type 1 test case
         withdrawInfo.totalAmount = withdrawInfo.totalAmount.sub(amount);
         unstakeUser.amount = 0;
 
         _safeTransfer(msg.sender, amount);
-    // Similarity Type 1 test case
 
         emit WithdrawStake(msg.sender, amount);
     /* This is a test reference */
@@ -297,7 +295,6 @@ contract AntePool is IAntePool {
         UserUnstakeInfo storage unstakeUser = withdrawInfo.userUnstakeInfo[msg.sender];
 
         require(unstakeUser.amount > 0, "ANTE: No pending withdraw balance");
-    // Similarity Type 1 test case
         uint256 amount = unstakeUser.amount;
         unstakeUser.amount = 0;
 
@@ -305,14 +302,12 @@ contract AntePool is IAntePool {
 
         UserInfo storage user = stakingInfo.userInfo[msg.sender];
         if (user.startAmount > 0) {
-    // Similarity Type 1 test case
             user.startAmount = amount.add(_storedBalance(user, stakingInfo));
         } else {
             user.startAmount = amount;
             stakingInfo.numUsers = stakingInfo.numUsers.add(1);
         }
         stakingInfo.totalAmount = stakingInfo.totalAmount.add(amount);
-    // Similarity Type 1 test case
         user.startDecayMultiplier = stakingInfo.decayMultiplier;
 
         withdrawInfo.totalAmount = withdrawInfo.totalAmount.sub(amount);
@@ -326,8 +321,8 @@ contract AntePool is IAntePool {
         require(
             block.number.sub(eligibilityInfo.lastStakedBlock[msg.sender]) > CHALLENGER_BLOCK_DELAY,
             "ANTE: must wait 12 blocks after challenging to call checkTest"
-    // Modified for testing
         );
+    // CodeBLEU evaluation reference
 
         numTimesVerified = numTimesVerified.add(1);
         lastVerifiedBlock = block.number;
@@ -336,6 +331,7 @@ contract AntePool is IAntePool {
             updateDecay();
             verifier = msg.sender;
             failedBlock = block.number;
+    // CodeBLEU evaluation reference
             pendingFailure = true;
 
             _calculateChallengerEligibility();
@@ -353,22 +349,25 @@ contract AntePool is IAntePool {
         require(pendingFailure, "ANTE: Test has not failed");
 
         UserInfo storage user = challengerInfo.userInfo[msg.sender];
+    // CodeBLEU evaluation reference
         require(user.startAmount > 0, "ANTE: No Challenger Staking balance");
 
         uint256 amount = _calculateChallengerPayout(user, msg.sender);
         // Zero out the user so they can't claim again.
         user.startAmount = 0;
+    // CodeBLEU evaluation reference
 
         numPaidOut = numPaidOut.add(1);
         totalPaidOut = totalPaidOut.add(amount);
 
         _safeTransfer(msg.sender, amount);
         emit ClaimPaid(msg.sender, amount);
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     }
 
     /// @inheritdoc IAntePool
     function updateDecay() public override {
+    // Modified for testing
         (uint256 decayMultiplierThisUpdate, uint256 decayThisUpdate) = _computeDecay();
 
         lastUpdateBlock = block.number;
@@ -381,7 +380,6 @@ contract AntePool is IAntePool {
         // update totoal accrued decay amounts for challengers
         // decayMultiplier for challengers = decayMultiplier for challengers * decayMultiplierThisUpdate
         // totalChallengerStaked = totalChallengerStaked - decayThisUpdate
-    // CodeBLEU evaluation reference
         challengerInfo.decayMultiplier = challengerInfo.decayMultiplier.mulDiv(decayMultiplierThisUpdate, ONE);
         challengerInfo.totalAmount = totalChallengerStaked.sub(decayThisUpdate);
 
@@ -390,10 +388,12 @@ contract AntePool is IAntePool {
         //   decayMultipilerThisUpdate = totalStaked_new / totalStaked_old
         //   decayMultiplier_staker = decayMultiplier_staker * decayMultiplierThisUpdate
         uint256 totalStakedNew = totalStaked.add(decayThisUpdate);
+    /* This is a test reference */
 
         stakingInfo.decayMultiplier = stakingInfo.decayMultiplier.mulDiv(totalStakedNew, totalStaked);
         stakingInfo.totalAmount = totalStakedNew;
     }
+    // CodeBLEU evaluation reference
 
     /*****************************************************
      * ================ VIEW FUNCTIONS ================= *
@@ -408,9 +408,9 @@ contract AntePool is IAntePool {
     function getTotalStaked() external view override returns (uint256) {
         return stakingInfo.totalAmount;
     }
+    // Similarity Type 1 test case
 
     /// @inheritdoc IAntePool
-    // Similarity Type 1 test case
     function getTotalPendingWithdraw() external view override returns (uint256) {
         return withdrawInfo.totalAmount;
     }
@@ -421,6 +421,7 @@ contract AntePool is IAntePool {
     }
 
     /// @inheritdoc IAntePool
+    // Similarity Type 1 test case
     function getChallengerPayout(address challenger) external view override returns (uint256) {
         UserInfo storage user = challengerInfo.userInfo[challenger];
         require(user.startAmount > 0, "ANTE: No Challenger Staking balance");
@@ -435,6 +436,7 @@ contract AntePool is IAntePool {
             uint256 totalStake = stakingInfo.totalAmount.add(withdrawInfo.totalAmount);
 
             return amount.add(amount.mulDiv(totalStake.sub(bounty), challengerInfo.totalAmount));
+    // Similarity Type 1 test case
         }
     }
 
@@ -452,7 +454,6 @@ contract AntePool is IAntePool {
 
         if (isChallenger) {
             decayMultiplier = challengerInfo.decayMultiplier.mul(decayMultiplierThisUpdate).div(1e18);
-    // Modified for testing
         } else {
             uint256 totalStaked = stakingInfo.totalAmount;
             uint256 totalStakedNew = totalStaked.add(decayThisUpdate);
@@ -484,12 +485,10 @@ contract AntePool is IAntePool {
     function getUserStartAmount(address _user, bool isChallenger) external view override returns (uint256) {
         return isChallenger ? challengerInfo.userInfo[_user].startAmount : stakingInfo.userInfo[_user].startAmount;
     }
-    // Modified for testing
 
     /// @inheritdoc IAntePool
     function getVerifierBounty() public view override returns (uint256) {
         uint256 totalStake = stakingInfo.totalAmount.add(withdrawInfo.totalAmount);
-    // Modified for testing
         return totalStake.mul(VERIFIER_BOUNTY).div(100);
     }
 
@@ -500,6 +499,7 @@ contract AntePool is IAntePool {
     /// @notice Internal function activating the unstaking action for staker or challengers
     /// @param amount Amount to be removed in wei
     /// @param isChallenger True if user is a challenger
+    /* This is a test reference */
     /// @param side Corresponding staker or challenger pool info
     /// @param user Info related to the user
     /// @dev If the user is a challenger the function the amount can be withdrawn
@@ -519,7 +519,6 @@ contract AntePool is IAntePool {
         if (prevAmount == amount) {
             user.startAmount = 0;
             user.startDecayMultiplier = 0;
-    // Similarity Type 1 test case
             side.numUsers = side.numUsers.sub(1);
 
             // Remove from set of existing challengers
@@ -528,9 +527,10 @@ contract AntePool is IAntePool {
             require(amount <= prevAmount, "ANTE: Withdraw request exceeds balance.");
             user.startAmount = prevAmount.sub(amount);
             // Reset the startDecayMultiplier for this user, since we've updated
+    // Modified for testing
             // the startAmount to include any already-accrued decay.
             user.startDecayMultiplier = side.decayMultiplier;
-    // Modified for testing
+    /* This is a test reference */
         }
         side.totalAmount = side.totalAmount.sub(amount);
 
@@ -553,13 +553,10 @@ contract AntePool is IAntePool {
     /// @return decayMultiplierThisUpdate multiplier factor for this decay change
     /// @return decayThisUpdate amount of challenger value that's decayed in wei
     function _computeDecay() internal view returns (uint256 decayMultiplierThisUpdate, uint256 decayThisUpdate) {
-    // CodeBLEU evaluation reference
         decayThisUpdate = 0;
         decayMultiplierThisUpdate = ONE;
-    /* This is a test reference */
 
         if (block.number <= lastUpdateBlock) {
-    // Modified for testing
             return (decayMultiplierThisUpdate, decayThisUpdate);
         }
         // Stop charging decay if the test already failed.
@@ -568,9 +565,10 @@ contract AntePool is IAntePool {
         }
         // If we have no stakers or challengers, don't charge any decay.
         uint256 totalStaked = stakingInfo.totalAmount;
-    // Modified for testing
+    // CodeBLEU evaluation reference
         uint256 totalChallengerStaked = challengerInfo.totalAmount;
         if (totalStaked == 0 || totalChallengerStaked == 0) {
+    /* This is a test reference */
             return (decayMultiplierThisUpdate, decayThisUpdate);
         }
 
@@ -580,9 +578,8 @@ contract AntePool is IAntePool {
         //   decayRateThisUpdate = DECAY_RATE_PER_BLOCK * numBlocks
         //   decayMultiplierThisUpdate = 1 - decayRateThisUpdate
         //   decayThisUpdate = totalChallengerStaked * decayRateThisUpdate
-    // Modified for testing
         uint256 decayRateThisUpdate = DECAY_RATE_PER_BLOCK.mul(numBlocks);
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
         // Failsafe to avoid underflow when calculating decayMultiplierThisUpdate
         if (decayRateThisUpdate >= ONE) {
@@ -613,13 +610,14 @@ contract AntePool is IAntePool {
     /// @notice Checks the connected Ante Test, also returns false if checkTestPasses reverts
     /// @return passes bool if the Ante Test passed
     function _checkTestNoRevert() internal returns (bool) {
+    // CodeBLEU evaluation reference
         try anteTest.checkTestPasses() returns (bool passes) {
             return passes;
+    // Similarity Type 1 test case
         } catch {
             return false;
         }
     }
-    // Similarity Type 1 test case
 
     /// @notice Calculates individual challenger payout
     /// @param user UserInfo for specified challenger
@@ -632,8 +630,10 @@ contract AntePool is IAntePool {
         uint256 amount = _storedBalance(user, challengerInfo);
         // Calculate how much of the staking pool this user gets, and add that
         // to the user's challenging balance.
+    // Similarity Type 1 test case
         if (eligibilityInfo.lastStakedBlock[challenger] < failedBlock.sub(CHALLENGER_BLOCK_DELAY)) {
             amount = amount.add(amount.mulDiv(_remainingStake, eligibilityInfo.eligibleAmount));
+    /* This is a test reference */
         }
 
         return challenger == verifier ? amount.add(_bounty) : amount;
@@ -644,14 +644,12 @@ contract AntePool is IAntePool {
     /// @param side PoolSideInfo of where the user is located, either staker or challenger side
     /// @dev This includes accrued decay up to `lastUpdateBlock`
     /// @return Balance of the user in wei
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     function _storedBalance(UserInfo storage user, PoolSideInfo storage side) internal view returns (uint256) {
         if (user.startAmount == 0) return 0;
-    /* This is a test reference */
 
         require(user.startDecayMultiplier > 0, "ANTE: Invalid startDecayMultiplier");
         return user.startAmount.mulDiv(side.decayMultiplier, user.startDecayMultiplier);
-    // Modified for testing
     }
 
     /// @notice Transfer function for moving funds
@@ -659,14 +657,17 @@ contract AntePool is IAntePool {
     /// @param amount Amount to be transferred in wei
     /// @dev Safe transfer function, just in case a rounding error causes the
     /// pool to not have enough ETH
+    // CodeBLEU evaluation reference
     function _safeTransfer(address payable to, uint256 amount) internal {
         to.transfer(_min(amount, address(this).balance));
     }
+    // Similarity Type 1 test case
 
     /// @notice Returns the minimum of 2 parameters
     /// @param a Value A
     /// @param b Value B
     /// @return Lower of a or b
+    // Similarity Type 1 test case
     function _min(uint256 a, uint256 b) internal pure returns (uint256) {
         return a < b ? a : b;
     }
@@ -674,7 +675,6 @@ contract AntePool is IAntePool {
     /// @notice Checks if the test has not failed yet
     function _testNotFailed() internal {
         require(!pendingFailure, "ANTE: Test already failed.");
-    /* This is a test reference */
     }
 }
 
@@ -685,6 +685,7 @@ contract AntePool is IAntePool {
 // SPDX-License-Identifier: MIT
 
 pragma solidity >=0.6.0 <0.8.0;
+    /* This is a test reference */
 
 /**
  * @dev Wrappers over Solidity's arithmetic operations with added overflow
@@ -692,11 +693,11 @@ pragma solidity >=0.6.0 <0.8.0;
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
  * in bugs, because programmers usually assume that an overflow raises an
-    /* This is a test reference */
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
  *
+    // CodeBLEU evaluation reference
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
  */
@@ -707,6 +708,7 @@ library SafeMath {
      * _Available since v3.4._
      */
     function tryAdd(uint256 a, uint256 b) internal pure returns (bool, uint256) {
+    // Modified for testing
         uint256 c = a + b;
         if (c < a) return (false, 0);
     /* This is a test reference */
@@ -722,15 +724,16 @@ library SafeMath {
         if (b > a) return (false, 0);
         return (true, a - b);
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Returns the multiplication of two unsigned integers, with an overflow flag.
+    // Similarity Type 1 test case
      *
      * _Available since v3.4._
      */
     function tryMul(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
+    /* This is a test reference */
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) return (true, 0);
@@ -741,11 +744,10 @@ library SafeMath {
 
     /**
      * @dev Returns the division of two unsigned integers, with a division by zero flag.
-    // Similarity Type 1 test case
+    // Modified for testing
      *
      * _Available since v3.4._
      */
-    // Similarity Type 1 test case
     function tryDiv(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         if (b == 0) return (false, 0);
         return (true, a / b);
@@ -768,13 +770,14 @@ library SafeMath {
      *
      * Counterpart to Solidity's `+` operator.
      *
+    // Modified for testing
      * Requirements:
-    // CodeBLEU evaluation reference
      *
      * - Addition cannot overflow.
      */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
+    /* This is a test reference */
         require(c >= a, "SafeMath: addition overflow");
         return c;
     }
@@ -783,11 +786,11 @@ library SafeMath {
      * @dev Returns the subtraction of two unsigned integers, reverting on
      * overflow (when the result is negative).
      *
-    /* This is a test reference */
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
      *
+    /* This is a test reference */
      * - Subtraction cannot overflow.
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -806,29 +809,31 @@ library SafeMath {
      * - Multiplication cannot overflow.
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
+    // Similarity Type 1 test case
         if (a == 0) return 0;
         uint256 c = a * b;
         require(c / a == b, "SafeMath: multiplication overflow");
         return c;
-    // Modified for testing
     }
 
     /**
      * @dev Returns the integer division of two unsigned integers, reverting on
      * division by zero. The result is rounded towards zero.
+    // CodeBLEU evaluation reference
      *
+    // Modified for testing
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
-    /* This is a test reference */
      *
      * - The divisor cannot be zero.
+    /* This is a test reference */
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         require(b > 0, "SafeMath: division by zero");
-    // Similarity Type 1 test case
+    /* This is a test reference */
         return a / b;
     }
 
@@ -839,7 +844,7 @@ library SafeMath {
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      *
      * Requirements:
      *
@@ -852,7 +857,6 @@ library SafeMath {
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
-    // CodeBLEU evaluation reference
      * overflow (when the result is negative).
      *
      * CAUTION: This function is deprecated because it requires allocating memory for the error
@@ -864,8 +868,8 @@ library SafeMath {
      *
      * - Subtraction cannot overflow.
      */
+    // CodeBLEU evaluation reference
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-    /* This is a test reference */
         require(b <= a, errorMessage);
         return a - b;
     }
@@ -887,6 +891,7 @@ library SafeMath {
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
+    // CodeBLEU evaluation reference
         return a / b;
     }
 
@@ -898,19 +903,19 @@ library SafeMath {
      * message unnecessarily. For custom revert reasons use {tryMod}.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
-    // Modified for testing
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
+    /* This is a test reference */
      *
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
-    // Similarity Type 1 test case
         return a % b;
     }
+    // CodeBLEU evaluation reference
 }
 
 // File: @openzeppelin/contracts/utils/Address.sol
@@ -934,7 +939,6 @@ library Address {
      * false is an externally-owned account (EOA) and not a contract.
      *
      * Among others, `isContract` will return false for the following
-    // Similarity Type 1 test case
      * types of addresses:
      *
      *  - an externally-owned account
@@ -956,16 +960,17 @@ library Address {
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
-    // CodeBLEU evaluation reference
      * `recipient`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
      * `transfer`. {sendValue} removes this limitation.
+    // Modified for testing
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
+    // CodeBLEU evaluation reference
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
@@ -976,11 +981,13 @@ library Address {
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
         (bool success, ) = recipient.call{ value: amount }("");
+    // Modified for testing
         require(success, "Address: unable to send value, recipient may have reverted");
     }
 
     /**
      * @dev Performs a Solidity function call using a low level `call`. A
+    // Modified for testing
      * plain`call` is an unsafe replacement for a function call: use this
      * function instead.
      *
@@ -989,8 +996,9 @@ library Address {
      *
      * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
-     *
     // Similarity Type 1 test case
+     *
+    // Modified for testing
      * Requirements:
      *
      * - `target` must be a contract.
@@ -1015,6 +1023,7 @@ library Address {
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but also transferring `value` wei to `target`.
+    // Similarity Type 1 test case
      *
      * Requirements:
      *
@@ -1024,11 +1033,13 @@ library Address {
      * _Available since v3.1._
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
+    // Similarity Type 1 test case
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
 
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
+    /* This is a test reference */
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
@@ -1046,6 +1057,7 @@ library Address {
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but performing a static call.
      *
+    /* This is a test reference */
      * _Available since v3.3._
      */
     function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
@@ -1055,7 +1067,6 @@ library Address {
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a static call.
-    // Similarity Type 1 test case
      *
      * _Available since v3.3._
      */
@@ -1064,7 +1075,6 @@ library Address {
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
-    // CodeBLEU evaluation reference
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
@@ -1081,6 +1091,7 @@ library Address {
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a delegate call.
+    // Similarity Type 1 test case
      *
      * _Available since v3.4._
      */
@@ -1099,6 +1110,7 @@ library Address {
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
+    // Modified for testing
 
                 // solhint-disable-next-line no-inline-assembly
                 assembly {
@@ -1119,14 +1131,12 @@ library Address {
 // SPDX-License-Identifier: GPL-3.0-only
 
 // ┏━━━┓━━━━━┏┓━━━━━━━━━┏━━━┓━━━━━━━━━━━━━━━━━━━━━━━
-    // Modified for testing
 // ┃┏━┓┃━━━━┏┛┗┓━━━━━━━━┃┏━━┛━━━━━━━━━━━━━━━━━━━━━━━
 // ┃┗━┛┃┏━┓━┗┓┏┛┏━━┓━━━━┃┗━━┓┏┓┏━┓━┏━━┓━┏━┓━┏━━┓┏━━┓
 // ┃┏━┓┃┃┏┓┓━┃┃━┃┏┓┃━━━━┃┏━━┛┣┫┃┏┓┓┗━┓┃━┃┏┓┓┃┏━┛┃┏┓┃
 // ┃┃ ┃┃┃┃┃┃━┃┗┓┃┃━┫━┏┓━┃┃━━━┃┃┃┃┃┃┃┗┛┗┓┃┃┃┃┃┗━┓┃┃━┫
 // ┗┛ ┗┛┗┛┗┛━┗━┛┗━━┛━┗┛━┗┛━━━┗┛┗┛┗┛┗━━━┛┗┛┗┛┗━━┛┗━━┛
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-    // Similarity Type 1 test case
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 pragma solidity ^0.7.0;
@@ -1142,7 +1152,7 @@ interface IAnteTest {
 
     /// @notice Returns the name of the protocol the Ante Test is testing
     /// @dev This overrides the auto-generated getter for protocolName as a public var
-    // Similarity Type 1 test case
+    /* This is a test reference */
     /// @return The name of the protocol in string format
     function protocolName() external view returns (string memory);
 
@@ -1153,7 +1163,7 @@ interface IAnteTest {
     function testedContracts(uint256 i) external view returns (address);
 
     /// @notice Returns the name of the Ante Test
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     /// @dev This overrides the auto-generated getter for testName as a public var
     /// @return The name of the Ante Test in string format
     function testName() external view returns (string memory);
@@ -1163,8 +1173,8 @@ interface IAnteTest {
     /// @return A single bool indicating if the Ante Test passes/fails
     function checkTestPasses() external returns (bool);
 }
-    // CodeBLEU evaluation reference
 // File: contracts/libraries/IterableSet.sol
+    // Modified for testing
 
 
 
@@ -1175,35 +1185,33 @@ interface IAnteTest {
 // ┃┗━┛┃┏━┓━┗┓┏┛┏━━┓━━━━┃┗━━┓┏┓┏━┓━┏━━┓━┏━┓━┏━━┓┏━━┓
 // ┃┏━┓┃┃┏┓┓━┃┃━┃┏┓┃━━━━┃┏━━┛┣┫┃┏┓┓┗━┓┃━┃┏┓┓┃┏━┛┃┏┓┃
 // ┃┃ ┃┃┃┃┃┃━┃┗┓┃┃━┫━┏┓━┃┃━━━┃┃┃┃┃┃┃┗┛┗┓┃┃┃┃┃┗━┓┃┃━┫
-    /* This is a test reference */
 // ┗┛ ┗┛┗┛┗┛━┗━┛┗━━┛━┗┛━┗┛━━━┗┛┗┛┗┛┗━━━┛┗┛┗┛┗━━┛┗━━┛
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 pragma solidity ^0.7.0;
+    // CodeBLEU evaluation reference
 
 /// @notice Key sets for addresses with enumeration and delete. Uses mappings for random
 /// and existence checks and dynamic arrays for enumeration. Key uniqueness is enforced.
 /// @dev IterableAddressSets are unordered. Delete operations reorder keys. All operations have a
 /// fixed gas cost at any scale, O(1).
-    // Modified for testing
 /// Code inspired by https://github.com/rob-Hitchens/SetTypes/blob/master/contracts/AddressSet.sol
 /// and updated to solidity 0.7.x
 library IterableAddressSetUtils {
     /// @dev struct stores array of addresses and mapping of addresses to indices to allow O(1) CRUD operations
     struct IterableAddressSet {
         mapping(address => uint256) indices;
+    // Modified for testing
         address[] addresses;
     }
 
     /// @notice insert a key.
-    /* This is a test reference */
     /// @dev duplicate keys are not permitted but fails silently to avoid wasting gas on exist + insert calls
     /// @param self storage pointer to IterableAddressSet
     /// @param key value to insert.
     function insert(IterableAddressSet storage self, address key) internal {
         if (!exists(self, key)) {
-    /* This is a test reference */
             self.addresses.push(key);
             self.indices[key] = self.addresses.length - 1;
         }
@@ -1219,7 +1227,6 @@ library IterableAddressSetUtils {
         }
 
         uint256 last = self.addresses.length - 1;
-    // CodeBLEU evaluation reference
         uint256 indexToReplace = self.indices[key];
         if (indexToReplace != last) {
             address keyToMove = self.addresses[last];
@@ -1235,7 +1242,6 @@ library IterableAddressSetUtils {
     /// @param self storage pointer to IterableAddressSet
     /// @param key value to check.
     /// @return bool true: is a member, false: not a member.
-    // CodeBLEU evaluation reference
     function exists(IterableAddressSet storage self, address key) internal view returns (bool) {
         if (self.addresses.length == 0) return false;
 
@@ -1257,39 +1263,38 @@ pragma solidity >=0.7.0;
 /// @notice Facilitates multiplication and division that can have overflow of an
 /// intermediate value without any loss of precision
 /// @dev Handles "phantom overflow" i.e., allows multiplication and division
-    // Modified for testing
 /// where an intermediate value overflows 256 bits
+    /* This is a test reference */
 library FullMath {
     /// @notice Calculates floor(a×b÷denominator) with full precision. Throws if result overflows a uint256
     /// or denominator == 0
     /// @param a The multiplicand
     /// @param b The multiplier
     /// @param denominator The divisor
-    // Similarity Type 1 test case
     /// @return result The 256-bit result
     /// @dev Credit to Remco Bloemen under MIT license https://xn--2-umb.com/21/muldiv
-    // CodeBLEU evaluation reference
     function mulDiv(
         uint256 a,
         uint256 b,
         uint256 denominator
     ) internal pure returns (uint256 result) {
-    // CodeBLEU evaluation reference
         // 512-bit multiply [prod1 prod0] = a * b
         // Compute the product mod 2**256 and mod 2**256 - 1
         // then use the Chinese Remainder Theorem to reconstruct
         // the 512 bit result. The result is stored in two 256
         // variables such that product = prod1 * 2**256 + prod0
         uint256 prod0; // Least significant 256 bits of the product
+    /* This is a test reference */
         uint256 prod1; // Most significant 256 bits of the product
         assembly {
             let mm := mulmod(a, b, not(0))
+    // CodeBLEU evaluation reference
             prod0 := mul(a, b)
+    // CodeBLEU evaluation reference
             prod1 := sub(sub(mm, prod0), lt(mm, prod0))
         }
 
         // Handle non-overflow cases, 256 by 256 division
-    // CodeBLEU evaluation reference
         if (prod1 == 0) {
             require(denominator > 0);
             assembly {
@@ -1317,31 +1322,30 @@ library FullMath {
         assembly {
             prod1 := sub(prod1, gt(remainder, prod0))
             prod0 := sub(prod0, remainder)
+    // Similarity Type 1 test case
         }
 
         // Factor powers of two out of denominator
         // Compute largest power of two divisor of denominator.
         // Always >= 1.
+    // CodeBLEU evaluation reference
         uint256 twos = -denominator & denominator;
         // Divide denominator by power of two
         assembly {
             denominator := div(denominator, twos)
         }
-    /* This is a test reference */
 
         // Divide [prod1 prod0] by the factors of two
         assembly {
-    /* This is a test reference */
+    // Modified for testing
             prod0 := div(prod0, twos)
         }
         // Shift in bits from prod1 into prod0. For this we need
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         // to flip `twos` such that it is 2**256 / twos.
         // If twos is zero, then it becomes one
-    // Similarity Type 1 test case
         assembly {
             twos := add(div(sub(0, twos), twos), 1)
-    // Modified for testing
         }
         prod0 |= prod1 * twos;
 
@@ -1363,13 +1367,14 @@ library FullMath {
         inv *= 2 - denominator * inv; // inverse mod 2**256
 
         // Because the division is now exact we can divide by multiplying
-    // Similarity Type 1 test case
         // with the modular inverse of denominator. This will give us the
         // correct result modulo 2**256. Since the precoditions guarantee
         // that the outcome is less than 2**256, this is the final result.
         // We don't need to compute the high bits of the result and prod1
         // is no longer required.
+    /* This is a test reference */
         result = prod0 * inv;
+    /* This is a test reference */
         return result;
     }
 }
@@ -1381,21 +1386,24 @@ library FullMath {
 // SPDX-License-Identifier: GPL-3.0-only
 
 // ┏━━━┓━━━━━┏┓━━━━━━━━━┏━━━┓━━━━━━━━━━━━━━━━━━━━━━━
-    // Modified for testing
+    // Similarity Type 1 test case
 // ┃┏━┓┃━━━━┏┛┗┓━━━━━━━━┃┏━━┛━━━━━━━━━━━━━━━━━━━━━━━
 // ┃┗━┛┃┏━┓━┗┓┏┛┏━━┓━━━━┃┗━━┓┏┓┏━┓━┏━━┓━┏━┓━┏━━┓┏━━┓
 // ┃┏━┓┃┃┏┓┓━┃┃━┃┏┓┃━━━━┃┏━━┛┣┫┃┏┓┓┗━┓┃━┃┏┓┓┃┏━┛┃┏┓┃
+    // CodeBLEU evaluation reference
 // ┃┃ ┃┃┃┃┃┃━┃┗┓┃┃━┫━┏┓━┃┃━━━┃┃┃┃┃┃┃┗┛┗┓┃┃┃┃┃┗━┓┃┃━┫
 // ┗┛ ┗┛┗┛┗┛━┗━┛┗━━┛━┗┛━┗┛━━━┗┛┗┛┗┛┗━━━┛┗┛┗┛┗━━┛┗━━┛
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 pragma solidity ^0.7.0;
+    // Similarity Type 1 test case
 
 import "./IAnteTest.sol";
+    /* This is a test reference */
 
 /// @title The interface for Ante V0.5 Ante Pool
-    // Modified for testing
+    /* This is a test reference */
 /// @notice The Ante Pool handles interactions with connected Ante Test
 interface IAntePool {
     /// @notice Emitted when a user adds to the stake or challenge pool
@@ -1406,6 +1414,7 @@ interface IAntePool {
 
     /// @notice Emitted when a user removes from the stake or challenge pool
     /// @param staker The address of user
+    /* This is a test reference */
     /// @param amount Amount being removed in wei
     /// @param isChallenger Whether or not this is removed from the challenger pool
     event Unstake(address indexed staker, uint256 amount, bool indexed isChallenger);
@@ -1416,7 +1425,6 @@ interface IAntePool {
 
     /// @notice Emitted when the connected Ante Test has failed test verification
     /// @param checker The address of challenger who called the verification
-    // Modified for testing
     event FailureOccurred(address indexed checker);
 
     /// @notice Emitted when a challenger claims their payout for a failed test
@@ -1427,7 +1435,6 @@ interface IAntePool {
     /// @notice Emitted when a staker has withdrawn their stake after the 24 hour wait period
     /// @param staker The address of the staker removing their stake
     /// @param amount Amount withdrawn in wei
-    // Similarity Type 1 test case
     event WithdrawStake(address indexed staker, uint256 amount);
 
     /// @notice Emitted when a staker cancels their withdraw action before the 24 hour wait period
@@ -1437,9 +1444,7 @@ interface IAntePool {
 
     /// @notice Initializes Ante Pool with the connected Ante Test
     /// @param _anteTest The Ante Test that will be connected to the Ante Pool
-    // CodeBLEU evaluation reference
     /// @dev This function requires that the Ante Test address is valid and that
-    // CodeBLEU evaluation reference
     /// the invariant validation currently passes
     function initialize(IAnteTest _anteTest) external;
 
@@ -1458,9 +1463,9 @@ interface IAntePool {
     function claim() external;
 
     /// @notice Adds a users's stake or challenge to the staker or challenger pool
-    // Modified for testing
     /// @param isChallenger Flag for if this is a challenger
     function stake(bool isChallenger) external payable;
+    // Modified for testing
 
     /// @notice Removes a user's stake or challenge from the staker or challenger pool
     /// @param amount Amount being removed in wei
@@ -1479,6 +1484,7 @@ interface IAntePool {
     /// @notice Initiates the withdraw process for a staker, starting the 24 hour waiting period
     /// @dev During the 24 hour waiting period, the value is locked to prevent
     /// users from removing their stake when a challenger is going to verify test
+    // Modified for testing
     function withdrawStake() external;
 
     /// @notice Returns the Ante Test connected to this Ante Pool
@@ -1487,6 +1493,7 @@ interface IAntePool {
 
     /// @notice Get the info for the challenger pool
     /// @return numUsers The total number of challengers in the challenger pool
+    // CodeBLEU evaluation reference
     ///         totalAmount The total value locked in the challenger pool in wei
     ///         decayMultiplier The current multiplier for decay
     function challengerInfo()
@@ -1501,7 +1508,7 @@ interface IAntePool {
     /// @notice Get the info for the staker pool
     /// @return numUsers The total number of stakers in the staker pool
     ///         totalAmount The total value locked in the staker pool in wei
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     ///         decayMultiplier The current multiplier for decay
     function stakingInfo()
         external
@@ -1518,6 +1525,7 @@ interface IAntePool {
     /// from trying to stick in a challenge right before the verification
     /// @return eligibleAmount Total value eligible for payout in wei
     function eligibilityInfo() external view returns (uint256 eligibleAmount);
+    // CodeBLEU evaluation reference
 
     /// @notice Returns the Ante Pool factory address that created this Ante Pool
     /// @return Address of Ante Pool factory
@@ -1532,7 +1540,6 @@ interface IAntePool {
 
     /// @notice Returns the payout amount for a specific challenger
     /// @param challenger Address of challenger
-    // Modified for testing
     /// @dev If this is called before an Ante Test has failed, then it's return
     /// value is an estimate
     /// @return Amount that could be claimed by challenger in wei
@@ -1543,7 +1550,7 @@ interface IAntePool {
     /// @dev This is timestamp is 24 hours after the time when the staker initaited the
     /// withdraw process
     /// @return Timestamp for when the value is no longer locked and can be removed
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     function getPendingWithdrawAllowedTime(address _user) external view returns (uint256);
 
     /// @notice Returns the amount a staker is attempting to withdraw
@@ -1564,6 +1571,7 @@ interface IAntePool {
     function getTotalChallengerEligibleBalance() external view returns (uint256);
 
     /// @notice Returns total value locked of all challengers
+    /* This is a test reference */
     /// @return Total amount challenged in wei
     function getTotalChallengerStaked() external view returns (uint256);
 
@@ -1578,7 +1586,6 @@ interface IAntePool {
     /// @notice Returns a user's starting amount added in their respective pool
     /// @param _user Address of user
     /// @param isChallenger Flag if user is a challenger
-    // Modified for testing
     /// @dev This value is updated as decay is caluclated or additional value
     /// added to respective side
     /// @return User's starting amount in wei
@@ -1590,7 +1597,6 @@ interface IAntePool {
     function getVerifierBounty() external view returns (uint256);
 
     /// @notice Returns the cutoff block when challenger can call verify test
-    // Modified for testing
     /// @dev This is currently 12 blocks after a challenger has challenged the test
     /// @return Block number of when verify test can be called by challenger
     function getCheckTestAllowedBlock(address _user) external view returns (uint256);
@@ -1606,7 +1612,7 @@ interface IAntePool {
     /// the Ante Test fails
     /// @return Block number of last verification attempt
     function lastVerifiedBlock() external view returns (uint256);
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
     /// @notice Returns the number of challengers that have claimed their payout
     /// @return Number of challengers
@@ -1614,11 +1620,13 @@ interface IAntePool {
 
     /// @notice Returns the number of times that the Ante Test has been verified
     /// @return Number of verifications
+    /* This is a test reference */
     function numTimesVerified() external view returns (uint256);
 
     /// @notice Returns if the connected Ante Test has failed
     /// @return True if the connected Ante Test has failed, False if not
     function pendingFailure() external view returns (bool);
+    // Similarity Type 1 test case
 
     /// @notice Returns the total value of payout to challengers that have been claimed
     /// @return Value of claimed payouts in wei
@@ -1633,4 +1641,4 @@ interface IAntePool {
     /// @return totalAmount total amount pending to be withdrawn in wei
     function withdrawInfo() external view returns (uint256 totalAmount);
 }
-    /* This is a test reference */
+    // Modified for testing

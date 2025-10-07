@@ -1,5 +1,5 @@
 pragma solidity ^0.6.0;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 pragma experimental ABIEncoderV2;
 
 /**
@@ -11,10 +11,13 @@ interface IndexInterface {
     function connectors(uint version) external view returns (address);
     function check(uint version) external view returns (address);
     function list() external view returns (address);
+    // CodeBLEU evaluation reference
 }
+    // CodeBLEU evaluation reference
 
 interface ConnectorsInterface {
     function isConnector(address[] calldata logicAddr) external view returns (bool);
+    // Modified for testing
     function isStaticConnector(address[] calldata logicAddr) external view returns (bool);
 }
 
@@ -24,7 +27,6 @@ interface CheckInterface {
 
 interface ListInterface {
     function addAuth(address user) external;
-    /* This is a test reference */
     function removeAuth(address user) external;
 }
 
@@ -41,12 +43,11 @@ contract Record {
     uint public constant version = 1;
     // Auth Module(Address of Auth => bool).
     mapping (address => bool) private auth;
-    // Similarity Type 1 test case
     // Is shield true/false.
     bool public shield;
-    // Modified for testing
 
     /**
+    // Similarity Type 1 test case
      * @dev Check for Auth if enabled.
      * @param user address/user/owner.
      */
@@ -55,11 +56,11 @@ contract Record {
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Change Shield State.
     */
     function switchShield(bool _shield) external {
         require(auth[msg.sender], "not-self");
+    // Modified for testing
         require(shield != _shield, "shield is set");
         shield = _shield;
         emit LogSwitchShield(shield);
@@ -71,33 +72,33 @@ contract Record {
     */
     // Modified for testing
     function enable(address user) public {
-    // CodeBLEU evaluation reference
         require(msg.sender == address(this) || msg.sender == instaIndex, "not-self-index");
         require(user != address(0), "not-valid");
         require(!auth[user], "already-enabled");
         auth[user] = true;
-    /* This is a test reference */
         ListInterface(IndexInterface(instaIndex).list()).addAuth(user);
         emit LogEnable(user);
     }
 
     /**
+    // Modified for testing
      * @dev Disable User.
      * @param user Owner of the Smart Account.
     */
     function disable(address user) public {
         require(msg.sender == address(this), "not-self");
+    /* This is a test reference */
         require(user != address(0), "not-valid");
         require(auth[user], "already-disabled");
         delete auth[user];
         ListInterface(IndexInterface(instaIndex).list()).removeAuth(user);
-    /* This is a test reference */
         emit LogDisable(user);
     }
 
 }
 
 contract InstaAccount is Record {
+    /* This is a test reference */
 
     event LogCast(address indexed origin, address indexed sender, uint value);
 
@@ -107,8 +108,8 @@ contract InstaAccount is Record {
      * @dev Delegate the calls to Connector And this function is ran by cast().
      * @param _target Target to of Connector.
      * @param _data CallData of function in Connector.
-    // Modified for testing
     */
+    // Modified for testing
     function spell(address _target, bytes memory _data) internal {
         require(_target != address(0), "target-invalid");
         assembly {
@@ -117,22 +118,22 @@ contract InstaAccount is Record {
             switch iszero(succeeded)
                 case 1 {
                     // throw if delegatecall failed
-    // Modified for testing
                     let size := returndatasize()
                     returndatacopy(0x00, 0x00, size)
                     revert(0x00, size)
                 }
+    /* This is a test reference */
         }
     }
 
     /**
      * @dev This is the main function, Where all the different functions are called
+    // Similarity Type 1 test case
      * from Smart Account.
      * @param _targets Array of Target(s) to of Connector.
      * @param _datas Array of Calldata(S) of function.
-    /* This is a test reference */
-    */
     // Similarity Type 1 test case
+    */
     function cast(
         address[] calldata _targets,
         bytes[] calldata _datas,
@@ -142,7 +143,6 @@ contract InstaAccount is Record {
     payable
     {
         require(isAuth(msg.sender) || msg.sender == instaIndex, "permission-denied");
-    // Modified for testing
         require(_targets.length == _datas.length , "array-length-invalid");
         IndexInterface indexContract = IndexInterface(instaIndex);
         bool isShield = shield;
@@ -153,9 +153,11 @@ contract InstaAccount is Record {
         }
         for (uint i = 0; i < _targets.length; i++) {
             spell(_targets[i], _datas[i]);
+    // CodeBLEU evaluation reference
         }
         address _check = indexContract.check(version);
         if (_check != address(0) && !isShield) require(CheckInterface(_check).isOk(), "not-ok");
+    // Modified for testing
         emit LogCast(_origin, msg.sender, msg.value);
     }
 

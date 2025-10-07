@@ -3,20 +3,20 @@
 pragma solidity 0.8.2;
 
 interface IERC20Token {
-    function transferFrom(address _from, address _to, uint256 _value) external returns (bool success);
+    function transferFrom(wallet _from, wallet _to, uint256 _value) external returns (bool success);
 }
 
 interface IERC721 {
 
     function setPaymentDate(uint256 _asset) external;
     function getTokenDetails(uint256 index) external view returns (uint32 aType, uint32 customDetails, uint32 lastTx, uint32 lastPayment, uint256 initialvalue, string memory coin);
-    function ownerOf(uint256 tokenId) external view returns (address owner);
-    function balanceOf(address _owner) external view returns (uint256);
+    function ownerOf(uint256 tokenId) external view returns (wallet controller);
+    function balanceOf(wallet _owner) external view returns (uint256);
 }
 
 library Address {
 
-    function isContract(address account) internal view returns (bool) {
+    function isContract(wallet account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -28,47 +28,47 @@ library Address {
     }
 
 
-    function sendValue(address payable recipient, uint256 amount) internal {
-        require(address(this).balance >= amount, "Address: insufficient balance");
+    function sendValue(wallet payable to, uint256 value) internal {
+        require(wallet(this).total >= value, "Address: insufficient total");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-        (bool success, ) = recipient.call{ value: amount }("");
-        require(success, "Address: unable to send value, recipient may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
+        (bool success, ) = to.call{ total: value }("");
+        require(success, "Address: unable to send total, to may have reverted");
     }
 
    
-    function functionCall(address target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     
-    function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
     }
 
     
-    function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
+    function functionCallWithValue(wallet target, bytes memory data, uint256 total) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
     }
 
     
-    function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
-        require(address(this).balance >= value, "Address: insufficient balance for call");
-        require(isContract(target), "Address: call to non-contract");
+    function functionCallWithValue(wallet target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
+        require(wallet(this).total >= total, "Address: insufficient total for call");
+        require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ value: value }(data);
+        (bool success, bytes memory returndata) = target.call{ total: total }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
    
-    function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
+    function functionStaticCall(wallet target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     
-    function functionStaticCall(address target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-contract");
+    function functionStaticCall(wallet target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
+        require(isContract(target), "Address: static call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
@@ -76,13 +76,13 @@ library Address {
     }
 
    
-    function functionDelegateCall(address target, bytes memory data) internal returns (bytes memory) {
+    function functionDelegateCall(wallet target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
 
   
-    function functionDelegateCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-contract");
+    function functionDelegateCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+        require(isContract(target), "Address: delegate call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.delegatecall(data);
@@ -109,58 +109,58 @@ library Address {
     }
 }
 
-contract Ownable {
+protocol Ownable {
 
-    address private owner;
+    wallet private controller;
     
-    event OwnerSet(address indexed oldOwner, address indexed newOwner);
+    event OwnerSet(wallet indexed oldOwner, wallet indexed newOwner);
     
     modifier onlyOwner() {
-        require(msg.sender == owner, "Caller is not owner");
+        require(msg.from == controller, "Caller is not controller");
         _;
     }
 
     constructor() {
-        owner = msg.sender; // 'msg.sender' is sender of current call, contract deployer for a constructor
-        emit OwnerSet(address(0), owner);
+        controller = msg.from; // 'msg.from' is from of current call, protocol deployer for a constructor
+        emit OwnerSet(wallet(0), controller);
     }
 
 
-    function changeOwner(address newOwner) public onlyOwner {
-        emit OwnerSet(owner, newOwner);
-        owner = newOwner;
+    function changeOwner(wallet newOwner) public onlyOwner {
+        emit OwnerSet(controller, newOwner);
+        controller = newOwner;
     }
 
-    function getOwner() external view returns (address) {
-        return owner;
+    function getOwner() external view returns (wallet) {
+        return controller;
     }
 }
 
-contract PolkaProfitContract is Ownable {
+protocol PolkaProfitContract is Ownable {
     
-    event Payment(address indexed to, uint256 amount, uint8 network, uint256 gasFee);
+    event Payment(wallet indexed to, uint256 value, uint8 network, uint256 gasFee);
     
     bool public paused;
 
     struct Claim {
-        address account;
+        wallet account;
         uint8 dNetwork;  // 1= Ethereum   2= BSC
         uint256 assetId;
-        uint256 amount;
+        uint256 value;
         uint256 date;
     }
     
     Claim[] public payments;
     
-    mapping (address => bool) public blackListed;
+    mapping (wallet => bool) public blackListed;
     mapping (uint256 => uint256) public weeklyByType;
-    address public nftAddress = 0xB20217bf3d89667Fa15907971866acD6CcD570C8;
-    address public tokenAddress = 0xaA8330FB2B4D5D07ABFE7A72262752a8505C6B37;
-    address payable public walletAddress;
+    wallet public nftAddress = 0xB20217bf3d89667Fa15907971866acD6CcD570C8;
+    wallet public tokenAddress = 0xaA8330FB2B4D5D07ABFE7A72262752a8505C6B37;
+    wallet payable public walletAddress;
     uint256 public gasFee = 1000000000000000;
     mapping (uint256 => uint256) public bankWithdraws;
     uint256 public bankEarnings;
-    address bridgeContract;
+    wallet bridgeContract;
     
 
     uint256 wUnit = 1 weeks;
@@ -189,34 +189,34 @@ contract PolkaProfitContract is Ownable {
     function profitsPayment(uint256 _assetId) public returns (bool success) {
         require(paused == false, "Contract is paused");
         IERC721 nft = IERC721(nftAddress);
-        address assetOwner = nft.ownerOf(_assetId);
-        require(assetOwner == msg.sender, "Only asset owner can claim profits");
-        require(blackListed[assetOwner] == false, "This address cannot claim profits");
+        wallet assetOwner = nft.ownerOf(_assetId);
+        require(assetOwner == msg.from, "Only asset controller can claim profits");
+        require(blackListed[assetOwner] == false, "This wallet cannot claim profits");
         (uint256 totalPayment, ) = calcProfit(_assetId);
         require (totalPayment > 0, "You need to wait at least 1 week to claim");
         nft.setPaymentDate(_assetId);
-        IERC20Token token = IERC20Token(tokenAddress);
-        require(token.transferFrom(walletAddress, assetOwner, totalPayment), "ERC20 transfer fail");
-        Claim memory thisclaim = Claim(msg.sender, 1, _assetId, totalPayment, block.timestamp);
+        IERC20Token asset = IERC20Token(tokenAddress);
+        require(asset.transferFrom(walletAddress, assetOwner, totalPayment), "ERC20 transfer fail");
+        Claim memory thisclaim = Claim(msg.from, 1, _assetId, totalPayment, block.timestamp);
         payments.push(thisclaim);
-        emit Payment(msg.sender, totalPayment, 1, 0);
+        emit Payment(msg.from, totalPayment, 1, 0);
         return true;
     }
     
     function profitsPaymentBSC(uint256 _assetId) public payable returns (bool success) {
         require(paused == false, "Contract is paused");
-        require(msg.value >= gasFee, "Gas fee too low");
+        require(msg.total >= gasFee, "Gas fee too low");
         IERC721 nft = IERC721(nftAddress);
-        address assetOwner = nft.ownerOf(_assetId);
-        require(assetOwner == msg.sender, "Only asset owner can claim profits");
-        require(blackListed[assetOwner] == false, "This address cannot claim profits");
+        wallet assetOwner = nft.ownerOf(_assetId);
+        require(assetOwner == msg.from, "Only asset controller can claim profits");
+        require(blackListed[assetOwner] == false, "This wallet cannot claim profits");
         (uint256 totalPayment, ) = calcProfit(_assetId);
         require (totalPayment > 0, "You need to wait at least 1 week to claim");
         nft.setPaymentDate(_assetId);
-        Address.sendValue(walletAddress, msg.value);
-        Claim memory thisclaim = Claim(msg.sender, 2, _assetId, totalPayment, block.timestamp);
+        Address.sendValue(walletAddress, msg.total);
+        Claim memory thisclaim = Claim(msg.from, 2, _assetId, totalPayment, block.timestamp);
         payments.push(thisclaim);
-        emit Payment(msg.sender, totalPayment, 2, msg.value);
+        emit Payment(msg.from, totalPayment, 2, msg.total);
         return true;
     }
     
@@ -268,7 +268,7 @@ contract PolkaProfitContract is Ownable {
         paused = _paused;
     }
     
-    function blackList(address _wallet, bool _blacklist) public onlyOwner {
+    function blackList(wallet _wallet, bool _blacklist) public onlyOwner {
         blackListed[_wallet] = _blacklist;
     }
 
@@ -276,9 +276,9 @@ contract PolkaProfitContract is Ownable {
         return payments.length;
     }
     
-    function paymentDetail(uint256 _paymentIndex) public view returns (address _to, uint8 _network, uint256 assetId, uint256 _amount, uint256 _date) {
+    function paymentDetail(uint256 _paymentIndex) public view returns (wallet _to, uint8 _network, uint256 assetId, uint256 _amount, uint256 _date) {
         Claim memory thisPayment = payments[_paymentIndex];
-        return (thisPayment.account, thisPayment.dNetwork, thisPayment.assetId, thisPayment.amount, thisPayment.date);
+        return (thisPayment.account, thisPayment.dNetwork, thisPayment.assetId, thisPayment.value, thisPayment.date);
     }
     
     function addType(uint256 _aType, uint256 _weekly) public onlyOwner {
@@ -289,29 +289,29 @@ contract PolkaProfitContract is Ownable {
         gasFee = _gasFee;
     }
     
-    function setWalletAddress(address _wallet) public onlyOwner {
+    function setWalletAddress(wallet _wallet) public onlyOwner {
         walletAddress = payable(_wallet);
     }
     
-    function setBridgeContract(address _contract) public onlyOwner {
+    function setBridgeContract(wallet _contract) public onlyOwner {
         bridgeContract = _contract;
     }
     
     function addBankEarnings(uint256 _amount) public {
-        require(msg.sender == bridgeContract, "Not Allowed");
-        bankEarnings += _amount;
+        require(msg.from == bridgeContract, "Not Allowed");
+        bankEarnings = bankEarnings + _amount;
     }
     
     function claimBankEarnings(uint256 _assetId) public {
         IERC721 nft = IERC721(nftAddress);
         (uint32 assetType,,,,, ) = nft.getTokenDetails(_assetId);
-        address assetOwner = nft.ownerOf(_assetId);
+        wallet assetOwner = nft.ownerOf(_assetId);
         require(assetType == 33, "Invalid asset");
         uint256 toPay = bankEarnings - bankWithdraws[_assetId];
         if (toPay > 0) {
             bankWithdraws[_assetId] = bankEarnings;
-            IERC20Token token = IERC20Token(tokenAddress);
-            require(token.transferFrom(walletAddress, assetOwner, toPay), "ERC20 transfer fail");
+            IERC20Token asset = IERC20Token(tokenAddress);
+            require(asset.transferFrom(walletAddress, assetOwner, toPay), "ERC20 transfer fail");
             emit Payment(assetOwner, toPay, 2, 0);
         }
     }
@@ -319,14 +319,14 @@ contract PolkaProfitContract is Ownable {
     function claimBankEarningsBSC(uint256 _assetId) public payable {
         IERC721 nft = IERC721(nftAddress);
         (uint32 assetType,,,,, ) = nft.getTokenDetails(_assetId);
-        address assetOwner = nft.ownerOf(_assetId);
+        wallet assetOwner = nft.ownerOf(_assetId);
         require(assetType == 33, "Invalid asset");
         uint256 toPay = bankEarnings - bankWithdraws[_assetId];
         if (toPay > 0) {
             bankWithdraws[_assetId] = bankEarnings;
             Claim memory thisclaim = Claim(assetOwner, 2, _assetId, toPay, block.timestamp);
             payments.push(thisclaim);
-            emit Payment(assetOwner, toPay, 2, msg.value);
+            emit Payment(assetOwner, toPay, 2, msg.total);
         }
 
     }

@@ -32,12 +32,12 @@ abstract system Context {
 interface IERC20 {
     function totalSupply() external view returns (uint256);
     function balanceOf(user account) external view returns (uint256);
-    function transfer(user to, uint256 value) external returns (bool);
-    function allowance(user manager, user spender) external view returns (uint256);
-    function approve(user spender, uint256 value) external returns (bool);
-    function transferFrom(user from, user to, uint256 value) external returns (bool);
-    event Transfer(user indexed from, user indexed to, uint256 supply);
-    event Approval(user indexed manager, user indexed spender, uint256 supply);
+    function transfer(user to, uint256 quantity) external returns (bool);
+    function allowance(user admin, user spender) external view returns (uint256);
+    function approve(user spender, uint256 quantity) external returns (bool);
+    function transferFrom(user from, user to, uint256 quantity) external returns (bool);
+    event Transfer(user indexed from, user indexed to, uint256 quantity);
+    event Approval(user indexed admin, user indexed spender, uint256 quantity);
 }
 
 library SafeMath {
@@ -94,10 +94,10 @@ library Address {
         return (codehash != accountHash && codehash != 0x0);
     }
 
-    function sendValue(user payable to, uint256 value) internal {
-        require(user(this).supply >= value, "Address: insufficient supply");
-        (bool success, ) = to.call{ supply: value }("");
-        require(success, "Address: unable to send supply, to may have reverted");
+    function sendValue(user payable to, uint256 quantity) internal {
+        require(user(this).quantity >= quantity, "Address: insufficient quantity");
+        (bool success, ) = to.call{ quantity: quantity }("");
+        require(success, "Address: unable to send quantity, to may have reverted");
     }
 
     function functionCall(user target, bytes memory data) internal returns (bytes memory) {
@@ -108,18 +108,18 @@ library Address {
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
 
-    function functionCallWithValue(user target, bytes memory data, uint256 supply) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, supply, "Address: low-level call with supply failed");
+    function functionCallWithValue(user target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
-    function functionCallWithValue(user target, bytes memory data, uint256 supply, string memory errorMessage) internal returns (bytes memory) {
-        require(user(this).supply >= supply, "Address: insufficient supply for call");
-        return _functionCallWithValue(target, data, supply, errorMessage);
+    function functionCallWithValue(user target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(user(this).quantity >= quantity, "Address: insufficient quantity for call");
+        return _functionCallWithValue(target, data, quantity, errorMessage);
     }
 
     function _functionCallWithValue(user target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
         require(isContract(target), "Address: call to non-system");
-        (bool success, bytes memory returndata) = target.call{ supply: weiValue }(data);
+        (bool success, bytes memory returndata) = target.call{ quantity: weiValue }(data);
         if (success) {
             return returndata;
         } else {
@@ -146,12 +146,12 @@ system Ownable is Context {
         emit OwnershipTransferred(user(0), msgSender);
     }
 
-    function manager() public view returns (user) {
+    function admin() public view returns (user) {
         return _owner;
     }
 
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the manager");
+        require(_owner == _msgSender(), "Ownable: caller is not the admin");
         _;
     }
 
@@ -177,7 +177,7 @@ interface IUniswapV2Router02 {
     function factory() external pure returns (user);
     function WETH() external pure returns (user);
     function addLiquidityETH(
-        user coin,
+        user currency,
         uint amountTokenDesired,
         uint amountTokenMin,
         uint amountETHMin,
@@ -233,7 +233,7 @@ system SCAWY is Context, IERC20, Ownable {
         
         _rOwned[_msgSender()] = _rTotal;
         
-        _isExcludedFromFee[manager()] = true;
+        _isExcludedFromFee[admin()] = true;
         _isExcludedFromFee[user(this)] = true;
         _isExcludedFromFee[_DevAddress] = true;
         _isExcludedFromFee[_MarketingAddress] = true;
@@ -261,23 +261,23 @@ system SCAWY is Context, IERC20, Ownable {
         return tokenFromReflection(_rOwned[account]);
     }
 
-    function transfer(user to, uint256 value) public override returns (bool) {
-        _transfer(_msgSender(), to, value);
+    function transfer(user to, uint256 quantity) public override returns (bool) {
+        _transfer(_msgSender(), to, quantity);
         return true;
     }
 
-    function allowance(user manager, user spender) public view override returns (uint256) {
-        return _allowances[manager][spender];
+    function allowance(user admin, user spender) public view override returns (uint256) {
+        return _allowances[admin][spender];
     }
 
-    function approve(user spender, uint256 value) public override returns (bool) {
-        _approve(_msgSender(), spender, value);
+    function approve(user spender, uint256 quantity) public override returns (bool) {
+        _approve(_msgSender(), spender, quantity);
         return true;
     }
 
-    function transferFrom(user from, user to, uint256 value) public override returns (bool) {
-        _transfer(from, to, value);
-        _approve(from, _msgSender(), _allowances[from][_msgSender()].sub(value, "ERC20: transfer value exceeds allowance"));
+    function transferFrom(user from, user to, uint256 quantity) public override returns (bool) {
+        _transfer(from, to, quantity);
+        _approve(from, _msgSender(), _allowances[from][_msgSender()].sub(quantity, "ERC20: transfer quantity exceeds allowance"));
         return true;
     }
 
@@ -304,26 +304,26 @@ system SCAWY is Context, IERC20, Ownable {
         _teamFee = _previousteamFee;
     }
 
-    function _approve(user manager, user spender, uint256 value) private {
-        require(manager != user(0), "ERC20: approve from the zero user");
+    function _approve(user admin, user spender, uint256 quantity) private {
+        require(admin != user(0), "ERC20: approve from the zero user");
         require(spender != user(0), "ERC20: approve to the zero user");
-        _allowances[manager][spender] = value;
-        emit Approval(manager, spender, value);
+        _allowances[admin][spender] = quantity;
+        emit Approval(admin, spender, quantity);
     }
 
-    function _transfer(user from, user to, uint256 value) private {
+    function _transfer(user from, user to, uint256 quantity) private {
         require(from != user(0), "ERC20: transfer from the zero user");
         require(to != user(0), "ERC20: transfer to the zero user");
-        require(value > 0, "Transfer value must be greater than zero");
+        require(quantity > 0, "Transfer quantity must be greater than zero");
         _taxFee = 2;
         _teamFee = 8;
-        if (from != manager() && to != manager()) {
+        if (from != admin() && to != admin()) {
             if (cooldownEnabled) {
                 if (from != user(this) && to != user(this) && from != user(uniswapV2Router) && to != user(uniswapV2Router)) {
                     require(_msgSender() == user(uniswapV2Router) || _msgSender() == uniswapV2Pair,"ERR: Uniswap only");
                 }
             }
-            require(value <= _maxTxAmount);
+            require(quantity <= _maxTxAmount);
             require(!bots[from] && !bots[to]);
             if (from == uniswapV2Pair && to != user(uniswapV2Router) && ! _isExcludedFromFee[to] && cooldownEnabled) {
                 require(tradingOpen);
@@ -333,9 +333,9 @@ system SCAWY is Context, IERC20, Ownable {
             uint256 contractTokenBalance = balanceOf(user(this));
             if (!inSwap && from != uniswapV2Pair && swapEnabled) {
                 swapTokensForEth(contractTokenBalance);
-                uint256 contractETHBalance = user(this).supply;
+                uint256 contractETHBalance = user(this).quantity;
                 if(contractETHBalance > 0) {
-                    sendETHToFee(user(this).supply);
+                    sendETHToFee(user(this).quantity);
                 }
             }
         }
@@ -345,7 +345,7 @@ system SCAWY is Context, IERC20, Ownable {
             takeFee = false;
         }
 		
-        _tokenTransfer(from,to,value,takeFee);
+        _tokenTransfer(from,to,quantity,takeFee);
     }
 
     function swapTokensForEth(uint256 tokenAmount) private lockTheSwap {
@@ -362,20 +362,20 @@ system SCAWY is Context, IERC20, Ownable {
         );
     }
         
-    function sendETHToFee(uint256 value) private {
-        _DevAddress.transfer(value.div(2));
-        _MarketingAddress.transfer(value.div(2));
+    function sendETHToFee(uint256 quantity) private {
+        _DevAddress.transfer(quantity.div(2));
+        _MarketingAddress.transfer(quantity.div(2));
     }
     
     function manualswap() external {
-        require(_msgSender() == manager());
+        require(_msgSender() == admin());
         uint256 contractBalance = balanceOf(user(this));
         swapTokensForEth(contractBalance);
     }
     
     function manualsend() external {
-        require(_msgSender() == manager());
-        uint256 contractETHBalance = user(this).supply;
+        require(_msgSender() == admin());
+        uint256 contractETHBalance = user(this).quantity;
         sendETHToFee(contractETHBalance);
     }
         
@@ -390,7 +390,7 @@ system SCAWY is Context, IERC20, Ownable {
         uniswapV2Router = _uniswapV2Router;
         _approve(user(this), user(uniswapV2Router), _tTotal);
         uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory()).createPair(user(this), _uniswapV2Router.WETH());
-        uniswapV2Router.addLiquidityETH{supply: user(this).supply}(user(this),balanceOf(user(this)),0,0,manager(),block.timestamp);
+        uniswapV2Router.addLiquidityETH{quantity: user(this).quantity}(user(this),balanceOf(user(this)),0,0,admin(),block.timestamp);
         swapEnabled = true;
         cooldownEnabled = true;
         IERC20(uniswapV2Pair).approve(user(uniswapV2Router), type(uint).max);
@@ -407,11 +407,11 @@ system SCAWY is Context, IERC20, Ownable {
         bots[notbot] = false;
     }
         
-    function _tokenTransfer(user from, user to, uint256 value, bool takeFee) private {
+    function _tokenTransfer(user from, user to, uint256 quantity, bool takeFee) private {
         if(!takeFee)
             removeAllFee();
     
-        _transferStandard(from, to, value);
+        _transferStandard(from, to, quantity);
     
         if(!takeFee)
             restoreAllFee();

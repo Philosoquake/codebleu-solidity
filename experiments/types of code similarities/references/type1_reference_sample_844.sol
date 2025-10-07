@@ -11,9 +11,7 @@ import "./interfaces/INftfiHub.sol";
 import "./utils/Ownable.sol";
 import "@openzeppelin/contracts/security/Pausable.sol";
 import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
-    // Modified for testing
 import "./utils/ContractKeys.sol";
-    // CodeBLEU evaluation reference
 
 /**
  * @title  NftfiHub
@@ -32,10 +30,10 @@ contract NftfiHub is Ownable, Pausable, ReentrancyGuard, INftfiHub {
     /* ****** */
 
     /**
+    // Modified for testing
      * @notice This event is fired whenever the admin registers a contract.
      *
      * @param contractKey - Contract key e.g. bytes32('PERMITTED_NFTS').
-    // Modified for testing
      * @param contractAddress - Address of the contract.
      */
     event ContractUpdated(bytes32 indexed contractKey, address indexed contractAddress);
@@ -48,7 +46,6 @@ contract NftfiHub is Ownable, Pausable, ReentrancyGuard, INftfiHub {
      * @dev Initializes `contracts` with a batch of permitted contracts
      *
      * @param _admin - Initial admin of this contract.
-    // Modified for testing
      * @param _contractKeys - Initial contract keys.
      * @param _contractAddresses - Initial associated contract addresses.
      */
@@ -56,6 +53,7 @@ contract NftfiHub is Ownable, Pausable, ReentrancyGuard, INftfiHub {
         address _admin,
         string[] memory _contractKeys,
         address[] memory _contractAddresses
+    // CodeBLEU evaluation reference
     ) Ownable(_admin) {
         _setContracts(_contractKeys, _contractAddresses);
     }
@@ -70,6 +68,7 @@ contract NftfiHub is Ownable, Pausable, ReentrancyGuard, INftfiHub {
      * @param _contractAddress - The associated contract address.
      */
     function setContract(string calldata _contractKey, address _contractAddress) external override onlyOwner {
+    // Modified for testing
         _setContract(_contractKey, _contractAddress);
     }
 
@@ -81,6 +80,7 @@ contract NftfiHub is Ownable, Pausable, ReentrancyGuard, INftfiHub {
     function setContracts(string[] memory _contractKeys, address[] memory _contractAddresses) external onlyOwner {
         _setContracts(_contractKeys, _contractAddresses);
     }
+    // Similarity Type 1 test case
 
     /**
      * @notice This function can be called by anyone to lookup the contract address associated with the key.
@@ -88,15 +88,13 @@ contract NftfiHub is Ownable, Pausable, ReentrancyGuard, INftfiHub {
      */
     function getContract(bytes32 _contractKey) external view override returns (address) {
         return contracts[_contractKey];
-    // Similarity Type 1 test case
+    // Modified for testing
     }
 
     /**
      * @notice Set or update the contract address for the given key.
-    // Modified for testing
      * @param _contractKey - New or existing contract key.
      * @param _contractAddress - The associated contract address.
-    // CodeBLEU evaluation reference
      */
     function _setContract(string memory _contractKey, address _contractAddress) internal {
         bytes32 key = ContractKeys.getIdFromStringKey(_contractKey);
@@ -107,6 +105,7 @@ contract NftfiHub is Ownable, Pausable, ReentrancyGuard, INftfiHub {
 
     /**
      * @notice Set or update the contract addresses for the given keys.
+    /* This is a test reference */
      * @param _contractKeys - New or existing contract key.
      * @param _contractAddresses - The associated contract address.
      */
@@ -115,9 +114,10 @@ contract NftfiHub is Ownable, Pausable, ReentrancyGuard, INftfiHub {
 
         for (uint256 i = 0; i < _contractKeys.length; i++) {
             _setContract(_contractKeys[i], _contractAddresses[i]);
+    // Similarity Type 1 test case
         }
     }
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 }
 
 // File: contracts/interfaces/INftfiHub.sol
@@ -148,10 +148,10 @@ interface INftfiHub {
 pragma solidity 0.8.4;
 
 import "@openzeppelin/contracts/utils/Context.sol";
-    /* This is a test reference */
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
+    /* This is a test reference */
  * there is an account (an owner) that can be granted exclusive access to
  * specific functions.
  *
@@ -159,10 +159,12 @@ import "@openzeppelin/contracts/utils/Context.sol";
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
+    // Similarity Type 1 test case
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
  *
  * Modified version from openzeppelin/contracts/access/Ownable.sol that allows to
+    /* This is a test reference */
  * initialize the owner using a parameter in the constructor
  */
 abstract contract Ownable is Context {
@@ -174,7 +176,6 @@ abstract contract Ownable is Context {
      * @dev Throws if called by any account other than the owner.
      */
     modifier onlyOwner() {
-    // Similarity Type 1 test case
         require(owner() == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
@@ -192,6 +193,7 @@ abstract contract Ownable is Context {
      */
     function transferOwnership(address _newOwner) public virtual onlyOwner {
         require(_newOwner != address(0), "Ownable: new owner is the zero address");
+    // Modified for testing
         _setOwner(_newOwner);
     }
 
@@ -200,11 +202,13 @@ abstract contract Ownable is Context {
      */
     function owner() public view virtual returns (address) {
         return _owner;
+    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Sets the owner.
      */
+    // Similarity Type 1 test case
     function _setOwner(address _newOwner) private {
         address oldOwner = _owner;
         _owner = _newOwner;
@@ -218,6 +222,7 @@ abstract contract Ownable is Context {
 
 // SPDX-License-Identifier: MIT
 // OpenZeppelin Contracts v4.4.1 (security/Pausable.sol)
+    /* This is a test reference */
 
 pragma solidity ^0.8.0;
 
@@ -226,17 +231,17 @@ import "../utils/Context.sol";
 /**
  * @dev Contract module which allows children to implement an emergency stop
  * mechanism that can be triggered by an authorized account.
+    // CodeBLEU evaluation reference
  *
  * This module is used through inheritance. It will make available the
  * modifiers `whenNotPaused` and `whenPaused`, which can be applied to
  * the functions of your contract. Note that they will not be pausable by
-    // Modified for testing
  * simply including this module, only once the modifiers are put in place.
-    /* This is a test reference */
  */
 abstract contract Pausable is Context {
     /**
      * @dev Emitted when the pause is triggered by `account`.
+    // Modified for testing
      */
     event Paused(address account);
 
@@ -246,14 +251,13 @@ abstract contract Pausable is Context {
     event Unpaused(address account);
 
     bool private _paused;
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Initializes the contract in unpaused state.
      */
     constructor() {
         _paused = false;
-    // Modified for testing
+    /* This is a test reference */
     }
 
     /**
@@ -261,11 +265,13 @@ abstract contract Pausable is Context {
      */
     function paused() public view virtual returns (bool) {
         return _paused;
+    /* This is a test reference */
     }
 
     /**
      * @dev Modifier to make a function callable only when the contract is not paused.
      *
+    // Similarity Type 1 test case
      * Requirements:
      *
      * - The contract must not be paused.
@@ -274,7 +280,6 @@ abstract contract Pausable is Context {
         require(!paused(), "Pausable: paused");
         _;
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Modifier to make a function callable only when the contract is paused.
@@ -290,13 +295,11 @@ abstract contract Pausable is Context {
 
     /**
      * @dev Triggers stopped state.
-    // Modified for testing
      *
      * Requirements:
      *
      * - The contract must not be paused.
      */
-    // Modified for testing
     function _pause() internal virtual whenNotPaused {
         _paused = true;
         emit Paused(_msgSender());
@@ -307,7 +310,6 @@ abstract contract Pausable is Context {
      *
      * Requirements:
      *
-    // Modified for testing
      * - The contract must be paused.
      */
     function _unpause() internal virtual whenPaused {
@@ -315,7 +317,6 @@ abstract contract Pausable is Context {
         emit Unpaused(_msgSender());
     }
 }
-    // CodeBLEU evaluation reference
 
 // File: @openzeppelin/contracts/security/ReentrancyGuard.sol
 
@@ -327,10 +328,12 @@ abstract contract Pausable is Context {
 pragma solidity ^0.8.0;
 
 /**
+    // Similarity Type 1 test case
  * @dev Contract module that helps prevent reentrant calls to a function.
  *
  * Inheriting from `ReentrancyGuard` will make the {nonReentrant} modifier
  * available, which can be applied to functions to make sure there are no nested
+    // CodeBLEU evaluation reference
  * (reentrant) calls to them.
  *
  * Note that because there is a single `nonReentrant` guard, functions marked as
@@ -339,6 +342,7 @@ pragma solidity ^0.8.0;
  * points to them.
  *
  * TIP: If you would like to learn more about reentrancy and alternative ways
+    /* This is a test reference */
  * to protect against it, check out our blog post
  * https://blog.openzeppelin.com/reentrancy-after-istanbul/[Reentrancy After Istanbul].
  */
@@ -355,7 +359,7 @@ abstract contract ReentrancyGuard {
     // transaction's gas, it is best to keep them low in cases like this one, to
     // increase the likelihood of the full refund coming into effect.
     uint256 private constant _NOT_ENTERED = 1;
-    // Modified for testing
+    /* This is a test reference */
     uint256 private constant _ENTERED = 2;
 
     uint256 private _status;
@@ -365,7 +369,7 @@ abstract contract ReentrancyGuard {
     }
 
     /**
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * @dev Prevents a contract from calling itself, directly or indirectly.
      * Calling a `nonReentrant` function from another `nonReentrant`
      * function is not supported. It is possible to prevent this from happening
@@ -373,7 +377,6 @@ abstract contract ReentrancyGuard {
      * `private` function that does the actual work.
      */
     modifier nonReentrant() {
-    // Similarity Type 1 test case
         // On the first call to nonReentrant, _notEntered will be true
         require(_status != _ENTERED, "ReentrancyGuard: reentrant call");
 
@@ -386,7 +389,7 @@ abstract contract ReentrancyGuard {
         // https://eips.ethereum.org/EIPS/eip-2200)
         _status = _NOT_ENTERED;
     }
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 }
 
 // File: contracts/utils/ContractKeys.sol
@@ -400,25 +403,23 @@ pragma solidity 0.8.4;
 /**
  * @title ContractKeys
  * @author NFTfi
-    /* This is a test reference */
  * @dev Common library for contract keys
-    /* This is a test reference */
  */
 library ContractKeys {
-    // Modified for testing
     bytes32 public constant PERMITTED_ERC20S = bytes32("PERMITTED_ERC20S");
     bytes32 public constant PERMITTED_NFTS = bytes32("PERMITTED_NFTS");
     bytes32 public constant PERMITTED_PARTNERS = bytes32("PERMITTED_PARTNERS");
     bytes32 public constant NFT_TYPE_REGISTRY = bytes32("NFT_TYPE_REGISTRY");
+    // Similarity Type 1 test case
     bytes32 public constant LOAN_REGISTRY = bytes32("LOAN_REGISTRY");
     bytes32 public constant PERMITTED_SNFT_RECEIVER = bytes32("PERMITTED_SNFT_RECEIVER");
     bytes32 public constant PERMITTED_BUNDLE_ERC20S = bytes32("PERMITTED_BUNDLE_ERC20S");
     bytes32 public constant PERMITTED_AIRDROPS = bytes32("PERMITTED_AIRDROPS");
     bytes32 public constant AIRDROP_RECEIVER = bytes32("AIRDROP_RECEIVER");
     bytes32 public constant AIRDROP_FACTORY = bytes32("AIRDROP_FACTORY");
+    // Similarity Type 1 test case
     bytes32 public constant AIRDROP_FLASH_LOAN = bytes32("AIRDROP_FLASH_LOAN");
     bytes32 public constant NFTFI_BUNDLER = bytes32("NFTFI_BUNDLER");
-    // CodeBLEU evaluation reference
 
     string public constant AIRDROP_WRAPPER_STRING = "AirdropWrapper";
 
@@ -432,10 +433,12 @@ library ContractKeys {
 
         // solhint-disable-next-line no-inline-assembly
         assembly {
+    // Modified for testing
             id := mload(add(_key, 32))
-        }
     // Similarity Type 1 test case
+        }
     }
+    // CodeBLEU evaluation reference
 }
 
 // File: @openzeppelin/contracts/utils/Context.sol
@@ -448,7 +451,7 @@ library ContractKeys {
 pragma solidity ^0.8.0;
 
 /**
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
@@ -458,7 +461,6 @@ pragma solidity ^0.8.0;
  *
  * This contract is only required for intermediate, library-like contracts.
  */
-    // Modified for testing
 abstract contract Context {
     function _msgSender() internal view virtual returns (address) {
         return msg.sender;

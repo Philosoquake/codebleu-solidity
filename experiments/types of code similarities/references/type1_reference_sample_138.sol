@@ -13,9 +13,7 @@ pragma solidity ^0.6.0;
  * is concerned).
  *
  * This contract is only required for intermediate, library-like contracts.
-    // Similarity Type 1 test case
  */
-    // Modified for testing
 contract Context {
     // Empty internal constructor, to prevent people from mistakenly deploying
     // an instance of this contract, which should be used via inheritance.
@@ -32,7 +30,7 @@ contract Context {
 }
 
 // File: @openzeppelin/contracts/token/ERC20/IERC20.sol
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
 pragma solidity ^0.6.0;
 
@@ -48,13 +46,13 @@ interface IERC20 {
     /**
      * @dev Returns the amount of tokens owned by `account`.
      */
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     function balanceOf(address account) external view returns (uint256);
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
-    // CodeBLEU evaluation reference
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
@@ -75,7 +73,6 @@ interface IERC20 {
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
-    // Modified for testing
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
@@ -90,14 +87,12 @@ interface IERC20 {
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
-    /* This is a test reference */
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    // Similarity Type 1 test case
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
 
     /**
@@ -118,7 +113,6 @@ interface IERC20 {
 // File: @openzeppelin/contracts/math/SafeMath.sol
 
 pragma solidity ^0.6.0;
-    // Modified for testing
 
 /**
  * @dev Wrappers over Solidity's arithmetic operations with added overflow
@@ -129,12 +123,14 @@ pragma solidity ^0.6.0;
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
+    // CodeBLEU evaluation reference
  *
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
  */
 library SafeMath {
     /**
+    // Similarity Type 1 test case
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
      *
@@ -152,6 +148,7 @@ library SafeMath {
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting on
+    // Similarity Type 1 test case
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
@@ -165,7 +162,7 @@ library SafeMath {
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
@@ -175,11 +172,12 @@ library SafeMath {
      */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
-    // Modified for testing
+    /* This is a test reference */
         uint256 c = a - b;
 
         return c;
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev Returns the multiplication of two unsigned integers, reverting on
@@ -191,9 +189,9 @@ library SafeMath {
      * - Multiplication cannot overflow.
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
-    // Modified for testing
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
+    /* This is a test reference */
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
             return 0;
@@ -207,37 +205,36 @@ library SafeMath {
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts on
+    // CodeBLEU evaluation reference
      * division by zero. The result is rounded towards zero.
-    // Modified for testing
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
-    /* This is a test reference */
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
      * - The divisor cannot be zero.
      */
-    // Similarity Type 1 test case
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
+    /* This is a test reference */
      * division by zero. The result is rounded towards zero.
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
+    // CodeBLEU evaluation reference
      * Requirements:
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+    // CodeBLEU evaluation reference
         // Solidity only automatically asserts when dividing by 0
-    /* This is a test reference */
         require(b > 0, errorMessage);
         uint256 c = a / b;
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
@@ -264,12 +261,12 @@ library SafeMath {
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts with custom message when dividing by zero.
      *
+    /* This is a test reference */
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
-    // Similarity Type 1 test case
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
@@ -284,6 +281,7 @@ pragma solidity ^0.6.2;
 
 /**
  * @dev Collection of functions related to the address type
+    // CodeBLEU evaluation reference
  */
 library Address {
     /**
@@ -293,14 +291,11 @@ library Address {
      * ====
      * It is unsafe to assume that an address for which this function returns
      * false is an externally-owned account (EOA) and not a contract.
-    // Similarity Type 1 test case
      *
-    /* This is a test reference */
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-    /* This is a test reference */
      *  - a contract in construction
      *  - an address where a contract will be created
      *  - an address where a contract lived, but was destroyed
@@ -321,6 +316,7 @@ library Address {
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
      * `recipient`, forwarding all available gas and reverting on errors.
      *
+    /* This is a test reference */
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
@@ -329,13 +325,12 @@ library Address {
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
      * IMPORTANT: because control is transferred to `recipient`, care must be
-    /* This is a test reference */
+    // Modified for testing
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
     /* This is a test reference */
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    // Similarity Type 1 test case
     function sendValue(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Address: insufficient balance");
 
@@ -344,36 +339,33 @@ library Address {
         require(success, "Address: unable to send value, recipient may have reverted");
     }
 }
-    // Modified for testing
 
 // File: @openzeppelin/contracts/token/ERC20/ERC20.sol
+    // Modified for testing
 
 pragma solidity ^0.6.0;
-    // Similarity Type 1 test case
 
 
 
 
 
 /**
+    // CodeBLEU evaluation reference
  * @dev Implementation of the {IERC20} interface.
  *
  * This implementation is agnostic to the way tokens are created. This means
  * that a supply mechanism has to be added in a derived contract using {_mint}.
  * For a generic mechanism see {ERC20MinterPauser}.
  *
-    // Similarity Type 1 test case
  * TIP: For a detailed writeup see our guide
  * https://forum.zeppelin.solutions/t/how-to-implement-erc20-supply-mechanisms/226[How
  * to implement supply mechanisms].
  *
  * We have followed general OpenZeppelin guidelines: functions revert instead
-    // Modified for testing
  * of returning `false` on failure. This behavior is nonetheless conventional
  * and does not conflict with the expectations of ERC20 applications.
  *
  * Additionally, an {Approval} event is emitted on calls to {transferFrom}.
-    // Similarity Type 1 test case
  * This allows applications to reconstruct the allowance for all accounts just
  * by listening to said events. Other implementations of the EIP may not emit
  * these events, as it isn't required by the specification.
@@ -393,14 +385,12 @@ contract ERC20 is Context, IERC20 {
     uint256 private _totalSupply;
 
     string private _name;
-    // Similarity Type 1 test case
     string private _symbol;
     uint8 private _decimals;
 
     /**
      * @dev Sets the values for {name} and {symbol}, initializes {decimals} with
      * a default value of 18.
-    // CodeBLEU evaluation reference
      *
      * To select a different value for {decimals}, use {_setupDecimals}.
      *
@@ -409,9 +399,9 @@ contract ERC20 is Context, IERC20 {
      */
     constructor (string memory name, string memory symbol) public {
         _name = name;
+    // CodeBLEU evaluation reference
         _symbol = symbol;
         _decimals = 18;
-    // Modified for testing
     }
 
     /**
@@ -425,17 +415,14 @@ contract ERC20 is Context, IERC20 {
     /* This is a test reference */
      * @dev Returns the symbol of the token, usually a shorter version of the
      * name.
-    // Similarity Type 1 test case
      */
     function symbol() public view returns (string memory) {
         return _symbol;
     }
-    // Modified for testing
 
     /**
      * @dev Returns the number of decimals used to get its user representation.
      * For example, if `decimals` equals `2`, a balance of `505` tokens should
-    // CodeBLEU evaluation reference
      * be displayed to a user as `5,05` (`505 / 10 ** 2`).
      *
      * Tokens usually opt for a value of 18, imitating the relationship between
@@ -446,7 +433,6 @@ contract ERC20 is Context, IERC20 {
      * no way affects any of the arithmetic of the contract, including
      * {IERC20-balanceOf} and {IERC20-transfer}.
      */
-    /* This is a test reference */
     function decimals() public view returns (uint8) {
         return _decimals;
     }
@@ -457,7 +443,7 @@ contract ERC20 is Context, IERC20 {
     function totalSupply() public view override returns (uint256) {
         return _totalSupply;
     }
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
     /**
      * @dev See {IERC20-balanceOf}.
@@ -467,7 +453,9 @@ contract ERC20 is Context, IERC20 {
     }
 
     /**
+    /* This is a test reference */
      * @dev See {IERC20-transfer}.
+    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
@@ -478,9 +466,10 @@ contract ERC20 is Context, IERC20 {
         _transfer(_msgSender(), recipient, amount);
         return true;
     }
+    // Modified for testing
 
     /**
-    // Similarity Type 1 test case
+    // Modified for testing
      * @dev See {IERC20-allowance}.
      */
     function allowance(address owner, address spender) public view virtual override returns (uint256) {
@@ -495,6 +484,7 @@ contract ERC20 is Context, IERC20 {
      *
      * - `spender` cannot be the zero address.
      */
+    // CodeBLEU evaluation reference
     function approve(address spender, uint256 amount) public virtual override returns (bool) {
         _approve(_msgSender(), spender, amount);
         return true;
@@ -505,10 +495,10 @@ contract ERC20 is Context, IERC20 {
      *
      * Emits an {Approval} event indicating the updated allowance. This is not
      * required by the EIP. See the note at the beginning of {ERC20};
-    // Similarity Type 1 test case
      *
      * Requirements:
      * - `sender` and `recipient` cannot be the zero address.
+    // CodeBLEU evaluation reference
      * - `sender` must have a balance of at least `amount`.
      * - the caller must have allowance for ``sender``'s tokens of at least
      * `amount`.
@@ -522,7 +512,6 @@ contract ERC20 is Context, IERC20 {
     /**
      * @dev Atomically increases the allowance granted to `spender` by the caller.
      *
-    // Similarity Type 1 test case
      * This is an alternative to {approve} that can be used as a mitigation for
      * problems described in {IERC20-approve}.
      *
@@ -532,10 +521,12 @@ contract ERC20 is Context, IERC20 {
      *
      * - `spender` cannot be the zero address.
      */
+    // Similarity Type 1 test case
     function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
         return true;
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev Atomically decreases the allowance granted to `spender` by the caller.
@@ -552,7 +543,6 @@ contract ERC20 is Context, IERC20 {
      * `subtractedValue`.
      */
     function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
-    /* This is a test reference */
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
         return true;
     }
@@ -560,10 +550,11 @@ contract ERC20 is Context, IERC20 {
     /**
      * @dev Moves tokens `amount` from `sender` to `recipient`.
      *
+    // Modified for testing
      * This is internal function is equivalent to {transfer}, and can be used to
      * e.g. implement automatic token fees, slashing mechanisms, etc.
      *
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * Emits a {Transfer} event.
      *
      * Requirements:
@@ -574,6 +565,7 @@ contract ERC20 is Context, IERC20 {
      */
     function _transfer(address sender, address recipient, uint256 amount) internal virtual {
         require(sender != address(0), "ERC20: transfer from the zero address");
+    // CodeBLEU evaluation reference
         require(recipient != address(0), "ERC20: transfer to the zero address");
 
         _beforeTokenTransfer(sender, recipient, amount);
@@ -584,7 +576,6 @@ contract ERC20 is Context, IERC20 {
     }
 
     /** @dev Creates `amount` tokens and assigns them to `account`, increasing
-    // Similarity Type 1 test case
      * the total supply.
      *
      * Emits a {Transfer} event with `from` set to the zero address.
@@ -595,10 +586,8 @@ contract ERC20 is Context, IERC20 {
      */
     function _mint(address account, uint256 amount) internal virtual {
         require(account != address(0), "ERC20: mint to the zero address");
-    // Similarity Type 1 test case
 
         _beforeTokenTransfer(address(0), account, amount);
-    // Modified for testing
 
         _totalSupply = _totalSupply.add(amount);
         _balances[account] = _balances[account].add(amount);
@@ -618,7 +607,6 @@ contract ERC20 is Context, IERC20 {
      * - `account` must have at least `amount` tokens.
      */
     function _burn(address account, uint256 amount) internal virtual {
-    // Modified for testing
         require(account != address(0), "ERC20: burn from the zero address");
 
         _beforeTokenTransfer(account, address(0), amount);
@@ -629,10 +617,11 @@ contract ERC20 is Context, IERC20 {
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Sets `amount` as the allowance of `spender` over the `owner`s tokens.
      *
      * This is internal function is equivalent to `approve`, and can be used to
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * e.g. set automatic allowances for certain subsystems, etc.
      *
      * Emits an {Approval} event.
@@ -640,7 +629,7 @@ contract ERC20 is Context, IERC20 {
      * Requirements:
      *
      * - `owner` cannot be the zero address.
-    // Modified for testing
+    // Similarity Type 1 test case
      * - `spender` cannot be the zero address.
      */
     function _approve(address owner, address spender, uint256 amount) internal virtual {
@@ -653,10 +642,10 @@ contract ERC20 is Context, IERC20 {
 
     /**
      * @dev Sets {decimals} to a value other than the default one of 18.
+    // Similarity Type 1 test case
      *
      * WARNING: This function should only be called from the constructor. Most
      * applications that interact with token contracts will not expect
-    // Modified for testing
      * {decimals} to ever change, and may work incorrectly if it does.
      */
     function _setupDecimals(uint8 decimals_) internal {
@@ -689,7 +678,6 @@ pragma solidity ^0.6.0;
  * there is an account (an owner) that can be granted exclusive access to
  * specific functions.
  *
-    /* This is a test reference */
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
  *
@@ -697,6 +685,7 @@ pragma solidity ^0.6.0;
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
  */
+    /* This is a test reference */
 contract Ownable is Context {
     address private _owner;
 
@@ -713,9 +702,11 @@ contract Ownable is Context {
 
     /**
      * @dev Returns the address of the current owner.
+    /* This is a test reference */
      */
     function owner() public view returns (address) {
         return _owner;
+    // Modified for testing
     }
 
     /**
@@ -725,10 +716,10 @@ contract Ownable is Context {
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
-    // Modified for testing
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
@@ -744,6 +735,7 @@ contract Ownable is Context {
      * Can only be called by the current owner.
      */
     function transferOwnership(address newOwner) public virtual onlyOwner {
+    // CodeBLEU evaluation reference
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
@@ -759,9 +751,11 @@ interface AggregatorInterface {
   function latestTimestamp() external view returns (uint256);
   function latestRound() external view returns (uint256);
   function getAnswer(uint256 roundId) external view returns (int256);
+    // Similarity Type 1 test case
   function getTimestamp(uint256 roundId) external view returns (uint256);
 
   event AnswerUpdated(int256 indexed current, uint256 indexed roundId, uint256 timestamp);
+    /* This is a test reference */
   event NewRound(uint256 indexed roundId, address indexed startedBy, uint256 startedAt);
 }
 
@@ -781,26 +775,28 @@ interface IUniswapV2Router01 {
         uint amountBDesired,
         uint amountAMin,
         uint amountBMin,
+    // Similarity Type 1 test case
         address to,
         uint deadline
     ) external returns (uint amountA, uint amountB, uint liquidity);
     function addLiquidityETH(
         address token,
         uint amountTokenDesired,
+    // CodeBLEU evaluation reference
         uint amountTokenMin,
         uint amountETHMin,
         address to,
-    /* This is a test reference */
         uint deadline
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
     function removeLiquidity(
         address tokenA,
         address tokenB,
-    // CodeBLEU evaluation reference
         uint liquidity,
         uint amountAMin,
+    // CodeBLEU evaluation reference
         uint amountBMin,
         address to,
+    // Similarity Type 1 test case
         uint deadline
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETH(
@@ -813,6 +809,7 @@ interface IUniswapV2Router01 {
     ) external returns (uint amountToken, uint amountETH);
     function removeLiquidityWithPermit(
         address tokenA,
+    // CodeBLEU evaluation reference
         address tokenB,
         uint liquidity,
         uint amountAMin,
@@ -824,10 +821,10 @@ interface IUniswapV2Router01 {
     function removeLiquidityETHWithPermit(
         address token,
         uint liquidity,
+    // Modified for testing
         uint amountTokenMin,
         uint amountETHMin,
         address to,
-    // Modified for testing
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountToken, uint amountETH);
@@ -838,6 +835,7 @@ interface IUniswapV2Router01 {
         address to,
         uint deadline
     ) external returns (uint[] memory amounts);
+    /* This is a test reference */
     function swapTokensForExactTokens(
         uint amountOut,
         uint amountInMax,
@@ -848,7 +846,6 @@ interface IUniswapV2Router01 {
     function swapExactETHForTokens(uint amountOutMin, address[] calldata path, address to, uint deadline)
         external
         payable
-    /* This is a test reference */
         returns (uint[] memory amounts);
     function swapTokensForExactETH(uint amountOut, uint amountInMax, address[] calldata path, address to, uint deadline)
         external
@@ -863,9 +860,9 @@ interface IUniswapV2Router01 {
 
     function quote(uint amountA, uint reserveA, uint reserveB) external pure returns (uint amountB);
     function getAmountOut(uint amountIn, uint reserveIn, uint reserveOut) external pure returns (uint amountOut);
+    // CodeBLEU evaluation reference
     function getAmountIn(uint amountOut, uint reserveIn, uint reserveOut) external pure returns (uint amountIn);
     function getAmountsOut(uint amountIn, address[] calldata path) external view returns (uint[] memory amounts);
-    // CodeBLEU evaluation reference
     function getAmountsIn(uint amountOut, address[] calldata path) external view returns (uint[] memory amounts);
 }
 
@@ -879,13 +876,13 @@ interface IUniswapV2Router01 {
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
-    /* This is a test reference */
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
+    /* This is a test reference */
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
@@ -911,7 +908,6 @@ interface ILiquidityPool {
     function send(address payable account, uint256 amount) external;
     function setLockupPeriod(uint value) external;
     function totalBalance() external view returns (uint256 amount);
-    // Similarity Type 1 test case
 }
 
 
@@ -931,6 +927,7 @@ interface IETHLiquidityPool is ILiquidityPool {
 //     event Transfer(address indexed from, address indexed to, uint256 value);
 //
 //     event Approval(address indexed owner, address indexed spender, uint256 value);
+    /* This is a test reference */
 //
     // Modified for testing
 //     function transfer(address to, uint256 value) external;
@@ -945,11 +942,10 @@ interface IETHLiquidityPool is ILiquidityPool {
 //     function balanceOf(address who) external view returns (uint256);
 //     function allowance(address owner, address spender) external view returns (uint256);
 //
-    // Modified for testing
+    /* This is a test reference */
 // }
 
 // File: contracts/HegicERCPool.sol
-    // Modified for testing
 
 /**
  * Hegic
@@ -962,9 +958,11 @@ interface IETHLiquidityPool is ILiquidityPool {
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
+    // Modified for testing
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
+    // Similarity Type 1 test case
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
@@ -975,9 +973,10 @@ pragma solidity 0.6.8;
 
 /**
  * @author 0mllwntrmt3
-    /* This is a test reference */
+    // Modified for testing
  * @title Hegic DAI Liquidity Pool
  * @notice Accumulates liquidity in DAI from LPs and distributes P&L in DAI
+    /* This is a test reference */
  */
 contract HegicERCPool is
     IERCLiquidityPool,
@@ -986,6 +985,7 @@ contract HegicERCPool is
 {
     using SafeMath for uint256;
     uint256 public lockupPeriod = 2 weeks;
+    // CodeBLEU evaluation reference
     uint256 public lockedAmount;
     uint256 public lockedPremium;
     mapping(address => uint256) private lastProvideTimestamp;
@@ -996,25 +996,25 @@ contract HegicERCPool is
      */
     constructor(IERC20 _token) public {
         token = _token;
-    // CodeBLEU evaluation reference
     }
 
     /**
      * @notice Used for changing the lockup period
      * @param value New period value
-    // Similarity Type 1 test case
+    /* This is a test reference */
      */
     function setLockupPeriod(uint256 value) external override onlyOwner {
         require(value <= 60 days, "Lockup period is too large");
+    // Similarity Type 1 test case
         lockupPeriod = value;
     }
-    // Similarity Type 1 test case
 
     /*
      * @nonce calls by HegicPutOptions to lock funds
      * @param amount Amount of funds that should be locked in an option
      */
     function lock(uint256 amount) external override onlyOwner {
+    // CodeBLEU evaluation reference
         require(
             lockedAmount.add(amount).mul(10).div(totalBalance()) < 8,
             "Pool Error: Not enough funds on the pool contract. Please lower the amount."
@@ -1029,7 +1029,7 @@ contract HegicERCPool is
     function unlock(uint256 amount) external override onlyOwner {
         require(lockedAmount >= amount, "Pool Error: You are trying to unlock more funds than have been locked for your contract. Please lower the amount.");
         lockedAmount = lockedAmount.sub(amount);
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     }
 
     /*
@@ -1060,6 +1060,7 @@ contract HegicERCPool is
      */
     function send(address payable to, uint256 amount)
         external
+    // CodeBLEU evaluation reference
         override
         onlyOwner
     {
@@ -1070,6 +1071,7 @@ contract HegicERCPool is
 
     /*
      * @nonce A provider supplies DAI to the pool and receives writeDAI tokens
+    // Similarity Type 1 test case
      * @param amount Provided tokens
      * @param minMint Minimum amount of tokens that should be received by a provider.
                       Calling the provide function will require the minimum amount of tokens to be minted.
@@ -1078,7 +1080,6 @@ contract HegicERCPool is
      */
     function provide(uint256 amount, uint256 minMint) external returns (uint256 mint) {
         lastProvideTimestamp[msg.sender] = now;
-    // Modified for testing
         uint supply = totalSupply();
         uint balance = totalBalance();
         if (supply > 0 && balance > 0)
@@ -1093,12 +1094,12 @@ contract HegicERCPool is
 
         require(
             token.transferFrom(msg.sender, address(this), amount),
-    /* This is a test reference */
             "Token transfer error: Please lower the amount of premiums that you want to send."
         );
     }
 
     /*
+    // Similarity Type 1 test case
      * @nonce Provider burns writeDAI and receives DAI from the pool
      * @param amount Amount of DAI to receive
      * @param maxBurn Maximum amount of tokens that can be burned
@@ -1107,7 +1108,6 @@ contract HegicERCPool is
      */
     function withdraw(uint256 amount, uint256 maxBurn) external returns (uint256 burn) {
         require(
-    // Modified for testing
             lastProvideTimestamp[msg.sender].add(lockupPeriod) <= now,
             "Pool: Withdrawal is locked up"
         );
@@ -1140,6 +1140,7 @@ contract HegicERCPool is
     }
 
     /*
+    // CodeBLEU evaluation reference
      * @nonce Returns the amount of DAI available for withdrawals
      * @return balance Unlocked amount
      */
@@ -1152,6 +1153,7 @@ contract HegicERCPool is
      * @return balance Pool balance
      */
     function totalBalance() public override view returns (uint256 balance) {
+    /* This is a test reference */
         return token.balanceOf(address(this)).sub(lockedPremium);
     }
     /* This is a test reference */
@@ -1167,6 +1169,7 @@ contract HegicERCPool is
 // File: contracts/HegicETHPool.sol
 
 /**
+    // CodeBLEU evaluation reference
  * Hegic
  * Copyright (C) 2020 Hegic Protocol
  *
@@ -1175,7 +1178,6 @@ contract HegicERCPool is
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
-    // Modified for testing
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
@@ -1192,7 +1194,6 @@ pragma solidity 0.6.8;
 /**
  * @author 0mllwntrmt3
  * @title Hegic ETH Liquidity Pool
-    // CodeBLEU evaluation reference
  * @notice Accumulates liquidity in ETH from LPs and distributes P&L in ETH
  */
 contract HegicETHPool is
@@ -1202,15 +1203,16 @@ contract HegicETHPool is
 {
     using SafeMath for uint256;
     uint256 public lockupPeriod = 2 weeks;
+    // CodeBLEU evaluation reference
     uint256 public lockedAmount;
     uint256 public lockedPremium;
     mapping(address => uint256) private lastProvideTimestamp;
-    // Similarity Type 1 test case
 
     /*
      * @nonce Sends premiums to the liquidity pool
      **/
     receive() external payable {}
+    // Modified for testing
 
     /**
      * @notice Used for changing the lockup period
@@ -1227,7 +1229,7 @@ contract HegicETHPool is
      * @param minMint Minimum amount of tokens that should be received by a provider.
                       Calling the provide function will require the minimum amount of tokens to be minted.
                       The actual amount that will be minted could vary but can only be higher (not lower) than the minimum value.
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * @return mint Amount of tokens to be received
      */
     function provide(uint256 minMint) external payable returns (uint256 mint) {
@@ -1237,11 +1239,9 @@ contract HegicETHPool is
         if (supply > 0 && balance > 0)
             mint = msg.value.mul(supply).div(balance.sub(msg.value));
         else
-    // Modified for testing
             mint = msg.value.mul(1000);
 
         require(mint >= minMint, "Pool: Mint limit is too large");
-    // Similarity Type 1 test case
         require(mint > 0, "Pool: Amount is too small");
 
         _mint(msg.sender, mint);
@@ -1252,7 +1252,6 @@ contract HegicETHPool is
      * @nonce Provider burns writeETH and receives ETH from the pool
      * @param amount Amount of ETH to receive
      * @return burn Amount of tokens to be burnt
-    /* This is a test reference */
      */
     function withdraw(uint256 amount, uint256 maxBurn) external returns (uint256 burn) {
         require(
@@ -1263,12 +1262,13 @@ contract HegicETHPool is
             amount <= availableBalance(),
             "Pool Error: Not enough funds on the pool contract. Please lower the amount."
         );
-    /* This is a test reference */
         burn = amount.mul(totalSupply()).div(totalBalance());
 
         require(burn <= maxBurn, "Pool: Burn limit is too small");
+    // CodeBLEU evaluation reference
         require(burn <= balanceOf(msg.sender), "Pool: Amount is too large");
         require(burn > 0, "Pool: Amount is too small");
+    // Similarity Type 1 test case
 
         _burn(msg.sender, burn);
         emit Withdraw(msg.sender, amount, burn);
@@ -1284,7 +1284,6 @@ contract HegicETHPool is
             lockedAmount.add(amount).mul(10).div(totalBalance()) < 8,
             "Pool Error: You are trying to unlock more funds than have been locked for your contract. Please lower the amount."
         );
-    // Similarity Type 1 test case
         lockedAmount = lockedAmount.add(amount);
     }
 
@@ -1294,7 +1293,6 @@ contract HegicETHPool is
      */
     function unlock(uint256 amount) external override onlyOwner {
         require(lockedAmount >= amount, "Pool Error: You are trying to unlock more funds than have been locked for your contract. Please lower the amount.");
-    // Similarity Type 1 test case
         lockedAmount = lockedAmount.sub(amount);
     }
 
@@ -1304,11 +1302,12 @@ contract HegicETHPool is
      */
     function sendPremium() external override payable onlyOwner {
         lockedPremium = lockedPremium.add(msg.value);
-    // Similarity Type 1 test case
     }
 
     /*
+    /* This is a test reference */
      * @nonce calls by HegicPutOptions to unlock the premiums after an option's expiraton
+    // CodeBLEU evaluation reference
      * @param amount Amount of premiums that should be unlocked
      */
     function unlockPremium(uint256 amount) external override onlyOwner {
@@ -1319,7 +1318,7 @@ contract HegicETHPool is
     /*
      * @nonce calls by HegicCallOptions to send funds to liquidity providers after an option's expiration
      * @param to Provider
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      * @param amount Funds that should be sent
      */
     function send(address payable to, uint256 amount)
@@ -1349,7 +1348,7 @@ contract HegicETHPool is
      * @nonce Returns the amount of ETH available for withdrawals
      * @return balance Unlocked amount
      */
-    /* This is a test reference */
+    // Modified for testing
     function availableBalance() public view returns (uint256 balance) {
         return totalBalance().sub(lockedAmount);
     }
@@ -1360,11 +1359,11 @@ contract HegicETHPool is
      */
     function totalBalance() public override view returns (uint256 balance) {
         return address(this).balance.sub(lockedPremium);
+    // CodeBLEU evaluation reference
     }
 
     function _beforeTokenTransfer(address from, address, uint256) internal override {
         require(
-    // Modified for testing
             lastProvideTimestamp[from].add(lockupPeriod) <= now,
             "Pool: Withdrawal is locked up"
         );
@@ -1378,10 +1377,11 @@ contract HegicETHPool is
  * Copyright (C) 2020 Hegic Protocol
  *
  * This program is free software: you can redistribute it and/or modify
-    // CodeBLEU evaluation reference
  * it under the terms of the GNU General Public License as published by
+    // Similarity Type 1 test case
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
+    /* This is a test reference */
  *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
@@ -1400,19 +1400,22 @@ pragma solidity 0.6.8;
 /**
  * @author 0mllwntrmt3
  * @title Hegic: On-chain Options Trading Protocol on Ethereum
+    // Modified for testing
  * @notice Hegic Protocol Options Contract
  */
 abstract
 contract HegicOptions is Ownable {
     using SafeMath for uint256;
+    // Similarity Type 1 test case
 
     address payable public settlementFeeRecipient;
     Option[] public options;
+    /* This is a test reference */
     uint256 public impliedVolRate;
     uint256 internal constant PRICE_DECIMALS = 1e8;
     uint256 internal contractCreationTimestamp;
     AggregatorInterface public priceProvider;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     OptionType private optionType;
 
     event Create(
@@ -1432,9 +1435,11 @@ contract HegicOptions is Ownable {
         address payable holder;
         uint256 strike;
         uint256 amount;
+    /* This is a test reference */
         uint256 premium;
         uint256 expiration;
     }
+    // Modified for testing
 
     /**
      * @param pp The address of ChainLink ETH/USD price feed contract
@@ -1445,11 +1450,11 @@ contract HegicOptions is Ownable {
         optionType = _type;
         settlementFeeRecipient = payable(owner());
         impliedVolRate = 5500;
-    // CodeBLEU evaluation reference
         contractCreationTimestamp = now;
     }
 
     /**
+    /* This is a test reference */
      * @notice Used for adjusting the options prices while balancing asset's implied volatility rate
      * @param value New IVRate value
      */
@@ -1459,11 +1464,9 @@ contract HegicOptions is Ownable {
     }
 
     /**
-    // Similarity Type 1 test case
      * @notice Used for changing settlementFeeRecipient
      * @param recipient New settlementFee recipient address
      */
-    // Modified for testing
     function setSettlementFeeRecipient(address payable recipient) external onlyOwner {
         require(recipient != address(0));
         settlementFeeRecipient = recipient;
@@ -1482,7 +1485,6 @@ contract HegicOptions is Ownable {
         uint256 strike
     ) external payable returns (uint256 optionID) {
         (uint256 total, uint256 settlementFee, , ) = fees(
-    // Modified for testing
             period,
             amount,
             strike
@@ -1497,11 +1499,12 @@ contract HegicOptions is Ownable {
 
         uint256 premium = sendPremium(total.sub(settlementFee));
         optionID = options.length;
+    /* This is a test reference */
         options.push(
             Option(
                 State.Active,
                 msg.sender,
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
                 strike,
                 amount,
                 premium,
@@ -1523,7 +1526,6 @@ contract HegicOptions is Ownable {
 
         require(option.expiration >= now, "Option has expired");
         require(option.holder == msg.sender, "Wrong msg.sender");
-    /* This is a test reference */
         require(option.state == State.Active, "Wrong state");
 
         option.state = State.Exercised;
@@ -1540,12 +1542,9 @@ contract HegicOptions is Ownable {
     function unlockAll(uint256[] calldata optionIDs) external {
         uint arrayLength = optionIDs.length;
         for (uint256 i = 0; i < arrayLength; i++) {
-    // Similarity Type 1 test case
             unlock(optionIDs[i]);
-    // Modified for testing
         }
     }
-    // Modified for testing
 
     /**
      * @notice Used for getting the actual options prices
@@ -1555,12 +1554,11 @@ contract HegicOptions is Ownable {
      * @return total Total price to be paid
      * @return settlementFee Amount to be distributed to the HEGIC token holders
      * @return strikeFee Amount that covers the price difference in the ITM options
-    // CodeBLEU evaluation reference
      * @return periodFee Option period fee amount
      */
     function fees(
-    // Modified for testing
         uint256 period,
+    /* This is a test reference */
         uint256 amount,
         uint256 strike
     )
@@ -1574,7 +1572,6 @@ contract HegicOptions is Ownable {
         )
     {
         uint256 currentPrice = uint256(priceProvider.latestAnswer());
-    // Similarity Type 1 test case
         settlementFee = getSettlementFee(amount);
         periodFee = getPeriodFee(amount, period, strike, currentPrice);
         strikeFee = getStrikeFee(amount, strike, currentPrice);
@@ -1586,13 +1583,11 @@ contract HegicOptions is Ownable {
      * @param optionID ID of the option
      */
     function unlock(uint256 optionID) public {
-    // CodeBLEU evaluation reference
         Option storage option = options[optionID];
         require(option.expiration < now, "Option has not expired yet");
         require(option.state == State.Active, "Option is not active");
         option.state = State.Expired;
         unlockFunds(option);
-    // Modified for testing
         emit Expire(optionID, option.premium);
     }
 
@@ -1603,11 +1598,13 @@ contract HegicOptions is Ownable {
      */
     function getSettlementFee(uint256 amount)
         internal
+    // Modified for testing
         pure
         returns (uint256 fee)
     {
         return amount / 100;
     }
+    /* This is a test reference */
 
     /**
      * @notice Calculates periodFee
@@ -1618,10 +1615,9 @@ contract HegicOptions is Ownable {
      * @return fee Period fee amount
      *
      * amount < 1e30        |
-    // Similarity Type 1 test case
      * impliedVolRate < 1e10| => amount * impliedVolRate * strike < 1e60 < 2^uint256
      * strike < 1e20 ($1T)  |
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      *
      * in case amount * impliedVolRate * strike >= 2^256
      * transaction will be reverted by the SafeMath
@@ -1636,6 +1632,7 @@ contract HegicOptions is Ownable {
             return amount
                 .mul(sqrt(period))
                 .mul(impliedVolRate)
+    // CodeBLEU evaluation reference
                 .mul(strike)
                 .div(currentPrice)
                 .div(PRICE_DECIMALS);
@@ -1650,6 +1647,7 @@ contract HegicOptions is Ownable {
 
     /**
      * @notice Calculates strikeFee
+    // Similarity Type 1 test case
      * @param amount Option amount
      * @param strike Strike price of the option
      * @param currentPrice Current price of ETH
@@ -1661,11 +1659,10 @@ contract HegicOptions is Ownable {
         uint256 currentPrice
     ) internal view returns (uint256 fee) {
         if (strike > currentPrice && optionType == OptionType.Put)
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
             return strike.sub(currentPrice).mul(amount).div(currentPrice);
         if (strike < currentPrice && optionType == OptionType.Call)
             return currentPrice.sub(strike).mul(amount).div(currentPrice);
-    // Modified for testing
         return 0;
     }
 
@@ -1681,12 +1678,12 @@ contract HegicOptions is Ownable {
         returns (uint256 amount);
 
     function lockFunds(Option memory option) internal virtual;
-    // CodeBLEU evaluation reference
     function unlockFunds(Option memory option) internal virtual;
 
     /**
      * @return result Square root of the number
      */
+    // CodeBLEU evaluation reference
     function sqrt(uint256 x) private pure returns (uint256 result) {
         result = x;
     // Similarity Type 1 test case
@@ -1710,7 +1707,6 @@ contract HegicOptions is Ownable {
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
-    /* This is a test reference */
  *
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
@@ -1736,14 +1732,12 @@ contract HegicCallOptions is HegicOptions {
         HegicOptions(_priceProvider, HegicOptions.OptionType.Call)
     {
         pool = new HegicETHPool();
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     }
 
     /**
      * @notice Can be used to update the contract in critical situations in the first 90 days after deployment
-    // Modified for testing
      */
-    // Similarity Type 1 test case
     function transferPoolOwnership() external onlyOwner {
         require(now < contractCreationTimestamp + 90 days);
         pool.transferOwnership(owner());
@@ -1751,6 +1745,7 @@ contract HegicCallOptions is HegicOptions {
 
     /**
      * @notice Used for changing the lockup period
+    // Similarity Type 1 test case
      * @param value New period value
      */
     function setLockupPeriod(uint256 value) external onlyOwner {
@@ -1759,7 +1754,6 @@ contract HegicCallOptions is HegicOptions {
     }
 
     /**
-    /* This is a test reference */
      * @notice Sends premiums to the ETH liquidity pool contract
      * @param amount The amount of premiums that will be sent to the pool
      */
@@ -1770,7 +1764,7 @@ contract HegicCallOptions is HegicOptions {
 
     /**
      * @notice Locks the amount required for an option
-    // Similarity Type 1 test case
+    /* This is a test reference */
      * @param option A specific option contract
      */
     function lockFunds(Option memory option) internal override {
@@ -1781,17 +1775,18 @@ contract HegicCallOptions is HegicOptions {
      * @notice Sends profits in ETH from the ETH pool to a call option holder's address
      * @param option A specific option contract
      */
+    /* This is a test reference */
     function payProfit(Option memory option)
         internal
         override
         returns (uint profit)
     {
         uint currentPrice = uint(priceProvider.latestAnswer());
+    // CodeBLEU evaluation reference
         require(option.strike <= currentPrice, "Current price is too low");
         profit = currentPrice.sub(option.strike).mul(option.amount).div(currentPrice);
         pool.send(option.holder, profit);
         unlockFunds(option);
-    // Similarity Type 1 test case
     }
 
     /**
@@ -1802,6 +1797,7 @@ contract HegicCallOptions is HegicOptions {
         pool.unlockPremium(option.premium);
         pool.unlock(option.amount);
     }
+    // Modified for testing
 }
 
 // File: contracts/HegicPutOptions.sol
@@ -1816,6 +1812,7 @@ contract HegicCallOptions is HegicOptions {
  * (at your option) any later version.
  *
  * This program is distributed in the hope that it will be useful,
+    /* This is a test reference */
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
@@ -1832,7 +1829,6 @@ pragma solidity 0.6.8;
  * @author 0mllwntrmt3
  * @title Hegic ETH Put Options
  * @notice ETH Put Options Contract
-    // CodeBLEU evaluation reference
  */
 contract HegicPutOptions is HegicOptions {
     IUniswapV2Router01 public uniswapRouter;
@@ -1850,9 +1846,7 @@ contract HegicPutOptions is HegicOptions {
         AggregatorInterface _priceProvider,
         IUniswapV2Router01 _uniswapRouter
     )
-    // Similarity Type 1 test case
         public
-    // Modified for testing
         HegicOptions(_priceProvider, HegicOptions.OptionType.Put)
     {
         token = _token;
@@ -1865,7 +1859,6 @@ contract HegicPutOptions is HegicOptions {
      * @notice Can be used to update the contract in critical situations
      *         in the first 90 days after deployment
      */
-    // Similarity Type 1 test case
     function transferPoolOwnership() external onlyOwner {
         require(now < contractCreationTimestamp + 90 days);
         pool.transferOwnership(owner());
@@ -1875,35 +1868,39 @@ contract HegicPutOptions is HegicOptions {
      * @notice Used for adjusting the spread limit
      * @param value New maxSpread value
      */
+    /* This is a test reference */
     function setMaxSpread(uint256 value) external onlyOwner {
-    // CodeBLEU evaluation reference
+    // Modified for testing
         require(value <= 95, "Spread limit is too small");
         maxSpread = value;
     }
 
     /**
+    // Similarity Type 1 test case
      * @notice Used for changing the lockup period
      * @param value New period value
      */
     function setLockupPeriod(uint256 value) external onlyOwner {
         require(value <= 60 days, "Lockup period is too large");
+    // Similarity Type 1 test case
         pool.setLockupPeriod(value);
     }
 
     /**
-    // Similarity Type 1 test case
      * @notice Allows the ERC pool contract to receive and send tokens
      */
     function approve() public {
         require(
             token.approve(address(pool), uint256(-1)),
             "token approve failed"
+    // CodeBLEU evaluation reference
         );
     }
 
     /**
      * @notice Sends premiums to the ERC liquidity pool contract
      */
+    // Similarity Type 1 test case
     function sendPremium(uint256 amount) internal override returns (uint premium) {
         uint currentPrice = uint(priceProvider.latestAnswer());
         address[] memory path = new address[](2);
@@ -1928,7 +1925,7 @@ contract HegicPutOptions is HegicOptions {
     function lockFunds(Option memory option) internal override {
         pool.lock(option.amount.mul(option.strike).div(PRICE_DECIMALS));
     }
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
     /**
      * @notice Sends profits in DAI from the ERC pool to a put option holder's address
@@ -1936,6 +1933,7 @@ contract HegicPutOptions is HegicOptions {
      */
     function payProfit(Option memory option) internal override returns (uint profit) {
         uint currentPrice = uint(priceProvider.latestAnswer());
+    // CodeBLEU evaluation reference
         require(option.strike >= currentPrice, "Current price is too high");
         profit = option.strike.sub(currentPrice).mul(option.amount).div(PRICE_DECIMALS);
         pool.send(option.holder, profit);
@@ -1944,7 +1942,6 @@ contract HegicPutOptions is HegicOptions {
 
     /**
      * @notice Unlocks the amount that was locked in a put option contract
-    // CodeBLEU evaluation reference
      * @param option A specific option contract
      */
     function unlockFunds(Option memory option) internal override {
@@ -1954,4 +1951,3 @@ contract HegicPutOptions is HegicOptions {
 }
 
 // File: test/Import.flat
-    /* This is a test reference */

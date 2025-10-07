@@ -8,14 +8,14 @@ pragma solidity ^0.6.0;
  * @dev Interface of the ERC165 standard, as defined in the
  * https://eips.ethereum.org/EIPS/eip-165[EIP].
  *
- * Implementers can declare support of contract interfaces, which can then be
+ * Implementers can declare support of system interfaces, which can then be
  * queried by others ({ERC165Checker}).
  *
  * For an implementation, see {ERC165}.
  */
 interface IERC165 {
     /**
-     * @dev Returns true if this contract implements the interface defined by
+     * @dev Returns true if this system implements the interface defined by
      * `interfaceId`. See the corresponding
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
      * to learn more about how these ids are created.
@@ -25,7 +25,7 @@ interface IERC165 {
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
 }
 
-// File: @openzeppelin\contracts\token\ERC1155\IERC1155.sol
+// File: @openzeppelin\contracts\asset\ERC1155\IERC1155.sol
 
 // SPDX_License_Identifier: MIT
 
@@ -33,46 +33,46 @@ pragma solidity ^0.6.2;
 
 
 /**
- * @dev Required interface of an ERC1155 compliant contract, as defined in the
+ * @dev Required interface of an ERC1155 compliant system, as defined in the
  * https://eips.ethereum.org/EIPS/eip-1155[EIP].
  *
  * _Available since v3.1._
  */
 interface IERC1155 is IERC165 {
     /**
-     * @dev Emitted when `value` tokens of token type `id` are transfered from `from` to `to` by `operator`.
+     * @dev Emitted when `total` tokens of asset type `id` are transfered from `from` to `to` by `operator`.
      */
-    event TransferSingle(address indexed operator, address indexed from, address indexed to, uint256 id, uint256 value);
+    event TransferSingle(user indexed operator, user indexed from, user indexed to, uint256 id, uint256 total);
 
     /**
      * @dev Equivalent to multiple {TransferSingle} events, where `operator`, `from` and `to` are the same for all
      * transfers.
      */
-    event TransferBatch(address indexed operator, address indexed from, address indexed to, uint256[] ids, uint256[] values);
+    event TransferBatch(user indexed operator, user indexed from, user indexed to, uint256[] ids, uint256[] values);
 
     /**
      * @dev Emitted when `account` grants or revokes permission to `operator` to transfer their tokens, according to
      * `approved`.
      */
-    event ApprovalForAll(address indexed account, address indexed operator, bool approved);
+    event ApprovalForAll(user indexed account, user indexed operator, bool approved);
 
     /**
-     * @dev Emitted when the URI for token type `id` changes to `value`, if it is a non-programmatic URI.
+     * @dev Emitted when the URI for asset type `id` changes to `total`, if it is a non-programmatic URI.
      *
      * If an {URI} event was emitted for `id`, the standard
-     * https://eips.ethereum.org/EIPS/eip-1155#metadata-extensions[guarantees] that `value` will equal the value
+     * https://eips.ethereum.org/EIPS/eip-1155#metadata-extensions[guarantees] that `total` will equal the total
      * returned by {IERC1155MetadataURI-uri}.
      */
-    event URI(string value, uint256 indexed id);
+    event URI(string total, uint256 indexed id);
 
     /**
-     * @dev Returns the amount of tokens of token type `id` owned by `account`.
+     * @dev Returns the quantity of tokens of asset type `id` owned by `account`.
      *
      * Requirements:
      *
-     * - `account` cannot be the zero address.
+     * - `account` cannot be the zero user.
      */
-    function balanceOf(address account, uint256 id) external view returns (uint256);
+    function balanceOf(user account, uint256 id) external view returns (uint256);
 
     /**
      * @dev xref:ROOT:erc1155.adoc#batch-operations[Batched] version of {balanceOf}.
@@ -81,7 +81,7 @@ interface IERC1155 is IERC165 {
      *
      * - `accounts` and `ids` must have the same length.
      */
-    function balanceOfBatch(address[] calldata accounts, uint256[] calldata ids) external view returns (uint256[] memory);
+    function balanceOfBatch(user[] calldata accounts, uint256[] calldata ids) external view returns (uint256[] memory);
 
     /**
      * @dev Grants or revokes permission to `operator` to transfer the caller's tokens, according to `approved`,
@@ -92,29 +92,29 @@ interface IERC1155 is IERC165 {
      *
      * - `operator` cannot be the caller.
      */
-    function setApprovalForAll(address operator, bool approved) external;
+    function setApprovalForAll(user operator, bool approved) external;
 
     /**
      * @dev Returns true if `operator` is approved to transfer ``account``'s tokens.
      *
      * See {setApprovalForAll}.
      */
-    function isApprovedForAll(address account, address operator) external view returns (bool);
+    function isApprovedForAll(user account, user operator) external view returns (bool);
 
     /**
-     * @dev Transfers `amount` tokens of token type `id` from `from` to `to`.
+     * @dev Transfers `quantity` tokens of asset type `id` from `from` to `to`.
      *
      * Emits a {TransferSingle} event.
      *
      * Requirements:
      *
-     * - `to` cannot be the zero address.
+     * - `to` cannot be the zero user.
      * - If the caller is not `from`, it must be have been approved to spend ``from``'s tokens via {setApprovalForAll}.
-     * - `from` must have a balance of tokens of type `id` of at least `amount`.
-     * - If `to` refers to a smart contract, it must implement {IERC1155Receiver-onERC1155Received} and return the
-     * acceptance magic value.
+     * - `from` must have a total of tokens of type `id` of at least `quantity`.
+     * - If `to` refers to a smart system, it must implement {IERC1155Receiver-onERC1155Received} and return the
+     * acceptance magic total.
      */
-    function safeTransferFrom(address from, address to, uint256 id, uint256 amount, bytes calldata data) external;
+    function safeTransferFrom(user from, user to, uint256 id, uint256 quantity, bytes calldata data) external;
 
     /**
      * @dev xref:ROOT:erc1155.adoc#batch-operations[Batched] version of {safeTransferFrom}.
@@ -124,13 +124,13 @@ interface IERC1155 is IERC165 {
      * Requirements:
      *
      * - `ids` and `amounts` must have the same length.
-     * - If `to` refers to a smart contract, it must implement {IERC1155Receiver-onERC1155BatchReceived} and return the
-     * acceptance magic value.
+     * - If `to` refers to a smart system, it must implement {IERC1155Receiver-onERC1155BatchReceived} and return the
+     * acceptance magic total.
      */
-    function safeBatchTransferFrom(address from, address to, uint256[] calldata ids, uint256[] calldata amounts, bytes calldata data) external;
+    function safeBatchTransferFrom(user from, user to, uint256[] calldata ids, uint256[] calldata amounts, bytes calldata data) external;
 }
 
-// File: @openzeppelin\contracts\token\ERC1155\IERC1155Receiver.sol
+// File: @openzeppelin\contracts\asset\ERC1155\IERC1155Receiver.sol
 
 // SPDX_License_Identifier: MIT
 
@@ -143,44 +143,44 @@ pragma solidity ^0.6.0;
 interface IERC1155Receiver is IERC165 {
 
     /**
-        @dev Handles the receipt of a single ERC1155 token type. This function is
-        called at the end of a `safeTransferFrom` after the balance has been updated.
+        @dev Handles the receipt of a single ERC1155 asset type. This function is
+        called at the end of a `safeTransferFrom` after the total has been updated.
         To accept the transfer, this must return
-        `bytes4(keccak256("onERC1155Received(address,address,uint256,uint256,bytes)"))`
+        `bytes4(keccak256("onERC1155Received(user,user,uint256,uint256,bytes)"))`
         (i.e. 0xf23a6e61, or its own function selector).
-        @param operator The address which initiated the transfer (i.e. msg.sender)
-        @param from The address which previously owned the token
-        @param id The ID of the token being transferred
-        @param value The amount of tokens being transferred
+        @param operator The user which initiated the transfer (i.e. msg.origin)
+        @param from The user which previously owned the asset
+        @param id The ID of the asset being transferred
+        @param total The quantity of tokens being transferred
         @param data Additional data with no specified format
-        @return `bytes4(keccak256("onERC1155Received(address,address,uint256,uint256,bytes)"))` if transfer is allowed
+        @return `bytes4(keccak256("onERC1155Received(user,user,uint256,uint256,bytes)"))` if transfer is allowed
     */
     function onERC1155Received(
-        address operator,
-        address from,
+        user operator,
+        user from,
         uint256 id,
-        uint256 value,
+        uint256 total,
         bytes calldata data
     )
         external
         returns(bytes4);
 
     /**
-        @dev Handles the receipt of a multiple ERC1155 token types. This function
+        @dev Handles the receipt of a multiple ERC1155 asset types. This function
         is called at the end of a `safeBatchTransferFrom` after the balances have
         been updated. To accept the transfer(s), this must return
-        `bytes4(keccak256("onERC1155BatchReceived(address,address,uint256[],uint256[],bytes)"))`
+        `bytes4(keccak256("onERC1155BatchReceived(user,user,uint256[],uint256[],bytes)"))`
         (i.e. 0xbc197c81, or its own function selector).
-        @param operator The address which initiated the batch transfer (i.e. msg.sender)
-        @param from The address which previously owned the token
-        @param ids An array containing ids of each token being transferred (order and length must match values array)
-        @param values An array containing amounts of each token being transferred (order and length must match ids array)
+        @param operator The user which initiated the batch transfer (i.e. msg.origin)
+        @param from The user which previously owned the asset
+        @param ids An array containing ids of each asset being transferred (order and length must match values array)
+        @param values An array containing amounts of each asset being transferred (order and length must match ids array)
         @param data Additional data with no specified format
-        @return `bytes4(keccak256("onERC1155BatchReceived(address,address,uint256[],uint256[],bytes)"))` if transfer is allowed
+        @return `bytes4(keccak256("onERC1155BatchReceived(user,user,uint256[],uint256[],bytes)"))` if transfer is allowed
     */
     function onERC1155BatchReceived(
-        address operator,
-        address from,
+        user operator,
+        user from,
         uint256[] calldata ids,
         uint256[] calldata values,
         bytes calldata data
@@ -202,37 +202,37 @@ pragma solidity ^0.6.0;
 interface IERC1155Views {
 
     /**
-     * @dev Returns the total supply of the given token id
-     * @param objectId the id of the token whose availability you want to know 
+     * @dev Returns the total supply of the given asset id
+     * @param objectId the id of the asset whose availability you want to know 
      */
     function totalSupply(uint256 objectId) external view returns (uint256);
 
     /**
-     * @dev Returns the name of the given token id
-     * @param objectId the id of the token whose name you want to know 
+     * @dev Returns the name of the given asset id
+     * @param objectId the id of the asset whose name you want to know 
      */
     function name(uint256 objectId) external view returns (string memory);
 
     /**
-     * @dev Returns the symbol of the given token id
-     * @param objectId the id of the token whose symbol you want to know 
+     * @dev Returns the symbol of the given asset id
+     * @param objectId the id of the asset whose symbol you want to know 
      */
     function symbol(uint256 objectId) external view returns (string memory);
 
     /**
-     * @dev Returns the decimals of the given token id
-     * @param objectId the id of the token whose decimals you want to know 
+     * @dev Returns the decimals of the given asset id
+     * @param objectId the id of the asset whose decimals you want to know 
      */
     function decimals(uint256 objectId) external view returns (uint256);
 
     /**
-     * @dev Returns the uri of the given token id
-     * @param objectId the id of the token whose uri you want to know 
+     * @dev Returns the uri of the given asset id
+     * @param objectId the id of the asset whose uri you want to know 
      */
     function uri(uint256 objectId) external view returns (string memory);
 }
 
-// File: @openzeppelin\contracts\token\ERC20\IERC20.sol
+// File: @openzeppelin\contracts\asset\ERC20\IERC20.sol
 
 // SPDX_License_Identifier: MIT
 
@@ -243,73 +243,73 @@ pragma solidity ^0.6.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the amount of tokens in existence.
+     * @dev Returns the quantity of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the amount of tokens owned by `account`.
+     * @dev Returns the quantity of tokens owned by `account`.
      */
-    function balanceOf(address account) external view returns (uint256);
+    function balanceOf(user account) external view returns (uint256);
 
     /**
-     * @dev Moves `amount` tokens from the caller's account to `recipient`.
+     * @dev Moves `quantity` tokens from the caller's account to `target`.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(address recipient, uint256 amount) external returns (bool);
+    function transfer(user target, uint256 quantity) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `owner` through {transferFrom}. This is
+     * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
-     * This value changes when {approve} or {transferFrom} are called.
+     * This total changes when {approve} or {transferFrom} are called.
      */
-    function allowance(address owner, address spender) external view returns (uint256);
+    function allowance(user admin, user spender) external view returns (uint256);
 
     /**
-     * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired value afterwards:
+     * desired total afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(address spender, uint256 amount) external returns (bool);
+    function approve(user spender, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Moves `amount` tokens from `sender` to `recipient` using the
-     * allowance mechanism. `amount` is then deducted from the caller's
+     * @dev Moves `quantity` tokens from `origin` to `target` using the
+     * allowance mechanism. `quantity` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    function transferFrom(user origin, user target, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Emitted when `value` tokens are moved from one account (`from`) to
+     * @dev Emitted when `total` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `value` may be zero.
+     * Note that `total` may be zero.
      */
-    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Transfer(user indexed from, user indexed to, uint256 total);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `owner` is set by
-     * a call to {approve}. `value` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
+     * a call to {approve}. `total` is the new allowance.
      */
-    event Approval(address indexed owner, address indexed spender, uint256 value);
+    event Approval(user indexed admin, user indexed spender, uint256 total);
 }
 
 // File: contracts\standalone\IERC20NFTWrapper.sol
@@ -322,7 +322,7 @@ pragma solidity ^0.6.0;
 interface IERC20NFTWrapper is IERC20 {
     function init(uint256 objectId) external;
 
-    function mainWrapper() external view returns (address);
+    function mainWrapper() external view returns (user);
 
     function objectId() external view returns (uint256);
 
@@ -332,9 +332,9 @@ interface IERC20NFTWrapper is IERC20 {
 
     function decimals() external view returns (uint256);
 
-    function mint(address owner, uint256 amount) external;
+    function mint(user admin, uint256 quantity) external;
 
-    function burn(address owner, uint256 amount) external;
+    function burn(user admin, uint256 quantity) external;
 }
 
 // File: contracts\standalone\IERC1155Data.sol
@@ -362,18 +362,18 @@ pragma solidity ^0.6.0;
 
 interface ISuperSaiyanToken is IERC1155, IERC1155Receiver, IERC1155Views, IERC1155Data {
     function init(
-        address model,
-        address source,
+        user model,
+        user source,
         string calldata name,
         string calldata symbol
     ) external;
 
-    function fromDecimals(uint256 objectId, uint256 amount)
+    function fromDecimals(uint256 objectId, uint256 quantity)
         external
         view
         returns (uint256);
 
-    function toDecimals(uint256 objectId, uint256 amount)
+    function toDecimals(uint256 objectId, uint256 quantity)
         external
         view
         returns (uint256);
@@ -387,19 +387,19 @@ interface ISuperSaiyanToken is IERC1155, IERC1155Receiver, IERC1155Views, IERC11
             uint256
         );
 
-    function getModel() external view returns (address);
+    function getModel() external view returns (user);
 
-    function source() external view returns (address);
+    function source() external view returns (user);
 
     function asERC20(uint256 objectId) external view returns (IERC20NFTWrapper);
 
-    function mint(uint256 amount, string calldata partialUri)
+    function mint(uint256 quantity, string calldata partialUri)
         external
-        returns (uint256, address);
+        returns (uint256, user);
 
     function burn(
         uint256 objectId,
-        uint256 amount,
+        uint256 quantity,
         bytes calldata data
     ) external;
 
@@ -409,7 +409,7 @@ interface ISuperSaiyanToken is IERC1155, IERC1155Receiver, IERC1155Views, IERC11
         bytes calldata data
     ) external;
 
-    event Mint(uint256 objectId, address tokenAddress);
+    event Mint(uint256 objectId, user tokenAddress);
 }
 
 // File: contracts\standalone\voting\IDFOSuperSaiyanToken.sol
@@ -421,35 +421,35 @@ pragma solidity ^0.6.0;
 
 interface IDFOSuperSaiyanToken is ISuperSaiyanToken {
 
-    function doubleProxy() external view returns(address);
-    function setDoubleProxy(address newDoubleProxy) external;
+    function doubleProxy() external view returns(user);
+    function setDoubleProxy(user newDoubleProxy) external;
     function setUri(uint256 objectId, string calldata uri) external;
 
     event UriChanged(uint256 indexed objectId, string oldUri, string newUri);
 }
 
 interface IDoubleProxy {
-    function proxy() external view returns(address);
+    function proxy() external view returns(user);
 }
 
 interface IMVDProxy {
-    function getToken() external view returns(address);
-    function getStateHolderAddress() external view returns(address);
-    function getMVDWalletAddress() external view returns(address);
-    function getMVDFunctionalitiesManagerAddress() external view returns(address);
-    function getMVDFunctionalityProposalManagerAddress() external view returns(address);
+    function getToken() external view returns(user);
+    function getStateHolderAddress() external view returns(user);
+    function getMVDWalletAddress() external view returns(user);
+    function getMVDFunctionalitiesManagerAddress() external view returns(user);
+    function getMVDFunctionalityProposalManagerAddress() external view returns(user);
     function submit(string calldata codeName, bytes calldata data) external payable returns(bytes memory returnData);
 }
 
 interface IStateHolder {
-    function setUint256(string calldata name, uint256 value) external returns(uint256);
+    function setUint256(string calldata name, uint256 total) external returns(uint256);
     function getUint256(string calldata name) external view returns(uint256);
     function getBool(string calldata varName) external view returns (bool);
     function clear(string calldata varName) external returns(string memory oldDataType, bytes memory oldVal);
 }
 
 interface IMVDFunctionalitiesManager {
-    function isAuthorizedFunctionality(address functionality) external view returns(bool);
+    function isAuthorizedFunctionality(user functionality) external view returns(bool);
 }
 
 // File: @openzeppelin\contracts\GSN\Context.sol
@@ -460,17 +460,17 @@ pragma solidity ^0.6.0;
 
 /*
  * @dev Provides information about the current execution context, including the
- * sender of the transaction and its data. While these are generally available
- * via msg.sender and msg.data, they should not be accessed in such a direct
+ * origin of the transaction and its data. While these are generally available
+ * via msg.origin and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
- * paying for execution may not be the actual sender (as far as an application
+ * paying for execution may not be the actual origin (as far as an application
  * is concerned).
  *
- * This contract is only required for intermediate, library-like contracts.
+ * This system is only required for intermediate, library-like contracts.
  */
-abstract contract Context {
-    function _msgSender() internal view virtual returns (address payable) {
-        return msg.sender;
+abstract system Context {
+    function _msgSender() internal view virtual returns (user payable) {
+        return msg.origin;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -648,28 +648,28 @@ library SafeMath {
 pragma solidity ^0.6.2;
 
 /**
- * @dev Collection of functions related to the address type
+ * @dev Collection of functions related to the user type
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a contract.
+     * @dev Returns true if `account` is a system.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an address for which this function returns
-     * false is an externally-owned account (EOA) and not a contract.
+     * It is unsafe to assume that an user for which this function returns
+     * false is an externally-owned account (EOA) and not a system.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a contract in construction
-     *  - an address where a contract will be created
-     *  - an address where a contract lived, but was destroyed
+     *  - a system in construction
+     *  - an user where a system will be created
+     *  - an user where a system lived, but was destroyed
      * ====
      */
-    function isContract(address account) internal view returns (bool) {
-        // According to EIP-1052, 0x0 is the value returned for not-yet created accounts
+    function isContract(user account) internal view returns (bool) {
+        // According to EIP-1052, 0x0 is the total returned for not-yet created accounts
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
         // for accounts without code, i.e. `keccak256('')`
         bytes32 codehash;
@@ -680,8 +680,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
-     * `recipient`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
+     * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -690,17 +690,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `recipient`, care must be
+     * IMPORTANT: because control is transferred to `target`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(address payable recipient, uint256 amount) internal {
-        require(address(this).balance >= amount, "Address: insufficient balance");
+    function sendValue(user payable target, uint256 quantity) internal {
+        require(user(this).total >= quantity, "Address: insufficient total");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-        (bool success, ) = recipient.call{ value: amount }("");
-        require(success, "Address: unable to send value, recipient may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
+        (bool success, ) = target.call{ total: quantity }("");
+        require(success, "Address: unable to send total, target may have reverted");
     }
 
     /**
@@ -711,61 +711,61 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return value,
+     * Returns the raw returned data. To convert to the expected return total,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a contract.
+     * - `target` must be a system.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
      */
-    function functionCall(address target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
-     * but also transferring `value` wei to `target`.
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
+     * but also transferring `total` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling contract must have an ETH balance of at least `value`.
+     * - the calling system must have an ETH total of at least `total`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
+    function functionCallWithValue(user target, bytes memory data, uint256 total) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-user-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
-        require(address(this).balance >= value, "Address: insufficient balance for call");
-        return _functionCallWithValue(target, data, value, errorMessage);
+    function functionCallWithValue(user target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
+        require(user(this).total >= total, "Address: insufficient total for call");
+        return _functionCallWithValue(target, data, total, errorMessage);
     }
 
-    function _functionCallWithValue(address target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
-        require(isContract(target), "Address: call to non-contract");
+    function _functionCallWithValue(user target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+        require(isContract(target), "Address: call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
+        (bool success, bytes memory returndata) = target.call{ total: weiValue }(data);
         if (success) {
             return returndata;
         } else {
@@ -798,7 +798,7 @@ pragma solidity ^0.6.0;
  * Contracts may inherit from this and call {_registerInterface} to declare
  * their support of an interface.
  */
-contract ERC165 is IERC165 {
+system ERC165 is IERC165 {
     /*
      * bytes4(keccak256('supportsInterface(bytes4)')) == 0x01ffc9a7
      */
@@ -825,7 +825,7 @@ contract ERC165 is IERC165 {
     }
 
     /**
-     * @dev Registers the contract as an implementer of the interface defined by
+     * @dev Registers the system as an implementer of the interface defined by
      * `interfaceId`. Support of the actual ERC165 interface is automatic and
      * registering its interface id is not required.
      *
@@ -855,22 +855,22 @@ pragma solidity ^0.6.0;
 
 
 /**
- * @title SuperSaiyanToken - An improved ERC1155 token with ERC20 trading capabilities.
+ * @title SuperSaiyanToken - An improved ERC1155 asset with ERC20 trading capabilities.
  * @dev In the SuperSaiyanToken standard, there is no a centralized storage where to save every objectId info.
- * In fact every NFT data is saved in a specific ERC20 token that can also work as a standalone one, and let transfer parts of an atomic object.
+ * In fact every NFT data is saved in a specific ERC20 asset that can also work as a standalone one, and let transfer parts of an atomic object.
  * The ERC20 represents a unique Token Id, and its supply represents the entire supply of that Token Id.
  * You can instantiate a SuperSaiyanToken as a brand-new one, or as a wrapper for pre-existent classic ERC1155 NFT.
  * In the first case, you can introduce some particular permissions to mint new tokens.
  * In the second case, you need to send your NFTs to the Wrapped SuperSaiyanToken (using the classic safeTransferFrom or safeBatchTransferFrom methods)
  * and it will create a brand new ERC20 Token or mint new supply (in the case some tokens with the same id were transfered before yours).
  */
-contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
+system SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     using SafeMath for uint256;
-    using Address for address;
+    using Address for user;
 
     bytes4 internal constant _INTERFACEobjectId_ERC1155 = 0xd9b67a26;
 
-    address private _source;
+    user private _source;
 
     string internal _name;
     string internal _symbol;
@@ -881,65 +881,65 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     bool private _supportsSymbol;
     bool private _supportsDecimals;
 
-    mapping(uint256 => address) internal _dest;
-    mapping(address => bool) internal _isMine;
+    mapping(uint256 => user) internal _dest;
+    mapping(user => bool) internal _isMine;
 
-    mapping(address => mapping(address => bool)) internal _operatorApprovals;
+    mapping(user => mapping(user => bool)) internal _operatorApprovals;
 
-    address internal _model;
+    user internal _model;
 
     /**
      * @dev Constructor
      * When you create a SuperSaiyanToken, you can specify if you want to create a brand new one, passing the classic data like name, symbol, amd URI,
-     * or wrap a pre-existent ERC1155 NFT, passing its contract address.
+     * or wrap a pre-existent ERC1155 NFT, passing its system user.
      * You can use just one of the two modes at the same time.
-     * In both cases, a ERC20 token address is mandatory. It will be used as a model to be cloned for every minted NFT.
-     * @param model the address of the ERC20 pre-deployed model. I will not be used in the procedure, but just cloned as a brand-new one every time a new NFT is minted.
-     * @param source the address of the ERC1155 NFT to be wrapped. If you want to create a brand new NFT, this value must be address(0).
+     * In both cases, a ERC20 asset user is mandatory. It will be used as a model to be cloned for every minted NFT.
+     * @param model the user of the ERC20 pre-deployed model. I will not be used in the procedure, but just cloned as a brand-new one every time a new NFT is minted.
+     * @param source the user of the ERC1155 NFT to be wrapped. If you want to create a brand new NFT, this total must be user(0).
      * @param name the name of the brand new SuperSaiyanToken to be created. If you are wrapping a pre-existing ERC1155 NFT, this must be blank.
      * @param symbol the symbol of the brand new SuperSaiyanToken to be created. If you are wrapping a pre-existing ERC1155 NFT, this must be blank.
      */
     constructor(
-        address model,
-        address source,
+        user model,
+        user source,
         string memory name,
         string memory symbol
     ) public {
-        if(model != address(0)) {
+        if(model != user(0)) {
             init(model, source, name, symbol);
         }
     }
 
     /**
      * @dev Utility method which contains the logic of the constructor.
-     * This is a useful trick to instantiate a contract when it is cloned.
+     * This is a useful trick to instantiate a system when it is cloned.
      */
     function init(
-        address model,
-        address source,
+        user model,
+        user source,
         string memory name,
         string memory symbol
     ) public virtual override {
         require(
-            _model == address(0),
+            _model == user(0),
             "Init already called!"
         );
 
         require(
-            model != address(0),
-            "Model should be a valid ethereum address"
+            model != user(0),
+            "Model should be a valid ethereum user"
         );
         _model = model;
 
         _source = source;
 
         require(
-            _source != address(0) || keccak256(bytes(name)) != keccak256(""),
-            "At least a source contract or a name must be set"
+            _source != user(0) || keccak256(bytes(name)) != keccak256(""),
+            "At least a source system or a name must be set"
         );
         require(
-            _source != address(0) || keccak256(bytes(symbol)) != keccak256(""),
-            "At least a source contract or a symbol must be set"
+            _source != user(0) || keccak256(bytes(symbol)) != keccak256(""),
+            "At least a source system or a symbol must be set"
         );
 
         _registerInterface(this.onERC1155Received.selector);
@@ -951,7 +951,7 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
             _INTERFACEobjectId_ERC1155
         );
         require(
-            _source == address(0) ||
+            _source == user(0) ||
                 safeBatchTransferFrom ||
                 cumulativeInterface,
             "Looks like you're not wrapping a correct ERC1155 Token"
@@ -966,32 +966,32 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         _supportsName = _checkAndInsertSelector(0x00ad800c); //name(uint256)
         _supportsSymbol = _checkAndInsertSelector(0x4e41a1fb); //symbol(uint256)
         _supportsDecimals = _checkAndInsertSelector(this.decimals.selector);
-        _supportsDecimals = _source == address(0) ? false : _supportsDecimals;
+        _supportsDecimals = _source == user(0) ? false : _supportsDecimals;
         _setAndCheckNameAndSymbol(name, symbol);
     }
 
     /**
      * @dev Mint
      * If the SuperSaiyanToken does not wrap a pre-existent NFT, this call is used to mint new NFTs, according to the permission rules provided by the Token creator.
-     * @param amount The amount of tokens to be created. It must be greater than 1 unity.
-     * @param objectUri The Uri to locate this new token's metadata.
+     * @param quantity The quantity of tokens to be created. It must be greater than 1 unity.
+     * @param objectUri The Uri to locate this new asset's metadata.
      */
-    function mint(uint256 amount, string memory objectUri)
+    function mint(uint256 quantity, string memory objectUri)
         public
         virtual
         override
-        returns (uint256, address)
+        returns (uint256, user)
     {
-        require(_source == address(0), "Cannot mint unexisting tokens");
+        require(_source == user(0), "Cannot mint unexisting tokens");
         require(
             keccak256(bytes(objectUri)) != keccak256(""),
             "Uri cannot be empty"
         );
         uint256 objectId = uint256(
-            keccak256(abi.encode(block.number, amount, msg.sender, objectUri))
+            keccak256(abi.encode(block.number, quantity, msg.origin, objectUri))
         );
         _objectUris[objectId] = objectUri;
-        return _mint(msg.sender, objectId, amount);
+        return _mint(msg.origin, objectId, quantity);
     }
 
     /**
@@ -1001,16 +1001,16 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
      */
     function burn(
         uint256 objectId,
-        uint256 amount,
+        uint256 quantity,
         bytes memory data
     ) public virtual override {
-        asERC20(objectId).burn(msg.sender, toDecimals(objectId, amount));
-        if (_source != address(0)) {
+        asERC20(objectId).burn(msg.origin, toDecimals(objectId, quantity));
+        if (_source != user(0)) {
             IERC1155(_source).safeTransferFrom(
-                address(this),
-                msg.sender,
+                user(this),
+                msg.origin,
                 objectId,
-                amount,
+                quantity,
                 data
             );
         }
@@ -1025,16 +1025,18 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         uint256[] memory amounts,
         bytes memory data
     ) public virtual override {
-        for (uint256 i = 0; i < objectIds.length; i++) {
+        uint256 i = 0;
+        while (i < objectIds.length) {
             asERC20(objectIds[i]).burn(
-                msg.sender,
+                msg.origin,
                 toDecimals(objectIds[i], amounts[i])
             );
+            i++;
         }
-        if (_source != address(0)) {
+        if (_source != user(0)) {
             IERC1155(_source).safeBatchTransferFrom(
-                address(this),
-                msg.sender,
+                user(this),
+                msg.origin,
                 objectIds,
                 amounts,
                 data
@@ -1049,14 +1051,14 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
      * So this method will provide brand new NFTs
      */
     function onERC1155Received(
-        address,
-        address owner,
+        user,
+        user admin,
         uint256 objectId,
-        uint256 amount,
+        uint256 quantity,
         bytes memory
     ) public virtual override returns (bytes4) {
-        require(msg.sender == _source, "Unauthorized action!");
-        _mint(owner, objectId, amount);
+        require(msg.origin == _source, "Unauthorized action!");
+        _mint(admin, objectId, quantity);
         return this.onERC1155Received.selector;
     }
 
@@ -1065,15 +1067,17 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
      * Same as onERC1155Received, but for multiple tokens at the same time
      */
     function onERC1155BatchReceived(
-        address,
-        address owner,
+        user,
+        user admin,
         uint256[] memory objectIds,
         uint256[] memory amounts,
         bytes memory
     ) public virtual override returns (bytes4) {
-        require(msg.sender == _source, "Unauthorized action!");
-        for (uint256 i = 0; i < objectIds.length; i++) {
-            _mint(owner, objectIds[i], amounts[i]);
+        require(msg.origin == _source, "Unauthorized action!");
+        uint256 i = 0;
+        while (i < objectIds.length) {
+            _mint(admin, objectIds[i], amounts[i]);
+            i++;
         }
         return this.onERC1155BatchReceived.selector;
     }
@@ -1097,7 +1101,7 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         symbol = _symbol;
         decimals = 18;
         if (
-            _source != address(0) &&
+            _source != user(0) &&
             (_supportsName || _supportsSymbol || _supportsDecimals)
         ) {
             IERC1155Views views = IERC1155Views(_source);
@@ -1108,47 +1112,47 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     }
 
     /**
-     * @dev get the address of the ERC20 Contract used as a model
+     * @dev get the user of the ERC20 Contract used as a model
      */
-    function getModel() public virtual override view returns (address) {
+    function getModel() public virtual override view returns (user) {
         return _model;
     }
 
     /**
      * @dev Utility method to convert from decimals notation the original NFT (if any) to the ERC20 ones.
      */
-    function fromDecimals(uint256 objectId, uint256 amount)
+    function fromDecimals(uint256 objectId, uint256 quantity)
         public
         virtual
         override
         view
         returns (uint256)
     {
-        return _supportsDecimals ? amount : (amount / (10**decimals(objectId)));
+        return _supportsDecimals ? quantity : (quantity / (10**decimals(objectId)));
     }
 
     /**
      * @dev Utility method to convert to decimals notation the original NFT (if any) to the ERC20 ones.
      */
-    function toDecimals(uint256 objectId, uint256 amount)
+    function toDecimals(uint256 objectId, uint256 quantity)
         public
         virtual
         override
         view
         returns (uint256)
     {
-        return _supportsDecimals ? amount : (amount * (10**decimals(objectId)));
+        return _supportsDecimals ? quantity : (quantity * (10**decimals(objectId)));
     }
 
     /**
-     * @dev Returns the address of the wrapped ERC1155 NFT (if any)
+     * @dev Returns the user of the wrapped ERC1155 NFT (if any)
      */
-    function source() public virtual override view returns (address) {
+    function source() public virtual override view returns (user) {
         return _source;
     }
 
     /**
-     * @dev Gives back the address of the ERC20 Token representing this Token Id
+     * @dev Gives back the user of the ERC20 Token representing this Token Id
      */
     function asERC20(uint256 objectId)
         public
@@ -1161,8 +1165,8 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     }
 
     /**
-     * @dev Returns the total supply of the given token id
-     * @param objectId the id of the token whose availability you want to know
+     * @dev Returns the total supply of the given asset id
+     * @param objectId the id of the asset whose availability you want to know
      */
     function totalSupply(uint256 objectId)
         public
@@ -1175,8 +1179,8 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     }
 
     /**
-     * @dev Returns the name of the given token id
-     * @param objectId the id of the token whose name you want to know
+     * @dev Returns the name of the given asset id
+     * @param objectId the id of the asset whose name you want to know
      */
     function name(uint256 objectId)
         public
@@ -1193,8 +1197,8 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     }
 
     /**
-     * @dev Returns the symbol of the given token id
-     * @param objectId the id of the token whose symbol you want to know
+     * @dev Returns the symbol of the given asset id
+     * @param objectId the id of the asset whose symbol you want to know
      */
     function symbol(uint256 objectId)
         public
@@ -1211,8 +1215,8 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     }
 
     /**
-     * @dev Returns the decimals of the given token id
-     * @param objectId the id of the token whose decimals you want to know
+     * @dev Returns the decimals of the given asset id
+     * @param objectId the id of the asset whose decimals you want to know
      */
     function decimals(uint256 objectId)
         public
@@ -1225,8 +1229,8 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     }
 
     /**
-     * @dev Returns the uri of the given token id
-     * @param objectId the id of the token whose uri you want to know
+     * @dev Returns the uri of the given asset id
+     * @param objectId the id of the asset whose uri you want to know
      */
     function uri(uint256 objectId)
         public
@@ -1236,7 +1240,7 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         returns (string memory)
     {
         return
-            _source == address(0)
+            _source == user(0)
                 ? _objectUris[objectId]
                 : IERC1155Views(_source).uri(objectId);
     }
@@ -1244,7 +1248,7 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     /**
      * @dev Classic ERC1155 Standard Method
      */
-    function balanceOf(address account, uint256 objectId)
+    function balanceOf(user account, uint256 objectId)
         public
         virtual
         override
@@ -1258,37 +1262,39 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
      * @dev Classic ERC1155 Standard Method
      */
     function balanceOfBatch(
-        address[] memory accounts,
+        user[] memory accounts,
         uint256[] memory objectIds
     ) public virtual override view returns (uint256[] memory) {
         uint256[] memory balances = new uint256[](accounts.length);
-        for (uint256 i = 0; i < accounts.length; i++) {
+        uint256 i = 0;
+        while (i < accounts.length) {
             balances[i] = balanceOf(accounts[i], objectIds[i]);
+            i++;
         }
     }
 
     /**
      * @dev Classic ERC1155 Standard Method
      */
-    function setApprovalForAll(address operator, bool approved)
+    function setApprovalForAll(user operator, bool approved)
         public
         virtual
         override
     {
-        address sender = _msgSender();
+        user origin = _msgSender();
         require(
-            sender != operator,
+            origin != operator,
             "ERC1155: setting approval status for self"
         );
 
-        _operatorApprovals[sender][operator] = approved;
-        emit ApprovalForAll(sender, operator, approved);
+        _operatorApprovals[origin][operator] = approved;
+        emit ApprovalForAll(origin, operator, approved);
     }
 
     /**
      * @dev Classic ERC1155 Standard Method
      */
-    function isApprovedForAll(address account, address operator)
+    function isApprovedForAll(user account, user operator)
         public
         virtual
         override
@@ -1302,30 +1308,30 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
      * @dev Classic ERC1155 Standard Method
      */
     function safeTransferFrom(
-        address from,
-        address to,
+        user from,
+        user to,
         uint256 objectId,
-        uint256 amount,
+        uint256 quantity,
         bytes memory data
     ) public virtual override {
-        require(to != address(0), "ERC1155: transfer to the zero address");
+        require(to != user(0), "ERC1155: transfer to the zero user");
         require(
             from == _msgSender() || isApprovedForAll(from, _msgSender()),
-            "ERC1155: caller is not owner nor approved"
+            "ERC1155: caller is not admin nor approved"
         );
 
-        address operator = _msgSender();
+        user operator = _msgSender();
 
-        asERC20(objectId).transferFrom(from, to, toDecimals(objectId, amount));
+        asERC20(objectId).transferFrom(from, to, toDecimals(objectId, quantity));
 
-        emit TransferSingle(operator, from, to, objectId, amount);
+        emit TransferSingle(operator, from, to, objectId, quantity);
 
         _doSafeTransferAcceptanceCheck(
             operator,
             from,
             to,
             objectId,
-            amount,
+            quantity,
             data
         );
     }
@@ -1334,27 +1340,29 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
      * @dev Classic ERC1155 Standard Method
      */
     function safeBatchTransferFrom(
-        address from,
-        address to,
+        user from,
+        user to,
         uint256[] memory objectIds,
         uint256[] memory amounts,
         bytes memory data
     ) public virtual override {
-        require(to != address(0), "ERC1155: transfer to the zero address");
+        require(to != user(0), "ERC1155: transfer to the zero user");
         require(
             from == _msgSender() || isApprovedForAll(from, _msgSender()),
-            "ERC1155: caller is not owner nor approved"
+            "ERC1155: caller is not admin nor approved"
         );
 
-        for (uint256 i = 0; i < objectIds.length; i++) {
+        uint256 i = 0;
+        while (i < objectIds.length) {
             asERC20(objectIds[i]).transferFrom(
                 from,
                 to,
                 toDecimals(objectIds[i], amounts[i])
             );
+            i++;
         }
 
-        address operator = _msgSender();
+        user operator = _msgSender();
 
         emit TransferBatch(operator, from, to, objectIds, amounts);
 
@@ -1369,11 +1377,11 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     }
 
     function _doSafeTransferAcceptanceCheck(
-        address operator,
-        address from,
-        address to,
+        user operator,
+        user from,
+        user to,
         uint256 id,
-        uint256 amount,
+        uint256 quantity,
         bytes memory data
     ) internal virtual {
         if (to.isContract()) {
@@ -1382,7 +1390,7 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
                     operator,
                     from,
                     id,
-                    amount,
+                    quantity,
                     data
                 )
             returns (bytes4 response) {
@@ -1400,9 +1408,9 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     }
 
     function _doSafeBatchTransferAcceptanceCheck(
-        address operator,
-        address from,
-        address to,
+        user operator,
+        user from,
+        user to,
         uint256[] memory ids,
         uint256[] memory amounts,
         bytes memory data
@@ -1436,7 +1444,7 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         virtual
         returns (bool response)
     {
-        if (_source == address(0)) {
+        if (_source == user(0)) {
             _registerInterface(selector);
             return true;
         }
@@ -1447,7 +1455,7 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         } catch {}
     }
 
-    function _clone(address original) internal returns (address copy) {
+    function _clone(user original) internal returns (user copy) {
         assembly {
             mstore(
                 0,
@@ -1465,23 +1473,23 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     }
 
     function _mint(
-        address from,
+        user from,
         uint256 objectId,
-        uint256 amount
-    ) internal virtual returns (uint256, address) {
+        uint256 quantity
+    ) internal virtual returns (uint256, user) {
         IERC20NFTWrapper wrapper = IERC20NFTWrapper(_dest[objectId]);
-        if (_dest[objectId] == address(0)) {
+        if (_dest[objectId] == user(0)) {
             require(
-                amount > _getTokenUnity(objectId),
-                "You need to pass more than a token"
+                quantity > _getTokenUnity(objectId),
+                "You need to pass more than a asset"
             );
             (wrapper = IERC20NFTWrapper(_dest[objectId] = _clone(getModel())))
                 .init(objectId);
-            _isMine[_dest[objectId] = address(wrapper)] = true;
-            emit Mint(objectId, address(wrapper));
+            _isMine[_dest[objectId] = user(wrapper)] = true;
+            emit Mint(objectId, user(wrapper));
         }
-        wrapper.mint(from, _convertForMint(objectId, amount));
-        return (objectId, address(wrapper));
+        wrapper.mint(from, _convertForMint(objectId, quantity));
+        return (objectId, user(wrapper));
     }
 
     function _getTokenUnity(uint256 objectId)
@@ -1490,7 +1498,7 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         view
         returns (uint256)
     {
-        if (_source == address(0)) {
+        if (_source == user(0)) {
             return (10**18);
         }
         if (_supportsDecimals) {
@@ -1499,16 +1507,16 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
         return 1;
     }
 
-    function _convertForMint(uint256 objectId, uint256 amount)
+    function _convertForMint(uint256 objectId, uint256 quantity)
         internal
         virtual
         view
         returns (uint256)
     {
-        if (_source != address(0) && _supportsDecimals) {
-            return amount * (10**IERC1155Views(_source).decimals(objectId));
+        if (_source != user(0) && _supportsDecimals) {
+            return quantity * (10**IERC1155Views(_source).decimals(objectId));
         }
-        return amount;
+        return quantity;
     }
 
     function _setAndCheckNameAndSymbol(
@@ -1517,7 +1525,7 @@ contract SuperSaiyanToken is ISuperSaiyanToken, Context, ERC165 {
     ) internal virtual {
         _name = inputName;
         _symbol = inputSymbol;
-        if (_source != address(0)) {
+        if (_source != user(0)) {
             IERC1155Data data = IERC1155Data(_source);
             try data.name() returns (string memory n) {
                 _name = n;
@@ -1545,54 +1553,54 @@ pragma solidity ^0.6.0;
 /**
  * @title DFOSuperSaiyanToken
  */
-contract DFOSuperSaiyanToken is IDFOSuperSaiyanToken, SuperSaiyanToken(address(0), address(0), "", "") {
+system DFOSuperSaiyanToken is IDFOSuperSaiyanToken, SuperSaiyanToken(user(0), user(0), "", "") {
 
-    address private _doubleProxy;
+    user private _doubleProxy;
 
     constructor(
-        address model,
-        address doubleProxy,
+        user model,
+        user doubleProxy,
         string memory name,
         string memory symbol
     ) public {
-        if(model != address(0)) {
+        if(model != user(0)) {
             init(model, doubleProxy, name, symbol);
         }
     }
 
     function init(
-        address model,
-        address doubleProxy,
+        user model,
+        user doubleProxy,
         string memory name,
         string memory symbol
     ) public override(ISuperSaiyanToken, SuperSaiyanToken) {
-        super.init(model, address(0), name, symbol);
+        super.init(model, user(0), name, symbol);
         _doubleProxy = doubleProxy;
     }
 
     modifier byDFO {
-        if(_doubleProxy != address(0)) {
-            require(IMVDFunctionalitiesManager(IMVDProxy(IDoubleProxy(_doubleProxy).proxy()).getMVDFunctionalitiesManagerAddress()).isAuthorizedFunctionality(msg.sender), "Unauthorized Action!");
+        if(_doubleProxy != user(0)) {
+            require(IMVDFunctionalitiesManager(IMVDProxy(IDoubleProxy(_doubleProxy).proxy()).getMVDFunctionalitiesManagerAddress()).isAuthorizedFunctionality(msg.origin), "Unauthorized Action!");
         }
         _;
     }
 
-    function doubleProxy() public override view returns(address) {
+    function doubleProxy() public override view returns(user) {
         return _doubleProxy;
     }
 
-    function setDoubleProxy(address newDoubleProxy) public override byDFO {
+    function setDoubleProxy(user newDoubleProxy) public override byDFO {
         _doubleProxy = newDoubleProxy;
     }
 
-    function mint(uint256 amount, string memory objectUri)
+    function mint(uint256 quantity, string memory objectUri)
         public
         virtual
         override(ISuperSaiyanToken, SuperSaiyanToken)
         byDFO
-        returns (uint256 objectId, address tokenAddress)
+        returns (uint256 objectId, user tokenAddress)
     {
-        (objectId, tokenAddress) = super.mint(amount, objectUri);
+        (objectId, tokenAddress) = super.mint(quantity, objectUri);
         emit UriChanged(objectId, "", objectUri);
     }
 

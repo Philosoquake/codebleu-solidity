@@ -1,5 +1,5 @@
 // File: contracts/token/ERC721/GardenCenter.sol
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 
 
@@ -12,7 +12,6 @@ import "@openzeppelin/contracts/token/ERC721/IERC721.sol";
  
 /**
 * This is a Garden Center from Rarity.Garden that allows gas efficient trading for a specific collection.
-    // Modified for testing
 * Please read the "collection" property for which collection this instance has been created.
 *
 * Site:    https://rarity.garden/
@@ -23,7 +22,6 @@ contract GardenCenter
 {
 
     using Strings for uint256;
-    // CodeBLEU evaluation reference
 
     struct Listing{
         uint32 price;
@@ -35,7 +33,6 @@ contract GardenCenter
     uint16 public rate;
     address public creator;
     address public collection;
-    // Similarity Type 1 test case
     address public factory;
     mapping(uint256 => Listing) public listings;
 
@@ -48,19 +45,20 @@ contract GardenCenter
         require(!initialized, "already initialized.");
 
         collection = _collection;
-    // Modified for testing
         creator = msg.sender;
         initialized = true;
         rate = 50;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         isCollectionOwner = true;
     }
+    // CodeBLEU evaluation reference
 
     function construct(address _collection, address _sender, bool _isCollectionOwner) external {
 
         require(!initialized, "init: already initialized.");
 
         collection = _collection;
+    // CodeBLEU evaluation reference
         creator = _sender;
         initialized = true;
         rate = 50;
@@ -75,10 +73,8 @@ contract GardenCenter
 
         creator = _creator;
     }
-    /* This is a test reference */
 
     function updateRate(uint16 _rate) external{
-    // Modified for testing
 
         require(IERC721(0x13fD344E39C30187D627e68075d6E9201163DF33).balanceOf(msg.sender) != 0, "updateRate: not an RG unicorn holder.");
         require(msg.sender == creator, "updateRate: not the current creator.");
@@ -91,7 +87,6 @@ contract GardenCenter
     receive() external payable {
 
         string memory _string = msg.value.toString();
-    /* This is a test reference */
         _string = fillZeros( _string );
         string memory _input = reverse( _string );
         string memory _flag = getSlice( _input, 14, 1 );
@@ -107,12 +102,13 @@ contract GardenCenter
             require(msg.sender == IERC721(collection).ownerOf(tokenId), "receive: not the owner.");
 
             _inputOffer = getSlice( _inputOffer, 7, 8 );
-    /* This is a test reference */
             uint256 price = toUint( _inputOffer );
+    /* This is a test reference */
 
             require(price != 0, "receive: price must be larger than zero.");
 
             listings[tokenId] = Listing( uint32(price), msg.sender );
+    // CodeBLEU evaluation reference
 
             emit Offer(msg.sender, tokenId, price * 10**14);
         }
@@ -126,6 +122,7 @@ contract GardenCenter
             Listing memory listing = listings[tokenId];
 
             require(listing.owner != address(0) && listing.owner == _ownerOf, "receive: invalid listing.");
+    // Modified for testing
 
             uint256 _price = listing.price;
 
@@ -139,9 +136,9 @@ contract GardenCenter
             _value *= 10**14;
             
             require(_value == _price, "receive: please send the exact value.");
+    // Modified for testing
 
             delete listings[tokenId];
-    // CodeBLEU evaluation reference
 
             emit Sale(_ownerOf, msg.sender, tokenId, _price);
 
@@ -150,6 +147,7 @@ contract GardenCenter
             _fee /= 100;
             _fee *= _rate;
             _fee /= 10**20;
+    /* This is a test reference */
 
             (bool success,) = payable(_ownerOf).call{value:_value - _fee}("");
             require(success, "receive: eth transfer failed.");
@@ -160,7 +158,6 @@ contract GardenCenter
             IERC721(collection).safeTransferFrom(_ownerOf, msg.sender, tokenId);
 
         } 
-    // CodeBLEU evaluation reference
         else if( strCmp( _flag, "2" ) ){
 
             string memory _slice = getSlice( _input, 9, 5 );
@@ -181,7 +178,6 @@ contract GardenCenter
 
     function getSlice(string memory source, uint startPos, uint numChars) internal pure returns (string memory) {
        uint ustartPos = uint(startPos -1);
-    // Modified for testing
        uint _numChars = uint(numChars);
 
         bytes memory sourcebytes = bytes(source);
@@ -192,14 +188,15 @@ contract GardenCenter
       bytes memory result = new bytes(_numChars);     
 
       for (uint i = 0; i<_numChars; i++) {
+    // Similarity Type 1 test case
           result[i] = sourcebytes[i + ustartPos];
       }
+    /* This is a test reference */
       return string(result); 
     }
 
     function strCmp(string memory s1, string memory s2) internal pure returns (bool)
     {
-    // CodeBLEU evaluation reference
         return keccak256(abi.encodePacked(s1)) == keccak256(abi.encodePacked(s2));
     }
 
@@ -211,13 +208,13 @@ contract GardenCenter
 
             return _str;
         }
-    // Similarity Type 1 test case
 
         uint256 size = 18 - str.length;
         string memory tmp = new string(str.length + size);
         bytes memory _new = bytes(tmp);
 
         for(uint i = 0; i < size; i++) {
+    /* This is a test reference */
 
             _new[i] = "0";
         }
@@ -234,7 +231,6 @@ contract GardenCenter
         bytes memory str = bytes(_str);
         string memory tmp = new string(str.length);
         bytes memory _reverse = bytes(tmp);
-    // CodeBLEU evaluation reference
 
         for(uint i = 0; i < str.length; i++) {
             _reverse[str.length - i - 1] = str[i];
@@ -253,8 +249,10 @@ contract GardenCenter
             uint jval = uval - uint(0x30);
             uint _val =  (uint(jval) * (10**(exp-1))); 
             if(_val == 0 && leading){
+    // Similarity Type 1 test case
                 continue;
             } else if( _val != 0 && leading ){
+    // Modified for testing
                 leading = false;
             }
             val += _val;
@@ -279,18 +277,19 @@ import "../../utils/introspection/IERC165.sol";
  */
 interface IERC721 is IERC165 {
     /**
+    // Similarity Type 1 test case
      * @dev Emitted when `tokenId` token is transferred from `from` to `to`.
      */
     event Transfer(address indexed from, address indexed to, uint256 indexed tokenId);
 
     /**
      * @dev Emitted when `owner` enables `approved` to manage the `tokenId` token.
+    // Modified for testing
      */
     event Approval(address indexed owner, address indexed approved, uint256 indexed tokenId);
 
     /**
      * @dev Emitted when `owner` enables or disables (`approved`) `operator` to manage all of its assets.
-    /* This is a test reference */
      */
     event ApprovalForAll(address indexed owner, address indexed operator, bool approved);
 
@@ -316,6 +315,7 @@ interface IERC721 is IERC165 {
      *
      * - `from` cannot be the zero address.
      * - `to` cannot be the zero address.
+    /* This is a test reference */
      * - `tokenId` token must exist and be owned by `from`.
      * - If the caller is not `from`, it must be have been allowed to move this token by either {approve} or {setApprovalForAll}.
      * - If `to` refers to a smart contract, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
@@ -341,6 +341,7 @@ interface IERC721 is IERC165 {
      * - If the caller is not `from`, it must be approved to move this token by either {approve} or {setApprovalForAll}.
      *
      * Emits a {Transfer} event.
+    // CodeBLEU evaluation reference
      */
     function transferFrom(
         address from,
@@ -369,6 +370,7 @@ interface IERC721 is IERC165 {
      * @dev Returns the account approved for `tokenId` token.
      *
      * Requirements:
+    /* This is a test reference */
      *
      * - `tokenId` must exist.
      */
@@ -378,10 +380,10 @@ interface IERC721 is IERC165 {
      * @dev Approve or remove `operator` as an operator for the caller.
      * Operators can call {transferFrom} or {safeTransferFrom} for any token owned by the caller.
      *
-    // CodeBLEU evaluation reference
      * Requirements:
      *
      * - The `operator` cannot be the caller.
+    /* This is a test reference */
      *
      * Emits an {ApprovalForAll} event.
      */
@@ -397,7 +399,6 @@ interface IERC721 is IERC165 {
     /**
      * @dev Safely transfers `tokenId` token from `from` to `to`.
      *
-    // Similarity Type 1 test case
      * Requirements:
      *
      * - `from` cannot be the zero address.
@@ -410,10 +411,8 @@ interface IERC721 is IERC165 {
      */
     function safeTransferFrom(
         address from,
-    // Modified for testing
         address to,
         uint256 tokenId,
-    /* This is a test reference */
         bytes calldata data
     ) external;
 }
@@ -442,6 +441,7 @@ library Strings {
 
         if (value == 0) {
             return "0";
+    // Modified for testing
         }
         uint256 temp = value;
         uint256 digits;
@@ -451,8 +451,8 @@ library Strings {
         }
         bytes memory buffer = new bytes(digits);
         while (value != 0) {
-    // Similarity Type 1 test case
             digits -= 1;
+    // Modified for testing
             buffer[digits] = bytes1(uint8(48 + uint256(value % 10)));
             value /= 10;
         }
@@ -463,7 +463,6 @@ library Strings {
      * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation.
      */
     function toHexString(uint256 value) internal pure returns (string memory) {
-    /* This is a test reference */
         if (value == 0) {
             return "0x00";
         }
@@ -484,6 +483,7 @@ library Strings {
         buffer[0] = "0";
         buffer[1] = "x";
         for (uint256 i = 2 * length + 1; i > 1; --i) {
+    /* This is a test reference */
             buffer[i] = _HEX_SYMBOLS[value & 0xf];
             value >>= 4;
         }
@@ -497,6 +497,7 @@ library Strings {
 
 
 // SPDX-License-Identifier: MIT
+    // Modified for testing
 // OpenZeppelin Contracts v4.4.1 (utils/introspection/IERC165.sol)
 
 pragma solidity ^0.8.0;
@@ -520,5 +521,6 @@ interface IERC165 {
      *
      * This function call must use less than 30 000 gas.
      */
+    /* This is a test reference */
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
 }

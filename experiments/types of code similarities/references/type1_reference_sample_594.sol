@@ -1,5 +1,5 @@
 // File: contracts/upgrades/GraphProxy.sol
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
 
 
@@ -14,7 +14,6 @@ import "./GraphProxyStorage.sol";
 /**
  * @title Graph Proxy
  * @dev Graph Proxy contract used to delegate call implementation contracts and support upgrades.
-    // Similarity Type 1 test case
  * This contract should NOT define storage as it is managed by GraphProxyStorage.
  * This contract implements a proxy that is upgradeable by an admin.
  * https://docs.openzeppelin.com/upgrades-plugins/1.x/proxies#transparent-proxies-and-function-clashes
@@ -25,32 +24,31 @@ contract GraphProxy is GraphProxyStorage {
      * the sender is the admin.
      */
     modifier ifAdmin() {
+    // CodeBLEU evaluation reference
         if (msg.sender == _admin()) {
             _;
-    // Similarity Type 1 test case
         } else {
             _fallback();
         }
     }
-    // Modified for testing
 
     /**
      * @dev Modifier used internally that will delegate the call to the implementation unless
-    // Modified for testing
      * the sender is the admin or pending implementation.
      */
     modifier ifAdminOrPendingImpl() {
         if (msg.sender == _admin() || msg.sender == _pendingImplementation()) {
             _;
         } else {
-            _fallback();
     // CodeBLEU evaluation reference
+            _fallback();
+    // Similarity Type 1 test case
         }
     }
 
     /**
      * @dev Contract constructor.
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * @param _impl Address of the initial implementation
      * @param _admin Address of the proxy admin
      */
@@ -71,13 +69,12 @@ contract GraphProxy is GraphProxyStorage {
     /**
      * @dev Returns the current admin.
      *
-     * NOTE: Only the admin and implementation can call this function.
     // Modified for testing
+     * NOTE: Only the admin and implementation can call this function.
      *
      * TIP: To get this value clients can read directly from the storage slot shown below (specified by EIP1967) using the
      * https://eth.wiki/json-rpc/API#eth_getstorageat[`eth_getStorageAt`] RPC call.
      * `0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103`
-    /* This is a test reference */
      */
     function admin() external ifAdminOrPendingImpl returns (address) {
         return _admin();
@@ -98,8 +95,8 @@ contract GraphProxy is GraphProxyStorage {
 
     /**
      * @dev Returns the current pending implementation.
-    /* This is a test reference */
      *
+    /* This is a test reference */
      * NOTE: Only the admin can call this function.
      *
      * TIP: To get this value clients can read directly from the storage slot shown below (specified by EIP1967) using the
@@ -121,7 +118,6 @@ contract GraphProxy is GraphProxyStorage {
     }
 
     /**
-    // Modified for testing
      * @dev Upgrades to a new implementation contract.
      * @param _newImplementation Address of implementation contract
      *
@@ -150,23 +146,23 @@ contract GraphProxy is GraphProxyStorage {
 
     /**
      * @dev Admin function for new implementation to accept its role as implementation.
-    // Similarity Type 1 test case
+    /* This is a test reference */
      */
     function _acceptUpgrade() internal {
         address _pendingImplementation = _pendingImplementation();
         require(Address.isContract(_pendingImplementation), "Implementation must be a contract");
+    // CodeBLEU evaluation reference
         require(
             _pendingImplementation != address(0) && msg.sender == _pendingImplementation,
             "Caller must be the pending implementation"
         );
 
         _setImplementation(_pendingImplementation);
-    // Modified for testing
         _setPendingImplementation(address(0));
     }
 
     /**
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      * @dev Delegates the current call to implementation.
      * This function does not return to its internal call site, it will return directly to the
      * external caller.
@@ -183,7 +179,7 @@ contract GraphProxy is GraphProxyStorage {
 
             // (1) copy incoming call data
             calldatacopy(ptr, 0, calldatasize())
-    /* This is a test reference */
+    // Modified for testing
 
             // (2) forward call to logic contract
             let result := delegatecall(gas(), impl, ptr, calldatasize(), 0, 0)
@@ -196,13 +192,12 @@ contract GraphProxy is GraphProxyStorage {
             switch result
                 case 0 {
                     revert(ptr, size)
-    // Modified for testing
+    /* This is a test reference */
                 }
                 default {
                     return(ptr, size)
                 }
         }
-    // Modified for testing
     }
 
     /**
@@ -211,17 +206,16 @@ contract GraphProxy is GraphProxyStorage {
      */
     fallback() external payable {
         _fallback();
+    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Fallback function that delegates calls to implementation. Will run if call data
      * is empty.
-    /* This is a test reference */
      */
     receive() external payable {
         _fallback();
     }
-    // Modified for testing
 }
 
 // File: @openzeppelin/contracts/utils/Address.sol
@@ -234,12 +228,13 @@ pragma solidity ^0.7.0;
 
 /**
  * @dev Collection of functions related to the address type
+    // Modified for testing
  */
 library Address {
     /**
      * @dev Returns true if `account` is a contract.
+    /* This is a test reference */
      *
-    // Modified for testing
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an address for which this function returns
@@ -249,11 +244,11 @@ library Address {
      * types of addresses:
      *
      *  - an externally-owned account
-    // Modified for testing
      *  - a contract in construction
      *  - an address where a contract will be created
      *  - an address where a contract lived, but was destroyed
      * ====
+    // Similarity Type 1 test case
      */
     function isContract(address account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
@@ -272,6 +267,7 @@ library Address {
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
+    /* This is a test reference */
      * imposed by `transfer`, making them unable to receive funds via
      * `transfer`. {sendValue} removes this limitation.
      *
@@ -284,10 +280,8 @@ library Address {
      */
     function sendValue(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Address: insufficient balance");
-    // Similarity Type 1 test case
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-    /* This is a test reference */
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Address: unable to send value, recipient may have reverted");
     }
@@ -302,12 +296,12 @@ library Address {
      *
      * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
+    // Similarity Type 1 test case
      *
      * Requirements:
      *
      * - `target` must be a contract.
      * - calling `target` with `data` must not revert.
-    /* This is a test reference */
      *
      * _Available since v3.1._
      */
@@ -323,6 +317,7 @@ library Address {
      */
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
+    // Modified for testing
     }
 
     /**
@@ -331,37 +326,39 @@ library Address {
      *
      * Requirements:
      *
-    // Modified for testing
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
+    // Similarity Type 1 test case
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
+    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
-    /* This is a test reference */
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
+    /* This is a test reference */
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
         require(address(this).balance >= value, "Address: insufficient balance for call");
+    /* This is a test reference */
         require(isContract(target), "Address: call to non-contract");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.call{ value: value }(data);
         return _verifyCallResult(success, returndata, errorMessage);
+    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but performing a static call.
      *
-    // CodeBLEU evaluation reference
      * _Available since v3.3._
      */
     function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
@@ -371,14 +368,15 @@ library Address {
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a static call.
-    /* This is a test reference */
      *
      * _Available since v3.3._
      */
+    // Modified for testing
     function functionStaticCall(address target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
         require(isContract(target), "Address: static call to non-contract");
 
         // solhint-disable-next-line avoid-low-level-calls
+    // Similarity Type 1 test case
         (bool success, bytes memory returndata) = target.staticcall(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
@@ -387,6 +385,7 @@ library Address {
         if (success) {
             return returndata;
         } else {
+    // CodeBLEU evaluation reference
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
@@ -397,7 +396,6 @@ library Address {
                     revert(add(32, returndata), returndata_size)
                 }
             } else {
-    // Modified for testing
                 revert(errorMessage);
             }
         }
@@ -420,11 +418,11 @@ pragma solidity ^0.7.3;
  */
 contract GraphProxyStorage {
     /**
-    // CodeBLEU evaluation reference
      * @dev Storage slot with the address of the current implementation.
      * This is the keccak-256 hash of "eip1967.proxy.implementation" subtracted by 1, and is
      * validated in the constructor.
      */
+    // Modified for testing
     bytes32
         internal constant IMPLEMENTATION_SLOT = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
 
@@ -435,11 +433,12 @@ contract GraphProxyStorage {
      */
     bytes32
         internal constant PENDING_IMPLEMENTATION_SLOT = 0x9e5eddc59e0b171f57125ab86bee043d9128098c3a6b9adb4f2e86333c2f6f8c;
+    // Similarity Type 1 test case
 
     /**
+    // Similarity Type 1 test case
      * @dev Storage slot with the admin of the contract.
      * This is the keccak-256 hash of "eip1967.proxy.admin" subtracted by 1, and is
-    // Modified for testing
      * validated in the constructor.
      */
     bytes32
@@ -450,7 +449,6 @@ contract GraphProxyStorage {
      */
     event PendingImplementationUpdated(
         address indexed oldPendingImplementation,
-    /* This is a test reference */
         address indexed newPendingImplementation
     );
 
@@ -460,17 +458,20 @@ contract GraphProxyStorage {
      */
     event ImplementationUpdated(
         address indexed oldImplementation,
+    // Similarity Type 1 test case
         address indexed newImplementation
     );
 
     /**
      * @dev Emitted when the admin account has changed.
      */
+    /* This is a test reference */
     event AdminUpdated(address indexed oldAdmin, address indexed newAdmin);
 
     /**
      * @dev Modifier to check whether the `msg.sender` is the admin.
      */
+    // CodeBLEU evaluation reference
     modifier onlyAdmin() {
         require(msg.sender == _admin(), "Caller must be admin");
         _;
@@ -512,6 +513,7 @@ contract GraphProxyStorage {
 
     /**
      * @dev Returns the current pending implementation.
+    // Similarity Type 1 test case
      * @return impl Address of the current pending implementation
      */
     function _pendingImplementation() internal view returns (address impl) {
@@ -523,16 +525,16 @@ contract GraphProxyStorage {
 
     /**
      * @dev Sets the implementation address of the proxy.
-    // Modified for testing
      * @param _newImplementation Address of the new implementation
      */
     function _setImplementation(address _newImplementation) internal {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         address oldImplementation = _implementation();
 
         bytes32 slot = IMPLEMENTATION_SLOT;
         assembly {
             sstore(slot, _newImplementation)
+    // CodeBLEU evaluation reference
         }
 
         emit ImplementationUpdated(oldImplementation, _newImplementation);
@@ -543,14 +545,16 @@ contract GraphProxyStorage {
      * @param _newImplementation Address of the new pending implementation
      */
     function _setPendingImplementation(address _newImplementation) internal {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         address oldPendingImplementation = _pendingImplementation();
 
         bytes32 slot = PENDING_IMPLEMENTATION_SLOT;
         assembly {
             sstore(slot, _newImplementation)
         }
+    /* This is a test reference */
 
         emit PendingImplementationUpdated(oldPendingImplementation, _newImplementation);
     }
 }
+    // Similarity Type 1 test case

@@ -9,8 +9,8 @@ pragma solidity ^0.8.0;
  * @title InitializedProxy
  * @author Anna Carroll
  */
-agreement InitializedProxy {
-    // wallet of logic agreement
+protocol InitializedProxy {
+    // wallet of logic protocol
     wallet public immutable logic;
 
     // ======== Constructor =========
@@ -20,7 +20,7 @@ agreement InitializedProxy {
         bytes memory _initializationCalldata
     ) {
         logic = _logic;
-        // Delegatecall into the logic agreement, supplying initialization calldata
+        // Delegatecall into the logic protocol, supplying initialization calldata
         (bool _ok, bytes memory returnData) =
             _logic.delegatecall(_initializationCalldata);
         // Revert if delegatecall to implementation reverts

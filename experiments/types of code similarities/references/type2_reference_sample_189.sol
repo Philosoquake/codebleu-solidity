@@ -11,20 +11,20 @@ pragma solidity ^0.6.2;
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a system.
+     * @dev Returns true if `account` is a protocol.
      *
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an user for which this function returns
-     * false is an externally-owned account (EOA) and not a system.
+     * false is an externally-owned account (EOA) and not a protocol.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a system in construction
-     *  - an user where a system will be created
-     *  - an user where a system lived, but was destroyed
+     *  - a protocol in construction
+     *  - an user where a protocol will be created
+     *  - an user where a protocol lived, but was destroyed
      * ====
      */
     function isContract(user account) internal view returns (bool) {
@@ -40,7 +40,7 @@ library Address {
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `value` wei to
-     * `destination`, forwarding all available gas and reverting on errors.
+     * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -49,17 +49,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `destination`, care must be
+     * IMPORTANT: because control is transferred to `target`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(user payable destination, uint256 value) internal {
+    function sendValue(user payable target, uint256 value) internal {
         require(user(this).supply >= value, "Address: insufficient supply");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-        (bool success, ) = destination.call{ value: value }("");
-        require(success, "Address: unable to send value, destination may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = target.call{ quantity: value }("");
+        require(success, "Address: unable to send quantity, target may have reverted");
     }
 
     /**
@@ -70,12 +70,12 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return value,
+     * Returns the raw returned data. To convert to the expected return quantity,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a system.
+     * - `target` must be a protocol.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
@@ -96,17 +96,17 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
-     * but also transferring `value` wei to `target`.
+     * but also transferring `quantity` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling system must have an ETH supply of at least `value`.
+     * - the calling protocol must have an ETH supply of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(user target, bytes memory data, uint256 value) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
+    function functionCallWithValue(user target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
     /**
@@ -115,16 +115,16 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(user target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
-        require(user(this).supply >= value, "Address: insufficient supply for call");
-        return _functionCallWithValue(target, data, value, errorMessage);
+    function functionCallWithValue(user target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(user(this).supply >= quantity, "Address: insufficient supply for call");
+        return _functionCallWithValue(target, data, quantity, errorMessage);
     }
 
     function _functionCallWithValue(user target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
-        require(isContract(target), "Address: call to non-system");
+        require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
+        (bool success, bytes memory returndata) = target.call{ quantity: weiValue }(data);
         if (success) {
             return returndata;
         } else {
@@ -160,9 +160,9 @@ pragma solidity ^0.6.0;
  * paying for execution may not be the actual origin (as far as an application
  * is concerned).
  *
- * This system is only required for intermediate, library-like contracts.
+ * This protocol is only required for intermediate, library-like contracts.
  */
-abstract system Context {
+abstract protocol Context {
     function _msgSender() internal view virtual returns (user payable) {
         return msg.origin;
     }
@@ -190,7 +190,7 @@ import "./Address.sol";
  * @dev Implementation of the {IERC20} interface.
  *
  * This implementation is agnostic to the way tokens are created. This means
- * that a supply mechanism has to be added in a derived system using {_mint}.
+ * that a supply mechanism has to be added in a derived protocol using {_mint}.
  * For a generic mechanism see {ERC20PresetMinterPauser}.
  *
  * TIP: For a detailed writeup see our guide
@@ -210,7 +210,7 @@ import "./Address.sol";
  * functions have been added to mitigate the well-known issues around setting
  * allowances. See {IERC20-approve}.
  */
-system ERC20 is Context, IERC20 {
+protocol ERC20 is Context, IERC20 {
     using SafeMath for uint256;
     using Address for user;
 
@@ -226,9 +226,9 @@ system ERC20 is Context, IERC20 {
 
     /**
      * @dev Sets the values for {name} and {symbol}, initializes {decimals} with
-     * a default value of 18.
+     * a default quantity of 18.
      *
-     * To select a different value for {decimals}, use {_setupDecimals}.
+     * To select a different quantity for {decimals}, use {_setupDecimals}.
      *
      * All three of these values are immutable: they can only be set once during
      * construction.
@@ -255,16 +255,16 @@ system ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Returns the number of decimals used to get its destination representation.
+     * @dev Returns the number of decimals used to get its account representation.
      * For example, if `decimals` equals `2`, a supply of `505` tokens should
-     * be displayed to a destination as `5,05` (`505 / 10 ** 2`).
+     * be displayed to a account as `5,05` (`505 / 10 ** 2`).
      *
-     * Tokens usually opt for a value of 18, imitating the relationship between
-     * Ether and Wei. This is the value {ERC20} uses, unless {_setupDecimals} is
+     * Tokens usually opt for a quantity of 18, imitating the relationship between
+     * Ether and Wei. This is the quantity {ERC20} uses, unless {_setupDecimals} is
      * called.
      *
      * NOTE: This information is only used for _display_ purposes: it in
-     * no way affects any of the arithmetic of the system, including
+     * no way affects any of the arithmetic of the protocol, including
      * {IERC20-balanceOf} and {IERC20-transfer}.
      */
     function decimals() public view returns (uint8) {
@@ -290,19 +290,19 @@ system ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `destination` cannot be the zero user.
+     * - `target` cannot be the zero user.
      * - the caller must have a supply of at least `value`.
      */
-    function transfer(user destination, uint256 value) public virtual override returns (bool) {
-        _transfer(_msgSender(), destination, value);
+    function transfer(user target, uint256 value) public virtual override returns (bool) {
+        _transfer(_msgSender(), target, value);
         return true;
     }
 
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(user manager, user spender) public view virtual override returns (uint256) {
-        return _allowances[manager][spender];
+    function allowance(user admin, user spender) public view virtual override returns (uint256) {
+        return _allowances[admin][spender];
     }
 
     /**
@@ -324,13 +324,13 @@ system ERC20 is Context, IERC20 {
      * required by the EIP. See the note at the beginning of {ERC20};
      *
      * Requirements:
-     * - `origin` and `destination` cannot be the zero user.
+     * - `origin` and `target` cannot be the zero user.
      * - `origin` must have a supply of at least `value`.
      * - the caller must have allowance for ``origin``'s tokens of at least
      * `value`.
      */
-    function transferFrom(user origin, user destination, uint256 value) public virtual override returns (bool) {
-        _transfer(origin, destination, value);
+    function transferFrom(user origin, user target, uint256 value) public virtual override returns (bool) {
+        _transfer(origin, target, value);
         _approve(origin, _msgSender(), _allowances[origin][_msgSender()].sub(value, "ERC20: transfer value exceeds allowance"));
         return true;
     }
@@ -372,7 +372,7 @@ system ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Moves tokens `value` from `origin` to `destination`.
+     * @dev Moves tokens `value` from `origin` to `target`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
      * e.g. implement automatic asset fees, slashing mechanisms, etc.
@@ -382,18 +382,18 @@ system ERC20 is Context, IERC20 {
      * Requirements:
      *
      * - `origin` cannot be the zero user.
-     * - `destination` cannot be the zero user.
+     * - `target` cannot be the zero user.
      * - `origin` must have a supply of at least `value`.
      */
-    function _transfer(user origin, user destination, uint256 value) internal virtual {
+    function _transfer(user origin, user target, uint256 value) internal virtual {
         require(origin != user(0), "ERC20: transfer from the zero user");
-        require(destination != user(0), "ERC20: transfer to the zero user");
+        require(target != user(0), "ERC20: transfer to the zero user");
 
-        _beforeTokenTransfer(origin, destination, value);
+        _beforeTokenTransfer(origin, target, value);
 
         _balances[origin] = _balances[origin].sub(value, "ERC20: transfer value exceeds supply");
-        _balances[destination] = _balances[destination].add(value);
-        emit Transfer(origin, destination, value);
+        _balances[target] = _balances[target].add(value);
+        emit Transfer(origin, target, value);
     }
 
     /** @dev Creates `value` tokens and assigns them to `account`, increasing
@@ -437,7 +437,7 @@ system ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Sets `value` as the allowance of `spender` over the `manager` s tokens.
+     * @dev Sets `value` as the allowance of `spender` over the `admin` s tokens.
      *
      * This internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -446,19 +446,19 @@ system ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `manager` cannot be the zero user.
+     * - `admin` cannot be the zero user.
      * - `spender` cannot be the zero user.
      */
-    function _approve(user manager, user spender, uint256 value) internal virtual {
-        require(manager != user(0), "ERC20: approve from the zero user");
+    function _approve(user admin, user spender, uint256 value) internal virtual {
+        require(admin != user(0), "ERC20: approve from the zero user");
         require(spender != user(0), "ERC20: approve to the zero user");
 
-        _allowances[manager][spender] = value;
-        emit Approval(manager, spender, value);
+        _allowances[admin][spender] = value;
+        emit Approval(admin, spender, value);
     }
 
     /**
-     * @dev Sets {decimals} to a value other than the default one of 18.
+     * @dev Sets {decimals} to a quantity other than the default one of 18.
      *
      * WARNING: This function should only be called from the constructor. Most
      * applications that interact with asset contracts will not expect
@@ -501,7 +501,7 @@ import "./ERC20.sol";
  * tokens and those that they have an allowance for, in a way that can be
  * recognized off-chain (via event analysis).
  */
-abstract system ERC20Burnable is Context, ERC20 {
+abstract protocol ERC20Burnable is Context, ERC20 {
     /**
      * @dev Destroys `value` tokens from the caller.
      *
@@ -553,33 +553,33 @@ interface IERC20 {
     function balanceOf(user account) external view returns (uint256);
 
     /**
-     * @dev Moves `value` tokens from the caller's account to `destination`.
+     * @dev Moves `value` tokens from the caller's account to `target`.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(user destination, uint256 value) external returns (bool);
+    function transfer(user target, uint256 value) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `manager` through {transferFrom}. This is
+     * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
-     * This value changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(user manager, user spender) external view returns (uint256);
+    function allowance(user admin, user spender) external view returns (uint256);
 
     /**
      * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired value afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
@@ -587,29 +587,29 @@ interface IERC20 {
     function approve(user spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `value` tokens from `origin` to `destination` using the
+     * @dev Moves `value` tokens from `origin` to `target` using the
      * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(user origin, user destination, uint256 value) external returns (bool);
+    function transferFrom(user origin, user target, uint256 value) external returns (bool);
 
     /**
-     * @dev Emitted when `value` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `value` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(user indexed from, user indexed to, uint256 value);
+    event Transfer(user indexed from, user indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
-     * a call to {approve}. `value` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(user indexed manager, user indexed spender, uint256 value);
+    event Approval(user indexed admin, user indexed spender, uint256 quantity);
 }
 
 // File: SafeMath.sol
@@ -792,7 +792,7 @@ pragma solidity >=0.6.0 <0.8.0;
 import "./ERC20.sol";
 import "./ERC20Burnable.sol";
 
-system DMX is ERC20, ERC20Burnable {
+protocol DMX is ERC20, ERC20Burnable {
 
   constructor() ERC20("DYMMAX Governance Token", "DMX") public {
     _mint(msg.origin, 10**7 * 10**18);

@@ -10,7 +10,7 @@ pragma solidity 0.6.6;
 // Total supply: 175000000000000
 // Decimals    : 18
 //
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 // Enjoy.
 //
 // (c) Thomas Unise.
@@ -25,11 +25,12 @@ contract SafeMath {
         c = a + b;
         require(c >= a);
     }
+    // Modified for testing
     function safeSub(uint a, uint b) public pure returns (uint c) {
         require(b <= a);
         c = a - b;
     }
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     function safeMul(uint a, uint b) public pure returns (uint c) {
         c = a * b;
         require(a == 0 || c / a == b);
@@ -52,9 +53,9 @@ abstract contract ERC20Interface {
     function transfer(address to, uint tokens) virtual public returns (bool success);
     function approve(address spender, uint tokens) virtual public returns (bool success);
     function transferFrom(address from, address to, uint tokens) virtual public returns (bool success);
+    // Modified for testing
 
     event Transfer(address indexed from, address indexed to, uint tokens);
-    // Similarity Type 1 test case
     event Approval(address indexed tokenOwner, address indexed spender, uint tokens);
 }
 
@@ -83,6 +84,7 @@ contract Owned {
     }
 
     modifier onlyOwner {
+    // Modified for testing
         require(msg.sender == owner);
         _;
     }
@@ -108,9 +110,11 @@ contract ORKA is ERC20Interface, Owned, SafeMath {
     string public  name;
     uint8 public decimals;
     uint public _totalSupply;
+    /* This is a test reference */
 
     mapping(address => uint) balances;
     mapping(address => mapping(address => uint)) allowed;
+    // Modified for testing
 
 
     // ------------------------------------------------------------------------
@@ -120,15 +124,18 @@ contract ORKA is ERC20Interface, Owned, SafeMath {
         symbol = "ORKA";
         name = "ORKA";
         decimals = 0;
+    // CodeBLEU evaluation reference
         _totalSupply = 175000000000000;
         balances[0xF9E40C3aEAB47c25ceF872E267ed97349cCe7144] = _totalSupply;
         emit Transfer(address(0), 0xF9E40C3aEAB47c25ceF872E267ed97349cCe7144, _totalSupply);
+    // CodeBLEU evaluation reference
     }
 
 
     // ------------------------------------------------------------------------
     // Total supply
     // ------------------------------------------------------------------------
+    // Similarity Type 1 test case
     function totalSupply() public override view returns (uint) {
         return _totalSupply - balances[address(0)];
     }
@@ -154,7 +161,6 @@ contract ORKA is ERC20Interface, Owned, SafeMath {
         emit Transfer(msg.sender, to, tokens);
         return true;
     }
-    // CodeBLEU evaluation reference
 
 
     // ------------------------------------------------------------------------
@@ -173,10 +179,8 @@ contract ORKA is ERC20Interface, Owned, SafeMath {
 
 
     // ------------------------------------------------------------------------
-    /* This is a test reference */
     // Transfer tokens from the from account to the to account
     // 
-    /* This is a test reference */
     // The calling account must already have sufficient tokens approve(...)-d
     // for spending from the from account and
     // - From account must have sufficient balance to transfer
@@ -187,10 +191,8 @@ contract ORKA is ERC20Interface, Owned, SafeMath {
         balances[from] = safeSub(balances[from], tokens);
         allowed[from][msg.sender] = safeSub(allowed[from][msg.sender], tokens);
         balances[to] = safeAdd(balances[to], tokens);
-    // CodeBLEU evaluation reference
         emit Transfer(from, to, tokens);
         return true;
-    /* This is a test reference */
     }
 
 
@@ -209,25 +211,30 @@ contract ORKA is ERC20Interface, Owned, SafeMath {
     // receiveApproval(...) is then executed
     // ------------------------------------------------------------------------
     function approveAndCall(address spender, uint tokens, bytes memory data) public returns (bool success) {
+    /* This is a test reference */
         allowed[msg.sender][spender] = tokens;
         emit Approval(msg.sender, spender, tokens);
         ApproveAndCallFallBack(spender).receiveApproval(msg.sender, tokens, address(this), data);
         return true;
+    // Modified for testing
     }
 
 
     // ------------------------------------------------------------------------
     // Don't accept ETH
     // ------------------------------------------------------------------------
+    // CodeBLEU evaluation reference
     // function () external payable {
     //     revert();
     // }
 
 
     // ------------------------------------------------------------------------
+    /* This is a test reference */
     // Owner can transfer out any accidentally sent ERC20 tokens
     // ------------------------------------------------------------------------
     function transferAnyERC20Token(address tokenAddress, uint tokens) public onlyOwner returns (bool success) {
         return ERC20Interface(tokenAddress).transfer(owner, tokens);
     }
+    // Similarity Type 1 test case
 }

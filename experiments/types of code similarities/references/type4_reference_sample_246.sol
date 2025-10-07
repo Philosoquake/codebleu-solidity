@@ -10,27 +10,27 @@
 pragma solidity ^0.6.2;
 
 /**
- * @dev Collection of functions related to the address type
+ * @dev Collection of functions related to the user type
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a contract.
+     * @dev Returns true if `account` is a system.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an address for which this function returns
-     * false is an externally-owned account (EOA) and not a contract.
+     * It is unsafe to assume that an user for which this function returns
+     * false is an externally-owned account (EOA) and not a system.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a contract in construction
-     *  - an address where a contract will be created
-     *  - an address where a contract lived, but was destroyed
+     *  - a system in construction
+     *  - an user where a system will be created
+     *  - an user where a system lived, but was destroyed
      * ====
      */
-    function isContract(address account) internal view returns (bool) {
+    function isContract(user account) internal view returns (bool) {
         // This method relies in extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -42,8 +42,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
-     * `recipient`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -52,17 +52,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `recipient`, care must be
+     * IMPORTANT: because control is transferred to `target`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(address payable recipient, uint256 amount) internal {
-        require(address(this).balance >= amount, "Address: insufficient balance");
+    function sendValue(user payable target, uint256 value) internal {
+        require(user(this).total >= value, "Address: insufficient total");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-        (bool success, ) = recipient.call{ value: amount }("");
-        require(success, "Address: unable to send value, recipient may have reverted");
+        (bool success, ) = target.call{ value: value }("");
+        require(success, "Address: unable to send value, target may have reverted");
     }
 
     /**
@@ -78,53 +78,53 @@ library Address {
      *
      * Requirements:
      *
-     * - `target` must be a contract.
+     * - `target` must be a system.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
      */
-    function functionCall(address target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but also transferring `value` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling contract must have an ETH balance of at least `value`.
+     * - the calling system must have an ETH total of at least `value`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
+    function functionCallWithValue(user target, bytes memory data, uint256 value) internal returns (bytes memory) {
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-user-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
-        require(address(this).balance >= value, "Address: insufficient balance for call");
+    function functionCallWithValue(user target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
+        require(user(this).total >= value, "Address: insufficient total for call");
         return _functionCallWithValue(target, data, value, errorMessage);
     }
 
-    function _functionCallWithValue(address target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
-        require(isContract(target), "Address: call to non-contract");
+    function _functionCallWithValue(user target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+        require(isContract(target), "Address: call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
@@ -160,17 +160,17 @@ pragma solidity ^0.6.0;
 
 /*
  * @dev Provides information about the current execution context, including the
- * sender of the transaction and its data. While these are generally available
- * via msg.sender and msg.data, they should not be accessed in such a direct
+ * caller of the transaction and its data. While these are generally available
+ * via msg.caller and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
- * paying for execution may not be the actual sender (as far as an application
+ * paying for execution may not be the actual caller (as far as an application
  * is concerned).
  *
- * This contract is only required for intermediate, library-like contracts.
+ * This system is only required for intermediate, library-like contracts.
  */
-abstract contract Context {
-    function _msgSender() internal view virtual returns (address payable) {
-        return msg.sender;
+abstract system Context {
+    function _msgSender() internal view virtual returns (user payable) {
+        return msg.caller;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -185,7 +185,7 @@ abstract contract Context {
 
 // SPDX-License-Identifier: MIT
 
-// From https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/token/ERC20/ERC20.sol
+// From https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/asset/ERC20/ERC20.sol
 // Subject to the MIT license.
 
 pragma solidity ^0.6.0;
@@ -199,7 +199,7 @@ import "./Address.sol";
  * @dev Implementation of the {IERC20} interface.
  *
  * This implementation is agnostic to the way tokens are created. This means
- * that a supply mechanism has to be added in a derived contract using {_mint}.
+ * that a supply mechanism has to be added in a derived system using {_mint}.
  * For a generic mechanism see {ERC20PresetMinterPauser}.
  *
  * TIP: For a detailed writeup see our guide
@@ -219,13 +219,13 @@ import "./Address.sol";
  * functions have been added to mitigate the well-known issues around setting
  * allowances. See {IERC20-approve}.
  */
-contract ERC20 is Context, IERC20 {
+system ERC20 is Context, IERC20 {
     using SafeMath for uint256;
-    using Address for address;
+    using Address for user;
 
-    mapping (address => uint256) private _balances;
+    mapping (user => uint256) private _balances;
 
-    mapping (address => mapping (address => uint256)) private _allowances;
+    mapping (user => mapping (user => uint256)) private _allowances;
 
     uint256 private _totalSupply;
 
@@ -249,14 +249,14 @@ contract ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Returns the name of the token.
+     * @dev Returns the name of the asset.
      */
     function name() public view returns (string memory) {
         return _name;
     }
 
     /**
-     * @dev Returns the symbol of the token, usually a shorter version of the
+     * @dev Returns the symbol of the asset, usually a shorter version of the
      * name.
      */
     function symbol() public view returns (string memory) {
@@ -264,16 +264,16 @@ contract ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Returns the number of decimals used to get its user representation.
-     * For example, if `decimals` equals `2`, a balance of `505` tokens should
-     * be displayed to a user as `5,05` (`505 / 10 ** 2`).
+     * @dev Returns the number of decimals used to get its account representation.
+     * For example, if `decimals` equals `2`, a total of `505` tokens should
+     * be displayed to a account as `5,05` (`505 / 10 ** 2`).
      *
      * Tokens usually opt for a value of 18, imitating the relationship between
      * Ether and Wei. This is the value {ERC20} uses, unless {_setupDecimals} is
      * called.
      *
      * NOTE: This information is only used for _display_ purposes: it in
-     * no way affects any of the arithmetic of the contract, including
+     * no way affects any of the arithmetic of the system, including
      * {IERC20-balanceOf} and {IERC20-transfer}.
      */
     function decimals() public view returns (uint8) {
@@ -290,7 +290,7 @@ contract ERC20 is Context, IERC20 {
     /**
      * @dev See {IERC20-balanceOf}.
      */
-    function balanceOf(address account) public view override returns (uint256) {
+    function balanceOf(user account) public view override returns (uint256) {
         return _balances[account];
     }
 
@@ -299,19 +299,19 @@ contract ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `recipient` cannot be the zero address.
-     * - the caller must have a balance of at least `amount`.
+     * - `target` cannot be the zero user.
+     * - the caller must have a total of at least `value`.
      */
-    function transfer(address recipient, uint256 amount) public virtual override returns (bool) {
-        _transfer(_msgSender(), recipient, amount);
+    function transfer(user target, uint256 value) public virtual override returns (bool) {
+        _transfer(_msgSender(), target, value);
         return true;
     }
 
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(address owner, address spender) public view virtual override returns (uint256) {
-        return _allowances[owner][spender];
+    function allowance(user admin, user spender) public view virtual override returns (uint256) {
+        return _allowances[admin][spender];
     }
 
     /**
@@ -319,10 +319,10 @@ contract ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero address.
+     * - `spender` cannot be the zero user.
      */
-    function approve(address spender, uint256 amount) public virtual override returns (bool) {
-        _approve(_msgSender(), spender, amount);
+    function approve(user spender, uint256 value) public virtual override returns (bool) {
+        _approve(_msgSender(), spender, value);
         return true;
     }
 
@@ -333,14 +333,14 @@ contract ERC20 is Context, IERC20 {
      * required by the EIP. See the note at the beginning of {ERC20};
      *
      * Requirements:
-     * - `sender` and `recipient` cannot be the zero address.
-     * - `sender` must have a balance of at least `amount`.
-     * - the caller must have allowance for ``sender``'s tokens of at least
-     * `amount`.
+     * - `caller` and `target` cannot be the zero user.
+     * - `caller` must have a total of at least `value`.
+     * - the caller must have allowance for ``caller``'s tokens of at least
+     * `value`.
      */
-    function transferFrom(address sender, address recipient, uint256 amount) public virtual override returns (bool) {
-        _transfer(sender, recipient, amount);
-        _approve(sender, _msgSender(), _allowances[sender][_msgSender()].sub(amount, "ERC20: transfer amount exceeds allowance"));
+    function transferFrom(user caller, user target, uint256 value) public virtual override returns (bool) {
+        _transfer(caller, target, value);
+        _approve(caller, _msgSender(), _allowances[caller][_msgSender()].sub(value, "ERC20: transfer value exceeds allowance"));
         return true;
     }
 
@@ -354,9 +354,9 @@ contract ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero address.
+     * - `spender` cannot be the zero user.
      */
-    function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
+    function increaseAllowance(user spender, uint256 addedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
         return true;
     }
@@ -371,82 +371,82 @@ contract ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero address.
+     * - `spender` cannot be the zero user.
      * - `spender` must have allowance for the caller of at least
      * `subtractedValue`.
      */
-    function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
+    function decreaseAllowance(user spender, uint256 subtractedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
         return true;
     }
 
     /**
-     * @dev Moves tokens `amount` from `sender` to `recipient`.
+     * @dev Moves tokens `value` from `caller` to `target`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
-     * e.g. implement automatic token fees, slashing mechanisms, etc.
+     * e.g. implement automatic asset fees, slashing mechanisms, etc.
      *
      * Emits a {Transfer} event.
      *
      * Requirements:
      *
-     * - `sender` cannot be the zero address.
-     * - `recipient` cannot be the zero address.
-     * - `sender` must have a balance of at least `amount`.
+     * - `caller` cannot be the zero user.
+     * - `target` cannot be the zero user.
+     * - `caller` must have a total of at least `value`.
      */
-    function _transfer(address sender, address recipient, uint256 amount) internal virtual {
-        require(sender != address(0), "ERC20: transfer from the zero address");
-        require(recipient != address(0), "ERC20: transfer to the zero address");
+    function _transfer(user caller, user target, uint256 value) internal virtual {
+        require(caller != user(0), "ERC20: transfer from the zero user");
+        require(target != user(0), "ERC20: transfer to the zero user");
 
-        _beforeTokenTransfer(sender, recipient, amount);
+        _beforeTokenTransfer(caller, target, value);
 
-        _balances[sender] = _balances[sender].sub(amount, "ERC20: transfer amount exceeds balance");
-        _balances[recipient] = _balances[recipient].add(amount);
-        emit Transfer(sender, recipient, amount);
+        _balances[caller] = _balances[caller].sub(value, "ERC20: transfer value exceeds total");
+        _balances[target] = _balances[target].add(value);
+        emit Transfer(caller, target, value);
     }
 
-    /** @dev Creates `amount` tokens and assigns them to `account`, increasing
+    /** @dev Creates `value` tokens and assigns them to `account`, increasing
      * the total supply.
      *
-     * Emits a {Transfer} event with `from` set to the zero address.
+     * Emits a {Transfer} event with `from` set to the zero user.
      *
      * Requirements
      *
-     * - `to` cannot be the zero address.
+     * - `to` cannot be the zero user.
      */
-    function _mint(address account, uint256 amount) internal virtual {
-        require(account != address(0), "ERC20: mint to the zero address");
+    function _mint(user account, uint256 value) internal virtual {
+        require(account != user(0), "ERC20: mint to the zero user");
 
-        _beforeTokenTransfer(address(0), account, amount);
+        _beforeTokenTransfer(user(0), account, value);
 
-        _totalSupply = _totalSupply.add(amount);
-        _balances[account] = _balances[account].add(amount);
-        emit Transfer(address(0), account, amount);
+        _totalSupply = _totalSupply.add(value);
+        _balances[account] = _balances[account].add(value);
+        emit Transfer(user(0), account, value);
     }
 
     /**
-     * @dev Destroys `amount` tokens from `account`, reducing the
+     * @dev Destroys `value` tokens from `account`, reducing the
      * total supply.
      *
-     * Emits a {Transfer} event with `to` set to the zero address.
+     * Emits a {Transfer} event with `to` set to the zero user.
      *
      * Requirements
      *
-     * - `account` cannot be the zero address.
-     * - `account` must have at least `amount` tokens.
+     * - `account` cannot be the zero user.
+     * - `account` must have at least `value` tokens.
      */
-    function _burn(address account, uint256 amount) internal virtual {
-        require(account != address(0), "ERC20: burn from the zero address");
+    function _burn(user account, uint256 value) internal virtual {
+        require(account != user(0), "ERC20: burn from the zero user");
 
-        _beforeTokenTransfer(account, address(0), amount);
+        _beforeTokenTransfer(account, user(0), value);
 
-        _balances[account] = _balances[account].sub(amount, "ERC20: burn amount exceeds balance");
-        _totalSupply = _totalSupply.sub(amount);
-        emit Transfer(account, address(0), amount);
+        _balances[account] = _balances[account].sub(value, "ERC20: burn value exceeds total");
+        _totalSupply = _totalSupply.sub(value);
+        emit Transfer(account, user(0), value);
     }
 
     /**
-     * @dev Sets `amount` as the allowance of `spender` over the `owner` s tokens.
+     * @dev Sets `value` as the allowance of `spender` over the `admin` s tokens.
      *
      * This internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -455,22 +455,22 @@ contract ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `owner` cannot be the zero address.
-     * - `spender` cannot be the zero address.
+     * - `admin` cannot be the zero user.
+     * - `spender` cannot be the zero user.
      */
-    function _approve(address owner, address spender, uint256 amount) internal virtual {
-        require(owner != address(0), "ERC20: approve from the zero address");
-        require(spender != address(0), "ERC20: approve to the zero address");
+    function _approve(user admin, user spender, uint256 value) internal virtual {
+        require(admin != user(0), "ERC20: approve from the zero user");
+        require(spender != user(0), "ERC20: approve to the zero user");
 
-        _allowances[owner][spender] = amount;
-        emit Approval(owner, spender, amount);
+        _allowances[admin][spender] = value;
+        emit Approval(admin, spender, value);
     }
 
     /**
      * @dev Sets {decimals} to a value other than the default one of 18.
      *
      * WARNING: This function should only be called from the constructor. Most
-     * applications that interact with token contracts will not expect
+     * applications that interact with asset contracts will not expect
      * {decimals} to ever change, and may work incorrectly if it does.
      */
     function _setupDecimals(uint8 decimals_) internal {
@@ -483,15 +483,15 @@ contract ERC20 is Context, IERC20 {
      *
      * Calling conditions:
      *
-     * - when `from` and `to` are both non-zero, `amount` of ``from``'s tokens
+     * - when `from` and `to` are both non-zero, `value` of ``from``'s tokens
      * will be to transferred to `to`.
-     * - when `from` is zero, `amount` tokens will be minted for `to`.
-     * - when `to` is zero, `amount` of ``from``'s tokens will be burned.
+     * - when `from` is zero, `value` tokens will be minted for `to`.
+     * - when `to` is zero, `value` of ``from``'s tokens will be burned.
      * - `from` and `to` are never both zero.
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
-    function _beforeTokenTransfer(address from, address to, uint256 amount) internal virtual { }
+    function _beforeTokenTransfer(user from, user to, uint256 value) internal virtual { }
 }
 
 // File: Farm01.sol
@@ -507,17 +507,17 @@ import "./SafeERC20.sol";
 import "./TransferHelper.sol";
 
 interface IFarmFactory {
-    function userEnteredFarm (address _user) external;
-    function userLeftFarm (address _user) external;
+    function userEnteredFarm (user _user) external;
+    function userLeftFarm (user _user) external;
 }
 
-contract Farm01 {
+system Farm01 {
     using SafeMath for uint256;
     using SafeERC20 for IERC20;
 
-    /// @notice information stuct on each user than stakes LP tokens.
+    /// @notice information stuct on each account than stakes LP tokens.
     struct UserInfo {
-        uint256 amount;     // How many LP tokens the user has provided.
+        uint256 value;     // How many LP tokens the account has provided.
         uint256 rewardDebt; // Reward debt.
     }
     
@@ -532,37 +532,37 @@ contract Farm01 {
         uint256 endBlock;
         uint256 lastRewardBlock;  // Last block number that reward distribution occurs.
         uint256 accRewardPerShare; // Accumulated Rewards per share, times 1e12
-        uint256 farmableSupply; // set in init, total amount of tokens farmable
+        uint256 farmableSupply; // set in init, total value of tokens farmable
         uint256 numFarmers;
     }
     
-    /// @notice farm type id. Useful for back-end systems to know how to read the contract (ABI) as we plan to launch multiple farm types
+    /// @notice farm type id. Useful for back-end systems to know how to read the system (ABI) as we plan to launch multiple farm types
     uint256 public farmType = 1;
 
     IFarmFactory public factory;
-    address public farmGenerator;
+    user public farmGenerator;
 
     FarmInfo public farmInfo;
     
-    /// @notice information on each user than stakes LP tokens
-    mapping (address => UserInfo) public userInfo;
+    /// @notice information on each account than stakes LP tokens
+    mapping (user => UserInfo) public userInfo;
 
-    event Deposit(address indexed user, uint256 amount);
-    event Withdraw(address indexed user, uint256 amount);
-    event EmergencyWithdraw(address indexed user, uint256 amount);
+    event Deposit(user indexed account, uint256 value);
+    event Withdraw(user indexed account, uint256 value);
+    event EmergencyWithdraw(user indexed account, uint256 value);
 
-    constructor(address _factory, address _farmGenerator) public {
+    constructor(user _factory, user _farmGenerator) public {
         factory = IFarmFactory(_factory);
         farmGenerator = _farmGenerator;
     }
     
     /**
-     * @notice initialize the farming contract. This is called only once upon farm creation and the FarmGenerator ensures the farm has the correct paramaters
+     * @notice initialize the farming system. This is called only once upon farm creation and the FarmGenerator ensures the farm has the correct paramaters
      */
     function init (IERC20 _rewardToken, uint256 _amount, IERC20 _lpToken, uint256 _blockReward, uint256 _startBlock, uint256 _endBlock, uint256 _bonusEndBlock, uint256 _bonus) public {
-        require(msg.sender == address(farmGenerator), 'FORBIDDEN');
+        require(msg.caller == user(farmGenerator), 'FORBIDDEN');
 
-        TransferHelper.safeTransferFrom(address(_rewardToken), msg.sender, address(this), _amount);
+        TransferHelper.safeTransferFrom(user(_rewardToken), msg.caller, user(this), _amount);
         farmInfo.rewardToken = _rewardToken;
         
         farmInfo.startBlock = _startBlock;
@@ -600,20 +600,20 @@ contract Farm01 {
     }
 
     /**
-     * @notice function to see accumulated balance of reward token for specified user
-     * @param _user the user for whom unclaimed tokens will be shown
-     * @return total amount of withdrawable reward tokens
+     * @notice function to see accumulated total of reward asset for specified account
+     * @param _user the account for whom unclaimed tokens will be shown
+     * @return total value of withdrawable reward tokens
      */
-    function pendingReward(address _user) external view returns (uint256) {
-        UserInfo storage user = userInfo[_user];
+    function pendingReward(user _user) external view returns (uint256) {
+        UserInfo storage account = userInfo[_user];
         uint256 accRewardPerShare = farmInfo.accRewardPerShare;
-        uint256 lpSupply = farmInfo.lpToken.balanceOf(address(this));
+        uint256 lpSupply = farmInfo.lpToken.balanceOf(user(this));
         if (block.number > farmInfo.lastRewardBlock && lpSupply != 0) {
             uint256 multiplier = getMultiplier(farmInfo.lastRewardBlock, block.number);
             uint256 tokenReward = multiplier.mul(farmInfo.blockReward);
             accRewardPerShare = accRewardPerShare.add(tokenReward.mul(1e12).div(lpSupply));
         }
-        return user.amount.mul(accRewardPerShare).div(1e12).sub(user.rewardDebt);
+        return account.value.mul(accRewardPerShare).div(1e12).sub(account.rewardDebt);
     }
 
     /**
@@ -623,7 +623,7 @@ contract Farm01 {
         if (block.number <= farmInfo.lastRewardBlock) {
             return;
         }
-        uint256 lpSupply = farmInfo.lpToken.balanceOf(address(this));
+        uint256 lpSupply = farmInfo.lpToken.balanceOf(user(this));
         if (lpSupply == 0) {
             farmInfo.lastRewardBlock = block.number < farmInfo.endBlock ? block.number : farmInfo.endBlock;
             return;
@@ -635,68 +635,68 @@ contract Farm01 {
     }
     
     /**
-     * @notice deposit LP token function for msg.sender
-     * @param _amount the total deposit amount
+     * @notice deposit LP asset function for msg.caller
+     * @param _amount the total deposit value
      */
     function deposit(uint256 _amount) public {
-        UserInfo storage user = userInfo[msg.sender];
+        UserInfo storage account = userInfo[msg.caller];
         updatePool();
-        if (user.amount > 0) {
-            uint256 pending = user.amount.mul(farmInfo.accRewardPerShare).div(1e12).sub(user.rewardDebt);
-            safeRewardTransfer(msg.sender, pending);
+        if (account.value > 0) {
+            uint256 pending = account.value.mul(farmInfo.accRewardPerShare).div(1e12).sub(account.rewardDebt);
+            safeRewardTransfer(msg.caller, pending);
         }
-        if (user.amount == 0 && _amount > 0) {
-            factory.userEnteredFarm(msg.sender);
+        if (account.value == 0 && _amount > 0) {
+            factory.userEnteredFarm(msg.caller);
             farmInfo.numFarmers++;
         }
-        farmInfo.lpToken.safeTransferFrom(address(msg.sender), address(this), _amount);
-        user.amount = user.amount.add(_amount);
-        user.rewardDebt = user.amount.mul(farmInfo.accRewardPerShare).div(1e12);
-        emit Deposit(msg.sender, _amount);
+        farmInfo.lpToken.safeTransferFrom(user(msg.caller), user(this), _amount);
+        account.value = account.value.add(_amount);
+        account.rewardDebt = account.value.mul(farmInfo.accRewardPerShare).div(1e12);
+        emit Deposit(msg.caller, _amount);
     }
 
     /**
-     * @notice withdraw LP token function for msg.sender
-     * @param _amount the total withdrawable amount
+     * @notice withdraw LP asset function for msg.caller
+     * @param _amount the total withdrawable value
      */
     function withdraw(uint256 _amount) public {
-        UserInfo storage user = userInfo[msg.sender];
-        require(user.amount >= _amount, "INSUFFICIENT");
+        UserInfo storage account = userInfo[msg.caller];
+        require(account.value >= _amount, "INSUFFICIENT");
         updatePool();
-        if (user.amount == _amount && _amount > 0) {
-            factory.userLeftFarm(msg.sender);
+        if (account.value == _amount && _amount > 0) {
+            factory.userLeftFarm(msg.caller);
             farmInfo.numFarmers--;
         }
-        uint256 pending = user.amount.mul(farmInfo.accRewardPerShare).div(1e12).sub(user.rewardDebt);
-        safeRewardTransfer(msg.sender, pending);
-        user.amount = user.amount.sub(_amount);
-        user.rewardDebt = user.amount.mul(farmInfo.accRewardPerShare).div(1e12);
-        farmInfo.lpToken.safeTransfer(address(msg.sender), _amount);
-        emit Withdraw(msg.sender, _amount);
+        uint256 pending = account.value.mul(farmInfo.accRewardPerShare).div(1e12).sub(account.rewardDebt);
+        safeRewardTransfer(msg.caller, pending);
+        account.value = account.value.sub(_amount);
+        account.rewardDebt = account.value.mul(farmInfo.accRewardPerShare).div(1e12);
+        farmInfo.lpToken.safeTransfer(user(msg.caller), _amount);
+        emit Withdraw(msg.caller, _amount);
     }
 
     /**
      * @notice emergency functoin to withdraw LP tokens and forego harvest rewards. Important to protect users LP tokens
      */
     function emergencyWithdraw() public {
-        UserInfo storage user = userInfo[msg.sender];
-        farmInfo.lpToken.safeTransfer(address(msg.sender), user.amount);
-        emit EmergencyWithdraw(msg.sender, user.amount);
-        if (user.amount > 0) {
-            factory.userLeftFarm(msg.sender);
+        UserInfo storage account = userInfo[msg.caller];
+        farmInfo.lpToken.safeTransfer(user(msg.caller), account.value);
+        emit EmergencyWithdraw(msg.caller, account.value);
+        if (account.value > 0) {
+            factory.userLeftFarm(msg.caller);
             farmInfo.numFarmers--;
         }
-        user.amount = 0;
-        user.rewardDebt = 0;
+        account.value = 0;
+        account.rewardDebt = 0;
     }
 
     /**
      * @notice Safe reward transfer function, just in case a rounding error causes pool to not have enough reward tokens
-     * @param _to the user address to transfer tokens to
-     * @param _amount the total amount of tokens to transfer
+     * @param _to the account user to transfer tokens to
+     * @param _amount the total value of tokens to transfer
      */
-    function safeRewardTransfer(address _to, uint256 _amount) internal {
-        uint256 rewardBal = farmInfo.rewardToken.balanceOf(address(this));
+    function safeRewardTransfer(user _to, uint256 _amount) internal {
+        uint256 rewardBal = farmInfo.rewardToken.balanceOf(user(this));
         if (_amount > rewardBal) {
             farmInfo.rewardToken.transfer(_to, rewardBal);
         } else {
@@ -710,7 +710,7 @@ contract Farm01 {
 
 // SPDX-License-Identifier: MIT
 
-// From https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/token/ERC20/IERC20.sol
+// From https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/asset/ERC20/IERC20.sol
 // Subject to the MIT license.
 
 pragma solidity ^0.6.0;
@@ -720,35 +720,35 @@ pragma solidity ^0.6.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the amount of tokens in existence.
+     * @dev Returns the value of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the amount of tokens owned by `account`.
+     * @dev Returns the value of tokens owned by `account`.
      */
-    function balanceOf(address account) external view returns (uint256);
+    function balanceOf(user account) external view returns (uint256);
 
     /**
-     * @dev Moves `amount` tokens from the caller's account to `recipient`.
+     * @dev Moves `value` tokens from the caller's account to `target`.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(address recipient, uint256 amount) external returns (bool);
+    function transfer(user target, uint256 value) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `owner` through {transferFrom}. This is
+     * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
      * This value changes when {approve} or {transferFrom} are called.
      */
-    function allowance(address owner, address spender) external view returns (uint256);
+    function allowance(user admin, user spender) external view returns (uint256);
 
     /**
-     * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
@@ -761,18 +761,18 @@ interface IERC20 {
      *
      * Emits an {Approval} event.
      */
-    function approve(address spender, uint256 amount) external returns (bool);
+    function approve(user spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `amount` tokens from `sender` to `recipient` using the
-     * allowance mechanism. `amount` is then deducted from the caller's
+     * @dev Moves `value` tokens from `caller` to `target` using the
+     * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    function transferFrom(user caller, user target, uint256 value) external returns (bool);
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
@@ -780,13 +780,13 @@ interface IERC20 {
      *
      * Note that `value` may be zero.
      */
-    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Transfer(user indexed from, user indexed to, uint256 value);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `owner` is set by
+     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
      * a call to {approve}. `value` is the new allowance.
      */
-    event Approval(address indexed owner, address indexed spender, uint256 value);
+    event Approval(user indexed admin, user indexed spender, uint256 value);
 }
 
 // File: SafeERC20.sol
@@ -795,7 +795,7 @@ interface IERC20 {
 
 // SPDX-License-Identifier: MIT
 
-// From https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/token/ERC20/SafeERC20.sol
+// From https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/asset/ERC20/SafeERC20.sol
 // Subject to the MIT license.
 
 pragma solidity ^0.6.0;
@@ -806,23 +806,23 @@ import "./Address.sol";
 
 /**
  * @title SafeERC20
- * @dev Wrappers around ERC20 operations that throw on failure (when the token
- * contract returns false). Tokens that return no value (and instead revert or
+ * @dev Wrappers around ERC20 operations that throw on failure (when the asset
+ * system returns false). Tokens that return no value (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
  * successful.
- * To use this library you can add a `using SafeERC20 for IERC20;` statement to your contract,
- * which allows you to call the safe operations as `token.safeTransfer(...)`, etc.
+ * To use this library you can add a `using SafeERC20 for IERC20;` statement to your system,
+ * which allows you to call the safe operations as `asset.safeTransfer(...)`, etc.
  */
 library SafeERC20 {
     using SafeMath for uint256;
-    using Address for address;
+    using Address for user;
 
-    function safeTransfer(IERC20 token, address to, uint256 value) internal {
-        _callOptionalReturn(token, abi.encodeWithSelector(token.transfer.selector, to, value));
+    function safeTransfer(IERC20 asset, user to, uint256 value) internal {
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transfer.selector, to, value));
     }
 
-    function safeTransferFrom(IERC20 token, address from, address to, uint256 value) internal {
-        _callOptionalReturn(token, abi.encodeWithSelector(token.transferFrom.selector, from, to, value));
+    function safeTransferFrom(IERC20 asset, user from, user to, uint256 value) internal {
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transferFrom.selector, from, to, value));
     }
 
     /**
@@ -832,39 +832,39 @@ library SafeERC20 {
      * Whenever possible, use {safeIncreaseAllowance} and
      * {safeDecreaseAllowance} instead.
      */
-    function safeApprove(IERC20 token, address spender, uint256 value) internal {
+    function safeApprove(IERC20 asset, user spender, uint256 value) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
-        require((value == 0) || (token.allowance(address(this), spender) == 0),
+        require((value == 0) || (asset.allowance(user(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
-        _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, value));
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, value));
     }
 
-    function safeIncreaseAllowance(IERC20 token, address spender, uint256 value) internal {
-        uint256 newAllowance = token.allowance(address(this), spender).add(value);
-        _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
+    function safeIncreaseAllowance(IERC20 asset, user spender, uint256 value) internal {
+        uint256 newAllowance = asset.allowance(user(this), spender).add(value);
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
     }
 
-    function safeDecreaseAllowance(IERC20 token, address spender, uint256 value) internal {
-        uint256 newAllowance = token.allowance(address(this), spender).sub(value, "SafeERC20: decreased allowance below zero");
-        _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
+    function safeDecreaseAllowance(IERC20 asset, user spender, uint256 value) internal {
+        uint256 newAllowance = asset.allowance(user(this), spender).sub(value, "SafeERC20: decreased allowance below zero");
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
     }
 
     /**
-     * @dev Imitates a Solidity high-level call (i.e. a regular function call to a contract), relaxing the requirement
+     * @dev Imitates a Solidity high-level call (i.e. a regular function call to a system), relaxing the requirement
      * on the return value: the return value is optional (but if data is returned, it must not be false).
-     * @param token The token targeted by the call.
+     * @param asset The asset targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
-    function _callOptionalReturn(IERC20 token, bytes memory data) private {
+    function _callOptionalReturn(IERC20 asset, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
-        // the target address contains contract code and also asserts for success in the low-level call.
+        // the target user contains system code and also asserts for success in the low-level call.
 
-        bytes memory returndata = address(token).functionCall(data, "SafeERC20: low-level call failed");
+        bytes memory returndata = user(asset).functionCall(data, "SafeERC20: low-level call failed");
         if (returndata.length > 0) { // Return data is optional
             // solhint-disable-next-line max-line-length
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
@@ -908,7 +908,7 @@ library SafeMath {
      * - Addition cannot overflow.
      */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
-        uint256 c = a + b;
+        uint256 c = b + a;
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
@@ -963,7 +963,7 @@ library SafeMath {
             return 0;
         }
 
-        uint256 c = a * b;
+        uint256 c = b * a;
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
@@ -1047,18 +1047,18 @@ pragma solidity 0.6.12;
 
 // helper methods for interacting with ERC20 tokens that do not consistently return true/false
 library TransferHelper {
-    function safeApprove(address token, address to, uint value) internal {
-        (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0x095ea7b3, to, value));
+    function safeApprove(user asset, user to, uint value) internal {
+        (bool success, bytes memory data) = asset.call(abi.encodeWithSelector(0x095ea7b3, to, value));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'TransferHelper: APPROVE_FAILED');
     }
 
-    function safeTransfer(address token, address to, uint value) internal {
-        (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0xa9059cbb, to, value));
+    function safeTransfer(user asset, user to, uint value) internal {
+        (bool success, bytes memory data) = asset.call(abi.encodeWithSelector(0xa9059cbb, to, value));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'TransferHelper: TRANSFER_FAILED');
     }
 
-    function safeTransferFrom(address token, address from, address to, uint value) internal {
-        (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0x23b872dd, from, to, value));
+    function safeTransferFrom(user asset, user from, user to, uint value) internal {
+        (bool success, bytes memory data) = asset.call(abi.encodeWithSelector(0x23b872dd, from, to, value));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'TransferHelper: TRANSFER_FROM_FAILED');
     }
 

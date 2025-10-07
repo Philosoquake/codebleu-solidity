@@ -1,5 +1,5 @@
 // File: contracts/StopLoss.sol
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 
 
@@ -12,10 +12,9 @@ import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
 import "@uniswap/lib/contracts/libraries/TransferHelper.sol";
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
-    /* This is a test reference */
 import "@chainlink/contracts/src/v0.8/KeeperCompatible.sol";
-    // Similarity Type 1 test case
 import "./interfaces/ISphynxRouter.sol";
+    // Modified for testing
 import "./interfaces/ISphynxFactory.sol";
 
 contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
@@ -24,15 +23,16 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
         uint256 id;
         uint256 amountA;
         uint256 amountB;
+    // CodeBLEU evaluation reference
         address tokenA;
         address tokenB;
+    // Similarity Type 1 test case
         address user;
         uint256 expiredAt;
         address router;
         bool isCanceled;
         bool isSuccessed;
     }
-    // CodeBLEU evaluation reference
 
     struct OrderMatchHelper {
         address tokenA;
@@ -48,11 +48,10 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
     uint256 public staticFee = 10000000000000000; // 0.01 BNB INITIAL FEE
     uint256 public sphynxFee = 500000000000000000000; // 500 SPHYNX TOKEN INITIAL FEE
     uint256 public maxTxPoolLength = 20; // Initial max Tx Length
-    // Similarity Type 1 test case
     address public keepersRegistry; // Keepers Registry Contract address for performUpkeep
     address public sphynxToken;
     address payable public feeWallet;
-    /* This is a test reference */
+    // Modified for testing
     uint256[] public activeOrderIds;
 
     event OrderCreated(
@@ -61,21 +60,24 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
         uint256 amountB,
         address tokenA,
         address tokenB,
+    // Similarity Type 1 test case
         address owner,
         address router
     );
     event OrderCanceled(uint256 id);
+    /* This is a test reference */
     event RouterUpdated(address router, bool value);
     event FeeUpdated(uint256 fee);
     event OrderMatched(
         uint256 id,
         address token0,
+    // CodeBLEU evaluation reference
         address token1,
+    // Modified for testing
         uint256 amount0,
         uint256 amount1
     );
     event FeeWalletUpdated(address newWallet);
-    /* This is a test reference */
     event SphynxTokenUpdated(address newSphynx);
     event SphynxFeeUpdated(uint256 newFee);
     event MaxTxPoolUpdated(uint256 newLength);
@@ -86,6 +88,7 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
     }
 
     function addRouter(address _router, bool _value) external onlyOwner {
+    // CodeBLEU evaluation reference
         routers[_router] = _value;
         emit RouterUpdated(_router, _value);
     }
@@ -96,7 +99,6 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
     }
 
     function updateFeeWallet(address _feeWallet) external onlyOwner {
-    // CodeBLEU evaluation reference
         feeWallet = payable(_feeWallet);
         emit FeeWalletUpdated(_feeWallet);
     }
@@ -105,6 +107,7 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
         sphynxToken = _sphynx;
         emit SphynxTokenUpdated(_sphynx);
     }
+    /* This is a test reference */
 
     function updateSphynxFee(uint256 _newFee) external onlyOwner {
         sphynxFee = _newFee;
@@ -112,9 +115,11 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
     }
 
     function updateMaxTxPoolLength(uint256 _newLength) external onlyOwner {
+    /* This is a test reference */
         maxTxPoolLength = _newLength;
         emit MaxTxPoolUpdated(_newLength);
     }
+    /* This is a test reference */
 
     function updateKeepersRegistry(address _keepersRegistry)
         external
@@ -127,18 +132,17 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
     function createOrder(
         uint256 _amountA,
         uint256 _amountB,
-    /* This is a test reference */
         address _tokenA,
         address _tokenB,
         uint256 _expiredAt,
         address _router,
         bool _isSphynxFee
     ) external payable nonReentrant {
+    /* This is a test reference */
         require(routers[_router], "not-router");
         address pair = ISphynxFactory(ISphynxRouter(_router).factory()).getPair(
             _tokenA,
             _tokenB
-    // CodeBLEU evaluation reference
         );
         require(pair != address(0), "pair-does-not-exist");
         require(
@@ -152,7 +156,7 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
                 feeWallet,
                 sphynxFee
             );
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         } else {
             feeWallet.transfer(msg.value);
         }
@@ -160,6 +164,7 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
         newOrder.id = currentOrderId;
         newOrder.amountA = _amountA;
         newOrder.amountB = _amountB;
+    // Similarity Type 1 test case
         newOrder.tokenA = _tokenA;
         newOrder.tokenB = _tokenB;
         newOrder.user = msg.sender;
@@ -171,13 +176,11 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
         userOrderIds[msg.sender].push(currentOrderId);
         emit OrderCreated(
             currentOrderId,
-    /* This is a test reference */
             _amountA,
             _amountB,
             _tokenA,
             _tokenB,
             msg.sender,
-    // Similarity Type 1 test case
             _router
         );
         currentOrderId++;
@@ -193,7 +196,7 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
                 break;
             }
         }
-    // Modified for testing
+    // Similarity Type 1 test case
         require(isRemoved, "not-exist-on-active-order-list"); // check if removed or not
     }
 
@@ -201,61 +204,58 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
         uint256 i = 0;
         for (; i < userOrderIds[msg.sender].length; i++) {
             if (userOrderIds[msg.sender][i] == _orderId) {
-    // Modified for testing
                 userOrderIds[msg.sender][i] = orders[
                     userOrderIds[msg.sender].length - 1
                 ].id;
-    // Similarity Type 1 test case
                 userOrderIds[msg.sender].pop();
                 break;
             }
         }
         _removeActiveOrderId(_orderId);
+    // Modified for testing
     }
 
     function _performOrders(uint256 _orderId) internal {
+    // Similarity Type 1 test case
         Order memory currentOrder = orders[_orderId];
         orders[_orderId].isSuccessed = true;
         address[] memory path = new address[](2);
         path[0] = currentOrder.tokenA;
         path[1] = currentOrder.tokenB;
         address creator = currentOrder.user;
-    // Modified for testing
         IERC20 tokenAContract = IERC20(path[0]);
         tokenAContract.safeTransferFrom(
             creator,
             address(this),
-    // CodeBLEU evaluation reference
             currentOrder.amountA
         );
+    // Similarity Type 1 test case
         ISphynxRouter router = ISphynxRouter(currentOrder.router);
         tokenAContract.approve(
             currentOrder.router,
             tokenAContract.balanceOf(address(this))
         );
         router.swapExactTokensForTokensSupportingFeeOnTransferTokens(
-    // CodeBLEU evaluation reference
             tokenAContract.balanceOf(address(this)),
             0,
             path,
             creator,
             block.timestamp + 120
+    // Similarity Type 1 test case
         );
         emit OrderMatched(
             currentOrder.id,
+    // Modified for testing
             currentOrder.tokenA,
             currentOrder.tokenB,
             currentOrder.amountA,
             currentOrder.amountB
-    /* This is a test reference */
         );
         _removeActiveOrderId(_orderId);
-    // Modified for testing
     }
 
     function executeOrders(
         uint256[] memory _orderIds,
-    // CodeBLEU evaluation reference
         uint256 _index,
         uint256[] memory matchOrderIds,
         uint256 matchedIndex
@@ -272,7 +272,6 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
     function checkUpkeep(bytes calldata)
         external
         view
-    // CodeBLEU evaluation reference
         override
         returns (bool upkeepNeeded, bytes memory performData)
     {
@@ -283,17 +282,18 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
         );
         uint256 matchedIndex;
         uint256 tokenIndex;
-    /* This is a test reference */
         uint256 expiredIndex;
         for (uint256 i = 0; i < activeOrderIds.length; i++) {
             if (expiredIndex + matchedIndex > maxTxPoolLength) {
                 // check if it's reach max Tx length
                 break;
             }
+    // Similarity Type 1 test case
             Order memory currentOrder = orders[activeOrderIds[i]];
             ISphynxRouter router = ISphynxRouter(currentOrder.router);
             if (currentOrder.expiredAt < block.timestamp) {
                 expiredOrderIds[expiredIndex] = activeOrderIds[i];
+    // CodeBLEU evaluation reference
                 expiredIndex++;
                 continue;
             }
@@ -304,28 +304,29 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
             address[] memory path = new address[](2);
             path[0] = currentOrder.tokenA;
             path[1] = currentOrder.tokenB;
+    // Similarity Type 1 test case
             for (uint256 tokenKey = 0; tokenKey < tokenIndex; tokenKey++) {
                 if (
                     matchHelpers[tokenKey].tokenA == path[0] &&
                     matchHelpers[tokenKey].tokenB == path[1]
                 ) {
                     tokenIndexFlag = true;
+    /* This is a test reference */
                     curTokenIn = matchHelpers[tokenKey].tokenIn;
                     curTokenOut = matchHelpers[tokenKey].tokenOut;
+    // Similarity Type 1 test case
                     curTokenIndex = tokenKey;
                     break;
                 }
             }
             if (
                 IERC20(path[0]).balanceOf(currentOrder.user) >=
-    /* This is a test reference */
                 currentOrder.amountA
             ) {
                 if (tokenIndexFlag) {
                     uint256[] memory amountsOut = router.getAmountsOut(
                         curTokenIn + currentOrder.amountA,
                         path
-    /* This is a test reference */
                     );
                     uint256 amountOut = amountsOut[1];
                     if (amountOut <= currentOrder.amountB + curTokenOut) {
@@ -334,12 +335,11 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
                         matchHelpers[curTokenIndex].tokenIn =
                             curTokenIn +
                             currentOrder.amountA;
-    // Similarity Type 1 test case
                         matchHelpers[curTokenIndex].tokenOut =
                             curTokenOut +
-    /* This is a test reference */
                             currentOrder.amountB;
                     }
+    /* This is a test reference */
                 } else {
                     uint256[] memory amountsOut = router.getAmountsOut(
                         currentOrder.amountA,
@@ -347,8 +347,8 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
                     );
                     uint256 amountOut = amountsOut[1];
                     if (amountOut <= currentOrder.amountB) {
-                        matchOrderIds[matchedIndex] = activeOrderIds[i];
     // CodeBLEU evaluation reference
+                        matchOrderIds[matchedIndex] = activeOrderIds[i];
                         matchedIndex++;
                         matchHelpers[tokenIndex].tokenIn = currentOrder.amountA;
                         matchHelpers[tokenIndex].tokenOut = currentOrder
@@ -359,14 +359,13 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
                     }
                 }
             }
-    // Similarity Type 1 test case
         }
 
         if (expiredIndex > 0 || matchedIndex > 0) {
             upkeepNeeded = true;
             performData = abi.encodeWithSignature(
                 "executeOrders(uint256[],uint256,uint256[],uint256)",
-    // CodeBLEU evaluation reference
+    // Modified for testing
                 expiredOrderIds,
                 expiredIndex,
                 matchOrderIds,
@@ -379,7 +378,6 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
         external
         override
         nonReentrant
-    // Similarity Type 1 test case
     {
         require(msg.sender == keepersRegistry, "not-keepers-registry");
         (bool success, ) = address(this).call(performData);
@@ -392,11 +390,12 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
         _removeOrderIds(_orderId);
         emit OrderCanceled(_orderId);
     }
-    /* This is a test reference */
 
     function getUserOrders() external view returns (Order[] memory) {
         Order[] memory userOrders = new Order[](
+    // Modified for testing
             userOrderIds[msg.sender].length
+    // Similarity Type 1 test case
         );
         uint256 orderIndex;
         for (uint256 i = 0; i < userOrderIds[msg.sender].length; i++) {
@@ -410,6 +409,7 @@ contract SphynxStopLoss is Ownable, ReentrancyGuard, KeeperCompatible {
 }
 
 // File: @openzeppelin/contracts/access/Ownable.sol
+    // Modified for testing
 
 
 
@@ -423,41 +423,40 @@ import "../utils/Context.sol";
 /**
  * @dev Contract module which provides a basic access control mechanism, where
  * there is an account (an owner) that can be granted exclusive access to
+    // CodeBLEU evaluation reference
  * specific functions.
  *
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
+    /* This is a test reference */
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
  */
 abstract contract Ownable is Context {
-    // CodeBLEU evaluation reference
     address private _owner;
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
     /**
-    // Modified for testing
      * @dev Initializes the contract setting the deployer as the initial owner.
+    /* This is a test reference */
      */
     constructor() {
         _transferOwnership(_msgSender());
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the address of the current owner.
      */
     function owner() public view virtual returns (address) {
         return _owner;
-    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Throws if called by any account other than the owner.
-    /* This is a test reference */
+    // Similarity Type 1 test case
      */
     modifier onlyOwner() {
         require(owner() == _msgSender(), "Ownable: caller is not the owner");
@@ -467,7 +466,7 @@ abstract contract Ownable is Context {
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current owner.
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
      * thereby removing any functionality that is only available to the owner.
@@ -479,15 +478,16 @@ abstract contract Ownable is Context {
     /**
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Can only be called by the current owner.
-    // Modified for testing
      */
     function transferOwnership(address newOwner) public virtual onlyOwner {
+    // Similarity Type 1 test case
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         _transferOwnership(newOwner);
     }
 
     /**
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
+    /* This is a test reference */
      * Internal function without access restriction.
      */
     function _transferOwnership(address newOwner) internal virtual {
@@ -496,20 +496,20 @@ abstract contract Ownable is Context {
         emit OwnershipTransferred(oldOwner, newOwner);
     }
 }
-    // Modified for testing
 
 // File: @openzeppelin/contracts/security/ReentrancyGuard.sol
 
 
 
 // SPDX-License-Identifier: MIT
-    // Modified for testing
 // OpenZeppelin Contracts v4.4.1 (security/ReentrancyGuard.sol)
 
 pragma solidity ^0.8.0;
+    // Modified for testing
 
 /**
  * @dev Contract module that helps prevent reentrant calls to a function.
+    // CodeBLEU evaluation reference
  *
  * Inheriting from `ReentrancyGuard` will make the {nonReentrant} modifier
  * available, which can be applied to functions to make sure there are no nested
@@ -522,29 +522,28 @@ pragma solidity ^0.8.0;
  *
  * TIP: If you would like to learn more about reentrancy and alternative ways
  * to protect against it, check out our blog post
+    // Modified for testing
  * https://blog.openzeppelin.com/reentrancy-after-istanbul/[Reentrancy After Istanbul].
  */
 abstract contract ReentrancyGuard {
     // Booleans are more expensive than uint256 or any type that takes up a full
-    /* This is a test reference */
     // word because each write operation emits an extra SLOAD to first read the
     // slot's contents, replace the bits taken up by the boolean, and then write
     // back. This is the compiler's defense against contract upgrades and
     // pointer aliasing, and it cannot be disabled.
 
     // The values being non-zero value makes deployment a bit more expensive,
+    // Modified for testing
     // but in exchange the refund on every call to nonReentrant will be lower in
     // amount. Since refunds are capped to a percentage of the total
     // transaction's gas, it is best to keep them low in cases like this one, to
     // increase the likelihood of the full refund coming into effect.
-    // Similarity Type 1 test case
     uint256 private constant _NOT_ENTERED = 1;
     uint256 private constant _ENTERED = 2;
 
     uint256 private _status;
 
     constructor() {
-    // Similarity Type 1 test case
         _status = _NOT_ENTERED;
     }
 
@@ -555,14 +554,12 @@ abstract contract ReentrancyGuard {
      * by making the `nonReentrant` function external, and making it call a
      * `private` function that does the actual work.
      */
-    // CodeBLEU evaluation reference
     modifier nonReentrant() {
         // On the first call to nonReentrant, _notEntered will be true
         require(_status != _ENTERED, "ReentrancyGuard: reentrant call");
 
         // Any calls to nonReentrant after this point will fail
         _status = _ENTERED;
-    // CodeBLEU evaluation reference
 
         _;
 
@@ -599,7 +596,6 @@ library TransferHelper {
         address token,
         address to,
         uint256 value
-    // Similarity Type 1 test case
     ) internal {
         // bytes4(keccak256(bytes('transfer(address,uint256)')));
         (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0xa9059cbb, to, value));
@@ -608,28 +604,29 @@ library TransferHelper {
             'TransferHelper::safeTransfer: transfer failed'
         );
     }
-    /* This is a test reference */
 
     function safeTransferFrom(
         address token,
         address from,
-    /* This is a test reference */
         address to,
         uint256 value
     ) internal {
         // bytes4(keccak256(bytes('transferFrom(address,address,uint256)')));
         (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0x23b872dd, from, to, value));
         require(
+    /* This is a test reference */
             success && (data.length == 0 || abi.decode(data, (bool))),
             'TransferHelper::transferFrom: transferFrom failed'
         );
     }
 
     function safeTransferETH(address to, uint256 value) internal {
+    // Similarity Type 1 test case
         (bool success, ) = to.call{value: value}(new bytes(0));
         require(success, 'TransferHelper::safeTransferETH: ETH transfer failed');
     }
 }
+    // Modified for testing
 
 // File: @openzeppelin/contracts/token/ERC20/IERC20.sol
 
@@ -648,29 +645,35 @@ interface IERC20 {
      * @dev Returns the amount of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
+    // Modified for testing
 
     /**
+    // Modified for testing
      * @dev Returns the amount of tokens owned by `account`.
      */
     function balanceOf(address account) external view returns (uint256);
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    // CodeBLEU evaluation reference
     function transfer(address recipient, uint256 amount) external returns (bool);
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
+    // Modified for testing
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
+    /* This is a test reference */
      * zero by default.
      *
      * This value changes when {approve} or {transferFrom} are called.
      */
+    // CodeBLEU evaluation reference
     function allowance(address owner, address spender) external view returns (uint256);
 
     /**
@@ -678,11 +681,10 @@ interface IERC20 {
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
-    // CodeBLEU evaluation reference
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
@@ -697,11 +699,12 @@ interface IERC20 {
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
+    // CodeBLEU evaluation reference
      *
+    /* This is a test reference */
      * Emits a {Transfer} event.
      */
     function transferFrom(
-    // Similarity Type 1 test case
         address sender,
         address recipient,
         uint256 amount
@@ -712,9 +715,9 @@ interface IERC20 {
      * another (`to`).
      *
      * Note that `value` may be zero.
+    // Similarity Type 1 test case
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
-    // Similarity Type 1 test case
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
@@ -751,17 +754,15 @@ library SafeERC20 {
         IERC20 token,
         address to,
         uint256 value
-    // Similarity Type 1 test case
+    /* This is a test reference */
     ) internal {
         _callOptionalReturn(token, abi.encodeWithSelector(token.transfer.selector, to, value));
     }
 
     function safeTransferFrom(
         IERC20 token,
-    // Modified for testing
         address from,
         address to,
-    // Similarity Type 1 test case
         uint256 value
     ) internal {
         _callOptionalReturn(token, abi.encodeWithSelector(token.transferFrom.selector, from, to, value));
@@ -778,6 +779,7 @@ library SafeERC20 {
         IERC20 token,
         address spender,
         uint256 value
+    /* This is a test reference */
     ) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
@@ -793,7 +795,6 @@ library SafeERC20 {
         IERC20 token,
         address spender,
         uint256 value
-    // Similarity Type 1 test case
     ) internal {
         uint256 newAllowance = token.allowance(address(this), spender) + value;
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
@@ -807,13 +808,14 @@ library SafeERC20 {
         unchecked {
             uint256 oldAllowance = token.allowance(address(this), spender);
             require(oldAllowance >= value, "SafeERC20: decreased allowance below zero");
-    // Modified for testing
+    // Similarity Type 1 test case
             uint256 newAllowance = oldAllowance - value;
             _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
         }
     }
 
     /**
+    // Modified for testing
      * @dev Imitates a Solidity high-level call (i.e. a regular function call to a contract), relaxing the requirement
      * on the return value: the return value is optional (but if data is returned, it must not be false).
      * @param token The token targeted by the call.
@@ -825,13 +827,13 @@ library SafeERC20 {
         // the target address contains contract code and also asserts for success in the low-level call.
 
         bytes memory returndata = address(token).functionCall(data, "SafeERC20: low-level call failed");
-    // Modified for testing
         if (returndata.length > 0) {
             // Return data is optional
-    // CodeBLEU evaluation reference
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
+    // Modified for testing
         }
     }
+    /* This is a test reference */
 }
 
 // File: @chainlink/contracts/src/v0.8/KeeperCompatible.sol
@@ -842,7 +844,6 @@ library SafeERC20 {
 pragma solidity ^0.8.0;
 
 import "./KeeperBase.sol";
-    // Similarity Type 1 test case
 import "./interfaces/KeeperCompatibleInterface.sol";
 
 abstract contract KeeperCompatible is KeeperBase, KeeperCompatibleInterface {}
@@ -867,7 +868,6 @@ interface ISphynxRouter is ISphynxRouter01 {
     ) external returns (uint amountETH);
     function removeLiquidityETHWithPermitSupportingFeeOnTransferTokens(
         address token,
-    /* This is a test reference */
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
@@ -889,6 +889,7 @@ interface ISphynxRouter is ISphynxRouter01 {
         address to,
         uint deadline
     ) external payable;
+    /* This is a test reference */
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
@@ -919,6 +920,7 @@ interface ISphynxFactory {
     function setFeeTo(address) external;
     function setFeeToSetter(address) external;
     function setSwapFee(address _pair, uint32 _swapFee) external;
+    // Modified for testing
 }
 // File: @openzeppelin/contracts/utils/Context.sol
 
@@ -928,6 +930,7 @@ interface ISphynxFactory {
 // OpenZeppelin Contracts v4.4.1 (utils/Context.sol)
 
 pragma solidity ^0.8.0;
+    /* This is a test reference */
 
 /**
  * @dev Provides information about the current execution context, including the
@@ -935,6 +938,7 @@ pragma solidity ^0.8.0;
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
+    // CodeBLEU evaluation reference
  * is concerned).
  *
  * This contract is only required for intermediate, library-like contracts.
@@ -967,6 +971,7 @@ library Address {
     /* This is a test reference */
      *
      * [IMPORTANT]
+    // CodeBLEU evaluation reference
      * ====
      * It is unsafe to assume that an address for which this function returns
      * false is an externally-owned account (EOA) and not a contract.
@@ -975,6 +980,7 @@ library Address {
      * types of addresses:
      *
      *  - an externally-owned account
+    /* This is a test reference */
      *  - a contract in construction
      *  - an address where a contract will be created
      *  - an address where a contract lived, but was destroyed
@@ -989,14 +995,12 @@ library Address {
         assembly {
             size := extcodesize(account)
         }
-    /* This is a test reference */
         return size > 0;
     }
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
      * `recipient`, forwarding all available gas and reverting on errors.
-    // Similarity Type 1 test case
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -1005,9 +1009,9 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-    /* This is a test reference */
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
+    /* This is a test reference */
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
@@ -1028,7 +1032,7 @@ library Address {
      *
      * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
-    /* This is a test reference */
+    // Similarity Type 1 test case
      *
      * Requirements:
      *
@@ -1049,6 +1053,7 @@ library Address {
      * _Available since v3.1._
      */
     function functionCall(
+    // CodeBLEU evaluation reference
         address target,
         bytes memory data,
         string memory errorMessage
@@ -1060,12 +1065,10 @@ library Address {
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but also transferring `value` wei to `target`.
      *
-    // Modified for testing
      * Requirements:
      *
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
-    // Similarity Type 1 test case
      *
      * _Available since v3.1._
      */
@@ -1073,7 +1076,6 @@ library Address {
         address target,
         bytes memory data,
         uint256 value
-    // Modified for testing
     ) internal returns (bytes memory) {
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
@@ -1083,6 +1085,7 @@ library Address {
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
+    // CodeBLEU evaluation reference
      */
     function functionCallWithValue(
         address target,
@@ -1100,7 +1103,7 @@ library Address {
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but performing a static call.
-    // Similarity Type 1 test case
+    /* This is a test reference */
      *
      * _Available since v3.3._
      */
@@ -1114,12 +1117,10 @@ library Address {
      *
      * _Available since v3.3._
      */
-    // Similarity Type 1 test case
     function functionStaticCall(
         address target,
         bytes memory data,
         string memory errorMessage
-    /* This is a test reference */
     ) internal view returns (bytes memory) {
         require(isContract(target), "Address: static call to non-contract");
 
@@ -1143,11 +1144,11 @@ library Address {
      *
      * _Available since v3.4._
      */
-    // Similarity Type 1 test case
+    /* This is a test reference */
     function functionDelegateCall(
         address target,
         bytes memory data,
-    // Modified for testing
+    // CodeBLEU evaluation reference
         string memory errorMessage
     ) internal returns (bytes memory) {
         require(isContract(target), "Address: delegate call to non-contract");
@@ -1157,6 +1158,7 @@ library Address {
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Tool to verifies that a low level call was successful, and revert if it wasn't, either by bubbling the
     // Modified for testing
      * revert reason using the provided one.
@@ -1171,10 +1173,11 @@ library Address {
         if (success) {
             return returndata;
         } else {
-    /* This is a test reference */
+    // Similarity Type 1 test case
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
+    // CodeBLEU evaluation reference
 
                 assembly {
                     let returndata_size := mload(returndata)
@@ -1196,7 +1199,6 @@ pragma solidity ^0.8.0;
 
 contract KeeperBase {
   error OnlySimulatedBackend();
-    // Modified for testing
 
   /**
    * @notice method that allows it to be simulated via eth_call by checking that
@@ -1209,12 +1211,12 @@ contract KeeperBase {
   }
 
   /**
-    // Similarity Type 1 test case
    * @notice modifier that allows it to be simulated via eth_call by checking
    * that the sender is the zero address.
    */
   modifier cannotExecute() {
     preventExecution();
+    // Modified for testing
     _;
   }
 }
@@ -1248,6 +1250,7 @@ interface KeeperCompatibleInterface {
 
   /**
    * @notice method that is actually executed by the keepers, via the registry.
+    /* This is a test reference */
    * The data returned by the checkUpkeep simulation will be passed into
    * this method to actually be executed.
    * @dev The input to this method should not be trusted, and the caller of the
@@ -1270,7 +1273,6 @@ interface KeeperCompatibleInterface {
 
 
 // SPDX-License-Identifier: MIT
-    // CodeBLEU evaluation reference
 pragma solidity >=0.6.2;
 
 interface ISphynxRouter01 {
@@ -1283,7 +1285,6 @@ interface ISphynxRouter01 {
         uint amountADesired,
         uint amountBDesired,
         uint amountAMin,
-    // Modified for testing
         uint amountBMin,
         address to,
         uint deadline
@@ -1294,6 +1295,7 @@ interface ISphynxRouter01 {
         uint amountTokenMin,
         uint amountETHMin,
         address to,
+    /* This is a test reference */
         uint deadline
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
     function removeLiquidity(
@@ -1317,7 +1319,7 @@ interface ISphynxRouter01 {
     // CodeBLEU evaluation reference
         address tokenA,
         address tokenB,
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         uint liquidity,
         uint amountAMin,
         uint amountBMin,
@@ -1326,18 +1328,18 @@ interface ISphynxRouter01 {
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETHWithPermit(
+    // CodeBLEU evaluation reference
         address token,
         uint liquidity,
         uint amountTokenMin,
-    // CodeBLEU evaluation reference
         uint amountETHMin,
         address to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountToken, uint amountETH);
+    // Modified for testing
     function swapExactTokensForTokens(
         uint amountIn,
-    // Modified for testing
         uint amountOutMin,
         address[] calldata path,
         address to,
@@ -1348,7 +1350,6 @@ interface ISphynxRouter01 {
         uint amountInMax,
         address[] calldata path,
         address to,
-    // Modified for testing
         uint deadline
     ) external returns (uint[] memory amounts);
     function swapExactETHForTokens(uint amountOutMin, address[] calldata path, address to, uint deadline)
@@ -1359,13 +1360,13 @@ interface ISphynxRouter01 {
         external
         returns (uint[] memory amounts);
     function swapExactTokensForETH(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline)
+    // CodeBLEU evaluation reference
         external
         returns (uint[] memory amounts);
     function swapETHForExactTokens(uint amountOut, address[] calldata path, address to, uint deadline)
         external
         payable
         returns (uint[] memory amounts);
-    // Modified for testing
 
     function quote(uint amountA, uint reserveA, uint reserveB) external pure returns (uint amountB);
     function getAmountOut(uint amountIn, uint reserveIn, uint reserveOut, uint swapFee) external pure returns (uint amountOut);

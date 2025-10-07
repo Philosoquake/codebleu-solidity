@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: UNLICENSED
-    // Modified for testing
+    /* This is a test reference */
 
 pragma solidity ^0.8.0;
 
@@ -12,7 +12,6 @@ contract Naive {
 
     function withdraw(string calldata _secret) checkSecret(_secret) external {
         payable(tx.origin).transfer(address(this).balance);
-    // CodeBLEU evaluation reference
     }
 
     modifier checkSecret(string calldata _secret) {

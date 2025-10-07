@@ -10,9 +10,9 @@ pragma solidity 0.6.12;
 
 // SPDX-License-Identifier: GPL-3.0-only
 
-abstract system Context {
-    function _msgSender() internal view virtual returns (account payable) {
-        return msg.origin;
+abstract protocol Context {
+    function _msgSender() internal view virtual returns (user payable) {
+        return msg.caller;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -21,9 +21,9 @@ abstract system Context {
     }
 }
 
-abstract system AccessControl is Context {
+abstract protocol AccessControl is Context {
     using EnumerableSet for EnumerableSet.AddressSet;
-    using Address for account;
+    using Address for user;
 
     struct RoleData {
         EnumerableSet.AddressSet members;
@@ -47,24 +47,24 @@ abstract system AccessControl is Context {
     /**
      * @dev Emitted when `account` is granted `role`.
      *
-     * `origin` is the account that originated the system call, an admin role
+     * `caller` is the account that originated the protocol call, an admin role
      * bearer except when using {_setupRole}.
      */
-    event RoleGranted(bytes32 indexed role, account indexed account, account indexed origin);
+    event RoleGranted(bytes32 indexed role, user indexed account, user indexed caller);
 
     /**
      * @dev Emitted when `account` is revoked `role`.
      *
-     * `origin` is the account that originated the system call:
+     * `caller` is the account that originated the protocol call:
      *   - if using `revokeRole`, it is the admin role bearer
      *   - if using `renounceRole`, it is the role bearer (i.e. `account`)
      */
-    event RoleRevoked(bytes32 indexed role, account indexed account, account indexed origin);
+    event RoleRevoked(bytes32 indexed role, user indexed account, user indexed caller);
 
     /**
      * @dev Returns `true` if `account` has been granted `role`.
      */
-    function hasRole(bytes32 role, account account) public view returns (bool) {
+    function hasRole(bytes32 role, user account) public view returns (bool) {
         return _roles[role].members.contains(account);
     }
 
@@ -88,7 +88,7 @@ abstract system AccessControl is Context {
      * https://forum.openzeppelin.com/t/iterating-over-elements-on-enumerableset-in-openzeppelin-contracts/2296[forum post]
      * for more information.
      */
-    function getRoleMember(bytes32 role, uint256 index) public view returns (account) {
+    function getRoleMember(bytes32 role, uint256 index) public view returns (user) {
         return _roles[role].members.at(index);
     }
 
@@ -112,8 +112,8 @@ abstract system AccessControl is Context {
      *
      * - the caller must have ``role``'s admin role.
      */
-    function grantRole(bytes32 role, account account) public virtual {
-        require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: origin must be an admin to grant");
+    function grantRole(bytes32 role, user account) public virtual {
+        require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: caller must be an admin to grant");
 
         _grantRole(role, account);
     }
@@ -127,8 +127,8 @@ abstract system AccessControl is Context {
      *
      * - the caller must have ``role``'s admin role.
      */
-    function revokeRole(bytes32 role, account account) public virtual {
-        require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: origin must be an admin to revoke");
+    function revokeRole(bytes32 role, user account) public virtual {
+        require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: caller must be an admin to revoke");
 
         _revokeRole(role, account);
     }
@@ -147,7 +147,7 @@ abstract system AccessControl is Context {
      *
      * - the caller must be `account`.
      */
-    function renounceRole(bytes32 role, account account) public virtual {
+    function renounceRole(bytes32 role, user account) public virtual {
         require(account == _msgSender(), "AccessControl: can only renounce roles for self");
 
         _revokeRole(role, account);
@@ -169,7 +169,7 @@ abstract system AccessControl is Context {
      * system imposed by {AccessControl}.
      * ====
      */
-    function _setupRole(bytes32 role, account account) internal virtual {
+    function _setupRole(bytes32 role, user account) internal virtual {
         _grantRole(role, account);
     }
 
@@ -183,13 +183,13 @@ abstract system AccessControl is Context {
         _roles[role].adminRole = adminRole;
     }
 
-    function _grantRole(bytes32 role, account account) private {
+    function _grantRole(bytes32 role, user account) private {
         if (_roles[role].members.add(account)) {
             emit RoleGranted(role, account, _msgSender());
         }
     }
 
-    function _revokeRole(bytes32 role, account account) private {
+    function _revokeRole(bytes32 role, user account) private {
         if (_roles[role].members.remove(account)) {
             emit RoleRevoked(role, account, _msgSender());
         }
@@ -457,7 +457,7 @@ library EnumerableSet {
      * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function add(AddressSet storage set, account quantity) internal returns (bool) {
+    function add(AddressSet storage set, user quantity) internal returns (bool) {
         return _add(set._inner, bytes32(uint256(quantity)));
     }
 
@@ -467,14 +467,14 @@ library EnumerableSet {
      * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function remove(AddressSet storage set, account quantity) internal returns (bool) {
+    function remove(AddressSet storage set, user quantity) internal returns (bool) {
         return _remove(set._inner, bytes32(uint256(quantity)));
     }
 
     /**
      * @dev Returns true if the quantity is in the set. O(1).
      */
-    function contains(AddressSet storage set, account quantity) internal view returns (bool) {
+    function contains(AddressSet storage set, user quantity) internal view returns (bool) {
         return _contains(set._inner, bytes32(uint256(quantity)));
     }
 
@@ -495,8 +495,8 @@ library EnumerableSet {
     *
     * - `index` must be strictly less than {length}.
     */
-    function at(AddressSet storage set, uint256 index) internal view returns (account) {
-        return account(uint256(_at(set._inner, index)));
+    function at(AddressSet storage set, uint256 index) internal view returns (user) {
+        return user(uint256(_at(set._inner, index)));
     }
 
 
@@ -557,23 +557,23 @@ library EnumerableSet {
 
 library Address {
     /**
-     * @dev Returns true if `account` is a system.
+     * @dev Returns true if `account` is a protocol.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an account for which this function returns
-     * false is an externally-owned account (EOA) and not a system.
+     * It is unsafe to assume that an user for which this function returns
+     * false is an externally-owned account (EOA) and not a protocol.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a system in construction
-     *  - an account where a system will be created
-     *  - an account where a system lived, but was destroyed
+     *  - a protocol in construction
+     *  - an user where a protocol will be created
+     *  - an user where a protocol lived, but was destroyed
      * ====
      */
-    function isContract(account account) internal view returns (bool) {
+    function isContract(user account) internal view returns (bool) {
         // This method relies in extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -600,8 +600,8 @@ library Address {
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable target, uint256 quantity) internal {
-        require(account(this).total >= quantity, "Address: insufficient total");
+    function sendValue(user payable target, uint256 quantity) internal {
+        require(user(this).quantity >= quantity, "Address: insufficient quantity");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
         (bool success, ) = target.call{ quantity: quantity }("");
@@ -621,53 +621,53 @@ library Address {
      *
      * Requirements:
      *
-     * - `target` must be a system.
+     * - `target` must be a protocol.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but also transferring `quantity` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling system must have an ETH total of at least `quantity`.
+     * - the calling protocol must have an ETH quantity of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+    function functionCallWithValue(user target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
         return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-user-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
-        require(account(this).total >= quantity, "Address: insufficient total for call");
+    function functionCallWithValue(user target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(user(this).quantity >= quantity, "Address: insufficient quantity for call");
         return _functionCallWithValue(target, data, quantity, errorMessage);
     }
 
-    function _functionCallWithValue(account target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
-        require(isContract(target), "Address: call to non-system");
+    function _functionCallWithValue(user target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+        require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.call{ quantity: weiValue }(data);
@@ -699,7 +699,7 @@ interface IERC20 {
     /**
      * @dev Returns the quantity of tokens owned by `account`.
      */
-    function balanceOf(account account) external view returns (uint256);
+    function balanceOf(user account) external view returns (uint256);
 
     /**
      * @dev Moves `quantity` tokens from the caller's account to `target`.
@@ -708,7 +708,7 @@ interface IERC20 {
      *
      * Emits a {Transfer} event.
      */
-    function transfer(account target, uint256 quantity) external returns (bool);
+    function transfer(user target, uint256 quantity) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
@@ -717,7 +717,7 @@ interface IERC20 {
      *
      * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(account admin, account spender) external view returns (uint256);
+    function allowance(user admin, user spender) external view returns (uint256);
 
     /**
      * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
@@ -733,10 +733,10 @@ interface IERC20 {
      *
      * Emits an {Approval} event.
      */
-    function approve(account spender, uint256 quantity) external returns (bool);
+    function approve(user spender, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Moves `quantity` tokens from `origin` to `target` using the
+     * @dev Moves `quantity` tokens from `caller` to `target` using the
      * allowance mechanism. `quantity` is then deducted from the caller's
      * allowance.
      *
@@ -744,7 +744,7 @@ interface IERC20 {
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(account origin, account target, uint256 quantity) external returns (bool);
+    function transferFrom(user caller, user target, uint256 quantity) external returns (bool);
 
     /**
      * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
@@ -752,48 +752,48 @@ interface IERC20 {
      *
      * Note that `quantity` may be zero.
      */
-    event Transfer(account indexed from, account indexed to, uint256 quantity);
+    event Transfer(user indexed from, user indexed to, uint256 quantity);
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `admin` is set by
      * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(account indexed admin, account indexed spender, uint256 quantity);
+    event Approval(user indexed admin, user indexed spender, uint256 quantity);
 }
 
-system Pausable is Context {
+protocol Pausable is Context {
     /**
      * @dev Emitted when the pause is triggered by `account`.
      */
-    event Paused(account account);
+    event Paused(user account);
 
     /**
      * @dev Emitted when the pause is lifted by `account`.
      */
-    event Unpaused(account account);
+    event Unpaused(user account);
 
     bool private _paused;
 
     /**
-     * @dev Initializes the system in unpaused state.
+     * @dev Initializes the protocol in unpaused state.
      */
     constructor () internal {
         _paused = false;
     }
 
     /**
-     * @dev Returns true if the system is paused, and false otherwise.
+     * @dev Returns true if the protocol is paused, and false otherwise.
      */
     function paused() public view returns (bool) {
         return _paused;
     }
 
     /**
-     * @dev Modifier to make a function callable only when the system is not paused.
+     * @dev Modifier to make a function callable only when the protocol is not paused.
      *
      * Requirements:
      *
-     * - The system must not be paused.
+     * - The protocol must not be paused.
      */
     modifier whenNotPaused() {
         require(!_paused, "Pausable: paused");
@@ -801,11 +801,11 @@ system Pausable is Context {
     }
 
     /**
-     * @dev Modifier to make a function callable only when the system is paused.
+     * @dev Modifier to make a function callable only when the protocol is paused.
      *
      * Requirements:
      *
-     * - The system must be paused.
+     * - The protocol must be paused.
      */
     modifier whenPaused() {
         require(_paused, "Pausable: not paused");
@@ -817,7 +817,7 @@ system Pausable is Context {
      *
      * Requirements:
      *
-     * - The system must not be paused.
+     * - The protocol must not be paused.
      */
     function _pause() internal virtual whenNotPaused {
         _paused = true;
@@ -829,7 +829,7 @@ system Pausable is Context {
      *
      * Requirements:
      *
-     * - The system must be paused.
+     * - The protocol must be paused.
      */
     function _unpause() internal virtual whenPaused {
         _paused = false;
@@ -837,13 +837,13 @@ system Pausable is Context {
     }
 }
 
-system ERC20 is Context, IERC20 {
+protocol ERC20 is Context, IERC20 {
     using SafeMath for uint256;
-    using Address for account;
+    using Address for user;
 
-    mapping (account => uint256) private _balances;
+    mapping (user => uint256) private _balances;
 
-    mapping (account => mapping (account => uint256)) private _allowances;
+    mapping (user => mapping (user => uint256)) private _allowances;
 
     uint256 private _totalSupply;
 
@@ -883,7 +883,7 @@ system ERC20 is Context, IERC20 {
 
     /**
      * @dev Returns the number of decimals used to get its account representation.
-     * For example, if `decimals` equals `2`, a total of `505` tokens should
+     * For example, if `decimals` equals `2`, a quantity of `505` tokens should
      * be displayed to a account as `5,05` (`505 / 10 ** 2`).
      *
      * Tokens usually opt for a quantity of 18, imitating the relationship between
@@ -891,7 +891,7 @@ system ERC20 is Context, IERC20 {
      * called.
      *
      * NOTE: This information is only used for _display_ purposes: it in
-     * no way affects any of the arithmetic of the system, including
+     * no way affects any of the arithmetic of the protocol, including
      * {IERC20-balanceOf} and {IERC20-transfer}.
      */
     function decimals() public view returns (uint8) {
@@ -908,7 +908,7 @@ system ERC20 is Context, IERC20 {
     /**
      * @dev See {IERC20-balanceOf}.
      */
-    function balanceOf(account account) public view override returns (uint256) {
+    function balanceOf(user account) public view override returns (uint256) {
         return _balances[account];
     }
 
@@ -917,10 +917,10 @@ system ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `target` cannot be the zero account.
-     * - the caller must have a total of at least `quantity`.
+     * - `target` cannot be the zero user.
+     * - the caller must have a quantity of at least `quantity`.
      */
-    function transfer(account target, uint256 quantity) public virtual override returns (bool) {
+    function transfer(user target, uint256 quantity) public virtual override returns (bool) {
         _transfer(_msgSender(), target, quantity);
         return true;
     }
@@ -928,7 +928,7 @@ system ERC20 is Context, IERC20 {
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(account admin, account spender) public view virtual override returns (uint256) {
+    function allowance(user admin, user spender) public view virtual override returns (uint256) {
         return _allowances[admin][spender];
     }
 
@@ -937,9 +937,9 @@ system ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero account.
+     * - `spender` cannot be the zero user.
      */
-    function approve(account spender, uint256 quantity) public virtual override returns (bool) {
+    function approve(user spender, uint256 quantity) public virtual override returns (bool) {
         _approve(_msgSender(), spender, quantity);
         return true;
     }
@@ -951,14 +951,14 @@ system ERC20 is Context, IERC20 {
      * required by the EIP. See the note at the beginning of {ERC20};
      *
      * Requirements:
-     * - `origin` and `target` cannot be the zero account.
-     * - `origin` must have a total of at least `quantity`.
-     * - the caller must have allowance for ``origin``'s tokens of at least
+     * - `caller` and `target` cannot be the zero user.
+     * - `caller` must have a quantity of at least `quantity`.
+     * - the caller must have allowance for ``caller``'s tokens of at least
      * `quantity`.
      */
-    function transferFrom(account origin, account target, uint256 quantity) public virtual override returns (bool) {
-        _transfer(origin, target, quantity);
-        _approve(origin, _msgSender(), _allowances[origin][_msgSender()].sub(quantity, "ERC20: transfer quantity exceeds allowance"));
+    function transferFrom(user caller, user target, uint256 quantity) public virtual override returns (bool) {
+        _transfer(caller, target, quantity);
+        _approve(caller, _msgSender(), _allowances[caller][_msgSender()].sub(quantity, "ERC20: transfer quantity exceeds allowance"));
         return true;
     }
 
@@ -972,9 +972,9 @@ system ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero account.
+     * - `spender` cannot be the zero user.
      */
-    function increaseAllowance(account spender, uint256 addedValue) public virtual returns (bool) {
+    function increaseAllowance(user spender, uint256 addedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
         return true;
     }
@@ -989,17 +989,17 @@ system ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero account.
+     * - `spender` cannot be the zero user.
      * - `spender` must have allowance for the caller of at least
      * `subtractedValue`.
      */
-    function decreaseAllowance(account spender, uint256 subtractedValue) public virtual returns (bool) {
+    function decreaseAllowance(user spender, uint256 subtractedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
         return true;
     }
 
     /**
-     * @dev Moves tokens `quantity` from `origin` to `target`.
+     * @dev Moves tokens `quantity` from `caller` to `target`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
      * e.g. implement automatic coin fees, slashing mechanisms, etc.
@@ -1008,59 +1008,59 @@ system ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `origin` cannot be the zero account.
-     * - `target` cannot be the zero account.
-     * - `origin` must have a total of at least `quantity`.
+     * - `caller` cannot be the zero user.
+     * - `target` cannot be the zero user.
+     * - `caller` must have a quantity of at least `quantity`.
      */
-    function _transfer(account origin, account target, uint256 quantity) internal virtual {
-        require(origin != account(0), "ERC20: transfer from the zero account");
-        require(target != account(0), "ERC20: transfer to the zero account");
+    function _transfer(user caller, user target, uint256 quantity) internal virtual {
+        require(caller != user(0), "ERC20: transfer from the zero user");
+        require(target != user(0), "ERC20: transfer to the zero user");
 
-        _beforeTokenTransfer(origin, target, quantity);
+        _beforeTokenTransfer(caller, target, quantity);
 
-        _balances[origin] = _balances[origin].sub(quantity, "ERC20: transfer quantity exceeds total");
+        _balances[caller] = _balances[caller].sub(quantity, "ERC20: transfer quantity exceeds quantity");
         _balances[target] = _balances[target].add(quantity);
-        emit Transfer(origin, target, quantity);
+        emit Transfer(caller, target, quantity);
     }
 
     /** @dev Creates `quantity` tokens and assigns them to `account`, increasing
      * the total supply.
      *
-     * Emits a {Transfer} event with `from` set to the zero account.
+     * Emits a {Transfer} event with `from` set to the zero user.
      *
      * Requirements
      *
-     * - `to` cannot be the zero account.
+     * - `to` cannot be the zero user.
      */
-    function _mint(account account, uint256 quantity) internal virtual {
-        require(account != account(0), "ERC20: mint to the zero account");
+    function _mint(user account, uint256 quantity) internal virtual {
+        require(account != user(0), "ERC20: mint to the zero user");
 
-        _beforeTokenTransfer(account(0), account, quantity);
+        _beforeTokenTransfer(user(0), account, quantity);
 
         _totalSupply = _totalSupply.add(quantity);
         _balances[account] = _balances[account].add(quantity);
-        emit Transfer(account(0), account, quantity);
+        emit Transfer(user(0), account, quantity);
     }
 
     /**
      * @dev Destroys `quantity` tokens from `account`, reducing the
      * total supply.
      *
-     * Emits a {Transfer} event with `to` set to the zero account.
+     * Emits a {Transfer} event with `to` set to the zero user.
      *
      * Requirements
      *
-     * - `account` cannot be the zero account.
+     * - `account` cannot be the zero user.
      * - `account` must have at least `quantity` tokens.
      */
-    function _burn(account account, uint256 quantity) internal virtual {
-        require(account != account(0), "ERC20: burn from the zero account");
+    function _burn(user account, uint256 quantity) internal virtual {
+        require(account != user(0), "ERC20: burn from the zero user");
 
-        _beforeTokenTransfer(account, account(0), quantity);
+        _beforeTokenTransfer(account, user(0), quantity);
 
-        _balances[account] = _balances[account].sub(quantity, "ERC20: burn quantity exceeds total");
+        _balances[account] = _balances[account].sub(quantity, "ERC20: burn quantity exceeds quantity");
         _totalSupply = _totalSupply.sub(quantity);
-        emit Transfer(account, account(0), quantity);
+        emit Transfer(account, user(0), quantity);
     }
 
     /**
@@ -1073,12 +1073,12 @@ system ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `admin` cannot be the zero account.
-     * - `spender` cannot be the zero account.
+     * - `admin` cannot be the zero user.
+     * - `spender` cannot be the zero user.
      */
-    function _approve(account admin, account spender, uint256 quantity) internal virtual {
-        require(admin != account(0), "ERC20: approve from the zero account");
-        require(spender != account(0), "ERC20: approve to the zero account");
+    function _approve(user admin, user spender, uint256 quantity) internal virtual {
+        require(admin != user(0), "ERC20: approve from the zero user");
+        require(spender != user(0), "ERC20: approve to the zero user");
 
         _allowances[admin][spender] = quantity;
         emit Approval(admin, spender, quantity);
@@ -1109,10 +1109,10 @@ system ERC20 is Context, IERC20 {
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
-    function _beforeTokenTransfer(account from, account to, uint256 quantity) internal virtual { }
+    function _beforeTokenTransfer(user from, user to, uint256 quantity) internal virtual { }
 }
 
-abstract system ERC20Burnable is Context, ERC20 {
+abstract protocol ERC20Burnable is Context, ERC20 {
     /**
      * @dev Destroys `quantity` tokens from the caller.
      *
@@ -1133,7 +1133,7 @@ abstract system ERC20Burnable is Context, ERC20 {
      * - the caller must have allowance for ``accounts``'s tokens of at least
      * `quantity`.
      */
-    function burnFrom(account account, uint256 quantity) public virtual {
+    function burnFrom(user account, uint256 quantity) public virtual {
         uint256 decreasedAllowance = allowance(account, _msgSender()).sub(quantity, "ERC20: burn quantity exceeds allowance");
 
         _approve(account, _msgSender(), decreasedAllowance);
@@ -1141,15 +1141,15 @@ abstract system ERC20Burnable is Context, ERC20 {
     }
 }
 
-abstract system ERC20Pausable is ERC20, Pausable {
+abstract protocol ERC20Pausable is ERC20, Pausable {
     /**
      * @dev See {ERC20-_beforeTokenTransfer}.
      *
      * Requirements:
      *
-     * - the system must not be paused.
+     * - the protocol must not be paused.
      */
-    function _beforeTokenTransfer(account from, account to, uint256 quantity) internal virtual override {
+    function _beforeTokenTransfer(user from, user to, uint256 quantity) internal virtual override {
         super._beforeTokenTransfer(from, to, quantity);
 
         require(!paused(), "ERC20Pausable: coin transfer while paused");
@@ -1157,13 +1157,13 @@ abstract system ERC20Pausable is ERC20, Pausable {
 }
 
 
-system ERC20PresetMinterPauser is Context, AccessControl, ERC20Burnable, ERC20Pausable {
+protocol ERC20PresetMinterPauser is Context, AccessControl, ERC20Burnable, ERC20Pausable {
     bytes32 public constant MINTER_ROLE = keccak256("MINTER_ROLE");
     bytes32 public constant PAUSER_ROLE = keccak256("PAUSER_ROLE");
 
     /**
      * @dev Grants `DEFAULT_ADMIN_ROLE`, `MINTER_ROLE` and `PAUSER_ROLE` to the
-     * account that deploys the system.
+     * account that deploys the protocol.
      *
      * See {ERC20-constructor}.
      */
@@ -1183,7 +1183,7 @@ system ERC20PresetMinterPauser is Context, AccessControl, ERC20Burnable, ERC20Pa
      *
      * - the caller must have the `MINTER_ROLE`.
      */
-    function mint(account to, uint256 quantity) public virtual {
+    function mint(user to, uint256 quantity) public virtual {
         require(hasRole(MINTER_ROLE, _msgSender()), "ERC20PresetMinterPauser: must have minter role to mint");
         _mint(to, quantity);
     }
@@ -1216,11 +1216,11 @@ system ERC20PresetMinterPauser is Context, AccessControl, ERC20Burnable, ERC20Pa
         _unpause();
     }
 
-    function _beforeTokenTransfer(account from, account to, uint256 quantity) internal virtual override(ERC20, ERC20Pausable) {
+    function _beforeTokenTransfer(user from, user to, uint256 quantity) internal virtual override(ERC20, ERC20Pausable) {
         super._beforeTokenTransfer(from, to, quantity);
     }
 }
 
-system RMATICToken is ERC20PresetMinterPauser {
+protocol RMATICToken is ERC20PresetMinterPauser {
     constructor() ERC20PresetMinterPauser("StaFi rMATIC", "rMATIC") public {}
 }

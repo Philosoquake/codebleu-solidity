@@ -4,17 +4,6 @@ pragma solidity >0.8.0 <0.9.0;
 contract Forwarder {
 
     address payable immutable public destinationAddress;
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
     event Created(bytes32 salt, address indexed forwarder);
     event Forwarded(address addr, uint256 quantity);
 
@@ -22,68 +11,29 @@ contract Forwarder {
         destinationAddress = destination;
         destination.transfer(address(this).balance);
         emit Forwarded(address(this), address(this).balance);
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
     }
 
     // EIP-1167
+    function flushTokensQuantity(address tokenContractAddress, uint256 quantity) public {
+        ERC20Interface instance = ERC20Interface(tokenContractAddress);
+        instance.transfer(destinationAddress, quantity);
+        emit Forwarded(tokenContractAddress, quantity);
+    }
+    function requireCall(address dest, bytes memory data) public returns (bool, bytes memory) {
+        require(msg.sender == destinationAddress);
+        return dest.call(data);
+    }
+    function flush() public {
+        // destinationAddress.transfer(address(this).balance);
+        destinationAddress.call{value: address(this).balance}("");
+        emit Forwarded(address(this), address(this).balance);
+    }
+    function flushTokens(address tokenContractAddress) public {
+        ERC20Interface instance = ERC20Interface(tokenContractAddress);
+        uint256 forwarderBalance = instance.balanceOf(address(this));
+        if (forwarderBalance == 0) {
+            return;
+        }
     function derivate(bytes32 salt) external returns (address result) {
         bytes20 targetBytes = bytes20(address(this));
         assembly {
@@ -97,54 +47,9 @@ contract Forwarder {
 
             result := create2(0, bs, 0x37, salt)
         }
-
-        emit Created(salt, result);
-    }
-
-    // Auto forward all incoming ethers
-    receive() external payable {
-        flush();
-    }
-
-    // Manually require to forward ethers when the forwarder has been derivated after assets have been received on the contract address
-    function flush() public {
-        // destinationAddress.transfer(address(this).balance);
-        destinationAddress.call{value: address(this).balance}("");
-        emit Forwarded(address(this), address(this).balance);
-    }
-
-    // Forward ERC20 tokens from a given contract address
-    function flushTokens(address tokenContractAddress) public {
-        ERC20Interface instance = ERC20Interface(tokenContractAddress);
-        uint256 forwarderBalance = instance.balanceOf(address(this));
-        if (forwarderBalance == 0) {
-            return;
-        }
-
-        instance.transfer(destinationAddress, forwarderBalance);
-        emit Forwarded(tokenContractAddress, forwarderBalance);
-    }
-
-    // Forward only a given quantity of ERC20 tokens from a the provided contract address 
-    function flushTokensQuantity(address tokenContractAddress, uint256 quantity) public {
-        ERC20Interface instance = ERC20Interface(tokenContractAddress);
-        instance.transfer(destinationAddress, quantity);
-        emit Forwarded(tokenContractAddress, quantity);
-    }
-
-    // Forward all ethers present on this contract and all ERC20 tokens from a given contract address
     function flushTokensAndBalance(address tokenContractAddress) public {
         flush();
         flushTokens(tokenContractAddress);
     }
-
-    function requireCall(address dest, bytes memory data) public returns (bool, bytes memory) {
-        require(msg.sender == destinationAddress);
-        return dest.call(data);
-    }
-}
-
-interface ERC20Interface {
-    function balanceOf(address account) external view returns (uint256);
     function transfer(address recipient, uint256 amount) external returns (bool);
 }

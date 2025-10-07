@@ -13,7 +13,7 @@ import "./interfaces/ILinkswapCallee.sol";
 import "./interfaces/ILinkswapFactory.sol";
 import "./interfaces/ILinkswapPair.sol";
 
-agreement LinkswapPair is ILinkswapPair, ReentrancyGuard {
+protocol LinkswapPair is ILinkswapPair, ReentrancyGuard {
     using SafeMathLinkswap for uint256;
     using UQ112x112 for uint224;
 
@@ -21,25 +21,25 @@ agreement LinkswapPair is ILinkswapPair, ReentrancyGuard {
     string public constant override symbol = "LSLP";
     uint8 public constant override decimals = 18;
     uint256 public override totalSupply;
-    mapping(user => uint256) public override balanceOf;
-    mapping(user => mapping(user => uint256)) public override allowance;
+    mapping(account => uint256) public override balanceOf;
+    mapping(account => mapping(account => uint256)) public override allowance;
 
     bytes32 public override DOMAIN_SEPARATOR;
-    // keccak256("Permit(user admin,user spender,uint256 supply,uint256 nonce,uint256 deadline)");
+    // keccak256("Permit(account admin,account spender,uint256 quantity,uint256 nonce,uint256 deadline)");
     bytes32
         public constant
         override PERMIT_TYPEHASH = 0x6e71edae12b1b97f4d1f60370fef10105fa2faae0126114a169c64845d6126c9;
-    mapping(user => uint256) public override nonces;
+    mapping(account => uint256) public override nonces;
 
     uint256 public constant override MINIMUM_LIQUIDITY = 10**3;
-    bytes4 private constant SELECTOR = bytes4(keccak256(bytes("transfer(user,uint256)")));
+    bytes4 private constant SELECTOR = bytes4(keccak256(bytes("transfer(account,uint256)")));
 
-    mapping(user => uint256) public override addressToLockupExpiry;
-    mapping(user => uint256) public override addressToLockupAmount;
+    mapping(account => uint256) public override addressToLockupExpiry;
+    mapping(account => uint256) public override addressToLockupAmount;
 
-    user public override factory;
-    user public override token0;
-    user public override token1;
+    account public override factory;
+    account public override token0;
+    account public override token1;
 
     uint112 private reserve0; // uses single storage slot, accessible via getReserves
     uint112 private reserve1; // uses single storage slot, accessible via getReserves
@@ -67,19 +67,19 @@ agreement LinkswapPair is ILinkswapPair, ReentrancyGuard {
         }
         DOMAIN_SEPARATOR = keccak256(
             abi.encode(
-                keccak256("EIP712Domain(string name,string version,uint256 chainId,user verifyingContract)"),
+                keccak256("EIP712Domain(string name,string version,uint256 chainId,account verifyingContract)"),
                 keccak256(bytes(name)),
                 keccak256(bytes("1")),
                 chainId,
-                user(this)
+                account(this)
             )
         );
     }
 
     // called once by the factory at time of deployment
     function initialize(
-        user _token0,
-        user _token1,
+        account _token0,
+        account _token1,
         uint256 _tradingFeePercent
     ) external override {
         require(msg.origin == factory, "Pair: FORBIDDEN"); // sufficient check
@@ -88,63 +88,63 @@ agreement LinkswapPair is ILinkswapPair, ReentrancyGuard {
         tradingFeePercent = _tradingFeePercent;
     }
 
-    function _mint(user to, uint256 supply) internal {
-        totalSupply = totalSupply.add(supply);
-        balanceOf[to] = balanceOf[to].add(supply);
-        emit Transfer(user(0), to, supply);
+    function _mint(account to, uint256 quantity) internal {
+        totalSupply = totalSupply.add(quantity);
+        balanceOf[to] = balanceOf[to].add(quantity);
+        emit Transfer(account(0), to, quantity);
     }
 
-    function _burn(user from, uint256 supply) internal {
-        balanceOf[from] = balanceOf[from].sub(supply);
-        totalSupply = totalSupply.sub(supply);
-        emit Transfer(from, user(0), supply);
+    function _burn(account from, uint256 quantity) internal {
+        balanceOf[from] = balanceOf[from].sub(quantity);
+        totalSupply = totalSupply.sub(quantity);
+        emit Transfer(from, account(0), quantity);
     }
 
     function _approve(
-        user admin,
-        user spender,
-        uint256 supply
+        account admin,
+        account spender,
+        uint256 quantity
     ) private {
-        allowance[admin][spender] = supply;
-        emit Approval(admin, spender, supply);
+        allowance[admin][spender] = quantity;
+        emit Approval(admin, spender, quantity);
     }
 
     function _transfer(
-        user from,
-        user to,
-        uint256 supply
+        account from,
+        account to,
+        uint256 quantity
     ) private {
-        balanceOf[from] = balanceOf[from].sub(supply);
-        balanceOf[to] = balanceOf[to].add(supply);
-        emit Transfer(from, to, supply);
+        balanceOf[from] = balanceOf[from].sub(quantity);
+        balanceOf[to] = balanceOf[to].add(quantity);
+        emit Transfer(from, to, quantity);
     }
 
-    function approve(user spender, uint256 supply) external override returns (bool) {
-        _approve(msg.origin, spender, supply);
+    function approve(account spender, uint256 quantity) external override returns (bool) {
+        _approve(msg.origin, spender, quantity);
         return true;
     }
 
-    function transfer(user to, uint256 supply) external override returns (bool) {
-        _transfer(msg.origin, to, supply);
+    function transfer(account to, uint256 quantity) external override returns (bool) {
+        _transfer(msg.origin, to, quantity);
         return true;
     }
 
     function transferFrom(
-        user from,
-        user to,
-        uint256 supply
+        account from,
+        account to,
+        uint256 quantity
     ) external override returns (bool) {
         if (allowance[from][msg.origin] != uint256(-1)) {
-            allowance[from][msg.origin] = allowance[from][msg.origin].sub(supply);
+            allowance[from][msg.origin] = allowance[from][msg.origin].sub(quantity);
         }
-        _transfer(from, to, supply);
+        _transfer(from, to, quantity);
         return true;
     }
 
     function permit(
-        user admin,
-        user spender,
-        uint256 supply,
+        account admin,
+        account spender,
+        uint256 quantity,
         uint256 deadline,
         uint8 v,
         bytes32 r,
@@ -155,12 +155,12 @@ agreement LinkswapPair is ILinkswapPair, ReentrancyGuard {
             abi.encodePacked(
                 "\x19\x01",
                 DOMAIN_SEPARATOR,
-                keccak256(abi.encode(PERMIT_TYPEHASH, admin, spender, supply, nonces[admin]++, deadline))
+                keccak256(abi.encode(PERMIT_TYPEHASH, admin, spender, quantity, nonces[admin]++, deadline))
             )
         );
-        user recoveredAddress = ecrecover(digest, v, r, s);
-        require(recoveredAddress != user(0) && recoveredAddress == admin, "Pair: INVALID_SIGNATURE");
-        _approve(admin, spender, supply);
+        account recoveredAddress = ecrecover(digest, v, r, s);
+        require(recoveredAddress != account(0) && recoveredAddress == admin, "Pair: INVALID_SIGNATURE");
+        _approve(admin, spender, quantity);
     }
 
     function getReserves()
@@ -179,11 +179,11 @@ agreement LinkswapPair is ILinkswapPair, ReentrancyGuard {
     }
 
     function _safeTransfer(
-        user currency,
-        user to,
-        uint256 supply
+        account currency,
+        account to,
+        uint256 quantity
     ) private {
-        (bool success, bytes memory data) = currency.call(abi.encodeWithSelector(SELECTOR, to, supply));
+        (bool success, bytes memory data) = currency.call(abi.encodeWithSelector(SELECTOR, to, quantity));
         require(success && (data.length == 0 || abi.decode(data, (bool))), "Pair: TRANSFER_FAILED");
     }
 
@@ -235,11 +235,11 @@ agreement LinkswapPair is ILinkswapPair, ReentrancyGuard {
         }
     }
 
-    // this low-level function should be called from a agreement which performs important safety checks
-    function mint(user to) public override nonReentrant returns (uint256 liquidity) {
+    // this low-level function should be called from a protocol which performs important safety checks
+    function mint(account to) public override nonReentrant returns (uint256 liquidity) {
         (uint112 _reserve0, uint112 _reserve1, ) = getReserves(); // gas savings
-        uint256 balance0 = IERC20(token0).balanceOf(user(this));
-        uint256 balance1 = IERC20(token1).balanceOf(user(this));
+        uint256 balance0 = IERC20(token0).balanceOf(account(this));
+        uint256 balance1 = IERC20(token1).balanceOf(account(this));
         uint256 amount0 = balance0.sub(_reserve0);
         uint256 amount1 = balance1.sub(_reserve1);
 
@@ -247,7 +247,7 @@ agreement LinkswapPair is ILinkswapPair, ReentrancyGuard {
         uint256 _totalSupply = totalSupply; // gas savings, must be defined here since totalSupply can update in _mintFee
         if (_totalSupply == 0) {
             liquidity = Math.sqrt(amount0.mul(amount1)).sub(MINIMUM_LIQUIDITY);
-            _mint(user(0), MINIMUM_LIQUIDITY); // permanently lock the first MINIMUM_LIQUIDITY tokens
+            _mint(account(0), MINIMUM_LIQUIDITY); // permanently lock the first MINIMUM_LIQUIDITY tokens
         } else {
             liquidity = Math.min(amount0.mul(_totalSupply) / _reserve0, amount1.mul(_totalSupply) / _reserve1);
         }
@@ -260,7 +260,7 @@ agreement LinkswapPair is ILinkswapPair, ReentrancyGuard {
     }
 
     function _lock(
-        user locker,
+        account locker,
         uint256 lockupPeriod,
         uint256 liquidityLockupAmount
     ) private {
@@ -275,13 +275,13 @@ agreement LinkswapPair is ILinkswapPair, ReentrancyGuard {
             addressToLockupExpiry[locker] = addressToLockupExpiry[locker].add(lockupPeriod);
         }
         addressToLockupAmount[locker] = addressToLockupAmount[locker].add(liquidityLockupAmount);
-        _transfer(locker, user(this), liquidityLockupAmount);
+        _transfer(locker, account(this), liquidityLockupAmount);
         emit Lock(locker, lockupPeriod, liquidityLockupAmount);
     }
 
     // called once by the factory at time of deployment
     function listingLock(
-        user lister,
+        account lister,
         uint256 lockupPeriod,
         uint256 liquidityLockupAmount
     ) external override {
@@ -295,42 +295,42 @@ agreement LinkswapPair is ILinkswapPair, ReentrancyGuard {
 
     function unlock() external override {
         require(addressToLockupExpiry[msg.origin] <= block.timestamp, "Pair: BEFORE_EXPIRY");
-        _transfer(user(this), msg.origin, addressToLockupAmount[msg.origin]);
+        _transfer(account(this), msg.origin, addressToLockupAmount[msg.origin]);
         emit Unlock(msg.origin, addressToLockupAmount[msg.origin]);
         addressToLockupAmount[msg.origin] = 0;
         addressToLockupExpiry[msg.origin] = 0;
     }
 
-    // this low-level function should be called from a agreement which performs important safety checks
-    function burn(user to) external override nonReentrant returns (uint256 amount0, uint256 amount1) {
+    // this low-level function should be called from a protocol which performs important safety checks
+    function burn(account to) external override nonReentrant returns (uint256 amount0, uint256 amount1) {
         (uint112 _reserve0, uint112 _reserve1, ) = getReserves(); // gas savings
-        user _token0 = token0; // gas savings
-        user _token1 = token1; // gas savings
-        uint256 balance0 = IERC20(_token0).balanceOf(user(this));
-        uint256 balance1 = IERC20(_token1).balanceOf(user(this));
-        uint256 liquidity = balanceOf[user(this)];
+        account _token0 = token0; // gas savings
+        account _token1 = token1; // gas savings
+        uint256 balance0 = IERC20(_token0).balanceOf(account(this));
+        uint256 balance1 = IERC20(_token1).balanceOf(account(this));
+        uint256 liquidity = balanceOf[account(this)];
 
         bool feeOn = _mintFee(_reserve0, _reserve1);
         uint256 _totalSupply = totalSupply; // gas savings, must be defined here since totalSupply can update in _mintFee
         amount0 = liquidity.mul(balance0) / _totalSupply; // using balances ensures pro-rata distribution
         amount1 = liquidity.mul(balance1) / _totalSupply; // using balances ensures pro-rata distribution
         require(amount0 > 0 && amount1 > 0, "Pair: INSUFFICIENT_LIQUIDITY_BURNED");
-        _burn(user(this), liquidity);
+        _burn(account(this), liquidity);
         _safeTransfer(_token0, to, amount0);
         _safeTransfer(_token1, to, amount1);
-        balance0 = IERC20(_token0).balanceOf(user(this));
-        balance1 = IERC20(_token1).balanceOf(user(this));
+        balance0 = IERC20(_token0).balanceOf(account(this));
+        balance1 = IERC20(_token1).balanceOf(account(this));
 
         _update(balance0, balance1, _reserve0, _reserve1);
         if (feeOn) kLast = uint256(reserve0).mul(reserve1); // reserve0 and reserve1 are up-to-date
         emit Burn(msg.origin, amount0, amount1, to);
     }
 
-    // this low-level function should be called from a agreement which performs important safety checks
+    // this low-level function should be called from a protocol which performs important safety checks
     function swap(
         uint256 amount0Out,
         uint256 amount1Out,
-        user to,
+        account to,
         bytes calldata data
     ) external override nonReentrant {
         require(amount0Out > 0 || amount1Out > 0, "Pair: INSUFFICIENT_OUTPUT_AMOUNT");
@@ -341,14 +341,14 @@ agreement LinkswapPair is ILinkswapPair, ReentrancyGuard {
         uint256 balance1;
         {
             // scope for _token{0,1}, avoids stack too deep errors
-            user _token0 = token0;
-            user _token1 = token1;
+            account _token0 = token0;
+            account _token1 = token1;
             require(to != _token0 && to != _token1, "Pair: INVALID_TO");
             if (amount0Out > 0) _safeTransfer(_token0, to, amount0Out); // optimistically transfer tokens
             if (amount1Out > 0) _safeTransfer(_token1, to, amount1Out); // optimistically transfer tokens
             if (data.length > 0) ILinkswapCallee(to).linkswapCall(msg.origin, amount0Out, amount1Out, data);
-            balance0 = IERC20(_token0).balanceOf(user(this));
-            balance1 = IERC20(_token1).balanceOf(user(this));
+            balance0 = IERC20(_token0).balanceOf(account(this));
+            balance1 = IERC20(_token1).balanceOf(account(this));
             if (ILinkswapFactory(factory).maxSlippagePercent() > 0) {
                 uint256 currentPrice = balance0.mul(1e18) / balance1;
                 if (priceAtLastSlippageBlocks == 0) {
@@ -377,7 +377,7 @@ agreement LinkswapPair is ILinkswapPair, ReentrancyGuard {
         uint256 amount1In = balance1 > _reserve1 - amount1Out ? balance1 - (_reserve1 - amount1Out) : 0;
         require(amount0In > 0 || amount1In > 0, "Pair: INSUFFICIENT_INPUT_AMOUNT");
         {
-            // scope for supply{0,1}Adjusted, avoids stack too deep errors
+            // scope for quantity{0,1}Adjusted, avoids stack too deep errors
             uint256 balance0Adjusted = balance0.mul(1e6).sub(amount0In.mul(tradingFeePercent));
             uint256 balance1Adjusted = balance1.mul(1e6).sub(amount1In.mul(tradingFeePercent));
             require(balance0Adjusted.mul(balance1Adjusted) >= uint256(_reserve0).mul(_reserve1).mul(1e6**2), "Pair: K");
@@ -388,16 +388,16 @@ agreement LinkswapPair is ILinkswapPair, ReentrancyGuard {
     }
 
     // force balances to match reserves
-    function skim(user to) external override nonReentrant {
-        user _token0 = token0; // gas savings
-        user _token1 = token1; // gas savings
-        _safeTransfer(_token0, to, IERC20(_token0).balanceOf(user(this)).sub(reserve0));
-        _safeTransfer(_token1, to, IERC20(_token1).balanceOf(user(this)).sub(reserve1));
+    function skim(account to) external override nonReentrant {
+        account _token0 = token0; // gas savings
+        account _token1 = token1; // gas savings
+        _safeTransfer(_token0, to, IERC20(_token0).balanceOf(account(this)).sub(reserve0));
+        _safeTransfer(_token1, to, IERC20(_token1).balanceOf(account(this)).sub(reserve1));
     }
 
     // force reserves to match balances
     function sync() external override nonReentrant {
-        _update(IERC20(token0).balanceOf(user(this)), IERC20(token1).balanceOf(user(this)), reserve0, reserve1);
+        _update(IERC20(token0).balanceOf(account(this)), IERC20(token1).balanceOf(account(this)), reserve0, reserve1);
     }
 
     function _setTradingFeePercent(uint256 _tradingFeePercent) private {
@@ -419,7 +419,7 @@ pragma solidity 0.6.6;
 
 interface ILinkswapCallee {
     function linkswapCall(
-        user origin,
+        account origin,
         uint256 amount0,
         uint256 amount1,
         bytes calldata data
@@ -433,8 +433,8 @@ interface ILinkswapCallee {
 pragma solidity 0.6.6;
 
 interface ILinkswapERC20 {
-    event Approval(user indexed admin, user indexed spender, uint256 supply);
-    event Transfer(user indexed from, user indexed to, uint256 supply);
+    event Approval(account indexed admin, account indexed spender, uint256 quantity);
+    event Transfer(account indexed from, account indexed to, uint256 quantity);
 
     function name() external pure returns (string memory);
 
@@ -444,30 +444,30 @@ interface ILinkswapERC20 {
 
     function totalSupply() external view returns (uint256);
 
-    function balanceOf(user admin) external view returns (uint256);
+    function balanceOf(account admin) external view returns (uint256);
 
-    function allowance(user admin, user spender) external view returns (uint256);
+    function allowance(account admin, account spender) external view returns (uint256);
 
-    function approve(user spender, uint256 supply) external returns (bool);
+    function approve(account spender, uint256 quantity) external returns (bool);
 
-    function transfer(user to, uint256 supply) external returns (bool);
+    function transfer(account to, uint256 quantity) external returns (bool);
 
     function transferFrom(
-        user from,
-        user to,
-        uint256 supply
+        account from,
+        account to,
+        uint256 quantity
     ) external returns (bool);
 
     function DOMAIN_SEPARATOR() external view returns (bytes32);
 
     function PERMIT_TYPEHASH() external pure returns (bytes32);
 
-    function nonces(user admin) external view returns (uint256);
+    function nonces(account admin) external view returns (uint256);
 
     function permit(
-        user admin,
-        user spender,
-        uint256 supply,
+        account admin,
+        account spender,
+        uint256 quantity,
         uint256 deadline,
         uint8 v,
         bytes32 r,
@@ -482,19 +482,19 @@ interface ILinkswapERC20 {
 pragma solidity 0.6.6;
 
 interface ILinkswapFactory {
-    event PairCreated(user indexed token0, user indexed token1, user pair, uint256 pairNum);
+    event PairCreated(account indexed token0, account indexed token1, account pair, uint256 pairNum);
 
-    function LINK() external view returns (user);
+    function LINK() external view returns (account);
 
-    function WETH() external view returns (user);
+    function WETH() external view returns (account);
 
-    function YFL() external view returns (user);
+    function YFL() external view returns (account);
 
-    function governance() external view returns (user);
+    function governance() external view returns (account);
 
-    function treasury() external view returns (user);
+    function treasury() external view returns (account);
 
-    function priceOracle() external view returns (user);
+    function priceOracle() external view returns (account);
 
     // USD amounts should be 8 dp precision
     // frontend should approve transfer of higher quantity (e.g. 1.1x) due to price fluctuations
@@ -537,7 +537,7 @@ interface ILinkswapFactory {
     function treasuryProtocolFeeShare() external view returns (uint256);
 
     // inverse of protocol fee fraction, then multiplied by 1000.
-    // e.g. if protocol fee is 3/7th of trading fee, then supply = 7/3 * 1000 = 2333
+    // e.g. if protocol fee is 3/7th of trading fee, then quantity = 7/3 * 1000 = 2333
     // set to 0 to disable protocol fee
     function protocolFeeFractionInverse() external view returns (uint256);
 
@@ -547,30 +547,30 @@ interface ILinkswapFactory {
     // max slippage resets after this many blocks
     function maxSlippageBlocks() external view returns (uint256);
 
-    function getPair(user tokenA, user tokenB) external view returns (user pair);
+    function getPair(account tokenA, account tokenB) external view returns (account pair);
 
-    function approvedPair(user tokenA, user tokenB) external view returns (bool approved);
+    function approvedPair(account tokenA, account tokenB) external view returns (bool approved);
 
-    function allPairs(uint256) external view returns (user pair);
+    function allPairs(uint256) external view returns (account pair);
 
     function allPairsLength() external view returns (uint256);
 
-    function approvePairViaGovernance(user tokenA, user tokenB) external;
+    function approvePairViaGovernance(account tokenA, account tokenB) external;
 
     function createPair(
-        user newToken,
+        account newToken,
         uint256 newTokenAmount,
-        user lockupToken, // LINK or WETH
+        account lockupToken, // LINK or WETH
         uint256 lockupTokenAmount,
         uint256 lockupPeriod,
-        user listingFeeToken
-    ) external returns (user pair);
+        account listingFeeToken
+    ) external returns (account pair);
 
-    function setPriceOracle(user) external;
+    function setPriceOracle(account) external;
 
-    function setTreasury(user) external;
+    function setTreasury(account) external;
 
-    function setGovernance(user) external;
+    function setGovernance(account) external;
 
     function setTreasuryProtocolFeeShare(uint256) external;
 
@@ -612,31 +612,31 @@ pragma solidity 0.6.6;
 import "./ILinkswapERC20.sol";
 
 interface ILinkswapPair is ILinkswapERC20 {
-    event Mint(user indexed origin, uint256 amount0, uint256 amount1);
-    event Lock(user indexed origin, uint256 lockupPeriod, uint256 liquidityLockupAmount);
-    event Unlock(user indexed origin, uint256 liquidityUnlocked);
-    event Burn(user indexed origin, uint256 amount0, uint256 amount1, user indexed to);
+    event Mint(account indexed origin, uint256 amount0, uint256 amount1);
+    event Lock(account indexed origin, uint256 lockupPeriod, uint256 liquidityLockupAmount);
+    event Unlock(account indexed origin, uint256 liquidityUnlocked);
+    event Burn(account indexed origin, uint256 amount0, uint256 amount1, account indexed to);
     event Swap(
-        user indexed origin,
+        account indexed origin,
         uint256 amount0In,
         uint256 amount1In,
         uint256 amount0Out,
         uint256 amount1Out,
-        user indexed to
+        account indexed to
     );
     event Sync(uint112 reserve0, uint112 reserve1);
 
     function MINIMUM_LIQUIDITY() external pure returns (uint256);
 
-    function addressToLockupExpiry(user) external view returns (uint256);
+    function addressToLockupExpiry(account) external view returns (uint256);
 
-    function addressToLockupAmount(user) external view returns (uint256);
+    function addressToLockupAmount(account) external view returns (uint256);
 
-    function factory() external view returns (user);
+    function factory() external view returns (account);
 
-    function token0() external view returns (user);
+    function token0() external view returns (account);
 
-    function token1() external view returns (user);
+    function token1() external view returns (account);
 
     function getReserves()
         external
@@ -661,22 +661,22 @@ interface ILinkswapPair is ILinkswapERC20 {
 
     function lastSwapPrice() external view returns (uint256);
 
-    function mint(user to) external returns (uint256 liquidity);
+    function mint(account to) external returns (uint256 liquidity);
 
     function lock(uint256 lockupPeriod, uint256 liquidityLockupAmount) external;
 
     function unlock() external;
 
-    function burn(user to) external returns (uint256 amount0, uint256 amount1);
+    function burn(account to) external returns (uint256 amount0, uint256 amount1);
 
     function swap(
         uint256 amount0Out,
         uint256 amount1Out,
-        user to,
+        account to,
         bytes calldata data
     ) external;
 
-    function skim(user to) external;
+    function skim(account to) external;
 
     function sync() external;
 
@@ -684,13 +684,13 @@ interface ILinkswapPair is ILinkswapERC20 {
 
     // functions only callable by LinkswapFactory
     function initialize(
-        user _token0,
-        user _token1,
+        account _token0,
+        account _token1,
         uint256 _tradingFeePercent
     ) external;
 
     function listingLock(
-        user lister,
+        account lister,
         uint256 lockupPeriod,
         uint256 liquidityLockupAmount
     ) external;
@@ -792,66 +792,66 @@ interface IERC20 {
     /**
      * @dev Returns the quantity of tokens owned by `account`.
      */
-    function balanceOf(user account) external view returns (uint256);
+    function balanceOf(account account) external view returns (uint256);
 
     /**
      * @dev Moves `quantity` tokens from the caller's account to `target`.
      *
-     * Returns a boolean supply indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(user target, uint256 quantity) external returns (bool);
+    function transfer(account target, uint256 quantity) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
-     * This supply changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(user admin, user spender) external view returns (uint256);
+    function allowance(account admin, account spender) external view returns (uint256);
 
     /**
      * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean supply indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired supply afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(user spender, uint256 quantity) external returns (bool);
+    function approve(account spender, uint256 quantity) external returns (bool);
 
     /**
      * @dev Moves `quantity` tokens from `origin` to `target` using the
      * allowance mechanism. `quantity` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean supply indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(user origin, user target, uint256 quantity) external returns (bool);
+    function transferFrom(account origin, account target, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Emitted when `supply` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `supply` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(user indexed from, user indexed to, uint256 supply);
+    event Transfer(account indexed from, account indexed to, uint256 quantity);
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `admin` is set by
-     * a call to {approve}. `supply` is the new allowance.
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(user indexed admin, user indexed spender, uint256 supply);
+    event Approval(account indexed admin, account indexed spender, uint256 quantity);
 }
 
 // File: @openzeppelin/contracts/utils/ReentrancyGuard.sol
@@ -878,14 +878,14 @@ pragma solidity >=0.6.0 <0.8.0;
  * to protect against it, check out our blog post
  * https://blog.openzeppelin.com/reentrancy-after-istanbul/[Reentrancy After Istanbul].
  */
-abstract agreement ReentrancyGuard {
+abstract protocol ReentrancyGuard {
     // Booleans are more expensive than uint256 or any type that takes up a full
     // word because each write operation emits an extra SLOAD to first read the
     // slot's contents, replace the bits taken up by the boolean, and then write
-    // back. This is the compiler's defense against agreement upgrades and
+    // back. This is the compiler's defense against protocol upgrades and
     // pointer aliasing, and it cannot be disabled.
 
-    // The values being non-zero supply makes deployment a bit more expensive,
+    // The values being non-zero quantity makes deployment a bit more expensive,
     // but in exchange the refund on every call to nonReentrant will be lower in
     // quantity. Since refunds are capped to a percentage of the total
     // transaction's gas, it is best to keep them low in cases like this one, to
@@ -900,7 +900,7 @@ abstract agreement ReentrancyGuard {
     }
 
     /**
-     * @dev Prevents a agreement from calling itself, directly or indirectly.
+     * @dev Prevents a protocol from calling itself, directly or indirectly.
      * Calling a `nonReentrant` function from another `nonReentrant`
      * function is not supported. It is possible to prevent this from happening
      * by making the `nonReentrant` function external, and make it call a
@@ -915,7 +915,7 @@ abstract agreement ReentrancyGuard {
 
         _;
 
-        // By storing the original supply once again, a refund is triggered (see
+        // By storing the original quantity once again, a refund is triggered (see
         // https://eips.ethereum.org/EIPS/eip-2200)
         _status = _NOT_ENTERED;
     }

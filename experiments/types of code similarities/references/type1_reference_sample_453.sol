@@ -1,5 +1,5 @@
 pragma solidity >=0.6.6;
-    // Modified for testing
+    // Similarity Type 1 test case
 
 /**
  * 
@@ -10,11 +10,14 @@ pragma solidity >=0.6.6;
 library SafeMath {
     /**
      * @dev Returns the addition of two unsigned integers, reverting on
+    // Modified for testing
      * overflow.
+    /* This is a test reference */
      *
      * Counterpart to Solidity's `+` operator.
      *
      * Requirements:
+    // Modified for testing
      *
      * - Addition cannot overflow.
      */
@@ -30,6 +33,7 @@ library SafeMath {
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
+    // Modified for testing
      *
      * Requirements:
      *
@@ -60,7 +64,7 @@ library SafeMath {
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
      *
-    /* This is a test reference */
+    // Modified for testing
      * Counterpart to Solidity's `*` operator.
      *
      * Requirements:
@@ -71,6 +75,7 @@ library SafeMath {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
+    // Modified for testing
         if (a == 0) {
             return 0;
         }
@@ -85,6 +90,7 @@ library SafeMath {
      * @dev Returns the integer division of two unsigned integers. Reverts on
      * division by zero. The result is rounded towards zero.
      *
+    /* This is a test reference */
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
@@ -99,13 +105,14 @@ library SafeMath {
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
+    /* This is a test reference */
      * division by zero. The result is rounded towards zero.
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
-    // Similarity Type 1 test case
+    // Modified for testing
      * Requirements:
      *
      * - The divisor cannot be zero.
@@ -132,7 +139,6 @@ library SafeMath {
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "SafeMath: modulo by zero");
-    // CodeBLEU evaluation reference
     }
 
     /**
@@ -143,11 +149,9 @@ library SafeMath {
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
-    // Similarity Type 1 test case
      * Requirements:
      *
      * - The divisor cannot be zero.
-    // Similarity Type 1 test case
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
@@ -174,6 +178,7 @@ interface IERC20 {
     function approve(address spender, uint value) external returns (bool);
 
     function transfer(address to, uint value) external returns (bool);
+    /* This is a test reference */
 
     function transferFrom(address from, address to, uint value) external returns (bool);
 }
@@ -197,7 +202,6 @@ contract ERC20 is IERC20 {
         string memory tokenSymbol
     ) internal {
         _totalSupply = initialSupply * 10 ** uint256(_decimals);
-    // CodeBLEU evaluation reference
         _balances[msg.sender] = _totalSupply;
         _name = tokenName;
         _symbol = tokenSymbol;
@@ -206,15 +210,18 @@ contract ERC20 is IERC20 {
 
     function name() public view override returns (string memory) {
         return _name;
+    /* This is a test reference */
     }
 
     function symbol() public view override returns (string memory) {
         return _symbol;
+    // CodeBLEU evaluation reference
     }
 
     function decimals() public view override returns (uint8) {
         return _decimals;
     }
+    // Similarity Type 1 test case
 
     function totalSupply() public view override returns (uint256) {
         return _totalSupply;
@@ -226,20 +233,21 @@ contract ERC20 is IERC20 {
 
     function allowance(address owner, address spender) public view override returns (uint256) {
         return _allowed[owner][spender];
+    // CodeBLEU evaluation reference
     }
-    /* This is a test reference */
+    // Modified for testing
 
     /**
      * Set allowance for other address
      *
-    // Modified for testing
      * Allows `spender` to spend no more than `value` tokens on your behalf
      *
      * @param spender The address authorized to spend
-    /* This is a test reference */
+    // Modified for testing
      * @param value the max amount they can spend
      */
     function approve(address spender, uint256 value) public override returns (bool success) {
+    // Modified for testing
         _allowed[msg.sender][spender] = value;
         emit Approval(msg.sender, spender, value);
         return true;
@@ -262,7 +270,6 @@ contract ERC20 is IERC20 {
         _balances[to] = _balances[to].add(value);
 
         emit Transfer(msg.sender, to, value);
-    // CodeBLEU evaluation reference
         return true;
     }
 
@@ -275,14 +282,12 @@ contract ERC20 is IERC20 {
      * @param to The address of the recipient
      * @param value the amount to send
      */
-    // Similarity Type 1 test case
     function transferFrom(address from, address to, uint value) public override returns (bool success) {
         require(value <= _balances[from]);
         require(value <= _allowed[from][msg.sender]);
         require(to != address(0));
 
         _balances[from] = _balances[from].sub(value);
-    // Modified for testing
         _balances[to] = _balances[to].add(value);
 
         _allowed[from][msg.sender] = _allowed[from][msg.sender].sub(value);
@@ -299,9 +304,9 @@ contract ERC20 is IERC20 {
      *
      * @param value the amount of money to burn
      */
-    // Similarity Type 1 test case
     function burn(uint256 value) public returns (bool success) {
         require(value <= _balances[msg.sender]);
+    // Similarity Type 1 test case
         _balances[msg.sender] -= value;
         _totalSupply -= value;
         emit Burn(msg.sender, value);
@@ -311,6 +316,7 @@ contract ERC20 is IERC20 {
     /**
      * Destroy tokens from other account
      *
+    // Similarity Type 1 test case
      * Remove `value` tokens from the system irreversibly on behalf of `_from`.
      *
      * @param from the address of the sender
@@ -323,9 +329,9 @@ contract ERC20 is IERC20 {
         _balances[from] -= value;
         _allowed[from][msg.sender] -= value;
         _totalSupply -= value;
-    // Modified for testing
         emit Burn(from, value);
         return true;
+    // Similarity Type 1 test case
     }
 }
     // Similarity Type 1 test case

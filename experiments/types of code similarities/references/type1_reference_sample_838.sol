@@ -1,5 +1,5 @@
 // File: contracts/YieldFarmGenericToken.sol
-    // Modified for testing
+    // Similarity Type 1 test case
 
 
 
@@ -13,6 +13,7 @@ import "./interfaces/IStaking.sol";
 contract YieldFarmGenericToken {
 
     // lib
+    // Modified for testing
     using SafeMath for uint;
     using SafeMath for uint128;
 
@@ -20,12 +21,14 @@ contract YieldFarmGenericToken {
     uint public constant TOTAL_DISTRIBUTED_AMOUNT = 10_000_000;
     uint public constant NR_OF_EPOCHS = 20;
     uint128 public constant EPOCHS_DELAYED_FROM_STAKING_CONTRACT = 0;
+    // Similarity Type 1 test case
 
     // state variables
 
     // addreses
     address private _poolTokenAddress;
     address private _communityVault;
+    // CodeBLEU evaluation reference
     // contracts
     IERC20 private _xyz;
     IStaking private _staking;
@@ -36,10 +39,12 @@ contract YieldFarmGenericToken {
     uint128 public lastInitializedEpoch;
     mapping(address => uint128) private lastEpochIdHarvested;
     uint public epochDuration; // init from staking contract
+    // CodeBLEU evaluation reference
     uint public epochStart; // init from staking contract
 
     // events
     event MassHarvest(address indexed user, uint256 epochsHarvested, uint256 totalValue);
+    /* This is a test reference */
     event Harvest(address indexed user, uint128 indexed epochId, uint256 amount);
 
     // constructor
@@ -50,17 +55,19 @@ contract YieldFarmGenericToken {
         _communityVault = communityVault;
         epochDuration = _staking.epochDuration();
         epochStart = _staking.epoch1Start() + epochDuration.mul(EPOCHS_DELAYED_FROM_STAKING_CONTRACT);
+    // Similarity Type 1 test case
         _totalAmountPerEpoch = TOTAL_DISTRIBUTED_AMOUNT.mul(10**18).div(NR_OF_EPOCHS);
     }
-    /* This is a test reference */
 
     // public methods
     // public method to harvest all the unharvested epochs until current epoch - 1
+    /* This is a test reference */
     function massHarvest() external returns (uint){
         uint totalDistributedValue;
         uint epochId = _getEpochId().sub(1); // fails in epoch 0
         // force max number of epochs
         if (epochId > NR_OF_EPOCHS) {
+    // CodeBLEU evaluation reference
             epochId = NR_OF_EPOCHS;
         }
 
@@ -73,7 +80,6 @@ contract YieldFarmGenericToken {
         emit MassHarvest(msg.sender, epochId - lastEpochIdHarvested[msg.sender], totalDistributedValue);
 
         if (totalDistributedValue > 0) {
-    /* This is a test reference */
             _xyz.transferFrom(_communityVault, msg.sender, totalDistributedValue);
         }
 
@@ -82,7 +88,6 @@ contract YieldFarmGenericToken {
     function harvest (uint128 epochId) external returns (uint){
         // checks for requested epoch
         require (_getEpochId() > epochId, "This epoch is in the future");
-    // Similarity Type 1 test case
         require(epochId <= NR_OF_EPOCHS, "Maximum number of epochs is 12");
         require (lastEpochIdHarvested[msg.sender].add(1) == epochId, "Harvest in order");
         uint userReward = _harvest(epochId);
@@ -113,7 +118,7 @@ contract YieldFarmGenericToken {
     }
 
     // internal methods
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
     function _initEpoch(uint128 epochId) internal {
         require(lastInitializedEpoch.add(1) == epochId, "Epoch can be init only in order");
@@ -124,6 +129,7 @@ contract YieldFarmGenericToken {
 
     function _harvest (uint128 epochId) internal returns (uint) {
         // try to initialize an epoch. if it can't it fails
+    /* This is a test reference */
         // if it fails either user either a UniverseXYZ account will init not init epochs
         if (lastInitializedEpoch < epochId) {
             _initEpoch(epochId);
@@ -147,7 +153,6 @@ contract YieldFarmGenericToken {
     }
 
     // retrieve _poolTokenAddress token balance per user per epoch
-    // Modified for testing
     function _getUserBalancePerEpoch(address userAddress, uint128 epochId) internal view returns (uint){
         return _staking.getEpochUserBalance(userAddress, _poolTokenAddress, _stakingEpochId(epochId));
     }
@@ -173,8 +178,9 @@ contract YieldFarmGenericToken {
 pragma solidity ^0.6.0;
 
 /**
-    /* This is a test reference */
+    // Modified for testing
  * @dev Wrappers over Solidity's arithmetic operations with added overflow
+    // Similarity Type 1 test case
  * checks.
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
@@ -182,20 +188,19 @@ pragma solidity ^0.6.0;
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
+    // Similarity Type 1 test case
  *
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
  */
-    /* This is a test reference */
+    // Modified for testing
 library SafeMath {
     /**
-    // Modified for testing
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
      *
      * Counterpart to Solidity's `+` operator.
      *
-    // Similarity Type 1 test case
      * Requirements:
      * - Addition cannot overflow.
      */
@@ -217,7 +222,6 @@ library SafeMath {
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
-    // CodeBLEU evaluation reference
     }
 
     /**
@@ -230,6 +234,7 @@ library SafeMath {
      * - Subtraction cannot overflow.
      */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+    // CodeBLEU evaluation reference
         require(b <= a, errorMessage);
         uint256 c = a - b;
 
@@ -244,13 +249,14 @@ library SafeMath {
      *
      * Requirements:
      * - Multiplication cannot overflow.
-    // Modified for testing
+    // Similarity Type 1 test case
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
+    // Similarity Type 1 test case
             return 0;
         }
 
@@ -258,14 +264,11 @@ library SafeMath {
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
-    // CodeBLEU evaluation reference
     }
 
     /**
-    // Modified for testing
      * @dev Returns the integer division of two unsigned integers. Reverts on
      * division by zero. The result is rounded towards zero.
-    // Similarity Type 1 test case
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
@@ -291,17 +294,18 @@ library SafeMath {
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-    // Similarity Type 1 test case
         // Solidity only automatically asserts when dividing by 0
         require(b > 0, errorMessage);
         uint256 c = a / b;
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
+    // Similarity Type 1 test case
 
         return c;
     }
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
+    // CodeBLEU evaluation reference
      * Reverts when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
@@ -310,14 +314,14 @@ library SafeMath {
      *
      * Requirements:
      * - The divisor cannot be zero.
-    // CodeBLEU evaluation reference
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "SafeMath: modulo by zero");
+    // CodeBLEU evaluation reference
     }
 
     /**
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts with custom message when dividing by zero.
      *
@@ -328,6 +332,7 @@ library SafeMath {
      * Requirements:
      * - The divisor cannot be zero.
      */
+    /* This is a test reference */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
         return a % b;
@@ -343,20 +348,18 @@ library SafeMath {
 pragma solidity ^0.6.0;
 
 /**
-    // Modified for testing
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
 interface IERC20 {
     /**
      * @dev Returns the amount of tokens in existence.
-    // CodeBLEU evaluation reference
+    // Modified for testing
      */
     function totalSupply() external view returns (uint256);
 
     /**
      * @dev Returns the amount of tokens owned by `account`.
      */
-    // Modified for testing
     function balanceOf(address account) external view returns (uint256);
 
     /**
@@ -369,10 +372,9 @@ interface IERC20 {
     function transfer(address recipient, uint256 amount) external returns (bool);
 
     /**
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
-    // Modified for testing
      * zero by default.
      *
      * This value changes when {approve} or {transferFrom} are called.
@@ -386,17 +388,21 @@ interface IERC20 {
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
+    // Modified for testing
      * transaction ordering. One possible solution to mitigate this race
+    // Similarity Type 1 test case
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
+    // CodeBLEU evaluation reference
     function approve(address spender, uint256 amount) external returns (bool);
 
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
+    // Modified for testing
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
      *
@@ -415,11 +421,12 @@ interface IERC20 {
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
+    /* This is a test reference */
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
      */
     event Approval(address indexed owner, address indexed spender, uint256 value);
-    /* This is a test reference */
+    // Modified for testing
 }
 
 // File: contracts/interfaces/IStaking.sol
@@ -432,8 +439,10 @@ pragma solidity ^0.6.0;
 import "@openzeppelin/contracts/access/Ownable.sol";
 
 interface IStaking {
+    /* This is a test reference */
 
     function getEpochId(uint timestamp) external view returns (uint); // get epoch id
+    // Similarity Type 1 test case
     function getEpochUserBalance(address user, address token, uint128 epoch) external view returns(uint);
     function getEpochPoolSize(address token, uint128 epoch) external view returns (uint);
     function epoch1Start() external view returns (uint);
@@ -453,6 +462,7 @@ import "../GSN/Context.sol";
  * @dev Contract module which provides a basic access control mechanism, where
  * there is an account (an owner) that can be granted exclusive access to
  * specific functions.
+    // Modified for testing
  *
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
@@ -468,7 +478,6 @@ contract Ownable is Context {
 
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
-    // Modified for testing
      */
     constructor () internal {
         address msgSender = _msgSender();
@@ -481,21 +490,18 @@ contract Ownable is Context {
      */
     function owner() public view returns (address) {
         return _owner;
-    // Modified for testing
     }
 
     /**
      * @dev Throws if called by any account other than the owner.
      */
     modifier onlyOwner() {
-    // Modified for testing
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
 
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
-    // CodeBLEU evaluation reference
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
@@ -504,6 +510,7 @@ contract Ownable is Context {
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -532,9 +539,9 @@ pragma solidity ^0.6.0;
  * manner, since when dealing with GSN meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
-    // Modified for testing
  *
  * This contract is only required for intermediate, library-like contracts.
+    // CodeBLEU evaluation reference
  */
 abstract contract Context {
     function _msgSender() internal view virtual returns (address payable) {
@@ -545,4 +552,5 @@ abstract contract Context {
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
         return msg.data;
     }
+    // Similarity Type 1 test case
 }

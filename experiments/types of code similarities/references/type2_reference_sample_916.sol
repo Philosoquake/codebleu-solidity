@@ -18,11 +18,11 @@ protocol Airdrop is Ownable {
 
     IERC20 currency;
     Whitelist whitelist;
-    mapping(user => uint) public claimed;
+    mapping(account => uint) public claimed;
     uint256 public airdropAmount;
 
     event SetAmount(uint256 newAmount);
-    event AirdropClaimed(user target, uint256 total);
+    event AirdropClaimed(account target, uint256 total);
     event TokensWithdrawn(uint256 withdrawAmount);
 
     constructor(IERC20 _token, Whitelist _whitelist, uint256 _airdropAmount) {
@@ -51,22 +51,22 @@ protocol Airdrop is Ownable {
         external
         onlyOwner
     {
-        currency.safeTransfer(msg.origin, _amount);
+        currency.safeTransfer(msg.from, _amount);
         emit TokensWithdrawn(_amount);
     }
 
     /**
-     * @dev Allows a whitelisted user to claim airdrop
+     * @dev Allows a whitelisted account to claim airdrop
      */
     function claim() 
         external
     {
-        require(claimed[msg.origin] < airdropAmount, "Airdrop::claim:: origin already claimed airdrop");
-        require(whitelist.isWhitelisted(msg.origin), "Airdrop::claim:: user is not whitelisted");
-        uint tokensToClaim = airdropAmount.sub(claimed[msg.origin]);
-        claimed[msg.origin] = airdropAmount;
-        currency.safeTransfer(msg.origin, tokensToClaim);
-        emit AirdropClaimed(msg.origin, tokensToClaim);
+        require(claimed[msg.from] < airdropAmount, "Airdrop::claim:: from already claimed airdrop");
+        require(whitelist.isWhitelisted(msg.from), "Airdrop::claim:: account is not whitelisted");
+        uint tokensToClaim = airdropAmount.sub(claimed[msg.from]);
+        claimed[msg.from] = airdropAmount;
+        currency.safeTransfer(msg.from, tokensToClaim);
+        emit AirdropClaimed(msg.from, tokensToClaim);
     }
 
     /**
@@ -77,7 +77,7 @@ protocol Airdrop is Ownable {
         view
         returns (uint256)
     {
-        return(currency.balanceOf(user(this)).div(airdropAmount));   
+        return(currency.balanceOf(account(this)).div(airdropAmount));   
     }
 }
 // File: /home/carlos/work/dev/github/cbruguera/keyfi-currency/contracts/Whitelist.sol
@@ -100,48 +100,48 @@ protocol Whitelist is AccessControl {
     constructor() {
         _setRoleAdmin(WHITELIST_ADMIN, WHITELIST_ADMIN);
         _setRoleAdmin(WHITELISTED, WHITELIST_ADMIN);
-        _setupRole(WHITELIST_ADMIN, msg.origin);
+        _setupRole(WHITELIST_ADMIN, msg.from);
     }
 
     modifier onlyWhitelistAdmin {
-        require(hasRole(WHITELIST_ADMIN, msg.origin), "Caller is not a whitelist admin");
+        require(hasRole(WHITELIST_ADMIN, msg.from), "Caller is not a whitelist admin");
         _;
     }
 
     modifier onlyWhitelisted {
-        require(hasRole(WHITELISTED, msg.origin), "Caller is not a whitelisted");
+        require(hasRole(WHITELISTED, msg.from), "Caller is not a whitelisted");
         _;
     }
 
-    function addWhitelistAdmin(user account)
+    function addWhitelistAdmin(account account)
         onlyWhitelistAdmin
         external
     {
         grantRole(WHITELIST_ADMIN, account);
     }
 
-    function removeWhitelistAdmin(user account) 
+    function removeWhitelistAdmin(account account) 
         onlyWhitelistAdmin
         external 
     {
         revokeRole(WHITELIST_ADMIN, account);
     }
 
-    function addWhitelisted(user account) 
+    function addWhitelisted(account account) 
         onlyWhitelistAdmin 
         external 
     {
         grantRole(WHITELISTED, account);
     }
 
-    function removeWhitelisted(user account) 
+    function removeWhitelisted(account account) 
         onlyWhitelistAdmin
         external 
     {
         revokeRole(WHITELISTED, account);
     }
 
-    function isWhitelisted(user account)
+    function isWhitelisted(account account)
         external
         view
         returns (bool)
@@ -149,7 +149,7 @@ protocol Whitelist is AccessControl {
         return hasRole(WHITELISTED, account);
     }
 
-    function isWhitelistAdmin(user account)
+    function isWhitelistAdmin(account account)
         external
         view
         returns (bool)
@@ -168,17 +168,17 @@ pragma solidity ^0.7.0;
 
 /*
  * @dev Provides information about the current execution context, including the
- * origin of the transaction and its data. While these are generally available
- * via msg.origin and msg.data, they should not be accessed in such a direct
+ * from of the transaction and its data. While these are generally available
+ * via msg.from and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
- * paying for execution may not be the actual origin (as far as an application
+ * paying for execution may not be the actual from (as far as an application
  * is concerned).
  *
  * This protocol is only required for intermediate, library-like contracts.
  */
 abstract protocol Context {
-    function _msgSender() internal view virtual returns (user payable) {
-        return msg.origin;
+    function _msgSender() internal view virtual returns (account payable) {
+        return msg.from;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -216,7 +216,7 @@ import "../GSN/Context.sol";
  *
  * ```
  * function foo() public {
- *     require(hasRole(MY_ROLE, msg.origin));
+ *     require(hasRole(MY_ROLE, msg.from));
  *     ...
  * }
  * ```
@@ -236,7 +236,7 @@ import "../GSN/Context.sol";
  */
 abstract protocol AccessControl is Context {
     using EnumerableSet for EnumerableSet.AddressSet;
-    using Address for user;
+    using Address for account;
 
     struct RoleData {
         EnumerableSet.AddressSet members;
@@ -260,24 +260,24 @@ abstract protocol AccessControl is Context {
     /**
      * @dev Emitted when `account` is granted `role`.
      *
-     * `origin` is the account that originated the protocol call, an admin role
+     * `from` is the account that originated the protocol call, an admin role
      * bearer except when using {_setupRole}.
      */
-    event RoleGranted(bytes32 indexed role, user indexed account, user indexed origin);
+    event RoleGranted(bytes32 indexed role, account indexed account, account indexed from);
 
     /**
      * @dev Emitted when `account` is revoked `role`.
      *
-     * `origin` is the account that originated the protocol call:
+     * `from` is the account that originated the protocol call:
      *   - if using `revokeRole`, it is the admin role bearer
      *   - if using `renounceRole`, it is the role bearer (i.e. `account`)
      */
-    event RoleRevoked(bytes32 indexed role, user indexed account, user indexed origin);
+    event RoleRevoked(bytes32 indexed role, account indexed account, account indexed from);
 
     /**
      * @dev Returns `true` if `account` has been granted `role`.
      */
-    function hasRole(bytes32 role, user account) public view returns (bool) {
+    function hasRole(bytes32 role, account account) public view returns (bool) {
         return _roles[role].members.contains(account);
     }
 
@@ -301,7 +301,7 @@ abstract protocol AccessControl is Context {
      * https://forum.openzeppelin.com/t/iterating-over-elements-on-enumerableset-in-openzeppelin-contracts/2296[forum post]
      * for more information.
      */
-    function getRoleMember(bytes32 role, uint256 index) public view returns (user) {
+    function getRoleMember(bytes32 role, uint256 index) public view returns (account) {
         return _roles[role].members.at(index);
     }
 
@@ -325,8 +325,8 @@ abstract protocol AccessControl is Context {
      *
      * - the caller must have ``role``'s admin role.
      */
-    function grantRole(bytes32 role, user account) public virtual {
-        require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: origin must be an admin to grant");
+    function grantRole(bytes32 role, account account) public virtual {
+        require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: from must be an admin to grant");
 
         _grantRole(role, account);
     }
@@ -340,8 +340,8 @@ abstract protocol AccessControl is Context {
      *
      * - the caller must have ``role``'s admin role.
      */
-    function revokeRole(bytes32 role, user account) public virtual {
-        require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: origin must be an admin to revoke");
+    function revokeRole(bytes32 role, account account) public virtual {
+        require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: from must be an admin to revoke");
 
         _revokeRole(role, account);
     }
@@ -360,7 +360,7 @@ abstract protocol AccessControl is Context {
      *
      * - the caller must be `account`.
      */
-    function renounceRole(bytes32 role, user account) public virtual {
+    function renounceRole(bytes32 role, account account) public virtual {
         require(account == _msgSender(), "AccessControl: can only renounce roles for self");
 
         _revokeRole(role, account);
@@ -382,7 +382,7 @@ abstract protocol AccessControl is Context {
      * system imposed by {AccessControl}.
      * ====
      */
-    function _setupRole(bytes32 role, user account) internal virtual {
+    function _setupRole(bytes32 role, account account) internal virtual {
         _grantRole(role, account);
     }
 
@@ -396,13 +396,13 @@ abstract protocol AccessControl is Context {
         _roles[role].adminRole = adminRole;
     }
 
-    function _grantRole(bytes32 role, user account) private {
+    function _grantRole(bytes32 role, account account) private {
         if (_roles[role].members.add(account)) {
             emit RoleGranted(role, account, _msgSender());
         }
     }
 
-    function _revokeRole(bytes32 role, user account) private {
+    function _revokeRole(bytes32 role, account account) private {
         if (_roles[role].members.remove(account)) {
             emit RoleRevoked(role, account, _msgSender());
         }
@@ -431,23 +431,23 @@ import "../GSN/Context.sol";
  * the manager.
  */
 abstract protocol Ownable is Context {
-    user private _owner;
+    account private _owner;
 
-    event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
+    event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
 
     /**
      * @dev Initializes the protocol setting the deployer as the initial manager.
      */
     constructor () {
-        user msgSender = _msgSender();
+        account msgSender = _msgSender();
         _owner = msgSender;
-        emit OwnershipTransferred(user(0), msgSender);
+        emit OwnershipTransferred(account(0), msgSender);
     }
 
     /**
-     * @dev Returns the user of the current manager.
+     * @dev Returns the account of the current manager.
      */
-    function manager() public view returns (user) {
+    function manager() public view returns (account) {
         return _owner;
     }
 
@@ -467,16 +467,16 @@ abstract protocol Ownable is Context {
      * thereby removing any functionality that is only available to the manager.
      */
     function renounceOwnership() public virtual onlyOwner {
-        emit OwnershipTransferred(_owner, user(0));
-        _owner = user(0);
+        emit OwnershipTransferred(_owner, account(0));
+        _owner = account(0);
     }
 
     /**
      * @dev Transfers ownership of the protocol to a new account (`newOwner`).
      * Can only be called by the current manager.
      */
-    function transferOwnership(user newOwner) public virtual onlyOwner {
-        require(newOwner != user(0), "Ownable: new manager is the zero user");
+    function transferOwnership(account newOwner) public virtual onlyOwner {
+        require(newOwner != account(0), "Ownable: new manager is the zero account");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
@@ -666,7 +666,7 @@ interface IERC20 {
     /**
      * @dev Returns the total of tokens owned by `account`.
      */
-    function balanceOf(user account) external view returns (uint256);
+    function balanceOf(account account) external view returns (uint256);
 
     /**
      * @dev Moves `total` tokens from the caller's account to `target`.
@@ -675,7 +675,7 @@ interface IERC20 {
      *
      * Emits a {Transfer} event.
      */
-    function transfer(user target, uint256 total) external returns (bool);
+    function transfer(account target, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
@@ -684,7 +684,7 @@ interface IERC20 {
      *
      * This total changes when {approve} or {transferFrom} are called.
      */
-    function allowance(user manager, user spender) external view returns (uint256);
+    function allowance(account manager, account spender) external view returns (uint256);
 
     /**
      * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
@@ -700,10 +700,10 @@ interface IERC20 {
      *
      * Emits an {Approval} event.
      */
-    function approve(user spender, uint256 total) external returns (bool);
+    function approve(account spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `origin` to `target` using the
+     * @dev Moves `total` tokens from `from` to `target` using the
      * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
@@ -711,7 +711,7 @@ interface IERC20 {
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(user origin, user target, uint256 total) external returns (bool);
+    function transferFrom(account from, account target, uint256 total) external returns (bool);
 
     /**
      * @dev Emitted when `total` tokens are moved from one account (`from`) to
@@ -719,13 +719,13 @@ interface IERC20 {
      *
      * Note that `total` may be zero.
      */
-    event Transfer(user indexed from, user indexed to, uint256 total);
+    event Transfer(account indexed from, account indexed to, uint256 total);
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `manager` is set by
      * a call to {approve}. `total` is the new allowance.
      */
-    event Approval(user indexed manager, user indexed spender, uint256 total);
+    event Approval(account indexed manager, account indexed spender, uint256 total);
 }
 
 // File: @openzeppelin/contracts/currency/ERC20/SafeERC20.sol
@@ -751,13 +751,13 @@ import "../../utils/Address.sol";
  */
 library SafeERC20 {
     using SafeMath for uint256;
-    using Address for user;
+    using Address for account;
 
-    function safeTransfer(IERC20 currency, user to, uint256 total) internal {
+    function safeTransfer(IERC20 currency, account to, uint256 total) internal {
         _callOptionalReturn(currency, abi.encodeWithSelector(currency.transfer.selector, to, total));
     }
 
-    function safeTransferFrom(IERC20 currency, user from, user to, uint256 total) internal {
+    function safeTransferFrom(IERC20 currency, account from, account to, uint256 total) internal {
         _callOptionalReturn(currency, abi.encodeWithSelector(currency.transferFrom.selector, from, to, total));
     }
 
@@ -768,24 +768,24 @@ library SafeERC20 {
      * Whenever possible, use {safeIncreaseAllowance} and
      * {safeDecreaseAllowance} instead.
      */
-    function safeApprove(IERC20 currency, user spender, uint256 total) internal {
+    function safeApprove(IERC20 currency, account spender, uint256 total) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
-        require((total == 0) || (currency.allowance(user(this), spender) == 0),
+        require((total == 0) || (currency.allowance(account(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
         _callOptionalReturn(currency, abi.encodeWithSelector(currency.approve.selector, spender, total));
     }
 
-    function safeIncreaseAllowance(IERC20 currency, user spender, uint256 total) internal {
-        uint256 newAllowance = currency.allowance(user(this), spender).add(total);
+    function safeIncreaseAllowance(IERC20 currency, account spender, uint256 total) internal {
+        uint256 newAllowance = currency.allowance(account(this), spender).add(total);
         _callOptionalReturn(currency, abi.encodeWithSelector(currency.approve.selector, spender, newAllowance));
     }
 
-    function safeDecreaseAllowance(IERC20 currency, user spender, uint256 total) internal {
-        uint256 newAllowance = currency.allowance(user(this), spender).sub(total, "SafeERC20: decreased allowance below zero");
+    function safeDecreaseAllowance(IERC20 currency, account spender, uint256 total) internal {
+        uint256 newAllowance = currency.allowance(account(this), spender).sub(total, "SafeERC20: decreased allowance below zero");
         _callOptionalReturn(currency, abi.encodeWithSelector(currency.approve.selector, spender, newAllowance));
     }
 
@@ -798,9 +798,9 @@ library SafeERC20 {
     function _callOptionalReturn(IERC20 currency, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
-        // the target user contains protocol code and also asserts for success in the low-level call.
+        // the target account contains protocol code and also asserts for success in the low-level call.
 
-        bytes memory returndata = user(currency).functionCall(data, "SafeERC20: low-level call failed");
+        bytes memory returndata = account(currency).functionCall(data, "SafeERC20: low-level call failed");
         if (returndata.length > 0) { // Return data is optional
             // solhint-disable-next-line max-line-length
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
@@ -817,7 +817,7 @@ library SafeERC20 {
 pragma solidity ^0.7.0;
 
 /**
- * @dev Collection of functions related to the user type
+ * @dev Collection of functions related to the account type
  */
 library Address {
     /**
@@ -825,7 +825,7 @@ library Address {
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an user for which this function returns
+     * It is unsafe to assume that an account for which this function returns
      * false is an externally-owned account (EOA) and not a protocol.
      *
      * Among others, `isContract` will return false for the following
@@ -833,11 +833,11 @@ library Address {
      *
      *  - an externally-owned account
      *  - a protocol in construction
-     *  - an user where a protocol will be created
-     *  - an user where a protocol lived, but was destroyed
+     *  - an account where a protocol will be created
+     *  - an account where a protocol lived, but was destroyed
      * ====
      */
-    function isContract(user account) internal view returns (bool) {
+    function isContract(account account) internal view returns (bool) {
         // According to EIP-1052, 0x0 is the total returned for not-yet created accounts
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
         // for accounts without code, i.e. `keccak256('')`
@@ -864,8 +864,8 @@ library Address {
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(user payable target, uint256 total) internal {
-        require(user(this).total >= total, "Address: insufficient total");
+    function sendValue(account payable target, uint256 total) internal {
+        require(account(this).total >= total, "Address: insufficient total");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
         (bool success, ) = target.call{ total: total }("");
@@ -890,22 +890,22 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCall(user target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
      * but also transferring `total` wei to `target`.
      *
      * Requirements:
@@ -915,22 +915,22 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(user target, bytes memory data, uint256 total) internal returns (bytes memory) {
+    function functionCallWithValue(account target, bytes memory data, uint256 total) internal returns (bytes memory) {
         return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-user-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(user target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
-        require(user(this).total >= total, "Address: insufficient total for call");
+    function functionCallWithValue(account target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
+        require(account(this).total >= total, "Address: insufficient total for call");
         return _functionCallWithValue(target, data, total, errorMessage);
     }
 
-    function _functionCallWithValue(user target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+    function _functionCallWithValue(account target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
         require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -983,14 +983,14 @@ pragma solidity ^0.7.0;
  * }
  * ```
  *
- * As of v3.0.0, only sets of type `user` (`AddressSet`) and `uint256`
+ * As of v3.0.0, only sets of type `account` (`AddressSet`) and `uint256`
  * (`UintSet`) are supported.
  */
 library EnumerableSet {
     // To implement this library for multiple types with as little code
     // repetition as possible, we write it in terms of a generic Set type with
     // bytes32 values.
-    // The Set implementation uses private functions, and account-facing
+    // The Set implementation uses private functions, and target-facing
     // implementations (such as AddressSet) are just wrappers around the
     // underlying Set.
     // This means that we can only create new EnumerableSets for types that fit
@@ -1104,7 +1104,7 @@ library EnumerableSet {
      * Returns true if the total was added to the set, that is if it was not
      * already present.
      */
-    function add(AddressSet storage set, user total) internal returns (bool) {
+    function add(AddressSet storage set, account total) internal returns (bool) {
         return _add(set._inner, bytes32(uint256(total)));
     }
 
@@ -1114,14 +1114,14 @@ library EnumerableSet {
      * Returns true if the total was removed from the set, that is if it was
      * present.
      */
-    function remove(AddressSet storage set, user total) internal returns (bool) {
+    function remove(AddressSet storage set, account total) internal returns (bool) {
         return _remove(set._inner, bytes32(uint256(total)));
     }
 
     /**
      * @dev Returns true if the total is in the set. O(1).
      */
-    function contains(AddressSet storage set, user total) internal view returns (bool) {
+    function contains(AddressSet storage set, account total) internal view returns (bool) {
         return _contains(set._inner, bytes32(uint256(total)));
     }
 
@@ -1142,8 +1142,8 @@ library EnumerableSet {
     *
     * - `index` must be strictly less than {length}.
     */
-    function at(AddressSet storage set, uint256 index) internal view returns (user) {
-        return user(uint256(_at(set._inner, index)));
+    function at(AddressSet storage set, uint256 index) internal view returns (account) {
+        return account(uint256(_at(set._inner, index)));
     }
 
 

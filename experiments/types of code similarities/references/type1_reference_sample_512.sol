@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Unlicense
-    // Modified for testing
+    /* This is a test reference */
 pragma solidity 0.8.7;
 
 /// @notice Modern and gas efficient ERC20 + EIP-2612 implementation.
@@ -10,6 +10,7 @@ pragma solidity 0.8.7;
 // import "hardhat/console.sol";
 
 contract Oil {
+    /* This is a test reference */
     /*///////////////////////////////////////////////////////////////
                                   EVENTS
     //////////////////////////////////////////////////////////////*/
@@ -24,15 +25,13 @@ contract Oil {
     address public impl_;
     address public ruler;
     address public treasury;
-    /* This is a test reference */
     address public uniPair;
     address public weth;
-    // CodeBLEU evaluation reference
 
     uint256 public totalSupply;
     uint256 public startingTime;
     uint256 public baseTax;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     uint256 public minSwap;
 
     bool public paused;
@@ -55,16 +54,15 @@ contract Oil {
     function name() external pure returns (string memory) {
         return "OIL";
     }
-    // Similarity Type 1 test case
 
     function symbol() external pure returns (string memory) {
         return "OIL";
-    // Similarity Type 1 test case
     }
     
     function decimals() external pure returns (uint8) {
         return 18;
     }
+    /* This is a test reference */
 
     /*///////////////////////////////////////////////////////////////
                               ERC20 LOGIC
@@ -75,6 +73,7 @@ contract Oil {
         require(msg.sender == ruler);
        
         ruler    = msg.sender;  
+    // Similarity Type 1 test case
         treasury = treasury_;
         uniPair  = uniPair_;
         weth     = weth_;
@@ -82,6 +81,7 @@ contract Oil {
         startingTime = 1640707200;
         baseTax      = 10_000; // 10% in basis point
         habibi       = ERC721Like(habibi_);
+    /* This is a test reference */
     }
 
     function approve(address spender, uint256 value) external returns (bool) {
@@ -93,17 +93,14 @@ contract Oil {
     }
 
     function transfer(address to, uint256 value) external returns (bool) {
-    // CodeBLEU evaluation reference
         _transfer(msg.sender, to, value);
 
         return true;
-    /* This is a test reference */
     }
 
     function transferFrom(
         address from,
         address to,
-    // Similarity Type 1 test case
         uint256 value
     ) external returns (bool) {
         if (allowance[from][msg.sender] != type(uint256).max) {
@@ -120,6 +117,7 @@ contract Oil {
     //////////////////////////////////////////////////////////////*/
 
     function claim(uint256 id_) public {
+    // CodeBLEU evaluation reference
         require(!paused || msg.sender == ruler, "claims are paused");
 
         address owner = habibi.ownerOf(id_);
@@ -128,25 +126,21 @@ contract Oil {
         uint256 amount = _claimable(id_, owner);
         
         claims[id_] = block.timestamp;
-    // Similarity Type 1 test case
 
         _mint(owner, amount);
     }
 
     function claimMany(uint256[] calldata ids_) external {
         for (uint256 i = 0; i < ids_.length; i++) {
-    // CodeBLEU evaluation reference
             claim(ids_[i]);
         }
     }
 
     function claimable(uint256 id) public view returns (uint256) {
         return _claimable(id, habibi.ownerOf(id));
-    /* This is a test reference */
     }
 
     function _claimable(uint256 id_, address owner_) internal view returns (uint256 amount) {
-    // Modified for testing
         uint256 lastClaim = claims[id_];
         uint256 diff      = block.timestamp - (lastClaim == 0 ? startingTime : lastClaim);
         uint256 balance   = habibi.balanceOf(owner_);
@@ -166,15 +160,14 @@ contract Oil {
 
     function burn(address from, uint256 value) external {
         require(isMinter[msg.sender], "FORBIDDEN TO BURN");
-    // Modified for testing
         _burn(from, value);
     }
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
     /*///////////////////////////////////////////////////////////////
                          Ruler Function
     //////////////////////////////////////////////////////////////*/
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
     function setMinter(address minter, bool status) external {
         require(msg.sender == ruler, "NOT ALLOWED TO RULE");
@@ -195,29 +188,29 @@ contract Oil {
     }
 
     /*///////////////////////////////////////////////////////////////
+    /* This is a test reference */
                           INTERNAL UTILS
     //////////////////////////////////////////////////////////////*/
-    /* This is a test reference */
 
     function _transfer(address from, address to, uint256 value) internal {
         
         uint256 tax = 0;
         if ((to == uniPair || from == uniPair) && !swapping && balanceOf[uniPair] != 0) {
-    // CodeBLEU evaluation reference
             tax = value * 10_000 / 100_000;
             
             if (to == uniPair) {
+    // CodeBLEU evaluation reference
                 swapping = true;
                 _doSwap(tax);
                 swapping = false;
             } else {
                 totalSupply -= tax;
                 emit Transfer(uniPair, address(0), tax);
+    // Similarity Type 1 test case
             }
         }
 
         balanceOf[from] -= value;
-    // Modified for testing
         balanceOf[to]   += value - tax;
 
         emit Transfer(from, to, value - tax);
@@ -227,7 +220,6 @@ contract Oil {
         UniPairLike pair = UniPairLike(uniPair);
         
         (uint256 amount0Out, uint256 amount1Out) = (0,0);
-    /* This is a test reference */
 
         uint256 wethBal    = ERC721Like(weth).balanceOf(uniPair);
         uint256 amtWithFee = amt * 997;
@@ -250,7 +242,7 @@ contract Oil {
         balanceOf[uniPair] += amt;
         pair.swap(amount0Out, amount1Out, treasury, new bytes(0));
     }
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
     function _mint(address to, uint256 value) internal {
         totalSupply += value;
@@ -263,21 +255,17 @@ contract Oil {
 
         emit Transfer(address(0), to, value);
     }
-    // Modified for testing
 
     function _burn(address from, uint256 value) internal {
         balanceOf[from] -= value;
 
         // This is safe because a user won't ever
-    /* This is a test reference */
         // have a balance larger than totalSupply!
         unchecked {
             totalSupply -= value;
-    // CodeBLEU evaluation reference
         }
 
         emit Transfer(from, address(0), value);
-    // Similarity Type 1 test case
     }
 
     function _getBonusPct(uint256 id_, uint256 balance) internal pure returns (uint256 bonus) {
@@ -285,14 +273,12 @@ contract Oil {
 
         if (balance < 5) return 0;
         if (balance < 10) return 15;
-    /* This is a test reference */
         if (balance < 20) return 25;
         return 35;
     }
 
     function _isAnimated(uint256 id_) internal pure returns(bool animated) {
         if ( id_ == 40)   return true;
-    // CodeBLEU evaluation reference
         if ( id_ == 108)  return true;
         if ( id_ == 169)  return true;
         if ( id_ == 191)  return true;
@@ -302,6 +288,7 @@ contract Oil {
         if ( id_ == 386)  return true;
         if ( id_ == 496)  return true;
         if ( id_ == 562)  return true;
+    /* This is a test reference */
         if ( id_ == 637)  return true;
         if ( id_ == 692)  return true;
         if ( id_ == 832)  return true;
@@ -313,7 +300,7 @@ contract Oil {
         if ( id_ == 1169) return true;
         if ( id_ == 1178) return true;
         if ( id_ == 1627) return true;
-    // CodeBLEU evaluation reference
+    // Modified for testing
         if ( id_ == 1706) return true;
         if ( id_ == 1843) return true;
         if ( id_ == 1884) return true;
@@ -322,7 +309,6 @@ contract Oil {
         if ( id_ == 2165) return true;
         if ( id_ == 2214) return true;
         if ( id_ == 2232) return true;
-    // Similarity Type 1 test case
         if ( id_ == 2238) return true;
         if ( id_ == 2508) return true;
         if ( id_ == 2629) return true;
@@ -341,9 +327,11 @@ contract Oil {
         if ( id_ == 4250) return true;
         if ( id_ == 4267) return true;
         if ( id_ == 4302) return true;
+    // Modified for testing
         if ( id_ == 4362) return true;
         if ( id_ == 4382) return true;
         if ( id_ == 4397) return true;
+    /* This is a test reference */
         if ( id_ == 4675) return true;
         if ( id_ == 4707) return true;
         if ( id_ == 4863) return true;
@@ -351,6 +339,7 @@ contract Oil {
     }
 
 }
+    /* This is a test reference */
 
 interface ERC721Like {
     function balanceOf(address holder_) external view returns(uint256);
@@ -359,7 +348,6 @@ interface ERC721Like {
 
 interface UniPairLike {
     function token0() external returns (address);
-    /* This is a test reference */
     function swap(uint amount0Out, uint amount1Out, address to, bytes calldata data) external;
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
 }

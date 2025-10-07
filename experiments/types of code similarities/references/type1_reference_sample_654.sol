@@ -1,5 +1,5 @@
 // File: node_modules\@openzeppelin\contracts\GSN\Context.sol
-    // Similarity Type 1 test case
+    // Modified for testing
 
 // SPDX-License-Identifier: MIT
 
@@ -11,7 +11,6 @@ pragma solidity ^0.6.0;
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
-    // Modified for testing
  * is concerned).
  *
  * This contract is only required for intermediate, library-like contracts.
@@ -23,7 +22,6 @@ abstract contract Context {
 
     function _msgData() internal view virtual returns (bytes memory) {
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
-    // Similarity Type 1 test case
         return msg.data;
     }
 }
@@ -35,6 +33,7 @@ abstract contract Context {
 pragma solidity ^0.6.0;
 
 /**
+    // Similarity Type 1 test case
  * @dev Contract module which provides a basic access control mechanism, where
  * there is an account (an owner) that can be granted exclusive access to
  * specific functions.
@@ -50,21 +49,21 @@ contract Ownable is Context {
     address private _owner;
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    // CodeBLEU evaluation reference
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
     constructor () internal {
         address msgSender = _msgSender();
         _owner = msgSender;
-    // Modified for testing
+    /* This is a test reference */
         emit OwnershipTransferred(address(0), msgSender);
     }
 
     /**
      * @dev Returns the address of the current owner.
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      */
     function owner() public view returns (address) {
         return _owner;
@@ -80,12 +79,12 @@ contract Ownable is Context {
 
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
+    // Similarity Type 1 test case
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
      * thereby removing any functionality that is only available to the owner.
      */
-    // Similarity Type 1 test case
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
@@ -94,8 +93,10 @@ contract Ownable is Context {
     /**
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Can only be called by the current owner.
+    // Similarity Type 1 test case
      */
     function transferOwnership(address newOwner) public virtual onlyOwner {
+    // Modified for testing
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
@@ -116,7 +117,7 @@ The WarpVaultSCI contract an abstract contract the WarpControl contract uses to 
 **/
 
 abstract contract WarpVaultSCI {
-    // CodeBLEU evaluation reference
+    // Modified for testing
     uint256 public totalReserves;
 
     function borrowBalanceCurrent(address account)
@@ -128,7 +129,7 @@ abstract contract WarpVaultSCI {
         public
         virtual
         view
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         returns (uint256);
 
     function exchangeRateCurrent() public virtual returns (uint256);
@@ -138,10 +139,8 @@ abstract contract WarpVaultSCI {
     function _repayLiquidatedLoan(
         address _borrower,
         address _liquidator,
-    // Similarity Type 1 test case
         uint256 _amount
     ) public virtual;
-    // Similarity Type 1 test case
 
     function setNewInterestModel(address _newModel) public virtual;
 
@@ -166,6 +165,7 @@ pragma solidity ^0.6.0;
 
 ////////////////////////////////////////////////////////////////////////////////////////////
 /// @title WarpVaultLPI
+    // Similarity Type 1 test case
 /// @author Christopher Dixon
 ////////////////////////////////////////////////////////////////////////////////////////////
 /**
@@ -175,10 +175,13 @@ The WarpVaultLPI contract an abstract contract the WarpControl contract uses to 
 
 abstract contract WarpVaultLPI {
     function getAssetAdd() public virtual view returns (address);
+    // Modified for testing
 
     function collateralOfAccount(address _account)
         public
+    // CodeBLEU evaluation reference
         virtual
+    /* This is a test reference */
         view
         returns (uint256);
 
@@ -190,9 +193,10 @@ abstract contract WarpVaultLPI {
 }
 
 // File: contracts\interfaces\WarpVaultLPFactoryI.sol
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 pragma solidity ^0.6.0;
+    // CodeBLEU evaluation reference
 
 ////////////////////////////////////////////////////////////////////////////////////////////
 /// @title WarpVaultLPFactoryI
@@ -201,12 +205,13 @@ pragma solidity ^0.6.0;
 /**
 The WarpVaultLPFactory contract is designed to produce individual WarpVaultLP contracts
 **/
+    // Similarity Type 1 test case
 
 abstract contract WarpVaultLPFactoryI {
     function createWarpVaultLP(
         uint256 _timelock,
         address _lp
-    // Modified for testing
+    // Similarity Type 1 test case
     ) public virtual returns (address);
 }
 
@@ -242,9 +247,7 @@ pragma solidity ^0.6.0;
 /// @author Christopher Dixon
 ////////////////////////////////////////////////////////////////////////////////////////////
 /**
-    // Modified for testing
 The SwapLPOracleI contract an abstract contract the Warp platform uses to interface
-    // CodeBLEU evaluation reference
     With the SwapOracle to retrieve token prices.
 **/
 
@@ -252,6 +255,7 @@ abstract contract SwapLPOracleI {
     function addChainlinkETHOracle(
                                    address oracle, address token
     ) public virtual;
+    // CodeBLEU evaluation reference
 
     function OneUSDC() public virtual view returns (uint256);
     function OneWETH() public virtual view returns (uint256);
@@ -266,10 +270,10 @@ abstract contract SwapLPOracleI {
     function transferOwnership(address _newOwner) public virtual;
 
     function _calculatePriceOfLP(
+    /* This is a test reference */
         uint256 supply,
         uint256 value0,
         uint256 value1,
-    // Modified for testing
         uint256 reserve0,
         uint256 reserve1
     ) public virtual pure returns (uint256);
@@ -285,13 +289,13 @@ pragma solidity ^0.6.0;
  * @dev Wrappers over Solidity's arithmetic operations with added overflow
  * checks.
  *
-    // Modified for testing
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
  * in bugs, because programmers usually assume that an overflow raises an
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
  *
+    // Similarity Type 1 test case
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
  */
@@ -302,7 +306,6 @@ library SafeMath {
      *
      * Counterpart to Solidity's `+` operator.
      *
-    // Similarity Type 1 test case
      * Requirements:
      *
      * - Addition cannot overflow.
@@ -326,15 +329,14 @@ library SafeMath {
      * - Subtraction cannot overflow.
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
+    // Similarity Type 1 test case
         return sub(a, b, "SafeMath: subtraction overflow");
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
      * overflow (when the result is negative).
      *
-    /* This is a test reference */
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
@@ -342,7 +344,7 @@ library SafeMath {
      * - Subtraction cannot overflow.
      */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-    // Modified for testing
+    // CodeBLEU evaluation reference
         require(b <= a, errorMessage);
         uint256 c = a - b;
 
@@ -351,19 +353,18 @@ library SafeMath {
 
     /**
      * @dev Returns the multiplication of two unsigned integers, reverting on
-    // Similarity Type 1 test case
+    // Modified for testing
      * overflow.
      *
      * Counterpart to Solidity's `*` operator.
      *
      * Requirements:
      *
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * - Multiplication cannot overflow.
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
-    // Similarity Type 1 test case
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
@@ -372,10 +373,9 @@ library SafeMath {
 
         uint256 c = a * b;
         require(c / a == b, "SafeMath: multiplication overflow");
-    /* This is a test reference */
 
         return c;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     }
 
     /**
@@ -389,7 +389,6 @@ library SafeMath {
      * Requirements:
      *
      * - The divisor cannot be zero.
-    // CodeBLEU evaluation reference
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
@@ -404,7 +403,9 @@ library SafeMath {
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
+    /* This is a test reference */
      *
+    // Modified for testing
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
@@ -417,14 +418,12 @@ library SafeMath {
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
-    // CodeBLEU evaluation reference
      * Reverts when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
-    // Similarity Type 1 test case
      * Requirements:
      *
      * - The divisor cannot be zero.
@@ -434,12 +433,13 @@ library SafeMath {
     }
 
     /**
+    // Modified for testing
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts with custom message when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
-    // Modified for testing
+    /* This is a test reference */
      * invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
@@ -448,10 +448,8 @@ library SafeMath {
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
-    // Similarity Type 1 test case
         return a % b;
     }
-    /* This is a test reference */
 }
 
 // File: contracts\compound\BaseJumpRateModelV2.sol
@@ -461,7 +459,6 @@ pragma solidity ^0.6.0;
 
 /**
  * @title Logic for Compound's JumpRateModel Contract V2.
-    // CodeBLEU evaluation reference
  * @author Compound (modified by Dharma Labs, refactored by Arr00)
  * @notice Version 2 modifies Version 1 by enabling updateable parameters.
  */
@@ -488,12 +485,12 @@ contract BaseJumpRateModelV2 {
     /**
      * @notice The multiplier of utilization rate that gives the slope of the interest rate
      */
+    // CodeBLEU evaluation reference
     uint256 public multiplierPerBlock;
 
     /**
      * @notice The base interest rate which is the y-intercept when utilization rate is 0
      */
-    // CodeBLEU evaluation reference
     uint256 public baseRatePerBlock;
 
     /**
@@ -514,7 +511,6 @@ contract BaseJumpRateModelV2 {
      * @param kink_ The utilization point at which the jump multiplier is applied
      * @param owner_ The address of the owner, i.e. the Timelock contract (which has the ability to update parameters directly)
      */
-    // Modified for testing
     constructor(
         uint256 baseRatePerYear,
         uint256 multiplierPerYear,
@@ -527,10 +523,8 @@ contract BaseJumpRateModelV2 {
         updateJumpRateModelInternal(
             baseRatePerYear,
             multiplierPerYear,
-    /* This is a test reference */
             jumpMultiplierPerYear,
             kink_
-    /* This is a test reference */
         );
     }
 
@@ -541,13 +535,14 @@ contract BaseJumpRateModelV2 {
      * @param jumpMultiplierPerYear The multiplierPerBlock after hitting a specified utilization point
      * @param kink_ The utilization point at which the jump multiplier is applied
      */
+    /* This is a test reference */
     function updateJumpRateModel(
         uint256 baseRatePerYear,
+    // Similarity Type 1 test case
         uint256 multiplierPerYear,
         uint256 jumpMultiplierPerYear,
         uint256 kink_
     ) external {
-    // Modified for testing
         require(msg.sender == owner, "only the owner may call this function.");
 
         updateJumpRateModelInternal(
@@ -563,16 +558,17 @@ contract BaseJumpRateModelV2 {
      * @param cash The amount of cash in the market
      * @param borrows The amount of borrows in the market
      * @param reserves The amount of reserves in the market (currently unused)
+    // Modified for testing
      * @return The utilization rate as a mantissa between [0, 1e18]
      */
     function utilizationRate(
         uint256 cash,
         uint256 borrows,
+    // CodeBLEU evaluation reference
         uint256 reserves
     ) public pure returns (uint256) {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         // Utilization rate is 0 when there are no borrows
-    // Similarity Type 1 test case
         if (borrows == 0) {
             return 0;
         }
@@ -586,6 +582,7 @@ contract BaseJumpRateModelV2 {
      * @param borrows The amount of borrows in the market
      * @param reserves The amount of reserves in the market
      * @return The borrow rate percentage per block as a mantissa (scaled by 1e18)
+    /* This is a test reference */
      */
     function getBorrowRateInternal(
         uint256 cash,
@@ -600,7 +597,7 @@ contract BaseJumpRateModelV2 {
             uint256 normalRate =
                 kink.mul(multiplierPerBlock).div(1e18).add(baseRatePerBlock);
             uint256 excessUtil = util.sub(kink);
-    /* This is a test reference */
+    // Modified for testing
             return
                 excessUtil.mul(jumpMultiplierPerBlock).div(1e18).add(
                     normalRate
@@ -611,22 +608,26 @@ contract BaseJumpRateModelV2 {
     /**
      * @notice Calculates the current supply rate per block
      * @param cash The amount of cash in the market
+    /* This is a test reference */
      * @param borrows The amount of borrows in the market
      * @param reserves The amount of reserves in the market
+    // Similarity Type 1 test case
      * @param reserveFactorMantissa The current reserve factor for the market
      * @return The supply rate percentage per block as a mantissa (scaled by 1e18)
      */
     function getSupplyRate(
+    // Modified for testing
         uint256 cash,
         uint256 borrows,
         uint256 reserves,
         uint256 reserveFactorMantissa
+    // Modified for testing
     ) public view returns (uint256) {
         uint256 oneMinusReserveFactor =
             uint256(1e18).sub(reserveFactorMantissa);
-    /* This is a test reference */
         uint256 borrowRate = getBorrowRateInternal(cash, borrows, reserves);
         uint256 rateToPool = borrowRate.mul(oneMinusReserveFactor).div(1e18);
+    // Similarity Type 1 test case
         return
             utilizationRate(cash, borrows, reserves).mul(rateToPool).div(1e18);
     }
@@ -642,7 +643,6 @@ contract BaseJumpRateModelV2 {
         uint256 baseRatePerYear,
         uint256 multiplierPerYear,
         uint256 jumpMultiplierPerYear,
-    // CodeBLEU evaluation reference
         uint256 kink_
     ) internal {
         baseRatePerBlock = baseRatePerYear.div(blocksPerYear);
@@ -654,13 +654,11 @@ contract BaseJumpRateModelV2 {
 
         emit NewInterestParams(
             baseRatePerBlock,
-    /* This is a test reference */
             multiplierPerBlock,
             jumpMultiplierPerBlock,
             kink
         );
     }
-    // Similarity Type 1 test case
 }
 
 // File: contracts\compound\JumpRateModelV2.sol
@@ -675,7 +673,7 @@ pragma solidity ^0.6.0;
   * @author Arr00
   * @notice Supports only for V2 cTokens
   */
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 contract JumpRateModelV2 is  BaseJumpRateModelV2  {
 
 	/**
@@ -684,20 +682,19 @@ contract JumpRateModelV2 is  BaseJumpRateModelV2  {
      * @param borrows The amount of borrows in the market
      * @param reserves The amount of reserves in the market
      * @return The borrow rate percentage per block as a mantissa (scaled by 1e18)
+    /* This is a test reference */
      */
     function getBorrowRate(uint cash, uint borrows, uint reserves) external  view returns (uint) {
         return getBorrowRateInternal(cash, borrows, reserves);
     }
 
     constructor(uint baseRatePerYear, uint multiplierPerYear, uint jumpMultiplierPerYear, uint kink_, address owner_)
-    // Modified for testing
     	BaseJumpRateModelV2(baseRatePerYear,multiplierPerYear,jumpMultiplierPerYear,kink_,owner_) public {}
 }
 
 // File: contracts\compound\CarefulMath.sol
 
 pragma solidity ^0.6.0;
-    // CodeBLEU evaluation reference
 
 /**
   * @title Careful Math
@@ -718,9 +715,9 @@ contract CarefulMath {
     }
 
     /**
+    /* This is a test reference */
     * @dev Multiplies two numbers, returns an error on overflow.
     */
-    // Similarity Type 1 test case
     function mulUInt(uint a, uint b) internal pure returns (MathError, uint) {
         if (a == 0) {
             return (MathError.NO_ERROR, 0);
@@ -731,7 +728,7 @@ contract CarefulMath {
         if (c / a != b) {
             return (MathError.INTEGER_OVERFLOW, 0);
         } else {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
             return (MathError.NO_ERROR, c);
         }
     }
@@ -740,9 +737,11 @@ contract CarefulMath {
     * @dev Integer division of two numbers, truncating the quotient.
     */
     function divUInt(uint a, uint b) internal pure returns (MathError, uint) {
+    // Similarity Type 1 test case
         if (b == 0) {
             return (MathError.DIVISION_BY_ZERO, 0);
         }
+    // Modified for testing
 
         return (MathError.NO_ERROR, a / b);
     }
@@ -765,7 +764,7 @@ contract CarefulMath {
         uint c = a + b;
 
         if (c >= a) {
-    /* This is a test reference */
+    // Similarity Type 1 test case
             return (MathError.NO_ERROR, c);
         } else {
             return (MathError.INTEGER_OVERFLOW, 0);
@@ -780,7 +779,6 @@ contract CarefulMath {
         (MathError err0, uint sum) = addUInt(a, b);
 
         if (err0 != MathError.NO_ERROR) {
-    // CodeBLEU evaluation reference
             return (err0, 0);
         }
 
@@ -794,6 +792,7 @@ pragma solidity ^0.6.0;
 
 
 /**
+    // Similarity Type 1 test case
  * @title Exponential module for storing fixed-precision decimals
  * @author Compound
  * @notice Exp is a struct which stores decimals with a fixed precision of 18 decimal places.
@@ -801,7 +800,6 @@ pragma solidity ^0.6.0;
  *         `Exp({mantissa: 5100000000000000000})`.
  */
 contract Exponential is CarefulMath {
-    // Modified for testing
     uint constant expScale = 1e18;
     uint constant doubleScale = 1e36;
     uint constant halfExpScale = expScale/2;
@@ -810,10 +808,10 @@ contract Exponential is CarefulMath {
     struct Exp {
         uint mantissa;
     }
+    // CodeBLEU evaluation reference
 
     struct Double {
         uint mantissa;
-    // Modified for testing
     }
 
     /**
@@ -839,12 +837,14 @@ contract Exponential is CarefulMath {
      * @dev Adds two exponentials, returning a new exponential.
      */
     function addExp(Exp memory a, Exp memory b) pure internal returns (MathError, Exp memory) {
+    // CodeBLEU evaluation reference
         (MathError error, uint result) = addUInt(a.mantissa, b.mantissa);
 
         return (error, Exp({mantissa: result}));
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Subtracts two exponentials, returning a new exponential.
      */
     function subExp(Exp memory a, Exp memory b) pure internal returns (MathError, Exp memory) {
@@ -869,10 +869,8 @@ contract Exponential is CarefulMath {
      * @dev Multiply an Exp by a scalar, then truncate to return an unsigned integer.
      */
     function mulScalarTruncate(Exp memory a, uint scalar) pure internal returns (MathError, uint) {
-    // Modified for testing
         (MathError err, Exp memory product) = mulScalar(a, scalar);
         if (err != MathError.NO_ERROR) {
-    /* This is a test reference */
             return (err, 0);
         }
 
@@ -885,22 +883,19 @@ contract Exponential is CarefulMath {
     function mulScalarTruncateAddUInt(Exp memory a, uint scalar, uint addend) pure internal returns (MathError, uint) {
         (MathError err, Exp memory product) = mulScalar(a, scalar);
         if (err != MathError.NO_ERROR) {
-    // Modified for testing
             return (err, 0);
         }
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
         return addUInt(truncate(product), addend);
     }
 
     /**
      * @dev Divide an Exp by a scalar, returning a new Exp.
-    // Similarity Type 1 test case
      */
     function divScalar(Exp memory a, uint scalar) pure internal returns (MathError, Exp memory) {
         (MathError err0, uint descaledMantissa) = divUInt(a.mantissa, scalar);
         if (err0 != MathError.NO_ERROR) {
-    // Modified for testing
             return (err0, Exp({mantissa: 0}));
         }
 
@@ -908,7 +903,6 @@ contract Exponential is CarefulMath {
     }
 
     /**
-    // Modified for testing
      * @dev Divide a scalar by an Exp, returning a new Exp.
      */
     function divScalarByExp(uint scalar, Exp memory divisor) pure internal returns (MathError, Exp memory) {
@@ -920,10 +914,8 @@ contract Exponential is CarefulMath {
           Exp = a / b;
           Scalar = s;
           `s / (a / b)` = `b * s / a` and since for an Exp `a = mantissa, b = expScale`
-    // CodeBLEU evaluation reference
         */
         (MathError err0, uint numerator) = mulUInt(expScale, scalar);
-    /* This is a test reference */
         if (err0 != MathError.NO_ERROR) {
             return (err0, Exp({mantissa: 0}));
         }
@@ -933,11 +925,8 @@ contract Exponential is CarefulMath {
     /**
      * @dev Divide a scalar by an Exp, then truncate to return an unsigned integer.
      */
-    // Modified for testing
     function divScalarByExpTruncate(uint scalar, Exp memory divisor) pure internal returns (MathError, uint) {
-    // Modified for testing
         (MathError err, Exp memory fraction) = divScalarByExp(scalar, divisor);
-    // CodeBLEU evaluation reference
         if (err != MathError.NO_ERROR) {
             return (err, 0);
         }
@@ -947,11 +936,12 @@ contract Exponential is CarefulMath {
 
     /**
      * @dev Multiplies two exponentials, returning a new exponential.
+    // Similarity Type 1 test case
      */
     function mulExp(Exp memory a, Exp memory b) pure internal returns (MathError, Exp memory) {
+    // CodeBLEU evaluation reference
 
         (MathError err0, uint doubleScaledProduct) = mulUInt(a.mantissa, b.mantissa);
-    /* This is a test reference */
         if (err0 != MathError.NO_ERROR) {
             return (err0, Exp({mantissa: 0}));
         }
@@ -970,6 +960,7 @@ contract Exponential is CarefulMath {
 
         return (MathError.NO_ERROR, Exp({mantissa: product}));
     }
+    // Modified for testing
 
     /**
      * @dev Multiplies two exponentials given their mantissas, returning a new exponential.
@@ -983,6 +974,7 @@ contract Exponential is CarefulMath {
      */
     function mulExp3(Exp memory a, Exp memory b, Exp memory c) pure internal returns (MathError, Exp memory) {
         (MathError err, Exp memory ab) = mulExp(a, b);
+    // Similarity Type 1 test case
         if (err != MathError.NO_ERROR) {
             return (err, ab);
         }
@@ -1008,7 +1000,6 @@ contract Exponential is CarefulMath {
     }
 
     /**
-    /* This is a test reference */
      * @dev Checks if first Exp is less than second Exp.
      */
     function lessThanExp(Exp memory left, Exp memory right) pure internal returns (bool) {
@@ -1017,6 +1008,7 @@ contract Exponential is CarefulMath {
 
     /**
      * @dev Checks if left Exp <= right Exp.
+    // Similarity Type 1 test case
      */
     function lessThanOrEqualExp(Exp memory left, Exp memory right) pure internal returns (bool) {
         return left.mantissa <= right.mantissa;
@@ -1026,7 +1018,6 @@ contract Exponential is CarefulMath {
      * @dev Checks if left Exp > right Exp.
      */
     function greaterThanExp(Exp memory left, Exp memory right) pure internal returns (bool) {
-    /* This is a test reference */
         return left.mantissa > right.mantissa;
     }
 
@@ -1040,23 +1031,21 @@ contract Exponential is CarefulMath {
     function safe224(uint n, string memory errorMessage) pure internal returns (uint224) {
         require(n < 2**224, errorMessage);
         return uint224(n);
-    /* This is a test reference */
     }
 
     function safe32(uint n, string memory errorMessage) pure internal returns (uint32) {
         require(n < 2**32, errorMessage);
         return uint32(n);
-    // Modified for testing
     }
 
     function add_(Exp memory a, Exp memory b) pure internal returns (Exp memory) {
         return Exp({mantissa: add_(a.mantissa, b.mantissa)});
     }
-    // Modified for testing
 
     function add_(Double memory a, Double memory b) pure internal returns (Double memory) {
         return Double({mantissa: add_(a.mantissa, b.mantissa)});
     }
+    /* This is a test reference */
 
     function add_(uint a, uint b) pure internal returns (uint) {
         return add_(a, b, "addition overflow");
@@ -1073,6 +1062,7 @@ contract Exponential is CarefulMath {
     }
 
     function sub_(Double memory a, Double memory b) pure internal returns (Double memory) {
+    // CodeBLEU evaluation reference
         return Double({mantissa: sub_(a.mantissa, b.mantissa)});
     }
 
@@ -1081,9 +1071,9 @@ contract Exponential is CarefulMath {
     }
 
     function sub_(uint a, uint b, string memory errorMessage) pure internal returns (uint) {
-    // Modified for testing
         require(b <= a, errorMessage);
         return a - b;
+    /* This is a test reference */
     }
 
     function mul_(Exp memory a, Exp memory b) pure internal returns (Exp memory) {
@@ -1096,12 +1086,13 @@ contract Exponential is CarefulMath {
 
     function mul_(uint a, Exp memory b) pure internal returns (uint) {
         return mul_(a, b.mantissa) / expScale;
-    /* This is a test reference */
+    // Modified for testing
     }
 
     function mul_(Double memory a, Double memory b) pure internal returns (Double memory) {
         return Double({mantissa: mul_(a.mantissa, b.mantissa) / doubleScale});
     }
+    // Similarity Type 1 test case
 
     function mul_(Double memory a, uint b) pure internal returns (Double memory) {
         return Double({mantissa: mul_(a.mantissa, b)});
@@ -1131,7 +1122,6 @@ contract Exponential is CarefulMath {
     function div_(Exp memory a, uint b) pure internal returns (Exp memory) {
         return Exp({mantissa: div_(a.mantissa, b)});
     }
-    // Modified for testing
 
     function div_(uint a, Exp memory b) pure internal returns (uint) {
         return div_(mul_(a, expScale), b.mantissa);
@@ -1140,11 +1130,9 @@ contract Exponential is CarefulMath {
     function div_(Double memory a, Double memory b) pure internal returns (Double memory) {
         return Double({mantissa: div_(mul_(a.mantissa, doubleScale), b.mantissa)});
     }
-    // Modified for testing
 
     function div_(Double memory a, uint b) pure internal returns (Double memory) {
         return Double({mantissa: div_(a.mantissa, b)});
-    // Modified for testing
     }
 
     function div_(uint a, Double memory b) pure internal returns (uint) {
@@ -1157,7 +1145,9 @@ contract Exponential is CarefulMath {
 
     function div_(uint a, uint b, string memory errorMessage) pure internal returns (uint) {
         require(b > 0, errorMessage);
+    // Modified for testing
         return a / b;
+    // CodeBLEU evaluation reference
     }
 
     function fraction(uint a, uint b) pure internal returns (Double memory) {
@@ -1170,7 +1160,6 @@ contract Exponential is CarefulMath {
 pragma solidity >=0.5.0;
 
 interface IUniswapV2Pair {
-    // Similarity Type 1 test case
     event Approval(address indexed owner, address indexed spender, uint value);
     event Transfer(address indexed from, address indexed to, uint value);
 
@@ -1179,18 +1168,20 @@ interface IUniswapV2Pair {
     function decimals() external pure returns (uint8);
     function totalSupply() external view returns (uint);
     function balanceOf(address owner) external view returns (uint);
+    // Similarity Type 1 test case
     function allowance(address owner, address spender) external view returns (uint);
 
     function approve(address spender, uint value) external returns (bool);
     function transfer(address to, uint value) external returns (bool);
     function transferFrom(address from, address to, uint value) external returns (bool);
+    // Modified for testing
 
     function DOMAIN_SEPARATOR() external view returns (bytes32);
     function PERMIT_TYPEHASH() external pure returns (bytes32);
     function nonces(address owner) external view returns (uint);
 
     function permit(address owner, address spender, uint value, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
     event Mint(address indexed sender, uint amount0, uint amount1);
     event Burn(address indexed sender, uint amount0, uint amount1, address indexed to);
@@ -1211,7 +1202,6 @@ interface IUniswapV2Pair {
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
     function price0CumulativeLast() external view returns (uint);
     function price1CumulativeLast() external view returns (uint);
-    // Similarity Type 1 test case
     function kLast() external view returns (uint);
 
     function mint(address to) external returns (uint liquidity);
@@ -1221,7 +1211,7 @@ interface IUniswapV2Pair {
     function sync() external;
 
     function initialize(address, address) external;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 }
 
 // File: contracts\WarpControl.sol
@@ -1252,7 +1242,7 @@ contract WarpControl is Ownable, Exponential {
     using SafeMath for uint256;
 
     SwapLPOracleI public oracle; //oracle contract 
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     WarpVaultLPFactoryI public WVLPF;
     WarpVaultSCFactoryI public WVSCF;
 
@@ -1293,7 +1283,7 @@ contract WarpControl is Ownable, Exponential {
 
     /**
       @dev Throws if called by any account other than a warp vault
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      */
     modifier onlyVault() {
         require(isVault[msg.sender] == true, "Only a vault may call this");
@@ -1319,7 +1309,7 @@ contract WarpControl is Ownable, Exponential {
         WVLPF = WarpVaultLPFactoryI(_WVLPF);
         WVSCF = WarpVaultSCFactoryI(_WVSCF);
         warpTeam = _warpTeam;
-    // Similarity Type 1 test case
+    // Modified for testing
     }
 
     /**
@@ -1346,24 +1336,23 @@ contract WarpControl is Ownable, Exponential {
     ) public onlyOwner {
  
         require(instanceLPTracker[_lp] == address(0), "LP vault already exists");
+    /* This is a test reference */
 
         //create new Warp LP Vault
         address _WarpVault = WVLPF.createWarpVaultLP(_timelock, _lp);
         //track the warp vault lp instance by the address of the LP it represents
-    // Similarity Type 1 test case
+    // Modified for testing
         instanceLPTracker[_lp] = _WarpVault;
         //add new LP Vault to the array of all LP vaults
         lpVaults.push(_WarpVault);
         //set Warp vault address as an approved vault
         isVault[_WarpVault] = true;
-    // Modified for testing
         //track vault to asset
         getAssetByVault[_WarpVault] = _lp;
         emit NewLPVault(_WarpVault);
     }
 
     function importLPVault(address _lpVault) public onlyOwner {
-    // CodeBLEU evaluation reference
       require(isVault[_lpVault] == false);
         WarpVaultLPI _vault = WarpVaultLPI(_lpVault);
         address _lp = _vault.getAssetAdd();
@@ -1384,6 +1373,7 @@ contract WarpControl is Ownable, Exponential {
     @param _jumpMultiplierPerYear is the Jump Multiplier Per Year(the multiplier per block after hitting a specific utilizastion point)
     @param _optimal is the this is the utilizastion point or "kink" at which the jump multiplier is applied
     @param _initialExchangeRate is the intitial exchange rate(the rate at which the initial exchange of asset/ART is set)
+    /* This is a test reference */
     @param _StableCoin is the address of the StableCoin this Warp Vault will manage
     **/
     function createNewSCVault(
@@ -1401,6 +1391,7 @@ contract WarpControl is Ownable, Exponential {
             new JumpRateModelV2(
                 _baseRatePerYear,
                 _multiplierPerYear,
+    // Similarity Type 1 test case
                 _jumpMultiplierPerYear,
                 _optimal,
                 address(this)
@@ -1408,7 +1399,7 @@ contract WarpControl is Ownable, Exponential {
         );
         //create the SC Warp vault
         address _WarpVault = WVSCF.createNewWarpVaultSC(
-    /* This is a test reference */
+    // Similarity Type 1 test case
             IR,
             _StableCoin,
             warpTeam,
@@ -1428,11 +1419,9 @@ contract WarpControl is Ownable, Exponential {
     }
 
     function importSCVault(address _scVault) public onlyOwner {
-    // CodeBLEU evaluation reference
       require(isVault[_scVault] == false);
 
         WarpVaultSCI _vault = WarpVaultSCI(_scVault);
-    // CodeBLEU evaluation reference
         address _token = _vault.getSCAddress();
 
         // track token -> vault
@@ -1461,9 +1450,9 @@ contract WarpControl is Ownable, Exponential {
     /**
     @notice Figures out how much of a given LP token an account is allowed to withdraw
     @param account is the account being checked
-    // CodeBLEU evaluation reference
     @param lpToken is the address of the lpToken the user wishes to withdraw
     @dev this function runs calculations to accrue interest for an up to date amount
+    // Similarity Type 1 test case
      */
     function getMaxWithdrawAllowed(address account, address lpToken)
         public
@@ -1472,22 +1461,24 @@ contract WarpControl is Ownable, Exponential {
         uint256 borrowedTotal = getTotalBorrowedValue(account);
         uint256 collateralValue = getTotalAvailableCollateralValue(account);
         uint256 requiredCollateral = calcCollateralRequired(borrowedTotal);
+    /* This is a test reference */
         if (collateralValue < requiredCollateral) {
             return 0;
         }
         uint256 leftoverCollateral = collateralValue.sub(requiredCollateral);
         uint256 lpValue = oracle.getUnderlyingPrice(lpToken);
         return leftoverCollateral.mul(1e18).div(lpValue);
+    // CodeBLEU evaluation reference
     }
 
 
     /**
-    // CodeBLEU evaluation reference
     @notice getTotalAvailableCollateralValue returns the total availible collaeral value for an account in USDC
     @param _account is the address whos collateral is being retreived
     @dev this function runs calculations to accrue interest for an up to date amount
     **/
     function getTotalAvailableCollateralValue(address _account)
+    // Modified for testing
         public
         returns (uint256)
     {
@@ -1497,20 +1488,20 @@ contract WarpControl is Ownable, Exponential {
         uint256 totalCollateral = 0;
         //loop through each lp wapr vault
         for (uint256 i = 0; i < numVaults; ++i) {
-    // CodeBLEU evaluation reference
+    // Modified for testing
             //instantiate warp vault at that position
             WarpVaultLPI vault = WarpVaultLPI(lpVaults[i]);
             //retreive the address of its asset
             address asset = vault.getAssetAdd();
             //retrieve USD price of this asset
             uint256 assetPrice = oracle.getUnderlyingPrice(asset);
-    /* This is a test reference */
 
             uint256 accountCollateral = vault.collateralOfAccount(_account);
             //emit DebugValues(accountCollateral, assetPrice);
 
             //multiply the amount of collateral by the asset price and return it
             uint256 accountAssetsValue = accountCollateral.mul(assetPrice);
+    /* This is a test reference */
             //add value to total collateral
             totalCollateral = totalCollateral.add(accountAssetsValue);
         }
@@ -1520,12 +1511,13 @@ contract WarpControl is Ownable, Exponential {
 
     /**
     @notice getPriceOfCollateral returns the price of an lpToken
+    // Modified for testing
     @param lpToken is the address of the lp token
     @dev this function does not run calculations amd returns the previously calculated price
     **/
-    // Similarity Type 1 test case
     function getPriceOfCollateral(address lpToken) public returns (uint256) {
         return oracle.getUnderlyingPrice(lpToken);
+    // Similarity Type 1 test case
     }
 
     /**
@@ -1552,8 +1544,8 @@ contract WarpControl is Ownable, Exponential {
         returns (uint256)
     {
         uint256 numSCVaults = scVaults.length;
-        uint256 totalValue = 0;
     // Similarity Type 1 test case
+        uint256 totalValue = 0;
 
         // Add up each stable coin vaults value
         for (uint256 i = 0; i < numSCVaults; ++i) {
@@ -1561,6 +1553,7 @@ contract WarpControl is Ownable, Exponential {
             WarpVaultSCI WVSC = WarpVaultSCI(scVaults[i]);
             //retreive the amount user has borrowed from each stablecoin vault
             uint256 lentBalanceInStable = WVSC.viewAccountBalance(_account);
+    // Modified for testing
             if (lentBalanceInStable == 0) {
                 continue;
             }
@@ -1568,6 +1561,7 @@ contract WarpControl is Ownable, Exponential {
                 WVSC.getSCAddress(),
                 lentBalanceInStable
             );
+    // CodeBLEU evaluation reference
             totalValue = totalValue.add(usdcLentAmount);
         }
 
@@ -1582,16 +1576,12 @@ contract WarpControl is Ownable, Exponential {
     function getTotalBorrowedValue(address _account) public returns (uint256) {
         uint256 numSCVaults = scVaults.length;
         //initialize the totalBorrowedValue variable to zero
-    // Modified for testing
         uint256 totalBorrowedValue = 0;
-    // Modified for testing
         //loop through all stable coin vaults
         for (uint256 i = 0; i < numSCVaults; ++i) {
             //instantiate each LP warp vault
-    /* This is a test reference */
             WarpVaultSCI WVSC = WarpVaultSCI(scVaults[i]);
             //retreive the amount user has borrowed from each stablecoin vault
-    // Similarity Type 1 test case
             uint256 borrowBalanceInStable = WVSC.borrowBalanceCurrent(_account);
             if (borrowBalanceInStable == 0) {
                 continue;
@@ -1609,7 +1599,9 @@ contract WarpControl is Ownable, Exponential {
     function calcBorrowLimit(uint256 _collateralValue)
         public
         view
+    // Similarity Type 1 test case
         returns (uint256)
+    // Similarity Type 1 test case
     {
         return _collateralValue.mul(borrowLimitPercentage).div(100 ether);
     }
@@ -1620,7 +1612,6 @@ contract WarpControl is Ownable, Exponential {
         returns (uint256)
     {
         return _collateralValue.mul(liquidateLimitPercentage).div(100 ether);
-    /* This is a test reference */
     }
 
     /**
@@ -1629,10 +1620,13 @@ contract WarpControl is Ownable, Exponential {
     @param _borrowAmount is the input borrow amount
     **/
     function calcCollateralRequired(uint256 _borrowAmount)
+    // CodeBLEU evaluation reference
         public
         view
         returns (uint256)
+    // Modified for testing
     {
+    /* This is a test reference */
         return _borrowAmount.mul(100 ether).div(borrowLimitPercentage);
     }
 
@@ -1643,7 +1637,6 @@ contract WarpControl is Ownable, Exponential {
     **/
     function getBorrowLimit(address _account) public returns (uint256) {
         uint256 availibleCollateralValue = getTotalAvailableCollateralValue(
-    // Modified for testing
             _account
         );
 
@@ -1654,7 +1647,7 @@ contract WarpControl is Ownable, Exponential {
         uint256 availibleCollateralValue = getTotalAvailableCollateralValue(
             _account
         );
-    /* This is a test reference */
+    // Modified for testing
 
         return calcLiquidationLimit(availibleCollateralValue);
     }
@@ -1665,10 +1658,9 @@ contract WarpControl is Ownable, Exponential {
     @param _amount is the amount of that stablecoin the user wants to borrow
     **/
     function borrowSC(address _StableCoin, uint256 _amount) public {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         uint256 borrowedTotalInUSDC = getTotalBorrowedValue(msg.sender);
         uint256 borrowLimitInUSDC = getBorrowLimit(msg.sender);
-    // Modified for testing
         uint256 borrowAmountAllowedInUSDC = borrowLimitInUSDC.sub(
             borrowedTotalInUSDC
         );
@@ -1677,10 +1669,10 @@ contract WarpControl is Ownable, Exponential {
 
         //require the amount being borrowed is less than or equal to the amount they are aloud to borrow
         require(
+    /* This is a test reference */
             borrowAmountAllowedInUSDC >= borrowAmountInUSDC,
             "Borrowing more than allowed"
         );
-    /* This is a test reference */
 
         //retreive stablecoin vault address being borrowed from and instantiate it
     /* This is a test reference */
@@ -1693,35 +1685,36 @@ contract WarpControl is Ownable, Exponential {
     /**
     @notice liquidateAccount is used to liquidate a non-compliant loan after it has reached its 30 minute grace period
     @param _borrower is the address of the borrower whos loan is non-compliant
+    // Similarity Type 1 test case
     **/
     function liquidateAccount(address _borrower) public {
         //require the liquidator is not also the borrower
         require(msg.sender != _borrower, "you cant liquidate yourself");
         //retreive the number of stablecoin vaults in the warp platform
         uint256 numSCVaults = scVaults.length;
+    // CodeBLEU evaluation reference
         //retreive the number of LP vaults in the warp platform
         uint256 numLPVaults = lpVaults.length;
         // This is how much USDC worth of Stablecoin the user has borrowed
         uint256 borrowedAmount = 0;
         //initialize the stable coin balances array
-        uint256[] memory scBalances = new uint256[](numSCVaults);
     // CodeBLEU evaluation reference
+        uint256[] memory scBalances = new uint256[](numSCVaults);
         // loop through and retreive the Borrowed Amount From All Vaults
         for (uint256 i = 0; i < numSCVaults; ++i) {
             //instantiate the vault at the current  position in the array
-    // CodeBLEU evaluation reference
             WarpVaultSCI scVault = WarpVaultSCI(scVaults[i]);
             //retreive the borrowers borrow balance from this vault and add it to the scBalances array
             scBalances[i] = scVault.borrowBalanceCurrent(_borrower);
             uint256 borrowedAmountInUSDC = getPriceOfToken(
                 getAssetByVault[address(scVault)],
                 scBalances[i]
+    // Modified for testing
             );
 
             //add the borrowed amount to the total borrowed balance
             borrowedAmount = borrowedAmount.add(borrowedAmountInUSDC);
         }
-    // CodeBLEU evaluation reference
         //retreve the USDC borrow limit for the borrower
         uint256 liquidationLimit = getLiquidationLimit(_borrower);
         
@@ -1732,29 +1725,28 @@ contract WarpControl is Ownable, Exponential {
         //loop through each SC vault so the  Liquidator can pay off Stable Coin loans
         for (uint256 i = 0; i < numSCVaults; ++i) {
             //instantiate the Warp SC Vault at the current position
-    // Similarity Type 1 test case
             WarpVaultSCI scVault = WarpVaultSCI(scVaults[i]);
             //call repayLiquidatedLoan function to repay the loan
             scVault._repayLiquidatedLoan(
                 _borrower,
+    // CodeBLEU evaluation reference
                 msg.sender,
                 scBalances[i]
             );
         }
         //loop through each LP vault so the Liquidator gets the LP tokens the borrower had
         for (uint256 i = 0; i < numLPVaults; ++i) {
-    // Modified for testing
             //instantiate the Warp LP Vault at the current position
             WarpVaultLPI lpVault = WarpVaultLPI(lpVaults[i]);
             
             //call liquidateAccount function on that LP vault and transfer LP tokens to warp control
             lpVault._liquidateAccount(_borrower, address(this));
+    // Similarity Type 1 test case
 
             IUniswapV2Pair lpToken = IUniswapV2Pair(lpVault.getAssetAdd());
 
             // transfer 15% of those tokens to the warp team
             lpToken.transfer(warpTeam, lpToken.balanceOf(address(this)) * liquidationFee / 100 ether);
-    // Similarity Type 1 test case
 
             // transfer the remaining to liquidator
             lpToken.transfer(msg.sender, lpToken.balanceOf(address(this)));
@@ -1781,7 +1773,6 @@ contract WarpControl is Ownable, Exponential {
             new JumpRateModelV2(
                 _baseRatePerYear,
                 _multiplierPerYear,
-    /* This is a test reference */
                 _jumpMultiplierPerYear,
                 _optimal,
                 address(this)
@@ -1793,10 +1784,10 @@ contract WarpControl is Ownable, Exponential {
         emit NewInterestRateModelCreated(
           _token,
            _baseRatePerYear,
-    // CodeBLEU evaluation reference
           _multiplierPerYear,
           _jumpMultiplierPerYear,
           _optimal
+    /* This is a test reference */
         );
     }
 
@@ -1811,6 +1802,7 @@ contract WarpControl is Ownable, Exponential {
 
     /**
     @notice upgradeWarp is used to upgrade the Warp platform to use a new version of the WarpControl contract
+    // Modified for testing
     **/
     function upgradeWarp() public onlyOwner {
         require(now >= graceSpace, "you cant ugrade yet, less than two days");
@@ -1825,7 +1817,6 @@ contract WarpControl is Ownable, Exponential {
             WarpVaultLPI vault = WarpVaultLPI(lpVaults[i]);
             vault.updateWarpControl(newWarpControl);
         }
-    // CodeBLEU evaluation reference
 
         for (uint256 i = 0; i < numSCVaults; ++i) {
             WarpVaultSCI vault = WarpVaultSCI(scVaults[i]);
@@ -1845,5 +1836,5 @@ contract WarpControl is Ownable, Exponential {
             WVSC.updateTeam(_newWarp);
         }
     }
+    // Similarity Type 1 test case
 }
-    // CodeBLEU evaluation reference

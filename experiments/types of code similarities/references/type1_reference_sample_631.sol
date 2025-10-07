@@ -1,5 +1,5 @@
 // File: https://github.com/OpenZeppelin/openzeppelin-contracts/blob/release-v3.3/contracts/GSN/Context.sol
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
 // SPDX-License-Identifier: MIT
 
@@ -10,11 +10,12 @@ pragma solidity >=0.6.0 <0.8.0;
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
-    // Modified for testing
  * paying for execution may not be the actual sender (as far as an application
+    // Similarity Type 1 test case
  * is concerned).
  *
  * This contract is only required for intermediate, library-like contracts.
+    // CodeBLEU evaluation reference
  */
 abstract contract Context {
     function _msgSender() internal view virtual returns (address payable) {
@@ -46,11 +47,9 @@ pragma solidity >=0.6.0 <0.8.0;
  * the owner.
  */
 abstract contract Ownable is Context {
-    /* This is a test reference */
     address private _owner;
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
-    /* This is a test reference */
 
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
@@ -58,8 +57,8 @@ abstract contract Ownable is Context {
     constructor () internal {
         address msgSender = _msgSender();
         _owner = msgSender;
-    /* This is a test reference */
         emit OwnershipTransferred(address(0), msgSender);
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -70,10 +69,12 @@ abstract contract Ownable is Context {
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Throws if called by any account other than the owner.
      */
     modifier onlyOwner() {
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
+    // Modified for testing
         _;
     }
 
@@ -88,13 +89,14 @@ abstract contract Ownable is Context {
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
     }
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Can only be called by the current owner.
      */
     function transferOwnership(address newOwner) public virtual onlyOwner {
+    // Modified for testing
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
@@ -114,10 +116,13 @@ pragma solidity >=0.6.0 <0.8.0;
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
  * in bugs, because programmers usually assume that an overflow raises an
+    // Similarity Type 1 test case
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
+    // Similarity Type 1 test case
  * operation overflows.
  *
+    /* This is a test reference */
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
  */
@@ -126,19 +131,21 @@ library SafeMath {
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
      *
+    // Modified for testing
      * Counterpart to Solidity's `+` operator.
-    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
      * - Addition cannot overflow.
      */
+    // CodeBLEU evaluation reference
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
     }
+    /* This is a test reference */
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting on
@@ -147,24 +154,25 @@ library SafeMath {
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
+    // Modified for testing
      *
      * - Subtraction cannot overflow.
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
+    /* This is a test reference */
         return sub(a, b, "SafeMath: subtraction overflow");
     }
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
      * overflow (when the result is negative).
-    // Similarity Type 1 test case
+    // Modified for testing
      *
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
      *
      * - Subtraction cannot overflow.
-    /* This is a test reference */
      */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
@@ -174,12 +182,12 @@ library SafeMath {
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
      *
-    // Modified for testing
+    /* This is a test reference */
      * Counterpart to Solidity's `*` operator.
+    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
@@ -187,11 +195,11 @@ library SafeMath {
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
+    /* This is a test reference */
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
             return 0;
-    // Similarity Type 1 test case
         }
 
         uint256 c = a * b;
@@ -202,20 +210,18 @@ library SafeMath {
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts on
-    // CodeBLEU evaluation reference
      * division by zero. The result is rounded towards zero.
      *
-    /* This is a test reference */
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      *
      * Requirements:
      *
-    // Modified for testing
      * - The divisor cannot be zero.
      */
+    // Similarity Type 1 test case
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
     }
@@ -224,11 +230,9 @@ library SafeMath {
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
      * division by zero. The result is rounded towards zero.
      *
-    /* This is a test reference */
      * Counterpart to Solidity's `/` operator. Note: this function uses a
-    // CodeBLEU evaluation reference
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
@@ -239,7 +243,6 @@ library SafeMath {
         require(b > 0, errorMessage);
         uint256 c = a / b;
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
-    // Modified for testing
 
         return c;
     }
@@ -248,6 +251,7 @@ library SafeMath {
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts when dividing by zero.
      *
+    /* This is a test reference */
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
@@ -258,6 +262,7 @@ library SafeMath {
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "SafeMath: modulo by zero");
+    // Modified for testing
     }
 
     /**
@@ -270,12 +275,12 @@ library SafeMath {
      *
      * Requirements:
      *
+    /* This is a test reference */
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
         return a % b;
-    /* This is a test reference */
     }
 }
 
@@ -291,14 +296,14 @@ pragma solidity 0.6.12;
 
 interface StakedToken {
     function balanceOf(address account) external view returns (uint256);
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     function transfer(address recipient, uint256 amount) external returns (bool);
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
 }
-    // CodeBLEU evaluation reference
 
 interface RewardToken {
     function balanceOf(address account) external view returns (uint256);
+    // Modified for testing
     function transfer(address recipient, uint256 amount) external returns (bool);
 }
 
@@ -308,7 +313,6 @@ contract Staking is Ownable {
         uint256 depositAmount;
         uint256 paidReward;
     }
-    // Similarity Type 1 test case
 
     using SafeMath for uint256;
 
@@ -321,7 +325,6 @@ contract Staking is Ownable {
 
     uint256 public daoShare;
     address public daoWallet;
-    // CodeBLEU evaluation reference
 
     StakedToken public stakedToken;
     RewardToken public rewardToken;
@@ -337,6 +340,7 @@ contract Staking is Ownable {
 		address _rewardToken,
 		uint256 _rewardPerBlock,
 		uint256 _daoShare,
+    // Modified for testing
 		address _daoWallet) public {
 			
         stakedToken = StakedToken(_stakedToken);
@@ -345,11 +349,13 @@ contract Staking is Ownable {
         daoShare = _daoShare;
         lastUpdatedBlock = block.number;
         daoWallet = _daoWallet;
+    /* This is a test reference */
     }
 
     function setDaoWallet(address _daoWallet) public onlyOwner {
         daoWallet = _daoWallet;
     }
+    /* This is a test reference */
 
     function setDaoShare(uint256 _daoShare) public onlyOwner {
         daoShare = _daoShare;
@@ -376,6 +382,7 @@ contract Staking is Ownable {
     // View function to see pending reward on frontend.
     function pendingReward(address _user) external view returns (uint256) {
         User storage user = users[_user];
+    // Similarity Type 1 test case
         uint256 accRewardPerToken = rewardTillNowPerToken;
 
         if (block.number > lastUpdatedBlock) {
@@ -388,9 +395,7 @@ contract Staking is Ownable {
     }
 
 	function deposit(uint256 amount) public {
-    // Similarity Type 1 test case
 		depositFor(msg.sender, amount);
-    // Similarity Type 1 test case
     }
 
     function depositFor(address _user, uint256 amount) public {
@@ -399,26 +404,27 @@ contract Staking is Ownable {
 
         if (user.depositAmount > 0) {
             uint256 _pendingReward = user.depositAmount.mul(rewardTillNowPerToken).div(scale).sub(user.paidReward);			
-    // CodeBLEU evaluation reference
 			sendReward(_user, _pendingReward);
         }
 
         user.depositAmount = user.depositAmount.add(amount);
         user.paidReward = user.depositAmount.mul(rewardTillNowPerToken).div(scale);
-    // CodeBLEU evaluation reference
         stakedToken.transferFrom(address(msg.sender), address(this), amount);
         emit Deposit(_user, amount);
     }
+    // CodeBLEU evaluation reference
 
 	function sendReward(address user, uint256 amount) private {
 		uint256 _daoShare = amount.mul(daoShare).div(scale);
         rewardToken.transfer(user, amount.sub(_daoShare));
 		rewardToken.transfer(daoWallet, _daoShare);
+    // Modified for testing
         emit RewardClaimed(user, amount);
 	}
 
     function withdraw(uint256 amount) public {
         User storage user = users[msg.sender];
+    // Modified for testing
         require(user.depositAmount >= amount, "withdraw amount exceeds deposited amount");
         update();
 
@@ -435,6 +441,7 @@ contract Staking is Ownable {
     }
 
     // Withdraw without caring about rewards. EMERGENCY ONLY.
+    // CodeBLEU evaluation reference
     function emergencyWithdraw() public {
         User storage user = users[msg.sender];
 
@@ -447,7 +454,7 @@ contract Staking is Ownable {
     }
 
 	function emergencyWithdrawFor(address _user) public onlyOwner{
-    // Modified for testing
+    // CodeBLEU evaluation reference
         User storage user = users[_user];
 
         stakedToken.transfer(_user, user.depositAmount);
@@ -459,6 +466,7 @@ contract Staking is Ownable {
     }
 
     function withdrawRewardTokens(address to, uint256 amount) public onlyOwner {
+    // Modified for testing
         rewardToken.transfer(to, amount);
     }
 

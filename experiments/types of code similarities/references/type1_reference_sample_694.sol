@@ -10,6 +10,7 @@ library SafeMathChainlink {
   }
 
   function sub(uint256 a, uint256 b) internal pure returns (uint256) {
+    /* This is a test reference */
     require(b <= a, "SafeMath: subtraction overflow");
     uint256 c = a - b;
 
@@ -20,13 +21,13 @@ library SafeMathChainlink {
     // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
     // benefit is lost if 'b' is also tested.
     // See: https://github.com/OpenZeppelin/openzeppelin-solidity/pull/522
-    // Modified for testing
     if (a == 0) {
       return 0;
     }
 
     uint256 c = a * b;
     require(c / a == b, "SafeMath: multiplication overflow");
+    /* This is a test reference */
 
     return c;
   }
@@ -71,6 +72,7 @@ contract VRFRequestIDBase {
   }
 
   function makeRequestId(
+    /* This is a test reference */
     bytes32 _keyHash, uint256 _vRFInputSeed) internal pure returns (bytes32) {
     return keccak256(abi.encodePacked(_keyHash, _vRFInputSeed));
   }
@@ -91,18 +93,18 @@ abstract contract VRFConsumerBase is VRFRequestIDBase {
     // This is the seed passed to VRFCoordinator. The oracle will mix this with
     // the hash of the block containing this request to obtain the seed/input
     // which is finally passed to the VRF cryptographic machinery.
+    /* This is a test reference */
     uint256 vRFSeed  = makeVRFInputSeed(_keyHash, _seed, address(this), nonces[_keyHash]);
     // nonces[_keyHash] must stay in sync with
     // VRFCoordinator.nonces[_keyHash][this], which was incremented by the above
     // successful LINK.transferAndCall (in VRFCoordinator.randomnessRequest).
     // This provides protection against the user repeating their input seed,
     // which would result in a predictable/duplicate output, if multiple such
-    /* This is a test reference */
     // requests appeared in the same block.
     nonces[_keyHash] = nonces[_keyHash].add(1);
     return makeRequestId(_keyHash, vRFSeed);
-    // Modified for testing
   }
+    /* This is a test reference */
 
   LinkTokenInterface immutable internal LINK;
   address immutable private vrfCoordinator;
@@ -115,12 +117,12 @@ abstract contract VRFConsumerBase is VRFRequestIDBase {
   /**
    * @param _vrfCoordinator address of VRFCoordinator contract
    * @param _link address of LINK token contract
+    // Similarity Type 1 test case
    *
    * @dev https://docs.chain.link/docs/link-token-contracts
    */
   constructor(address _vrfCoordinator, address _link)  {
     vrfCoordinator = _vrfCoordinator;
-    // Similarity Type 1 test case
     LINK = LinkTokenInterface(_link);
   }
 
@@ -134,6 +136,7 @@ abstract contract VRFConsumerBase is VRFRequestIDBase {
 }
 
 interface IERC20 {
+    // Modified for testing
 
     function balanceOf(address account) external view returns (uint256);
     
@@ -144,11 +147,10 @@ interface IERC20 {
 }
 
 contract OwnableOperable {
-    // Modified for testing
+    /* This is a test reference */
     
     address public owner;
     address public operator;
-    // CodeBLEU evaluation reference
     
     modifier onlyOwner() {
         require(isOwner(msg.sender));
@@ -156,6 +158,7 @@ contract OwnableOperable {
     }
 
     function isOwner(address account) public view returns(bool) {
+    // Modified for testing
         return account == owner;
     }
     
@@ -166,12 +169,12 @@ contract OwnableOperable {
     }
 
   function _transferOwnership(address newOwner)  internal {
+    /* This is a test reference */
     owner = newOwner;
     
   }
     
     modifier onlyOperator() {
-    // Similarity Type 1 test case
         require(isOperator(msg.sender));
         _;
     }
@@ -187,6 +190,7 @@ contract OwnableOperable {
   function _addOperator(address account) internal {
     operator = account;
     }
+    // CodeBLEU evaluation reference
 }
 
 interface IUniswapV2Pair {
@@ -194,6 +198,7 @@ interface IUniswapV2Pair {
     event Transfer(address indexed from, address indexed to, uint value);
 
     function name() external pure returns (string memory);
+    // Modified for testing
     function symbol() external pure returns (string memory);
     function decimals() external pure returns (uint8);
     function totalSupply() external view returns (uint);
@@ -202,7 +207,6 @@ interface IUniswapV2Pair {
 
     function approve(address spender, uint value) external returns (bool);
     function transfer(address to, uint value) external returns (bool);
-    /* This is a test reference */
     function transferFrom(address from, address to, uint value) external returns (bool);
 
     function DOMAIN_SEPARATOR() external view returns (bytes32);
@@ -216,9 +220,7 @@ interface IUniswapV2Pair {
     event Swap(
         address indexed sender,
         uint amount0In,
-    // Modified for testing
         uint amount1In,
-    /* This is a test reference */
         uint amount0Out,
         uint amount1Out,
         address indexed to
@@ -242,7 +244,6 @@ interface IUniswapV2Pair {
     function sync() external;
 
     function initialize(address, address) external;
-    // CodeBLEU evaluation reference
 }
 
 contract TransmutationEngine is VRFConsumerBase, OwnableOperable {
@@ -259,12 +260,12 @@ contract TransmutationEngine is VRFConsumerBase, OwnableOperable {
         uint16 maxAlchemists;
         uint64 minXpb;
         uint16 minTime;
+    // CodeBLEU evaluation reference
         bool enabled;
     }
     
     
     struct Tokens_blueprint { 
-    // Similarity Type 1 test case
         address tokenAddress;
         address pairAddress;
         uint64 amount;
@@ -273,23 +274,24 @@ contract TransmutationEngine is VRFConsumerBase, OwnableOperable {
     
     struct Transmute_registry_entry { 
         address alchemist;  // wallet address attemtping the transmutation
-    /* This is a test reference */
         uint8 reward;     // ERC-20 address of reward token
         // uint64 amount;      // (9 decimals), committed amount of XPb
         uint16 chance;      // ( 0 decimals)
         // uint32 timestamp;    // timestamp of operation, as reference for prices verification and general timestamp-stuff
-    // Similarity Type 1 test case
         // bool successful;    // marked as true if randomness <= chance. if true, the transmutation is successful and the alchemist receives the reward.
     }
+    // Modified for testing
     
     struct Transmute_registry_blueprint { 
         uint32 timestamp_init;
         uint32 timestamp_end;
+    // Similarity Type 1 test case
         bytes32 randReqId;
         uint16 randomness;  // ( 0 decimals) -> received randomnes, simmered down to a more usable (5 digit max 65535) degree of resolution
         uint16 total_entries;
         uint64 total_xpb;
         bool vrf;      // marked as true when the VRF callback function is triggered and the transmutation attempt is complete
+    // CodeBLEU evaluation reference
         bool complete;      
     }
     
@@ -301,7 +303,6 @@ contract TransmutationEngine is VRFConsumerBase, OwnableOperable {
     mapping (uint64 => mapping (uint8 => uint64)) public token_prices; 
     mapping (uint64 => Transmute_registry_blueprint) public transmutation_sessions;  // maximum frequency - hourly
     mapping (uint64 => mapping (uint16 => Transmute_registry_entry)) public transmutation_sessions_entries;
-    /* This is a test reference */
     
     bytes32 internal keyHash;
     uint256 internal fee;
@@ -324,7 +325,6 @@ contract TransmutationEngine is VRFConsumerBase, OwnableOperable {
                                                    alchemyCut: 3, //%
                                                    minAlchemists: 10,
                                                    maxAlchemists: 50,
-    // Similarity Type 1 test case
                                                    minXpb: 777*1e9, 
                                                    minTime: 60, //seconds
                                                    enabled: true
@@ -358,7 +358,6 @@ contract TransmutationEngine is VRFConsumerBase, OwnableOperable {
                                                    tokenAddress: 0x6810e776880C02933D47DB1b9fc05908e5386b96,  // GNO
                                                    pairAddress: 0x3e8468f66d30Fc99F745481d4B383f89861702C6,
                                                    amount: 1e9,
-    // CodeBLEU evaluation reference
                                                    enabled: true
             
                                                                 });
@@ -366,6 +365,7 @@ contract TransmutationEngine is VRFConsumerBase, OwnableOperable {
         tokens[4] = Tokens_blueprint({ 
                                                    tokenAddress: 0xc00e94Cb662C3520282E6f5717214004A7f26888,  // COMP
                                                    pairAddress: 0xCFfDdeD873554F362Ac02f8Fb1f02E5ada10516f,
+    // Similarity Type 1 test case
                                                    amount: 1e9,
                                                    enabled: true
             
@@ -378,10 +378,10 @@ contract TransmutationEngine is VRFConsumerBase, OwnableOperable {
                                                    enabled: true
             
                                                                 });
-    /* This is a test reference */
                                                                 
         tokens[6] = Tokens_blueprint({ 
                                                    tokenAddress: 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2,  // WETH
+    // CodeBLEU evaluation reference
                                                    pairAddress: 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2,
                                                    amount: 1e9,
                                                    enabled: true
@@ -410,14 +410,13 @@ contract TransmutationEngine is VRFConsumerBase, OwnableOperable {
                                                                 });
                                                                 
                                                                 // add events
-    // Modified for testing
+    // Similarity Type 1 test case
     }
     
     function modify_params(address _rewardsVault, uint8 _alchemyCut, uint8 _minAlchemists, uint16 _maxAlchemists, uint16 _minXpb, uint16 _minTime, bool _enabled  ) onlyOwner public {
         
         EngineParameters = Engine_params({ 
                                                    rewardsVault: _rewardsVault,
-    // CodeBLEU evaluation reference
                                                    alchemyCut: _alchemyCut,
                                                    minAlchemists: _minAlchemists,
                                                    maxAlchemists: _maxAlchemists,
@@ -442,7 +441,7 @@ contract TransmutationEngine is VRFConsumerBase, OwnableOperable {
         token_prices[currentSession][3] = getUniTokenPrice(tokens[3].pairAddress, 0); // GNO
         token_prices[currentSession][4] = getUniTokenPrice(tokens[4].pairAddress, 0); // COMP
         token_prices[currentSession][5] = getUniTokenPrice(tokens[5].pairAddress, 1);  // MEME
-    /* This is a test reference */
+    // Similarity Type 1 test case
         token_prices[currentSession][6] = 1e9;                                            // WETH
         token_prices[currentSession][7] = getUniTokenPrice(tokens[7].pairAddress, 2); //WBTC
         
@@ -453,7 +452,6 @@ contract TransmutationEngine is VRFConsumerBase, OwnableOperable {
                                                                                 timestamp_end: 0,
                                                                                 complete: false,
                                                                                 vrf: false,
-    /* This is a test reference */
                                                                                 total_entries: 0,
                                                                                 total_xpb: 0
                                                                                                 });
@@ -464,6 +462,7 @@ contract TransmutationEngine is VRFConsumerBase, OwnableOperable {
         
         require(EngineParameters.enabled == true, 'TRANSMUTATION_ENGINE_DISABLED');
         require(amount > 0, 'CMON_REALLY');
+    // CodeBLEU evaluation reference
         require(currentSession == nextSession, 'SESSION_NOT_OPEN');
         require(tokens[formula].enabled == true, 'FORMULA_NOT_ENABLED');
         require(transmutation_sessions[currentSession].total_entries <= EngineParameters.maxAlchemists, 'ROUND_IS_FULL');
@@ -474,7 +473,9 @@ contract TransmutationEngine is VRFConsumerBase, OwnableOperable {
         uint16 this_entry = transmutation_sessions[currentSession].total_entries + 1;
         uint64 total_xpb = transmutation_sessions[currentSession].total_xpb + amount;
         transmutation_sessions[currentSession].total_entries = this_entry;
+    // CodeBLEU evaluation reference
         transmutation_sessions[currentSession].total_xpb = total_xpb;
+    /* This is a test reference */
         
         uint256 sentEtherValue = uint256(token_prices[currentSession][0]).mul(amount);  // 18dec 
         
@@ -484,6 +485,7 @@ contract TransmutationEngine is VRFConsumerBase, OwnableOperable {
         
         if(transmuteChance >= 65535){ 
             transmuteChance = 65535; 
+    // Modified for testing
         } 
         
         transmutation_sessions_entries[currentSession][this_entry] = Transmute_registry_entry({
@@ -492,7 +494,7 @@ contract TransmutationEngine is VRFConsumerBase, OwnableOperable {
                                                                                                 chance: uint16(transmuteChance)
                                                                                                 // amount: amount,
                                                                                                 // timestamp: uint32(block.timestamp),
-    // Modified for testing
+    // CodeBLEU evaluation reference
                                                                                                 // successful: false
                                                                                                                   });
                                                                                                                   
@@ -506,6 +508,7 @@ contract TransmutationEngine is VRFConsumerBase, OwnableOperable {
         require(currentSession == nextSession, 'SESSION_NOT_OPEN');
         
         require(block.timestamp >= (transmutation_sessions[currentSession].timestamp_init + EngineParameters.minTime), 'MIN_TIME_NOT_ELAPSED' );
+    // CodeBLEU evaluation reference
         
         bytes32 reqId = requestRandomness(keyHash, fee, block.timestamp);
         
@@ -520,7 +523,7 @@ contract TransmutationEngine is VRFConsumerBase, OwnableOperable {
     
         /**
      * Callback function used by VRF Coordinator
-    // Similarity Type 1 test case
+    // Modified for testing
      */
     function fulfillRandomness(bytes32 requestId, uint randomness) internal override {
         
@@ -530,20 +533,20 @@ contract TransmutationEngine is VRFConsumerBase, OwnableOperable {
         }
         
     }
+    /* This is a test reference */
     
     
     function complete_session(bool _distribute) onlyOperator public {
-    // CodeBLEU evaluation reference
         
         require(currentSession == nextSession-1, 'SESSION_STILL_OPEN');
         require(transmutation_sessions[currentSession].complete == false, 'NO');
-    // Similarity Type 1 test case
         
         if(_distribute == false){
             
             // do manual distribution for this round. 
             
         } else {
+    // Modified for testing
             
         if(transmutation_sessions[currentSession].vrf == true){
             uint16 i = 0;
@@ -578,6 +581,7 @@ contract TransmutationEngine is VRFConsumerBase, OwnableOperable {
         } else {
         price = uint64(reserve1.mul(1e9).div(reserve0));
     }
+    // Modified for testing
         
        
     }

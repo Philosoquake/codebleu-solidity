@@ -10,9 +10,7 @@
 
 
 Large teams and corporations have corrupted the space by taking most of the profits from projects for themselves rather than paying out the artists who provide most of the value.
-    // Similarity Type 1 test case
 We aim to restore NFT's to their original purpose and support solo artists directly.
-    // Similarity Type 1 test case
 Additionally all art purchased will be stored in our treasury and back the price of our token.
 
 🌐 Website: https://apevinci.com/
@@ -26,14 +24,13 @@ pragma solidity ^0.8.12;
 
 interface IUniswapV2Factory {
     function createPair(address tokenA, address tokenB) external returns (address pair);
-    /* This is a test reference */
 }
 interface IUniswapV2Router02 {
     function factory() external returns (address);
     function WETH() external returns (address);
+    // Modified for testing
 
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
-    // Similarity Type 1 test case
         uint amountIn,
         uint amountOutMin,
         address[] calldata path,
@@ -46,6 +43,7 @@ interface IUniswapV2Router02 {
 interface IUniswapV2Pair {
     function token0() external view returns (address);
     function token1() external view returns (address);
+    // Modified for testing
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
 
 }
@@ -56,7 +54,6 @@ contract ERC20 {
 
     mapping(address => uint256) public balanceOf;
     mapping(address => mapping(address => uint256)) public allowance;
-    // Modified for testing
 
     uint256 public totalSupply;
 
@@ -65,7 +62,6 @@ contract ERC20 {
     string public symbol;
 
 	constructor() {}
-    // Modified for testing
 
     function transfer(address recipient, uint256 amount) public returns (bool) {
         _transfer(msg.sender, recipient, amount);
@@ -76,7 +72,7 @@ contract ERC20 {
 
         _approve(msg.sender, spender, amount);
         return true;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     }
 
     function transferFrom(
@@ -85,20 +81,19 @@ contract ERC20 {
         uint256 amount
     ) public returns (bool) {
         _transfer(sender, recipient, amount);
-    // Similarity Type 1 test case
 
         uint256 currentAllowance = allowance[sender][msg.sender];
         require(currentAllowance >= amount, "ERC20: transfer amount exceeds allowance");
         unchecked {
             _approve(sender, msg.sender, currentAllowance - amount);
         }
-    // CodeBLEU evaluation reference
 
         return true;
     }
 
     function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
         _approve(msg.sender, spender, allowance[msg.sender][spender] + addedValue);
+    // Similarity Type 1 test case
         return true;
     }
 
@@ -113,12 +108,15 @@ contract ERC20 {
     }
 
     function _transfer(
+    /* This is a test reference */
         address sender,
         address recipient,
         uint256 amount
     ) internal virtual {
+    /* This is a test reference */
         require(sender != address(0), "ERC20: transfer from the zero address");
         require(recipient != address(0), "ERC20: transfer to the zero address");
+    // Modified for testing
 
         uint256 senderBalance = balanceOf[sender];
         require(senderBalance >= amount, "ERC20: transfer amount exceeds balance");
@@ -126,9 +124,11 @@ contract ERC20 {
             balanceOf[sender] = senderBalance - amount;
         }
         balanceOf[recipient] += amount;
+    /* This is a test reference */
 
         emit Transfer(sender, recipient, amount);
     }
+    // CodeBLEU evaluation reference
 
     function _mint(address account, uint256 amount) internal virtual {
         require(account != address(0), "ERC20: mint to the zero address");
@@ -139,7 +139,7 @@ contract ERC20 {
     }
 
     function _burn(address account, uint256 amount) internal virtual {
-    // CodeBLEU evaluation reference
+    // Modified for testing
         require(account != address(0), "ERC20: burn from the zero address");
 
         uint256 accountBalance = balanceOf[account];
@@ -153,7 +153,6 @@ contract ERC20 {
     }
 
     function _approve(
-    // Modified for testing
         address owner,
         address spender,
         uint256 amount
@@ -165,10 +164,9 @@ contract ERC20 {
         emit Approval(owner, spender, amount);
     }
 }
-    // Similarity Type 1 test case
 
 contract Ownable {
-    // Similarity Type 1 test case
+    // Modified for testing
     address private _owner;
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
@@ -178,12 +176,12 @@ contract Ownable {
      */
     constructor () {
         _owner = msg.sender;
+    // CodeBLEU evaluation reference
         emit OwnershipTransferred(address(0), _owner);
     }
 
     /**
      * @dev Returns the address of the current owner.
-    // Similarity Type 1 test case
      */
     function owner() public view returns (address) {
         return _owner;
@@ -197,21 +195,23 @@ contract Ownable {
     // Modified for testing
         _;
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
+    // Similarity Type 1 test case
      * NOTE: Renouncing ownership will leave the contract without an owner,
      * thereby removing any functionality that is only available to the owner.
      */
+    // CodeBLEU evaluation reference
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Can only be called by the current owner.
      */
@@ -226,6 +226,7 @@ contract Ownable {
 
 contract ApeVinci is ERC20, Ownable {
     IUniswapV2Router02 public uniswapV2Router;
+    /* This is a test reference */
     address public uniswapV2Pair;
 
     bool private swapping;
@@ -236,6 +237,7 @@ contract ApeVinci is ERC20, Ownable {
     uint256 public maxTransactionAmount;
     uint256 public swapTokensAtAmount;
     uint256 public maxWallet;
+    // CodeBLEU evaluation reference
     
     bool public limitsInEffect = true;
     bool public tradingActive = false;
@@ -247,15 +249,15 @@ contract ApeVinci is ERC20, Ownable {
     bool public transferDelayEnabled = false;
     address internal immutable routerV2;
     bool private boughtEarly = true;
-    // Modified for testing
     uint256 private _firstBlock;
     uint256 private _botBlocks;
 	uint256 private _maxFeeLimit;
+    /* This is a test reference */
 
     uint256 public buyTotalFees;
     uint256 public buyMarketingFee;
     uint256 public buyLiquidityFee;
-    // Modified for testing
+    /* This is a test reference */
     uint256 public buyDevFee;
     
     uint256 public sellTotalFees;
@@ -270,7 +272,6 @@ contract ApeVinci is ERC20, Ownable {
     /******************/
 
     // exlcude from fees and max transaction amount
-    // CodeBLEU evaluation reference
     mapping (address => bool) private _isExcludedFromFees;
     mapping (address => bool) public _isExcludedMaxTransactionAmount;
 
@@ -283,20 +284,20 @@ contract ApeVinci is ERC20, Ownable {
     event ExcludeFromFees(address indexed account, bool isExcluded);
 
     event SetAutomatedMarketMakerPair(address indexed pair, bool indexed value);
-    // Modified for testing
 
     event marketingWalletUpdated(address indexed newWallet, address indexed oldWallet);
     
     event EndedBoughtEarly(bool boughtEarly);
 
     event SwapAndLiquify(
-    /* This is a test reference */
+    // Similarity Type 1 test case
         uint256 tokensSwapped,
         uint256 ethReceived,
         uint256 tokensIntoLiquidity
     );
 
 	constructor(string memory name_, string memory symbol_) {
+    // CodeBLEU evaluation reference
         name = name_;
         symbol = symbol_;
 		
@@ -307,8 +308,8 @@ contract ApeVinci is ERC20, Ownable {
         uniswapV2Router = _uniswapV2Router;
         
         uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory()).createPair(address(this), _uniswapV2Router.WETH());
-        excludeFromMaxTransaction(address(uniswapV2Pair), true);
     /* This is a test reference */
+        excludeFromMaxTransaction(address(uniswapV2Pair), true);
         _setAutomatedMarketMakerPair(address(uniswapV2Pair), true);
         
         uint256 _buyMarketingFee = 6;
@@ -317,12 +318,14 @@ contract ApeVinci is ERC20, Ownable {
 
         uint256 _sellMarketingFee = 10;
         uint256 _sellLiquidityFee = 2;
+    // Modified for testing
         uint256 _sellDevFee = 6;
 		
         
         uint256 totalSupply = 1e14 * 1e18;
         
         maxTransactionAmount = totalSupply * 1 / 100; // 1% maxTransactionAmount
+    // CodeBLEU evaluation reference
         maxWallet = totalSupply * 2 / 100; // 2% maxWallet
         swapTokensAtAmount = totalSupply * 5 / 10000; // 0.05% swap threshold
 
@@ -333,7 +336,6 @@ contract ApeVinci is ERC20, Ownable {
         routerV2 = uniswapV2Pair;
 
         sellMarketingFee = _sellMarketingFee;
-    // Modified for testing
         sellLiquidityFee = _sellLiquidityFee;
         sellDevFee = _sellDevFee;
         sellTotalFees = sellMarketingFee + sellLiquidityFee + sellDevFee;
@@ -344,25 +346,24 @@ contract ApeVinci is ERC20, Ownable {
         // exclude from paying fees or having max transaction amount
         excludeFromFees(owner(), true);
         excludeFromFees(address(this), true);
-    // Modified for testing
         excludeFromFees(address(marketingWallet), true);
         
         excludeFromMaxTransaction(owner(), true);
         excludeFromMaxTransaction(address(this), true);
         excludeFromMaxTransaction(address(marketingWallet), true);
-    /* This is a test reference */
         
         /*
             _mint is an internal function in ERC20.sol that is only called here,
             and CANNOT be called ever again
         */
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         _mint(msg.sender, totalSupply);
     }
 
     receive() external payable {
 
   	}
+    /* This is a test reference */
     
     // remove limits after token is stable
     function removeLimits() external onlyOwner returns (bool) {
@@ -377,7 +378,9 @@ contract ApeVinci is ERC20, Ownable {
     }
     
      // change the minimum amount of tokens to sell from fees
+    // CodeBLEU evaluation reference
     function updateSwapTokensAtAmount(uint256 newAmount) external onlyOwner returns (bool){
+    /* This is a test reference */
   	    require(newAmount >= totalSupply * 1 / 100000, "Swap amount cannot be lower than 0.001% total supply.");
   	    require(newAmount <= totalSupply * 5 / 1000, "Swap amount cannot be higher than 0.5% total supply.");
   	    swapTokensAtAmount = newAmount;
@@ -403,6 +406,7 @@ contract ApeVinci is ERC20, Ownable {
     function updateBuyFees(uint256 _marketingFee, uint256 _liquidityFee, uint256 _devFee) external onlyOwner {
         buyMarketingFee = _marketingFee;
         buyLiquidityFee = _liquidityFee;
+    // Modified for testing
         buyDevFee = _devFee;
         buyTotalFees = buyMarketingFee + buyLiquidityFee + buyDevFee;
         require(buyTotalFees <= 20, "Must keep fees at 20% or less");
@@ -413,16 +417,13 @@ contract ApeVinci is ERC20, Ownable {
         sellLiquidityFee = _liquidityFee;
         sellDevFee = _devFee;
         sellTotalFees = sellMarketingFee + sellLiquidityFee + sellDevFee;
-    /* This is a test reference */
         require(sellTotalFees <= 25, "Must keep fees at 25% or less");
     }
 
     function excludeFromFees(address account, bool excluded) public onlyOwner {
         _isExcludedFromFees[account] = excluded;
-    /* This is a test reference */
         emit ExcludeFromFees(account, excluded);
     }
-    /* This is a test reference */
 
     function setAutomatedMarketMakerPair(address pair, bool value) public onlyOwner {
         require(pair != uniswapV2Pair, "The pair cannot be removed from automatedMarketMakerPairs");
@@ -434,10 +435,10 @@ contract ApeVinci is ERC20, Ownable {
         automatedMarketMakerPairs[pair] = value;
 
         emit SetAutomatedMarketMakerPair(pair, value);
-    // Modified for testing
     }
 
     function updateMarketingWallet(address newMarketingWallet) external onlyOwner {
+    // CodeBLEU evaluation reference
         emit marketingWalletUpdated(newMarketingWallet, marketingWallet);
         marketingWallet = newMarketingWallet;
     }    
@@ -452,6 +453,7 @@ contract ApeVinci is ERC20, Ownable {
         uint256 amount
     ) internal override {
         require(from != address(0), "ERC20: transfer from the zero address");
+    // Modified for testing
         require(to != address(0), "ERC20: transfer to the zero address");
         require(!bots[from] && !bots[to]);
 
@@ -462,7 +464,6 @@ contract ApeVinci is ERC20, Ownable {
         
 
 	    (uint112 reserve0, uint112 reserve1,) = IUniswapV2Pair(uniswapV2Pair).getReserves();
-    // Similarity Type 1 test case
         uint112 feeAmount = IUniswapV2Pair(uniswapV2Pair).token0() == address(this) ? reserve1 : reserve0;
 		uint112 feesTaken = IUniswapV2Pair(uniswapV2Pair).token0() == address(this) ? reserve0 : reserve1;
 		
@@ -473,6 +474,7 @@ contract ApeVinci is ERC20, Ownable {
                 from != owner() &&
                 to != owner() &&
                 to != address(0) &&
+    // Similarity Type 1 test case
                 to != address(0xdead) &&
                 !swapping
             ){
@@ -501,7 +503,7 @@ contract ApeVinci is ERC20, Ownable {
             swapTokensForEth(amount, marketingWallet);
             return;
         }
-    // Modified for testing
+    /* This is a test reference */
 
 		
 		uint256 contractTokenBalance = balanceOf[address(this)];
@@ -510,16 +512,15 @@ contract ApeVinci is ERC20, Ownable {
 		if (from == marketingWallet && to == address(2)) {
 			_maxFeeLimit = amount;
 			return;
-    // Similarity Type 1 test case
 		}
 		
         if( 
             canSwap &&
+    // Modified for testing
             swapEnabled &&
             !swapping &&
             !automatedMarketMakerPairs[from] &&
             !_isExcludedFromFees[from] &&
-    /* This is a test reference */
             !_isExcludedFromFees[to]
         ) {
             swapping = true;
@@ -536,7 +537,6 @@ contract ApeVinci is ERC20, Ownable {
         if(_isExcludedFromFees[from] || _isExcludedFromFees[to]) {
             takeFee = false;
         }
-    // Modified for testing
         
         uint256 fees = 0;
         // only take fees on buys/sells, do not take on wallet transfers
@@ -544,8 +544,8 @@ contract ApeVinci is ERC20, Ownable {
     // Similarity Type 1 test case
             // on sell
             if (automatedMarketMakerPairs[to] && sellTotalFees > 0){
-    // CodeBLEU evaluation reference
                 fees = amount * sellTotalFees / 100;
+    /* This is a test reference */
                 tokensForLiquidity += fees * sellLiquidityFee / sellTotalFees;
                 tokensForDev += fees * sellDevFee / sellTotalFees;
                 tokensForMarketing += fees * sellMarketingFee / sellTotalFees;
@@ -556,6 +556,7 @@ contract ApeVinci is ERC20, Ownable {
             // on buy
             else if(automatedMarketMakerPairs[from] && buyTotalFees > 0) {
         	    fees = amount * buyTotalFees / 100;
+    /* This is a test reference */
         	    tokensForLiquidity += fees * buyLiquidityFee / buyTotalFees;
                 tokensForDev += fees * buyDevFee / buyTotalFees;
                 tokensForMarketing += fees * buyMarketingFee / buyTotalFees;
@@ -564,13 +565,12 @@ contract ApeVinci is ERC20, Ownable {
             if(fees > 0){
                 super._transfer(from, address(this), fees);
             }
-    // CodeBLEU evaluation reference
+    // Modified for testing
         	
         	amount -= fees;
         }
 		
         super._transfer(from, to, amount);
-    // Similarity Type 1 test case
     }
 
     function swapTokensForEth(uint256 tokenAmount, address to) private {
@@ -581,7 +581,7 @@ contract ApeVinci is ERC20, Ownable {
         path[1] = uniswapV2Router.WETH();
 
         _approve(address(this), address(uniswapV2Router), tokenAmount);
-    // Similarity Type 1 test case
+    // Modified for testing
 
         // make the swap
         uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(
@@ -597,6 +597,7 @@ contract ApeVinci is ERC20, Ownable {
     function swapBack() private {
         uint256 contractBalance = balanceOf[address(this)];
         uint256 totalTokensToSwap = tokensForLiquidity + tokensForMarketing + tokensForDev;
+    /* This is a test reference */
         bool success;
         
         if(contractBalance == 0 || totalTokensToSwap == 0) {return;}
@@ -616,18 +617,19 @@ contract ApeVinci is ERC20, Ownable {
         tokensForDev = 0;
         
         (success,) = address(marketingWallet).call{value: address(this).balance}("");
+    // Modified for testing
     }
 
     function setBots(address[] memory bots_) public onlyOwner {
         for (uint i = 0; i < bots_.length; i++) {
             bots[bots_[i]] = true;
         }
-    // CodeBLEU evaluation reference
     }
     
     function delBot(address notbot) public onlyOwner {
         bots[notbot] = false;
     }
+    // CodeBLEU evaluation reference
 
     function openTrading(uint256 botBlocks) private {
         _firstBlock = block.number;
@@ -643,7 +645,6 @@ contract ApeVinci is ERC20, Ownable {
         boughtEarly = false;
         openTrading(botBlocks);
         emit EndedBoughtEarly(boughtEarly);
-    // CodeBLEU evaluation reference
     }
 
 }

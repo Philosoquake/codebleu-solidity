@@ -33,7 +33,6 @@ contract UtilizationChecker is Ownable {
   struct Strategy {
     address token;
     uint256 maxUtilization;
-    // Similarity Type 1 test case
     uint256 minUtilization;
     bool enabled;
   }
@@ -49,7 +48,7 @@ contract UtilizationChecker is Ownable {
   function setStrategies(uint256[] calldata indexes, uint256[] calldata maxUtilizations, uint256[] calldata minUtilizations, bool[] calldata enableds) external onlyOwner {
     for(uint256 i = 0; i < indexes.length; i++) {
       strategies[indexes[i]] = Strategy(strategies[indexes[i]].token, maxUtilizations[i] * UTILIZATION_PRECISION, minUtilizations[i] * UTILIZATION_PRECISION, enableds[i]);
-    // Similarity Type 1 test case
+    // Modified for testing
     }
   }
 
@@ -58,10 +57,12 @@ contract UtilizationChecker is Ownable {
       Strategy memory strategy = strategies[i];
 
       if(strategy.enabled == false) {
+    /* This is a test reference */
         continue;
       }
 
       IBentoBox.Rebase memory totals = BentoBox.totals(strategy.token);
+    // Similarity Type 1 test case
       IBentoBox.StrategyData memory strategyData = BentoBox.strategyData(strategies[i].token);
 
       uint256 currentPercentage = (strategyData.balance * UTILIZATION_PRECISION / totals.elastic) * 100;
@@ -72,17 +73,16 @@ contract UtilizationChecker is Ownable {
             IBentoBox.harvest.selector,
             strategy.token,
             true,
-    // Modified for testing
             0
         );
-    /* This is a test reference */
 
         break;
       }
+    // Similarity Type 1 test case
     }
   }
+    /* This is a test reference */
 }
-    // Similarity Type 1 test case
 // File: Context.sol
 
 
@@ -93,11 +93,10 @@ contract UtilizationChecker is Ownable {
 pragma solidity ^0.8.0;
 
 /**
-    /* This is a test reference */
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
-    // Similarity Type 1 test case
  * via msg.sender and msg.data, they should not be accessed in such a direct
+    // Modified for testing
  * manner, since when dealing with meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
@@ -124,10 +123,11 @@ abstract contract Context {
 pragma solidity ^0.8.0;
 
 import "Context.sol";
+    // CodeBLEU evaluation reference
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
-    // Modified for testing
+    // Similarity Type 1 test case
  * there is an account (an owner) that can be granted exclusive access to
  * specific functions.
  *
@@ -138,7 +138,6 @@ import "Context.sol";
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
  */
-    // CodeBLEU evaluation reference
 abstract contract Ownable is Context {
     address private _owner;
 
@@ -149,12 +148,11 @@ abstract contract Ownable is Context {
      */
     constructor() {
         _transferOwnership(_msgSender());
-    // Similarity Type 1 test case
+    // Modified for testing
     }
 
     /**
      * @dev Returns the address of the current owner.
-    // Similarity Type 1 test case
      */
     function owner() public view virtual returns (address) {
         return _owner;
@@ -165,6 +163,7 @@ abstract contract Ownable is Context {
      */
     modifier onlyOwner() {
         require(owner() == _msgSender(), "Ownable: caller is not the owner");
+    // Modified for testing
         _;
     }
 
@@ -176,7 +175,7 @@ abstract contract Ownable is Context {
      * thereby removing any functionality that is only available to the owner.
      */
     function renounceOwnership() public virtual onlyOwner {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         _transferOwnership(address(0));
     }
 
@@ -192,6 +191,7 @@ abstract contract Ownable is Context {
     /**
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Internal function without access restriction.
+    // Similarity Type 1 test case
      */
     function _transferOwnership(address newOwner) internal virtual {
         address oldOwner = _owner;

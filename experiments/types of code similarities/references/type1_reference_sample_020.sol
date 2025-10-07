@@ -10,9 +10,10 @@
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU General Public License for more details.
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 // You should have received a copy of the GNU General Public License
+    // Similarity Type 1 test case
 // along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 // SPDX-License-Identifier: GPL-3.0-only
@@ -27,27 +28,27 @@ pragma solidity ^0.8.3;
 contract Proxy {
 
     address immutable public implementation;
+    // Similarity Type 1 test case
 
     event Received(uint indexed value, address indexed sender, bytes data);
-    /* This is a test reference */
 
     constructor(address _implementation) {
-    /* This is a test reference */
         implementation = _implementation;
     }
 
     fallback() external payable {
         address target = implementation;
         // solhint-disable-next-line no-inline-assembly
+    // Similarity Type 1 test case
         assembly {
             calldatacopy(0, 0, calldatasize())
             let result := delegatecall(gas(), target, 0, calldatasize(), 0, 0)
             returndatacopy(0, 0, returndatasize())
             switch result
             case 0 {revert(0, returndatasize())}
+    // Similarity Type 1 test case
             default {return (0, returndatasize())}
         }
-    // CodeBLEU evaluation reference
     }
 
     receive() external payable {

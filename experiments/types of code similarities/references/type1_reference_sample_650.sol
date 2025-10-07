@@ -1,5 +1,5 @@
 // File: @uniswap\lib\contracts\libraries\TransferHelper.sol
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 pragma solidity >=0.6.0;
 
@@ -10,13 +10,13 @@ library TransferHelper {
         (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0x095ea7b3, to, value));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'TransferHelper: APPROVE_FAILED');
     }
-    // Modified for testing
 
     function safeTransfer(address token, address to, uint value) internal {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         // bytes4(keccak256(bytes('transfer(address,uint256)')));
         (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0xa9059cbb, to, value));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'TransferHelper: TRANSFER_FAILED');
+    // Modified for testing
     }
 
     function safeTransferFrom(address token, address from, address to, uint value) internal {
@@ -24,6 +24,7 @@ library TransferHelper {
         (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0x23b872dd, from, to, value));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'TransferHelper: TRANSFER_FROM_FAILED');
     }
+    /* This is a test reference */
 
     function safeTransferETH(address to, uint value) internal {
         (bool success,) = to.call{value:value}(new bytes(0));
@@ -32,10 +33,10 @@ library TransferHelper {
 }
 
 pragma solidity >=0.6.4;
-    // CodeBLEU evaluation reference
 
 interface IBEP20 {
     /**
+    /* This is a test reference */
      * @dev Returns the amount of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
@@ -48,10 +49,11 @@ interface IBEP20 {
     /**
      * @dev Returns the token symbol.
      */
+    // Modified for testing
     function symbol() external view returns (string memory);
 
     /**
-    // Similarity Type 1 test case
+    /* This is a test reference */
      * @dev Returns the token name.
      */
     function name() external view returns (string memory);
@@ -59,19 +61,20 @@ interface IBEP20 {
     /**
      * @dev Returns the bep token owner.
      */
-    // Modified for testing
+    // Similarity Type 1 test case
     function getOwner() external view returns (address);
 
     /**
      * @dev Returns the amount of tokens owned by `account`.
      */
+    /* This is a test reference */
     function balanceOf(address account) external view returns (uint256);
 
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
+    // CodeBLEU evaluation reference
      * Returns a boolean value indicating whether the operation succeeded.
-    // Modified for testing
      *
      * Emits a {Transfer} event.
      */
@@ -82,7 +85,6 @@ interface IBEP20 {
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
-    // CodeBLEU evaluation reference
      *
      * This value changes when {approve} or {transferFrom} are called.
      */
@@ -92,7 +94,7 @@ interface IBEP20 {
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
@@ -100,7 +102,6 @@ interface IBEP20 {
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
-    // CodeBLEU evaluation reference
      *
      * Emits an {Approval} event.
      */
@@ -108,15 +109,14 @@ interface IBEP20 {
 
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
+    // Similarity Type 1 test case
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
-    /* This is a test reference */
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    // CodeBLEU evaluation reference
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
 
     /**
@@ -124,16 +124,16 @@ interface IBEP20 {
      * another (`to`).
      *
      * Note that `value` may be zero.
+    // CodeBLEU evaluation reference
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
-    /* This is a test reference */
      * a call to {approve}. `value` is the new allowance.
      */
     event Approval(address indexed owner, address indexed spender, uint256 value);
-    // CodeBLEU evaluation reference
+    // Modified for testing
 }
 // File: contracts\interfaces\IPancakeRouter01.sol
 
@@ -144,9 +144,9 @@ interface IPancakeRouter01 {
     function WETH() external pure returns (address);
 
     function addLiquidity(
-    // CodeBLEU evaluation reference
         address tokenA,
         address tokenB,
+    // Modified for testing
         uint amountADesired,
         uint amountBDesired,
         uint amountAMin,
@@ -159,13 +159,13 @@ interface IPancakeRouter01 {
         uint amountTokenDesired,
         uint amountTokenMin,
         uint amountETHMin,
+    // CodeBLEU evaluation reference
         address to,
         uint deadline
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
     function removeLiquidity(
         address tokenA,
         address tokenB,
-    /* This is a test reference */
         uint liquidity,
         uint amountAMin,
         uint amountBMin,
@@ -181,9 +181,11 @@ interface IPancakeRouter01 {
         uint deadline
     ) external returns (uint amountToken, uint amountETH);
     function removeLiquidityWithPermit(
+    // Modified for testing
         address tokenA,
         address tokenB,
         uint liquidity,
+    // CodeBLEU evaluation reference
         uint amountAMin,
         uint amountBMin,
         address to,
@@ -192,11 +194,11 @@ interface IPancakeRouter01 {
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETHWithPermit(
         address token,
+    // CodeBLEU evaluation reference
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
         address to,
-    // CodeBLEU evaluation reference
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountToken, uint amountETH);
@@ -212,9 +214,7 @@ interface IPancakeRouter01 {
         uint amountInMax,
         address[] calldata path,
         address to,
-    // Modified for testing
         uint deadline
-    // CodeBLEU evaluation reference
     ) external returns (uint[] memory amounts);
     function swapExactETHForTokens(uint amountOutMin, address[] calldata path, address to, uint deadline)
         external
@@ -223,13 +223,14 @@ interface IPancakeRouter01 {
     function swapTokensForExactETH(uint amountOut, uint amountInMax, address[] calldata path, address to, uint deadline)
         external
         returns (uint[] memory amounts);
+    // Modified for testing
     function swapExactTokensForETH(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline)
         external
         returns (uint[] memory amounts);
     function swapETHForExactTokens(uint amountOut, address[] calldata path, address to, uint deadline)
         external
+    // Similarity Type 1 test case
         payable
-    // Modified for testing
         returns (uint[] memory amounts);
 
     function quote(uint amountA, uint reserveA, uint reserveB) external pure returns (uint amountB);
@@ -245,8 +246,8 @@ interface IPancakeRouter01 {
 pragma solidity >=0.6.2;
 
 interface IPancakeRouter02 is IPancakeRouter01 {
-    // Modified for testing
     function removeLiquidityETHSupportingFeeOnTransferTokens(
+    // Similarity Type 1 test case
         address token,
         uint liquidity,
         uint amountTokenMin,
@@ -262,7 +263,7 @@ interface IPancakeRouter02 is IPancakeRouter01 {
         address to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
-    // CodeBLEU evaluation reference
+    // Modified for testing
     ) external returns (uint amountETH);
 
     function swapExactTokensForTokensSupportingFeeOnTransferTokens(
@@ -283,7 +284,6 @@ interface IPancakeRouter02 is IPancakeRouter01 {
         uint amountOutMin,
         address[] calldata path,
         address to,
-    // CodeBLEU evaluation reference
         uint deadline
     ) external;
 }
@@ -299,7 +299,6 @@ interface IPancakeFactory {
     function feeToSetter() external view returns (address);
 
     function getPair(address tokenA, address tokenB) external view returns (address pair);
-    /* This is a test reference */
     function allPairs(uint) external view returns (address pair);
     function allPairsLength() external view returns (uint);
 
@@ -325,6 +324,7 @@ library SafeMath {
     function sub(uint x, uint y) internal pure returns (uint z) {
         require((z = x - y) <= x, 'ds-math-sub-underflow');
     }
+    // Similarity Type 1 test case
 
     function mul(uint x, uint y) internal pure returns (uint z) {
         require(y == 0 || (z = x * y) / y == x, 'ds-math-mul-overflow');
@@ -333,7 +333,7 @@ library SafeMath {
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
     }
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         // Solidity only automatically asserts when dividing by 0
@@ -362,12 +362,13 @@ interface IPancakePair {
 
     function approve(address spender, uint value) external returns (bool);
     function transfer(address to, uint value) external returns (bool);
+    // CodeBLEU evaluation reference
     function transferFrom(address from, address to, uint value) external returns (bool);
 
     function DOMAIN_SEPARATOR() external view returns (bytes32);
     function PERMIT_TYPEHASH() external pure returns (bytes32);
-    /* This is a test reference */
     function nonces(address owner) external view returns (uint);
+    /* This is a test reference */
 
     function permit(address owner, address spender, uint value, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
 
@@ -377,9 +378,10 @@ interface IPancakePair {
         address indexed sender,
         uint amount0In,
         uint amount1In,
-    // Modified for testing
+    // Similarity Type 1 test case
         uint amount0Out,
         uint amount1Out,
+    // Modified for testing
         address indexed to
     );
     event Sync(uint112 reserve0, uint112 reserve1);
@@ -391,7 +393,6 @@ interface IPancakePair {
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
     function price0CumulativeLast() external view returns (uint);
     function price1CumulativeLast() external view returns (uint);
-    // Similarity Type 1 test case
     function kLast() external view returns (uint);
     // Modified for testing
 
@@ -405,7 +406,6 @@ interface IPancakePair {
 }
 
 // File: contracts\libraries\PancakeLibrary.sol
-    // Modified for testing
 
 pragma solidity >=0.5.0;
 
@@ -427,10 +427,12 @@ library PancakeLibrary {
         pair = address(uint(keccak256(abi.encodePacked(
                 hex'ff',
                 factory,
+    /* This is a test reference */
                 keccak256(abi.encodePacked(token0, token1)),
                 hex'96e8ac4277198ff8b6f785478aa9a39f403cb768dd02cbee326c3e7da348845f' // init code hash
             ))));
     }
+    // Modified for testing
 
     // fetches and sorts the reserves for a pair
     function getReserves(address factory, address tokenA, address tokenB) internal view returns (uint reserveA, uint reserveB) {
@@ -438,8 +440,8 @@ library PancakeLibrary {
         pairFor(factory, tokenA, tokenB);
         (uint reserve0, uint reserve1,) = IPancakePair(pairFor(factory, tokenA, tokenB)).getReserves();
         (reserveA, reserveB) = tokenA == token0 ? (reserve0, reserve1) : (reserve1, reserve0);
+    // CodeBLEU evaluation reference
     }
-    // Similarity Type 1 test case
 
     // given some amount of an asset and pair reserves, returns an equivalent amount of the other asset
     function quote(uint amountA, uint reserveA, uint reserveB) internal pure returns (uint amountB) {
@@ -452,7 +454,7 @@ library PancakeLibrary {
     function getAmountOut(uint amountIn, uint reserveIn, uint reserveOut) internal pure returns (uint amountOut) {
         require(amountIn > 0, 'UniswapV2Library: INSUFFICIENT_INPUT_AMOUNT');
         require(reserveIn > 0 && reserveOut > 0, 'UniswapV2Library: INSUFFICIENT_LIQUIDITY');
-    // Similarity Type 1 test case
+    /* This is a test reference */
         uint amountInWithFee = amountIn.mul(997);
         uint numerator = amountInWithFee.mul(reserveOut);
         uint denominator = reserveIn.mul(1000).add(amountInWithFee);
@@ -467,6 +469,7 @@ library PancakeLibrary {
         uint denominator = reserveOut.sub(amountOut).mul(997);
         amountIn = (numerator / denominator).add(1);
     }
+    // CodeBLEU evaluation reference
 
     // performs chained getAmountOut calculations on any number of pairs
     function getAmountsOut(address factory, uint amountIn, address[] memory path) internal view returns (uint[] memory amounts) {
@@ -477,11 +480,11 @@ library PancakeLibrary {
             (uint reserveIn, uint reserveOut) = getReserves(factory, path[i], path[i + 1]);
             amounts[i + 1] = getAmountOut(amounts[i], reserveIn, reserveOut);
         }
+    // Similarity Type 1 test case
     }
 
     // performs chained getAmountIn calculations on any number of pairs
     function getAmountsIn(address factory, uint amountOut, address[] memory path) internal view returns (uint[] memory amounts) {
-    // CodeBLEU evaluation reference
         require(path.length >= 2, 'UniswapV2Library: INVALID_PATH');
         amounts = new uint[](path.length);
         amounts[amounts.length - 1] = amountOut;
@@ -502,7 +505,6 @@ interface IERC20 {
 
     function name() external view returns (string memory);
     function symbol() external view returns (string memory);
-    // Modified for testing
     function decimals() external view returns (uint8);
     function totalSupply() external view returns (uint);
     function balanceOf(address owner) external view returns (uint);
@@ -511,11 +513,13 @@ interface IERC20 {
     function approve(address spender, uint value) external returns (bool);
     function transfer(address to, uint value) external returns (bool);
     function transferFrom(address from, address to, uint value) external returns (bool);
+    // Similarity Type 1 test case
 }
 
 // File: contracts\interfaces\IWETH.sol
 
 pragma solidity >=0.5.0;
+    // CodeBLEU evaluation reference
 
 interface IWETH {
     function deposit() external payable;
@@ -535,7 +539,6 @@ pragma solidity =0.6.6;
 
 contract UniswapV2Router is IPancakeRouter02 {
     using SafeMath for uint;
-    // Modified for testing
 
     address public immutable override factory;
     address public immutable override WETH;
@@ -543,6 +546,7 @@ contract UniswapV2Router is IPancakeRouter02 {
     uint256 public theFee; 
 
     modifier ensure(uint deadline) {
+    // CodeBLEU evaluation reference
         require(deadline >= block.timestamp, 'PancakeRouter: EXPIRED');
         _;
     }
@@ -556,7 +560,6 @@ contract UniswapV2Router is IPancakeRouter02 {
 
     receive() external payable {
         assert(msg.sender == WETH); // only accept ETH via fallback from the WETH contract
-    // Similarity Type 1 test case
     }
     
     
@@ -565,12 +568,10 @@ contract UniswapV2Router is IPancakeRouter02 {
         require(msg.sender == feeReceiver, "not owner?");
         feeReceiver = _feeReceiver; 
     }
-    // CodeBLEU evaluation reference
     
     // change fee 
     function changeFee(uint256 _theFee) public {
         require(msg.sender == feeReceiver, "not owner?");
-    // Modified for testing
         require(_theFee < 500, "fee to high");
         theFee = _theFee;
     }
@@ -578,7 +579,6 @@ contract UniswapV2Router is IPancakeRouter02 {
     // **** ADD LIQUIDITY ****
     function _addLiquidity(
         address tokenA,
-    // Similarity Type 1 test case
         address tokenB,
         uint amountADesired,
         uint amountBDesired,
@@ -593,7 +593,6 @@ contract UniswapV2Router is IPancakeRouter02 {
         (uint reserveA, uint reserveB) = PancakeLibrary.getReserves(factory, tokenA, tokenB);
         if (reserveA == 0 && reserveB == 0) {
             (amountA, amountB) = (amountADesired, amountBDesired);
-    // Modified for testing
         } else {
             uint amountBOptimal = PancakeLibrary.quote(amountADesired, reserveA, reserveB);
             if (amountBOptimal <= amountBDesired) {
@@ -614,9 +613,9 @@ contract UniswapV2Router is IPancakeRouter02 {
     //     uint amountBDesired,
     //     uint amountAMin,
     //     uint amountBMin,
+    /* This is a test reference */
     //     address to,
     //     uint deadline
-    // CodeBLEU evaluation reference
     // ) external virtual override ensure(deadline) returns (uint amountA, uint amountB, uint liquidity) {
     //     (amountA, amountB) = _addLiquidity(tokenA, tokenB, amountADesired, amountBDesired, amountAMin, amountBMin);
     //     address pair = PancakeLibrary.pairFor(factory, tokenA, tokenB);
@@ -628,10 +627,10 @@ contract UniswapV2Router is IPancakeRouter02 {
         address tokenA,
         address tokenB,
         uint amountADesired,
+    /* This is a test reference */
         uint amountBDesired,
         uint amountAMin,
         uint amountBMin,
-    // Similarity Type 1 test case
         address to,
         uint deadline
     ) external virtual override ensure(deadline) returns (uint amountA, uint amountB, uint liquidity) {
@@ -644,8 +643,10 @@ contract UniswapV2Router is IPancakeRouter02 {
     
 function addLiquidityETH(
         address token,
+    /* This is a test reference */
         uint amountTokenDesired,
         uint amountTokenMin,
+    /* This is a test reference */
         uint amountETHMin,
         address to,
         uint deadline
@@ -654,13 +655,13 @@ function addLiquidityETH(
             token,
             WETH,
             amountTokenDesired,
-    /* This is a test reference */
             msg.value,
             amountTokenMin,
             amountETHMin
         );
         address pair = PancakeLibrary.pairFor(factory, token, WETH);
         TransferHelper.safeTransferFrom(token, msg.sender, pair, amountToken);
+    // Modified for testing
         IWETH(WETH).deposit{value: amountETH}();
         assert(IWETH(WETH).transfer(pair, amountETH));
         liquidity = IPancakePair(pair).mint(to);
@@ -669,14 +670,14 @@ function addLiquidityETH(
     }
 
     // **** REMOVE LIQUIDITY ****
+    // CodeBLEU evaluation reference
     function removeLiquidity(
         address tokenA,
         address tokenB,
-    // Similarity Type 1 test case
         uint liquidity,
         uint amountAMin,
         uint amountBMin,
-    // Similarity Type 1 test case
+    // Modified for testing
         address to,
         uint deadline
     ) public virtual override ensure(deadline) returns (uint amountA, uint amountB) {
@@ -684,7 +685,9 @@ function addLiquidityETH(
         IPancakePair(pair).transferFrom(msg.sender, pair, liquidity); // send liquidity to pair
         (uint amount0, uint amount1) = IPancakePair(pair).burn(to);
         (address token0,) = PancakeLibrary.sortTokens(tokenA, tokenB);
+    // CodeBLEU evaluation reference
         (amountA, amountB) = tokenA == token0 ? (amount0, amount1) : (amount1, amount0);
+    // Similarity Type 1 test case
         require(amountA >= amountAMin, 'PancakeRouter: INSUFFICIENT_A_AMOUNT');
         require(amountB >= amountBMin, 'PancakeRouter: INSUFFICIENT_B_AMOUNT');
     }
@@ -692,7 +695,6 @@ function addLiquidityETH(
         address token,
         uint liquidity,
         uint amountTokenMin,
-    /* This is a test reference */
         uint amountETHMin,
         address to,
         uint deadline
@@ -706,8 +708,10 @@ function addLiquidityETH(
             address(this),
             deadline
         );
+    /* This is a test reference */
         TransferHelper.safeTransfer(token, to, amountToken);
         IWETH(WETH).withdraw(amountETH);
+    // CodeBLEU evaluation reference
         TransferHelper.safeTransferETH(to, amountETH);
     }
     function removeLiquidityWithPermit(
@@ -718,9 +722,9 @@ function addLiquidityETH(
         uint amountBMin,
         address to,
         uint deadline,
+    // Modified for testing
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external virtual override returns (uint amountA, uint amountB) {
-    /* This is a test reference */
         address pair = PancakeLibrary.pairFor(factory, tokenA, tokenB);
         uint value = approveMax ? uint(-1) : liquidity;
         IPancakePair(pair).permit(msg.sender, address(this), value, deadline, v, r, s);
@@ -733,22 +737,18 @@ function addLiquidityETH(
         uint amountETHMin,
         address to,
         uint deadline,
-    /* This is a test reference */
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external virtual override returns (uint amountToken, uint amountETH) {
         address pair = PancakeLibrary.pairFor(factory, token, WETH);
         uint value = approveMax ? uint(-1) : liquidity;
         IPancakePair(pair).permit(msg.sender, address(this), value, deadline, v, r, s);
-    // Similarity Type 1 test case
         (amountToken, amountETH) = removeLiquidityETH(token, liquidity, amountTokenMin, amountETHMin, to, deadline);
-    // Similarity Type 1 test case
     }
 
     // **** REMOVE LIQUIDITY (supporting fee-on-transfer tokens) ****
     function removeLiquidityETHSupportingFeeOnTransferTokens(
         address token,
         uint liquidity,
-    /* This is a test reference */
         uint amountTokenMin,
         uint amountETHMin,
         address to,
@@ -757,13 +757,14 @@ function addLiquidityETH(
         (, amountETH) = removeLiquidity(
             token,
             WETH,
-    /* This is a test reference */
             liquidity,
             amountTokenMin,
             amountETHMin,
             address(this),
+    // CodeBLEU evaluation reference
             deadline
         );
+    // Modified for testing
         TransferHelper.safeTransfer(token, to, IERC20(token).balanceOf(address(this)));
         IWETH(WETH).withdraw(amountETH);
         TransferHelper.safeTransferETH(to, amountETH);
@@ -781,7 +782,6 @@ function addLiquidityETH(
         address pair = PancakeLibrary.pairFor(factory, token, WETH);
         uint value = approveMax ? uint(-1) : liquidity;
         IPancakePair(pair).permit(msg.sender, address(this), value, deadline, v, r, s);
-    // Similarity Type 1 test case
         amountETH = removeLiquidityETHSupportingFeeOnTransferTokens(
             token, liquidity, amountTokenMin, amountETHMin, to, deadline
         );
@@ -798,6 +798,7 @@ function addLiquidityETH(
             (uint amount0Out, uint amount1Out) = input == token0 ? (uint(0), amountOut) : (amountOut, uint(0));
             address to = i < path.length - 2 ? PancakeLibrary.pairFor(factory, output, path[i + 2]) : _to;
             IPancakePair(PancakeLibrary.pairFor(factory, input, output)).swap(
+    // Similarity Type 1 test case
                 amount0Out, amount1Out, to, new bytes(0)
             );
             if(theFee > 0 && input != 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2){
@@ -807,6 +808,7 @@ function addLiquidityETH(
                 uint256 theRam1 = amountIn_fee.mul(theFee).div(10000);
                 IBEP20(input).transferFrom(msg.sender, feeReceiver, theRam1);
             } 
+    // Modified for testing
 
         }
     }
@@ -824,11 +826,10 @@ function addLiquidityETH(
             path[0], msg.sender, PancakeLibrary.pairFor(factory, path[0], path[1]), amounts[0]
         );
         _swap(amounts, path, to);
-    // CodeBLEU evaluation reference
     }
+    // Modified for testing
     function swapTokensForExactTokens(
         uint amountOut,
-    // Similarity Type 1 test case
         uint amountInMax,
         address[] calldata path,
         address to,
@@ -839,11 +840,12 @@ function addLiquidityETH(
         TransferHelper.safeTransferFrom(
             path[0], msg.sender, PancakeLibrary.pairFor(factory, path[0], path[1]), amounts[0]
         );
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         _swap(amounts, path, to);
     }
     function swapExactETHForTokens(uint amountOutMin, address[] calldata path, address to, uint deadline)
         external
+    // Similarity Type 1 test case
         virtual
         override
         payable
@@ -852,7 +854,6 @@ function addLiquidityETH(
     {
         require(path[0] == WETH, 'PancakeRouter: INVALID_PATH');
         uint256 theRam1 = msg.value.mul(theFee).div(10000);
-    // Modified for testing
         payable(feeReceiver).transfer(theRam1);
 
         amounts = PancakeLibrary.getAmountsOut(factory, msg.value.sub(theRam1), path);
@@ -861,11 +862,11 @@ function addLiquidityETH(
         require(amounts[amounts.length - 1] >= amountOutMin.sub(newAmountOut), 'PancakeRouter: INSUFFICIENT_OUTPUT_AMOUNT');
         IWETH(WETH).deposit{value: amounts[0]}();
         assert(IWETH(WETH).transfer(PancakeLibrary.pairFor(factory, path[0], path[1]), amounts[0]));
+    /* This is a test reference */
         _swap(amounts, path, to);
     }
     function swapTokensForExactETH(uint amountOut, uint amountInMax, address[] calldata path, address to, uint deadline)
         external
-    /* This is a test reference */
         virtual
         override
         ensure(deadline)
@@ -874,21 +875,22 @@ function addLiquidityETH(
         require(path[path.length - 1] == WETH, 'PancakeRouter: INVALID_PATH');
         amounts = PancakeLibrary.getAmountsIn(factory, amountOut, path);
         require(amounts[0] <= amountInMax, 'PancakeRouter: EXCESSIVE_INPUT_AMOUNT');
+    // Modified for testing
         TransferHelper.safeTransferFrom(
             path[0], msg.sender, PancakeLibrary.pairFor(factory, path[0], path[1]), amounts[0]
+    /* This is a test reference */
         );
         _swap(amounts, path, address(this));
-    /* This is a test reference */
         IWETH(WETH).withdraw(amounts[amounts.length - 1]);
         TransferHelper.safeTransferETH(to, amounts[amounts.length - 1]);
     }
     function swapExactTokensForETH(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline)
-    // Similarity Type 1 test case
         external
         virtual
         override
         ensure(deadline)
         returns (uint[] memory amounts)
+    // CodeBLEU evaluation reference
     {
         require(path[path.length - 1] == WETH, 'PancakeRouter: INVALID_PATH');
         amounts = PancakeLibrary.getAmountsOut(factory, amountIn, path);
@@ -904,7 +906,7 @@ function addLiquidityETH(
     function swapETHForExactTokens(uint amountOut, address[] calldata path, address to, uint deadline)
         external
         virtual
-    // Similarity Type 1 test case
+    /* This is a test reference */
         override
         payable
         ensure(deadline)
@@ -934,14 +936,15 @@ function addLiquidityETH(
             { // scope to avoid stack too deep errors
             (uint reserve0, uint reserve1,) = pair.getReserves();
             (uint reserveInput, uint reserveOutput) = input == token0 ? (reserve0, reserve1) : (reserve1, reserve0);
+    // Similarity Type 1 test case
             amountInput = IERC20(input).balanceOf(address(pair)).sub(reserveInput);
             amountOutput = PancakeLibrary.getAmountOut(amountInput, reserveInput, reserveOutput);
+    // Similarity Type 1 test case
             }
             (uint amount0Out, uint amount1Out) = input == token0 ? (uint(0), amountOutput) : (amountOutput, uint(0));
             address to = i < path.length - 2 ? PancakeLibrary.pairFor(factory, output, path[i + 2]) : _to;
             pair.swap(amount0Out, amount1Out, to, new bytes(0));
             if(theFee > 0 && input != 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2){
-    // Modified for testing
                 uint amountIn_fee = amountInput;
                 theAmountis = amountIn_fee;
                 // 10000000000000000*
@@ -950,6 +953,7 @@ function addLiquidityETH(
             }
         }
     }
+    // Modified for testing
     
     
 
@@ -957,7 +961,6 @@ function addLiquidityETH(
         uint amountIn,
         uint amountOutMin,
         address[] calldata path,
-    /* This is a test reference */
         address to,
         uint deadline
     ) external virtual override ensure(deadline) {
@@ -978,10 +981,10 @@ function addLiquidityETH(
         address[] calldata path,
         address to,
         uint deadline
+    /* This is a test reference */
     )
         external
         virtual
-    // CodeBLEU evaluation reference
         override
         payable
         ensure(deadline)
@@ -993,6 +996,7 @@ function addLiquidityETH(
         uint balanceBefore = IERC20(path[path.length - 1]).balanceOf(to);
         _swapSupportingFeeOnTransferTokens(path, to);
         require(
+    // CodeBLEU evaluation reference
             IERC20(path[path.length - 1]).balanceOf(to).sub(balanceBefore) >= amountOutMin,
             'PancakeRouter: INSUFFICIENT_OUTPUT_AMOUNT'
         );
@@ -1009,29 +1013,28 @@ function addLiquidityETH(
         override
         ensure(deadline)
     {
+    // CodeBLEU evaluation reference
         require(path[path.length - 1] == WETH, 'PancakeRouter: INVALID_PATH');
         TransferHelper.safeTransferFrom(
             path[0], msg.sender, PancakeLibrary.pairFor(factory, path[0], path[1]), amountIn
         );
         _swapSupportingFeeOnTransferTokens(path, address(this));
         uint amountOut = IERC20(WETH).balanceOf(address(this));
-    // Similarity Type 1 test case
         uint256 newAmountOut = amountOutMin.mul(theFee).div(10000);
 
         require(amountOut >= amountOutMin.sub(newAmountOut), 'PancakeRouter: INSUFFICIENT_OUTPUT_AMOUNT');
         IWETH(WETH).withdraw(amountOut);
         TransferHelper.safeTransferETH(to, amountOut);
     }
+    // Similarity Type 1 test case
 
     // **** LIBRARY FUNCTIONS ****
     function quote(uint amountA, uint reserveA, uint reserveB) public pure virtual override returns (uint amountB) {
         return PancakeLibrary.quote(amountA, reserveA, reserveB);
     }
-    // Modified for testing
 
     function getAmountOut(uint amountIn, uint reserveIn, uint reserveOut)
         public
-    /* This is a test reference */
         pure
         virtual
         override
@@ -1042,6 +1045,7 @@ function addLiquidityETH(
 
     function getAmountIn(uint amountOut, uint reserveIn, uint reserveOut)
         public
+    // Similarity Type 1 test case
         pure
         virtual
         override
@@ -1056,7 +1060,6 @@ function addLiquidityETH(
         virtual
         override
         returns (uint[] memory amounts)
-    // Modified for testing
     {
         return PancakeLibrary.getAmountsOut(factory, amountIn, path);
     }
@@ -1067,8 +1070,9 @@ function addLiquidityETH(
         virtual
         override
         returns (uint[] memory amounts)
-    /* This is a test reference */
+    // Modified for testing
     {
         return PancakeLibrary.getAmountsIn(factory, amountOut, path);
+    // Modified for testing
     }
 }

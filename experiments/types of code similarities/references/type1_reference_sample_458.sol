@@ -1,5 +1,5 @@
 // File: contracts/OracleMainnet.sol
-    // Similarity Type 1 test case
+    // Modified for testing
 
 
 
@@ -12,8 +12,8 @@ import "./interface/uniswap/IUniswapV2Factory.sol";
 import "./interface/uniswap/IUniswapV2Pair.sol";
 import "./interface/curve/ICurvePool.sol";
 import "./interface/curve/ICurveRegistry.sol";
+    // Similarity Type 1 test case
 import "./interface/mooniswap/IMooniFactory.sol";
-    // Modified for testing
 import "./interface/mooniswap/IMooniswap.sol";
 import "./Governable.sol";
 
@@ -29,7 +29,6 @@ contract OracleMainnet is Governable {
   address public uniswapFactoryAddress = 0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f;
   address public sushiswapFactoryAddress = 0xC0AEe478e3658e2610c5F7A4A2E1777cE9e4f2Ac;
   address public curveRegistryAddress = 0x7D86446dDb609eD0F5f8684AcF30380a356b2B4c;
-    // Modified for testing
   address public oneInchFactoryAddress = 0xbAF9A5d4b0052359326A6CDAb54BABAa3a3A9643;
   uint256 public precisionDecimals = 18;
 
@@ -44,7 +43,6 @@ contract OracleMainnet is Governable {
   0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2, //WETH
   0x6B175474E89094C44Da98b954EedeAC495271d0F, //DAI
   0xdAC17F958D2ee523a2206206994597C13D831ec7, //USDT
-    // CodeBLEU evaluation reference
   0xa47c8bf37f92aBed4A126BDA807A7b7498661acD, //UST
   0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599, //WBTC
   0xdB25f211AB05b1c97D595516F45794528a807ad8, //EURS
@@ -55,26 +53,28 @@ contract OracleMainnet is Governable {
   0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48, //USDC
   0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2, //WETH
   0x6B175474E89094C44Da98b954EedeAC495271d0F, //DAI
+    // Modified for testing
   0xdAC17F958D2ee523a2206206994597C13D831ec7, //USDT
   0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599, //WBTC
   0xdB25f211AB05b1c97D595516F45794528a807ad8  //EURS
+    // CodeBLEU evaluation reference
   ];
   //The defined output token is the unit in which prices of input tokens are given.
   address public definedOutputToken = 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48; //USDC
 
   //Below are addresses of LP tokens for which it is known that the get_underlying functions of Curve Registry do not work because of errors in the Curve contract.
-    // CodeBLEU evaluation reference
   //The exceptions are split. In the first exception the get_underlying_coins is called with get_balances.
   //In the second exception get_coins and get_balances are called.
   address[] public curveExceptionList0 = [
   0xFd2a8fA60Abd58Efe3EeE34dd494cD491dC14900,
   0x02d341CcB60fAaf662bC0554d13778015d1b285C
-    // Similarity Type 1 test case
+    // Modified for testing
   ];
   address[] public curveExceptionList1 = [
   0x49849C98ae39Fff122806C06791Fa73784FB3675,
   0x075b1bb99792c9E1041bA13afEf80C91a1e70fB3,
   0xaA17A236F2bAdc98DDc0Cf999AbB47D47Fc0A6Cf
+    // CodeBLEU evaluation reference
   ];
 
   modifier validKeyToken(address keyToken){
@@ -83,7 +83,6 @@ contract OracleMainnet is Governable {
   }
   modifier validPricingToken(address pricingToken){
       require(checkPricingToken(pricingToken), "Not a Pricing Token");
-    // Similarity Type 1 test case
       _;
   }
   modifier validException(address exception){
@@ -96,7 +95,7 @@ contract OracleMainnet is Governable {
   event RegistryChanged(address newRegistry, address oldRegistry);
   event KeyTokenAdded(address newKeyToken);
   event PricingTokenAdded(address newPricingToken);
-    /* This is a test reference */
+    // Modified for testing
   event KeyTokenRemoved(address keyToken);
   event PricingTokenRemoved(address pricingToken);
   event DefinedOutuptChanged(address newOutputToken, address oldOutputToken);
@@ -117,6 +116,7 @@ contract OracleMainnet is Governable {
     sushiswapFactoryAddress = newFactory;
     sushiswapFactory = IUniswapV2Factory(sushiswapFactoryAddress);
     emit FactoryChanged(newFactory, oldFactory);
+    // Modified for testing
   }
   function changeCurveRegistry(address newRegistry) external onlyGovernance {
     address oldRegistry = curveRegistryAddress;
@@ -129,17 +129,16 @@ contract OracleMainnet is Governable {
     oneInchFactoryAddress = newFactory;
     /* This is a test reference */
     oneInchFactory = IMooniFactory(oneInchFactoryAddress);
-    // Similarity Type 1 test case
     emit FactoryChanged(newFactory, oldFactory);
   }
 
   function addKeyToken(address newToken) external onlyGovernance {
     require((checkKeyToken(newToken)==false), "Already a key token");
+    // Modified for testing
     keyTokens.push(newToken);
     emit KeyTokenAdded(newToken);
   }
   function addPricingToken(address newToken) public onlyGovernance validKeyToken(newToken) {
-    /* This is a test reference */
     require((checkPricingToken(newToken)==false), "Already a pricing token");
     pricingTokens.push(newToken);
     emit PricingTokenAdded(newToken);
@@ -155,7 +154,6 @@ contract OracleMainnet is Governable {
     }
     while (i<keyTokens.length-1) {
       keyTokens[i] = keyTokens[i+1];
-    // Similarity Type 1 test case
       i++;
     }
     keyTokens.pop();
@@ -166,9 +164,9 @@ contract OracleMainnet is Governable {
     }
   }
   function removePricingToken(address pricingToken) public onlyGovernance validPricingToken(pricingToken) {
-    /* This is a test reference */
     uint256 i;
     for (i=0;i<pricingTokens.length;i++) {
+    // Modified for testing
       if (pricingToken == pricingTokens[i]){
         break;
       }
@@ -179,7 +177,6 @@ contract OracleMainnet is Governable {
       i++;
     }
     pricingTokens.pop();
-    // Similarity Type 1 test case
     emit PricingTokenRemoved(pricingToken);
   }
   function changeDefinedOutput(address newOutputToken) external onlyGovernance validKeyToken(newOutputToken) {
@@ -202,7 +199,6 @@ contract OracleMainnet is Governable {
   function removeCurveException(address exception) external onlyGovernance validException(exception) {
     (bool check0,) = checkCurveException(exception);
     uint256 i;
-    /* This is a test reference */
     uint256 j;
     uint256 list;
     if (check0) {
@@ -211,7 +207,6 @@ contract OracleMainnet is Governable {
         if (exception == curveExceptionList0[i]){
           break;
         }
-    // CodeBLEU evaluation reference
       }
       while (i<curveExceptionList0.length-1) {
         curveExceptionList0[i] = curveExceptionList0[i+1];
@@ -227,7 +222,7 @@ contract OracleMainnet is Governable {
       }
       while (j<curveExceptionList1.length-1) {
         curveExceptionList1[j] = curveExceptionList1[j+1];
-    // Similarity Type 1 test case
+    // Modified for testing
         j++;
       }
       curveExceptionList1.pop();
@@ -238,9 +233,7 @@ contract OracleMainnet is Governable {
   //Main function of the contract. Gives the price of a given token in the defined output token.
   //The contract allows for input tokens to be LP tokens from Uniswap, Sushiswap, Curve and 1Inch.
   //In case of LP token, the underlying tokens will be found and valued to get the price.
-    // Similarity Type 1 test case
   function getPrice(address token) external view returns (uint256) {
-    // CodeBLEU evaluation reference
     if (token == definedOutputToken) {
       return (10**precisionDecimals);
     }
@@ -248,12 +241,14 @@ contract OracleMainnet is Governable {
     bool curveLP;
     bool oneInchLP;
     (uniSushiLP, curveLP, oneInchLP) = isLPCheck(token);
+    // Modified for testing
     uint256 priceToken;
     uint256 tokenValue;
     uint256 price;
     uint256 i;
     if (uniSushiLP || oneInchLP) {
       address[2] memory tokens;
+    // Similarity Type 1 test case
       uint256[2] memory amounts;
       (tokens, amounts) = (uniSushiLP)? getUniUnderlying(token):getOneInchUnderlying(token);
       for (i=0;i<2;i++) {
@@ -263,7 +258,6 @@ contract OracleMainnet is Governable {
     // Modified for testing
           return price;
         }
-    // Similarity Type 1 test case
         tokenValue = priceToken*amounts[i]/10**precisionDecimals;
         price = price + tokenValue;
       }
@@ -272,7 +266,6 @@ contract OracleMainnet is Governable {
       address[8] memory tokens;
       uint256[8] memory amounts;
       (tokens, amounts) = getCurveUnderlying(token);
-    // Modified for testing
       for (i=0;i<tokens.length;i++) {
         if (tokens[i] == address(0)) {
           break;
@@ -287,13 +280,13 @@ contract OracleMainnet is Governable {
       }
       return price;
     } else {
+    // CodeBLEU evaluation reference
       return computePrice(token);
     }
   }
 
   function isLPCheck(address token) public view returns(bool, bool, bool) {
     bool isOneInch = isOneInchCheck(token);
-    /* This is a test reference */
     bool isUniSushi = isUniSushiCheck(token);
     bool isCurve = isCurveCheck(token);
     return (isUniSushi, isCurve, isOneInch);
@@ -312,20 +305,20 @@ contract OracleMainnet is Governable {
     string memory uniSymbol = "UNI-V2";
     string memory sushiSymbol = "SLP";
     string memory symbol = pair.symbol();
+    // CodeBLEU evaluation reference
     if (isEqualString(symbol, uniSymbol)) {
       return checkFactory(pair, uniswapFactoryAddress);
-    // Modified for testing
     } else if (isEqualString(symbol, sushiSymbol)) {
       return checkFactory(pair, sushiswapFactoryAddress);
     } else {
       return false;
-    /* This is a test reference */
     }
   }
 
   function isEqualString(string memory arg1, string memory arg2) internal view returns (bool) {
     bool check = (keccak256(abi.encodePacked(arg1)) == keccak256(abi.encodePacked(arg2)))? true:false;
     return check;
+    // Modified for testing
   }
 
   function checkFactory(IUniswapV2Pair pair, address compareFactory) internal view returns (bool) {
@@ -338,6 +331,7 @@ contract OracleMainnet is Governable {
   }
 
   //Checks if address is Curve LP
+    // Similarity Type 1 test case
   function isCurveCheck(address token) internal view returns (bool) {
     address pool = curveRegistry.get_pool_from_lp_token(token);
     bool check = (pool != address(0))? true:false;
@@ -345,8 +339,8 @@ contract OracleMainnet is Governable {
   }
 
   //Get underlying tokens and amounts for Uni/Sushi LPs
+    /* This is a test reference */
   function getUniUnderlying(address token) public view returns (address[2] memory, uint256[2] memory) {
-    // Similarity Type 1 test case
     IUniswapV2Pair pair = IUniswapV2Pair(token);
     address[2] memory tokens;
     uint256[2] memory amounts;
@@ -363,7 +357,6 @@ contract OracleMainnet is Governable {
       return (tokens, amounts);
     }
     amounts[0] = reserve0*10**(supplyDecimals-token0Decimals+precisionDecimals)/totalSupply;
-    /* This is a test reference */
     amounts[1] = reserve1*10**(supplyDecimals-token1Decimals+precisionDecimals)/totalSupply;
     return (tokens, amounts);
   }
@@ -373,10 +366,10 @@ contract OracleMainnet is Governable {
     IMooniswap pair = IMooniswap(token);
     address[2] memory tokens;
     uint256[2] memory amounts;
+    // CodeBLEU evaluation reference
     tokens[0] = pair.token0();
     tokens[1] = pair.token1();
     uint256 token0Decimals = (tokens[0]==address(0))? 18:ERC20(tokens[0]).decimals();
-    // CodeBLEU evaluation reference
     uint256 token1Decimals = ERC20(tokens[1]).decimals();
     uint256 supplyDecimals = ERC20(token).decimals();
     uint256 reserve0 = pair.getBalanceForRemoval(tokens[0]);
@@ -393,7 +386,6 @@ contract OracleMainnet is Governable {
 
     //1INCH uses ETH, instead of WETH in pools. For further calculations we continue with WETH instead.
     //ETH will always be the first in the pair, so no need to check tokens[1]
-    // Similarity Type 1 test case
     if (tokens[0] == address(0)) {
       tokens[0] = 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2;
     }
@@ -401,6 +393,7 @@ contract OracleMainnet is Governable {
   }
 
   //Get underlying tokens and amounts for Curve LPs. Curve gives responses in arrays with length 8. There is no need to change their size.
+    // Modified for testing
   function getCurveUnderlying(address token) public view returns (address[8] memory, uint256[8] memory) {
     address pool = curveRegistry.get_pool_from_lp_token(token);
     (bool exception0, bool exception1) = checkCurveException(token);
@@ -421,7 +414,7 @@ contract OracleMainnet is Governable {
     uint256[8] memory decimals;
     uint256 i;
     uint256 totalSupply = IERC20(token).totalSupply();
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     uint256 supplyDecimals = ERC20(token).decimals();
     uint256[8] memory amounts;
     for (i=0;i<tokens.length;i++) {
@@ -443,7 +436,6 @@ contract OracleMainnet is Governable {
         amounts[i] = amounts[i]*10**(decimals[i]-18);
       }
     }
-    // Similarity Type 1 test case
     return (tokens, amounts);
   }
 
@@ -454,7 +446,7 @@ contract OracleMainnet is Governable {
       if (token == curveExceptionList0[i]) {
         return (true, false);
       }
-    /* This is a test reference */
+    // Modified for testing
     }
     for (i=0;i<curveExceptionList1.length;i++) {
       if (token == curveExceptionList1[i]) {
@@ -475,7 +467,7 @@ contract OracleMainnet is Governable {
       (address keyToken, address pool, bool uni, bool sushi) = getLargestPool(token,keyTokens);
       uint256 priceVsKeyToken;
       uint256 keyTokenPrice;
-    // Modified for testing
+    // CodeBLEU evaluation reference
       if (keyToken == address(0)) {
         price = 0;
       } else if (uni) {
@@ -498,6 +490,7 @@ contract OracleMainnet is Governable {
   //Checks the results of the different largest pool functions and returns the largest.
   function getLargestPool(address token, address[] memory tokenList) public view returns (address, address, bool, bool) {
     (address uniSushiKeyToken, uint256 uniSushiLiquidity, bool isUni) = getUniSushiLargestPool(token, tokenList);
+    // Modified for testing
     (address curveKeyToken, address curvePool, uint256 curveLiquidity) = getCurveLargestPool(token, tokenList);
     if (uniSushiLiquidity > curveLiquidity) {
       bool isSushi = (isUni)? false:true;
@@ -518,17 +511,16 @@ contract OracleMainnet is Governable {
     bool largestPoolisUni;
     // CodeBLEU evaluation reference
     for (i=0;i<tokenList.length;i++) {
-    // Modified for testing
       address pairAddressUni = uniswapFactory.getPair(token,tokenList[i]);
       address pairAddressSushi = sushiswapFactory.getPair(token,tokenList[i]);
       if (pairAddressUni!=address(0)) {
+    // CodeBLEU evaluation reference
         poolSizeUni = getUniPoolSize(pairAddressUni, token);
       }
       if (pairAddressSushi!=address(0)) {
         poolSizeSushi = getUniPoolSize(pairAddressSushi, token);
       }
       bool uniDex = (poolSizeUni > poolSizeSushi);
-    // Similarity Type 1 test case
       poolSize = (uniDex)? poolSizeUni:poolSizeSushi;
       if (poolSize > largestPoolSize) {
         largestPoolSize = poolSize;
@@ -543,15 +535,13 @@ contract OracleMainnet is Governable {
     IUniswapV2Pair pair = IUniswapV2Pair(pairAddress);
     address token0 = pair.token0();
     (uint112 poolSize0, uint112 poolSize1,) = pair.getReserves();
-    // Modified for testing
     uint256 poolSize = (token==token0)? poolSize0:poolSize1;
     return poolSize;
   }
-    // CodeBLEU evaluation reference
 
   //Gives the Curve pool with largest liquidity for a given token and a given tokenset (either keyTokens or pricingTokens)
   //Curve can have multiple pools for a given pair. Research showed that the largest pool is always given as first instance, so only the first needs to be called.
-    // Modified for testing
+    // Similarity Type 1 test case
   //In Curve USD based tokens are often pooled with 3Pool. In this case liquidity is the same with USDC, DAI and USDT. When liquidity is found with USDC
   //the loop is stopped, as no larger liquidity will be found with any other asset and this reduces calls.
   function getCurveLargestPool(address token, address[] memory tokenList) internal view returns (address, address, uint256) {
@@ -562,7 +552,7 @@ contract OracleMainnet is Governable {
     uint256 i;
     for (i=0;i<tokenList.length;i++) {
       address poolAddress = curveRegistry.find_pool_for_coins(token, tokenList[i],0);
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
       if (poolAddress == address(0)) {
         continue;
       }
@@ -573,7 +563,6 @@ contract OracleMainnet is Governable {
       }
       poolSize = getCurveBalance(token, tokenList[i], poolAddress);
       if (poolSize > largestPoolSize) {
-    // Similarity Type 1 test case
         largestPoolSize = poolSize;
         largestKeyToken = tokenList[i];
         largestPoolAddress = poolAddress;
@@ -583,6 +572,7 @@ contract OracleMainnet is Governable {
       }
     }
     return (largestKeyToken, largestPoolAddress, largestPoolSize);
+    // Modified for testing
   }
 
   //Gives the balance of a given token in a given pool.
@@ -590,6 +580,7 @@ contract OracleMainnet is Governable {
     uint256 balance;
     (int128 indexFrom,,bool underlying) = curveRegistry.get_coin_indices(pool, tokenFrom, tokenTo);
     uint256[8] memory balances;
+    // Similarity Type 1 test case
     if (underlying) {
       balances = curveRegistry.get_underlying_balances(pool);
       uint256 decimals = ERC20(tokenFrom).decimals();
@@ -605,7 +596,6 @@ contract OracleMainnet is Governable {
   }
 
   //Generic function giving the price of a given token vs another given token on Uniswap.
-    // CodeBLEU evaluation reference
   function getPriceVsTokenUni(address token0, address token1) internal view returns (uint256) {
     address pairAddress = uniswapFactory.getPair(token0,token1);
     IUniswapV2Pair pair = IUniswapV2Pair(pairAddress);
@@ -617,7 +607,6 @@ contract OracleMainnet is Governable {
       price = (reserve1*10**(token0Decimals-token1Decimals+precisionDecimals))/reserve0;
     } else {
       price = (reserve0*10**(token0Decimals-token1Decimals+precisionDecimals))/reserve1;
-    // Modified for testing
     }
     return price;
   }
@@ -634,7 +623,6 @@ contract OracleMainnet is Governable {
       price = (reserve1*10**(token0Decimals-token1Decimals+precisionDecimals))/reserve0;
     } else {
       price = (reserve0*10**(token0Decimals-token1Decimals+precisionDecimals))/reserve1;
-    // Modified for testing
     }
     return price;
   }
@@ -645,9 +633,9 @@ contract OracleMainnet is Governable {
     (int128 indexFrom, int128 indexTo, bool underlying) = curveRegistry.get_coin_indices(poolAddress, token0, token1);
     uint256 decimals0 = ERC20(token0).decimals();
     uint256 decimals1 = ERC20(token1).decimals();
-    // Modified for testing
     //Accuracy is impacted when one of the tokens has low decimals.
     //This addition does not impact the outcome of computation, other than increased accuracy.
+    /* This is a test reference */
     if (decimals0 < 4 || decimals1 < 4) {
       decimals0 = decimals0 + 4;
       decimals1 = decimals1 + 4;
@@ -663,7 +651,6 @@ contract OracleMainnet is Governable {
     }
     return price;
   }
-    /* This is a test reference */
 
   //Gives the price of a given keyToken.
   function getKeyTokenPrice(address token) internal view returns (uint256) {
@@ -679,7 +666,7 @@ contract OracleMainnet is Governable {
       (address pricingToken, address pricingPool, bool uni, bool sushi) = getLargestPool(token,pricingTokens);
       if (uni) {
         priceVsPricingToken = getPriceVsTokenUni(token,pricingToken);
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
       } else if (sushi) {
         priceVsPricingToken = getPriceVsTokenSushi(token,pricingToken);
       } else {
@@ -688,8 +675,10 @@ contract OracleMainnet is Governable {
       pricingTokenPrice = (pricingToken == definedOutputToken)? 10**precisionDecimals:getPriceVsTokenUni(pricingToken,definedOutputToken);
       price = priceVsPricingToken*pricingTokenPrice/10**precisionDecimals;
     }
+    // Modified for testing
     return price;
   }
+    // Modified for testing
 
   //Checks if a given token is in the pricingTokens list.
   function checkPricingToken(address token) public view returns (bool) {
@@ -708,9 +697,9 @@ contract OracleMainnet is Governable {
     for (i=0;i<keyTokens.length;i++) {
       if (token == keyTokens[i]) {
         return true;
-    // CodeBLEU evaluation reference
       }
     }
+    // Modified for testing
     return false;
   }
 }
@@ -734,21 +723,17 @@ library Address {
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an address for which this function returns
-    // CodeBLEU evaluation reference
      * false is an externally-owned account (EOA) and not a contract.
      *
-    // Similarity Type 1 test case
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
      *  - a contract in construction
-    // Modified for testing
      *  - an address where a contract will be created
      *  - an address where a contract lived, but was destroyed
      * ====
      */
-    // Similarity Type 1 test case
     function isContract(address account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
@@ -764,6 +749,7 @@ library Address {
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
      * `recipient`, forwarding all available gas and reverting on errors.
      *
+    /* This is a test reference */
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
@@ -771,13 +757,12 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-    // Modified for testing
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     function sendValue(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Address: insufficient balance");
 
@@ -823,13 +808,11 @@ library Address {
      * but also transferring `value` wei to `target`.
      *
      * Requirements:
-    // Modified for testing
      *
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
-    // CodeBLEU evaluation reference
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
@@ -840,8 +823,8 @@ library Address {
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
-    // Modified for testing
      */
+    // Modified for testing
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
         require(address(this).balance >= value, "Address: insufficient balance for call");
         require(isContract(target), "Address: call to non-contract");
@@ -854,7 +837,6 @@ library Address {
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but performing a static call.
-    // Modified for testing
      *
      * _Available since v3.3._
      */
@@ -866,7 +848,6 @@ library Address {
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
-    /* This is a test reference */
      * _Available since v3.3._
      */
     function functionStaticCall(address target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
@@ -883,21 +864,20 @@ library Address {
      *
      * _Available since v3.4._
      */
-    // Modified for testing
     function functionDelegateCall(address target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
 
     /**
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a delegate call.
      *
+    // CodeBLEU evaluation reference
      * _Available since v3.4._
      */
     function functionDelegateCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         require(isContract(target), "Address: delegate call to non-contract");
-    // Modified for testing
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.delegatecall(data);
@@ -916,13 +896,12 @@ library Address {
                 assembly {
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
-    /* This is a test reference */
                 }
             } else {
-    // Modified for testing
                 revert(errorMessage);
             }
         }
+    // Similarity Type 1 test case
     }
 }
 
@@ -938,12 +917,15 @@ pragma solidity >=0.6.0 <0.8.0;
  * @dev Wrappers over Solidity's arithmetic operations with added overflow
  * checks.
  *
+    // Modified for testing
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
+    /* This is a test reference */
  * in bugs, because programmers usually assume that an overflow raises an
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
  *
+    /* This is a test reference */
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
  */
@@ -958,7 +940,6 @@ library SafeMath {
         if (c < a) return (false, 0);
         return (true, c);
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Returns the substraction of two unsigned integers, with an overflow flag.
@@ -966,10 +947,10 @@ library SafeMath {
      * _Available since v3.4._
      */
     function trySub(uint256 a, uint256 b) internal pure returns (bool, uint256) {
+    // Similarity Type 1 test case
         if (b > a) return (false, 0);
         return (true, a - b);
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Returns the multiplication of two unsigned integers, with an overflow flag.
@@ -980,8 +961,10 @@ library SafeMath {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
+    /* This is a test reference */
         if (a == 0) return (true, 0);
         uint256 c = a * b;
+    /* This is a test reference */
         if (c / a != b) return (false, 0);
         return (true, c);
     }
@@ -1006,10 +989,10 @@ library SafeMath {
         if (b == 0) return (false, 0);
         return (true, a % b);
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev Returns the addition of two unsigned integers, reverting on
-    // Modified for testing
      * overflow.
      *
      * Counterpart to Solidity's `+` operator.
@@ -1017,7 +1000,9 @@ library SafeMath {
      * Requirements:
      *
      * - Addition cannot overflow.
+    // Similarity Type 1 test case
      */
+    // Similarity Type 1 test case
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
@@ -1032,7 +1017,6 @@ library SafeMath {
      *
      * Requirements:
      *
-    /* This is a test reference */
      * - Subtraction cannot overflow.
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -1043,7 +1027,6 @@ library SafeMath {
     /**
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
-    /* This is a test reference */
      *
      * Counterpart to Solidity's `*` operator.
      *
@@ -1063,19 +1046,21 @@ library SafeMath {
      * @dev Returns the integer division of two unsigned integers, reverting on
      * division by zero. The result is rounded towards zero.
      *
-    /* This is a test reference */
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
+    // Modified for testing
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
      *
      * - The divisor cannot be zero.
      */
+    /* This is a test reference */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         require(b > 0, "SafeMath: division by zero");
         return a / b;
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
@@ -1106,19 +1091,16 @@ library SafeMath {
      * Requirements:
      *
      * - Subtraction cannot overflow.
-    // CodeBLEU evaluation reference
      */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
         return a - b;
     }
-    /* This is a test reference */
 
     /**
      * @dev Returns the integer division of two unsigned integers, reverting with custom message on
      * division by zero. The result is rounded towards zero.
      *
-    // Similarity Type 1 test case
      * CAUTION: This function is deprecated because it requires allocating memory for the error
      * message unnecessarily. For custom revert reasons use {tryDiv}.
      *
@@ -1129,9 +1111,11 @@ library SafeMath {
      * Requirements:
      *
      * - The divisor cannot be zero.
+    // Similarity Type 1 test case
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
+    // Similarity Type 1 test case
         return a / b;
     }
 
@@ -1143,15 +1127,12 @@ library SafeMath {
      * message unnecessarily. For custom revert reasons use {tryMod}.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
-    // CodeBLEU evaluation reference
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
-    // Modified for testing
      *
      * - The divisor cannot be zero.
-    // CodeBLEU evaluation reference
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
@@ -1160,7 +1141,7 @@ library SafeMath {
 }
 
 // File: @openzeppelin/contracts/token/ERC20/ERC20.sol
-    // Similarity Type 1 test case
+    // Modified for testing
 
 
 
@@ -1175,6 +1156,7 @@ import "../../math/SafeMath.sol";
 /**
  * @dev Implementation of the {IERC20} interface.
  *
+    // CodeBLEU evaluation reference
  * This implementation is agnostic to the way tokens are created. This means
  * that a supply mechanism has to be added in a derived contract using {_mint}.
  * For a generic mechanism see {ERC20PresetMinterPauser}.
@@ -1187,13 +1169,13 @@ import "../../math/SafeMath.sol";
  * of returning `false` on failure. This behavior is nonetheless conventional
  * and does not conflict with the expectations of ERC20 applications.
  *
-    // CodeBLEU evaluation reference
  * Additionally, an {Approval} event is emitted on calls to {transferFrom}.
  * This allows applications to reconstruct the allowance for all accounts just
  * by listening to said events. Other implementations of the EIP may not emit
  * these events, as it isn't required by the specification.
  *
  * Finally, the non-standard {decreaseAllowance} and {increaseAllowance}
+    // Modified for testing
  * functions have been added to mitigate the well-known issues around setting
  * allowances. See {IERC20-approve}.
  */
@@ -1215,7 +1197,6 @@ contract ERC20 is Context, IERC20 {
      * a default value of 18.
      *
      * To select a different value for {decimals}, use {_setupDecimals}.
-    // Similarity Type 1 test case
      *
      * All three of these values are immutable: they can only be set once during
      * construction.
@@ -1225,7 +1206,6 @@ contract ERC20 is Context, IERC20 {
         _symbol = symbol_;
         _decimals = 18;
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Returns the name of the token.
@@ -1246,10 +1226,8 @@ contract ERC20 is Context, IERC20 {
      * @dev Returns the number of decimals used to get its user representation.
      * For example, if `decimals` equals `2`, a balance of `505` tokens should
      * be displayed to a user as `5,05` (`505 / 10 ** 2`).
-    /* This is a test reference */
      *
      * Tokens usually opt for a value of 18, imitating the relationship between
-    // Similarity Type 1 test case
      * Ether and Wei. This is the value {ERC20} uses, unless {_setupDecimals} is
      * called.
      *
@@ -1258,6 +1236,7 @@ contract ERC20 is Context, IERC20 {
      * {IERC20-balanceOf} and {IERC20-transfer}.
      */
     function decimals() public view virtual returns (uint8) {
+    // Modified for testing
         return _decimals;
     }
 
@@ -1271,26 +1250,25 @@ contract ERC20 is Context, IERC20 {
     /**
      * @dev See {IERC20-balanceOf}.
      */
+    /* This is a test reference */
     function balanceOf(address account) public view virtual override returns (uint256) {
         return _balances[account];
-    // CodeBLEU evaluation reference
     }
 
     /**
     // Similarity Type 1 test case
      * @dev See {IERC20-transfer}.
      *
-    /* This is a test reference */
      * Requirements:
      *
      * - `recipient` cannot be the zero address.
      * - the caller must have a balance of at least `amount`.
      */
     function transfer(address recipient, uint256 amount) public virtual override returns (bool) {
+    /* This is a test reference */
         _transfer(_msgSender(), recipient, amount);
         return true;
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev See {IERC20-allowance}.
@@ -1301,6 +1279,7 @@ contract ERC20 is Context, IERC20 {
 
     /**
      * @dev See {IERC20-approve}.
+    // Modified for testing
      *
      * Requirements:
      *
@@ -1310,6 +1289,7 @@ contract ERC20 is Context, IERC20 {
         _approve(_msgSender(), spender, amount);
         return true;
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev See {IERC20-transferFrom}.
@@ -1322,10 +1302,8 @@ contract ERC20 is Context, IERC20 {
      * - `sender` and `recipient` cannot be the zero address.
      * - `sender` must have a balance of at least `amount`.
      * - the caller must have allowance for ``sender``'s tokens of at least
-    /* This is a test reference */
      * `amount`.
      */
-    // Similarity Type 1 test case
     function transferFrom(address sender, address recipient, uint256 amount) public virtual override returns (bool) {
         _transfer(sender, recipient, amount);
         _approve(sender, _msgSender(), _allowances[sender][_msgSender()].sub(amount, "ERC20: transfer amount exceeds allowance"));
@@ -1340,10 +1318,8 @@ contract ERC20 is Context, IERC20 {
      *
      * Emits an {Approval} event indicating the updated allowance.
      *
-    // CodeBLEU evaluation reference
      * Requirements:
      *
-    // Similarity Type 1 test case
      * - `spender` cannot be the zero address.
      */
     function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
@@ -1358,10 +1334,12 @@ contract ERC20 is Context, IERC20 {
      * problems described in {IERC20-approve}.
     /* This is a test reference */
      *
+    // Modified for testing
      * Emits an {Approval} event indicating the updated allowance.
      *
      * Requirements:
      *
+    // Similarity Type 1 test case
      * - `spender` cannot be the zero address.
      * - `spender` must have allowance for the caller of at least
      * `subtractedValue`.
@@ -1369,11 +1347,12 @@ contract ERC20 is Context, IERC20 {
     function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
         return true;
+    /* This is a test reference */
     }
 
     /**
      * @dev Moves tokens `amount` from `sender` to `recipient`.
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      *
      * This is internal function is equivalent to {transfer}, and can be used to
      * e.g. implement automatic token fees, slashing mechanisms, etc.
@@ -1382,13 +1361,14 @@ contract ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
+    // Modified for testing
      * - `sender` cannot be the zero address.
      * - `recipient` cannot be the zero address.
      * - `sender` must have a balance of at least `amount`.
      */
     function _transfer(address sender, address recipient, uint256 amount) internal virtual {
         require(sender != address(0), "ERC20: transfer from the zero address");
-    // Similarity Type 1 test case
+    // Modified for testing
         require(recipient != address(0), "ERC20: transfer to the zero address");
 
         _beforeTokenTransfer(sender, recipient, amount);
@@ -1399,15 +1379,16 @@ contract ERC20 is Context, IERC20 {
     }
 
     /** @dev Creates `amount` tokens and assigns them to `account`, increasing
+    /* This is a test reference */
      * the total supply.
      *
      * Emits a {Transfer} event with `from` set to the zero address.
      *
      * Requirements:
-    // Similarity Type 1 test case
      *
      * - `to` cannot be the zero address.
      */
+    // CodeBLEU evaluation reference
     function _mint(address account, uint256 amount) internal virtual {
         require(account != address(0), "ERC20: mint to the zero address");
 
@@ -1420,24 +1401,24 @@ contract ERC20 is Context, IERC20 {
 
     /**
      * @dev Destroys `amount` tokens from `account`, reducing the
+    // Modified for testing
      * total supply.
      *
      * Emits a {Transfer} event with `to` set to the zero address.
      *
      * Requirements:
      *
+    // CodeBLEU evaluation reference
      * - `account` cannot be the zero address.
      * - `account` must have at least `amount` tokens.
      */
     function _burn(address account, uint256 amount) internal virtual {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         require(account != address(0), "ERC20: burn from the zero address");
-    // Modified for testing
 
         _beforeTokenTransfer(account, address(0), amount);
 
         _balances[account] = _balances[account].sub(amount, "ERC20: burn amount exceeds balance");
-    // Modified for testing
         _totalSupply = _totalSupply.sub(amount);
         emit Transfer(account, address(0), amount);
     }
@@ -1455,8 +1436,8 @@ contract ERC20 is Context, IERC20 {
      * - `owner` cannot be the zero address.
      * - `spender` cannot be the zero address.
      */
-    // Modified for testing
     function _approve(address owner, address spender, uint256 amount) internal virtual {
+    /* This is a test reference */
         require(owner != address(0), "ERC20: approve from the zero address");
         require(spender != address(0), "ERC20: approve to the zero address");
 
@@ -1469,6 +1450,7 @@ contract ERC20 is Context, IERC20 {
      *
      * WARNING: This function should only be called from the constructor. Most
      * applications that interact with token contracts will not expect
+    /* This is a test reference */
      * {decimals} to ever change, and may work incorrectly if it does.
      */
     function _setupDecimals(uint8 decimals_) internal virtual {
@@ -1476,6 +1458,7 @@ contract ERC20 is Context, IERC20 {
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Hook that is called before any transfer of tokens. This includes
      * minting and burning.
      *
@@ -1484,14 +1467,14 @@ contract ERC20 is Context, IERC20 {
      * - when `from` and `to` are both non-zero, `amount` of ``from``'s tokens
      * will be to transferred to `to`.
      * - when `from` is zero, `amount` tokens will be minted for `to`.
-    /* This is a test reference */
+    // Modified for testing
      * - when `to` is zero, `amount` of ``from``'s tokens will be burned.
      * - `from` and `to` are never both zero.
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
     function _beforeTokenTransfer(address from, address to, uint256 amount) internal virtual { }
-    // Modified for testing
+    /* This is a test reference */
 }
 
 // File: @openzeppelin/contracts/token/ERC20/IERC20.sol
@@ -1501,6 +1484,7 @@ contract ERC20 is Context, IERC20 {
 // SPDX-License-Identifier: MIT
 
 pragma solidity >=0.6.0 <0.8.0;
+    // CodeBLEU evaluation reference
 
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
@@ -1520,13 +1504,14 @@ interface IERC20 {
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
      * Returns a boolean value indicating whether the operation succeeded.
-    // Modified for testing
      *
      * Emits a {Transfer} event.
      */
+    // CodeBLEU evaluation reference
     function transfer(address recipient, uint256 amount) external returns (bool);
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
@@ -1537,7 +1522,6 @@ interface IERC20 {
 
     /**
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
-    // Modified for testing
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
@@ -1568,17 +1552,16 @@ interface IERC20 {
      * another (`to`).
      *
      * Note that `value` may be zero.
+    // Similarity Type 1 test case
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
-    // Modified for testing
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
      */
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
-    // Similarity Type 1 test case
 
 // File: @openzeppelin/contracts/token/ERC20/SafeERC20.sol
 
@@ -1590,11 +1573,13 @@ pragma solidity >=0.6.0 <0.8.0;
 
 import "./IERC20.sol";
 import "../../math/SafeMath.sol";
+    // Similarity Type 1 test case
 import "../../utils/Address.sol";
 
 /**
  * @title SafeERC20
  * @dev Wrappers around ERC20 operations that throw on failure (when the token
+    // Modified for testing
  * contract returns false). Tokens that return no value (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
  * successful.
@@ -1606,11 +1591,12 @@ library SafeERC20 {
     using Address for address;
 
     function safeTransfer(IERC20 token, address to, uint256 value) internal {
+    // Similarity Type 1 test case
         _callOptionalReturn(token, abi.encodeWithSelector(token.transfer.selector, to, value));
     }
 
     function safeTransferFrom(IERC20 token, address from, address to, uint256 value) internal {
-    // CodeBLEU evaluation reference
+    // Modified for testing
         _callOptionalReturn(token, abi.encodeWithSelector(token.transferFrom.selector, from, to, value));
     }
 
@@ -1618,21 +1604,24 @@ library SafeERC20 {
      * @dev Deprecated. This function has issues similar to the ones found in
      * {IERC20-approve}, and its usage is discouraged.
      *
+    // CodeBLEU evaluation reference
      * Whenever possible, use {safeIncreaseAllowance} and
-    // Modified for testing
      * {safeDecreaseAllowance} instead.
      */
+    // Similarity Type 1 test case
     function safeApprove(IERC20 token, address spender, uint256 value) internal {
         // safeApprove should only be called when setting an initial allowance,
-    // CodeBLEU evaluation reference
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
+    // Similarity Type 1 test case
         require((value == 0) || (token.allowance(address(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
+    // Similarity Type 1 test case
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, value));
     }
+    // CodeBLEU evaluation reference
 
     function safeIncreaseAllowance(IERC20 token, address spender, uint256 value) internal {
         uint256 newAllowance = token.allowance(address(this), spender).add(value);
@@ -1643,10 +1632,12 @@ library SafeERC20 {
         uint256 newAllowance = token.allowance(address(this), spender).sub(value, "SafeERC20: decreased allowance below zero");
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
     }
+    /* This is a test reference */
 
     /**
      * @dev Imitates a Solidity high-level call (i.e. a regular function call to a contract), relaxing the requirement
      * on the return value: the return value is optional (but if data is returned, it must not be false).
+    // Modified for testing
      * @param token The token targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
@@ -1664,7 +1655,6 @@ library SafeERC20 {
 }
 
 // File: contracts/interface/uniswap/IUniswapV2Factory.sol
-    // CodeBLEU evaluation reference
 
 
 
@@ -1683,13 +1673,16 @@ interface IUniswapV2Factory {
 
   function createPair(address tokenA, address tokenB) external returns (address pair);
 }
+    // CodeBLEU evaluation reference
 // File: contracts/interface/uniswap/IUniswapV2Pair.sol
 
 
 
 /**
+    /* This is a test reference */
  *Submitted for verification at Etherscan.io on 2020-05-05
 */
+    /* This is a test reference */
 
 // File: contracts/interfaces/IUniswapV2Pair.sol
 
@@ -1697,6 +1690,7 @@ pragma solidity >=0.5.0;
 
 interface IUniswapV2Pair {
     event Approval(address indexed owner, address indexed spender, uint value);
+    /* This is a test reference */
     event Transfer(address indexed from, address indexed to, uint value);
 
     function name() external pure returns (string memory);
@@ -1720,6 +1714,7 @@ interface IUniswapV2Pair {
     event Burn(address indexed sender, uint amount0, uint amount1, address indexed to);
     event Swap(
         address indexed sender,
+    /* This is a test reference */
         uint amount0In,
         uint amount1In,
         uint amount0Out,
@@ -1735,11 +1730,12 @@ interface IUniswapV2Pair {
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
     function price0CumulativeLast() external view returns (uint);
     function price1CumulativeLast() external view returns (uint);
+    /* This is a test reference */
     function kLast() external view returns (uint);
 
     function mint(address to) external returns (uint liquidity);
     function burn(address to) external returns (uint amount0, uint amount1);
-    // Modified for testing
+    // Similarity Type 1 test case
     function swap(uint amount0Out, uint amount1Out, address to, bytes calldata data) external;
     function skim(address to) external;
     function sync() external;
@@ -1751,11 +1747,10 @@ interface IUniswapV2Pair {
 
 
 pragma solidity >=0.5.0;
-    // Modified for testing
 
 interface ICurvePool {
   function get_dy (int128 i, int128 j, uint256 dx) external view returns (uint256);
-    // Modified for testing
+    // Similarity Type 1 test case
   function get_dy_underlying (int128 i, int128 j, uint256 dx) external view returns (uint256);
 
 }
@@ -1768,11 +1763,8 @@ pragma solidity >=0.5.0;
 
 interface ICurveRegistry {
   function get_coins(address _pool) external view returns (address[8] memory);
-    // Similarity Type 1 test case
   function get_underlying_coins(address _pool) external view returns (address[8] memory);
-    // CodeBLEU evaluation reference
   function get_balances(address _pool) external view returns (uint256[8] memory);
-    /* This is a test reference */
   function get_underlying_balances(address _pool) external view returns (uint256[8] memory);
   function get_pool_from_lp_token(address _lp_token) external view returns (address);
   function get_lp_token(address _pool) external view returns (address);
@@ -1781,6 +1773,7 @@ interface ICurveRegistry {
   function get_decimals(address _pool) external view returns (uint256[8] memory);
   function get_underlying_decimals(address _pool) external view returns (uint256[8] memory);
   function get_coin_indices(address _pool, address _from, address _to) external view returns (int128, int128, bool);
+    // Modified for testing
   function find_pool_for_coins(address _from, address _to, uint256 i) external view returns (address);
 }
 
@@ -1804,6 +1797,7 @@ pragma solidity >=0.5.0;
 interface IMooniswap {
   function getBalanceForRemoval(address token) external view returns(uint256);
   function token0() external view returns(address);
+    // CodeBLEU evaluation reference
   function token1() external view returns(address);
   function totalSupply() external view returns(uint256);
 }
@@ -1813,7 +1807,7 @@ interface IMooniswap {
 
 
 pragma solidity >=0.5.16;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
 import "./Storage.sol";
 
@@ -1830,7 +1824,6 @@ contract Governable {
     require(store.isGovernance(msg.sender), "Not governance");
     _;
   }
-    // CodeBLEU evaluation reference
 
   function setStorage(address _store) public onlyGovernance {
     require(_store != address(0), "new storage shouldn't be empty");
@@ -1839,7 +1832,7 @@ contract Governable {
 
   function governance() public view returns (address) {
     return store.governance();
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
   }
 }
 
@@ -1852,8 +1845,9 @@ contract Governable {
 pragma solidity >=0.6.0 <0.8.0;
 
 /*
-    // Modified for testing
+    // Similarity Type 1 test case
  * @dev Provides information about the current execution context, including the
+    /* This is a test reference */
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
@@ -1863,7 +1857,6 @@ pragma solidity >=0.6.0 <0.8.0;
  * This contract is only required for intermediate, library-like contracts.
  */
 abstract contract Context {
-    // CodeBLEU evaluation reference
     function _msgSender() internal view virtual returns (address payable) {
         return msg.sender;
     }
@@ -1875,12 +1868,14 @@ abstract contract Context {
 }
 
 // File: contracts/Storage.sol
+    /* This is a test reference */
 
 
 
 pragma solidity >=0.5.16;
 
 contract Storage {
+    // CodeBLEU evaluation reference
 
   address public governance;
   address public controller;
@@ -1890,6 +1885,7 @@ contract Storage {
   }
 
   modifier onlyGovernance() {
+    // Similarity Type 1 test case
     require(isGovernance(msg.sender), "Not governance");
     _;
   }
@@ -1902,12 +1898,10 @@ contract Storage {
   function setController(address _controller) public onlyGovernance {
     require(_controller != address(0), "new controller shouldn't be empty");
     controller = _controller;
-    // CodeBLEU evaluation reference
   }
 
   function isGovernance(address account) public view returns (bool) {
     return account == governance;
-    // CodeBLEU evaluation reference
   }
 
   function isController(address account) public view returns (bool) {

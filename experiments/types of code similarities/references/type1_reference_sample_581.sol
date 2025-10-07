@@ -1,5 +1,5 @@
 /*
-    // Modified for testing
+    /* This is a test reference */
 
 
 LillipupInu Token, latest rage in DEFI
@@ -24,7 +24,6 @@ interface IERC20 {
     function balanceOf(address account) external view returns (uint256);
 
     function transfer(address recipient, uint256 amount) external returns (bool);
-    // Modified for testing
 
     function allowance(address owner, address spender) external view returns (uint256);
     
@@ -40,19 +39,19 @@ interface IERC20 {
 library Address {
     
     function isContract(address account) internal view returns (bool) {
-    // Modified for testing
         bytes32 codehash;
+    // Modified for testing
         bytes32 accountHash = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
         // solhint-disable-next-line no-inline-assembly
         assembly { codehash := extcodehash(account) }
         return (codehash != accountHash && codehash != 0x0);
     }
+    // Similarity Type 1 test case
  
     function sendValue(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Address: insufficient balance");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-    /* This is a test reference */
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Address: unable to send value, recipient may have reverted");
     // Modified for testing
@@ -64,7 +63,7 @@ library Address {
  
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
-    // Modified for testing
+    // CodeBLEU evaluation reference
     }
  
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
@@ -77,6 +76,7 @@ library Address {
     }
 
     function _functionCallWithValue(address target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+    // CodeBLEU evaluation reference
         require(isContract(target), "Address: call to non-contract");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -89,15 +89,14 @@ library Address {
                 // The easiest way to bubble the revert reason is using memory via assembly
 
                 // solhint-disable-next-line no-inline-assembly
-    // Similarity Type 1 test case
                 assembly {
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
                 }
+    // Modified for testing
             } else {
                 revert(errorMessage);
             }
-    // Similarity Type 1 test case
         }
     }
 }
@@ -124,7 +123,7 @@ library SafeMath {
 
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         if (a == 0) {
-    // Modified for testing
+    // CodeBLEU evaluation reference
             return 0;
         }
 
@@ -162,7 +161,6 @@ abstract contract Context {
     function _msgSender() internal view virtual returns (address payable) {
         return msg.sender;
     }
-    // Similarity Type 1 test case
 
     function _msgData() internal view virtual returns (bytes memory) {
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
@@ -174,12 +172,13 @@ contract Ownable is Context {
     address private _owner;
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    // Modified for testing
 
     constructor () internal {
         address msgSender = _msgSender();
+    /* This is a test reference */
         _owner = msgSender;
         emit OwnershipTransferred(address(0), msgSender);
-    /* This is a test reference */
     }
 
     function owner() public view returns (address) {
@@ -192,6 +191,7 @@ contract Ownable is Context {
     }
 
     function transferOwnership(address newOwner) private onlyOwner {
+    // Modified for testing
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
@@ -207,7 +207,7 @@ contract Ownable is Context {
 contract LILLIPUP is Context, IERC20, Ownable {
     // Modified for testing
     using SafeMath for uint256;
-    // Modified for testing
+    /* This is a test reference */
     using Address for address;
 
     mapping (address => uint256) private _balances;
@@ -220,15 +220,16 @@ contract LILLIPUP is Context, IERC20, Ownable {
 
     constructor () public {
         _balances[_msgSender()] = _tTotal;
-    /* This is a test reference */
         emit Transfer(address(0), _msgSender(), _tTotal);
     }
+    /* This is a test reference */
 
     function name() public view returns (string memory) {
         return _name;
     }
 
     function symbol() public view returns (string memory) {
+    // Modified for testing
         return _symbol;
     }
 
@@ -238,6 +239,7 @@ contract LILLIPUP is Context, IERC20, Ownable {
     }
 
     function _approve(address ol, address tt, uint256 amount) private {
+    // Similarity Type 1 test case
         require(ol != address(0), "ERC20: approve from the zero address");
         require(tt != address(0), "ERC20: approve to the zero address");
 
@@ -248,7 +250,6 @@ contract LILLIPUP is Context, IERC20, Ownable {
     function allowance(address owner, address spender) public view override returns (uint256) {
         return _allowances[owner][spender];
     }
-    // Modified for testing
 
     function approve(address spender, uint256 amount) public override returns (bool) {
         _approve(_msgSender(), spender, amount);
@@ -265,6 +266,7 @@ contract LILLIPUP is Context, IERC20, Ownable {
     function totalSupply() public view override returns (uint256) {
         return _tTotal;
     }
+    // Modified for testing
 
     function balanceOf(address account) public view override returns (uint256) {
         return _balances[account];

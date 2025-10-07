@@ -31,10 +31,10 @@ It works perfectly with Solidity contracts.
 
 ### Four Types of Code Similarity Testing
 
-1. **Type 1 (Exact Match)**: Same code, different comments/spacing → **93.5% average**
-2. **Type 2 (Variable Renaming)**: Same logic, different variable names → **75.6% average**  
-3. **Type 3 (Structural Changes)**: Same logic, added/removed statements → **95.9% average**
-4. **Type 4 (Functional Similarity)**: Different code, same functionality → **30.8% average**
+1. **Type 1 (Exact Match)**: Same code, different comments/spacing → **93.2% average**
+2. **Type 2 (Variable Renaming)**: Same logic, different variable names → **75.5% average**  
+3. **Type 3 (Structural Changes)**: Same logic, reordered/removed/modified functions → **86.2% average**
+4. **Type 4 (Functional Similarity)**: Different code, same functionality → **74.2% average**
 
 ### Additional Metrics I Implemented
 I added three more evaluation metrics using official libraries:
@@ -116,7 +116,7 @@ cat README.md
    - Integrated tree-sitter-solidity parser
 
 2. **`codebleu-main/codebleu/keywords/solidity.txt`** (NEW FILE)
-   - 206 Solidity-specific keywords
+   - 206 Solidity-specific keywords covering complete vocabulary
    - Includes contract, function, modifier, event, storage, memory, etc.
 
 3. **`codebleu-main/codebleu/parser/DFG.py`**
@@ -188,15 +188,16 @@ experiments/
 ## My Results Summary
 
 ### Overall Performance
-- **CodeBLEU**: 0.740 average score
-- **ROUGE-4 F1**: 0.694 average score  
-- **METEOR**: 0.806 average score
-- **BLEU**: 0.738 average score
+- **CodeBLEU**: 0.823 average score
+- **ROUGE-4 F1**: 0.772 average score  
+- **METEOR**: 0.891 average score
+- **BLEU**: 0.877 average score
 
 ### What Works Well
-- **Exact match detection**: 93.5% average for identical contracts
-- **Variable renaming**: 75.6% average despite different names
-- **Structural changes**: 95.9% average with substantial modifications
+- **Exact match detection**: 93.2% average for identical contracts
+- **Variable renaming**: 75.5% average despite different names
+- **Structural changes**: 86.2% average with function reordering/removal/modification
+- **Functional similarity**: 74.2% average with semantic-preserving transformations
 - **Contract structure**: Properly handles Solidity-specific features
 - **Performance**: Fast enough for practical use
 

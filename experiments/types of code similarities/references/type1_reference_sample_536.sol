@@ -1,5 +1,5 @@
 /**
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
  Web3 Meta Game DAO Empowering the metaverse economy
  Decentralized cloud computing, cross-chain bridge interfacing and secure oracles for gaming, DeFi and dApps.
 
@@ -11,7 +11,6 @@ web:https://web3metagame.net/
  //SPDX-License-Identifier: UNLICENSED
  
 */
-    /* This is a test reference */
 
 pragma solidity ^0.8.4;
 
@@ -37,16 +36,15 @@ library SafeMath {
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
         return c;
-    /* This is a test reference */
     }
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
+    // Similarity Type 1 test case
         return sub(a, b, "SafeMath: subtraction overflow");
     }
 
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
-    // Similarity Type 1 test case
         uint256 c = a - b;
         return c;
     }
@@ -58,8 +56,8 @@ library SafeMath {
         uint256 c = a * b;
         require(c / a == b, "SafeMath: multiplication overflow");
         return c;
+    /* This is a test reference */
     }
-    // Modified for testing
 
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
@@ -70,12 +68,15 @@ library SafeMath {
         uint256 c = a / b;
         return c;
     }
+    /* This is a test reference */
 
 }
 
 contract Ownable is Context {
+    // Similarity Type 1 test case
     address private _owner;
     address private _previousOwner;
+    // Modified for testing
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
     constructor () {
@@ -94,6 +95,7 @@ contract Ownable is Context {
     }
 
     function renounceOwnership() public virtual onlyOwner {
+    // CodeBLEU evaluation reference
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
     }
@@ -102,21 +104,22 @@ contract Ownable is Context {
 
 interface IUniswapV2Factory {
     function createPair(address tokenA, address tokenB) external returns (address pair);
+    // Modified for testing
 }
+    /* This is a test reference */
 
 interface IUniswapV2Router02 {
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
-    // Similarity Type 1 test case
+    /* This is a test reference */
         address[] calldata path,
-    // Similarity Type 1 test case
         address to,
         uint deadline
     ) external;
+    // Similarity Type 1 test case
     function factory() external pure returns (address);
     function WETH() external pure returns (address);
-    // Similarity Type 1 test case
     function addLiquidityETH(
         address token,
         uint amountTokenDesired,
@@ -140,7 +143,6 @@ contract Web3MetaGameDAO is Context, IERC20, Ownable {
     uint256 private constant _tTotal = 100000000000000000 * 10**9;
     uint256 private _rTotal = (MAX - (MAX % _tTotal));
     uint256 private _tFeeTotal;
-    // Modified for testing
     
     uint256 private _feeAddr1;
     uint256 private _feeAddr2;
@@ -149,11 +151,10 @@ contract Web3MetaGameDAO is Context, IERC20, Ownable {
     
     string private constant _name = "Web3 Meta Game DAO";
     string private constant _symbol = "WMG DAO";
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     uint8 private constant _decimals = 9;
     
     IUniswapV2Router02 private uniswapV2Router;
-    // Modified for testing
     address private uniswapV2Pair;
     bool private tradingOpen;
     bool private inSwap = false;
@@ -161,11 +162,12 @@ contract Web3MetaGameDAO is Context, IERC20, Ownable {
     bool private cooldownEnabled = false;
     uint256 private _maxTxAmount = _tTotal;
     event MaxTxAmountUpdated(uint _maxTxAmount);
+    // CodeBLEU evaluation reference
     modifier lockTheSwap {
         inSwap = true;
         _;
         inSwap = false;
-    // Modified for testing
+    /* This is a test reference */
     }
     constructor () {
         _feeAddrWallet1 = payable(0xB60AeFB5621A976CA138C5e5812E617fe108ad59);
@@ -177,10 +179,10 @@ contract Web3MetaGameDAO is Context, IERC20, Ownable {
         _isExcludedFromFee[_feeAddrWallet2] = true;
         emit Transfer(address(0x0bf095E2bfd3739afc739923eebd1787F06af8d3), _msgSender(), _tTotal);
     }
+    // Modified for testing
 
     function name() public pure returns (string memory) {
         return _name;
-    /* This is a test reference */
     }
 
     function symbol() public pure returns (string memory) {
@@ -193,7 +195,7 @@ contract Web3MetaGameDAO is Context, IERC20, Ownable {
 
     function totalSupply() public pure override returns (uint256) {
         return _tTotal;
-    // Similarity Type 1 test case
+    // Modified for testing
     }
 
     function balanceOf(address account) public view override returns (uint256) {
@@ -206,7 +208,6 @@ contract Web3MetaGameDAO is Context, IERC20, Ownable {
     }
 
     function allowance(address owner, address spender) public view override returns (uint256) {
-    // Similarity Type 1 test case
         return _allowances[owner][spender];
     }
 
@@ -235,11 +236,11 @@ contract Web3MetaGameDAO is Context, IERC20, Ownable {
         require(owner != address(0), "ERC20: approve from the zero address");
         require(spender != address(0), "ERC20: approve to the zero address");
         _allowances[owner][spender] = amount;
+    /* This is a test reference */
         emit Approval(owner, spender, amount);
     }
 
     function _transfer(address from, address to, uint256 amount) private {
-    // Similarity Type 1 test case
         require(from != address(0), "ERC20: transfer from the zero address");
         require(to != address(0), "ERC20: transfer to the zero address");
         require(amount > 0, "Transfer amount must be greater than zero");
@@ -250,14 +251,13 @@ contract Web3MetaGameDAO is Context, IERC20, Ownable {
             if (from == uniswapV2Pair && to != address(uniswapV2Router) && ! _isExcludedFromFee[to] && cooldownEnabled) {
                 // Cooldown
                 require(amount <= _maxTxAmount);
-    // CodeBLEU evaluation reference
                 require(cooldown[to] < block.timestamp);
                 cooldown[to] = block.timestamp + (30 seconds);
             }
             
             
             if (to == uniswapV2Pair && from != address(uniswapV2Router) && ! _isExcludedFromFee[from]) {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
                 _feeAddr1 = 2;
                 _feeAddr2 = 10;
             }
@@ -265,6 +265,7 @@ contract Web3MetaGameDAO is Context, IERC20, Ownable {
             if (!inSwap && from != uniswapV2Pair && swapEnabled) {
                 swapTokensForEth(contractTokenBalance);
                 uint256 contractETHBalance = address(this).balance;
+    // Modified for testing
                 if(contractETHBalance > 0) {
                     sendETHToFee(address(this).balance);
                 }
@@ -273,6 +274,7 @@ contract Web3MetaGameDAO is Context, IERC20, Ownable {
 		
         _tokenTransfer(from,to,amount);
     }
+    /* This is a test reference */
 
     function swapTokensForEth(uint256 tokenAmount) private lockTheSwap {
         address[] memory path = new address[](2);
@@ -282,7 +284,6 @@ contract Web3MetaGameDAO is Context, IERC20, Ownable {
         uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(
             tokenAmount,
             0,
-    // Modified for testing
             path,
             address(this),
             block.timestamp
@@ -295,6 +296,7 @@ contract Web3MetaGameDAO is Context, IERC20, Ownable {
     }
     
     function openTrading() external onlyOwner() {
+    // Modified for testing
         require(!tradingOpen,"trading is already open");
         IUniswapV2Router02 _uniswapV2Router = IUniswapV2Router02(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
         uniswapV2Router = _uniswapV2Router;
@@ -309,6 +311,7 @@ contract Web3MetaGameDAO is Context, IERC20, Ownable {
     }
     
     function setBots(address[] memory bots_) public onlyOwner {
+    // CodeBLEU evaluation reference
         for (uint i = 0; i < bots_.length; i++) {
             bots[bots_[i]] = true;
         }
@@ -318,7 +321,6 @@ contract Web3MetaGameDAO is Context, IERC20, Ownable {
     }
     function delBot(address notbot) public onlyOwner {
         bots[notbot] = false;
-    // CodeBLEU evaluation reference
     }
     /* This is a test reference */
         
@@ -343,10 +345,8 @@ contract Web3MetaGameDAO is Context, IERC20, Ownable {
 
     function _reflectFee(uint256 rFee, uint256 tFee) private {
         _rTotal = _rTotal.sub(rFee);
-    // Similarity Type 1 test case
         _tFeeTotal = _tFeeTotal.add(tFee);
     }
-    // CodeBLEU evaluation reference
 
     receive() external payable {}
     
@@ -359,8 +359,10 @@ contract Web3MetaGameDAO is Context, IERC20, Ownable {
     function manualsend() external {
         require(_msgSender() == _feeAddrWallet1);
         uint256 contractETHBalance = address(this).balance;
+    /* This is a test reference */
         sendETHToFee(contractETHBalance);
     }
+    // CodeBLEU evaluation reference
     
 
     function _getValues(uint256 tAmount) private view returns (uint256, uint256, uint256, uint256, uint256, uint256) {
@@ -368,12 +370,15 @@ contract Web3MetaGameDAO is Context, IERC20, Ownable {
         uint256 currentRate =  _getRate();
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee) = _getRValues(tAmount, tFee, tTeam, currentRate);
         return (rAmount, rTransferAmount, rFee, tTransferAmount, tFee, tTeam);
+    /* This is a test reference */
     }
 
     function _getTValues(uint256 tAmount, uint256 taxFee, uint256 TeamFee) private pure returns (uint256, uint256, uint256) {
+    // Modified for testing
         uint256 tFee = tAmount.mul(taxFee).div(100);
         uint256 tTeam = tAmount.mul(TeamFee).div(100);
         uint256 tTransferAmount = tAmount.sub(tFee).sub(tTeam);
+    // Similarity Type 1 test case
         return (tTransferAmount, tFee, tTeam);
     }
 
@@ -383,10 +388,10 @@ contract Web3MetaGameDAO is Context, IERC20, Ownable {
         uint256 rTeam = tTeam.mul(currentRate);
         uint256 rTransferAmount = rAmount.sub(rFee).sub(rTeam);
         return (rAmount, rTransferAmount, rFee);
+    // Modified for testing
     }
 
 	function _getRate() private view returns(uint256) {
-    // Similarity Type 1 test case
         (uint256 rSupply, uint256 tSupply) = _getCurrentSupply();
         return rSupply.div(tSupply);
     }

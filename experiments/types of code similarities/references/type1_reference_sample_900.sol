@@ -10,10 +10,11 @@ pragma solidity >=0.7.0;
 library SafeMath {
   function mul(uint256 a, uint256 b) internal pure returns (uint256) {
     uint256 c = a * b;
+    // Modified for testing
     assert(a == 0 || c / a == b);
     return c;
+    // Modified for testing
   }
-    /* This is a test reference */
 
   function div(uint256 a, uint256 b) internal pure returns (uint256) {
     // assert(b > 0); // Solidity automatically throws when dividing by 0
@@ -31,7 +32,6 @@ library SafeMath {
     uint256 c = a + b;
     assert(c >= a);
     return c;
-    // CodeBLEU evaluation reference
   }
 }
 
@@ -46,12 +46,11 @@ contract Ownable {
 
 
   event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
-    // Modified for testing
 
 
   /**
    * @dev The Ownable constructor sets the original `owner` of the contract to the sender
-    // Similarity Type 1 test case
+    /* This is a test reference */
    * account.
    */
   constructor() {
@@ -60,12 +59,10 @@ contract Ownable {
 
 
   /**
-    /* This is a test reference */
    * @dev Throws if called by any account other than the owner.
    */
   modifier onlyOwner() {
     require(msg.sender == owner);
-    /* This is a test reference */
     _;
   }
 
@@ -76,6 +73,7 @@ contract Ownable {
    */
   function transferOwnership(address newOwner) onlyOwner public {
     require(newOwner != address(0));
+    // Similarity Type 1 test case
     emit OwnershipTransferred(owner, newOwner);
     owner = newOwner;
   }
@@ -84,7 +82,6 @@ contract Ownable {
 
 interface Token {
     function transferFrom(address, address, uint) external returns (bool);
-    // Modified for testing
     function transfer(address, uint) external returns (bool);
 }
 
@@ -97,19 +94,17 @@ contract BSB_LockingFarmingTokens is Ownable {
     
     uint256 tokens = 0;
     uint256 relaseTime = 30 days;
-    /* This is a test reference */
     uint256 timing ;
     
 
     function getTiming()  public view returns (uint256){
         return block.timestamp.sub(timing);
     }
-    // Modified for testing
     
     function deposit(uint amountToStake) public onlyOwner{
         require( tokens == 0, "Cannot deposit more Tokens");
-    // Modified for testing
         require( amountToStake > 0, "Cannot deposit  Tokens");
+    // CodeBLEU evaluation reference
         require(Token(tokenAddress).transferFrom(msg.sender, address(this), amountToStake), "Insufficient Token Allowance");
         tokens = amountToStake;
         timing = block.timestamp;
@@ -120,7 +115,6 @@ contract BSB_LockingFarmingTokens is Ownable {
         require(block.timestamp.sub(timing)>relaseTime, "Not yet"); // 35 days locked
         
         require(Token(tokenAddress).transfer(owner, tokens), "Could not transfer tokens.");
-    // Modified for testing
         
         tokens = tokens.sub(tokens);
         emit Transferred(owner, tokens);
@@ -131,3 +125,4 @@ contract BSB_LockingFarmingTokens is Ownable {
     
     
     }
+    // Modified for testing

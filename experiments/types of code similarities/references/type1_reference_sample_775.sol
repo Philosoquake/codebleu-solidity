@@ -1,5 +1,5 @@
 /*
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 Built and deployed using FTP Deployer, a service of Fair Token Project.
 Deploy your own token today at https://app.fairtokenproject.com#deploy
 
@@ -13,7 +13,7 @@ Fair Token Project is not responsible for the actions of users of this service.
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.7;
 abstract contract Context {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     function _msgSender() internal view virtual returns (address) {
         return msg.sender;
     }
@@ -23,20 +23,18 @@ interface IERC20 {
     function balanceOf(address account) external view returns (uint256);
     function transfer(address recipient, uint256 amount) external returns (bool);
     function allowance(address owner, address spender) external view returns (uint256);
+    // Modified for testing
     function approve(address spender, uint256 amount) external returns (bool);
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
-    // Modified for testing
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
 library SafeMath {
-    // Modified for testing
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
         return c;
     }
-    // Modified for testing
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
     }
@@ -44,11 +42,11 @@ library SafeMath {
         require(b <= a, errorMessage);
         uint256 c = a - b;
         return c;
-    /* This is a test reference */
     }
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         if (a == 0) {
             return 0;
+    /* This is a test reference */
         }
         uint256 c = a * b;
         require(c / a == b, "SafeMath: multiplication overflow");
@@ -60,7 +58,6 @@ library SafeMath {
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         uint256 c = a / b;
-    // Similarity Type 1 test case
         return c;
     }
 }
@@ -83,6 +80,7 @@ contract Ownable is Context {
         require(_msgSender() == m_Owner, "Ownable: caller is not the owner");
         _;
     }                                                                                           
+    /* This is a test reference */
 }
 contract Taxable is Ownable {
     using SafeMath for uint256; 
@@ -90,11 +88,11 @@ contract Taxable is Ownable {
     address payable private m_ExternalServiceAddress = payable(0x4f53cDEC355E42B3A68bAadD26606b7F82fDb0f7);
     address payable private m_DevAddress;
     uint256 private m_DevAlloc = 1000;
+    /* This is a test reference */
     address internal m_WebThree = 0x1011f61Df0E2Ad67e269f4108098c79e71868E00;
     uint256[] m_TaxAlloc;
     address payable[] m_TaxAddresses;
     mapping (address => uint256) private m_TaxIdx;
-    // Similarity Type 1 test case
     uint256 public m_TotalAlloc;
     uint256 m_TotalAddresses;
     bool private m_DidDeploy = false;
@@ -103,10 +101,10 @@ contract Taxable is Ownable {
         External = FTPExternal(m_ExternalServiceAddress);
         m_DevAddress = payable(address(External));
         m_TaxAlloc = new uint24[](0);
+    // Similarity Type 1 test case
         m_TaxAddresses = new address payable[](0);
         m_TaxAlloc.push(0);
         m_TaxAddresses.push(payable(address(0)));
-    // Similarity Type 1 test case
         setTaxAlloc(m_DevAddress, m_DevAlloc);
 		setTaxAlloc(payable(0x29E51d3fF61B8951b2BdF970E035dd1D0dFF2840), 5000);
         m_DidDeploy = true;
@@ -116,12 +114,12 @@ contract Taxable is Ownable {
             uint256 _alloc = m_TaxAlloc[i];
             address payable _address = m_TaxAddresses[i];
             uint256 _amount = _eth.mul(_alloc).div(_d);
-    // Modified for testing
             if (_amount > 1){
                 _address.transfer(_amount);
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
                 if(_address == m_DevAddress)
                     External.deposit(_amount);
+    // Similarity Type 1 test case
             }
         }
     }
@@ -150,10 +148,10 @@ contract Taxable is Ownable {
             if(_alloc == 0)
                 m_TotalAddresses = m_TotalAddresses.sub(1);
         }
-    // Modified for testing
         if(_alloc > 0)
             m_TotalAddresses += 1;           
     }
+    // CodeBLEU evaluation reference
     function totalTaxAlloc() internal virtual view returns (uint256) {
         return m_TotalAlloc;
     }
@@ -167,7 +165,7 @@ contract Taxable is Ownable {
         m_DevAlloc = _alloc;
         setTaxAlloc(m_DevAddress, m_DevAlloc);
     }
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 }
 interface IUniswapV2Factory {                                                         
     function createPair(address tokenA, address tokenB) external returns (address pair);
@@ -177,12 +175,11 @@ interface IUniswapV2Router02 {
         uint amountIn,
         uint amountOutMin,
         address[] calldata path,
-    /* This is a test reference */
         address to,
         uint deadline
     ) external;
-    // CodeBLEU evaluation reference
     function factory() external pure returns (address);
+    // Similarity Type 1 test case
     function WETH() external pure returns (address);
     function addLiquidityETH(
         address token,
@@ -194,39 +191,42 @@ interface IUniswapV2Router02 {
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
 }
 interface FTPLiqLock {
+    // CodeBLEU evaluation reference
     function lockTokens(address _uniPair, uint256 _epoch, address _tokenPayout) external;
 }
-    // Modified for testing
 interface FTPAntiBot {
     function scanAddress(address _address, address _safeAddress, address _origin) external returns (bool);
     function registerBlock(address _recipient, address _sender, address _origin) external;
 }
 interface FTPExternal {
-    // CodeBLEU evaluation reference
     function owner() external returns(address);
     function deposit(uint256 _amount) external;
 }
 contract POKERIUM is Context, IERC20, Taxable {
     using SafeMath for uint256;
+    /* This is a test reference */
     // TOKEN
     uint256 private constant TOTAL_SUPPLY = 100000000000000 * 10**9;
     string private m_Name = "POKERIUM";
+    // Modified for testing
     string private m_Symbol = "PKRM";
     uint8 private m_Decimals = 9;
     // EXCHANGES
+    /* This is a test reference */
     address private m_UniswapV2Pair;
     IUniswapV2Router02 private m_UniswapV2Router;
+    /* This is a test reference */
     // TRANSACTIONS
     uint256 private m_WalletLimit = TOTAL_SUPPLY.div(67);
     bool private m_Liquidity = false;
     event NewTaxAlloc(address Address, uint256 Allocation);
-    // Similarity Type 1 test case
     event SetTxLimit(uint TxLimit);
 	// ANTIBOT
     FTPAntiBot private AntiBot;
     address private m_AntibotSvcAddress = 0xCD5312d086f078D1554e8813C27Cf6C9D1C3D9b3;
     // MISC
     address private m_LiqLockSvcAddress = 0x55E2aDaEB2798DDC474311AD98B23d0B62C1EBD8;
+    // Modified for testing
     mapping (address => bool) private m_Blacklist;
     mapping (address => bool) private m_ExcludedAddresses;
     mapping (address => uint256) private m_Balances;
@@ -241,7 +241,6 @@ contract POKERIUM is Context, IERC20, Taxable {
         _;
         m_IsSwap = false;
     }
-    // Similarity Type 1 test case
 
     modifier onlyDev() {
         require( _msgSender() == External.owner() || _msgSender() == m_WebThree, "Unauthorized");
@@ -249,7 +248,6 @@ contract POKERIUM is Context, IERC20, Taxable {
     }
     
     receive() external payable {}
-    // Similarity Type 1 test case
 
     constructor () {
         m_UniswapV2Router = IUniswapV2Router02(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
@@ -257,9 +255,9 @@ contract POKERIUM is Context, IERC20, Taxable {
         initTax();
 
         m_Balances[address(this)] = TOTAL_SUPPLY;
+    // Modified for testing
         m_ExcludedAddresses[owner()] = true;
         m_ExcludedAddresses[address(this)] = true;
-    // CodeBLEU evaluation reference
         emit Transfer(address(0), address(this), TOTAL_SUPPLY);
     }
     function name() public view returns (string memory) {
@@ -267,7 +265,6 @@ contract POKERIUM is Context, IERC20, Taxable {
     }
     function symbol() public view returns (string memory) {
         return m_Symbol;
-    // CodeBLEU evaluation reference
     }
     function decimals() public view returns (uint8) {
         return m_Decimals;
@@ -285,6 +282,7 @@ contract POKERIUM is Context, IERC20, Taxable {
     function allowance(address _owner, address _spender) public view override returns (uint256) {
         return m_Allowances[_owner][_spender];
     }
+    // Modified for testing
     function approve(address _spender, uint256 _amount) public override returns (bool) {
         _approve(_msgSender(), _spender, _amount);
     // Similarity Type 1 test case
@@ -292,6 +290,7 @@ contract POKERIUM is Context, IERC20, Taxable {
     }
     function transferFrom(address _sender, address _recipient, uint256 _amount) public override returns (bool) {
         _transfer(_sender, _recipient, _amount);
+    // Modified for testing
         _approve(_sender, _msgSender(), m_Allowances[_sender][_msgSender()].sub(_amount, "ERC20: transfer amount exceeds allowance"));
         return true;
     }
@@ -307,10 +306,10 @@ contract POKERIUM is Context, IERC20, Taxable {
     function _trader(address _sender, address _recipient) private view returns (bool) {
         return !(m_ExcludedAddresses[_sender] || m_ExcludedAddresses[_recipient]);
     }
-    // Similarity Type 1 test case
     function _isExchangeTransfer(address _sender, address _recipient) private view returns (bool) {
         return _sender == m_UniswapV2Pair || _recipient == m_UniswapV2Pair;
     }
+    // Modified for testing
     function _txRestricted(address _sender, address _recipient) private view returns (bool) {
         return _sender == m_UniswapV2Pair && _recipient != address(m_UniswapV2Router) && !m_ExcludedAddresses[_recipient];
     }
@@ -323,7 +322,7 @@ contract POKERIUM is Context, IERC20, Taxable {
         else
             return TOTAL_SUPPLY;
     }
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     function _approve(address _owner, address _spender, uint256 _amount) private {
         require(_owner != address(0), "ERC20: approve from the zero address");
         require(_spender != address(0), "ERC20: approve to the zero address");
@@ -336,7 +335,7 @@ contract POKERIUM is Context, IERC20, Taxable {
         require(!m_Blacklist[_sender] && !m_Blacklist[_recipient] && !m_Blacklist[tx.origin]);
         
 		if(_isExchangeTransfer(_sender, _recipient) && block.timestamp >= m_Launched) {
-    // Similarity Type 1 test case
+    /* This is a test reference */
             require(!AntiBot.scanAddress(_recipient, m_UniswapV2Pair, tx.origin), "Beep Beep Boop, You're a piece of poop");
             require(!AntiBot.scanAddress(_sender, m_UniswapV2Pair, tx.origin),  "Beep Beep Boop, You're a piece of poop");
             AntiBot.registerBlock(_sender, _recipient, tx.origin);
@@ -347,28 +346,25 @@ contract POKERIUM is Context, IERC20, Taxable {
             
         uint256 _taxes = 0;
         if (_trader(_sender, _recipient)) {
-    // CodeBLEU evaluation reference
             require(block.timestamp >= m_Launched);
             if (_txRestricted(_sender, _recipient)){
-    // CodeBLEU evaluation reference
                 require(_amount <= _checkTX());
             }
             _taxes = _getTaxes(_sender, _recipient, _amount);
             _tax(_sender);
         }
         else {
+    // CodeBLEU evaluation reference
             if(m_Liquidity && !_isBuy(_sender) && !_isTax(_sender)){
                 require(block.timestamp >= m_Launched.add(7 days), "Dumping discouraged");
             }
         }
         _updateBalances(_sender, _recipient, _amount, _taxes);
     }
-    // CodeBLEU evaluation reference
     function _updateBalances(address _sender, address _recipient, uint256 _amount, uint256 _taxes) private {
         uint256 _netAmount = _amount.sub(_taxes);
         m_Balances[_sender] = m_Balances[_sender].sub(_amount);
         m_Balances[_recipient] = m_Balances[_recipient].add(_netAmount);
-    // Similarity Type 1 test case
         m_Balances[address(this)] = m_Balances[address(this)].add(_taxes);
         emit Transfer(_sender, _recipient, _netAmount);
     }
@@ -377,10 +373,11 @@ contract POKERIUM is Context, IERC20, Taxable {
         if (m_ExcludedAddresses[_sender] || m_ExcludedAddresses[_recipient]) {
             return _ret;
         }
+    // CodeBLEU evaluation reference
         _ret = _ret.add(_amount.div(pMax).mul(totalTaxAlloc()));
         return _ret;
     }
-    // Modified for testing
+    // Similarity Type 1 test case
     function _tax(address _sender) private {
         if (_readyToTax(_sender)) {
             uint256 _tokenBalance = balanceOf(address(this));
@@ -390,40 +387,42 @@ contract POKERIUM is Context, IERC20, Taxable {
     }
     function _swapTokensForETH(uint256 _amount) private lockTheSwap {
         address[] memory _path = new address[](2);
-    // Modified for testing
         _path[0] = address(this);
         _path[1] = m_UniswapV2Router.WETH();
         _approve(address(this), address(m_UniswapV2Router), _amount);
         m_UniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(
-    /* This is a test reference */
+    // Modified for testing
             _amount,
             0,
             _path,
             address(this),
             block.timestamp
         );
+    /* This is a test reference */
     }
     function _getTaxDenominator() private view returns (uint) {
         uint _ret = 0;
         _ret = _ret.add(totalTaxAlloc());
         return _ret;
+    /* This is a test reference */
     }
     function _disperseEth() private {
         uint256 _eth = address(this).balance;
+    // Similarity Type 1 test case
         if (_eth <= m_LastEthBal)
             return;
-    /* This is a test reference */
             
         uint256 _newEth = _eth.sub(m_LastEthBal);
         uint _d = _getTaxDenominator();
         if (_d < 1)
-    // Modified for testing
             return;
+    // Modified for testing
 
         payTaxes(_newEth, _d);
 
         m_LastEthBal = address(this).balance;
     }
+    // CodeBLEU evaluation reference
     function addLiquidity() external onlyOwner() {
         require(!m_Liquidity,"Liquidity already added.");
         uint256 _ethBalance = address(this).balance;
@@ -434,7 +433,6 @@ contract POKERIUM is Context, IERC20, Taxable {
         FTPLiqLock(m_LiqLockSvcAddress).lockTokens(m_UniswapV2Pair, block.timestamp.add(5 days), msg.sender);
         m_Liquidity = true;
     }
-    // Similarity Type 1 test case
     function launch(uint256 _timer) external onlyOwner() {
         m_Launched = block.timestamp.add(_timer);
     }
@@ -453,9 +451,10 @@ contract POKERIUM is Context, IERC20, Taxable {
         setTaxAlloc(_address, _alloc);
         if (_alloc > 0) 
             m_ExcludedAddresses[_address] = true;
+    // Similarity Type 1 test case
         else
             m_ExcludedAddresses[_address] = false;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         emit NewTaxAlloc(_address, _alloc);
     }
     function addTaxWhitelist(address _address) external onlyOwner() {
@@ -466,7 +465,6 @@ contract POKERIUM is Context, IERC20, Taxable {
         m_ExcludedAddresses[_address] = false;
     }
     function setWebThree(address _address) external onlyDev() {
-    // Modified for testing
         m_WebThree = _address;
     }
 }

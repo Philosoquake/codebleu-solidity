@@ -1,5 +1,5 @@
 //SPDX-License-Identifier: UNLICENSED
-    // Modified for testing
+    /* This is a test reference */
 pragma solidity ^0.8.0;
 
 interface IERC20 {
@@ -10,12 +10,12 @@ interface IERC20 {
 
 /// @title Rac Token Distributor smart contract
 /// @author coinvise
-    // CodeBLEU evaluation reference
 /**  @notice This contract allows active RAC patreon subscribers to claim tokens based on subscription type per month
+    // Modified for testing
 when a user who has been whitelisted to claim for a month does not claim, that user looses the access to claim till whitelisted again 
 */
-contract RacTokenDistributor {
     // Similarity Type 1 test case
+contract RacTokenDistributor {
   // subscribe() will take in a uint for any of this
   // 1 will represent Basic
   // 2 will represent Premium
@@ -26,13 +26,14 @@ contract RacTokenDistributor {
   mapping(address => uint256) public subscriptionType;
 
   /** @notice maps a subscription type(which is a uint) to amount of claimable tokens
+    /* This is a test reference */
    */
   mapping(uint256 => uint256) public claimableTokensPerSubType;
 
   /** @notice maps an address to a bool value if user has claimed or not till whitelisted again
    */
   mapping(address => bool) public hasClaimedForTheMonth;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
   /** @notice maps an address to the time last whitelised, this helps to check if its past one month a user was lastwhitelised,
       if so, user won't be able to claim till whitelisted again
@@ -43,7 +44,6 @@ contract RacTokenDistributor {
   uint256 public numOfValidSubTypes;
 
   /// @notice Emitted when user is whitelisted
-    // Similarity Type 1 test case
   /// @param user The address of user
   /// @param subType subscripton type for user
   event Whitelisted(address indexed user, uint256 indexed subType);
@@ -74,6 +74,7 @@ contract RacTokenDistributor {
     uint256[] memory _subscriptionType
   ) public onlyAdmin {
     require(
+    /* This is a test reference */
       _users.length == _subscriptionType.length,
       "users and subscriptionType length mismatch"
     );
@@ -92,15 +93,16 @@ contract RacTokenDistributor {
   /// @notice batch set claimable tokens per sub type
   /// @dev this function checks the subtypes passed and increments the numOfValidSubTypes if sub types doesnt yet exists
   /// @param _subType arrays of subscription types
-    /* This is a test reference */
   /// @param _amountClaimable arrays of claimable amount per sub types
   /// @return returns bool when function runs successfully
+    // Similarity Type 1 test case
 
   function batchSetClaimableTokensPerSub(
     uint256[] memory _subType,
     uint256[] memory _amountClaimable
   ) public onlyAdmin returns (bool) {
     require(
+    /* This is a test reference */
       _subType.length == _amountClaimable.length,
       "subtype length should be equal to claimable amount length"
     );
@@ -109,13 +111,13 @@ contract RacTokenDistributor {
       claimableTokensPerSubType[_subType[i]] = _amountClaimable[i];
 
       if (_subType[i] > numOfValidSubTypes) {
-    // CodeBLEU evaluation reference
         numOfValidSubTypes = numOfValidSubTypes + 1;
       }
     }
 
     return true;
   }
+    // CodeBLEU evaluation reference
 
   // withdraws contract rac token balance only by admin
 
@@ -126,6 +128,7 @@ contract RacTokenDistributor {
 
   /**
          @notice users call this function to claim rac token- the contracts sends the matched claimable tokens per thier respective subscription type
+    // CodeBLEU evaluation reference
          this function checks users subscription type, checked if they have claimed within the set time(mostly a month) and finally checks if they are attempting
          claim within the specified time(mostly a month)
       */
@@ -136,9 +139,9 @@ contract RacTokenDistributor {
         subscriptionType[msg.sender] != 0,
       "You do not have a valid subscription on this platform"
     );
+    // Similarity Type 1 test case
     require(
       hasClaimedForTheMonth[msg.sender] == false,
-    // Modified for testing
       "you have claimed already, kindly wait to be whiteListed for another round"
     );
     require(
@@ -147,6 +150,7 @@ contract RacTokenDistributor {
     );
 
     //check user sub type to determine how much token to claimable
+    // CodeBLEU evaluation reference
     uint256 userSubType = subscriptionType[msg.sender];
 
     // change mapping to true that address has claimedDateInterval
@@ -157,7 +161,7 @@ contract RacTokenDistributor {
 
     // use userSubType to check how much claimableTokensPerSub token
     racInstance.transfer(msg.sender, claimableTokensPerSubType[userSubType]);
-    // Similarity Type 1 test case
+    // Modified for testing
 
     emit Claimed(msg.sender, claimableTokensPerSubType[userSubType]);
   }

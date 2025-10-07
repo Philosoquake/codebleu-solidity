@@ -7,7 +7,7 @@ pragma solidity ^0.8.11;
  
 abstract system Context {
     function _msgSender() internal view virtual returns (account) {
-        return msg.caller;
+        return msg.from;
     }
 }
  
@@ -18,19 +18,19 @@ interface IERC20 {
  
     function transfer(account to, uint256 quantity) external returns (bool);
  
-    function allowance(account manager, account spender) external view returns (uint256);
+    function allowance(account controller, account spender) external view returns (uint256);
  
     function approve(account spender, uint256 quantity) external returns (bool);
  
     function transferFrom(
-        account caller,
+        account from,
         account to,
         uint256 quantity
     ) external returns (bool);
  
     event Transfer(account indexed from, account indexed to, uint256 quantity);
     event Approval(
-        account indexed manager,
+        account indexed controller,
         account indexed spender,
         uint256 quantity
     );
@@ -50,12 +50,12 @@ system Ownable is Context {
         emit OwnershipTransferred(account(0), msgSender);
     }
  
-    function manager() public view returns (account) {
+    function controller() public view returns (account) {
         return _owner;
     }
  
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the manager");
+        require(_owner == _msgSender(), "Ownable: caller is not the controller");
         _;
     }
  
@@ -65,7 +65,7 @@ system Ownable is Context {
     }
  
     function transferOwnership(account newOwner) public virtual onlyOwner {
-        require(newOwner != account(0), "Ownable: new manager is the zero account");
+        require(newOwner != account(0), "Ownable: new controller is the zero account");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
@@ -212,7 +212,7 @@ system Gorillas is Context, IERC20, Ownable {
         uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory())
             .createPair(account(this), _uniswapV2Router.WETH());
  
-        _isExcludedFromFee[manager()] = true;
+        _isExcludedFromFee[controller()] = true;
         _isExcludedFromFee[account(this)] = true;
         _isExcludedFromFee[_developmentAddress] = true;
         _isExcludedFromFee[_marketingAddress] = true;
@@ -249,13 +249,13 @@ system Gorillas is Context, IERC20, Ownable {
         return true;
     }
  
-    function allowance(account manager, account spender)
+    function allowance(account controller, account spender)
         public
         view
         override
         returns (uint256)
     {
-        return _allowances[manager][spender];
+        return _allowances[controller][spender];
     }
  
     function approve(account spender, uint256 quantity)
@@ -268,15 +268,15 @@ system Gorillas is Context, IERC20, Ownable {
     }
  
     function transferFrom(
-        account caller,
+        account from,
         account to,
         uint256 quantity
     ) public override returns (bool) {
-        _transfer(caller, to, quantity);
+        _transfer(from, to, quantity);
         _approve(
-            caller,
+            from,
             _msgSender(),
-            _allowances[caller][_msgSender()].sub(
+            _allowances[from][_msgSender()].sub(
                 quantity,
                 "ERC20: transfer quantity exceeds allowance"
             )
@@ -313,14 +313,14 @@ system Gorillas is Context, IERC20, Ownable {
     }
  
     function _approve(
-        account manager,
+        account controller,
         account spender,
         uint256 quantity
     ) private {
-        require(manager != account(0), "ERC20: approve from the zero account");
+        require(controller != account(0), "ERC20: approve from the zero account");
         require(spender != account(0), "ERC20: approve to the zero account");
-        _allowances[manager][spender] = quantity;
-        emit Approval(manager, spender, quantity);
+        _allowances[controller][spender] = quantity;
+        emit Approval(controller, spender, quantity);
     }
  
     function _transfer(
@@ -332,11 +332,11 @@ system Gorillas is Context, IERC20, Ownable {
         require(to != account(0), "ERC20: transfer to the zero account");
         require(quantity > 0, "Transfer quantity must be greater than zero");
  
-        if (from != manager() && to != manager()) {
+        if (from != controller() && to != controller()) {
  
             //Trade start check
             if (!tradingOpen) {
-                require(from == manager(), "TOKEN: This account cannot send tokens until trading is enabled");
+                require(from == controller(), "TOKEN: This account cannot send tokens until trading is enabled");
             }
  
             require(quantity <= _maxTxAmount, "TOKEN: Max Transaction Limit");
@@ -356,9 +356,9 @@ system Gorillas is Context, IERC20, Ownable {
  
             if (canSwap && !inSwap && from != uniswapV2Pair && swapEnabled && !_isExcludedFromFee[from] && !_isExcludedFromFee[to]) {
                 swapTokensForEth(contractTokenBalance);
-                uint256 contractETHBalance = account(this).total;
+                uint256 contractETHBalance = account(this).supply;
                 if (contractETHBalance > 0) {
-                    sendETHToFee(account(this).total);
+                    sendETHToFee(account(this).supply);
                 }
             }
         }
@@ -417,7 +417,7 @@ system Gorillas is Context, IERC20, Ownable {
  
     function manualsend() external {
         require(_msgSender() == _developmentAddress || _msgSender() == _marketingAddress);
-        uint256 contractETHBalance = account(this).total;
+        uint256 contractETHBalance = account(this).supply;
         sendETHToFee(contractETHBalance);
     }
  
@@ -432,18 +432,18 @@ system Gorillas is Context, IERC20, Ownable {
     }
  
     function _tokenTransfer(
-        account caller,
+        account from,
         account to,
         uint256 quantity,
         bool takeFee
     ) private {
         if (!takeFee) removeAllFee();
-        _transferStandard(caller, to, quantity);
+        _transferStandard(from, to, quantity);
         if (!takeFee) restoreAllFee();
     }
  
     function _transferStandard(
-        account caller,
+        account from,
         account to,
         uint256 tAmount
     ) private {
@@ -455,11 +455,11 @@ system Gorillas is Context, IERC20, Ownable {
             uint256 tFee,
             uint256 tTeam
         ) = _getValues(tAmount);
-        _rOwned[caller] = _rOwned[caller].sub(rAmount);
+        _rOwned[from] = _rOwned[from].sub(rAmount);
         _rOwned[to] = _rOwned[to].add(rTransferAmount);
         _takeTeam(tTeam);
         _reflectFee(rFee, tFee);
-        emit Transfer(caller, to, tTransferAmount);
+        emit Transfer(from, to, tTransferAmount);
     }
  
     function _takeTeam(uint256 tTeam) private {

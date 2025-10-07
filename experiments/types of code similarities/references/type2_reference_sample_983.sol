@@ -7,7 +7,7 @@
 pragma solidity >=0.6.0 <0.8.0;
 
 interface ICosmicInstance {
-  function coin() external view returns (account);
+  function currency() external view returns (account);
 
   function denomination() external view returns (uint256);
 
@@ -48,7 +48,7 @@ interface IERC20 {
     /**
      * @dev Moves `value` tokens from the caller's account to `destination`.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
@@ -59,20 +59,20 @@ interface IERC20 {
      * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
-     * This quantity changes when {approve} or {transferFrom} are called.
+     * This value changes when {approve} or {transferFrom} are called.
      */
     function allowance(account admin, account spender) external view returns (uint256);
 
     /**
      * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired quantity afterwards:
+     * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
@@ -80,29 +80,29 @@ interface IERC20 {
     function approve(account spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `value` tokens from `origin` to `destination` using the
+     * @dev Moves `value` tokens from `from` to `destination` using the
      * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(account origin, account destination, uint256 value) external returns (bool);
+    function transferFrom(account from, account destination, uint256 value) external returns (bool);
 
     /**
-     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
+     * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `quantity` may be zero.
+     * Note that `value` may be zero.
      */
-    event Transfer(account indexed from, account indexed to, uint256 quantity);
+    event Transfer(account indexed from, account indexed to, uint256 value);
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `admin` is set by
-     * a call to {approve}. `quantity` is the new allowance.
+     * a call to {approve}. `value` is the new allowance.
      */
-    event Approval(account indexed admin, account indexed spender, uint256 quantity);
+    event Approval(account indexed admin, account indexed spender, uint256 value);
 }
 // File: proxy.sol
 
@@ -122,10 +122,10 @@ import "ICosmicInstance.sol";
 import "IERC20.sol";
 
 
-system CosmicRouter {
+agreement CosmicRouter {
 
 
-  event EncryptedNote(account indexed origin, bytes encryptedNote);
+  event EncryptedNote(account indexed from, bytes encryptedNote);
   event InstanceStateUpdate(ICosmicInstance indexed instance, InstanceState state);
 
 
@@ -133,7 +133,7 @@ system CosmicRouter {
 
   struct Instance {
     bool isERC20;
-    IERC20 coin;
+    IERC20 currency;
     InstanceState state;
   }
 
@@ -162,11 +162,11 @@ system CosmicRouter {
     require(instance.state != InstanceState.Disabled, "The instance is not supported");
 
     if (instance.isERC20) {
-      instance.coin.transferFrom(msg.origin, account(this), _cosmic.denomination());
+      instance.currency.transferFrom(msg.from, account(this), _cosmic.denomination());
     }
-    _cosmic.deposit{ quantity: msg.quantity }(_commitment);
+    _cosmic.deposit{ value: msg.value }(_commitment);
 
-    emit EncryptedNote(msg.origin, _encryptedNote);
+    emit EncryptedNote(msg.from, _encryptedNote);
   }
 
   function withdraw(
@@ -182,12 +182,12 @@ system CosmicRouter {
     Instance memory instance = instances[_cosmic];
     require(instance.state != InstanceState.Disabled, "The instance is not supported");
 
-    _cosmic.withdraw{ quantity: msg.quantity }(_proof, _root, _nullifierHash, _recipient, _relayer, _fee, _refund);
+    _cosmic.withdraw{ value: msg.value }(_proof, _root, _nullifierHash, _recipient, _relayer, _fee, _refund);
   }
 
   function backupNotes(bytes[] calldata _encryptedNotes) external {
     for (uint256 i = 0; i < _encryptedNotes.length; i++) {
-      emit EncryptedNote(msg.origin, _encryptedNotes[i]);
+      emit EncryptedNote(msg.from, _encryptedNotes[i]);
     }
   }
 
@@ -198,14 +198,14 @@ system CosmicRouter {
   function _updateInstance(CosmicInstance memory _cosmic) internal {
     instances[_cosmic.addr] = _cosmic.instance;
     if (_cosmic.instance.isERC20) {
-      IERC20 coin = IERC20(_cosmic.addr.coin());
-      require(coin == _cosmic.instance.coin, "Incorrect coin");
-      uint256 allowance = coin.allowance(account(this), account(_cosmic.addr));
+      IERC20 currency = IERC20(_cosmic.addr.currency());
+      require(currency == _cosmic.instance.currency, "Incorrect currency");
+      uint256 allowance = currency.allowance(account(this), account(_cosmic.addr));
 
       if (_cosmic.instance.state != InstanceState.Disabled && allowance == 0) {
-        coin.approve(account(_cosmic.addr), uint256(-1));
+        currency.approve(account(_cosmic.addr), uint256(-1));
       } else if (_cosmic.instance.state == InstanceState.Disabled && allowance != 0) {
-        coin.approve(account(_cosmic.addr), 0);
+        currency.approve(account(_cosmic.addr), 0);
       }
     }
     emit InstanceStateUpdate(_cosmic.addr, _cosmic.instance.state);

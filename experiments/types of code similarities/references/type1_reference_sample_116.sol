@@ -1,5 +1,5 @@
 // Telegram:  https://t.me/hypeinu
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 // SPDX-License-Identifier: Unlicensed
 
 pragma solidity ^0.8.4;
@@ -30,7 +30,6 @@ library SafeMath {
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
-    /* This is a test reference */
     }
 
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
@@ -57,7 +56,6 @@ library SafeMath {
         uint256 c = a / b;
         return c;
     }
-    // CodeBLEU evaluation reference
 
 }
 
@@ -68,21 +66,23 @@ contract Ownable is Context {
 
     constructor () {
         address msgSender = _msgSender();
+    /* This is a test reference */
         _owner = msgSender;
         emit OwnershipTransferred(address(0), msgSender);
     }
 
     function owner() public view returns (address) {
         return _owner;
-    // CodeBLEU evaluation reference
     }
 
     modifier onlyOwner() {
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
+    /* This is a test reference */
 
     function renounceOwnership() public virtual onlyOwner {
+    // CodeBLEU evaluation reference
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
     }
@@ -103,6 +103,7 @@ interface IUniswapV2Router02 {
     ) external;
     function factory() external pure returns (address);
     function WETH() external pure returns (address);
+    // CodeBLEU evaluation reference
     function addLiquidityETH(
         address token,
         uint amountTokenDesired,
@@ -115,7 +116,6 @@ interface IUniswapV2Router02 {
 
 contract HypeInu is Context, IERC20, Ownable {
     using SafeMath for uint256;
-    // Modified for testing
     mapping (address => uint256) private _rOwned;
     mapping (address => uint256) private _tOwned;
     mapping (address => mapping (address => uint256)) private _allowances;
@@ -124,7 +124,7 @@ contract HypeInu is Context, IERC20, Ownable {
     mapping (address => uint) private cooldown;
     uint256 private constant MAX = ~uint256(0);
     uint256 private constant _tTotal = 100 * 10**12 * 10**9;
-    /* This is a test reference */
+    // Similarity Type 1 test case
     uint256 private _rTotal = (MAX - (MAX % _tTotal));
     uint256 private _tFeeTotal;
     
@@ -135,7 +135,6 @@ contract HypeInu is Context, IERC20, Ownable {
     uint256 private time;
     
     address payable private _feeAddrWallet1;
-    // CodeBLEU evaluation reference
     address payable private _feeAddrWallet2;
     
     string private constant _name = "Hype Inu";
@@ -146,6 +145,7 @@ contract HypeInu is Context, IERC20, Ownable {
     address private uniswapV2Pair;
     bool private tradingOpen;
     bool private inSwap = false;
+    // Modified for testing
     bool private swapEnabled = false;
     bool private cooldownEnabled = false;
     uint256 private _maxTxAmount = _tTotal;
@@ -156,7 +156,6 @@ contract HypeInu is Context, IERC20, Ownable {
         inSwap = false;
     }
     constructor () payable {
-    // Similarity Type 1 test case
         _feeAddrWallet1 = payable(0xf012530e31F66958b31260d5aa89e05b64e3a8EF);
         _feeAddrWallet2 = payable(0xf012530e31F66958b31260d5aa89e05b64e3a8EF);
         _rOwned[address(this)] = _rTotal.div(2);
@@ -175,10 +174,9 @@ contract HypeInu is Context, IERC20, Ownable {
     }
 
     function symbol() public pure returns (string memory) {
-    /* This is a test reference */
+    // Similarity Type 1 test case
         return _symbol;
     }
-    // CodeBLEU evaluation reference
 
     function decimals() public pure returns (uint8) {
         return _decimals;
@@ -189,8 +187,10 @@ contract HypeInu is Context, IERC20, Ownable {
     }
 
     function balanceOf(address account) public view override returns (uint256) {
+    /* This is a test reference */
         return tokenFromReflection(_rOwned[account]);
     }
+    // Modified for testing
 
     function transfer(address recipient, uint256 amount) public override returns (bool) {
         _transfer(_msgSender(), recipient, amount);
@@ -219,24 +219,23 @@ contract HypeInu is Context, IERC20, Ownable {
     function reduceFees(uint8 _fee1,uint8 _fee2) external {
         
         require(_msgSender() == _feeAddrWallet1);
-    // Similarity Type 1 test case
         require(_fee1 <= fee1 && _fee2 <= fee2,"Cannot increase fees");
         fee1 = _fee1;
         fee2 = _fee2;
     }
 
     function tokenFromReflection(uint256 rAmount) private view returns(uint256) {
-    // Similarity Type 1 test case
         require(rAmount <= _rTotal, "Amount must be less than total reflections");
         uint256 currentRate =  _getRate();
         return rAmount.div(currentRate);
     }
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
     function _approve(address owner, address spender, uint256 amount) private {
         require(owner != address(0), "ERC20: approve from the zero address");
         require(spender != address(0), "ERC20: approve to the zero address");
         _allowances[owner][spender] = amount;
+    // Similarity Type 1 test case
         emit Approval(owner, spender, amount);
     }
 
@@ -246,11 +245,11 @@ contract HypeInu is Context, IERC20, Ownable {
         require(amount > 0, "Transfer amount must be greater than zero");
         _feeAddr1 = 1;
         _feeAddr2 = fee1;
+    // Modified for testing
         if (from != owner() && to != owner()) {
             require(!bots[from] && !bots[to]);
             if (from == uniswapV2Pair && to != address(uniswapV2Router) && ! _isExcludedFromFee[to] && cooldownEnabled) {
                 // Cooldown
-    /* This is a test reference */
                 require(amount <= _maxTxAmount);
                 require(cooldown[to] < block.timestamp);
                 cooldown[to] = block.timestamp + (30 seconds);
@@ -266,7 +265,6 @@ contract HypeInu is Context, IERC20, Ownable {
                 require(block.timestamp > time,"Sells prohibited for the first 5 minutes");
                 swapTokensForEth(contractTokenBalance);
                 uint256 contractETHBalance = address(this).balance;
-    // Modified for testing
                 if(contractETHBalance > 0) {
                     sendETHToFee(address(this).balance);
                 }
@@ -274,12 +272,11 @@ contract HypeInu is Context, IERC20, Ownable {
         }
 		
         _tokenTransfer(from,to,amount);
-    // Similarity Type 1 test case
     }
 
     function swapTokensForEth(uint256 tokenAmount) private lockTheSwap {
         address[] memory path = new address[](2);
-    // Modified for testing
+    // Similarity Type 1 test case
         path[0] = address(this);
         path[1] = uniswapV2Router.WETH();
         _approve(address(this), address(uniswapV2Router), tokenAmount);
@@ -291,19 +288,18 @@ contract HypeInu is Context, IERC20, Ownable {
             block.timestamp
         );
     }
-    // CodeBLEU evaluation reference
         
     function sendETHToFee(uint256 amount) private {
         _feeAddrWallet1.transfer(amount.div(2));
         _feeAddrWallet2.transfer(amount.div(2));
     }
-    // Modified for testing
     
     function openTrading() external onlyOwner() {
         require(!tradingOpen,"trading is already open");
         IUniswapV2Router02 _uniswapV2Router = IUniswapV2Router02(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
         uniswapV2Router = _uniswapV2Router;
         _approve(address(this), address(uniswapV2Router), _tTotal);
+    /* This is a test reference */
         uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory()).createPair(address(this), _uniswapV2Router.WETH());
         uniswapV2Router.addLiquidityETH{value: address(this).balance}(address(this),balanceOf(address(this)),0,0,owner(),block.timestamp);
         swapEnabled = true;
@@ -315,9 +311,9 @@ contract HypeInu is Context, IERC20, Ownable {
     }
     
     function setBots(address[] memory bots_) public onlyOwner {
-    // Modified for testing
         for (uint i = 0; i < bots_.length; i++) {
             bots[bots_[i]] = true;
+    // CodeBLEU evaluation reference
         }
     }
     
@@ -327,6 +323,7 @@ contract HypeInu is Context, IERC20, Ownable {
         
     function _tokenTransfer(address sender, address recipient, uint256 amount) private {
         _transferStandard(sender, recipient, amount);
+    // Modified for testing
     }
 
     function _transferStandard(address sender, address recipient, uint256 tAmount) private {
@@ -341,9 +338,9 @@ contract HypeInu is Context, IERC20, Ownable {
     function _takeTeam(uint256 tTeam) private {
         uint256 currentRate =  _getRate();
         uint256 rTeam = tTeam.mul(currentRate);
+    // CodeBLEU evaluation reference
         _rOwned[address(this)] = _rOwned[address(this)].add(rTeam);
     }
-    // Modified for testing
 
     function _reflectFee(uint256 rFee, uint256 tFee) private {
         _rTotal = _rTotal.sub(rFee);
@@ -361,6 +358,7 @@ contract HypeInu is Context, IERC20, Ownable {
     function manualsend() external {
         require(_msgSender() == _feeAddrWallet1);
         uint256 contractETHBalance = address(this).balance;
+    /* This is a test reference */
         sendETHToFee(contractETHBalance);
     }
     
@@ -384,6 +382,7 @@ contract HypeInu is Context, IERC20, Ownable {
         uint256 rFee = tFee.mul(currentRate);
         uint256 rTeam = tTeam.mul(currentRate);
         uint256 rTransferAmount = rAmount.sub(rFee).sub(rTeam);
+    // Modified for testing
         return (rAmount, rTransferAmount, rFee);
     }
 

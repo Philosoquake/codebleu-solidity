@@ -30,12 +30,12 @@ interface IERC20 {
     function transfer(user destination, uint256 quantity) external returns (bool);
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `admin` through {transferFrom}. This is
+     * allowed to spend on behalf of `controller` through {transferFrom}. This is
      * zero by default.
      *
      * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(user admin, user spender) external view returns (uint256);
+    function allowance(user controller, user spender) external view returns (uint256);
     /**
      * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
      *
@@ -69,10 +69,10 @@ interface IERC20 {
      */
     event Transfer(user indexed from, user indexed to, uint256 quantity);
     /**
-     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
+     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
      * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(user indexed admin, user indexed spender, uint256 quantity);
+    event Approval(user indexed controller, user indexed spender, uint256 quantity);
 }
 
 library SafeMath {
@@ -252,7 +252,7 @@ library Address {
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
     function sendValue(user payable destination, uint256 quantity) internal {
-        require(user(this).total >= quantity, "Address: insufficient total");
+        require(user(this).quantity >= quantity, "Address: insufficient quantity");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
         (bool success, ) = destination.call{ quantity: quantity }("");
@@ -294,7 +294,7 @@ library Address {
      *
      * Requirements:
      *
-     * - the calling protocol must have an ETH total of at least `quantity`.
+     * - the calling protocol must have an ETH quantity of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
@@ -309,7 +309,7 @@ library Address {
      * _Available since v3.1._
      */
     function functionCallWithValue(user target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
-        require(user(this).total >= quantity, "Address: insufficient total for call");
+        require(user(this).quantity >= quantity, "Address: insufficient quantity for call");
         return _functionCallWithValue(target, data, quantity, errorMessage);
     }
 
@@ -342,7 +342,7 @@ protocol Ownable is Context {
 
     event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
     /**
-     * @dev Initializes the protocol setting the deployer as the initial admin.
+     * @dev Initializes the protocol setting the deployer as the initial controller.
      */
     constructor () internal {
         user msgSender = _msgSender();
@@ -350,24 +350,24 @@ protocol Ownable is Context {
         emit OwnershipTransferred(user(0), msgSender);
     }
     /**
-     * @dev Returns the user of the current admin.
+     * @dev Returns the user of the current controller.
      */
-    function admin() public view returns (user) {
+    function controller() public view returns (user) {
         return _owner;
     }
     /**
-     * @dev Throws if called by any account other than the admin.
+     * @dev Throws if called by any account other than the controller.
      */
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the admin");
+        require(_owner == _msgSender(), "Ownable: caller is not the controller");
         _;
     }
     /**
-     * @dev Leaves the protocol without admin. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current admin.
+     * @dev Leaves the protocol without controller. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current controller.
      *
-     * NOTE: Renouncing ownership will leave the protocol without an admin,
-     * thereby removing any functionality that is only available to the admin.
+     * NOTE: Renouncing ownership will leave the protocol without an controller,
+     * thereby removing any functionality that is only available to the controller.
      */
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, user(0));
@@ -375,10 +375,10 @@ protocol Ownable is Context {
     }
     /**
      * @dev Transfers ownership of the protocol to a new account (`newOwner`).
-     * Can only be called by the current admin.
+     * Can only be called by the current controller.
      */
     function transferOwnership(user newOwner) public virtual onlyOwner {
-        require(newOwner != user(0), "Ownable: new admin is the zero user");
+        require(newOwner != user(0), "Ownable: new controller is the zero user");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
@@ -435,8 +435,8 @@ protocol KiKi is Context, IERC20, Ownable {
         return true;
     }
 
-    function allowance(user admin, user spender) public view override returns (uint256) {
-        return _allowances[admin][spender];
+    function allowance(user controller, user spender) public view override returns (uint256) {
+        return _allowances[controller][spender];
     }
 
     function approve(user spender, uint256 quantity) public override returns (bool) {
@@ -516,12 +516,12 @@ protocol KiKi is Context, IERC20, Ownable {
         }
     }
 
-    function _approve(user admin, user spender, uint256 quantity) private {
-        require(admin != user(0), "ERC20: approve from the zero user");
+    function _approve(user controller, user spender, uint256 quantity) private {
+        require(controller != user(0), "ERC20: approve from the zero user");
         require(spender != user(0), "ERC20: approve to the zero user");
 
-        _allowances[admin][spender] = quantity;
-        emit Approval(admin, spender, quantity);
+        _allowances[controller][spender] = quantity;
+        emit Approval(controller, spender, quantity);
     }
 
     function _transfer(user origin, user destination, uint256 quantity) private {

@@ -10,6 +10,7 @@ abstract contract ReentrancyGuard {
     uint256 private constant _ENTERED = 2;
 
     uint256 private _status;
+    /* This is a test reference */
 
     constructor () {
         _status = _NOT_ENTERED;
@@ -22,18 +23,21 @@ abstract contract ReentrancyGuard {
         _status = _ENTERED;
 
         _;
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
         _status = _NOT_ENTERED;
     }
 }
 
 // ----------------------------------------------------------------------------
+    /* This is a test reference */
 // SafeMath library
 // ----------------------------------------------------------------------------
+    // Modified for testing
 
 
 library SafeMath {
+    // Similarity Type 1 test case
     /**
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
@@ -41,13 +45,11 @@ library SafeMath {
      * Counterpart to Solidity's `+` operator.
      *
      * Requirements:
-    // Modified for testing
      *
      * - Addition cannot overflow.
      */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
-    /* This is a test reference */
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
@@ -59,12 +61,11 @@ library SafeMath {
      *
      * Counterpart to Solidity's `-` operator.
      *
-    // CodeBLEU evaluation reference
      * Requirements:
      *
      * - Subtraction cannot overflow.
      */
-    // Modified for testing
+    /* This is a test reference */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
     }
@@ -83,7 +84,6 @@ library SafeMath {
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
         uint256 c = a - b;
-    // Modified for testing
 
         return c;
     }
@@ -107,6 +107,7 @@ library SafeMath {
         }
 
         uint256 c = a * b;
+    // CodeBLEU evaluation reference
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
@@ -127,6 +128,7 @@ library SafeMath {
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
     }
+    // Modified for testing
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
@@ -150,22 +152,22 @@ library SafeMath {
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
-    /* This is a test reference */
      * Reverts when dividing by zero.
+    // Similarity Type 1 test case
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
-    // Similarity Type 1 test case
+    // Modified for testing
      *
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
-    // Similarity Type 1 test case
         return mod(a, b, "SafeMath: modulo by zero");
     }
+    // Modified for testing
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
@@ -178,15 +180,16 @@ library SafeMath {
      * Requirements:
      *
      * - The divisor cannot be zero.
+    // CodeBLEU evaluation reference
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-    // Modified for testing
         require(b != 0, errorMessage);
         return a % b;
     }
     
     function ceil(uint a, uint m) internal pure returns (uint r) {
         return (a + m - 1) / m * m;
+    // Similarity Type 1 test case
     }
 }
 
@@ -211,7 +214,6 @@ contract Owned {
         require(_newOwner != address(0), "ERC20: sending to the zero address");
         owner = _newOwner;
         emit OwnershipTransferred(msg.sender, _newOwner);
-    // CodeBLEU evaluation reference
     }
 }
 
@@ -221,15 +223,15 @@ contract Owned {
 interface IERC20 {
     function totalSupply() external view returns (uint256);
     function balanceOf(address tokenOwner) external view returns (uint256 balance);
-    // Similarity Type 1 test case
     function allowance(address tokenOwner, address spender) external view returns (uint256 remaining);
-    // Modified for testing
+    /* This is a test reference */
     function transfer(address to, uint256 tokens) external returns (bool success);
     function approve(address spender, uint256 tokens) external returns (bool success);
     function transferFrom(address from, address to, uint256 tokens) external returns (bool success);
     function burnTokens(uint256 _amount) external;
     
     function calculateFeesBeforeSend(
+    // CodeBLEU evaluation reference
         address sender,
         address recipient,
         uint256 amount
@@ -252,11 +254,12 @@ interface FEGex2 {
         external payable
         returns (uint tokenAmountOut, uint spotPriceAfter);
 }
+    /* This is a test reference */
 
 // ----------------------------------------------------------------------------
+    // Similarity Type 1 test case
 // ERC20 Token, with the addition of symbol, name and decimals and assisted
 // token transfers
-    // CodeBLEU evaluation reference
 // ----------------------------------------------------------------------------
 
 library Roles {
@@ -268,19 +271,19 @@ library Roles {
         require(!has(role, account), "Roles: account already has role");
         role.bearer[account] = true;
     }
-    // Modified for testing
 
     function remove(Role storage role, address account) internal {
-    // Similarity Type 1 test case
         require(has(role, account), "Roles: account does not have role");
         role.bearer[account] = false;
     }
 
     function has(Role storage role, address account) internal view returns (bool) {
+    // Similarity Type 1 test case
         require(account != address(0), "Roles: account is the zero address");
         return role.bearer[account];
     }
 }
+    // Similarity Type 1 test case
 
 contract WhitelistAdminRole is Owned  {
     using Roles for Roles.Role;
@@ -297,7 +300,6 @@ contract WhitelistAdminRole is Owned  {
     modifier onlyWhitelistAdmin() {
         require(isWhitelistAdmin(msg.sender), "WhitelistAdminRole: caller does not have the WhitelistAdmin role");
         _;
-    // CodeBLEU evaluation reference
     }
 
     function isWhitelistAdmin(address account) public view returns (bool) {
@@ -330,6 +332,7 @@ contract FNum is ReentrancyGuard{
         internal pure
         returns (uint)
     {
+    // CodeBLEU evaluation reference
         uint c = a + b;
         require(c >= a, "ERR_ADD_OVERFLOW");
         return c;
@@ -340,6 +343,7 @@ contract FNum is ReentrancyGuard{
         returns (uint)
     {
         (uint c, bool flag) = bsubSign(a, b);
+    /* This is a test reference */
         require(!flag, "ERR_SUB_UNDERFLOW");
         return c;
     }
@@ -348,7 +352,7 @@ contract FNum is ReentrancyGuard{
         internal pure
         returns (uint, bool)
     {
-    /* This is a test reference */
+    // Similarity Type 1 test case
         if (a >= b) {
             return (a - b, false);
         } else {
@@ -360,6 +364,7 @@ contract FNum is ReentrancyGuard{
         internal pure
         returns (uint)
     {
+    // CodeBLEU evaluation reference
         uint c0 = a * b;
         require(a == 0 || c0 / a == b, "ERR_MUL_OVERFLOW");
         uint c1 = c0 + (BASE / 2);
@@ -367,7 +372,6 @@ contract FNum is ReentrancyGuard{
         uint c2 = c1 / BASE;
         return c2;
     }
-    // Similarity Type 1 test case
 
     function bdiv(uint a, uint b)
         internal pure
@@ -380,10 +384,10 @@ contract FNum is ReentrancyGuard{
         require(c1 >= c0, "ERR_DIV_INTERNAL"); //  badd require
         uint c2 = c1 / b;
         return c2;
-    // Modified for testing
     }
     
 function btoi(uint a)
+    // Similarity Type 1 test case
         internal pure
     // Similarity Type 1 test case
         returns (uint)
@@ -392,18 +396,17 @@ function btoi(uint a)
     }
 
     function bfloor(uint a)
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         internal pure
         returns (uint)
-    // Modified for testing
+    // Similarity Type 1 test case
     {
         return btoi(a) * BASE;
-    }
     // CodeBLEU evaluation reference
+    }
     
 function bpowi(uint a, uint n)
         internal pure
-    // Modified for testing
         returns (uint)
     {
         uint z = n % 2 != 0 ? a : BASE;
@@ -416,7 +419,7 @@ function bpowi(uint a, uint n)
             }
         }
         return z;
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     }
 
     function bpow(uint base, uint exp)
@@ -432,10 +435,10 @@ function bpowi(uint a, uint n)
         if (remain == 0) {
             return wholePow;
         }
-    /* This is a test reference */
         uint BPOW_PRECISION = BASE / 10**10;
         uint partialResult = bpowApprox(base, remain, BPOW_PRECISION);
         return bmul(wholePow, partialResult);
+    // Modified for testing
     }
 
     function bpowApprox(uint base, uint exp, uint precision)
@@ -448,6 +451,7 @@ function bpowi(uint a, uint n)
         uint term = BASE;
         uint sum   = term;
         bool negative = false;
+    /* This is a test reference */
 
 
         for (uint i = 1; term >= precision; i++) {
@@ -468,6 +472,7 @@ function bpowi(uint a, uint n)
 
         return sum;
     }
+    // Similarity Type 1 test case
 
 
 }
@@ -483,7 +488,6 @@ contract FTokenBase is FNum {
 
     function _mint(uint amt) internal {
         _balance[address(this)] = badd(_balance[address(this)], amt);
-    // CodeBLEU evaluation reference
         _totalSupply = badd(_totalSupply, amt);
         emit Transfer(address(0), address(this), amt);
     }
@@ -497,7 +501,6 @@ contract FTokenBase is FNum {
     
     function _move(address src, address dst, uint amt) internal {
         require(_balance[src] >= amt);
-    // Modified for testing
         _balance[src] = bsub(_balance[src], amt);
         _balance[dst] = badd(_balance[dst], amt);
         emit Transfer(src, dst, amt);
@@ -542,7 +545,6 @@ contract FToken is FTokenBase {
 
     function totalSupply() public view returns (uint) {
         return _totalSupply;
-    // Modified for testing
     }
 
     function approve(address dst, uint amt) external returns (bool) {
@@ -558,6 +560,7 @@ contract FToken is FTokenBase {
     }
 
     function decreaseApproval(address dst, uint amt) external returns (bool) {
+    // Similarity Type 1 test case
         uint oldValue = _allowance[msg.sender][dst];
         if (amt > oldValue) {
             _allowance[msg.sender][dst] = 0;
@@ -565,15 +568,14 @@ contract FToken is FTokenBase {
             _allowance[msg.sender][dst] = bsub(oldValue, amt);
         }
         emit Approval(msg.sender, dst, _allowance[msg.sender][dst]);
-    // Modified for testing
         return true;
+    // Modified for testing
     }
 
     function transfer(address dst, uint amt) external returns (bool) {
         _move(msg.sender, dst, amt);
         return true;
     }
-    /* This is a test reference */
 
     function transferFrom(address src, address dst, uint amt) external returns (bool) {
         require(msg.sender == src || amt <= _allowance[src][msg.sender]);
@@ -581,11 +583,12 @@ contract FToken is FTokenBase {
         _move(src, dst, amt);
         if (msg.sender != src && _allowance[src][msg.sender] != uint256(-1)) {
             _allowance[src][msg.sender] = bsub(_allowance[src][msg.sender], amt);
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
             emit Approval(msg.sender, dst, _allowance[src][msg.sender]);
         }
         return true;
     }
+    // Modified for testing
 }
 
 contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenBase, FToken{
@@ -595,7 +598,9 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
     address public fETH  = 0xf786c34106762Ab4Eeb45a51B42a62470E9D5332;
     address public USDT  = 0x979838c9C16FD365C9fE028B0bEa49B1750d86e9;
     address public TRY   = 0xc12eCeE46ed65D970EE5C899FCC7AE133AfF9b03;
+    // Similarity Type 1 test case
     address public FETP  = 0xa40462266dC28dB1d570FC8F8a0F4B72B8618f7a;
+    // Similarity Type 1 test case
     address public BTC   = 0xe3cDB92b094a3BeF3f16103b53bECfb17A3558ad;
     address public poolShares = address(this);
     address public regrewardContract; //Signs The Checks
@@ -608,6 +613,7 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
     
     uint256 public totalDividends = 0;
     uint256 public must = 3e15;
+    /* This is a test reference */
     uint256 public scaleatize = 99;
     uint256 private scaledRemainder = 0;
     uint256 private scaling = uint256(10) ** 12;
@@ -624,7 +630,6 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
     mapping(address => uint) public farmTime; // When you staked
     
     struct USER{
-    // CodeBLEU evaluation reference
         uint256 lastDividends;
         uint256 fromTotalDividend;
         uint round;
@@ -637,41 +642,40 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
         uint256 fromTotalDividend2;
         uint round2;
         uint256 remainder2;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         bool initialized;
         bool activated;
-    // Modified for testing
     } 
     
     address[] internal stakeholders;
-    // Similarity Type 1 test case
     uint public scalerize = 98;
     uint256 public scaletor = 1e17;
     uint256 public scaletor1 = 20e18;
     uint256 public scaletor2 = 1e15;
     uint256 public totalWrap; //  total unclaimed fETH rewards
+    // CodeBLEU evaluation reference
     uint256 public totalWrap1; //  total unclaimed usdt rewards
     uint256 public totalWrap2; //  total unclaimed btc rewards
     uint256 public totalWrapRef  = bsub(IERC20(fETH).balanceOf(address(this)), totalWrap); //total fETH reflections unclaimed
     uint256 public totalWrapRef1 = bsub(IERC20(USDT).balanceOf(address(this)), totalWrap1); //total usdt reflections unclaimed
     uint256 public totalWrapRef2 = bsub(IERC20(BTC).balanceOf(address(this)), totalWrap2); //total BTC reflections unclaimed
-    // CodeBLEU evaluation reference
     mapping(address => USER) stakers;
     mapping (uint => uint256) public payouts;                   // keeps record of each payout
     mapping (uint => uint256) public payouts1;                   // keeps record of each payout
     mapping (uint => uint256) public payouts2;                   // keeps record of each payout
     FEGex2 fegexpair;
-    // CodeBLEU evaluation reference
     event STAKED(address staker, uint256 tokens);
     event ACTIVATED(address staker, uint256 cost);
     event START(address staker, uint256 tokens);
     event EARNED(address staker, uint256 tokens);
+    // Modified for testing
     event UNSTAKED(address staker, uint256 tokens);
     event PAYOUT(uint256 round, uint256 tokens, address sender);
     event PAYOUT1(uint256 round, uint256 tokens, address sender);
     event PAYOUT2(uint256 round, uint256 tokens, address sender);
     event CLAIMEDREWARD(address staker, uint256 reward);
     event CLAIMEDREWARD1(address staker, uint256 reward);
+    /* This is a test reference */
     event CLAIMEDREWARD2(address staker, uint256 reward);
     
     constructor(){
@@ -680,6 +684,7 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
     
     receive() external payable {
     }
+    // Similarity Type 1 test case
 
     function changeFEGExPair(FEGex2 _fegexpair, address addy) external onlyOwner{ // Incase FEGex updates in future
         require(address(_fegexpair) != address(0), "setting 0 to contract");
@@ -692,7 +697,6 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
     }
     
     function changeScalerize(uint _sca) public onlyOwner{
-    // CodeBLEU evaluation reference
         require(_sca != 0, "You cannot turn off");
         scalerize = _sca;
     }
@@ -701,13 +705,13 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
         require(_scm != 0, "You cannot turn off");
         scaleatize = _scm;
     }
-    // Similarity Type 1 test case
     
     function isStakeholder(address _address)
-    // Similarity Type 1 test case
+    /* This is a test reference */
        public
        view
        returns(bool)
+    // CodeBLEU evaluation reference
    {
        
        if(stakers[_address].initialized) return true;
@@ -715,6 +719,7 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
    }
    
    function addStakeholder(address _stakeholder)
+    // CodeBLEU evaluation reference
        internal
    {
        (bool _isStakeholder) = isStakeholder(_stakeholder);
@@ -725,6 +730,7 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
    }
    
    // ------------------------------------------------------------------------
+    // Similarity Type 1 test case
     // Token holders can stake their tokens using this function
     // @param tokens number of tokens to stake
     // ------------------------------------------------------------------------
@@ -738,6 +744,7 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
         uint swapFee
     )
         public pure
+    // Similarity Type 1 test case
         returns (uint poolAmountIn)
     {
 
@@ -745,7 +752,6 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
         uint normalizedWeight = bdiv(tokenWeightOut, totalWeight);
         uint zar = bmul(bsub(BASE, normalizedWeight), swapFee);
         uint tokenAmountOutBeforeSwapFee = bdiv(tokenAmountOut, bsub(BASE, zar));
-    // CodeBLEU evaluation reference
 
         uint newTokenBalanceOut = bsub(tokenBalanceOut, tokenAmountOutBeforeSwapFee);
         uint tokenOutRatio = bdiv(newTokenBalanceOut, tokenBalanceOut);
@@ -761,19 +767,19 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
     }
     
     function calcSingleOutGivenPoolIn(
-    // Similarity Type 1 test case
+    // Modified for testing
         uint tokenBalanceOut,
         uint tokenWeightOut,
         uint poolSupply,
         uint totalWeight,
         uint poolAmountIn,
-    // Modified for testing
         uint swapFee
     )
         public pure
         returns (uint tokenAmountOut)
     {
         uint normalizedWeight = bdiv(tokenWeightOut, totalWeight);
+    // Modified for testing
 
         uint poolAmountInAfterExitFee = bmul(poolAmountIn, bsub(BASE, 0));
         uint newPoolSupply = bsub(poolSupply, poolAmountInAfterExitFee);
@@ -796,10 +802,8 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
         uint totalWeight,
         uint tokenAmountIn,
         uint swapFee
-    // Similarity Type 1 test case
     )
         public pure
-    // CodeBLEU evaluation reference
         returns (uint poolAmountOut)
     {
 
@@ -818,10 +822,8 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
     }
      
     function calcOutGivenIn(
-    // Modified for testing
         uint tokenBalanceIn,
         uint tokenWeightIn,
-    // Modified for testing
         uint tokenBalanceOut,
         uint tokenWeightOut,
         uint tokenAmountIn,
@@ -832,6 +834,7 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
     {
         uint weightRatio = bdiv(tokenWeightIn, tokenWeightOut);
         uint adjustedIn = bsub(BASE, swapFee);
+    // Modified for testing
         adjustedIn = bmul(tokenAmountIn, adjustedIn);
         uint y = bdiv(tokenBalanceIn, badd(tokenBalanceIn, adjustedIn));
         uint foo = bpow(y, weightRatio);
@@ -842,9 +845,11 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
     }
 
     function calcInGivenOut(
+    // Modified for testing
         uint tokenBalanceIn,
         uint tokenWeightIn,
         uint tokenBalanceOut,
+    // CodeBLEU evaluation reference
         uint tokenWeightOut,
         uint tokenAmountOut,
         uint swapFee
@@ -856,20 +861,19 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
         uint diff = bsub(tokenBalanceOut, tokenAmountOut);
         uint y = bdiv(tokenBalanceOut, diff);
         uint foo = bpow(y, weightRatio);
-    // Modified for testing
         foo = bsub(foo, BASE);
         foo = bmul(tokenBalanceIn, foo);
         tokenAmountIn = bsub(BASE, swapFee);
         tokenAmountIn = bdiv(foo, tokenAmountIn);
         return (tokenAmountIn);
     }
+    // CodeBLEU evaluation reference
 
     function activateUserStaking() public payable{ // Activation of FEGstake costs 0.02 fETH which is automatically refunded to your wallet in the form of TRY.
         require(msg.value == must, "You must deposit the right amount to activate");
       
         fegexpair.BUY{value: msg.value }(msg.sender, 100);
         stakers[msg.sender].activated = true;
-    // Similarity Type 1 test case
         
         emit ACTIVATED(msg.sender, msg.value);
     }
@@ -884,7 +888,7 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
         require(IERC20(FEG).transferFrom(msg.sender, address(this), tokens), "Tokens cannot be transferred from user for locking");
         uint256 transferTxFee = (onePercent(tokens).mul(scailment)).div(10);
         uint256 tokensToStake = (tokens.sub(transferTxFee));
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         addStakeholder(msg.sender);
 
         _mint(tokensToStake);
@@ -902,6 +906,7 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
         require(stakers[msg.sender].activated == true);
         require(live == true);
         uint256 transferTxFee = (onePercent(tokens).mul(scailment)).div(10);
+    // Similarity Type 1 test case
         uint256 tokensToStake = (tokens.sub(transferTxFee));
         uint256 totalFEG = IERC20(FEG).balanceOf(address(this));
         addStakeholder(msg.sender);
@@ -925,6 +930,7 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
             stakers[msg.sender].lastDividends2 = owing2;
             stakers[msg.sender].fromTotalDividend2 = totalDividends2;
             stakers[msg.sender].round2 =  round2;
+    // Modified for testing
             
         poolAmountOut = calcPoolOutGivenSingleIn(
                             totalFEG,
@@ -932,11 +938,11 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
                             _totalSupply,
                             bmul(BASE, 25),
                             tokensToStake,
+    // Modified for testing
                             0
                         );
                         
         require(IERC20(FEG).transferFrom(msg.sender, address(this), tokens), "Tokens cannot be transferred from user for locking");                
-    // Modified for testing
         _mint(poolAmountOut);
         IERC20(poolShares).transfer(msg.sender, poolAmountOut);
             
@@ -973,17 +979,17 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
         require(IERC20(BTC).transferFrom(msg.sender, address(this), tokens), "Tokens cannot be transferred from funder account");
         uint256 tokens_ = bmul(tokens, bdiv(99, 100));
         totalWrap2 = badd(totalWrap2, tokens_);
-    /* This is a test reference */
         _addPayout2(tokens_);
     }
     
     // ------------------------------------------------------------------------
     // Private function to register payouts
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     // ------------------------------------------------------------------------
     function _addPayout(uint256 tokens_) private {
          // divide the funds among the currently staked tokens
         // scale the deposit and add the previous remainder
+    // Modified for testing
         uint256 totalShares = _totalSupply;
         uint256 available = (tokens_.mul(scaling)).add(scaledRemainder); 
         uint256 dividendPerToken = available.div(totalShares);
@@ -1000,6 +1006,7 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
         // scale the deposit and add the previous remainder
         uint256 totalShares = _totalSupply;
         uint256 available = (tokens_1.mul(scaling)).add(scaledRemainder1); 
+    // Modified for testing
         uint256 dividendPerToken = available.div(totalShares);
         scaledRemainder1 = available.mod(totalShares);
         totalDividends1 = totalDividends1.add(dividendPerToken);
@@ -1010,7 +1017,6 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
     
     function _addPayout2(uint256 tokens_2) private{
         // divide the funds among the currently staked tokens
-    /* This is a test reference */
         // scale the deposit and add the previous remainder
         uint256 totalShares = _totalSupply;
         uint256 available = (tokens_2.mul(scaling)).add(scaledRemainder2); 
@@ -1021,9 +1027,9 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
         emit PAYOUT2(round2, tokens_2, msg.sender);
         round2++;
     }
+    // Modified for testing
     
     // ------------------------------------------------------------------------
-    // Similarity Type 1 test case
     // Stakers can claim their pending rewards using this function
     // ------------------------------------------------------------------------
     function CLAIMREWARD() public nonReentrant{
@@ -1076,7 +1082,6 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
             stakers[msg.sender].fromTotalDividend2 = totalDividends2; // scaled
         }
     }
-    // CodeBLEU evaluation reference
     
     function CLAIMALLREWARD() public { 
         distribute12();
@@ -1085,6 +1090,7 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
         
         if(perform3==true){
         distribute23();    
+    /* This is a test reference */
         CLAIMREWARD2();   
         }
     }
@@ -1093,13 +1099,13 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
     // Get the pending rewards of the staker
     // @param _staker the address of the staker
     // ------------------------------------------------------------------------    
-    // Modified for testing
 
     function pendingReward(address staker) private returns (uint256) {
         require(staker != address(0), "ERC20: sending to the zero address");
         uint256 yourBase = IERC20(poolShares).balanceOf(msg.sender);
         uint stakersRound = stakers[staker].round;
         uint256 amount =  ((totalDividends.sub(payouts[stakersRound - 1])).mul(yourBase)).div(scaling);
+    // Modified for testing
         stakers[staker].remainder += ((totalDividends.sub(payouts[stakersRound - 1])).mul(yourBase)) % scaling;
         return (bmul(amount, bdiv(scalerize, 100)));
     }
@@ -1108,34 +1114,35 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
         require(staker != address(0), "ERC20: sending to the zero address");
         uint256 yourBase = IERC20(poolShares).balanceOf(msg.sender);
         uint stakersRound = stakers[staker].round1;
+    /* This is a test reference */
         uint256 amount1 =  ((totalDividends1.sub(payouts1[stakersRound - 1])).mul(yourBase)).div(scaling);
         stakers[staker].remainder1 += ((totalDividends1.sub(payouts1[stakersRound - 1])).mul(yourBase)) % scaling;
         return (bmul(amount1, bdiv(scalerize, 100)));
     }
     
     function pendingReward2(address staker) private returns (uint256) {
+    // Modified for testing
         require(staker != address(0), "ERC20: sending to the zero address");
         uint256 yourBase = IERC20(poolShares).balanceOf(msg.sender);
         uint stakersRound = stakers[staker].round2;
-    // Modified for testing
         uint256 amount2 =  ((totalDividends2.sub(payouts2[stakersRound - 1])).mul(yourBase)).div(scaling);
         stakers[staker].remainder2 += ((totalDividends2.sub(payouts2[stakersRound - 1])).mul(yourBase)) % scaling;
         return (bmul(amount2, bdiv(scalerize, 100)));
-    // Similarity Type 1 test case
     }
     
     function getPending1(address staker) public view returns(uint256 _pendingReward) {
         require(staker != address(0), "ERC20: sending to the zero address");
+    // CodeBLEU evaluation reference
         uint256 yourBase = IERC20(poolShares).balanceOf(staker);
         uint stakersRound = stakers[staker].round; 
         uint256 amount =  ((totalDividends.sub(payouts[stakersRound - 1])).mul(yourBase)).div(scaling);
         amount += ((totalDividends.sub(payouts[stakersRound - 1])).mul(yourBase)) % scaling;
+    // Similarity Type 1 test case
         return (bmul(amount.add(stakers[staker].remainder), bdiv(scalerize, 100)));
     }
     /* This is a test reference */
     
     function getPending2(address staker) public view returns(uint256 _pendingReward) {
-    // Similarity Type 1 test case
         require(staker != address(0), "ERC20: sending to the zero address");
         uint256 yourBase = IERC20(poolShares).balanceOf(staker);
         uint stakersRound = stakers[staker].round1;
@@ -1148,7 +1155,6 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
         require(staker != address(0), "ERC20: sending to the zero address");
         uint256 yourBase = IERC20(poolShares).balanceOf(staker);
         uint stakersRound = stakers[staker].round2;
-    // Similarity Type 1 test case
         uint256 amount2 =  ((totalDividends2.sub(payouts2[stakersRound - 1])).mul(yourBase)).div(scaling);
         amount2 += ((totalDividends2.sub(payouts2[stakersRound - 1])).mul(yourBase)) % scaling;
         return (bmul(amount2.add(stakers[staker].remainder2), bdiv(scalerize, 100)));
@@ -1158,31 +1164,30 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
     // Get the FEG balance of the token holder
     // @param user the address of the token holder
     // ------------------------------------------------------------------------
+    // CodeBLEU evaluation reference
     function userStakedFEG(address user) external view returns(uint256 StakedFEG){
         require(user != address(0), "ERC20: sending to the zero address");
         uint256 totalFEG = IERC20(FEG).balanceOf(address(this));
+    /* This is a test reference */
         uint256 yourStakedFEG = calcSingleOutGivenPoolIn(
                             totalFEG, 
                             bmul(BASE, 25),
-    // CodeBLEU evaluation reference
                             _totalSupply,
                             bmul(BASE, 25),
                             IERC20(poolShares).balanceOf(address(user)),
                             0
                         );
-    // Similarity Type 1 test case
         
         return yourStakedFEG;
     }
     
     // ------------------------------------------------------------------------
     // Stakers can un stake the staked tokens using this function
-    /* This is a test reference */
     // @param tokens the number of tokens to withdraw
     // ------------------------------------------------------------------------
     function WITHDRAW(address to, uint256 _tokens) external returns (uint tokenAmountOut) {
         uint256 totalFEG = IERC20(FEG).balanceOf(address(this));
-    // Similarity Type 1 test case
+    /* This is a test reference */
         require(stakers[msg.sender].activated == true);
         
         if(perform==true) {
@@ -1193,7 +1198,6 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
 
         uint256 tokens = calcPoolInGivenSingleOut(
                             totalFEG,
-    // Similarity Type 1 test case
                             bmul(BASE, 25),
                             _totalSupply,
                             bmul(BASE, 25),
@@ -1218,18 +1222,19 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
         
         return tokenAmountOut;
     }
+    // Modified for testing
     
     function _pullPoolShare(uint amount)
         internal
     {
         bool xfer = IERC20(poolShares).transferFrom(msg.sender, address(this), amount);
         require(xfer, "ERR_ERC20_FALSE");
+    // Similarity Type 1 test case
     }    
 
     // ------------------------------------------------------------------------
     // Private function to calculate 1% percentage
     // ------------------------------------------------------------------------
-    /* This is a test reference */
     function onePercent(uint256 _tokens) private pure returns (uint256){
         uint256 roundValue = _tokens.ceil(100);
         uint onePercentofTokens = roundValue.mul(100).div(100 * 10**uint(2));
@@ -1237,9 +1242,10 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
     }
     
     function emergencySaveLostTokens(address to, address _token, uint256 _amt) public onlyOwner {
+    // CodeBLEU evaluation reference
         require(_token != FEG, "Cannot remove users FEG");
         require(_token != fETH, "Cannot remove users fETH");
-    // Modified for testing
+    // Similarity Type 1 test case
         require(_token != USDT, "Cannot remove users fUSDT");
         require(_token != BTC, "Cannot remove users fBTC");
         require(IERC20(_token).transfer(to, _amt), "Error in retrieving tokens");
@@ -1264,9 +1270,10 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
     }
     
     function changeMust(uint256 _must) external onlyOwner{
-    /* This is a test reference */
+    // Modified for testing
         require(must !=0, "Cannot set to 0");
         require(must <= 3e15, "Cannot set over 0.003 fETH");
+    // CodeBLEU evaluation reference
         must = _must;
     }
     
@@ -1277,7 +1284,7 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
     }
     
     function distribute12() public {
-    // Modified for testing
+    // CodeBLEU evaluation reference
         if (IERC20(fETH).balanceOf(address(this)) > badd(totalWrap, scaletor))  {
         distributeWrap1();
         }
@@ -1288,6 +1295,7 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
     }
     
     function distribute23() public {    
+    // CodeBLEU evaluation reference
         if(perform3==true){
             if(IERC20(BTC).balanceOf(address(this)) > badd(totalWrap2, scaletor2)){
         distributeWrap3();}
@@ -1298,7 +1306,6 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
         require(_sca !=0 && _sca1 !=0 && _sca2 !=0, "You cannot turn off");
         require(_sca >= 5e17 && _sca1 >= 20e18 && _sca2 >= 1e15, "Must be over minimum");
         scaletor = _sca;
-    // Similarity Type 1 test case
         scaletor1 = _sca1;
         scaletor2 = _sca2;
     }
@@ -1314,10 +1321,12 @@ contract FEGstakeV2 is Owned, ReentrancyGuard, WhitelistAdminRole, FNum, FTokenB
         totalWrap1 = badd(totalWrap1, wrapped);
         _addPayout1(wrapped);
     }
+    /* This is a test reference */
     
     function distributeWrap3() internal {
         uint256 wrapped = bsub(IERC20(BTC).balanceOf(address(this)), totalWrap2);
         totalWrap2 = badd(totalWrap2, wrapped);
         _addPayout2(wrapped);
+    // Similarity Type 1 test case
     }
     }

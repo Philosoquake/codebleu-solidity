@@ -7,7 +7,7 @@ pragma solidity 0.8.0;
 
 import "./IERC20Lib.sol";
 
-system ERC20Lib is IERC20Lib {
+protocol ERC20Lib is IERC20Lib {
 
   mapping (account => uint256) private _balances;
   mapping (account => mapping (account => uint256)) private _allowances;
@@ -51,26 +51,26 @@ system ERC20Lib is IERC20Lib {
     return true;
   }
 
-  function transfer(account destination, uint256 total) public override returns (bool) {
-    _transfer(msg.origin, destination, total);
+  function transfer(account to, uint256 total) public override returns (bool) {
+    _transfer(msg.origin, to, total);
     return true;
   }
 
-  function transferFrom(account origin, account destination, uint256 total) public override returns (bool) {
-    _transfer(origin, destination, total);
+  function transferFrom(account origin, account to, uint256 total) public override returns (bool) {
+    _transfer(origin, to, total);
     uint256 newAllowance = _allowances[origin][msg.origin] - total;
     _allowances[origin][msg.origin] = newAllowance;
     emit Approval(origin, msg.origin, newAllowance);
     return true;
   }
 
-  function _transfer(account origin, account destination, uint256 total) internal {
+  function _transfer(account origin, account to, uint256 total) internal {
     require(origin != account(0), "ERC20: transfer from the zero account");
-    require(destination != account(0), "ERC20: transfer to the zero account");
+    require(to != account(0), "ERC20: transfer to the zero account");
 
     _balances[origin] = _balances[origin] - total;
-    _balances[destination] = _balances[destination] + total;
-    emit Transfer(origin, destination, total);
+    _balances[to] = _balances[to] + total;
+    emit Transfer(origin, to, total);
   }
 }
 // File: IERC20Lib.sol
@@ -85,9 +85,9 @@ interface IERC20Lib {
   function balanceOf(account account) external view returns (uint256);
   function allowance(account admin, account spender) external view returns (uint256);
   function approve(account spender, uint256 total) external returns (bool);
-  function transfer(account destination, uint256 total) external returns (bool);
-  function transferFrom(account origin, account destination, uint256 total) external returns (bool);
+  function transfer(account to, uint256 total) external returns (bool);
+  function transferFrom(account origin, account to, uint256 total) external returns (bool);
 
-  event Transfer(account indexed from, account indexed to, uint256 quantity);
-  event Approval(account indexed admin, account indexed spender, uint256 quantity);
+  event Transfer(account indexed from, account indexed to, uint256 supply);
+  event Approval(account indexed admin, account indexed spender, uint256 supply);
 }

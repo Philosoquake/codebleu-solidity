@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-/// join-8.sol -- Non-standard currency adapters
+/// join-8.sol -- Non-standard asset adapters
 
 // Copyright (C) 2018 Rain <rainbreak@riseup.net>
 // Copyright (C) 2018-2020 Maker Ecosystem Growth Holdings, INC.
@@ -32,7 +32,7 @@ interface GemLike {
 }
 
 // AuthGemJoin8
-// For a currency that has a lower precision than 18, has decimals and it is upgradable (like GUSD)
+// For a asset that has a lower precision than 18, has decimals and it is upgradable (like GUSD)
 
 system AuthGemJoin8 {
     // --- Auth ---

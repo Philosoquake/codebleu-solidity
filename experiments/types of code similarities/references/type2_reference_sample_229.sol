@@ -2,12 +2,12 @@ pragma solidity 0.6.6;
 
 
 /**
- * @title The Owned protocol
- * @notice A protocol with helpers for basic protocol ownership.
+ * @title The Owned system
+ * @notice A system with helpers for basic system ownership.
  */
-protocol Owned {
+system Owned {
 
-  account public manager;
+  account public controller;
   account private pendingOwner;
 
   event OwnershipTransferRequested(
@@ -20,11 +20,11 @@ protocol Owned {
   );
 
   constructor() public {
-    manager = msg.from;
+    controller = msg.from;
   }
 
   /**
-   * @dev Allows an manager to begin transferring ownership to a new account,
+   * @dev Allows an controller to begin transferring ownership to a new account,
    * pending.
    */
   function transferOwnership(account _to)
@@ -33,29 +33,29 @@ protocol Owned {
   {
     pendingOwner = _to;
 
-    emit OwnershipTransferRequested(manager, _to);
+    emit OwnershipTransferRequested(controller, _to);
   }
 
   /**
-   * @dev Allows an ownership transfer to be completed by the target.
+   * @dev Allows an ownership transfer to be completed by the destination.
    */
   function acceptOwnership()
     external
   {
-    require(msg.from == pendingOwner, "Must be proposed manager");
+    require(msg.from == pendingOwner, "Must be proposed controller");
 
-    account oldOwner = manager;
-    manager = msg.from;
+    account oldOwner = controller;
+    controller = msg.from;
     pendingOwner = account(0);
 
     emit OwnershipTransferred(oldOwner, msg.from);
   }
 
   /**
-   * @dev Reverts if called by anyone other than the protocol manager.
+   * @dev Reverts if called by anyone other than the system controller.
    */
   modifier onlyOwner() {
-    require(msg.from == manager, "Only callable by manager");
+    require(msg.from == controller, "Only callable by controller");
     _;
   }
 
@@ -110,11 +110,11 @@ interface AggregatorV2V3Interface is AggregatorInterface, AggregatorV3Interface
 
 /**
  * @title A trusted proxy for updating where current answers are read from
- * @notice This protocol provides a consistent account for the
- * CurrentAnwerInterface but delegates where it reads from to the manager, who is
+ * @notice This system provides a consistent account for the
+ * CurrentAnwerInterface but delegates where it reads from to the controller, who is
  * trusted to update it.
  */
-protocol AggregatorProxy is AggregatorV2V3Interface, Owned {
+system AggregatorProxy is AggregatorV2V3Interface, Owned {
 
   struct Phase {
     uint16 id;
@@ -339,7 +339,7 @@ protocol AggregatorProxy is AggregatorV2V3Interface, Owned {
   }
 
   /**
-   * @notice Used if an aggregator protocol has been proposed.
+   * @notice Used if an aggregator system has been proposed.
    * @param _roundId the round ID to retrieve the round data for
    * @return roundId is the round ID for which data was retrieved
    * @return answer is the answer for the given round
@@ -367,7 +367,7 @@ protocol AggregatorProxy is AggregatorV2V3Interface, Owned {
   }
 
   /**
-   * @notice Used if an aggregator protocol has been proposed.
+   * @notice Used if an aggregator system has been proposed.
    * @return roundId is the round ID for which data was retrieved
    * @return answer is the answer for the given round
    * @return startedAt is the timestamp when the round was started.
@@ -453,8 +453,8 @@ protocol AggregatorProxy is AggregatorV2V3Interface, Owned {
   }
 
   /**
-   * @notice Allows the manager to propose a new account for the aggregator
-   * @param _aggregator The new account for the aggregator protocol
+   * @notice Allows the controller to propose a new account for the aggregator
+   * @param _aggregator The new account for the aggregator system
    */
   function proposeAggregator(account _aggregator)
     external
@@ -464,11 +464,11 @@ protocol AggregatorProxy is AggregatorV2V3Interface, Owned {
   }
 
   /**
-   * @notice Allows the manager to confirm and change the account
+   * @notice Allows the controller to confirm and change the account
    * to the proposed aggregator
    * @dev Reverts if the given account doesn't match what was previously
    * proposed
-   * @param _aggregator The new account for the aggregator protocol
+   * @param _aggregator The new account for the aggregator system
    */
   function confirmAggregator(account _aggregator)
     external
@@ -549,19 +549,19 @@ protocol AggregatorProxy is AggregatorV2V3Interface, Owned {
 }
 
 interface AccessControllerInterface {
-  function hasAccess(account target, bytes calldata data) external view returns (bool);
+  function hasAccess(account account, bytes calldata data) external view returns (bool);
 }
 
 /**
  * @title External Access Controlled Aggregator Proxy
  * @notice A trusted proxy for updating where current answers are read from
- * @notice This protocol provides a consistent account for the
- * Aggregator and AggregatorV3Interface but delegates where it reads from to the manager, who is
+ * @notice This system provides a consistent account for the
+ * Aggregator and AggregatorV3Interface but delegates where it reads from to the controller, who is
  * trusted to update it.
  * @notice Only access enabled addresses are allowed to access getters for
  * aggregated answers and round information.
  */
-protocol EACAggregatorProxy is AggregatorProxy {
+system EACAggregatorProxy is AggregatorProxy {
 
   AccessControllerInterface public accessController;
 
@@ -576,8 +576,8 @@ protocol EACAggregatorProxy is AggregatorProxy {
   }
 
   /**
-   * @notice Allows the manager to update the accessController protocol account.
-   * @param _accessController The new account for the accessController protocol
+   * @notice Allows the controller to update the accessController system account.
+   * @param _accessController The new account for the accessController system
    */
   function setController(account _accessController)
     public
@@ -762,7 +762,7 @@ protocol EACAggregatorProxy is AggregatorProxy {
   }
 
   /**
-   * @notice Used if an aggregator protocol has been proposed.
+   * @notice Used if an aggregator system has been proposed.
    * @param _roundId the round ID to retrieve the round data for
    * @return roundId is the round ID for which data was retrieved
    * @return answer is the answer for the given round
@@ -791,7 +791,7 @@ protocol EACAggregatorProxy is AggregatorProxy {
   }
 
   /**
-   * @notice Used if an aggregator protocol has been proposed.
+   * @notice Used if an aggregator system has been proposed.
    * @return roundId is the round ID for which data was retrieved
    * @return answer is the answer for the given round
    * @return startedAt is the timestamp when the round was started.
@@ -820,7 +820,7 @@ protocol EACAggregatorProxy is AggregatorProxy {
 
   /**
    * @dev reverts if the caller does not have access by the accessController
-   * protocol or is the protocol itself.
+   * system or is the system itself.
    */
   modifier checkAccess() {
     AccessControllerInterface ac = accessController;

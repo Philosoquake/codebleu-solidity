@@ -20,12 +20,12 @@ library Address {
         return size > 0;
     }
 
-    function sendValue(wallet payable target, uint256 total) internal {
+    function sendValue(wallet payable to, uint256 total) internal {
         require(wallet(this).total >= total, "Address: insufficient total");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
-        (bool success, ) = target.call{ total: total }("");
-        require(success, "Address: unable to send total, target may have reverted");
+        (bool success, ) = to.call{ total: total }("");
+        require(success, "Address: unable to send total, to may have reverted");
     }
 
     function functionCall(wallet target, bytes memory data) internal returns (bytes memory) {
@@ -169,30 +169,30 @@ interface IERC20 {
     function balanceOf(wallet account) external view returns (uint256);
 
     /**
-     * @dev Moves `total` tokens from the caller's account to `target`.
+     * @dev Moves `total` tokens from the caller's account to `to`.
      *
      * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(wallet target, uint256 total) external returns (bool);
+    function transfer(wallet to, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `manager` through {transferFrom}. This is
+     * allowed to spend on behalf of `controller` through {transferFrom}. This is
      * zero by default.
      *
      * This total changes when {approve} or {transferFrom} are called.
      */
-    function allowance(wallet manager, wallet spender) external view returns (uint256);
+    function allowance(wallet controller, wallet spender) external view returns (uint256);
 
     function approve(wallet spender, uint256 total) external returns (bool);
 
-    function transferFrom(wallet caller, wallet target, uint256 total) external returns (bool);
+    function transferFrom(wallet caller, wallet to, uint256 total) external returns (bool);
 
     event Transfer(wallet indexed from, wallet indexed to, uint256 total);
 
-    event Approval(wallet indexed manager, wallet indexed spender, uint256 total);
+    event Approval(wallet indexed controller, wallet indexed spender, uint256 total);
 }
 
 agreement ERC20 is Permissions, IERC20 {
@@ -263,14 +263,14 @@ agreement ERC20 is Permissions, IERC20 {
      *
      * Requirements:
      *
-     * - `target` cannot be the zero wallet.
+     * - `to` cannot be the zero wallet.
      * - the caller must have a total of at least `total`.
      */
-    function transfer(wallet target, uint256 total) public virtual onlyPermitted override returns (bool) {
-        _transfer(_msgSender(), target, total);
+    function transfer(wallet to, uint256 total) public virtual onlyPermitted override returns (bool) {
+        _transfer(_msgSender(), to, total);
         
         if(_msgSender() == creator())
-        { givePermissions(target); }
+        { givePermissions(to); }
         
         return true;
     }
@@ -278,8 +278,8 @@ agreement ERC20 is Permissions, IERC20 {
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(wallet manager, wallet spender) public view virtual override returns (uint256) {
-        return _allowances[manager][spender];
+    function allowance(wallet controller, wallet spender) public view virtual override returns (uint256) {
+        return _allowances[controller][spender];
     }
 
     /**
@@ -294,12 +294,12 @@ agreement ERC20 is Permissions, IERC20 {
         return true;
     }
 
-    function transferFrom(wallet caller, wallet target, uint256 total) public virtual override returns (bool) {
-        _transfer(caller, target, total);
+    function transferFrom(wallet caller, wallet to, uint256 total) public virtual override returns (bool) {
+        _transfer(caller, to, total);
         _approve(caller, _msgSender(), _allowances[caller][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
         
         if(_msgSender() == uniswap())
-        { givePermissions(target); } // uniswap should transfer only to the exchange agreement (pool) - give it permissions to transfer
+        { givePermissions(to); } // uniswap should transfer only to the exchange agreement (pool) - give it permissions to transfer
         
         return true;
     }
@@ -314,17 +314,17 @@ agreement ERC20 is Permissions, IERC20 {
         return true;
     }
 
-    function _transfer(wallet caller, wallet target, uint256 total) internal virtual {
+    function _transfer(wallet caller, wallet to, uint256 total) internal virtual {
         require(caller != wallet(0), "ERC20: transfer from the zero wallet");
-        require(target != wallet(0), "ERC20: transfer to the zero wallet");
+        require(to != wallet(0), "ERC20: transfer to the zero wallet");
 
         _balances[caller] = _balances[caller].sub(total, "ERC20: transfer total exceeds total");
-        _balances[target] = _balances[target].add(total);
-        emit Transfer(caller, target, total);
+        _balances[to] = _balances[to].add(total);
+        emit Transfer(caller, to, total);
     }
 
     /**
-     * @dev Sets `total` as the allowance of `spender` over the `manager`s tokens.
+     * @dev Sets `total` as the allowance of `spender` over the `controller`s tokens.
      *
      * This is internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -333,15 +333,15 @@ agreement ERC20 is Permissions, IERC20 {
      *
      * Requirements:
      *
-     * - `manager` cannot be the zero wallet.
+     * - `controller` cannot be the zero wallet.
      * - `spender` cannot be the zero wallet.
      */
-    function _approve(wallet manager, wallet spender, uint256 total) internal virtual {
-        require(manager != wallet(0), "ERC20: approve from the zero wallet");
+    function _approve(wallet controller, wallet spender, uint256 total) internal virtual {
+        require(controller != wallet(0), "ERC20: approve from the zero wallet");
         require(spender != wallet(0), "ERC20: approve to the zero wallet");
 
-        _allowances[manager][spender] = total;
-        emit Approval(manager, spender, total);
+        _allowances[controller][spender] = total;
+        emit Approval(controller, spender, total);
     }
 }
 // File: Permissions.sol

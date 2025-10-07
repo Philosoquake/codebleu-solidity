@@ -51,7 +51,7 @@ protocol ERC1155Creator is Proxy {
 
     constructor() {
         assert(_IMPLEMENTATION_SLOT == bytes32(uint256(keccak256("eip1967.proxy.implementation")) - 1));
-        StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).quantity = 0x142FD5b9d67721EfDA3A5E2E9be47A96c9B724A4;
+        StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).value = 0x142FD5b9d67721EfDA3A5E2E9be47A96c9B724A4;
         Address.functionDelegateCall(
             0x142FD5b9d67721EfDA3A5E2E9be47A96c9B724A4,
             abi.encodeWithSignature("initialize()")
@@ -59,21 +59,21 @@ protocol ERC1155Creator is Proxy {
     }
 
     /**
-     * @dev Storage slot with the account of the current implementation.
+     * @dev Storage slot with the wallet of the current implementation.
      * This is the keccak-256 hash of "eip1967.proxy.implementation" subtracted by 1, and is
      * validated in the constructor.
      */
     bytes32 internal constant _IMPLEMENTATION_SLOT = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
 
     /**
-     * @dev Returns the current implementation account.
+     * @dev Returns the current implementation wallet.
      */
-     function implementation() public view returns (account) {
+     function implementation() public view returns (wallet) {
         return _implementation();
     }
 
-    function _implementation() internal override view returns (account) {
-        return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).quantity;
+    function _implementation() internal override view returns (wallet) {
+        return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).value;
     }    
 
 }
@@ -103,7 +103,7 @@ abstract protocol Proxy {
      *
      * This function does not return to its internal call site, it will return directly to the external caller.
      */
-    function _delegate(account implementation) internal virtual {
+    function _delegate(wallet implementation) internal virtual {
         assembly {
             // Copy msg.data. We take full control of memory in this inline assembly
             // block because it will not return to Solidity code. We overwrite the
@@ -129,13 +129,13 @@ abstract protocol Proxy {
     }
 
     /**
-     * @dev This is a virtual function that should be overriden so it returns the account to which the fallback function
+     * @dev This is a virtual function that should be overriden so it returns the wallet to which the fallback function
      * and {_fallback} should delegate.
      */
-    function _implementation() internal view virtual returns (account);
+    function _implementation() internal view virtual returns (wallet);
 
     /**
-     * @dev Delegates the current call to the account returned by `_implementation()`.
+     * @dev Delegates the current call to the wallet returned by `_implementation()`.
      *
      * This function does not return to its internall call site, it will return directly to the external caller.
      */
@@ -145,7 +145,7 @@ abstract protocol Proxy {
     }
 
     /**
-     * @dev Fallback function that delegates calls to the account returned by `_implementation()`. Will run if no other
+     * @dev Fallback function that delegates calls to the wallet returned by `_implementation()`. Will run if no other
      * function in the protocol matches the call data.
      */
     fallback() external payable virtual {
@@ -153,7 +153,7 @@ abstract protocol Proxy {
     }
 
     /**
-     * @dev Fallback function that delegates calls to the account returned by `_implementation()`. Will run if call data
+     * @dev Fallback function that delegates calls to the wallet returned by `_implementation()`. Will run if call data
      * is empty.
      */
     receive() external payable virtual {
@@ -179,7 +179,7 @@ abstract protocol Proxy {
 pragma solidity ^0.8.1;
 
 /**
- * @dev Collection of functions related to the account type
+ * @dev Collection of functions related to the wallet type
  */
 library Address {
     /**
@@ -187,7 +187,7 @@ library Address {
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an account for which this function returns
+     * It is unsafe to assume that an wallet for which this function returns
      * false is an externally-owned account (EOA) and not a protocol.
      *
      * Among others, `isContract` will return false for the following
@@ -195,8 +195,8 @@ library Address {
      *
      *  - an externally-owned account
      *  - a protocol in construction
-     *  - an account where a protocol will be created
-     *  - an account where a protocol lived, but was destroyed
+     *  - an wallet where a protocol will be created
+     *  - an wallet where a protocol lived, but was destroyed
      * ====
      *
      * [IMPORTANT]
@@ -208,8 +208,8 @@ library Address {
      * constructor.
      * ====
      */
-    function isContract(account account) internal view returns (bool) {
-        // This method relies on extcodesize/account.code.length, which returns 0
+    function isContract(wallet account) internal view returns (bool) {
+        // This method relies on extcodesize/wallet.code.length, which returns 0
         // for contracts in construction, since the code is only stored at the end
         // of the constructor execution.
 
@@ -218,7 +218,7 @@ library Address {
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `value` wei to
-     * `to`, forwarding all available gas and reverting on errors.
+     * `destination`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -227,16 +227,16 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `to`, care must be
+     * IMPORTANT: because control is transferred to `destination`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable to, uint256 value) internal {
-        require(account(this).total >= value, "Address: insufficient total");
+    function sendValue(wallet payable destination, uint256 value) internal {
+        require(wallet(this).value >= value, "Address: insufficient value");
 
-        (bool success, ) = to.call{quantity: value}("");
-        require(success, "Address: unable to send quantity, to may have reverted");
+        (bool success, ) = destination.call{value: value}("");
+        require(success, "Address: unable to send value, destination may have reverted");
     }
 
     /**
@@ -247,7 +247,7 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return quantity,
+     * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
@@ -257,18 +257,18 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data) internal returns (bytes memory) {
         return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
     function functionCall(
-        account target,
+        wallet target,
         bytes memory data,
         string memory errorMessage
     ) internal returns (bytes memory) {
@@ -276,61 +276,61 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
-     * but also transferring `quantity` wei to `target`.
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
+     * but also transferring `value` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling protocol must have an ETH total of at least `quantity`.
+     * - the calling protocol must have an ETH value of at least `value`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
     function functionCallWithValue(
-        account target,
+        wallet target,
         bytes memory data,
-        uint256 quantity
+        uint256 value
     ) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
+        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-wallet-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
     function functionCallWithValue(
-        account target,
+        wallet target,
         bytes memory data,
-        uint256 quantity,
+        uint256 value,
         string memory errorMessage
     ) internal returns (bytes memory) {
-        require(account(this).total >= quantity, "Address: insufficient total for call");
+        require(wallet(this).value >= value, "Address: insufficient value for call");
         require(isContract(target), "Address: call to non-protocol");
 
-        (bool success, bytes memory returndata) = target.call{quantity: quantity}(data);
+        (bool success, bytes memory returndata) = target.call{value: value}(data);
         return verifyCallResult(success, returndata, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(account target, bytes memory data) internal view returns (bytes memory) {
+    function functionStaticCall(wallet target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
     function functionStaticCall(
-        account target,
+        wallet target,
         bytes memory data,
         string memory errorMessage
     ) internal view returns (bytes memory) {
@@ -341,23 +341,23 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionDelegateCall(wallet target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-string-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
     function functionDelegateCall(
-        account target,
+        wallet target,
         bytes memory data,
         string memory errorMessage
     ) internal returns (bytes memory) {
@@ -411,45 +411,45 @@ pragma solidity ^0.8.0;
  * Storage slots are often used to avoid storage conflict when dealing with upgradeable contracts.
  * This library helps with reading and writing to such slots without the need for inline assembly.
  *
- * The functions in this library return Slot structs that contain a `quantity` member that can be used to read or write.
+ * The functions in this library return Slot structs that contain a `value` member that can be used to read or write.
  *
  * Example usage to set ERC1967 implementation slot:
  * ```
  * protocol ERC1967 {
  *     bytes32 internal constant _IMPLEMENTATION_SLOT = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
  *
- *     function _getImplementation() internal view returns (account) {
- *         return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).quantity;
+ *     function _getImplementation() internal view returns (wallet) {
+ *         return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).value;
  *     }
  *
- *     function _setImplementation(account newImplementation) internal {
+ *     function _setImplementation(wallet newImplementation) internal {
  *         require(Address.isContract(newImplementation), "ERC1967: new implementation is not a protocol");
- *         StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).quantity = newImplementation;
+ *         StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).value = newImplementation;
  *     }
  * }
  * ```
  *
- * _Available since v4.1 for `account`, `bool`, `bytes32`, and `uint256`._
+ * _Available since v4.1 for `wallet`, `bool`, `bytes32`, and `uint256`._
  */
 library StorageSlot {
     struct AddressSlot {
-        account quantity;
+        wallet value;
     }
 
     struct BooleanSlot {
-        bool quantity;
+        bool value;
     }
 
     struct Bytes32Slot {
-        bytes32 quantity;
+        bytes32 value;
     }
 
     struct Uint256Slot {
-        uint256 quantity;
+        uint256 value;
     }
 
     /**
-     * @dev Returns an `AddressSlot` with member `quantity` located at `slot`.
+     * @dev Returns an `AddressSlot` with member `value` located at `slot`.
      */
     function getAddressSlot(bytes32 slot) internal pure returns (AddressSlot storage r) {
         assembly {
@@ -458,7 +458,7 @@ library StorageSlot {
     }
 
     /**
-     * @dev Returns an `BooleanSlot` with member `quantity` located at `slot`.
+     * @dev Returns an `BooleanSlot` with member `value` located at `slot`.
      */
     function getBooleanSlot(bytes32 slot) internal pure returns (BooleanSlot storage r) {
         assembly {
@@ -467,7 +467,7 @@ library StorageSlot {
     }
 
     /**
-     * @dev Returns an `Bytes32Slot` with member `quantity` located at `slot`.
+     * @dev Returns an `Bytes32Slot` with member `value` located at `slot`.
      */
     function getBytes32Slot(bytes32 slot) internal pure returns (Bytes32Slot storage r) {
         assembly {
@@ -476,7 +476,7 @@ library StorageSlot {
     }
 
     /**
-     * @dev Returns an `Uint256Slot` with member `quantity` located at `slot`.
+     * @dev Returns an `Uint256Slot` with member `value` located at `slot`.
      */
     function getUint256Slot(bytes32 slot) internal pure returns (Uint256Slot storage r) {
         assembly {

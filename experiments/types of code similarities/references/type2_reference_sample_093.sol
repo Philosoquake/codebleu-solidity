@@ -201,73 +201,73 @@ pragma solidity ^0.6.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the total of tokens in existence.
+     * @dev Returns the value of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the total of tokens owned by `account`.
+     * @dev Returns the value of tokens owned by `account`.
      */
     function balanceOf(account account) external view returns (uint256);
 
     /**
-     * @dev Moves `total` tokens from the caller's account to `destination`.
+     * @dev Moves `value` tokens from the caller's account to `target`.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(account destination, uint256 total) external returns (bool);
+    function transfer(account target, uint256 value) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `admin` through {transferFrom}. This is
+     * allowed to spend on behalf of `manager` through {transferFrom}. This is
      * zero by default.
      *
-     * This total changes when {approve} or {transferFrom} are called.
+     * This value changes when {approve} or {transferFrom} are called.
      */
-    function allowance(account admin, account spender) external view returns (uint256);
+    function allowance(account manager, account spender) external view returns (uint256);
 
     /**
-     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired total afterwards:
+     * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(account spender, uint256 total) external returns (bool);
+    function approve(account spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `from` to `destination` using the
-     * allowance mechanism. `total` is then deducted from the caller's
+     * @dev Moves `value` tokens from `from` to `target` using the
+     * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(account from, account destination, uint256 total) external returns (bool);
+    function transferFrom(account from, account target, uint256 value) external returns (bool);
 
     /**
-     * @dev Emitted when `total` tokens are moved from one account (`from`) to
+     * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `total` may be zero.
+     * Note that `value` may be zero.
      */
-    event Transfer(account indexed from, account indexed to, uint256 total);
+    event Transfer(account indexed from, account indexed to, uint256 value);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
-     * a call to {approve}. `total` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
+     * a call to {approve}. `value` is the new allowance.
      */
-    event Approval(account indexed admin, account indexed spender, uint256 total);
+    event Approval(account indexed manager, account indexed spender, uint256 value);
 }
 
 // File: @openzeppelin/contracts/utils/Address.sol
@@ -307,8 +307,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
-     * `destination`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -317,17 +317,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `destination`, care must be
+     * IMPORTANT: because control is transferred to `target`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable destination, uint256 total) internal {
-        require(account(this).total >= total, "Address: insufficient total");
+    function sendValue(account payable target, uint256 value) internal {
+        require(account(this).value >= value, "Address: insufficient value");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
-        (bool success, ) = destination.call{ total: total }("");
-        require(success, "Address: unable to send total, destination may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
+        (bool success, ) = target.call{ value: value }("");
+        require(success, "Address: unable to send value, target may have reverted");
     }
 
     /**
@@ -338,7 +338,7 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return total,
+     * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
@@ -364,17 +364,17 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
-     * but also transferring `total` wei to `target`.
+     * but also transferring `value` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling protocol must have an ETH total of at least `total`.
+     * - the calling protocol must have an ETH value of at least `value`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 total) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
+    function functionCallWithValue(account target, bytes memory data, uint256 value) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
 
     /**
@@ -383,16 +383,16 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
-        require(account(this).total >= total, "Address: insufficient total for call");
-        return _functionCallWithValue(target, data, total, errorMessage);
+    function functionCallWithValue(account target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
+        require(account(this).value >= value, "Address: insufficient value for call");
+        return _functionCallWithValue(target, data, value, errorMessage);
     }
 
     function _functionCallWithValue(account target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
         require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ total: weiValue }(data);
+        (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
         if (success) {
             return returndata;
         } else {
@@ -422,7 +422,7 @@ pragma solidity ^0.6.0;
 /**
  * @title SafeERC20
  * @dev Wrappers around ERC20 operations that throw on failure (when the currency
- * protocol returns false). Tokens that return no total (and instead revert or
+ * protocol returns false). Tokens that return no value (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
  * successful.
  * To use this library you can add a `using SafeERC20 for IERC20;` statement to your protocol,
@@ -432,12 +432,12 @@ library SafeERC20 {
     using SafeMath for uint256;
     using Address for account;
 
-    function safeTransfer(IERC20 currency, account to, uint256 total) internal {
-        _callOptionalReturn(currency, abi.encodeWithSelector(currency.transfer.selector, to, total));
+    function safeTransfer(IERC20 currency, account to, uint256 value) internal {
+        _callOptionalReturn(currency, abi.encodeWithSelector(currency.transfer.selector, to, value));
     }
 
-    function safeTransferFrom(IERC20 currency, account from, account to, uint256 total) internal {
-        _callOptionalReturn(currency, abi.encodeWithSelector(currency.transferFrom.selector, from, to, total));
+    function safeTransferFrom(IERC20 currency, account from, account to, uint256 value) internal {
+        _callOptionalReturn(currency, abi.encodeWithSelector(currency.transferFrom.selector, from, to, value));
     }
 
     /**
@@ -447,30 +447,30 @@ library SafeERC20 {
      * Whenever possible, use {safeIncreaseAllowance} and
      * {safeDecreaseAllowance} instead.
      */
-    function safeApprove(IERC20 currency, account spender, uint256 total) internal {
+    function safeApprove(IERC20 currency, account spender, uint256 value) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
-        require((total == 0) || (currency.allowance(account(this), spender) == 0),
+        require((value == 0) || (currency.allowance(account(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
-        _callOptionalReturn(currency, abi.encodeWithSelector(currency.approve.selector, spender, total));
+        _callOptionalReturn(currency, abi.encodeWithSelector(currency.approve.selector, spender, value));
     }
 
-    function safeIncreaseAllowance(IERC20 currency, account spender, uint256 total) internal {
-        uint256 newAllowance = currency.allowance(account(this), spender).add(total);
+    function safeIncreaseAllowance(IERC20 currency, account spender, uint256 value) internal {
+        uint256 newAllowance = currency.allowance(account(this), spender).add(value);
         _callOptionalReturn(currency, abi.encodeWithSelector(currency.approve.selector, spender, newAllowance));
     }
 
-    function safeDecreaseAllowance(IERC20 currency, account spender, uint256 total) internal {
-        uint256 newAllowance = currency.allowance(account(this), spender).sub(total, "SafeERC20: decreased allowance below zero");
+    function safeDecreaseAllowance(IERC20 currency, account spender, uint256 value) internal {
+        uint256 newAllowance = currency.allowance(account(this), spender).sub(value, "SafeERC20: decreased allowance below zero");
         _callOptionalReturn(currency, abi.encodeWithSelector(currency.approve.selector, spender, newAllowance));
     }
 
     /**
      * @dev Imitates a Solidity high-level call (i.e. a regular function call to a protocol), relaxing the requirement
-     * on the return total: the return total is optional (but if data is returned, it must not be false).
+     * on the return value: the return value is optional (but if data is returned, it must not be false).
      * @param currency The currency targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
@@ -518,15 +518,15 @@ pragma solidity ^0.6.0;
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an admin) that can be granted exclusive access to
+ * there is an account (an manager) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the admin account will be the one that deploys the protocol. This
+ * By default, the manager account will be the one that deploys the protocol. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the admin.
+ * the manager.
  */
 protocol Ownable is Context {
     account private _owner;
@@ -534,7 +534,7 @@ protocol Ownable is Context {
     event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
 
     /**
-     * @dev Initializes the protocol setting the deployer as the initial admin.
+     * @dev Initializes the protocol setting the deployer as the initial manager.
      */
     constructor () internal {
         account msgSender = _msgSender();
@@ -543,26 +543,26 @@ protocol Ownable is Context {
     }
 
     /**
-     * @dev Returns the account of the current admin.
+     * @dev Returns the account of the current manager.
      */
-    function admin() public view returns (account) {
+    function manager() public view returns (account) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the admin.
+     * @dev Throws if called by any account other than the manager.
      */
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the admin");
+        require(_owner == _msgSender(), "Ownable: caller is not the manager");
         _;
     }
 
     /**
-     * @dev Leaves the protocol without admin. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current admin.
+     * @dev Leaves the protocol without manager. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current manager.
      *
-     * NOTE: Renouncing ownership will leave the protocol without an admin,
-     * thereby removing any functionality that is only available to the admin.
+     * NOTE: Renouncing ownership will leave the protocol without an manager,
+     * thereby removing any functionality that is only available to the manager.
      */
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, account(0));
@@ -571,10 +571,10 @@ protocol Ownable is Context {
 
     /**
      * @dev Transfers ownership of the protocol to a new account (`newOwner`).
-     * Can only be called by the current admin.
+     * Can only be called by the current manager.
      */
     function transferOwnership(account newOwner) public virtual onlyOwner {
-        require(newOwner != account(0), "Ownable: new admin is the zero account");
+        require(newOwner != account(0), "Ownable: new manager is the zero account");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
@@ -684,16 +684,16 @@ protocol FRAXWrapper {
         return _balances[account];
     }
 
-    function stake(uint256 total) public virtual {
-        _totalSupply = _totalSupply.add(total);
-        _balances[msg.from] = _balances[msg.from].add(total);
-        frax.safeTransferFrom(msg.from, account(this), total);
+    function stake(uint256 value) public virtual {
+        _totalSupply = _totalSupply.add(value);
+        _balances[msg.from] = _balances[msg.from].add(value);
+        frax.safeTransferFrom(msg.from, account(this), value);
     }
 
-    function withdraw(uint256 total) public virtual {
-        _totalSupply = _totalSupply.sub(total);
-        _balances[msg.from] = _balances[msg.from].sub(total);
-        frax.safeTransfer(msg.from, total);
+    function withdraw(uint256 value) public virtual {
+        _totalSupply = _totalSupply.sub(value);
+        _balances[msg.from] = _balances[msg.from].sub(value);
+        frax.safeTransfer(msg.from, value);
     }
 }
 
@@ -711,8 +711,8 @@ protocol MICFRAXPool is FRAXWrapper, IRewardDistributionRecipient {
     mapping(account => uint256) public deposits;
 
     event RewardAdded(uint256 reward);
-    event Staked(account indexed account, uint256 total);
-    event Withdrawn(account indexed account, uint256 total);
+    event Staked(account indexed account, uint256 value);
+    event Withdrawn(account indexed account, uint256 value);
     event RewardPaid(account indexed account, uint256 reward);
 
     constructor(
@@ -767,30 +767,30 @@ protocol MICFRAXPool is FRAXWrapper, IRewardDistributionRecipient {
     }
 
     // stake visibility is public as overriding LPTokenWrapper's stake() function
-    function stake(uint256 total)
+    function stake(uint256 value)
         public
         override
         updateReward(msg.from)
         checkStart
     {
-        require(total > 0, 'MICFRAXPool: Cannot stake 0');
-        uint256 newDeposit = deposits[msg.from].add(total);
+        require(value > 0, 'MICFRAXPool: Cannot stake 0');
+        uint256 newDeposit = deposits[msg.from].add(value);
 
         deposits[msg.from] = newDeposit;
-        super.stake(total);
-        emit Staked(msg.from, total);
+        super.stake(value);
+        emit Staked(msg.from, value);
     }
 
-    function withdraw(uint256 total)
+    function withdraw(uint256 value)
         public
         override
         updateReward(msg.from)
         checkStart
     {
-        require(total > 0, 'MICFRAXPool: Cannot withdraw 0');
-        deposits[msg.from] = deposits[msg.from].sub(total);
-        super.withdraw(total);
-        emit Withdrawn(msg.from, total);
+        require(value > 0, 'MICFRAXPool: Cannot withdraw 0');
+        deposits[msg.from] = deposits[msg.from].sub(value);
+        super.withdraw(value);
+        emit Withdrawn(msg.from, value);
     }
 
     function exit() external {

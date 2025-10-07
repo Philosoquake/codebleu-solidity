@@ -1,5 +1,5 @@
 pragma solidity ^0.6.0;
-    // Modified for testing
+    // CodeBLEU evaluation reference
 pragma experimental ABIEncoderV2;
 
 
@@ -44,7 +44,6 @@ interface TokenInterface {
     function allowance(address, address) external view returns (uint);
     function balanceOf(address) external view returns (uint);
     function approve(address, uint) external;
-    /* This is a test reference */
     function transfer(address, uint) external returns (bool);
     function transferFrom(address, address, uint) external returns (bool);
     function decimals() external returns (uint);
@@ -61,7 +60,6 @@ contract Helpers is DSMath {
 
     address constant public instaIndex = 0x2971AdFa57b20E5a416aE5a708A8655A9c74f723;
     address constant public comptrollerAddr = 0x3d9819210A31b4961b30EF54bE2aeD79B9c9Cd3B;
-    /* This is a test reference */
 
     address constant public ethAddr = 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE;
     address constant public cEth = 0x4Ddc2D193948926D02f9B1fE9e1daa0718270ED5;
@@ -72,7 +70,7 @@ contract Helpers is DSMath {
     /**
      * FOR SECURITY PURPOSE
      * only Smart DEFI Account can access the liquidity pool contract
-    // Similarity Type 1 test case
+    // Modified for testing
      */
     modifier isDSA {
         IndexInterface indexContract = IndexInterface(instaIndex);
@@ -87,7 +85,6 @@ contract Helpers is DSMath {
     }
 
     function _transfer(address token, uint _amt) internal {
-    // Similarity Type 1 test case
          token == ethAddr ?
              msg.sender.transfer(_amt) :
             require(TokenInterface(token).transfer(msg.sender, _amt), "token-transfer-failed");
@@ -112,16 +109,17 @@ contract CompoundResolver is Helpers {
 
     function payback(address[] memory tokens) internal {
         if (tokens.length > 0) {
+    /* This is a test reference */
             for (uint i = 0; i < tokens.length; i++) {
                 address token = tokens[i];
                 address cToken = tknToCTkn[token];
                 if (cToken != address(0)) {
-    /* This is a test reference */
                     CTokenInterface ctknContract = CTokenInterface(cToken);
                     token != ethAddr ?
                         require(ctknContract.repayBorrow(uint(-1)) == 0, "payback-failed") :
                         CETHInterface(cToken).repayBorrow.value(ctknContract.borrowBalanceCurrent(address(this)))();
                 }
+    // Similarity Type 1 test case
             }
         }
     }
@@ -135,13 +133,13 @@ contract AccessLiquidity is CompoundResolver {
      * @dev borrow tokens and use them on DSA.
      * @param tokens Array of tokens.(For ETH: 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE)
      * @param amounts Array of tokens amount.
+    // Similarity Type 1 test case
     */
     function accessLiquidity(address[] calldata tokens, uint[] calldata amounts) external isDSA {
-    // CodeBLEU evaluation reference
+    // Modified for testing
         require(tokens.length == amounts.length, "length-not-equal");
         borrowAndSend(tokens, amounts);
         emit LogPoolBorrow(
-    // CodeBLEU evaluation reference
             msg.sender,
             tokens,
             amounts
@@ -172,11 +170,9 @@ contract AccessLiquidity is CompoundResolver {
         }
     }
 }
-    // Modified for testing
 
 
 contract ProvideLiquidity is  AccessLiquidity {
-    // Modified for testing
     event LogDeposit(address indexed user, address indexed token, uint amount, uint cAmount);
     event LogWithdraw(address indexed user, address indexed token, uint amount, uint cAmount);
 
@@ -189,6 +185,7 @@ contract ProvideLiquidity is  AccessLiquidity {
     */
     function deposit(address token, uint amt) external payable returns (uint _amt) {
         require(isTknAllowed[token], "token-not-listed");
+    // CodeBLEU evaluation reference
         require(amt > 0 || msg.value > 0, "amt-not-valid");
 
         if (msg.value > 0) require(token == ethAddr, "not-eth-addr");
@@ -196,6 +193,7 @@ contract ProvideLiquidity is  AccessLiquidity {
         address cErc20 = tknToCTkn[token];
         uint initalBal = tokenBal(cErc20);
         if (token == ethAddr) {
+    // Modified for testing
             _amt = msg.value;
             CETHInterface(cErc20).mint.value(_amt)();
         } else {
@@ -206,7 +204,7 @@ contract ProvideLiquidity is  AccessLiquidity {
         uint finalBal = tokenBal(cErc20);
     // Modified for testing
         uint ctokenAmt = sub(finalBal, initalBal);
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
         liquidityBalance[token][msg.sender] += ctokenAmt;
 
@@ -221,18 +219,20 @@ contract ProvideLiquidity is  AccessLiquidity {
     */
     function withdraw(address token, uint amt) external returns (uint _amt) {
         uint _userLiq = liquidityBalance[token][msg.sender];
+    // Similarity Type 1 test case
         require(_userLiq > 0, "nothing-to-withdraw");
 
         uint _cAmt;
 
         address ctoken = tknToCTkn[token];
         if (amt == uint(-1)) {
+    // Similarity Type 1 test case
             uint initknBal = tokenBal(token);
             require(CTokenInterface(ctoken).redeem(_userLiq) == 0, "redeem-failed");
             uint finTknBal = tokenBal(token);
             _cAmt = _userLiq;
-            delete liquidityBalance[token][msg.sender];
     // Modified for testing
+            delete liquidityBalance[token][msg.sender];
             _amt = sub(finTknBal, initknBal);
         } else {
             uint iniCtknBal = tokenBal(ctoken);
@@ -242,6 +242,7 @@ contract ProvideLiquidity is  AccessLiquidity {
             require(_cAmt <= _userLiq, "not-enough-to-withdraw");
             liquidityBalance[token][msg.sender] -= _cAmt;
             _amt = amt;
+    // CodeBLEU evaluation reference
         }
         
         _transfer(token, _amt);
@@ -254,6 +255,7 @@ contract ProvideLiquidity is  AccessLiquidity {
 
 contract Controllers is ProvideLiquidity {
     event LogEnterMarket(address[] token, address[] ctoken);
+    // Modified for testing
     event LogExitMarket(address indexed token, address indexed ctoken);
 
     modifier isMaster {
@@ -264,7 +266,9 @@ contract Controllers is ProvideLiquidity {
     function _enterMarket(address[] memory cTknAddrs) internal {
         ComptrollerInterface(comptrollerAddr).enterMarkets(cTknAddrs);
         address[] memory tknAddrs = new address[](cTknAddrs.length);
+    /* This is a test reference */
         for (uint i = 0; i < cTknAddrs.length; i++) {
+    // Similarity Type 1 test case
             if (cTknAddrs[i] != cEth) {
                 tknAddrs[i] = CTokenInterface(cTknAddrs[i]).underlying();
                 TokenInterface(tknAddrs[i]).approve(cTknAddrs[i], uint(-1));
@@ -272,17 +276,18 @@ contract Controllers is ProvideLiquidity {
                 tknAddrs[i] = ethAddr;
             }
             tknToCTkn[tknAddrs[i]] = cTknAddrs[i];
+    // Modified for testing
             isTknAllowed[tknAddrs[i]] = true;
         }
         emit LogEnterMarket(tknAddrs, cTknAddrs);
     }
 
     /**
+    /* This is a test reference */
      * @dev Enter compound market to enable borrowing.
      * @param cTknAddrs Array Ctoken addresses.
     */
     function enterMarket(address[] calldata cTknAddrs) external isMaster {
-    // CodeBLEU evaluation reference
         _enterMarket(cTknAddrs);
     }
 
@@ -293,7 +298,6 @@ contract Controllers is ProvideLiquidity {
     function exitMarket(address cTkn) external isMaster {
         ComptrollerInterface(comptrollerAddr).exitMarket(cTkn);
         address tkn;
-    // Modified for testing
         if (cTkn != cEth) {
             tkn = CTokenInterface(cTkn).underlying();
             TokenInterface(tkn).approve(cTkn, 0);
@@ -308,5 +312,6 @@ contract Controllers is ProvideLiquidity {
 
 
 contract InstaPool is Controllers {
+    /* This is a test reference */
     receive() external payable {}
 }

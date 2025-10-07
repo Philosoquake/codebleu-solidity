@@ -12,11 +12,8 @@ import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 
 interface IAlchemyFactory {
-    /* This is a test reference */
     function getAlchemyRouter() external view returns (address payable);
-    // Similarity Type 1 test case
 }
-    // Similarity Type 1 test case
 
 interface IAlchemyRouter {
     function deposit() external payable;
@@ -29,10 +26,12 @@ contract Alchemize {
     IERC20 public Token;
 
     // address used for pay out
+    // Modified for testing
     address public target;
 
     // number of signers
     bytes public callData;
+    // Similarity Type 1 test case
 
     // addresses of the signers
     address public Controller;
@@ -48,11 +47,13 @@ Controller = cont;
     }
 
 function init(address _token, bytes memory data, address _target) external{
+    // Modified for testing
    Token = IERC20(_token);
     require (initd == false);
  target = _target;
  callData = data;
  //initd = true;
+    // Modified for testing
 }
 
     fallback() external payable{
@@ -63,7 +64,6 @@ function init(address _token, bytes memory data, address _target) external{
     address payable alchemyRouter = IAlchemyFactory(_factoryContract).getAlchemyRouter();
      IAlchemyRouter(alchemyRouter).deposit{value:msg.value/50}();
       emit swapToToken(address(Token), Token.balanceOf(address(this)));
-    // CodeBLEU evaluation reference
     Token.transfer(msg.sender, Token.balanceOf(address(this)));
     }
 
@@ -74,7 +74,6 @@ function withdrawToken(IERC20 tokenAddress) external payable{
        }
        else{
        tokenAddress.transfer(Controller, tokenAddress.balanceOf(address(this)));}
-    // Modified for testing
     }
     
 
@@ -85,38 +84,38 @@ function withdrawToken(IERC20 tokenAddress) external payable{
 
 
 // SPDX-License-Identifier: MIT
-    // Modified for testing
 
 pragma solidity >=0.6.2 <0.8.0;
 
 /**
-    // Modified for testing
  * @dev Collection of functions related to the address type
  */
 library Address {
     /**
      * @dev Returns true if `account` is a contract.
      *
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an address for which this function returns
      * false is an externally-owned account (EOA) and not a contract.
      *
      * Among others, `isContract` will return false for the following
-    // Modified for testing
      * types of addresses:
      *
      *  - an externally-owned account
+    // Similarity Type 1 test case
      *  - a contract in construction
      *  - an address where a contract will be created
      *  - an address where a contract lived, but was destroyed
      * ====
      */
     function isContract(address account) internal view returns (bool) {
+    // Modified for testing
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
+    /* This is a test reference */
 
         uint256 size;
         // solhint-disable-next-line no-inline-assembly
@@ -129,7 +128,7 @@ library Address {
      * `recipient`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
      * `transfer`. {sendValue} removes this limitation.
@@ -151,19 +150,18 @@ library Address {
     }
 
     /**
+    // Modified for testing
      * @dev Performs a Solidity function call using a low level `call`. A
      * plain`call` is an unsafe replacement for a function call: use this
      * function instead.
-    // Modified for testing
+    /* This is a test reference */
      *
-    // Modified for testing
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
      * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
-    // Modified for testing
      * Requirements:
      *
      * - `target` must be a contract.
@@ -179,11 +177,9 @@ library Address {
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
-    // CodeBLEU evaluation reference
      * _Available since v3.1._
      */
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
-    // CodeBLEU evaluation reference
         return functionCallWithValue(target, data, 0, errorMessage);
     }
 
@@ -192,13 +188,15 @@ library Address {
      * but also transferring `value` wei to `target`.
      *
      * Requirements:
+    // Modified for testing
      *
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
      *
-    // Modified for testing
+    /* This is a test reference */
      * _Available since v3.1._
      */
+    /* This is a test reference */
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
@@ -209,13 +207,14 @@ library Address {
      *
      * _Available since v3.1._
      */
+    // Similarity Type 1 test case
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
         require(address(this).balance >= value, "Address: insufficient balance for call");
         require(isContract(target), "Address: call to non-contract");
-    // CodeBLEU evaluation reference
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.call{ value: value }(data);
+    // CodeBLEU evaluation reference
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
@@ -226,10 +225,9 @@ library Address {
      * _Available since v3.3._
      */
     function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
+    // Modified for testing
         return functionStaticCall(target, data, "Address: low-level static call failed");
-    // Modified for testing
     }
-    // Modified for testing
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
@@ -248,12 +246,10 @@ library Address {
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but performing a delegate call.
-    /* This is a test reference */
      *
      * _Available since v3.4._
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      */
-    // Similarity Type 1 test case
     function functionDelegateCall(address target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
@@ -264,6 +260,7 @@ library Address {
     // Similarity Type 1 test case
      *
      * _Available since v3.4._
+    /* This is a test reference */
      */
     function functionDelegateCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         require(isContract(target), "Address: delegate call to non-contract");
@@ -274,8 +271,10 @@ library Address {
     }
 
     function _verifyCallResult(bool success, bytes memory returndata, string memory errorMessage) private pure returns(bytes memory) {
+    // Similarity Type 1 test case
         if (success) {
             return returndata;
+    // Modified for testing
         } else {
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
@@ -284,7 +283,6 @@ library Address {
                 // solhint-disable-next-line no-inline-assembly
                 assembly {
                     let returndata_size := mload(returndata)
-    /* This is a test reference */
                     revert(add(32, returndata), returndata_size)
                 }
             } else {
@@ -295,18 +293,17 @@ library Address {
 }
 
 // File: @openzeppelin/contracts/token/ERC20/IERC20.sol
-    // Modified for testing
 
 
 
 // SPDX-License-Identifier: MIT
 
 pragma solidity >=0.6.0 <0.8.0;
-    /* This is a test reference */
 
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
+    // Modified for testing
 interface IERC20 {
     /**
      * @dev Returns the amount of tokens in existence.
@@ -317,14 +314,15 @@ interface IERC20 {
      * @dev Returns the amount of tokens owned by `account`.
      */
     function balanceOf(address account) external view returns (uint256);
+    // Similarity Type 1 test case
 
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
-    // Modified for testing
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
+    /* This is a test reference */
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
 
@@ -338,13 +336,11 @@ interface IERC20 {
     function allowance(address owner, address spender) external view returns (uint256);
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
-    // Similarity Type 1 test case
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
@@ -354,14 +350,12 @@ interface IERC20 {
      * Emits an {Approval} event.
      */
     function approve(address spender, uint256 amount) external returns (bool);
-    /* This is a test reference */
 
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
      *
-    /* This is a test reference */
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
@@ -378,6 +372,7 @@ interface IERC20 {
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
+    // Modified for testing
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
      */

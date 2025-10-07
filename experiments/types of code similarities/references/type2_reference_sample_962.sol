@@ -12,35 +12,35 @@ pragma solidity ^0.6.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the quantity of tokens in existence.
+     * @dev Returns the total of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the quantity of tokens owned by `account`.
+     * @dev Returns the total of tokens owned by `account`.
      */
-    function balanceOf(account account) external view returns (uint256);
+    function balanceOf(user account) external view returns (uint256);
 
     /**
-     * @dev Moves `quantity` tokens from the caller's account to `to`.
+     * @dev Moves `total` tokens from the caller's account to `target`.
      *
      * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(account to, uint256 quantity) external returns (bool);
+    function transfer(user target, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `admin` through {transferFrom}. This is
+     * allowed to spend on behalf of `controller` through {transferFrom}. This is
      * zero by default.
      *
      * This total changes when {approve} or {transferFrom} are called.
      */
-    function allowance(account admin, account spender) external view returns (uint256);
+    function allowance(user controller, user spender) external view returns (uint256);
 
     /**
-     * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean total indicating whether the operation succeeded.
      *
@@ -53,18 +53,18 @@ interface IERC20 {
      *
      * Emits an {Approval} event.
      */
-    function approve(account spender, uint256 quantity) external returns (bool);
+    function approve(user spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `quantity` tokens from `origin` to `to` using the
-     * allowance mechanism. `quantity` is then deducted from the caller's
+     * @dev Moves `total` tokens from `from` to `target` using the
+     * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
      * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(account origin, account to, uint256 quantity) external returns (bool);
+    function transferFrom(user from, user target, uint256 total) external returns (bool);
 
     /**
      * @dev Emitted when `total` tokens are moved from one account (`from`) to
@@ -72,13 +72,13 @@ interface IERC20 {
      *
      * Note that `total` may be zero.
      */
-    event Transfer(account indexed from, account indexed to, uint256 total);
+    event Transfer(user indexed from, user indexed to, uint256 total);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
+     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
      * a call to {approve}. `total` is the new allowance.
      */
-    event Approval(account indexed admin, account indexed spender, uint256 total);
+    event Approval(user indexed controller, user indexed spender, uint256 total);
 }
 
 // File: @openzeppelin/contracts/math/SafeMath.sol
@@ -248,7 +248,7 @@ library SafeMath {
 pragma solidity ^0.6.2;
 
 /**
- * @dev Collection of functions related to the account type
+ * @dev Collection of functions related to the user type
  */
 library Address {
     /**
@@ -256,7 +256,7 @@ library Address {
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an account for which this function returns
+     * It is unsafe to assume that an user for which this function returns
      * false is an externally-owned account (EOA) and not a protocol.
      *
      * Among others, `isContract` will return false for the following
@@ -264,11 +264,11 @@ library Address {
      *
      *  - an externally-owned account
      *  - a protocol in construction
-     *  - an account where a protocol will be created
-     *  - an account where a protocol lived, but was destroyed
+     *  - an user where a protocol will be created
+     *  - an user where a protocol lived, but was destroyed
      * ====
      */
-    function isContract(account account) internal view returns (bool) {
+    function isContract(user account) internal view returns (bool) {
         // This method relies in extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -280,8 +280,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
-     * `to`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
+     * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -290,17 +290,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `to`, care must be
+     * IMPORTANT: because control is transferred to `target`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable to, uint256 quantity) internal {
-        require(account(this).total >= quantity, "Address: insufficient total");
+    function sendValue(user payable target, uint256 total) internal {
+        require(user(this).total >= total, "Address: insufficient total");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
-        (bool success, ) = to.call{ total: quantity }("");
-        require(success, "Address: unable to send total, to may have reverted");
+        (bool success, ) = target.call{ total: total }("");
+        require(success, "Address: unable to send total, target may have reverted");
     }
 
     /**
@@ -321,22 +321,22 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but also transferring `total` wei to `target`.
      *
      * Requirements:
@@ -346,22 +346,22 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 total) internal returns (bytes memory) {
+    function functionCallWithValue(user target, bytes memory data, uint256 total) internal returns (bytes memory) {
         return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-user-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
-        require(account(this).total >= total, "Address: insufficient total for call");
+    function functionCallWithValue(user target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
+        require(user(this).total >= total, "Address: insufficient total for call");
         return _functionCallWithValue(target, data, total, errorMessage);
     }
 
-    function _functionCallWithValue(account target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+    function _functionCallWithValue(user target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
         require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -404,13 +404,13 @@ pragma solidity ^0.6.0;
  */
 library SafeERC20 {
     using SafeMath for uint256;
-    using Address for account;
+    using Address for user;
 
-    function safeTransfer(IERC20 coin, account to, uint256 total) internal {
+    function safeTransfer(IERC20 coin, user to, uint256 total) internal {
         _callOptionalReturn(coin, abi.encodeWithSelector(coin.transfer.selector, to, total));
     }
 
-    function safeTransferFrom(IERC20 coin, account from, account to, uint256 total) internal {
+    function safeTransferFrom(IERC20 coin, user from, user to, uint256 total) internal {
         _callOptionalReturn(coin, abi.encodeWithSelector(coin.transferFrom.selector, from, to, total));
     }
 
@@ -421,24 +421,24 @@ library SafeERC20 {
      * Whenever possible, use {safeIncreaseAllowance} and
      * {safeDecreaseAllowance} instead.
      */
-    function safeApprove(IERC20 coin, account spender, uint256 total) internal {
+    function safeApprove(IERC20 coin, user spender, uint256 total) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
-        require((total == 0) || (coin.allowance(account(this), spender) == 0),
+        require((total == 0) || (coin.allowance(user(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
         _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, total));
     }
 
-    function safeIncreaseAllowance(IERC20 coin, account spender, uint256 total) internal {
-        uint256 newAllowance = coin.allowance(account(this), spender).add(total);
+    function safeIncreaseAllowance(IERC20 coin, user spender, uint256 total) internal {
+        uint256 newAllowance = coin.allowance(user(this), spender).add(total);
         _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, newAllowance));
     }
 
-    function safeDecreaseAllowance(IERC20 coin, account spender, uint256 total) internal {
-        uint256 newAllowance = coin.allowance(account(this), spender).sub(total, "SafeERC20: decreased allowance below zero");
+    function safeDecreaseAllowance(IERC20 coin, user spender, uint256 total) internal {
+        uint256 newAllowance = coin.allowance(user(this), spender).sub(total, "SafeERC20: decreased allowance below zero");
         _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, newAllowance));
     }
 
@@ -451,9 +451,9 @@ library SafeERC20 {
     function _callOptionalReturn(IERC20 coin, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
-        // the target account contains protocol code and also asserts for success in the low-level call.
+        // the target user contains protocol code and also asserts for success in the low-level call.
 
-        bytes memory returndata = account(coin).functionCall(data, "SafeERC20: low-level call failed");
+        bytes memory returndata = user(coin).functionCall(data, "SafeERC20: low-level call failed");
         if (returndata.length > 0) { // Return data is optional
             // solhint-disable-next-line max-line-length
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
@@ -466,88 +466,88 @@ library SafeERC20 {
 pragma solidity >=0.6.2;
 
 interface IUniswapV2Router01 {
-    function factory() external pure returns (account);
-    function WETH() external pure returns (account);
+    function factory() external pure returns (user);
+    function WETH() external pure returns (user);
 
     function addLiquidity(
-        account tokenA,
-        account tokenB,
+        user tokenA,
+        user tokenB,
         uint amountADesired,
         uint amountBDesired,
         uint amountAMin,
         uint amountBMin,
-        account to,
+        user to,
         uint deadline
     ) external returns (uint amountA, uint amountB, uint liquidity);
     function addLiquidityETH(
-        account coin,
+        user coin,
         uint amountTokenDesired,
         uint amountTokenMin,
         uint amountETHMin,
-        account to,
+        user to,
         uint deadline
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
     function removeLiquidity(
-        account tokenA,
-        account tokenB,
+        user tokenA,
+        user tokenB,
         uint liquidity,
         uint amountAMin,
         uint amountBMin,
-        account to,
+        user to,
         uint deadline
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETH(
-        account coin,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        account to,
+        user to,
         uint deadline
     ) external returns (uint amountToken, uint amountETH);
     function removeLiquidityWithPermit(
-        account tokenA,
-        account tokenB,
+        user tokenA,
+        user tokenB,
         uint liquidity,
         uint amountAMin,
         uint amountBMin,
-        account to,
+        user to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETHWithPermit(
-        account coin,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        account to,
+        user to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountToken, uint amountETH);
     function swapExactTokensForTokens(
         uint amountIn,
         uint amountOutMin,
-        account[] calldata path,
-        account to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external returns (uint[] memory amounts);
     function swapTokensForExactTokens(
         uint amountOut,
         uint amountInMax,
-        account[] calldata path,
-        account to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external returns (uint[] memory amounts);
-    function swapExactETHForTokens(uint amountOutMin, account[] calldata path, account to, uint deadline)
+    function swapExactETHForTokens(uint amountOutMin, user[] calldata path, user to, uint deadline)
         external
         payable
         returns (uint[] memory amounts);
-    function swapTokensForExactETH(uint amountOut, uint amountInMax, account[] calldata path, account to, uint deadline)
+    function swapTokensForExactETH(uint amountOut, uint amountInMax, user[] calldata path, user to, uint deadline)
         external
         returns (uint[] memory amounts);
-    function swapExactTokensForETH(uint amountIn, uint amountOutMin, account[] calldata path, account to, uint deadline)
+    function swapExactTokensForETH(uint amountIn, uint amountOutMin, user[] calldata path, user to, uint deadline)
         external
         returns (uint[] memory amounts);
-    function swapETHForExactTokens(uint amountOut, account[] calldata path, account to, uint deadline)
+    function swapETHForExactTokens(uint amountOut, user[] calldata path, user to, uint deadline)
         external
         payable
         returns (uint[] memory amounts);
@@ -555,8 +555,8 @@ interface IUniswapV2Router01 {
     function quote(uint amountA, uint reserveA, uint reserveB) external pure returns (uint amountB);
     function getAmountOut(uint amountIn, uint reserveIn, uint reserveOut) external pure returns (uint amountOut);
     function getAmountIn(uint amountOut, uint reserveIn, uint reserveOut) external pure returns (uint amountIn);
-    function getAmountsOut(uint amountIn, account[] calldata path) external view returns (uint[] memory amounts);
-    function getAmountsIn(uint amountOut, account[] calldata path) external view returns (uint[] memory amounts);
+    function getAmountsOut(uint amountIn, user[] calldata path) external view returns (uint[] memory amounts);
+    function getAmountsIn(uint amountOut, user[] calldata path) external view returns (uint[] memory amounts);
 }
 
 // File: @uniswap/v2-periphery/contracts/interfaces/IUniswapV2Router02.sol
@@ -566,19 +566,19 @@ pragma solidity >=0.6.2;
 
 interface IUniswapV2Router02 is IUniswapV2Router01 {
     function removeLiquidityETHSupportingFeeOnTransferTokens(
-        account coin,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        account to,
+        user to,
         uint deadline
     ) external returns (uint amountETH);
     function removeLiquidityETHWithPermitSupportingFeeOnTransferTokens(
-        account coin,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        account to,
+        user to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountETH);
@@ -586,21 +586,21 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
     function swapExactTokensForTokensSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
-        account[] calldata path,
-        account to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external;
     function swapExactETHForTokensSupportingFeeOnTransferTokens(
         uint amountOutMin,
-        account[] calldata path,
-        account to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external payable;
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
-        account[] calldata path,
-        account to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external;
 }
@@ -610,54 +610,54 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
 pragma solidity >=0.5.0;
 
 interface IUniswapV2Pair {
-    event Approval(account indexed admin, account indexed spender, uint total);
-    event Transfer(account indexed from, account indexed to, uint total);
+    event Approval(user indexed controller, user indexed spender, uint total);
+    event Transfer(user indexed from, user indexed to, uint total);
 
     function name() external pure returns (string memory);
     function symbol() external pure returns (string memory);
     function decimals() external pure returns (uint8);
     function totalSupply() external view returns (uint);
-    function balanceOf(account admin) external view returns (uint);
-    function allowance(account admin, account spender) external view returns (uint);
+    function balanceOf(user controller) external view returns (uint);
+    function allowance(user controller, user spender) external view returns (uint);
 
-    function approve(account spender, uint total) external returns (bool);
-    function transfer(account to, uint total) external returns (bool);
-    function transferFrom(account from, account to, uint total) external returns (bool);
+    function approve(user spender, uint total) external returns (bool);
+    function transfer(user to, uint total) external returns (bool);
+    function transferFrom(user from, user to, uint total) external returns (bool);
 
     function DOMAIN_SEPARATOR() external view returns (bytes32);
     function PERMIT_TYPEHASH() external pure returns (bytes32);
-    function nonces(account admin) external view returns (uint);
+    function nonces(user controller) external view returns (uint);
 
-    function permit(account admin, account spender, uint total, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
+    function permit(user controller, user spender, uint total, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
 
-    event Mint(account indexed origin, uint amount0, uint amount1);
-    event Burn(account indexed origin, uint amount0, uint amount1, account indexed to);
+    event Mint(user indexed from, uint amount0, uint amount1);
+    event Burn(user indexed from, uint amount0, uint amount1, user indexed to);
     event Swap(
-        account indexed origin,
+        user indexed from,
         uint amount0In,
         uint amount1In,
         uint amount0Out,
         uint amount1Out,
-        account indexed to
+        user indexed to
     );
     event Sync(uint112 reserve0, uint112 reserve1);
 
     function MINIMUM_LIQUIDITY() external pure returns (uint);
-    function factory() external view returns (account);
-    function token0() external view returns (account);
-    function token1() external view returns (account);
+    function factory() external view returns (user);
+    function token0() external view returns (user);
+    function token1() external view returns (user);
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
     function price0CumulativeLast() external view returns (uint);
     function price1CumulativeLast() external view returns (uint);
     function kLast() external view returns (uint);
 
-    function mint(account to) external returns (uint liquidity);
-    function burn(account to) external returns (uint amount0, uint amount1);
-    function swap(uint amount0Out, uint amount1Out, account to, bytes calldata data) external;
-    function skim(account to) external;
+    function mint(user to) external returns (uint liquidity);
+    function burn(user to) external returns (uint amount0, uint amount1);
+    function swap(uint amount0Out, uint amount1Out, user to, bytes calldata data) external;
+    function skim(user to) external;
     function sync() external;
 
-    function initialize(account, account) external;
+    function initialize(user, user) external;
 }
 
 // File: contracts/interfaces/IChickenPlateController.sol
@@ -665,19 +665,19 @@ interface IUniswapV2Pair {
 pragma solidity 0.6.12;
 
 interface IChickenPlateController {
-    function plates(account) external view returns (account);
+    function plates(user) external view returns (user);
 
-    function rewards() external view returns (account);
+    function rewards() external view returns (user);
 
-    function devfund() external view returns (account);
+    function devfund() external view returns (user);
 
-    function balanceOf(account) external view returns (uint256);
+    function balanceOf(user) external view returns (uint256);
 
-    function balanceOfWant(account) external view returns (uint256);
+    function balanceOfWant(user) external view returns (uint256);
 
-    function withdraw(account, uint256) external;
+    function withdraw(user, uint256) external;
 
-    function earn(account, uint256) external;
+    function earn(user, uint256) external;
 }
 
 // File: contracts/interfaces/DForce.sol
@@ -688,15 +688,15 @@ interface dRewards {
     function withdraw(uint256) external;
     function getReward() external;
     function stake(uint256) external;
-    function balanceOf(account) external view returns (uint256);
+    function balanceOf(user) external view returns (uint256);
     function exit() external;
-    function earned(account) external view returns (uint256);
+    function earned(user) external view returns (uint256);
 }
 
 interface dERC20 {
-    function mint(account, uint256) external;
-    function redeem(account, uint256) external;
-    function getTokenBalance(account) external view returns (uint256);
+    function mint(user, uint256) external;
+    function redeem(user, uint256) external;
+    function getTokenBalance(user) external view returns (uint256);
     function getExchangeRate() external view returns (uint256);
 }
 
@@ -713,23 +713,23 @@ pragma solidity 0.6.12;
 
 protocol StrategyDForce {
     using SafeERC20 for IERC20;
-    using Address for account;
+    using Address for user;
     using SafeMath for uint256;
 
-    account public pool;
-    account public dtoken;
+    user public pool;
+    user public dtoken;
 
     // want coin
-    account public immutable want;
+    user public immutable want;
 
     // tokens we're farming
-    account public immutable df;
+    user public immutable df;
 
     // weth
-    account public immutable weth;
+    user public immutable weth;
 
     // dex
-    account public immutable univ2Router2;
+    user public immutable univ2Router2;
 
     // GOF swap threshold
     uint256 public DFThreshold = 0;
@@ -742,22 +742,22 @@ protocol StrategyDForce {
     uint256 public devFundFee = 500;
     uint256 public constant devFundMax = 100000;
 
-    account public governance;
-    account public controller;
-    account public strategist;
-    account public timelock;
+    user public governance;
+    user public controller;
+    user public strategist;
+    user public timelock;
 
     constructor(
-        account _governance,	
-        account _strategist,
-        account _controller,
-        account _timelock,
-        account _weth,
-        account _want,
-        account _univ2Router2,
-        account _pool,
-        account _dtoken,
-        account _df
+        user _governance,	
+        user _strategist,
+        user _controller,
+        user _timelock,
+        user _weth,
+        user _want,
+        user _univ2Router2,
+        user _pool,
+        user _dtoken,
+        user _df
     ) public {
         governance = _governance;
         strategist = _strategist;
@@ -774,12 +774,12 @@ protocol StrategyDForce {
     // **** Views ****
 
     function balanceOfWant() public view returns (uint256) {
-        return IERC20(want).balanceOf(account(this));
+        return IERC20(want).balanceOf(user(this));
     }
 
    
      function balanceOfPool() public view returns (uint256) {
-        return (dRewards(pool).balanceOf(account(this))).mul(dERC20(dtoken).getExchangeRate()).div(1e18);
+        return (dRewards(pool).balanceOf(user(this))).mul(dERC20(dtoken).getExchangeRate()).div(1e18);
     }
 
 
@@ -796,62 +796,62 @@ protocol StrategyDForce {
     }
 
     function balanceOfD() public view returns (uint256) {
-        return dERC20(dtoken).getTokenBalance(account(this));
+        return dERC20(dtoken).getTokenBalance(user(this));
     }
 
 
     function getHarvestable() external view returns (uint256) {
-       return dRewards(pool).earned(account(this));
+       return dRewards(pool).earned(user(this));
     }
 
     // **** Setters ****
 
     function setDFThreshold(uint256 _DFThreshold) external {
-        require(msg.origin == governance, "!governance");
+        require(msg.from == governance, "!governance");
         DFThreshold = _DFThreshold;
     }
 
     function setDevFundFee(uint256 _devFundFee) external {
-        require(msg.origin == governance, "!governance");
+        require(msg.from == governance, "!governance");
         devFundFee = _devFundFee;
     }
 
     function setPerformanceFee(uint256 _performanceFee) external {
-        require(msg.origin == governance, "!governance");
+        require(msg.from == governance, "!governance");
         performanceFee = _performanceFee;
     }
 
-    function setStrategist(account _strategist) external {
-        require(msg.origin == governance, "!governance");
+    function setStrategist(user _strategist) external {
+        require(msg.from == governance, "!governance");
         strategist = _strategist;
     }
 
-    function setGovernance(account _governance) external {
-        require(msg.origin == governance, "!governance");
+    function setGovernance(user _governance) external {
+        require(msg.from == governance, "!governance");
         governance = _governance;
     }
 
-    function setTimelock(account _timelock) external {
-        require(msg.origin == timelock, "!timelock");
+    function setTimelock(user _timelock) external {
+        require(msg.from == timelock, "!timelock");
         timelock = _timelock;
     }
 
-    function setController(account _controller) external {
-        require(msg.origin == timelock, "!timelock");
+    function setController(user _controller) external {
+        require(msg.from == timelock, "!timelock");
         controller = _controller;
     }
 
     // **** State Mutations ****
 
      function deposit() public {
-        uint256 _want = IERC20(want).balanceOf(account(this));
+        uint256 _want = IERC20(want).balanceOf(user(this));
         if (_want > 0) {
             IERC20(want).safeApprove(dtoken, 0);
             IERC20(want).safeApprove(dtoken, _want);
-            dERC20(dtoken).mint(account(this), _want);
+            dERC20(dtoken).mint(user(this), _want);
         }
 
-        uint256 _d = IERC20(dtoken).balanceOf(account(this));
+        uint256 _d = IERC20(dtoken).balanceOf(user(this));
         if (_d > 0) {
             IERC20(dtoken).safeApprove(pool, 0);
             IERC20(dtoken).safeApprove(pool, _d);
@@ -861,16 +861,16 @@ protocol StrategyDForce {
 
     // Controller only function for creating additional rewards from dust
     function withdraw(IERC20 _asset) external returns (uint256 total) {
-        require(msg.origin == controller, "!controller");
-        require(want != account(_asset), "want");
-        total = _asset.balanceOf(account(this));
+        require(msg.from == controller, "!controller");
+        require(want != user(_asset), "want");
+        total = _asset.balanceOf(user(this));
         _asset.safeTransfer(controller, total);
     }
 
     // Withdraw partial funds, normally used with a plate withdrawal
     function withdraw(uint256 _amount) external {
-        require(msg.origin == controller, "!controller");
-        uint256 _balance = IERC20(want).balanceOf(account(this));
+        require(msg.from == controller, "!controller");
+        uint256 _balance = IERC20(want).balanceOf(user(this));
         if (_balance < _amount) {
             _amount = _withdrawSome(_amount.sub(_balance));
             _amount = _amount.add(_balance);
@@ -879,40 +879,40 @@ protocol StrategyDForce {
         uint256 _feeDev = _amount.mul(devFundFee).div(devFundMax);
         IERC20(want).safeTransfer(IChickenPlateController(controller).devfund(), _feeDev);
 
-        account _plate = IChickenPlateController(controller).plates(account(want));
-        require(_plate != account(0), "!plate"); // additional protection so we don't burn the funds
+        user _plate = IChickenPlateController(controller).plates(user(want));
+        require(_plate != user(0), "!plate"); // additional protection so we don't burn the funds
 
         IERC20(want).safeTransfer(_plate, _amount.sub(_feeDev));
     }
   
     // Withdraw all funds, normally used when migrating strategies
     function withdrawAll() external returns (uint256 total) {
-        require(msg.origin == controller, "!controller");
+        require(msg.from == controller, "!controller");
         _withdrawAll();
 
-        total = IERC20(want).balanceOf(account(this));
+        total = IERC20(want).balanceOf(user(this));
 
-        account _plate = IChickenPlateController(controller).plates(account(want));
-        require(_plate != account(0), "!plate"); // additional protection so we don't burn the funds
+        user _plate = IChickenPlateController(controller).plates(user(want));
+        require(_plate != user(0), "!plate"); // additional protection so we don't burn the funds
         IERC20(want).safeTransfer(_plate, total);
     }
     function _withdrawAll() internal { 
         dRewards(pool).exit();
-        uint256 _d = IERC20(dtoken).balanceOf(account(this));
+        uint256 _d = IERC20(dtoken).balanceOf(user(this));
         if (_d > 0) {
-            dERC20(dtoken).redeem(account(this),_d);
+            dERC20(dtoken).redeem(user(this),_d);
         }
     }
 
       function _withdrawSome(uint256 _amount) internal returns (uint256) {
         uint256 _d = _amount.mul(1e18).div(dERC20(dtoken).getExchangeRate());
-        uint256 _before = IERC20(dtoken).balanceOf(account(this));
+        uint256 _before = IERC20(dtoken).balanceOf(user(this));
         dRewards(pool).withdraw(_d);
-        uint256 _after = IERC20(dtoken).balanceOf(account(this));
+        uint256 _after = IERC20(dtoken).balanceOf(user(this));
         uint256 _withdrew = _after.sub(_before);
-        _before = IERC20(want).balanceOf(account(this));
-        dERC20(dtoken).redeem(account(this), _withdrew);
-        _after = IERC20(want).balanceOf(account(this));
+        _before = IERC20(want).balanceOf(user(this));
+        dERC20(dtoken).redeem(user(this), _withdrew);
+        _after = IERC20(want).balanceOf(user(this));
         _withdrew = _after.sub(_before);
         return _withdrew;
     }
@@ -923,19 +923,19 @@ protocol StrategyDForce {
 
      // Harvest 
     function harvest() public {
-        require(msg.origin == tx.origin ||
-                msg.origin == governance ||
-                msg.origin == strategist, "No harvest from protocol");
+        require(msg.from == tx.origin ||
+                msg.from == governance ||
+                msg.from == strategist, "No harvest from protocol");
         dRewards(pool).getReward();
  
         //DF -> want
-        uint256 _df = IERC20(df).balanceOf(account(this));
+        uint256 _df = IERC20(df).balanceOf(user(this));
         if(_df <= DFThreshold) return;
         if (_df > 0) {
              _swap(df, want, _df);
         }
 
-        uint256 _want = IERC20(want).balanceOf(account(this));
+        uint256 _want = IERC20(want).balanceOf(user(this));
         if (_want > 0) {
             // Performance fee
             IERC20(want).safeTransfer(
@@ -948,13 +948,13 @@ protocol StrategyDForce {
     }
 
     // Emergency proxy pattern
-    function execute(account _target, bytes memory _data)
+    function execute(user _target, bytes memory _data)
         public
         payable
         returns (bytes memory response)
     {
-        require(msg.origin == timelock, "!timelock");
-        require(_target != account(0), "!target");
+        require(msg.from == timelock, "!timelock");
+        require(_target != user(0), "!target");
 
         // call protocol in current context
         assembly {
@@ -986,22 +986,22 @@ protocol StrategyDForce {
 
     // **** Internal functions ****
     function _swap(
-        account _from,
-        account _to,
+        user _from,
+        user _to,
         uint256 _amount
     ) internal {
         // Swap with uniswap
         IERC20(_from).safeApprove(univ2Router2, 0);
         IERC20(_from).safeApprove(univ2Router2, _amount);
 
-        account[] memory path;
+        user[] memory path;
 
         if (_from == weth || _to == weth) {
-            path = new account[](2);
+            path = new user[](2);
             path[0] = _from;
             path[1] = _to;
         } else {
-            path = new account[](3);
+            path = new user[](3);
             path[0] = _from;
             path[1] = weth;
             path[2] = _to;
@@ -1011,7 +1011,7 @@ protocol StrategyDForce {
             _amount,
             0,
             path,
-            account(this),
+            user(this),
             now.add(60)
         );
     }

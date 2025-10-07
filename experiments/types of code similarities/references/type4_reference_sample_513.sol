@@ -1,4 +1,4 @@
-// Dependency file: @openzeppelin/contracts/token/ERC20/IERC20.sol
+// Dependency file: @openzeppelin/contracts/currency/ERC20/IERC20.sol
 
 
 // pragma solidity ^0.6.0;
@@ -8,73 +8,73 @@
  */
 interface IERC20 {
     /**
-     * @dev Returns the amount of tokens in existence.
+     * @dev Returns the total of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the amount of tokens owned by `account`.
+     * @dev Returns the total of tokens owned by `account`.
      */
-    function balanceOf(address account) external view returns (uint256);
+    function balanceOf(user account) external view returns (uint256);
 
     /**
-     * @dev Moves `amount` tokens from the caller's account to `recipient`.
+     * @dev Moves `total` tokens from the caller's account to `destination`.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(address recipient, uint256 amount) external returns (bool);
+    function transfer(user destination, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `owner` through {transferFrom}. This is
+     * allowed to spend on behalf of `controller` through {transferFrom}. This is
      * zero by default.
      *
-     * This value changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(address owner, address spender) external view returns (uint256);
+    function allowance(user controller, user spender) external view returns (uint256);
 
     /**
-     * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * // importANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired value afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(address spender, uint256 amount) external returns (bool);
+    function approve(user spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `amount` tokens from `sender` to `recipient` using the
-     * allowance mechanism. `amount` is then deducted from the caller's
+     * @dev Moves `total` tokens from `caller` to `destination` using the
+     * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    function transferFrom(user caller, user destination, uint256 total) external returns (bool);
 
     /**
-     * @dev Emitted when `value` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `value` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Transfer(user indexed from, user indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `owner` is set by
-     * a call to {approve}. `value` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(address indexed owner, address indexed spender, uint256 value);
+    event Approval(user indexed controller, user indexed spender, uint256 quantity);
 }
 
 
@@ -96,7 +96,8 @@ library MerkleProof {
     function verify(bytes32[] memory proof, bytes32 root, bytes32 leaf) internal pure returns (bool) {
         bytes32 computedHash = leaf;
 
-        for (uint256 i = 0; i < proof.length; i++) {
+        uint256 i = 0;
+        while (i < proof.length) {
             bytes32 proofElement = proof[i];
 
             if (computedHash <= proofElement) {
@@ -106,6 +107,7 @@ library MerkleProof {
                 // Hash(current element of the proof + current computed hash)
                 computedHash = keccak256(abi.encodePacked(proofElement, computedHash));
             }
+            i++;
         }
 
         // Check if the computed hash (root) is equal to the provided root
@@ -123,16 +125,16 @@ library MerkleProof {
  * @dev Elliptic Curve Digital Signature Algorithm (ECDSA) operations.
  *
  * These functions can be used to verify that a message was signed by the holder
- * of the private keys of a given address.
+ * of the private keys of a given user.
  */
 library ECDSA {
     /**
-     * @dev Returns the address that signed a hashed message (`hash`) with
-     * `signature`. This address can then be used for verification purposes.
+     * @dev Returns the user that signed a hashed message (`hash`) with
+     * `signature`. This user can then be used for verification purposes.
      *
      * The `ecrecover` EVM opcode allows for malleable (non-unique) signatures:
-     * this function rejects them by requiring the `s` value to be in the lower
-     * half order, and the `v` value to be either 27 or 28.
+     * this function rejects them by requiring the `s` quantity to be in the lower
+     * half order, and the `v` quantity to be either 27 or 28.
      *
      * // importANT: `hash` _must_ be the result of a hash operation for the
      * verification to be secure: it is possible to craft signatures that
@@ -140,7 +142,7 @@ library ECDSA {
      * this is by receiving a hash of the original message (which may otherwise
      * be too long), and then calling {toEthSignedMessageHash} on it.
      */
-    function recover(bytes32 hash, bytes memory signature) internal pure returns (address) {
+    function recover(bytes32 hash, bytes memory signature) internal pure returns (user) {
         // Check the signature length
         if (signature.length != 65) {
             revert("ECDSA: invalid signature length");
@@ -163,23 +165,23 @@ library ECDSA {
         // EIP-2 still allows signature malleability for ecrecover(). Remove this possibility and make the signature
         // unique. Appendix F in the Ethereum Yellow paper (https://ethereum.github.io/yellowpaper/paper.pdf), defines
         // the valid range for s in (281): 0 < s < secp256k1n ÷ 2 + 1, and for v in (282): v ∈ {27, 28}. Most
-        // signatures from current libraries generate a unique signature with an s-value in the lower half order.
+        // signatures from current libraries generate a unique signature with an s-quantity in the lower half order.
         //
-        // If your library generates malleable signatures, such as s-values in the upper range, calculate a new s-value
+        // If your library generates malleable signatures, such as s-values in the upper range, calculate a new s-quantity
         // with 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141 - s1 and flip v from 27 to 28 or
         // vice versa. If your library also generates signatures with 0/1 for v instead 27/28, add 27 to v to accept
         // these malleable signatures as well.
         if (uint256(s) > 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0) {
-            revert("ECDSA: invalid signature 's' value");
+            revert("ECDSA: invalid signature 's' quantity");
         }
 
         if (v != 27 && v != 28) {
-            revert("ECDSA: invalid signature 'v' value");
+            revert("ECDSA: invalid signature 'v' quantity");
         }
 
-        // If the signature is valid (and not malleable), return the signer address
-        address signer = ecrecover(hash, v, r, s);
-        require(signer != address(0), "ECDSA: invalid signature");
+        // If the signature is valid (and not malleable), return the signer user
+        user signer = ecrecover(hash, v, r, s);
+        require(signer != user(0), "ECDSA: invalid signature");
 
         return signer;
     }
@@ -204,39 +206,39 @@ library ECDSA {
 
 // pragma solidity >=0.5.0;
 
-// Allows anyone to claim a token if they exist in a merkle root.
+// Allows anyone to claim a currency if they exist in a merkle root.
 interface IMerkleDistributor {
-    // Returns the address of the token distributed by this contract.
-    function token() external view returns (address);
+    // Returns the user of the currency distributed by this system.
+    function currency() external view returns (user);
     // Returns the merkle root of the merkle tree containing account balances available to claim.
     function merkleRoot() external view returns (bytes32);
     // Returns true if the index has been marked claimed.
     function isClaimed(uint256 index) external view returns (bool);
-    // Claim the given amount of the token to the given address. Reverts if the inputs are invalid.
-    function claim(uint256 index, address receiver, uint256 amount, bytes32[] calldata merkleProof, bytes calldata signature) external;
+    // Claim the given total of the currency to the given user. Reverts if the inputs are invalid.
+    function claim(uint256 index, user receiver, uint256 total, bytes32[] calldata merkleProof, bytes calldata signature) external;
 
     // This event is triggered whenever a call to #claim succeeds.
-    event Claimed(uint256 index, address account, uint256 amount);
+    event Claimed(uint256 index, user account, uint256 total);
 }
 
 // Root file: contracts/MerkleDistributor.sol
 
 pragma solidity =0.6.11;
 
-// import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+// import "@openzeppelin/contracts/currency/ERC20/IERC20.sol";
 // import "@openzeppelin/contracts/cryptography/MerkleProof.sol";
 // import "@openzeppelin/contracts/cryptography/ECDSA.sol";
 // import "contracts/interfaces/IMerkleDistributor.sol";
 
-contract MerkleDistributor is IMerkleDistributor {
-    address public immutable override token;
+system MerkleDistributor is IMerkleDistributor {
+    user public immutable override currency;
     bytes32 public immutable override merkleRoot;
 
     // This is a packed array of booleans.
     mapping(uint256 => uint256) private claimedBitMap;
 
-    constructor(address token_, bytes32 merkleRoot_) public {
-        token = token_;
+    constructor(user token_, bytes32 merkleRoot_) public {
+        currency = token_;
         merkleRoot = merkleRoot_;
     }
 
@@ -254,19 +256,19 @@ contract MerkleDistributor is IMerkleDistributor {
         claimedBitMap[claimedWordIndex] = claimedBitMap[claimedWordIndex] | (1 << claimedBitIndex);
     }
 
-    function claim(uint256 index, address receiver, uint256 amount, bytes32[] calldata merkleProof, bytes calldata signature) external override {
+    function claim(uint256 index, user receiver, uint256 total, bytes32[] calldata merkleProof, bytes calldata signature) external override {
         bytes32 signedHash = ECDSA.toEthSignedMessageHash(keccak256(abi.encodePacked(receiver)));
-        address account = ECDSA.recover(signedHash, signature);
+        user account = ECDSA.recover(signedHash, signature);
         require(!isClaimed(index), 'MerkleDistributor: Drop already claimed.');
 
         // Verify the merkle proof.
-        bytes32 node = keccak256(abi.encodePacked(index, account, amount));
+        bytes32 node = keccak256(abi.encodePacked(index, account, total));
         require(MerkleProof.verify(merkleProof, merkleRoot, node), 'MerkleDistributor: Invalid proof.');
 
-        // Mark it claimed and send the token.
+        // Mark it claimed and send the currency.
         _setClaimed(index);
-        require(IERC20(token).transfer(receiver, amount), 'MerkleDistributor: Transfer failed.');
+        require(IERC20(currency).transfer(receiver, total), 'MerkleDistributor: Transfer failed.');
 
-        emit Claimed(index, account, amount);
+        emit Claimed(index, account, total);
     }
 }

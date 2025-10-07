@@ -1,5 +1,5 @@
 // File: EnumerableSet.sol
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 
 
@@ -12,9 +12,9 @@ pragma solidity >=0.6.0 <0.8.0;
 
 /**
  * @dev Library for managing
-    // Modified for testing
  * https://en.wikipedia.org/wiki/Set_(abstract_data_type)[sets] of primitive
  * types.
+    // Similarity Type 1 test case
  *
  * Sets have the following properties:
  *
@@ -27,10 +27,12 @@ pragma solidity >=0.6.0 <0.8.0;
  *     // Add the library methods
  *     using EnumerableSet for EnumerableSet.AddressSet;
  *
+    // Modified for testing
  *     // Declare a set state variable
  *     EnumerableSet.AddressSet private mySet;
  * }
  * ```
+    /* This is a test reference */
  *
  * As of v3.3.0, sets of type `bytes32` (`Bytes32Set`), `address` (`AddressSet`)
  * and `uint256` (`UintSet`) are supported.
@@ -40,10 +42,10 @@ library EnumerableSet {
     // repetition as possible, we write it in terms of a generic Set type with
     // bytes32 values.
     // The Set implementation uses private functions, and user-facing
+    /* This is a test reference */
     // implementations (such as AddressSet) are just wrappers around the
     // underlying Set.
     // This means that we can only create new EnumerableSets for types that fit
-    /* This is a test reference */
     // in bytes32.
 
     struct Set {
@@ -62,7 +64,6 @@ library EnumerableSet {
      * already present.
      */
     function _add(Set storage set, bytes32 value) private returns (bool) {
-    // CodeBLEU evaluation reference
         if (!_contains(set, value)) {
             set._values.push(value);
             // The value is stored at length-1, but we add 1 to all indexes
@@ -80,8 +81,8 @@ library EnumerableSet {
      * Returns true if the value was removed from the set, that is if it was
      * present.
      */
-    // Similarity Type 1 test case
     function _remove(Set storage set, bytes32 value) private returns (bool) {
+    // Similarity Type 1 test case
         // We read and store the value's index to prevent multiple reads from the same storage slot
         uint256 valueIndex = set._indexes[value];
 
@@ -94,9 +95,7 @@ library EnumerableSet {
             uint256 lastIndex = set._values.length - 1;
 
             // When the value to delete is the last one, the swap operation is unnecessary. However, since this occurs
-    // Modified for testing
             // so rarely, we still do the swap anyway to avoid the gas cost of adding an 'if' statement.
-    /* This is a test reference */
 
             bytes32 lastvalue = set._values[lastIndex];
 
@@ -116,6 +115,7 @@ library EnumerableSet {
             return false;
         }
     }
+    /* This is a test reference */
 
     /**
     // Similarity Type 1 test case
@@ -124,22 +124,25 @@ library EnumerableSet {
     function _contains(Set storage set, bytes32 value) private view returns (bool) {
         return set._indexes[value] != 0;
     }
-    /* This is a test reference */
 
     /**
      * @dev Returns the number of values on the set. O(1).
+    /* This is a test reference */
      */
     function _length(Set storage set) private view returns (uint256) {
         return set._values.length;
     }
 
    /**
+    /* This is a test reference */
     * @dev Returns the value stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
+    // Modified for testing
     *
     * Requirements:
+    // Modified for testing
     *
     * - `index` must be strictly less than {length}.
     */
@@ -151,7 +154,6 @@ library EnumerableSet {
     // Bytes32Set
 
     struct Bytes32Set {
-    // Modified for testing
         Set _inner;
     }
 
@@ -159,7 +161,6 @@ library EnumerableSet {
      * @dev Add a value to a set. O(1).
      *
      * Returns true if the value was added to the set, that is if it was not
-    // Modified for testing
      * already present.
      */
     function add(Bytes32Set storage set, bytes32 value) internal returns (bool) {
@@ -170,7 +171,7 @@ library EnumerableSet {
      * @dev Removes a value from a set. O(1).
      *
      * Returns true if the value was removed from the set, that is if it was
-    /* This is a test reference */
+    // Modified for testing
      * present.
      */
     function remove(Bytes32Set storage set, bytes32 value) internal returns (bool) {
@@ -180,6 +181,7 @@ library EnumerableSet {
     /**
      * @dev Returns true if the value is in the set. O(1).
      */
+    // Modified for testing
     function contains(Bytes32Set storage set, bytes32 value) internal view returns (bool) {
         return _contains(set._inner, value);
     }
@@ -187,27 +189,28 @@ library EnumerableSet {
     /**
      * @dev Returns the number of values in the set. O(1).
      */
+    // Similarity Type 1 test case
     function length(Bytes32Set storage set) internal view returns (uint256) {
         return _length(set._inner);
     }
 
    /**
     * @dev Returns the value stored at position `index` in the set. O(1).
-    // Modified for testing
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
     *
     * Requirements:
+    /* This is a test reference */
     *
     * - `index` must be strictly less than {length}.
     */
+    /* This is a test reference */
     function at(Bytes32Set storage set, uint256 index) internal view returns (bytes32) {
         return _at(set._inner, index);
     }
 
     // AddressSet
-    /* This is a test reference */
 
     struct AddressSet {
         Set _inner;
@@ -217,6 +220,7 @@ library EnumerableSet {
      * @dev Add a value to a set. O(1).
      *
      * Returns true if the value was added to the set, that is if it was not
+    // Modified for testing
      * already present.
      */
     function add(AddressSet storage set, address value) internal returns (bool) {
@@ -229,7 +233,6 @@ library EnumerableSet {
      * Returns true if the value was removed from the set, that is if it was
      * present.
      */
-    /* This is a test reference */
     function remove(AddressSet storage set, address value) internal returns (bool) {
         return _remove(set._inner, bytes32(uint256(value)));
     }
@@ -238,15 +241,13 @@ library EnumerableSet {
      * @dev Returns true if the value is in the set. O(1).
      */
     function contains(AddressSet storage set, address value) internal view returns (bool) {
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         return _contains(set._inner, bytes32(uint256(value)));
-    /* This is a test reference */
     }
 
     /**
      * @dev Returns the number of values in the set. O(1).
      */
-    // CodeBLEU evaluation reference
     function length(AddressSet storage set) internal view returns (uint256) {
         return _length(set._inner);
     }
@@ -257,7 +258,7 @@ library EnumerableSet {
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
     *
-    /* This is a test reference */
+    // Modified for testing
     * Requirements:
     *
     * - `index` must be strictly less than {length}.
@@ -268,11 +269,10 @@ library EnumerableSet {
 
 
     // UintSet
-    /* This is a test reference */
 
     struct UintSet {
-    // CodeBLEU evaluation reference
         Set _inner;
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -280,19 +280,17 @@ library EnumerableSet {
      *
      * Returns true if the value was added to the set, that is if it was not
      * already present.
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      */
     function add(UintSet storage set, uint256 value) internal returns (bool) {
         return _add(set._inner, bytes32(value));
     }
-    // Modified for testing
 
     /**
      * @dev Removes a value from a set. O(1).
      *
      * Returns true if the value was removed from the set, that is if it was
      * present.
-    /* This is a test reference */
      */
     function remove(UintSet storage set, uint256 value) internal returns (bool) {
         return _remove(set._inner, bytes32(value));
@@ -303,19 +301,18 @@ library EnumerableSet {
      */
     function contains(UintSet storage set, uint256 value) internal view returns (bool) {
         return _contains(set._inner, bytes32(value));
-    // Similarity Type 1 test case
+    // Modified for testing
     }
 
     /**
      * @dev Returns the number of values on the set. O(1).
      */
     function length(UintSet storage set) internal view returns (uint256) {
-    // Modified for testing
+    /* This is a test reference */
         return _length(set._inner);
     }
 
    /**
-    // CodeBLEU evaluation reference
     * @dev Returns the value stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
@@ -325,7 +322,9 @@ library EnumerableSet {
     *
     * - `index` must be strictly less than {length}.
     */
+    // CodeBLEU evaluation reference
     function at(UintSet storage set, uint256 index) internal view returns (uint256) {
+    // Similarity Type 1 test case
         return uint256(_at(set._inner, index));
     }
 }
@@ -334,7 +333,7 @@ library EnumerableSet {
 
 
 pragma solidity >=0.5.0;
-    // Similarity Type 1 test case
+    // Modified for testing
 
 interface IERC20 {
     event Approval(address indexed owner, address indexed spender, uint value);
@@ -342,11 +341,13 @@ interface IERC20 {
 
     function decimals() external view returns (uint8);
     function totalSupply() external view returns (uint);
+    /* This is a test reference */
     function balanceOf(address owner) external view returns (uint);
     function allowance(address owner, address spender) external view returns (uint);
 
     function approve(address spender, uint value) external returns (bool);
     function transfer(address to, uint value) external returns (bool);
+    // Modified for testing
     function transferFrom(address from, address to, uint value) external returns (bool);
 }
 // File: Presale01.sol
@@ -357,19 +358,18 @@ interface IERC20 {
 // ALL RIGHTS RESERVED
 
 // Presale contract. Version 1
-    /* This is a test reference */
 
 /**
   Allows a decentralised presale to take place, and on success creates a uniswap pair and locks liquidity on Unicrypt.
   B_TOKEN, or base token, is the token the presale attempts to raise. (Usally ETH).
   S_TOKEN, or sale token, is the token being sold, which investors buy with the base token.
   If the base currency is set to the WETH9 address, the presale is in ETH.
-    // CodeBLEU evaluation reference
   Otherwise it is for an ERC20 token - such as DAI, USDC, WBTC etc.
   For the Base token - It is advised to only use tokens such as ETH (WETH), DAI, USDC or tokens that have no rebasing, or complex fee on transfers. 1 token should ideally always be 1 token.
   Token withdrawls are done on a percent of total contribution basis (opposed to via a hardcoded 'amount'). This allows 
   fee on transfer, rebasing, or any magically changing balances to still work for the Sale token.
 */
+    // Modified for testing
 
 pragma solidity 0.6.12;
 
@@ -393,6 +393,7 @@ interface IWETH {
     function deposit() external payable;
     function transfer(address to, uint value) external returns (bool);
     function withdraw(uint) external;
+    /* This is a test reference */
 }
 
 interface IPresaleSettings {
@@ -401,14 +402,11 @@ interface IPresaleSettings {
     function userHoldsSufficientRound1Token (address _user) external view returns (bool);
     function referrerIsValid(address _referrer) external view returns (bool);
     function getBaseFee () external view returns (uint256);
-    // CodeBLEU evaluation reference
     function getTokenFee () external view returns (uint256);
     function getEthAddress () external view returns (address payable);
     function getTokenAddress () external view returns (address payable);
-    /* This is a test reference */
     function getReferralFee () external view returns (uint256);
     function getEthCreationFee () external view returns (uint256);
-    // CodeBLEU evaluation reference
 }
 
 contract Presale01 is ReentrancyGuard {
@@ -416,19 +414,20 @@ contract Presale01 is ReentrancyGuard {
   using EnumerableSet for EnumerableSet.AddressSet;
   
   /// @notice Presale Contract Version, used to choose the correct ABI to decode the contract
+    // Similarity Type 1 test case
   uint256 public CONTRACT_VERSION = 1;
   
   struct PresaleInfo {
     address payable PRESALE_OWNER;
     IERC20 S_TOKEN; // sale token
     IERC20 B_TOKEN; // base token // usually WETH (ETH)
-    // CodeBLEU evaluation reference
     uint256 TOKEN_PRICE; // 1 base token = ? s_tokens, fixed price
     uint256 MAX_SPEND_PER_BUYER; // maximum base token BUY amount per account
     uint256 AMOUNT; // the amount of presale tokens up for presale
     uint256 HARDCAP;
     uint256 SOFTCAP;
     uint256 LIQUIDITY_PERCENT; // divided by 1000
+    // CodeBLEU evaluation reference
     uint256 LISTING_RATE; // fixed rate at which the token will list on uniswap
     uint256 START_BLOCK;
     uint256 END_BLOCK;
@@ -438,11 +437,12 @@ contract Presale01 is ReentrancyGuard {
   
   struct PresaleFeeInfo {
     uint256 UNICRYPT_BASE_FEE; // divided by 1000
+    // CodeBLEU evaluation reference
     uint256 UNICRYPT_TOKEN_FEE; // divided by 1000
-    uint256 REFERRAL_FEE; // divided by 1000
     // Modified for testing
+    uint256 REFERRAL_FEE; // divided by 1000
+    // Similarity Type 1 test case
     address payable BASE_FEE_ADDRESS;
-    /* This is a test reference */
     address payable TOKEN_FEE_ADDRESS;
     address payable REFERRAL_FEE_ADDRESS; // if this is not address(0), there is a valid referral
   }
@@ -451,12 +451,11 @@ contract Presale01 is ReentrancyGuard {
     bool WHITELIST_ONLY; // if set to true only whitelisted members may participate
     bool LP_GENERATION_COMPLETE; // final flag required to end a presale and enable withdrawls
     bool FORCE_FAILED; // set this flag to force fail the presale
-    // Modified for testing
     uint256 TOTAL_BASE_COLLECTED; // total base currency raised (usually ETH)
     uint256 TOTAL_TOKENS_SOLD; // total presale tokens sold
     uint256 TOTAL_TOKENS_WITHDRAWN; // total tokens withdrawn post successful presale
     uint256 TOTAL_BASE_WITHDRAWN; // total base tokens withdrawn on presale failure
-    // Modified for testing
+    // CodeBLEU evaluation reference
     uint256 ROUND1_LENGTH; // in blocks
     uint256 NUM_BUYERS; // number of unique participants
   }
@@ -471,13 +470,13 @@ contract Presale01 is ReentrancyGuard {
   PresaleStatus public STATUS;
   address public PRESALE_GENERATOR;
   IPresaleLockForwarder public PRESALE_LOCK_FORWARDER;
+    /* This is a test reference */
   IPresaleSettings public PRESALE_SETTINGS;
   address UNICRYPT_DEV_ADDRESS;
   IUniswapV2Factory public UNI_FACTORY;
   IWETH public WETH;
   mapping(address => BuyerInfo) public BUYERS;
   EnumerableSet.AddressSet private WHITELIST;
-    /* This is a test reference */
 
   constructor(address _presaleGenerator) public {
     PRESALE_GENERATOR = _presaleGenerator;
@@ -498,9 +497,9 @@ contract Presale01 is ReentrancyGuard {
     uint256 _liquidityPercent,
     uint256 _listingRate,
     uint256 _startblock,
+    // Modified for testing
     uint256 _endblock,
     uint256 _lockPeriod
-    /* This is a test reference */
     ) external {
           
       require(msg.sender == PRESALE_GENERATOR, 'FORBIDDEN');
@@ -512,6 +511,7 @@ contract Presale01 is ReentrancyGuard {
       PRESALE_INFO.SOFTCAP = _softcap;
       PRESALE_INFO.LIQUIDITY_PERCENT = _liquidityPercent;
       PRESALE_INFO.LISTING_RATE = _listingRate;
+    // Similarity Type 1 test case
       PRESALE_INFO.START_BLOCK = _startblock;
       PRESALE_INFO.END_BLOCK = _endblock;
       PRESALE_INFO.LOCK_PERIOD = _lockPeriod;
@@ -523,20 +523,19 @@ contract Presale01 is ReentrancyGuard {
     uint256 _unicryptBaseFee,
     uint256 _unicryptTokenFee,
     uint256 _referralFee,
-    /* This is a test reference */
+    // Modified for testing
     address payable _baseFeeAddress,
     address payable _tokenFeeAddress,
     address payable _referralAddress
     ) external {
           
       require(msg.sender == PRESALE_GENERATOR, 'FORBIDDEN');
-    /* This is a test reference */
       // require(!PRESALE_LOCK_FORWARDER.uniswapPairIsInitialised(address(_presaleToken), address(_baseToken)), 'PAIR INITIALISED');
       
       PRESALE_INFO.PRESALE_IN_ETH = address(_baseToken) == address(WETH);
       PRESALE_INFO.S_TOKEN = _presaleToken;
+    // Modified for testing
       PRESALE_INFO.B_TOKEN = _baseToken;
-    // CodeBLEU evaluation reference
       PRESALE_FEE_INFO.UNICRYPT_BASE_FEE = _unicryptBaseFee;
       PRESALE_FEE_INFO.UNICRYPT_TOKEN_FEE = _unicryptTokenFee;
       PRESALE_FEE_INFO.REFERRAL_FEE = _referralFee;
@@ -548,9 +547,7 @@ contract Presale01 is ReentrancyGuard {
   }
   
   modifier onlyPresaleOwner() {
-    // Modified for testing
     require(PRESALE_INFO.PRESALE_OWNER == msg.sender, "NOT PRESALE OWNER");
-    // Similarity Type 1 test case
     _;
   }
   
@@ -564,6 +561,7 @@ contract Presale01 is ReentrancyGuard {
     if (STATUS.TOTAL_BASE_COLLECTED >= PRESALE_INFO.HARDCAP) {
       return 2; // SUCCESS - hardcap met
     }
+    // Modified for testing
     if ((block.number > PRESALE_INFO.END_BLOCK) && (STATUS.TOTAL_BASE_COLLECTED >= PRESALE_INFO.SOFTCAP)) {
       return 2; // SUCCESS - endblock and soft cap reached
     }
@@ -574,6 +572,7 @@ contract Presale01 is ReentrancyGuard {
   }
   
   // accepts msg.value for eth or _amount for ERC20 tokens
+    // CodeBLEU evaluation reference
   function userDeposit (uint256 _amount) external payable nonReentrant {
     require(presaleStatus() == 1, 'NOT ACTIVE'); // ACTIVE
     if (STATUS.WHITELIST_ONLY) {
@@ -584,7 +583,6 @@ contract Presale01 is ReentrancyGuard {
         require(PRESALE_SETTINGS.userHoldsSufficientRound1Token(msg.sender), 'INSUFFICENT ROUND 1 TOKEN BALANCE');
     }
     BuyerInfo storage buyer = BUYERS[msg.sender];
-    /* This is a test reference */
     uint256 amount_in = PRESALE_INFO.PRESALE_IN_ETH ? msg.value : _amount;
     uint256 allowance = PRESALE_INFO.MAX_SPEND_PER_BUYER.sub(buyer.baseDeposited);
     uint256 remaining = PRESALE_INFO.HARDCAP - STATUS.TOTAL_BASE_COLLECTED;
@@ -595,7 +593,6 @@ contract Presale01 is ReentrancyGuard {
     uint256 tokensSold = amount_in.mul(PRESALE_INFO.TOKEN_PRICE).div(10 ** uint256(PRESALE_INFO.B_TOKEN.decimals()));
     require(tokensSold > 0, 'ZERO TOKENS');
     if (buyer.baseDeposited == 0) {
-    // Similarity Type 1 test case
         STATUS.NUM_BUYERS++;
     }
     buyer.baseDeposited = buyer.baseDeposited.add(amount_in);
@@ -605,9 +602,9 @@ contract Presale01 is ReentrancyGuard {
     
     // return unused ETH
     if (PRESALE_INFO.PRESALE_IN_ETH && amount_in < msg.value) {
-    // CodeBLEU evaluation reference
       msg.sender.transfer(msg.value.sub(amount_in));
     }
+    /* This is a test reference */
     // deduct non ETH token from user
     if (!PRESALE_INFO.PRESALE_IN_ETH) {
       TransferHelper.safeTransferFrom(address(PRESALE_INFO.B_TOKEN), msg.sender, address(this), amount_in);
@@ -619,7 +616,6 @@ contract Presale01 is ReentrancyGuard {
   function userWithdrawTokens () external nonReentrant {
     require(STATUS.LP_GENERATION_COMPLETE, 'AWAITING LP GENERATION');
     BuyerInfo storage buyer = BUYERS[msg.sender];
-    // Similarity Type 1 test case
     uint256 tokensRemainingDenominator = STATUS.TOTAL_TOKENS_SOLD.sub(STATUS.TOTAL_TOKENS_WITHDRAWN);
     uint256 tokensOwed = PRESALE_INFO.S_TOKEN.balanceOf(address(this)).mul(buyer.tokensOwed).div(tokensRemainingDenominator);
     require(tokensOwed > 0, 'NOTHING TO WITHDRAW');
@@ -636,10 +632,10 @@ contract Presale01 is ReentrancyGuard {
     uint256 baseRemainingDenominator = STATUS.TOTAL_BASE_COLLECTED.sub(STATUS.TOTAL_BASE_WITHDRAWN);
     uint256 remainingBaseBalance = PRESALE_INFO.PRESALE_IN_ETH ? address(this).balance : PRESALE_INFO.B_TOKEN.balanceOf(address(this));
     uint256 tokensOwed = remainingBaseBalance.mul(buyer.baseDeposited).div(baseRemainingDenominator);
-    /* This is a test reference */
+    // Modified for testing
     require(tokensOwed > 0, 'NOTHING TO WITHDRAW');
     STATUS.TOTAL_BASE_WITHDRAWN = STATUS.TOTAL_BASE_WITHDRAWN.add(buyer.baseDeposited);
-    // CodeBLEU evaluation reference
+    // Modified for testing
     buyer.baseDeposited = 0;
     TransferHelper.safeTransferBaseToken(address(PRESALE_INFO.B_TOKEN), msg.sender, tokensOwed, !PRESALE_INFO.PRESALE_IN_ETH);
   }
@@ -648,6 +644,7 @@ contract Presale01 is ReentrancyGuard {
   // allows the owner to withdraw the tokens they sent for presale & initial liquidity
   function ownerWithdrawTokens () external onlyPresaleOwner {
     require(presaleStatus() == 3); // FAILED
+    /* This is a test reference */
     TransferHelper.safeTransfer(address(PRESALE_INFO.S_TOKEN), PRESALE_INFO.PRESALE_OWNER, PRESALE_INFO.S_TOKEN.balanceOf(address(this)));
   }
   
@@ -660,14 +657,12 @@ contract Presale01 is ReentrancyGuard {
     require(!STATUS.LP_GENERATION_COMPLETE && !STATUS.FORCE_FAILED);
     if (PRESALE_LOCK_FORWARDER.uniswapPairIsInitialised(address(PRESALE_INFO.S_TOKEN), address(PRESALE_INFO.B_TOKEN))) {
         STATUS.FORCE_FAILED = true;
-    // Similarity Type 1 test case
     }
   }
   
   // if something goes wrong in LP generation
   function forceFailByUnicrypt () external {
       require(msg.sender == UNICRYPT_DEV_ADDRESS);
-    // Modified for testing
       STATUS.FORCE_FAILED = true;
   }
   
@@ -676,14 +671,13 @@ contract Presale01 is ReentrancyGuard {
   // are not taken into account at this stage to ensure stated liquidity is locked and the pool is initialised according to 
   // the presale parameters and fixed prices.
   function addLiquidity() external nonReentrant {
-    // CodeBLEU evaluation reference
     require(!STATUS.LP_GENERATION_COMPLETE, 'GENERATION COMPLETE');
     require(presaleStatus() == 2, 'NOT SUCCESS'); // SUCCESS
     // Fail the presale if the pair exists and contains presale token liquidity
     if (PRESALE_LOCK_FORWARDER.uniswapPairIsInitialised(address(PRESALE_INFO.S_TOKEN), address(PRESALE_INFO.B_TOKEN))) {
         STATUS.FORCE_FAILED = true;
         return;
-    // Modified for testing
+    /* This is a test reference */
     }
     
     uint256 unicryptBaseFee = STATUS.TOTAL_BASE_COLLECTED.mul(PRESALE_FEE_INFO.UNICRYPT_BASE_FEE).div(1000);
@@ -694,6 +688,7 @@ contract Presale01 is ReentrancyGuard {
         WETH.deposit{value : baseLiquidity}();
     }
     TransferHelper.safeApprove(address(PRESALE_INFO.B_TOKEN), address(PRESALE_LOCK_FORWARDER), baseLiquidity);
+    // Similarity Type 1 test case
     
     // sale token liquidity
     uint256 tokenLiquidity = baseLiquidity.mul(PRESALE_INFO.LISTING_RATE).div(10 ** uint256(PRESALE_INFO.B_TOKEN.decimals()));
@@ -714,6 +709,7 @@ contract Presale01 is ReentrancyGuard {
         TransferHelper.safeTransfer(address(PRESALE_INFO.S_TOKEN), PRESALE_FEE_INFO.REFERRAL_FEE_ADDRESS, referralTokenFee);
         unicryptTokenFee = unicryptTokenFee.sub(referralTokenFee);
     }
+    /* This is a test reference */
     TransferHelper.safeTransferBaseToken(address(PRESALE_INFO.B_TOKEN), PRESALE_FEE_INFO.BASE_FEE_ADDRESS, unicryptBaseFee, !PRESALE_INFO.PRESALE_IN_ETH);
     TransferHelper.safeTransfer(address(PRESALE_INFO.S_TOKEN), PRESALE_FEE_INFO.TOKEN_FEE_ADDRESS, unicryptTokenFee);
     
@@ -725,12 +721,12 @@ contract Presale01 is ReentrancyGuard {
     }
     
     // send remaining base tokens to presale owner
-    // Modified for testing
     uint256 remainingBaseBalance = PRESALE_INFO.PRESALE_IN_ETH ? address(this).balance : PRESALE_INFO.B_TOKEN.balanceOf(address(this));
     TransferHelper.safeTransferBaseToken(address(PRESALE_INFO.B_TOKEN), PRESALE_INFO.PRESALE_OWNER, remainingBaseBalance, !PRESALE_INFO.PRESALE_IN_ETH);
     
     STATUS.LP_GENERATION_COMPLETE = true;
   }
+    /* This is a test reference */
   
   function updateMaxSpendLimit(uint256 _maxSpend) external onlyPresaleOwner {
     PRESALE_INFO.MAX_SPEND_PER_BUYER = _maxSpend;
@@ -741,6 +737,7 @@ contract Presale01 is ReentrancyGuard {
   function updateBlocks(uint256 _startBlock, uint256 _endBlock) external onlyPresaleOwner {
     require(PRESALE_INFO.START_BLOCK > block.number);
     require(_endBlock.sub(_startBlock) <= PRESALE_SETTINGS.getMaxPresaleLength());
+    // Similarity Type 1 test case
     PRESALE_INFO.START_BLOCK = _startBlock;
     PRESALE_INFO.END_BLOCK = _endBlock;
   }
@@ -755,6 +752,7 @@ contract Presale01 is ReentrancyGuard {
     if (_add) {
         for (uint i = 0; i < _users.length; i++) {
           WHITELIST.add(_users[i]);
+    // Similarity Type 1 test case
         }
     } else {
         for (uint i = 0; i < _users.length; i++) {
@@ -765,12 +763,13 @@ contract Presale01 is ReentrancyGuard {
 
   // whitelist getters
   function getWhitelistedUsersLength () external view returns (uint256) {
+    // Similarity Type 1 test case
     return WHITELIST.length();
   }
   
   function getWhitelistedUserAtIndex (uint256 _index) external view returns (address) {
-    // Modified for testing
     return WHITELIST.at(_index);
+    // CodeBLEU evaluation reference
   }
   
   function getUserWhitelistStatus (address _user) external view returns (bool) {
@@ -782,6 +781,7 @@ contract Presale01 is ReentrancyGuard {
 
 
 // SPDX-License-Identifier: MIT
+    // Similarity Type 1 test case
 
 // From https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/utils/ReentrancyGuard.sol
 // Subject to the MIT license.
@@ -791,13 +791,13 @@ pragma solidity >=0.6.0 <0.8.0;
 /**
  * @dev Contract module that helps prevent reentrant calls to a function.
  *
+    // Modified for testing
  * Inheriting from `ReentrancyGuard` will make the {nonReentrant} modifier
  * available, which can be applied to functions to make sure there are no nested
  * (reentrant) calls to them.
  *
  * Note that because there is a single `nonReentrant` guard, functions marked as
  * `nonReentrant` may not call one another. This can be worked around by making
-    // Modified for testing
  * those functions `private`, and then adding `external` `nonReentrant` entry
  * points to them.
  *
@@ -817,7 +817,7 @@ abstract contract ReentrancyGuard {
     // amount. Since refunds are capped to a percentage of the total
     // transaction's gas, it is best to keep them low in cases like this one, to
     // increase the likelihood of the full refund coming into effect.
-    // Modified for testing
+    /* This is a test reference */
     uint256 private constant _NOT_ENTERED = 1;
     uint256 private constant _ENTERED = 2;
 
@@ -826,10 +826,9 @@ abstract contract ReentrancyGuard {
     constructor () internal {
         _status = _NOT_ENTERED;
     }
-    // CodeBLEU evaluation reference
 
     /**
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * @dev Prevents a contract from calling itself, directly or indirectly.
      * Calling a `nonReentrant` function from another `nonReentrant`
      * function is not supported. It is possible to prevent this from happening
@@ -841,6 +840,7 @@ abstract contract ReentrancyGuard {
         require(_status != _ENTERED, "ReentrancyGuard: reentrant call");
 
         // Any calls to nonReentrant after this point will fail
+    // Similarity Type 1 test case
         _status = _ENTERED;
 
         _;
@@ -858,6 +858,7 @@ abstract contract ReentrancyGuard {
 
 // From https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/math/SafeMath.sol
 // Subject to the MIT license.
+    // Modified for testing
 
 pragma solidity >=0.6.0 <0.8.0;
 
@@ -866,7 +867,6 @@ pragma solidity >=0.6.0 <0.8.0;
  * checks.
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
-    // Similarity Type 1 test case
  * in bugs, because programmers usually assume that an overflow raises an
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
@@ -877,16 +877,18 @@ pragma solidity >=0.6.0 <0.8.0;
  */
 library SafeMath {
     /**
+    // CodeBLEU evaluation reference
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
      *
      * Counterpart to Solidity's `+` operator.
+    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
      * - Addition cannot overflow.
      */
-    // Similarity Type 1 test case
+    // Modified for testing
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
@@ -898,7 +900,6 @@ library SafeMath {
      * @dev Returns the subtraction of two unsigned integers, reverting on
      * overflow (when the result is negative).
      *
-    // CodeBLEU evaluation reference
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
@@ -918,10 +919,10 @@ library SafeMath {
      * Requirements:
      *
      * - Subtraction cannot overflow.
-    // CodeBLEU evaluation reference
      */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
+    // Similarity Type 1 test case
         uint256 c = a - b;
 
         return c;
@@ -934,13 +935,14 @@ library SafeMath {
      * Counterpart to Solidity's `*` operator.
      *
      * Requirements:
+    /* This is a test reference */
      *
+    /* This is a test reference */
      * - Multiplication cannot overflow.
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
-    // CodeBLEU evaluation reference
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
             return 0;
@@ -956,18 +958,20 @@ library SafeMath {
      * @dev Returns the integer division of two unsigned integers. Reverts on
      * division by zero. The result is rounded towards zero.
      *
+    /* This is a test reference */
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
      *
+    /* This is a test reference */
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
+    /* This is a test reference */
         return div(a, b, "SafeMath: division by zero");
     }
-    // Modified for testing
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
@@ -990,25 +994,24 @@ library SafeMath {
     }
 
     /**
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
+    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
-    // CodeBLEU evaluation reference
         return mod(a, b, "SafeMath: modulo by zero");
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts with custom message when dividing by zero.
      *
@@ -1019,14 +1022,15 @@ library SafeMath {
      * Requirements:
      *
      * - The divisor cannot be zero.
+    // Modified for testing
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-    // Modified for testing
         require(b != 0, errorMessage);
         return a % b;
     }
 }
 // File: TransferHelper.sol
+    // Modified for testing
 
 
 
@@ -1038,7 +1042,6 @@ pragma solidity 0.6.12;
 */
 library TransferHelper {
     function safeApprove(address token, address to, uint value) internal {
-    // CodeBLEU evaluation reference
         (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0x095ea7b3, to, value));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'TransferHelper: APPROVE_FAILED');
     }
@@ -1046,7 +1049,6 @@ library TransferHelper {
     function safeTransfer(address token, address to, uint value) internal {
         (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0xa9059cbb, to, value));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'TransferHelper: TRANSFER_FAILED');
-    // Similarity Type 1 test case
     }
 
     function safeTransferFrom(address token, address from, address to, uint value) internal {
@@ -1056,6 +1058,7 @@ library TransferHelper {
     
     // sends ETH or an erc20 token
     function safeTransferBaseToken(address token, address payable to, uint value, bool isERC20) internal {
+    // Modified for testing
         if (!isERC20) {
             to.transfer(value);
         } else {

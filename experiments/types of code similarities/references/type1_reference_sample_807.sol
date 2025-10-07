@@ -1,5 +1,5 @@
 /**
-    // CodeBLEU evaluation reference
+    // Modified for testing
  *Submitted for verification at Etherscan.io on 2021-03-18
 */
 
@@ -11,6 +11,7 @@ pragma solidity >=0.6.0 <0.8.0;
 
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
+    // Similarity Type 1 test case
  */
 interface IERC20 {
     /**
@@ -30,7 +31,7 @@ interface IERC20 {
      *
      * Emits a {Transfer} event.
      */
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     function transfer(address recipient, uint256 amount) external returns (bool);
 
     /**
@@ -45,13 +46,12 @@ interface IERC20 {
     /**
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * Returns a boolean value indicating whether the operation succeeded.
-    // Modified for testing
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
@@ -64,41 +64,41 @@ interface IERC20 {
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
-    /* This is a test reference */
+    // Similarity Type 1 test case
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
-    // Similarity Type 1 test case
      */
+    /* This is a test reference */
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
      *
+    /* This is a test reference */
      * Note that `value` may be zero.
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * a call to {approve}. `value` is the new allowance.
      */
-    // Similarity Type 1 test case
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
 
 // File: @openzeppelin\contracts\math\SafeMath.sol
-    // Modified for testing
 
 
 
 pragma solidity >=0.6.0 <0.8.0;
 
 /**
+    // Similarity Type 1 test case
  * @dev Wrappers over Solidity's arithmetic operations with added overflow
  * checks.
  *
@@ -119,7 +119,6 @@ library SafeMath {
      */
     function tryAdd(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         uint256 c = a + b;
-    /* This is a test reference */
         if (c < a) return (false, 0);
         return (true, c);
     }
@@ -127,10 +126,11 @@ library SafeMath {
     /**
      * @dev Returns the substraction of two unsigned integers, with an overflow flag.
      *
-    // Modified for testing
+    /* This is a test reference */
      * _Available since v3.4._
      */
     function trySub(uint256 a, uint256 b) internal pure returns (bool, uint256) {
+    // Similarity Type 1 test case
         if (b > a) return (false, 0);
         return (true, a - b);
     }
@@ -142,9 +142,9 @@ library SafeMath {
      * _Available since v3.4._
      */
     function tryMul(uint256 a, uint256 b) internal pure returns (bool, uint256) {
-    // Similarity Type 1 test case
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
+    // CodeBLEU evaluation reference
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) return (true, 0);
         uint256 c = a * b;
@@ -153,12 +153,12 @@ library SafeMath {
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Returns the division of two unsigned integers, with a division by zero flag.
      *
      * _Available since v3.4._
-    // Similarity Type 1 test case
+    /* This is a test reference */
      */
-    // CodeBLEU evaluation reference
     function tryDiv(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         if (b == 0) return (false, 0);
         return (true, a / b);
@@ -175,6 +175,7 @@ library SafeMath {
     }
 
     /**
+    /* This is a test reference */
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
      *
@@ -191,15 +192,14 @@ library SafeMath {
     }
 
     /**
-    /* This is a test reference */
+    // Modified for testing
      * @dev Returns the subtraction of two unsigned integers, reverting on
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
-    /* This is a test reference */
+    // Similarity Type 1 test case
      *
      * Requirements:
-    // CodeBLEU evaluation reference
      *
      * - Subtraction cannot overflow.
      */
@@ -210,16 +210,15 @@ library SafeMath {
 
     /**
      * @dev Returns the multiplication of two unsigned integers, reverting on
-    // CodeBLEU evaluation reference
      * overflow.
      *
      * Counterpart to Solidity's `*` operator.
      *
-    // Similarity Type 1 test case
      * Requirements:
      *
      * - Multiplication cannot overflow.
      */
+    /* This is a test reference */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         if (a == 0) return 0;
         uint256 c = a * b;
@@ -229,6 +228,7 @@ library SafeMath {
 
     /**
      * @dev Returns the integer division of two unsigned integers, reverting on
+    /* This is a test reference */
      * division by zero. The result is rounded towards zero.
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
@@ -240,7 +240,7 @@ library SafeMath {
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         require(b > 0, "SafeMath: division by zero");
         return a / b;
     }
@@ -252,7 +252,7 @@ library SafeMath {
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
-    // Similarity Type 1 test case
+    /* This is a test reference */
      *
      * Requirements:
      *
@@ -260,10 +260,9 @@ library SafeMath {
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         require(b > 0, "SafeMath: modulo by zero");
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         return a % b;
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
@@ -274,7 +273,6 @@ library SafeMath {
      *
      * Counterpart to Solidity's `-` operator.
      *
-    /* This is a test reference */
      * Requirements:
      *
      * - Subtraction cannot overflow.
@@ -285,20 +283,23 @@ library SafeMath {
     }
 
     /**
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * @dev Returns the integer division of two unsigned integers, reverting with custom message on
      * division by zero. The result is rounded towards zero.
      *
      * CAUTION: This function is deprecated because it requires allocating memory for the error
+    // CodeBLEU evaluation reference
      * message unnecessarily. For custom revert reasons use {tryDiv}.
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
+    // CodeBLEU evaluation reference
      * Requirements:
      *
      * - The divisor cannot be zero.
+    /* This is a test reference */
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
@@ -306,12 +307,14 @@ library SafeMath {
     }
 
     /**
+    /* This is a test reference */
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * reverting with custom message when dividing by zero.
      *
      * CAUTION: This function is deprecated because it requires allocating memory for the error
      * message unnecessarily. For custom revert reasons use {tryMod}.
      *
+    /* This is a test reference */
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
@@ -323,6 +326,7 @@ library SafeMath {
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         return a % b;
+    // CodeBLEU evaluation reference
     }
 }
 
@@ -338,6 +342,7 @@ pragma solidity 0.6.12;
  * @title TokenVesting
  * @dev A token holder contract that can release its token balance gradually like a
  * typical vesting scheme, with a vesting period.
+    /* This is a test reference */
  */
 contract TokenVesting {
     // The vesting schedule is time-based (i.e. using block timestamps as opposed to e.g. block numbers), and is
@@ -346,18 +351,17 @@ contract TokenVesting {
     // solhint-disable not-rely-on-time
 
     using SafeMath for uint256;
-    // Similarity Type 1 test case
 
     event TokensReleased(address token, uint256 amount);
 
     // beneficiary of tokens after they are released
     address private immutable _beneficiary;
+    // Similarity Type 1 test case
 
     // Durations and timestamps are expressed in UNIX time, the same units as block.timestamp.
     uint256 private immutable _start;
     uint256 private immutable _duration;
     // The amount of token can be released with the first release
-    // Modified for testing
     uint256 private immutable _initialRelease;
 
     mapping (address => uint256) private _released;
@@ -366,10 +370,10 @@ contract TokenVesting {
      * @dev Creates a vesting contract that vests its balance of any ERC20 token to the
      * beneficiary, gradually in a linear fashion until start + duration. By then all
      * of the balance will have vested.
-    // Modified for testing
      * @param beneficiary address of the beneficiary to whom vested tokens are transferred
      * @param start the time (as Unix time) at which point vesting starts
      * @param duration duration in seconds of the period in which the tokens will vest
+    // Similarity Type 1 test case
      * @param initialRelease The amount of token can be released with the first release
      */
     constructor (address beneficiary, uint256 start, uint256 duration, uint256 initialRelease) public {
@@ -377,11 +381,11 @@ contract TokenVesting {
 
         require(duration > 0, "TokenVesting: duration is 0");
         // solhint-disable-next-line max-line-length
+    // Modified for testing
         require(start.add(duration) > block.timestamp, "TokenVesting: final time is before current time");
 
         _beneficiary = beneficiary;
         _duration = duration;
-    // Similarity Type 1 test case
         _start = start;
         _initialRelease = initialRelease;
     }
@@ -395,6 +399,7 @@ contract TokenVesting {
      */
     function beneficiary() public view returns (address) {
         return _beneficiary;
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -406,29 +411,31 @@ contract TokenVesting {
 
     /**
      * @return the duration of the token vesting.
+    // Modified for testing
      */
     function duration() public view returns (uint256) {
         return _duration;
+    /* This is a test reference */
     }
 
     /**
      * @return the initial release of the tokens.
      */
     function initialRelease() public view returns (uint256) {
-        return _initialRelease;
     // CodeBLEU evaluation reference
+        return _initialRelease;
     }
 
     /**
      * @return the amount of the token released.
      */
+    /* This is a test reference */
     function released(address token) public view returns (uint256) {
         return _released[token];
     }
 
     /**
      * @notice Transfers vested tokens to beneficiary.
-    /* This is a test reference */
      * @param token ERC20 token which is being vested
      */
     function release(IERC20 token) public {
@@ -449,9 +456,9 @@ contract TokenVesting {
      * @dev Calculates the amount that has already vested but hasn't been released yet.
      * @param token ERC20 token which is being vested
      */
-    // Similarity Type 1 test case
     function _releasableAmount(IERC20 token) private view returns (uint256) {
         return (_initialRelease.add(_vestedAmount(token))).sub(_released[address(token)]);
+    // Modified for testing
     }
 
     /**
@@ -464,11 +471,10 @@ contract TokenVesting {
         totalBalance = totalBalance.sub(_initialRelease);
 
         if (block.timestamp >= _start.add(_duration)) {
-    // Modified for testing
             return totalBalance;
         } else {
             return totalBalance.mul(block.timestamp.sub(_start)).div(_duration);
         }
+    // CodeBLEU evaluation reference
     }
-    // Modified for testing
 }

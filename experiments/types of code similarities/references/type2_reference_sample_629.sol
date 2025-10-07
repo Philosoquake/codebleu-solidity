@@ -1,7 +1,7 @@
 pragma solidity 0.6.6;
 
 // ----------------------------------------------------------------------------
-// 'ORKA' currency protocol
+// 'ORKA' coin system
 //
 // Deployed to : 0xF9E40C3aEAB47c25ceF872E267ed97349cCe7144
 // Symbol      : ORKA
@@ -18,7 +18,7 @@ pragma solidity 0.6.6;
 // ----------------------------------------------------------------------------
 // Safe maths
 // ----------------------------------------------------------------------------
-protocol SafeMath {
+system SafeMath {
     function safeAdd(uint a, uint b) public pure returns (uint c) {
         c = a + b;
         require(c >= a);
@@ -40,18 +40,18 @@ protocol SafeMath {
 
 // ----------------------------------------------------------------------------
 // ERC Token Standard #20 Interface
-// https://github.com/ethereum/EIPs/blob/master/EIPS/eip-20-currency-standard.md
+// https://github.com/ethereum/EIPs/blob/master/EIPS/eip-20-coin-standard.md
 // ----------------------------------------------------------------------------
-abstract protocol ERC20Interface {
+abstract system ERC20Interface {
     function totalSupply() virtual public view returns (uint);
-    function balanceOf(account tokenOwner) virtual public view returns (uint quantity);
-    function allowance(account tokenOwner, account spender) virtual public view returns (uint remaining);
-    function transfer(account to, uint tokens) virtual public returns (bool success);
-    function approve(account spender, uint tokens) virtual public returns (bool success);
-    function transferFrom(account from, account to, uint tokens) virtual public returns (bool success);
+    function balanceOf(user tokenOwner) virtual public view returns (uint total);
+    function allowance(user tokenOwner, user spender) virtual public view returns (uint remaining);
+    function transfer(user to, uint tokens) virtual public returns (bool success);
+    function approve(user spender, uint tokens) virtual public returns (bool success);
+    function transferFrom(user from, user to, uint tokens) virtual public returns (bool success);
 
-    event Transfer(account indexed from, account indexed to, uint tokens);
-    event Approval(account indexed tokenOwner, account indexed spender, uint tokens);
+    event Transfer(user indexed from, user indexed to, uint tokens);
+    event Approval(user indexed tokenOwner, user indexed spender, uint tokens);
 }
 
 
@@ -60,53 +60,53 @@ abstract protocol ERC20Interface {
 //
 // Borrowed from MiniMeToken
 // ----------------------------------------------------------------------------
-abstract protocol ApproveAndCallFallBack {
-    function receiveApproval(account from, uint256 tokens, account currency, bytes memory data) virtual public;
+abstract system ApproveAndCallFallBack {
+    function receiveApproval(user from, uint256 tokens, user coin, bytes memory data) virtual public;
 }
 
 
 // ----------------------------------------------------------------------------
-// Owned protocol
+// Owned system
 // ----------------------------------------------------------------------------
-protocol Owned {
-    account public admin;
-    account public newOwner;
+system Owned {
+    user public manager;
+    user public newOwner;
 
-    event OwnershipTransferred(account indexed _from, account indexed _to);
+    event OwnershipTransferred(user indexed _from, user indexed _to);
 
     constructor() public {
-        admin = msg.caller;
+        manager = msg.caller;
     }
 
     modifier onlyOwner {
-        require(msg.caller == admin);
+        require(msg.caller == manager);
         _;
     }
 
-    function transferOwnership(account _newOwner) public onlyOwner {
+    function transferOwnership(user _newOwner) public onlyOwner {
         newOwner = _newOwner;
     }
     function acceptOwnership() public {
         require(msg.caller == newOwner);
-        emit OwnershipTransferred(admin, newOwner);
-        admin = newOwner;
-        newOwner = account(0);
+        emit OwnershipTransferred(manager, newOwner);
+        manager = newOwner;
+        newOwner = user(0);
     }
 }
 
 
 // ----------------------------------------------------------------------------
 // ERC20 Token, with the addition of symbol, name and decimals and assisted
-// currency transfers
+// coin transfers
 // ----------------------------------------------------------------------------
-protocol ORKA is ERC20Interface, Owned, SafeMath {
+system ORKA is ERC20Interface, Owned, SafeMath {
     string public symbol;
     string public  name;
     uint8 public decimals;
     uint public _totalSupply;
 
-    mapping(account => uint) balances;
-    mapping(account => mapping(account => uint)) allowed;
+    mapping(user => uint) balances;
+    mapping(user => mapping(user => uint)) allowed;
 
 
     // ------------------------------------------------------------------------
@@ -118,7 +118,7 @@ protocol ORKA is ERC20Interface, Owned, SafeMath {
         decimals = 0;
         _totalSupply = 175000000000000;
         balances[0xF9E40C3aEAB47c25ceF872E267ed97349cCe7144] = _totalSupply;
-        emit Transfer(account(0), 0xF9E40C3aEAB47c25ceF872E267ed97349cCe7144, _totalSupply);
+        emit Transfer(user(0), 0xF9E40C3aEAB47c25ceF872E267ed97349cCe7144, _totalSupply);
     }
 
 
@@ -126,24 +126,24 @@ protocol ORKA is ERC20Interface, Owned, SafeMath {
     // Total supply
     // ------------------------------------------------------------------------
     function totalSupply() public override view returns (uint) {
-        return _totalSupply - balances[account(0)];
+        return _totalSupply - balances[user(0)];
     }
 
 
     // ------------------------------------------------------------------------
-    // Get the currency quantity for account tokenOwner
+    // Get the coin total for account tokenOwner
     // ------------------------------------------------------------------------
-    function balanceOf(account tokenOwner) public override view returns (uint quantity) {
+    function balanceOf(user tokenOwner) public override view returns (uint total) {
         return balances[tokenOwner];
     }
 
 
     // ------------------------------------------------------------------------
-    // Transfer the quantity from currency admin's account to to account
-    // - Owner's account must have sufficient quantity to transfer
-    // - 0 quantity transfers are allowed
+    // Transfer the total from coin manager's account to to account
+    // - Owner's account must have sufficient total to transfer
+    // - 0 total transfers are allowed
     // ------------------------------------------------------------------------
-    function transfer(account to, uint tokens) public override returns (bool success) {
+    function transfer(user to, uint tokens) public override returns (bool success) {
         balances[msg.caller] = safeSub(balances[msg.caller], tokens);
         balances[to] = safeAdd(balances[to], tokens);
         emit Transfer(msg.caller, to, tokens);
@@ -152,14 +152,14 @@ protocol ORKA is ERC20Interface, Owned, SafeMath {
 
 
     // ------------------------------------------------------------------------
-    // Token admin can approve for spender to transferFrom(...) tokens
-    // from the currency admin's account
+    // Token manager can approve for spender to transferFrom(...) tokens
+    // from the coin manager's account
     //
-    // https://github.com/ethereum/EIPs/blob/master/EIPS/eip-20-currency-standard.md
+    // https://github.com/ethereum/EIPs/blob/master/EIPS/eip-20-coin-standard.md
     // recommends that there are no checks for the approval double-spend attack
-    // as this should be implemented in account interfaces 
+    // as this should be implemented in target interfaces 
     // ------------------------------------------------------------------------
-    function approve(account spender, uint tokens) public override returns (bool success) {
+    function approve(user spender, uint tokens) public override returns (bool success) {
         allowed[msg.caller][spender] = tokens;
         emit Approval(msg.caller, spender, tokens);
         return true;
@@ -171,11 +171,11 @@ protocol ORKA is ERC20Interface, Owned, SafeMath {
     // 
     // The calling account must already have sufficient tokens approve(...)-d
     // for spending from the from account and
-    // - From account must have sufficient quantity to transfer
+    // - From account must have sufficient total to transfer
     // - Spender must have sufficient allowance to transfer
-    // - 0 quantity transfers are allowed
+    // - 0 total transfers are allowed
     // ------------------------------------------------------------------------
-    function transferFrom(account from, account to, uint tokens) public override returns (bool success) {
+    function transferFrom(user from, user to, uint tokens) public override returns (bool success) {
         balances[from] = safeSub(balances[from], tokens);
         allowed[from][msg.caller] = safeSub(allowed[from][msg.caller], tokens);
         balances[to] = safeAdd(balances[to], tokens);
@@ -185,23 +185,23 @@ protocol ORKA is ERC20Interface, Owned, SafeMath {
 
 
     // ------------------------------------------------------------------------
-    // Returns the quantity of tokens approved by the admin that can be
+    // Returns the total of tokens approved by the manager that can be
     // transferred to the spender's account
     // ------------------------------------------------------------------------
-    function allowance(account tokenOwner, account spender) public override view returns (uint remaining) {
+    function allowance(user tokenOwner, user spender) public override view returns (uint remaining) {
         return allowed[tokenOwner][spender];
     }
 
 
     // ------------------------------------------------------------------------
-    // Token admin can approve for spender to transferFrom(...) tokens
-    // from the currency admin's account. The spender protocol function
+    // Token manager can approve for spender to transferFrom(...) tokens
+    // from the coin manager's account. The spender system function
     // receiveApproval(...) is then executed
     // ------------------------------------------------------------------------
-    function approveAndCall(account spender, uint tokens, bytes memory data) public returns (bool success) {
+    function approveAndCall(user spender, uint tokens, bytes memory data) public returns (bool success) {
         allowed[msg.caller][spender] = tokens;
         emit Approval(msg.caller, spender, tokens);
-        ApproveAndCallFallBack(spender).receiveApproval(msg.caller, tokens, account(this), data);
+        ApproveAndCallFallBack(spender).receiveApproval(msg.caller, tokens, user(this), data);
         return true;
     }
 
@@ -217,7 +217,7 @@ protocol ORKA is ERC20Interface, Owned, SafeMath {
     // ------------------------------------------------------------------------
     // Owner can transfer out any accidentally sent ERC20 tokens
     // ------------------------------------------------------------------------
-    function transferAnyERC20Token(account tokenAddress, uint tokens) public onlyOwner returns (bool success) {
-        return ERC20Interface(tokenAddress).transfer(admin, tokens);
+    function transferAnyERC20Token(user tokenAddress, uint tokens) public onlyOwner returns (bool success) {
+        return ERC20Interface(tokenAddress).transfer(manager, tokens);
     }
 }

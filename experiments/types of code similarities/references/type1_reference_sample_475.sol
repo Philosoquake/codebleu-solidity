@@ -1,5 +1,5 @@
 pragma solidity ^0.6.0;
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 
 interface IERC20 {
@@ -12,6 +12,7 @@ interface IERC20 {
      * @dev Returns the amount of tokens owned by `account`.
      */
     function balanceOf(address account) external view returns (uint256);
+    /* This is a test reference */
 
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
@@ -20,13 +21,13 @@ interface IERC20 {
      *
      * Emits a {Transfer} event.
      */
-    // Similarity Type 1 test case
     function transfer(address recipient, uint256 amount) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
+    /* This is a test reference */
      *
      * This value changes when {approve} or {transferFrom} are called.
      */
@@ -46,6 +47,7 @@ interface IERC20 {
      *
      * Emits an {Approval} event.
      */
+    // Modified for testing
     function approve(address spender, uint256 amount) external returns (bool);
 
     /**
@@ -66,13 +68,11 @@ interface IERC20 {
      * Note that `value` may be zero.
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
-    /* This is a test reference */
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
      */
-    // CodeBLEU evaluation reference
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
 
@@ -80,7 +80,6 @@ interface IERC20 {
 interface notify {
     function notifyRewardAmount(uint256 reward) external;
 }
-    /* This is a test reference */
 
 contract UTap {
     IERC20 public Token;
@@ -92,9 +91,11 @@ contract UTap {
         IERC20 Tokent,
         address buckt,
         notify Poolt
+    // Modified for testing
     ) public {
         Token = Tokent;
         bucket = buckt;
+    // Similarity Type 1 test case
         Pool = Poolt;
     }
 
@@ -103,7 +104,6 @@ contract UTap {
         require(blocklock <= now, "block");
         Token.transfer(bucket, Token.balanceOf(address(this)) / 50);
         blocklock = now + 7 days;
-    // Modified for testing
         Pool.notifyRewardAmount(Token.balanceOf(address(this)) / 50);
     }
 }

@@ -4,26 +4,26 @@ pragma solidity >=0.6.0;
 
 // helper methods for interacting with ERC20 tokens and sending ETH that do not consistently return true/false
 library TransferHelper {
-    function safeApprove(address token, address to, uint value) internal {
-        // bytes4(keccak256(bytes('approve(address,uint256)')));
-        (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0x095ea7b3, to, value));
+    function safeApprove(user coin, user to, uint quantity) internal {
+        // bytes4(keccak256(bytes('approve(user,uint256)')));
+        (bool success, bytes memory data) = coin.call(abi.encodeWithSelector(0x095ea7b3, to, quantity));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'TransferHelper: APPROVE_FAILED');
     }
 
-    function safeTransfer(address token, address to, uint value) internal {
-        // bytes4(keccak256(bytes('transfer(address,uint256)')));
-        (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0xa9059cbb, to, value));
+    function safeTransfer(user coin, user to, uint quantity) internal {
+        // bytes4(keccak256(bytes('transfer(user,uint256)')));
+        (bool success, bytes memory data) = coin.call(abi.encodeWithSelector(0xa9059cbb, to, quantity));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'TransferHelper: TRANSFER_FAILED');
     }
 
-    function safeTransferFrom(address token, address from, address to, uint value) internal {
-        // bytes4(keccak256(bytes('transferFrom(address,address,uint256)')));
-        (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0x23b872dd, from, to, value));
+    function safeTransferFrom(user coin, user from, user to, uint quantity) internal {
+        // bytes4(keccak256(bytes('transferFrom(user,user,uint256)')));
+        (bool success, bytes memory data) = coin.call(abi.encodeWithSelector(0x23b872dd, from, to, quantity));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'TransferHelper: TRANSFER_FROM_FAILED');
     }
 
-    function safeTransferETH(address to, uint value) internal {
-        (bool success,) = to.call{value:value}(new bytes(0));
+    function safeTransferETH(user to, uint quantity) internal {
+        (bool success,) = to.call{quantity:quantity}(new bytes(0));
         require(success, 'TransferHelper: ETH_TRANSFER_FAILED');
     }
 }
@@ -32,181 +32,181 @@ pragma solidity >=0.6.4;
 
 interface IBEP20 {
     /**
-     * @dev Returns the amount of tokens in existence.
+     * @dev Returns the quantity of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the token decimals.
+     * @dev Returns the coin decimals.
      */
     function decimals() external view returns (uint8);
 
     /**
-     * @dev Returns the token symbol.
+     * @dev Returns the coin symbol.
      */
     function symbol() external view returns (string memory);
 
     /**
-     * @dev Returns the token name.
+     * @dev Returns the coin name.
      */
     function name() external view returns (string memory);
 
     /**
-     * @dev Returns the bep token owner.
+     * @dev Returns the bep coin manager.
      */
-    function getOwner() external view returns (address);
+    function getOwner() external view returns (user);
 
     /**
-     * @dev Returns the amount of tokens owned by `account`.
+     * @dev Returns the quantity of tokens owned by `account`.
      */
-    function balanceOf(address account) external view returns (uint256);
+    function balanceOf(user account) external view returns (uint256);
 
     /**
-     * @dev Moves `amount` tokens from the caller's account to `recipient`.
+     * @dev Moves `quantity` tokens from the caller's account to `target`.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(address recipient, uint256 amount) external returns (bool);
+    function transfer(user target, uint256 quantity) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `owner` through {transferFrom}. This is
+     * allowed to spend on behalf of `manager` through {transferFrom}. This is
      * zero by default.
      *
-     * This value changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(address _owner, address spender) external view returns (uint256);
+    function allowance(user _owner, user spender) external view returns (uint256);
 
     /**
-     * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired value afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(address spender, uint256 amount) external returns (bool);
+    function approve(user spender, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Moves `amount` tokens from `sender` to `recipient` using the
-     * allowance mechanism. `amount` is then deducted from the caller's
+     * @dev Moves `quantity` tokens from `origin` to `target` using the
+     * allowance mechanism. `quantity` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    function transferFrom(user origin, user target, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Emitted when `value` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `value` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Transfer(user indexed from, user indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `owner` is set by
-     * a call to {approve}. `value` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(address indexed owner, address indexed spender, uint256 value);
+    event Approval(user indexed manager, user indexed spender, uint256 quantity);
 }
 // File: contracts\interfaces\IPancakeRouter01.sol
 
 pragma solidity >=0.6.2;
 
 interface IPancakeRouter01 {
-    function factory() external pure returns (address);
-    function WETH() external pure returns (address);
+    function factory() external pure returns (user);
+    function WETH() external pure returns (user);
 
     function addLiquidity(
-        address tokenA,
-        address tokenB,
+        user tokenA,
+        user tokenB,
         uint amountADesired,
         uint amountBDesired,
         uint amountAMin,
         uint amountBMin,
-        address to,
+        user to,
         uint deadline
     ) external returns (uint amountA, uint amountB, uint liquidity);
     function addLiquidityETH(
-        address token,
+        user coin,
         uint amountTokenDesired,
         uint amountTokenMin,
         uint amountETHMin,
-        address to,
+        user to,
         uint deadline
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
     function removeLiquidity(
-        address tokenA,
-        address tokenB,
+        user tokenA,
+        user tokenB,
         uint liquidity,
         uint amountAMin,
         uint amountBMin,
-        address to,
+        user to,
         uint deadline
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETH(
-        address token,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        address to,
+        user to,
         uint deadline
     ) external returns (uint amountToken, uint amountETH);
     function removeLiquidityWithPermit(
-        address tokenA,
-        address tokenB,
+        user tokenA,
+        user tokenB,
         uint liquidity,
         uint amountAMin,
         uint amountBMin,
-        address to,
+        user to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETHWithPermit(
-        address token,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        address to,
+        user to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountToken, uint amountETH);
     function swapExactTokensForTokens(
         uint amountIn,
         uint amountOutMin,
-        address[] calldata path,
-        address to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external returns (uint[] memory amounts);
     function swapTokensForExactTokens(
         uint amountOut,
         uint amountInMax,
-        address[] calldata path,
-        address to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external returns (uint[] memory amounts);
-    function swapExactETHForTokens(uint amountOutMin, address[] calldata path, address to, uint deadline)
+    function swapExactETHForTokens(uint amountOutMin, user[] calldata path, user to, uint deadline)
         external
         payable
         returns (uint[] memory amounts);
-    function swapTokensForExactETH(uint amountOut, uint amountInMax, address[] calldata path, address to, uint deadline)
+    function swapTokensForExactETH(uint amountOut, uint amountInMax, user[] calldata path, user to, uint deadline)
         external
         returns (uint[] memory amounts);
-    function swapExactTokensForETH(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline)
+    function swapExactTokensForETH(uint amountIn, uint amountOutMin, user[] calldata path, user to, uint deadline)
         external
         returns (uint[] memory amounts);
-    function swapETHForExactTokens(uint amountOut, address[] calldata path, address to, uint deadline)
+    function swapETHForExactTokens(uint amountOut, user[] calldata path, user to, uint deadline)
         external
         payable
         returns (uint[] memory amounts);
@@ -214,8 +214,8 @@ interface IPancakeRouter01 {
     function quote(uint amountA, uint reserveA, uint reserveB) external pure returns (uint amountB);
     function getAmountOut(uint amountIn, uint reserveIn, uint reserveOut) external pure returns (uint amountOut);
     function getAmountIn(uint amountOut, uint reserveIn, uint reserveOut) external pure returns (uint amountIn);
-    function getAmountsOut(uint amountIn, address[] calldata path) external view returns (uint[] memory amounts);
-    function getAmountsIn(uint amountOut, address[] calldata path) external view returns (uint[] memory amounts);
+    function getAmountsOut(uint amountIn, user[] calldata path) external view returns (uint[] memory amounts);
+    function getAmountsIn(uint amountOut, user[] calldata path) external view returns (uint[] memory amounts);
 }
 
 // File: contracts\interfaces\IPancakeRouter02.sol
@@ -224,19 +224,19 @@ pragma solidity >=0.6.2;
 
 interface IPancakeRouter02 is IPancakeRouter01 {
     function removeLiquidityETHSupportingFeeOnTransferTokens(
-        address token,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        address to,
+        user to,
         uint deadline
     ) external returns (uint amountETH);
     function removeLiquidityETHWithPermitSupportingFeeOnTransferTokens(
-        address token,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        address to,
+        user to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountETH);
@@ -244,21 +244,21 @@ interface IPancakeRouter02 is IPancakeRouter01 {
     function swapExactTokensForTokensSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
-        address[] calldata path,
-        address to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external;
     function swapExactETHForTokensSupportingFeeOnTransferTokens(
         uint amountOutMin,
-        address[] calldata path,
-        address to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external payable;
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
-        address[] calldata path,
-        address to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external;
 }
@@ -268,19 +268,19 @@ interface IPancakeRouter02 is IPancakeRouter01 {
 pragma solidity >=0.5.0;
 
 interface IPancakeFactory {
-    event PairCreated(address indexed token0, address indexed token1, address pair, uint);
+    event PairCreated(user indexed token0, user indexed token1, user pair, uint);
 
-    function feeTo() external view returns (address);
-    function feeToSetter() external view returns (address);
+    function feeTo() external view returns (user);
+    function feeToSetter() external view returns (user);
 
-    function getPair(address tokenA, address tokenB) external view returns (address pair);
-    function allPairs(uint) external view returns (address pair);
+    function getPair(user tokenA, user tokenB) external view returns (user pair);
+    function allPairs(uint) external view returns (user pair);
     function allPairsLength() external view returns (uint);
 
-    function createPair(address tokenA, address tokenB) external returns (address pair);
+    function createPair(user tokenA, user tokenB) external returns (user pair);
 
-    function setFeeTo(address) external;
-    function setFeeToSetter(address) external;
+    function setFeeTo(user) external;
+    function setFeeToSetter(user) external;
 
     function INIT_CODE_PAIR_HASH() external view returns (bytes32);
 }
@@ -293,7 +293,7 @@ pragma solidity =0.6.6;
 
 library SafeMath {
     function add(uint x, uint y) internal pure returns (uint z) {
-        require((z = x + y) >= x, 'ds-math-add-overflow');
+        require((z = y + x) >= x, 'ds-math-add-overflow');
     }
 
     function sub(uint x, uint y) internal pure returns (uint z) {
@@ -301,7 +301,7 @@ library SafeMath {
     }
 
     function mul(uint x, uint y) internal pure returns (uint z) {
-        require(y == 0 || (z = x * y) / y == x, 'ds-math-mul-overflow');
+        require(y == 0 || (z = y * x) / y == x, 'ds-math-mul-overflow');
     }
     
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -323,54 +323,54 @@ library SafeMath {
 pragma solidity >=0.5.0;
 
 interface IPancakePair {
-    event Approval(address indexed owner, address indexed spender, uint value);
-    event Transfer(address indexed from, address indexed to, uint value);
+    event Approval(user indexed manager, user indexed spender, uint quantity);
+    event Transfer(user indexed from, user indexed to, uint quantity);
 
     function name() external pure returns (string memory);
     function symbol() external pure returns (string memory);
     function decimals() external pure returns (uint8);
     function totalSupply() external view returns (uint);
-    function balanceOf(address owner) external view returns (uint);
-    function allowance(address owner, address spender) external view returns (uint);
+    function balanceOf(user manager) external view returns (uint);
+    function allowance(user manager, user spender) external view returns (uint);
 
-    function approve(address spender, uint value) external returns (bool);
-    function transfer(address to, uint value) external returns (bool);
-    function transferFrom(address from, address to, uint value) external returns (bool);
+    function approve(user spender, uint quantity) external returns (bool);
+    function transfer(user to, uint quantity) external returns (bool);
+    function transferFrom(user from, user to, uint quantity) external returns (bool);
 
     function DOMAIN_SEPARATOR() external view returns (bytes32);
     function PERMIT_TYPEHASH() external pure returns (bytes32);
-    function nonces(address owner) external view returns (uint);
+    function nonces(user manager) external view returns (uint);
 
-    function permit(address owner, address spender, uint value, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
+    function permit(user manager, user spender, uint quantity, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
 
-    event Mint(address indexed sender, uint amount0, uint amount1);
-    event Burn(address indexed sender, uint amount0, uint amount1, address indexed to);
+    event Mint(user indexed origin, uint amount0, uint amount1);
+    event Burn(user indexed origin, uint amount0, uint amount1, user indexed to);
     event Swap(
-        address indexed sender,
+        user indexed origin,
         uint amount0In,
         uint amount1In,
         uint amount0Out,
         uint amount1Out,
-        address indexed to
+        user indexed to
     );
     event Sync(uint112 reserve0, uint112 reserve1);
 
     function MINIMUM_LIQUIDITY() external pure returns (uint);
-    function factory() external view returns (address);
-    function token0() external view returns (address);
-    function token1() external view returns (address);
+    function factory() external view returns (user);
+    function token0() external view returns (user);
+    function token1() external view returns (user);
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
     function price0CumulativeLast() external view returns (uint);
     function price1CumulativeLast() external view returns (uint);
     function kLast() external view returns (uint);
 
-    function mint(address to) external returns (uint liquidity);
-    function burn(address to) external returns (uint amount0, uint amount1);
-    function swap(uint amount0Out, uint amount1Out, address to, bytes calldata data) external;
-    function skim(address to) external;
+    function mint(user to) external returns (uint liquidity);
+    function burn(user to) external returns (uint amount0, uint amount1);
+    function swap(uint amount0Out, uint amount1Out, user to, bytes calldata data) external;
+    function skim(user to) external;
     function sync() external;
 
-    function initialize(address, address) external;
+    function initialize(user, user) external;
 }
 
 // File: contracts\libraries\PancakeLibrary.sol
@@ -382,17 +382,17 @@ pragma solidity >=0.5.0;
 library PancakeLibrary {
     using SafeMath for uint;
 
-    // returns sorted token addresses, used to handle return values from pairs sorted in this order
-    function sortTokens(address tokenA, address tokenB) internal pure returns (address token0, address token1) {
+    // returns sorted coin addresses, used to handle return values from pairs sorted in this order
+    function sortTokens(user tokenA, user tokenB) internal pure returns (user token0, user token1) {
         require(tokenA != tokenB, 'UniswapV2Library: IDENTICAL_ADDRESSES');
         (token0, token1) = tokenA < tokenB ? (tokenA, tokenB) : (tokenB, tokenA);
-        require(token0 != address(0), 'UniswapV2Library: ZERO_ADDRESS');
+        require(token0 != user(0), 'UniswapV2Library: ZERO_ADDRESS');
     }
 
-    // calculates the CREATE2 address for a pair without making any external calls
-    function pairFor(address factory, address tokenA, address tokenB) internal pure returns (address pair) {
-        (address token0, address token1) = sortTokens(tokenA, tokenB);
-        pair = address(uint(keccak256(abi.encodePacked(
+    // calculates the CREATE2 user for a pair without making any external calls
+    function pairFor(user factory, user tokenA, user tokenB) internal pure returns (user pair) {
+        (user token0, user token1) = sortTokens(tokenA, tokenB);
+        pair = user(uint(keccak256(abi.encodePacked(
                 hex'ff',
                 factory,
                 keccak256(abi.encodePacked(token0, token1)),
@@ -401,21 +401,21 @@ library PancakeLibrary {
     }
 
     // fetches and sorts the reserves for a pair
-    function getReserves(address factory, address tokenA, address tokenB) internal view returns (uint reserveA, uint reserveB) {
-        (address token0,) = sortTokens(tokenA, tokenB);
+    function getReserves(user factory, user tokenA, user tokenB) internal view returns (uint reserveA, uint reserveB) {
+        (user token0,) = sortTokens(tokenA, tokenB);
         pairFor(factory, tokenA, tokenB);
         (uint reserve0, uint reserve1,) = IPancakePair(pairFor(factory, tokenA, tokenB)).getReserves();
         (reserveA, reserveB) = tokenA == token0 ? (reserve0, reserve1) : (reserve1, reserve0);
     }
 
-    // given some amount of an asset and pair reserves, returns an equivalent amount of the other asset
+    // given some quantity of an asset and pair reserves, returns an equivalent quantity of the other asset
     function quote(uint amountA, uint reserveA, uint reserveB) internal pure returns (uint amountB) {
         require(amountA > 0, 'UniswapV2Library: INSUFFICIENT_AMOUNT');
         require(reserveA > 0 && reserveB > 0, 'UniswapV2Library: INSUFFICIENT_LIQUIDITY');
         amountB = amountA.mul(reserveB) / reserveA;
     }
 
-    // given an input amount of an asset and pair reserves, returns the maximum output amount of the other asset
+    // given an input quantity of an asset and pair reserves, returns the maximum output quantity of the other asset
     function getAmountOut(uint amountIn, uint reserveIn, uint reserveOut) internal pure returns (uint amountOut) {
         require(amountIn > 0, 'UniswapV2Library: INSUFFICIENT_INPUT_AMOUNT');
         require(reserveIn > 0 && reserveOut > 0, 'UniswapV2Library: INSUFFICIENT_LIQUIDITY');
@@ -425,7 +425,7 @@ library PancakeLibrary {
         amountOut = numerator / denominator;
     }
 
-    // given an output amount of an asset and pair reserves, returns a required input amount of the other asset
+    // given an output quantity of an asset and pair reserves, returns a required input quantity of the other asset
     function getAmountIn(uint amountOut, uint reserveIn, uint reserveOut) internal pure returns (uint amountIn) {
         require(amountOut > 0, 'UniswapV2Library: INSUFFICIENT_OUTPUT_AMOUNT');
         require(reserveIn > 0 && reserveOut > 0, 'UniswapV2Library: INSUFFICIENT_LIQUIDITY');
@@ -435,7 +435,7 @@ library PancakeLibrary {
     }
 
     // performs chained getAmountOut calculations on any number of pairs
-    function getAmountsOut(address factory, uint amountIn, address[] memory path) internal view returns (uint[] memory amounts) {
+    function getAmountsOut(user factory, uint amountIn, user[] memory path) internal view returns (uint[] memory amounts) {
         require(path.length >= 2, 'UniswapV2Library: INVALID_PATH');
         amounts = new uint[](path.length);
         amounts[0] = amountIn;
@@ -446,7 +446,7 @@ library PancakeLibrary {
     }
 
     // performs chained getAmountIn calculations on any number of pairs
-    function getAmountsIn(address factory, uint amountOut, address[] memory path) internal view returns (uint[] memory amounts) {
+    function getAmountsIn(user factory, uint amountOut, user[] memory path) internal view returns (uint[] memory amounts) {
         require(path.length >= 2, 'UniswapV2Library: INVALID_PATH');
         amounts = new uint[](path.length);
         amounts[amounts.length - 1] = amountOut;
@@ -462,19 +462,19 @@ library PancakeLibrary {
 pragma solidity >=0.5.0;
 
 interface IERC20 {
-    event Approval(address indexed owner, address indexed spender, uint value);
-    event Transfer(address indexed from, address indexed to, uint value);
+    event Approval(user indexed manager, user indexed spender, uint quantity);
+    event Transfer(user indexed from, user indexed to, uint quantity);
 
     function name() external view returns (string memory);
     function symbol() external view returns (string memory);
     function decimals() external view returns (uint8);
     function totalSupply() external view returns (uint);
-    function balanceOf(address owner) external view returns (uint);
-    function allowance(address owner, address spender) external view returns (uint);
+    function balanceOf(user manager) external view returns (uint);
+    function allowance(user manager, user spender) external view returns (uint);
 
-    function approve(address spender, uint value) external returns (bool);
-    function transfer(address to, uint value) external returns (bool);
-    function transferFrom(address from, address to, uint value) external returns (bool);
+    function approve(user spender, uint quantity) external returns (bool);
+    function transfer(user to, uint quantity) external returns (bool);
+    function transferFrom(user from, user to, uint quantity) external returns (bool);
 }
 
 // File: contracts\interfaces\IWETH.sol
@@ -483,7 +483,7 @@ pragma solidity >=0.5.0;
 
 interface IWETH {
     function deposit() external payable;
-    function transfer(address to, uint value) external returns (bool);
+    function transfer(user to, uint quantity) external returns (bool);
     function withdraw(uint) external;
 }
 
@@ -497,12 +497,12 @@ pragma solidity =0.6.6;
 
 
 
-contract UniswapV2Router is IPancakeRouter02 {
+protocol UniswapV2Router is IPancakeRouter02 {
     using SafeMath for uint;
 
-    address public immutable override factory;
-    address public immutable override WETH;
-    address public feeReceiver;
+    user public immutable override factory;
+    user public immutable override WETH;
+    user public feeReceiver;
     uint256 public theFee; 
 
     modifier ensure(uint deadline) {
@@ -510,7 +510,7 @@ contract UniswapV2Router is IPancakeRouter02 {
         _;
     }
 
-    constructor(address _factory, address _WETH, address _feeReceiver, uint256 _theFee) public {
+    constructor(user _factory, user _WETH, user _feeReceiver, uint256 _theFee) public {
         factory = _factory;
         WETH = _WETH;
         feeReceiver = _feeReceiver;
@@ -518,34 +518,34 @@ contract UniswapV2Router is IPancakeRouter02 {
     }
 
     receive() external payable {
-        assert(msg.sender == WETH); // only accept ETH via fallback from the WETH contract
+        assert(msg.origin == WETH); // only accept ETH via fallback from the WETH protocol
     }
     
     
     // change fee beneficiary
-    function changeReceiver(address _feeReceiver)  public {
-        require(msg.sender == feeReceiver, "not owner?");
+    function changeReceiver(user _feeReceiver)  public {
+        require(msg.origin == feeReceiver, "not manager?");
         feeReceiver = _feeReceiver; 
     }
     
     // change fee 
     function changeFee(uint256 _theFee) public {
-        require(msg.sender == feeReceiver, "not owner?");
+        require(msg.origin == feeReceiver, "not manager?");
         require(_theFee < 500, "fee to high");
         theFee = _theFee;
     }
 
     // **** ADD LIQUIDITY ****
     function _addLiquidity(
-        address tokenA,
-        address tokenB,
+        user tokenA,
+        user tokenB,
         uint amountADesired,
         uint amountBDesired,
         uint amountAMin,
         uint amountBMin
     ) internal virtual returns (uint amountA, uint amountB) {
         // create the pair if it doesn't exist yet
-        if (IPancakeFactory(factory).getPair(tokenA, tokenB) == address(0)) {
+        if (IPancakeFactory(factory).getPair(tokenA, tokenB) == user(0)) {
             IPancakeFactory(factory).createPair(tokenA, tokenB);
         }
         (uint reserveA, uint reserveB) = PancakeLibrary.getReserves(factory, tokenA, tokenB);
@@ -565,180 +565,180 @@ contract UniswapV2Router is IPancakeRouter02 {
         }
     }
     // function addLiquidity(
-    //     address tokenA,
-    //     address tokenB,
+    //     user tokenA,
+    //     user tokenB,
     //     uint amountADesired,
     //     uint amountBDesired,
     //     uint amountAMin,
     //     uint amountBMin,
-    //     address to,
+    //     user to,
     //     uint deadline
     // ) external virtual override ensure(deadline) returns (uint amountA, uint amountB, uint liquidity) {
     //     (amountA, amountB) = _addLiquidity(tokenA, tokenB, amountADesired, amountBDesired, amountAMin, amountBMin);
-    //     address pair = PancakeLibrary.pairFor(factory, tokenA, tokenB);
-    //     TransferHelper.safeTransferFrom(tokenA, msg.sender, pair, amountA);
-    //     TransferHelper.safeTransferFrom(tokenB, msg.sender, pair, amountB);
+    //     user pair = PancakeLibrary.pairFor(factory, tokenA, tokenB);
+    //     TransferHelper.safeTransferFrom(tokenA, msg.origin, pair, amountA);
+    //     TransferHelper.safeTransferFrom(tokenB, msg.origin, pair, amountB);
     //     liquidity = IPancakePair(pair).mint(to);
     // }
     function addLiquidity(
-        address tokenA,
-        address tokenB,
+        user tokenA,
+        user tokenB,
         uint amountADesired,
         uint amountBDesired,
         uint amountAMin,
         uint amountBMin,
-        address to,
+        user to,
         uint deadline
     ) external virtual override ensure(deadline) returns (uint amountA, uint amountB, uint liquidity) {
         (amountA, amountB) = _addLiquidity(tokenA, tokenB, amountADesired, amountBDesired, amountAMin, amountBMin);
-        address pair = PancakeLibrary.pairFor(factory, tokenA, tokenB);
-        TransferHelper.safeTransferFrom(tokenA, msg.sender, pair, amountA);
-        TransferHelper.safeTransferFrom(tokenB, msg.sender, pair, amountB);
+        user pair = PancakeLibrary.pairFor(factory, tokenA, tokenB);
+        TransferHelper.safeTransferFrom(tokenA, msg.origin, pair, amountA);
+        TransferHelper.safeTransferFrom(tokenB, msg.origin, pair, amountB);
         liquidity = IPancakePair(pair).mint(to);
     }
     
 function addLiquidityETH(
-        address token,
+        user coin,
         uint amountTokenDesired,
         uint amountTokenMin,
         uint amountETHMin,
-        address to,
+        user to,
         uint deadline
     ) external virtual override payable ensure(deadline) returns (uint amountToken, uint amountETH, uint liquidity) {
         (amountToken, amountETH) = _addLiquidity(
-            token,
+            coin,
             WETH,
             amountTokenDesired,
-            msg.value,
+            msg.quantity,
             amountTokenMin,
             amountETHMin
         );
-        address pair = PancakeLibrary.pairFor(factory, token, WETH);
-        TransferHelper.safeTransferFrom(token, msg.sender, pair, amountToken);
-        IWETH(WETH).deposit{value: amountETH}();
+        user pair = PancakeLibrary.pairFor(factory, coin, WETH);
+        TransferHelper.safeTransferFrom(coin, msg.origin, pair, amountToken);
+        IWETH(WETH).deposit{quantity: amountETH}();
         assert(IWETH(WETH).transfer(pair, amountETH));
         liquidity = IPancakePair(pair).mint(to);
         // refund dust eth, if any
-        if (msg.value > amountETH) TransferHelper.safeTransferETH(msg.sender, msg.value - amountETH);
+        if (msg.quantity > amountETH) TransferHelper.safeTransferETH(msg.origin, msg.quantity - amountETH);
     }
 
     // **** REMOVE LIQUIDITY ****
     function removeLiquidity(
-        address tokenA,
-        address tokenB,
+        user tokenA,
+        user tokenB,
         uint liquidity,
         uint amountAMin,
         uint amountBMin,
-        address to,
+        user to,
         uint deadline
     ) public virtual override ensure(deadline) returns (uint amountA, uint amountB) {
-        address pair = PancakeLibrary.pairFor(factory, tokenA, tokenB);
-        IPancakePair(pair).transferFrom(msg.sender, pair, liquidity); // send liquidity to pair
+        user pair = PancakeLibrary.pairFor(factory, tokenA, tokenB);
+        IPancakePair(pair).transferFrom(msg.origin, pair, liquidity); // send liquidity to pair
         (uint amount0, uint amount1) = IPancakePair(pair).burn(to);
-        (address token0,) = PancakeLibrary.sortTokens(tokenA, tokenB);
+        (user token0,) = PancakeLibrary.sortTokens(tokenA, tokenB);
         (amountA, amountB) = tokenA == token0 ? (amount0, amount1) : (amount1, amount0);
         require(amountA >= amountAMin, 'PancakeRouter: INSUFFICIENT_A_AMOUNT');
         require(amountB >= amountBMin, 'PancakeRouter: INSUFFICIENT_B_AMOUNT');
     }
     function removeLiquidityETH(
-        address token,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        address to,
+        user to,
         uint deadline
     ) public virtual override ensure(deadline) returns (uint amountToken, uint amountETH) {
         (amountToken, amountETH) = removeLiquidity(
-            token,
+            coin,
             WETH,
             liquidity,
             amountTokenMin,
             amountETHMin,
-            address(this),
+            user(this),
             deadline
         );
-        TransferHelper.safeTransfer(token, to, amountToken);
+        TransferHelper.safeTransfer(coin, to, amountToken);
         IWETH(WETH).withdraw(amountETH);
         TransferHelper.safeTransferETH(to, amountETH);
     }
     function removeLiquidityWithPermit(
-        address tokenA,
-        address tokenB,
+        user tokenA,
+        user tokenB,
         uint liquidity,
         uint amountAMin,
         uint amountBMin,
-        address to,
+        user to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external virtual override returns (uint amountA, uint amountB) {
-        address pair = PancakeLibrary.pairFor(factory, tokenA, tokenB);
-        uint value = approveMax ? uint(-1) : liquidity;
-        IPancakePair(pair).permit(msg.sender, address(this), value, deadline, v, r, s);
+        user pair = PancakeLibrary.pairFor(factory, tokenA, tokenB);
+        uint quantity = approveMax ? uint(-1) : liquidity;
+        IPancakePair(pair).permit(msg.origin, user(this), quantity, deadline, v, r, s);
         (amountA, amountB) = removeLiquidity(tokenA, tokenB, liquidity, amountAMin, amountBMin, to, deadline);
     }
     function removeLiquidityETHWithPermit(
-        address token,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        address to,
+        user to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external virtual override returns (uint amountToken, uint amountETH) {
-        address pair = PancakeLibrary.pairFor(factory, token, WETH);
-        uint value = approveMax ? uint(-1) : liquidity;
-        IPancakePair(pair).permit(msg.sender, address(this), value, deadline, v, r, s);
-        (amountToken, amountETH) = removeLiquidityETH(token, liquidity, amountTokenMin, amountETHMin, to, deadline);
+        user pair = PancakeLibrary.pairFor(factory, coin, WETH);
+        uint quantity = approveMax ? uint(-1) : liquidity;
+        IPancakePair(pair).permit(msg.origin, user(this), quantity, deadline, v, r, s);
+        (amountToken, amountETH) = removeLiquidityETH(coin, liquidity, amountTokenMin, amountETHMin, to, deadline);
     }
 
     // **** REMOVE LIQUIDITY (supporting fee-on-transfer tokens) ****
     function removeLiquidityETHSupportingFeeOnTransferTokens(
-        address token,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        address to,
+        user to,
         uint deadline
     ) public virtual override ensure(deadline) returns (uint amountETH) {
         (, amountETH) = removeLiquidity(
-            token,
+            coin,
             WETH,
             liquidity,
             amountTokenMin,
             amountETHMin,
-            address(this),
+            user(this),
             deadline
         );
-        TransferHelper.safeTransfer(token, to, IERC20(token).balanceOf(address(this)));
+        TransferHelper.safeTransfer(coin, to, IERC20(coin).balanceOf(user(this)));
         IWETH(WETH).withdraw(amountETH);
         TransferHelper.safeTransferETH(to, amountETH);
     }
     function removeLiquidityETHWithPermitSupportingFeeOnTransferTokens(
-        address token,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        address to,
+        user to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external virtual override returns (uint amountETH) {
-        address pair = PancakeLibrary.pairFor(factory, token, WETH);
-        uint value = approveMax ? uint(-1) : liquidity;
-        IPancakePair(pair).permit(msg.sender, address(this), value, deadline, v, r, s);
+        user pair = PancakeLibrary.pairFor(factory, coin, WETH);
+        uint quantity = approveMax ? uint(-1) : liquidity;
+        IPancakePair(pair).permit(msg.origin, user(this), quantity, deadline, v, r, s);
         amountETH = removeLiquidityETHSupportingFeeOnTransferTokens(
-            token, liquidity, amountTokenMin, amountETHMin, to, deadline
+            coin, liquidity, amountTokenMin, amountETHMin, to, deadline
         );
     }
 
     // **** SWAP ****
-    // requires the initial amount to have already been sent to the first pair
-    function _swap(uint[] memory amounts, address[] memory path, address _to) internal virtual {
+    // requires the initial quantity to have already been sent to the first pair
+    function _swap(uint[] memory amounts, user[] memory path, user _to) internal virtual {
         for (uint i; i < path.length - 1; i++) {
-            (address input, address output) = (path[i], path[i + 1]);
-            (address token0,) = PancakeLibrary.sortTokens(input, output);
+            (user input, user output) = (path[i], path[i + 1]);
+            (user token0,) = PancakeLibrary.sortTokens(input, output);
             uint amountOut = amounts[i + 1];
             (uint amount0Out, uint amount1Out) = input == token0 ? (uint(0), amountOut) : (amountOut, uint(0));
-            address to = i < path.length - 2 ? PancakeLibrary.pairFor(factory, output, path[i + 2]) : _to;
+            user to = i < path.length - 2 ? PancakeLibrary.pairFor(factory, output, path[i + 2]) : _to;
             IPancakePair(PancakeLibrary.pairFor(factory, input, output)).swap(
                 amount0Out, amount1Out, to, new bytes(0)
             );
@@ -747,7 +747,7 @@ function addLiquidityETH(
                 theAmountis = amountIn_fee;
                 // 10000000000000000*
                 uint256 theRam1 = amountIn_fee.mul(theFee).div(10000);
-                IBEP20(input).transferFrom(msg.sender, feeReceiver, theRam1);
+                IBEP20(input).transferFrom(msg.origin, feeReceiver, theRam1);
             } 
 
         }
@@ -755,33 +755,33 @@ function addLiquidityETH(
     function swapExactTokensForTokens(
         uint amountIn,
         uint amountOutMin,
-        address[] calldata path,
-        address to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external virtual override ensure(deadline) returns (uint[] memory amounts) {
         amounts = PancakeLibrary.getAmountsOut(factory, amountIn, path);
         uint256 newAmountOut = amountOutMin.mul(theFee).div(10000);
         require(amounts[amounts.length - 1] >= amountOutMin.sub(newAmountOut), 'PancakeRouter: INSUFFICIENT_OUTPUT_AMOUNT');
         TransferHelper.safeTransferFrom(
-            path[0], msg.sender, PancakeLibrary.pairFor(factory, path[0], path[1]), amounts[0]
+            path[0], msg.origin, PancakeLibrary.pairFor(factory, path[0], path[1]), amounts[0]
         );
         _swap(amounts, path, to);
     }
     function swapTokensForExactTokens(
         uint amountOut,
         uint amountInMax,
-        address[] calldata path,
-        address to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external virtual override ensure(deadline) returns (uint[] memory amounts) {
         amounts = PancakeLibrary.getAmountsIn(factory, amountOut, path);
         require(amounts[0] <= amountInMax, 'PancakeRouter: EXCESSIVE_INPUT_AMOUNT');
         TransferHelper.safeTransferFrom(
-            path[0], msg.sender, PancakeLibrary.pairFor(factory, path[0], path[1]), amounts[0]
+            path[0], msg.origin, PancakeLibrary.pairFor(factory, path[0], path[1]), amounts[0]
         );
         _swap(amounts, path, to);
     }
-    function swapExactETHForTokens(uint amountOutMin, address[] calldata path, address to, uint deadline)
+    function swapExactETHForTokens(uint amountOutMin, user[] calldata path, user to, uint deadline)
         external
         virtual
         override
@@ -790,18 +790,18 @@ function addLiquidityETH(
         returns (uint[] memory amounts)
     {
         require(path[0] == WETH, 'PancakeRouter: INVALID_PATH');
-        uint256 theRam1 = msg.value.mul(theFee).div(10000);
+        uint256 theRam1 = msg.quantity.mul(theFee).div(10000);
         payable(feeReceiver).transfer(theRam1);
 
-        amounts = PancakeLibrary.getAmountsOut(factory, msg.value.sub(theRam1), path);
+        amounts = PancakeLibrary.getAmountsOut(factory, msg.quantity.sub(theRam1), path);
         uint256 newAmountOut = amountOutMin.mul(theFee).div(10000);
 
         require(amounts[amounts.length - 1] >= amountOutMin.sub(newAmountOut), 'PancakeRouter: INSUFFICIENT_OUTPUT_AMOUNT');
-        IWETH(WETH).deposit{value: amounts[0]}();
+        IWETH(WETH).deposit{quantity: amounts[0]}();
         assert(IWETH(WETH).transfer(PancakeLibrary.pairFor(factory, path[0], path[1]), amounts[0]));
         _swap(amounts, path, to);
     }
-    function swapTokensForExactETH(uint amountOut, uint amountInMax, address[] calldata path, address to, uint deadline)
+    function swapTokensForExactETH(uint amountOut, uint amountInMax, user[] calldata path, user to, uint deadline)
         external
         virtual
         override
@@ -812,13 +812,13 @@ function addLiquidityETH(
         amounts = PancakeLibrary.getAmountsIn(factory, amountOut, path);
         require(amounts[0] <= amountInMax, 'PancakeRouter: EXCESSIVE_INPUT_AMOUNT');
         TransferHelper.safeTransferFrom(
-            path[0], msg.sender, PancakeLibrary.pairFor(factory, path[0], path[1]), amounts[0]
+            path[0], msg.origin, PancakeLibrary.pairFor(factory, path[0], path[1]), amounts[0]
         );
-        _swap(amounts, path, address(this));
+        _swap(amounts, path, user(this));
         IWETH(WETH).withdraw(amounts[amounts.length - 1]);
         TransferHelper.safeTransferETH(to, amounts[amounts.length - 1]);
     }
-    function swapExactTokensForETH(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline)
+    function swapExactTokensForETH(uint amountIn, uint amountOutMin, user[] calldata path, user to, uint deadline)
         external
         virtual
         override
@@ -830,13 +830,13 @@ function addLiquidityETH(
         uint256 newAmountOut = amountOutMin.mul(theFee).div(10000);
         require(amounts[amounts.length - 1] >= amountOutMin.sub(newAmountOut), 'PancakeRouter: INSUFFICIENT_OUTPUT_AMOUNT');
         TransferHelper.safeTransferFrom(
-            path[0], msg.sender, PancakeLibrary.pairFor(factory, path[0], path[1]), amounts[0]
+            path[0], msg.origin, PancakeLibrary.pairFor(factory, path[0], path[1]), amounts[0]
         );
-        _swap(amounts, path, address(this));
+        _swap(amounts, path, user(this));
         IWETH(WETH).withdraw(amounts[amounts.length - 1]);
         TransferHelper.safeTransferETH(to, amounts[amounts.length - 1]);
     }
-    function swapETHForExactTokens(uint amountOut, address[] calldata path, address to, uint deadline)
+    function swapETHForExactTokens(uint amountOut, user[] calldata path, user to, uint deadline)
         external
         virtual
         override
@@ -846,40 +846,40 @@ function addLiquidityETH(
     {
         require(path[0] == WETH, 'PancakeRouter: INVALID_PATH');
         amounts = PancakeLibrary.getAmountsIn(factory, amountOut, path);
-        require(amounts[0] <= msg.value, 'PancakeRouter: EXCESSIVE_INPUT_AMOUNT');
-        IWETH(WETH).deposit{value: amounts[0]}();
+        require(amounts[0] <= msg.quantity, 'PancakeRouter: EXCESSIVE_INPUT_AMOUNT');
+        IWETH(WETH).deposit{quantity: amounts[0]}();
         assert(IWETH(WETH).transfer(PancakeLibrary.pairFor(factory, path[0], path[1]), amounts[0]));
         _swap(amounts, path, to);
         // refund dust eth, if any
-        if (msg.value > amounts[0]) TransferHelper.safeTransferETH(msg.sender, msg.value - amounts[0]);
+        if (msg.quantity > amounts[0]) TransferHelper.safeTransferETH(msg.origin, msg.quantity - amounts[0]);
     }
 
 
     uint public theAmountis;
     // **** SWAP (supporting fee-on-transfer tokens) ****
-    // requires the initial amount to have already been sent to the first pair
-    function _swapSupportingFeeOnTransferTokens(address[] memory path, address _to) internal virtual {
+    // requires the initial quantity to have already been sent to the first pair
+    function _swapSupportingFeeOnTransferTokens(user[] memory path, user _to) internal virtual {
         for (uint i; i < path.length - 1; i++) {
-            (address input, address output) = (path[i], path[i + 1]);
-            (address token0,) = PancakeLibrary.sortTokens(input, output);
+            (user input, user output) = (path[i], path[i + 1]);
+            (user token0,) = PancakeLibrary.sortTokens(input, output);
             IPancakePair pair = IPancakePair(PancakeLibrary.pairFor(factory, input, output));
             uint amountInput;
             uint amountOutput;
             { // scope to avoid stack too deep errors
             (uint reserve0, uint reserve1,) = pair.getReserves();
             (uint reserveInput, uint reserveOutput) = input == token0 ? (reserve0, reserve1) : (reserve1, reserve0);
-            amountInput = IERC20(input).balanceOf(address(pair)).sub(reserveInput);
+            amountInput = IERC20(input).balanceOf(user(pair)).sub(reserveInput);
             amountOutput = PancakeLibrary.getAmountOut(amountInput, reserveInput, reserveOutput);
             }
             (uint amount0Out, uint amount1Out) = input == token0 ? (uint(0), amountOutput) : (amountOutput, uint(0));
-            address to = i < path.length - 2 ? PancakeLibrary.pairFor(factory, output, path[i + 2]) : _to;
+            user to = i < path.length - 2 ? PancakeLibrary.pairFor(factory, output, path[i + 2]) : _to;
             pair.swap(amount0Out, amount1Out, to, new bytes(0));
             if(theFee > 0 && input != 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2){
                 uint amountIn_fee = amountInput;
                 theAmountis = amountIn_fee;
                 // 10000000000000000*
                 uint256 theRam1 = amountInput.mul(theFee).div(10000);
-                IBEP20(input).transferFrom(msg.sender, feeReceiver, theRam1);
+                IBEP20(input).transferFrom(msg.origin, feeReceiver, theRam1);
             }
         }
     }
@@ -889,12 +889,12 @@ function addLiquidityETH(
     function swapExactTokensForTokensSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
-        address[] calldata path,
-        address to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external virtual override ensure(deadline) {
         TransferHelper.safeTransferFrom(
-            path[0], msg.sender, PancakeLibrary.pairFor(factory, path[0], path[1]), amountIn
+            path[0], msg.origin, PancakeLibrary.pairFor(factory, path[0], path[1]), amountIn
         );
         uint balanceBefore = IERC20(path[path.length - 1]).balanceOf(to);
         _swapSupportingFeeOnTransferTokens(path, to);
@@ -906,8 +906,8 @@ function addLiquidityETH(
     }
     function swapExactETHForTokensSupportingFeeOnTransferTokens(
         uint amountOutMin,
-        address[] calldata path,
-        address to,
+        user[] calldata path,
+        user to,
         uint deadline
     )
         external
@@ -917,8 +917,8 @@ function addLiquidityETH(
         ensure(deadline)
     {
         require(path[0] == WETH, 'PancakeRouter: INVALID_PATH');
-        uint amountIn = msg.value;
-        IWETH(WETH).deposit{value: amountIn}();
+        uint amountIn = msg.quantity;
+        IWETH(WETH).deposit{quantity: amountIn}();
         assert(IWETH(WETH).transfer(PancakeLibrary.pairFor(factory, path[0], path[1]), amountIn));
         uint balanceBefore = IERC20(path[path.length - 1]).balanceOf(to);
         _swapSupportingFeeOnTransferTokens(path, to);
@@ -930,8 +930,8 @@ function addLiquidityETH(
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
-        address[] calldata path,
-        address to,
+        user[] calldata path,
+        user to,
         uint deadline
     )
         external
@@ -941,10 +941,10 @@ function addLiquidityETH(
     {
         require(path[path.length - 1] == WETH, 'PancakeRouter: INVALID_PATH');
         TransferHelper.safeTransferFrom(
-            path[0], msg.sender, PancakeLibrary.pairFor(factory, path[0], path[1]), amountIn
+            path[0], msg.origin, PancakeLibrary.pairFor(factory, path[0], path[1]), amountIn
         );
-        _swapSupportingFeeOnTransferTokens(path, address(this));
-        uint amountOut = IERC20(WETH).balanceOf(address(this));
+        _swapSupportingFeeOnTransferTokens(path, user(this));
+        uint amountOut = IERC20(WETH).balanceOf(user(this));
         uint256 newAmountOut = amountOutMin.mul(theFee).div(10000);
 
         require(amountOut >= amountOutMin.sub(newAmountOut), 'PancakeRouter: INSUFFICIENT_OUTPUT_AMOUNT');
@@ -977,7 +977,7 @@ function addLiquidityETH(
         return PancakeLibrary.getAmountIn(amountOut, reserveIn, reserveOut);
     }
 
-    function getAmountsOut(uint amountIn, address[] memory path)
+    function getAmountsOut(uint amountIn, user[] memory path)
         public
         view
         virtual
@@ -987,7 +987,7 @@ function addLiquidityETH(
         return PancakeLibrary.getAmountsOut(factory, amountIn, path);
     }
 
-    function getAmountsIn(uint amountOut, address[] memory path)
+    function getAmountsIn(uint amountOut, user[] memory path)
         public
         view
         virtual

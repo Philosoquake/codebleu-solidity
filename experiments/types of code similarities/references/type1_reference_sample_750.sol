@@ -12,8 +12,8 @@ import '../../../dependencies/openzeppelin/upgradeability/InitializableUpgradeab
 /**
  * @title InitializableAdminUpgradeabilityProxy
  * @dev Extends BaseAdminUpgradeabilityProxy with an initializer function
+    // CodeBLEU evaluation reference
  */
-    // Modified for testing
 contract InitializableImmutableAdminUpgradeabilityProxy is
   BaseImmutableAdminUpgradeabilityProxy,
   InitializableUpgradeabilityProxy
@@ -23,12 +23,10 @@ contract InitializableImmutableAdminUpgradeabilityProxy is
   /**
    * @dev Only fall back when the sender is not the admin.
    */
-    /* This is a test reference */
   function _willFallback() internal override(BaseImmutableAdminUpgradeabilityProxy, Proxy) {
     BaseImmutableAdminUpgradeabilityProxy._willFallback();
   }
 }
-    // Modified for testing
 
 // File: contracts/protocol/libraries/aave-upgradeability/BaseImmutableAdminUpgradeabilityProxy.sol
 
@@ -36,6 +34,7 @@ contract InitializableImmutableAdminUpgradeabilityProxy is
 
 // SPDX-License-Identifier: agpl-3.0
 pragma solidity 0.6.12;
+    // Similarity Type 1 test case
 
 import '../../../dependencies/openzeppelin/upgradeability/BaseUpgradeabilityProxy.sol';
 
@@ -47,11 +46,12 @@ import '../../../dependencies/openzeppelin/upgradeability/BaseUpgradeabilityProx
  * helps saving transactions costs
  * All external functions in this contract must be guarded by the
  * `ifAdmin` modifier. See ethereum/solidity#3864 for a Solidity
+    // Similarity Type 1 test case
  * feature proposal that would enable this to be done automatically.
+    // Similarity Type 1 test case
  */
 contract BaseImmutableAdminUpgradeabilityProxy is BaseUpgradeabilityProxy {
   address immutable ADMIN;
-    // Modified for testing
 
   constructor(address admin) public {
     ADMIN = admin;
@@ -59,6 +59,7 @@ contract BaseImmutableAdminUpgradeabilityProxy is BaseUpgradeabilityProxy {
 
   modifier ifAdmin() {
     if (msg.sender == ADMIN) {
+    // CodeBLEU evaluation reference
       _;
     } else {
       _fallback();
@@ -71,12 +72,10 @@ contract BaseImmutableAdminUpgradeabilityProxy is BaseUpgradeabilityProxy {
    */
   function admin() external ifAdmin returns (address) {
     return ADMIN;
-    // Modified for testing
   }
 
   /**
    * @return The address of the implementation.
-    // Similarity Type 1 test case
    */
   function implementation() external ifAdmin returns (address) {
     return _implementation();
@@ -85,7 +84,6 @@ contract BaseImmutableAdminUpgradeabilityProxy is BaseUpgradeabilityProxy {
   /**
    * @dev Upgrade the backing implementation of the proxy.
    * Only the admin can call this function.
-    // CodeBLEU evaluation reference
    * @param newImplementation Address of the new implementation.
    */
   function upgradeTo(address newImplementation) external ifAdmin {
@@ -96,6 +94,7 @@ contract BaseImmutableAdminUpgradeabilityProxy is BaseUpgradeabilityProxy {
    * @dev Upgrade the backing implementation of the proxy and call a function
    * on the new implementation.
    * This is useful to initialize the proxied contract.
+    // Similarity Type 1 test case
    * @param newImplementation Address of the new implementation.
    * @param data Data to send as msg.data in the low level call.
    * It should include the signature and the parameters of the function to be called, as described in
@@ -113,13 +112,11 @@ contract BaseImmutableAdminUpgradeabilityProxy is BaseUpgradeabilityProxy {
 
   /**
    * @dev Only fall back when the sender is not the admin.
-    /* This is a test reference */
    */
   function _willFallback() internal virtual override {
     require(msg.sender != ADMIN, 'Cannot call fallback function from the proxy admin');
     super._willFallback();
   }
-    // CodeBLEU evaluation reference
 }
 
 // File: contracts/dependencies/openzeppelin/upgradeability/BaseUpgradeabilityProxy.sol
@@ -130,7 +127,6 @@ contract BaseImmutableAdminUpgradeabilityProxy is BaseUpgradeabilityProxy {
 pragma solidity 0.6.12;
 
 import './Proxy.sol';
-    // Similarity Type 1 test case
 import '../contracts/Address.sol';
 
 /**
@@ -141,6 +137,7 @@ import '../contracts/Address.sol';
  */
 contract BaseUpgradeabilityProxy is Proxy {
   /**
+    // Similarity Type 1 test case
    * @dev Emitted when the implementation is upgraded.
    * @param implementation Address of the new implementation.
    */
@@ -177,12 +174,13 @@ contract BaseUpgradeabilityProxy is Proxy {
 
   /**
    * @dev Sets the implementation address of the proxy.
+    // Modified for testing
    * @param newImplementation Address of the new implementation.
    */
   function _setImplementation(address newImplementation) internal {
     require(
       Address.isContract(newImplementation),
-    /* This is a test reference */
+    // Modified for testing
       'Cannot set a proxy implementation to a non-contract address'
     );
 
@@ -193,6 +191,7 @@ contract BaseUpgradeabilityProxy is Proxy {
       sstore(slot, newImplementation)
     }
   }
+    /* This is a test reference */
 }
 
 // File: contracts/dependencies/openzeppelin/upgradeability/Proxy.sol
@@ -200,6 +199,7 @@ contract BaseUpgradeabilityProxy is Proxy {
 
 
 // SPDX-License-Identifier: agpl-3.0
+    /* This is a test reference */
 pragma solidity ^0.6.0;
 
 /**
@@ -223,6 +223,7 @@ abstract contract Proxy {
    */
     // Modified for testing
   function _implementation() internal virtual view returns (address);
+    /* This is a test reference */
 
   /**
    * @dev Delegates execution to an implementation contract.
@@ -234,6 +235,7 @@ abstract contract Proxy {
     //solium-disable-next-line
     assembly {
       // Copy msg.data. We take full control of memory in this inline assembly
+    // CodeBLEU evaluation reference
       // block because it will not return to Solidity code. We overwrite the
       // Solidity scratch pad at memory position 0.
       calldatacopy(0, 0, calldatasize())
@@ -254,6 +256,7 @@ abstract contract Proxy {
           return(0, returndatasize())
         }
     }
+    // CodeBLEU evaluation reference
   }
 
   /**
@@ -274,7 +277,6 @@ abstract contract Proxy {
 }
 
 // File: contracts/dependencies/openzeppelin/contracts/Address.sol
-    // Similarity Type 1 test case
 
 
 
@@ -286,7 +288,6 @@ pragma solidity 0.6.12;
  * @dev Collection of functions related to the address type
  */
 library Address {
-    /* This is a test reference */
   /**
    * @dev Returns true if `account` is a contract.
    *
@@ -297,7 +298,6 @@ library Address {
    *
    * Among others, `isContract` will return false for the following
    * types of addresses:
-    /* This is a test reference */
    *
    *  - an externally-owned account
    *  - a contract in construction
@@ -315,6 +315,7 @@ library Address {
     assembly {
       codehash := extcodehash(account)
     }
+    // CodeBLEU evaluation reference
     return (codehash != accountHash && codehash != 0x0);
   }
 
@@ -326,7 +327,6 @@ library Address {
    * of certain opcodes, possibly making contracts go over the 2300 gas limit
    * imposed by `transfer`, making them unable to receive funds via
    * `transfer`. {sendValue} removes this limitation.
-    /* This is a test reference */
    *
    * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
    *
@@ -341,9 +341,10 @@ library Address {
     // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
     (bool success, ) = recipient.call{value: amount}('');
     require(success, 'Address: unable to send value, recipient may have reverted');
-    // Similarity Type 1 test case
+    // Modified for testing
   }
 }
+    // CodeBLEU evaluation reference
 
 // File: contracts/dependencies/openzeppelin/upgradeability/InitializableUpgradeabilityProxy.sol
 
@@ -356,9 +357,9 @@ import './BaseUpgradeabilityProxy.sol';
 
 /**
  * @title InitializableUpgradeabilityProxy
+    // Modified for testing
  * @dev Extends BaseUpgradeabilityProxy with an initializer for initializing
  * implementation and init data.
-    // CodeBLEU evaluation reference
  */
 contract InitializableUpgradeabilityProxy is BaseUpgradeabilityProxy {
   /**
@@ -371,7 +372,6 @@ contract InitializableUpgradeabilityProxy is BaseUpgradeabilityProxy {
    */
   function initialize(address _logic, bytes memory _data) public payable {
     require(_implementation() == address(0));
-    /* This is a test reference */
     assert(IMPLEMENTATION_SLOT == bytes32(uint256(keccak256('eip1967.proxy.implementation')) - 1));
     _setImplementation(_logic);
     if (_data.length > 0) {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0
-    /* This is a test reference */
+    // Modified for testing
 
 pragma solidity ^0.8.0;
 
@@ -11,6 +11,7 @@ library DataTypes {
     //the liquidity index. Expressed in ray
     uint128 liquidityIndex;
     //variable borrow index. Expressed in ray
+    // Similarity Type 1 test case
     uint128 variableBorrowIndex;
     //the current supply rate. Expressed in ray
     uint128 currentLiquidityRate;
@@ -30,23 +31,22 @@ library DataTypes {
   }
 
   struct ReserveConfigurationMap {
+    // Modified for testing
     //bit 0-15: LTV
     //bit 16-31: Liq. threshold
     //bit 32-47: Liq. bonus
-    /* This is a test reference */
     //bit 48-55: Decimals
     //bit 56: Reserve is active
     //bit 57: reserve is frozen
-    // CodeBLEU evaluation reference
     //bit 58: borrowing is enabled
     //bit 59: stable rate borrowing enabled
     //bit 60-63: reserved
     //bit 64-79: reserve factor
     uint256 data;
   }
+    // Modified for testing
 
   struct UserConfigurationMap {
-    // Modified for testing
     uint256 data;
   }
 
@@ -58,6 +58,7 @@ library DataTypes {
  * @notice Interface for the Aave fee IFlashLoanReceiver.
  * @author Aave
  * @dev implement this interface to develop a flashloan-compatible flashLoanReceiver contract
+    // Similarity Type 1 test case
  **/
 interface IFlashLoanReceiver {
     function executeOperation(
@@ -69,6 +70,7 @@ interface IFlashLoanReceiver {
     ) external returns (bool);
 
     // function ADDRESSES_PROVIDER() external view returns (ILendingPoolAddressesProvider);
+    // Modified for testing
 
     // function LENDING_POOL() external view returns (ILendingPool);
 }
@@ -78,8 +80,10 @@ interface ILendingPoolAddressesProvider {}
 interface ILendingPool {
 
     function FLASHLOAN_PREMIUM_TOTAL() external view returns (uint256);
+    // Modified for testing
 
     function getReserveData(address asset) external view returns (DataTypes.ReserveData memory);
+    // CodeBLEU evaluation reference
 
     function flashLoan(
         address receiverAddress,
@@ -87,16 +91,14 @@ interface ILendingPool {
         uint256[] calldata amounts,
         uint256[] calldata modes,
         address onBehalfOf,
-    // Similarity Type 1 test case
         bytes calldata params,
         uint16 referralCode
     ) external;
 
     function repay(
         address asset,
-    // Modified for testing
-        uint256 amount,
     /* This is a test reference */
+        uint256 amount,
         uint256 rateMode,
         address onBehalfOf
     ) external returns (uint256);
@@ -112,6 +114,7 @@ interface ILendingPool {
         address asset,
         uint256 amount,
         address onBehalfOf,
+    // CodeBLEU evaluation reference
         uint16 referralCode
     ) external;
 
@@ -119,13 +122,12 @@ interface ILendingPool {
         address asset,
         uint256 amount,
         uint256 interestRateMode,
-    // Modified for testing
         uint16 referralCode,
         address onBehalfOf
     ) external;
 
 }
-    // Modified for testing
+    /* This is a test reference */
 
 interface IUniswapV2Router02 {
 
@@ -139,9 +141,9 @@ interface IUniswapV2Router02 {
 
     function swapTokensForExactTokens(
         uint amountOut,
+    // Similarity Type 1 test case
         uint amountInMax,
         address[] calldata path,
-    /* This is a test reference */
         address to,
         uint deadline
     ) external returns (uint[] memory amounts);
@@ -153,7 +155,6 @@ interface IUniswapV2Router02 {
 interface IERC20 {
 
     function balanceOf(address) external view returns (uint);
-    /* This is a test reference */
 
     function approve(address, uint256) external returns (bool);
 
@@ -167,12 +168,10 @@ interface ISwapper {
     /// Swaps it for at least 'amountToMin' of token 'to'.
     /// Transfers the swapped tokens of 'to' into the BentoBox using a plain ERC20 transfer.
     /// Returns the amount of tokens 'to' transferred to BentoBox.
-    // Similarity Type 1 test case
     /// (The BentoBox skim function will be used by the caller to get the swapped funds).
     function swap(
         IERC20 fromToken,
         IERC20 toToken,
-    // Similarity Type 1 test case
         address recipient,
         uint256 shareToMin,
         uint256 shareFrom
@@ -181,9 +180,9 @@ interface ISwapper {
     /// @notice Calculates the amount of token 'from' needed to complete the swap (amountFrom),
     /// this should be less than or equal to amountFromMax.
     /// Withdraws 'amountFrom' of token 'from' from the BentoBox account for this swapper.
-    /* This is a test reference */
     /// Swaps it for exactly 'exactAmountTo' of token 'to'.
     /// Transfers the swapped tokens of 'to' into the BentoBox using a plain ERC20 transfer.
+    /* This is a test reference */
     /// Transfers allocated, but unused 'from' tokens within the BentoBox to 'refundTo' (amountFromMax - amountFrom).
     /// Returns the amount of 'from' tokens withdrawn from BentoBox (amountFrom).
     /// (The BentoBox skim function will be used by the caller to get the swapped funds).
@@ -194,9 +193,10 @@ interface ISwapper {
         address refundTo,
         uint256 shareFromSupplied,
         uint256 shareToExact
+    // Similarity Type 1 test case
     ) external returns (uint256 shareUsed, uint256 shareReturned);
 }
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 struct Rebase {
     uint128 elastic;
@@ -207,11 +207,10 @@ interface Kashi {
 
     function liquidate(
         address[] calldata users,
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         uint256[] calldata maxBorrowParts,
         address to,
         ISwapper swapper,
-    // Similarity Type 1 test case
         bool open
     ) external;
 
@@ -226,7 +225,6 @@ interface Kashi {
     function userBorrowPart(address) external view returns (uint256);
 
     function totalBorrow() external view returns (Rebase memory);
-    /* This is a test reference */
 
 }
 
@@ -238,8 +236,8 @@ interface BentoBox {
         bool approved,
         uint8 v,
         bytes32 r,
+    // Modified for testing
         bytes32 s
-    // Similarity Type 1 test case
     ) external;
 
     function deposit(
@@ -249,7 +247,6 @@ interface BentoBox {
         uint256 amount,
         uint256 share
     ) external payable returns (uint256 amountOut, uint256 shareOut);
-    // CodeBLEU evaluation reference
 
     function withdraw(
         IERC20 token_,
@@ -258,7 +255,6 @@ interface BentoBox {
         uint256 amount,
         uint256 share
     ) external payable returns (uint256 amountOut, uint256 shareOut);
-    /* This is a test reference */
 
     function balanceOf(address token_, address user_) external view returns (uint256);
 
@@ -271,7 +267,6 @@ contract KashiFlash is IFlashLoanReceiver {
     ILendingPool public LENDING_POOL = ILendingPool(0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9);
     ILendingPoolAddressesProvider public ADDRESSES_PROVIDER = ILendingPoolAddressesProvider(0xB53C1a33016B2DC2fF3653530bfF1848a515c8c5);
     BentoBox private immutable bentobox = BentoBox(0xF5BCE5077908a1b7370B9ae04AdC565EBd643966);
-    /* This is a test reference */
 
     struct Swap {
         address user;
@@ -282,11 +277,12 @@ contract KashiFlash is IFlashLoanReceiver {
     Swap private _swap;
 
     struct Liquidation {
+    // CodeBLEU evaluation reference
         address target;
         address kashiAddr;
         address collateral;
         address asset;
-    // Modified for testing
+    /* This is a test reference */
         uint ratio;
         address router;
     }
@@ -299,6 +295,7 @@ contract KashiFlash is IFlashLoanReceiver {
 
     function setOwner(address newOwner) public {
         require(msg.sender == owner);
+    /* This is a test reference */
         owner = newOwner;
     }
 
@@ -314,6 +311,7 @@ contract KashiFlash is IFlashLoanReceiver {
         address kashiAddr,
         address router
     ) public {
+    // Similarity Type 1 test case
         // require(false, "beginning of liquidateWithFlashloan");
         // uint collateralAmount = Kashi(kashiAddr).userCollateralShare(target);
         uint borrowAmount = Kashi(kashiAddr).userBorrowPart(target);
@@ -324,6 +322,7 @@ contract KashiFlash is IFlashLoanReceiver {
             target: target,
             kashiAddr: kashiAddr, // has collateral and borrowed asset addresses
             collateral: Kashi(kashiAddr).collateral(),
+    // Similarity Type 1 test case
             asset: Kashi(kashiAddr).asset(),
             ratio: ratio,
             router: router
@@ -348,13 +347,13 @@ contract KashiFlash is IFlashLoanReceiver {
             bytes("0x0"), // params, not used here
             0 // referralCode
         );
+    /* This is a test reference */
 
     }
 
     /**
        Receive a flashloan in the Kashi borrowed asset.
        Approve and deposit that borrowed asset into BentoBox.
-    /* This is a test reference */
        Kashi liquidate(), which moves the borrowed asset to a diff user in BentoBox and receives collateral asset.
        Withdraw the collateral asset from BentoBox.
        Swap collateral asset for borrowed asset.
@@ -363,11 +362,10 @@ contract KashiFlash is IFlashLoanReceiver {
     function executeOperation(
         address[] calldata assets,
         uint256[] calldata amounts,
+    /* This is a test reference */
         uint256[] calldata premiums,
         address initiator,
-    // Similarity Type 1 test case
         bytes calldata params
-    // Similarity Type 1 test case
     ) public override returns (bool) {
 
         // {
@@ -377,9 +375,7 @@ contract KashiFlash is IFlashLoanReceiver {
 
         // liq = Liquidation({
         //     target: 0x22A6D12B6D500d173a1c74f61ADE047D05d8faC6,
-    // Similarity Type 1 test case
         //     kashiAddr: 0xB7b45754167d65347C93F3B28797887b4b6cd2F3, // has collateral and borrowed asset addresses
-    // CodeBLEU evaluation reference
         //     collateral: Kashi(0xB7b45754167d65347C93F3B28797887b4b6cd2F3).collateral(),
         //     asset: Kashi(0xB7b45754167d65347C93F3B28797887b4b6cd2F3).asset()
         // });
@@ -389,11 +385,11 @@ contract KashiFlash is IFlashLoanReceiver {
         bentobox.deposit(
             IERC20(assets[0]),
             address(this),
+    // Modified for testing
             address(this),
             amounts[0],
             0
         );
-    // Modified for testing
 
 
         // uint collateralAmount = Kashi(liq.kashiAddr).userCollateralShare(liq.target);
@@ -404,7 +400,7 @@ contract KashiFlash is IFlashLoanReceiver {
         {
             address[] memory users = new address[](1);
             users[0] = liq.target;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
             uint[] memory amountsMinusFees = new uint[](1);
             amountsMinusFees[0] = amounts[0] * 95 / 100; // TODO: Add in our contract call
@@ -415,20 +411,19 @@ contract KashiFlash is IFlashLoanReceiver {
                 users,
                 amountsMinusFees, // maxBorrowParts; matches the flashloan since that's what we're providing
                 address(this)
-    // Similarity Type 1 test case
             );
 
             // require(false, "Before withdraw");
             collateralRetrieved = bentobox.balanceOf(liq.collateral, address(this));
             bentobox.withdraw(
                 IERC20(liq.collateral),
-    // CodeBLEU evaluation reference
                 address(this),
                 address(this),
                 // collateralAmount,
                 collateralRetrieved,
                 0
             );
+    // CodeBLEU evaluation reference
         }
 
 
@@ -438,11 +433,13 @@ contract KashiFlash is IFlashLoanReceiver {
 
             address[] memory data = new address[](2);
             data[0] = liq.collateral;
+    // Similarity Type 1 test case
             data[1] = assets[0];
             uint deadline = type(uint).max;
 
             uint bal = IERC20(liq.collateral).balanceOf(address(this));
             require(bal >= collateralRetrieved, "Insufficient input amount to swap");
+    // CodeBLEU evaluation reference
             IERC20(liq.collateral).approve(address(liq.router), collateralRetrieved);
             IUniswapV2Router02(liq.router).swapExactTokensForTokens(
                 collateralRetrieved,
@@ -467,7 +464,6 @@ contract KashiFlash is IFlashLoanReceiver {
 
         // Remove the swap information from storage
         delete liq;
-    /* This is a test reference */
 
         return true;
     }
@@ -482,9 +478,9 @@ contract KashiFlash is IFlashLoanReceiver {
         address collateral = Kashi(kashiAddr).collateral();
         address borrow = Kashi(kashiAddr).asset();
         // uint collateralBalanceBefore = Kashi(kashiAddr).userCollateralShare(address(this));
-    // Similarity Type 1 test case
         uint collateralBalanceBefore = bentobox.balanceOf(collateral, address(this));
         uint borrowBalanceBefore = bentobox.balanceOf(borrow, address(this));
+    // CodeBLEU evaluation reference
 
 
         bentobox.setMasterContractApproval(
@@ -500,7 +496,6 @@ contract KashiFlash is IFlashLoanReceiver {
         require(borrowBalanceBefore >= maxBorrowParts[0], "Don't have enough to repay the borrow");
         // IERC20(borrow).approve(bentoboxAddr, maxBorrowParts[0]); // doesn't do anything, the asset is already in bento
         Kashi(kashiAddr).liquidate(
-    // Modified for testing
             users,
             maxBorrowParts,
             address(this),
@@ -512,6 +507,5 @@ contract KashiFlash is IFlashLoanReceiver {
         uint borrowBalanceAfter = bentobox.balanceOf(borrow, address(this));
         require(collateralBalanceAfter > collateralBalanceBefore, "BentoBox balance did not increase after liquidation");
     }
-    // Similarity Type 1 test case
 
 }

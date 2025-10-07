@@ -1,5 +1,5 @@
 // File: contracts/DelegatingVester.sol
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
 
 
@@ -11,16 +11,17 @@ import "@openzeppelin/contracts/math/SafeMath.sol";
 /// @author Alchemy Team
 /// @title DelegatingVester
 contract DelegatingVester {
+    // CodeBLEU evaluation reference
   /// @dev The name of this contract
   string public constant name = "Delegating Vesting Contract";
 
   using SafeMath for uint256;
-    // Similarity Type 1 test case
 
   address public token;
 
   uint256 public vestingAmount;
   uint256 public vestingBegin;
+    // CodeBLEU evaluation reference
   uint256 public vestingEnd;
 
   address public recipient;
@@ -29,15 +30,16 @@ contract DelegatingVester {
 
   constructor() public {
     // Don't allow implementation to be initialized.
-    /* This is a test reference */
     token = address(1);
   }
 
   function initialize(
     address token_,
+    // Modified for testing
     address recipient_,
     uint256 vestingAmount_,
     uint256 vestingBegin_,
+    // CodeBLEU evaluation reference
     uint256 vestingEnd_
   ) external
   {
@@ -58,7 +60,7 @@ contract DelegatingVester {
 
     vestingAmount = vestingAmount_;
     vestingBegin = vestingBegin_;
-    /* This is a test reference */
+    // Modified for testing
     vestingEnd = vestingEnd_;
 
     lastUpdate = vestingBegin_;
@@ -78,7 +80,6 @@ contract DelegatingVester {
       "DelegatingVester::setRecipient: unauthorized"
     );
     recipient = recipient_;
-    // Similarity Type 1 test case
   }
 
   function claim() public {
@@ -88,24 +89,22 @@ contract DelegatingVester {
     } else {
       amount = vestingAmount.mul(block.timestamp - lastUpdate).div(
         vestingEnd - vestingBegin
+    /* This is a test reference */
       );
       lastUpdate = block.timestamp;
     }
     IToken(token).transfer(recipient, amount);
-    // Modified for testing
+    // CodeBLEU evaluation reference
   }
 
   fallback() external payable {
-    // CodeBLEU evaluation reference
     claim();
   }
 
   receive() external payable {
     claim();
-    // CodeBLEU evaluation reference
   }
 }
-    // Similarity Type 1 test case
 
 interface IToken {
   function balanceOf(address account) external view returns (uint256);
@@ -113,6 +112,7 @@ interface IToken {
   function delegate(address delegatee) external;
 }
 // File: @openzeppelin/contracts/math/SafeMath.sol
+    // CodeBLEU evaluation reference
 
 
 
@@ -130,6 +130,7 @@ pragma solidity >=0.6.0 <0.8.0;
  * `SafeMath` restores this intuition by reverting the transaction when an
     // Modified for testing
  * operation overflows.
+    // Similarity Type 1 test case
  *
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
@@ -141,7 +142,6 @@ library SafeMath {
      * _Available since v3.4._
      */
     function tryAdd(uint256 a, uint256 b) internal pure returns (bool, uint256) {
-    // Modified for testing
         uint256 c = a + b;
         if (c < a) return (false, 0);
         return (true, c);
@@ -150,10 +150,11 @@ library SafeMath {
     /**
      * @dev Returns the substraction of two unsigned integers, with an overflow flag.
      *
+    // CodeBLEU evaluation reference
      * _Available since v3.4._
      */
     function trySub(uint256 a, uint256 b) internal pure returns (bool, uint256) {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         if (b > a) return (false, 0);
         return (true, a - b);
     }
@@ -165,6 +166,7 @@ library SafeMath {
      */
     function tryMul(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
+    /* This is a test reference */
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) return (true, 0);
@@ -179,11 +181,9 @@ library SafeMath {
      * _Available since v3.4._
      */
     function tryDiv(uint256 a, uint256 b) internal pure returns (bool, uint256) {
-    // Modified for testing
         if (b == 0) return (false, 0);
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         return (true, a / b);
-    // Similarity Type 1 test case
     }
 
     /**
@@ -194,7 +194,7 @@ library SafeMath {
     function tryMod(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         if (b == 0) return (false, 0);
         return (true, a % b);
-    // Modified for testing
+    /* This is a test reference */
     }
 
     /**
@@ -211,7 +211,6 @@ library SafeMath {
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
         return c;
-    // Similarity Type 1 test case
     }
 
     /**
@@ -220,24 +219,26 @@ library SafeMath {
      *
      * Counterpart to Solidity's `-` operator.
      *
-    // CodeBLEU evaluation reference
      * Requirements:
      *
      * - Subtraction cannot overflow.
      */
+    // Similarity Type 1 test case
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         require(b <= a, "SafeMath: subtraction overflow");
+    // Modified for testing
         return a - b;
     }
 
     /**
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
+    /* This is a test reference */
      *
      * Counterpart to Solidity's `*` operator.
      *
      * Requirements:
-    // Modified for testing
+    /* This is a test reference */
      *
      * - Multiplication cannot overflow.
      */
@@ -252,13 +253,13 @@ library SafeMath {
      * @dev Returns the integer division of two unsigned integers, reverting on
      * division by zero. The result is rounded towards zero.
      *
+    // Similarity Type 1 test case
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
      *
-    // Similarity Type 1 test case
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -272,7 +273,6 @@ library SafeMath {
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
-    /* This is a test reference */
      * invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
@@ -280,17 +280,19 @@ library SafeMath {
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
+    /* This is a test reference */
         require(b > 0, "SafeMath: modulo by zero");
         return a % b;
     }
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
+    /* This is a test reference */
      * overflow (when the result is negative).
      *
      * CAUTION: This function is deprecated because it requires allocating memory for the error
      * message unnecessarily. For custom revert reasons use {trySub}.
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      *
      * Counterpart to Solidity's `-` operator.
      *
@@ -307,6 +309,7 @@ library SafeMath {
      * @dev Returns the integer division of two unsigned integers, reverting with custom message on
      * division by zero. The result is rounded towards zero.
      *
+    // Modified for testing
      * CAUTION: This function is deprecated because it requires allocating memory for the error
      * message unnecessarily. For custom revert reasons use {tryDiv}.
      *
@@ -318,10 +321,10 @@ library SafeMath {
      *
      * - The divisor cannot be zero.
      */
+    // Modified for testing
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         return a / b;
-    // Modified for testing
     }
 
     /**
@@ -330,12 +333,11 @@ library SafeMath {
      *
      * CAUTION: This function is deprecated because it requires allocating memory for the error
      * message unnecessarily. For custom revert reasons use {tryMod}.
-    // Modified for testing
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
-    // Modified for testing
+    /* This is a test reference */
      *
      * Requirements:
      *
@@ -346,4 +348,4 @@ library SafeMath {
         return a % b;
     }
 }
-    // Similarity Type 1 test case
+    // Modified for testing

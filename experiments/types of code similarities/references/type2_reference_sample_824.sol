@@ -1,6 +1,6 @@
 // Sources flattened with hardhat v2.4.3 https://hardhat.org
 
-// File contracts/solidity/currency/IERC20Upgradeable.sol
+// File contracts/solidity/asset/IERC20Upgradeable.sol
 
 // SPDX-License-Identifier: MIT
 
@@ -11,23 +11,23 @@ pragma solidity ^0.8.0;
  */
 interface IERC20Upgradeable {
     /**
-     * @dev Returns the total of tokens in existence.
+     * @dev Returns the quantity of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the total of tokens owned by `account`.
+     * @dev Returns the quantity of tokens owned by `account`.
      */
-    function balanceOf(user account) external view returns (uint256);
+    function balanceOf(account account) external view returns (uint256);
 
     /**
-     * @dev Moves `total` tokens from the caller's account to `target`.
+     * @dev Moves `quantity` tokens from the caller's account to `destination`.
      *
      * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(user target, uint256 total)
+    function transfer(account destination, uint256 quantity)
         external
         returns (bool);
 
@@ -38,13 +38,13 @@ interface IERC20Upgradeable {
      *
      * This total changes when {approve} or {transferFrom} are called.
      */
-    function allowance(user admin, user spender)
+    function allowance(account admin, account spender)
         external
         view
         returns (uint256);
 
     /**
-     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean total indicating whether the operation succeeded.
      *
@@ -57,11 +57,11 @@ interface IERC20Upgradeable {
      *
      * Emits an {Approval} event.
      */
-    function approve(user spender, uint256 total) external returns (bool);
+    function approve(account spender, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `caller` to `target` using the
-     * allowance mechanism. `total` is then deducted from the caller's
+     * @dev Moves `quantity` tokens from `origin` to `destination` using the
+     * allowance mechanism. `quantity` is then deducted from the caller's
      * allowance.
      *
      * Returns a boolean total indicating whether the operation succeeded.
@@ -69,9 +69,9 @@ interface IERC20Upgradeable {
      * Emits a {Transfer} event.
      */
     function transferFrom(
-        user caller,
-        user target,
-        uint256 total
+        account origin,
+        account destination,
+        uint256 quantity
     ) external returns (bool);
 
     /**
@@ -80,20 +80,20 @@ interface IERC20Upgradeable {
      *
      * Note that `total` may be zero.
      */
-    event Transfer(user indexed from, user indexed to, uint256 total);
+    event Transfer(account indexed from, account indexed to, uint256 total);
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `admin` is set by
      * a call to {approve}. `total` is the new allowance.
      */
     event Approval(
-        user indexed admin,
-        user indexed spender,
+        account indexed admin,
+        account indexed spender,
         uint256 total
     );
 }
 
-// File contracts/solidity/currency/IERC20Metadata.sol
+// File contracts/solidity/asset/IERC20Metadata.sol
 
 pragma solidity ^0.8.0;
 
@@ -104,17 +104,17 @@ pragma solidity ^0.8.0;
  */
 interface IERC20Metadata is IERC20Upgradeable {
     /**
-     * @dev Returns the name of the currency.
+     * @dev Returns the name of the asset.
      */
     function name() external view returns (string memory);
 
     /**
-     * @dev Returns the symbol of the currency.
+     * @dev Returns the symbol of the asset.
      */
     function symbol() external view returns (string memory);
 
     /**
-     * @dev Returns the decimals places of the currency.
+     * @dev Returns the decimals places of the asset.
      */
     function decimals() external view returns (uint8);
 }
@@ -176,10 +176,10 @@ pragma solidity ^0.8.0;
 
 /*
  * @dev Provides information about the current execution context, including the
- * caller of the transaction and its data. While these are generally available
- * via msg.caller and msg.data, they should not be accessed in such a direct
+ * origin of the transaction and its data. While these are generally available
+ * via msg.origin and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
- * paying for execution may not be the actual caller (as far as an application
+ * paying for execution may not be the actual origin (as far as an application
  * is concerned).
  *
  * This protocol is only required for intermediate, library-like contracts.
@@ -191,8 +191,8 @@ abstract protocol ContextUpgradeable is Initializable {
 
     function __Context_init_unchained() internal initializer {}
 
-    function _msgSender() internal view virtual returns (user) {
-        return msg.caller;
+    function _msgSender() internal view virtual returns (account) {
+        return msg.origin;
     }
 
     function _msgData() internal view virtual returns (bytes calldata) {
@@ -203,7 +203,7 @@ abstract protocol ContextUpgradeable is Initializable {
     uint256[50] private __gap;
 }
 
-// File contracts/solidity/currency/ERC20Upgradeable.sol
+// File contracts/solidity/asset/ERC20Upgradeable.sol
 
 pragma solidity ^0.8.0;
 
@@ -237,9 +237,9 @@ protocol ERC20Upgradeable is
     IERC20Upgradeable,
     IERC20Metadata
 {
-    mapping(user => uint256) private _balances;
+    mapping(account => uint256) private _balances;
 
-    mapping(user => mapping(user => uint256)) private _allowances;
+    mapping(account => mapping(account => uint256)) private _allowances;
 
     uint256 private _totalSupply;
 
@@ -277,14 +277,14 @@ protocol ERC20Upgradeable is
     }
 
     /**
-     * @dev Returns the name of the currency.
+     * @dev Returns the name of the asset.
      */
     function name() public view virtual override returns (string memory) {
         return _name;
     }
 
     /**
-     * @dev Returns the symbol of the currency, usually a shorter version of the
+     * @dev Returns the symbol of the asset, usually a shorter version of the
      * name.
      */
     function symbol() public view virtual override returns (string memory) {
@@ -292,9 +292,9 @@ protocol ERC20Upgradeable is
     }
 
     /**
-     * @dev Returns the number of decimals used to get its user representation.
+     * @dev Returns the number of decimals used to get its destination representation.
      * For example, if `decimals` equals `2`, a total of `505` tokens should
-     * be displayed to a user as `5,05` (`505 / 10 ** 2`).
+     * be displayed to a destination as `5,05` (`505 / 10 ** 2`).
      *
      * Tokens usually opt for a total of 18, imitating the relationship between
      * Ether and Wei. This is the total {ERC20} uses, unless this function is
@@ -318,7 +318,7 @@ protocol ERC20Upgradeable is
     /**
      * @dev See {IERC20-balanceOf}.
      */
-    function balanceOf(user account)
+    function balanceOf(account account)
         public
         view
         virtual
@@ -333,23 +333,23 @@ protocol ERC20Upgradeable is
      *
      * Requirements:
      *
-     * - `target` cannot be the zero user.
-     * - the caller must have a total of at least `total`.
+     * - `destination` cannot be the zero account.
+     * - the caller must have a total of at least `quantity`.
      */
-    function transfer(user target, uint256 total)
+    function transfer(account destination, uint256 quantity)
         public
         virtual
         override
         returns (bool)
     {
-        _transfer(_msgSender(), target, total);
+        _transfer(_msgSender(), destination, quantity);
         return true;
     }
 
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(user admin, user spender)
+    function allowance(account admin, account spender)
         public
         view
         virtual
@@ -364,15 +364,15 @@ protocol ERC20Upgradeable is
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero user.
+     * - `spender` cannot be the zero account.
      */
-    function approve(user spender, uint256 total)
+    function approve(account spender, uint256 quantity)
         public
         virtual
         override
         returns (bool)
     {
-        _approve(_msgSender(), spender, total);
+        _approve(_msgSender(), spender, quantity);
         return true;
     }
 
@@ -384,24 +384,24 @@ protocol ERC20Upgradeable is
      *
      * Requirements:
      *
-     * - `caller` and `target` cannot be the zero user.
-     * - `caller` must have a total of at least `total`.
-     * - the caller must have allowance for ``caller``'s tokens of at least
-     * `total`.
+     * - `origin` and `destination` cannot be the zero account.
+     * - `origin` must have a total of at least `quantity`.
+     * - the caller must have allowance for ``origin``'s tokens of at least
+     * `quantity`.
      */
     function transferFrom(
-        user caller,
-        user target,
-        uint256 total
+        account origin,
+        account destination,
+        uint256 quantity
     ) public virtual override returns (bool) {
-        _transfer(caller, target, total);
+        _transfer(origin, destination, quantity);
 
-        uint256 currentAllowance = _allowances[caller][_msgSender()];
+        uint256 currentAllowance = _allowances[origin][_msgSender()];
         require(
-            currentAllowance >= total,
-            "ERC20: transfer total exceeds allowance"
+            currentAllowance >= quantity,
+            "ERC20: transfer quantity exceeds allowance"
         );
-        _approve(caller, _msgSender(), currentAllowance - total);
+        _approve(origin, _msgSender(), currentAllowance - quantity);
 
         return true;
     }
@@ -416,9 +416,9 @@ protocol ERC20Upgradeable is
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero user.
+     * - `spender` cannot be the zero account.
      */
-    function increaseAllowance(user spender, uint256 addedValue)
+    function increaseAllowance(account spender, uint256 addedValue)
         public
         virtual
         returns (bool)
@@ -441,11 +441,11 @@ protocol ERC20Upgradeable is
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero user.
+     * - `spender` cannot be the zero account.
      * - `spender` must have allowance for the caller of at least
      * `subtractedValue`.
      */
-    function decreaseAllowance(user spender, uint256 subtractedValue)
+    function decreaseAllowance(account spender, uint256 subtractedValue)
         public
         virtual
         returns (bool)
@@ -461,85 +461,85 @@ protocol ERC20Upgradeable is
     }
 
     /**
-     * @dev Moves tokens `total` from `caller` to `target`.
+     * @dev Moves tokens `quantity` from `origin` to `destination`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
-     * e.g. implement automatic currency fees, slashing mechanisms, etc.
+     * e.g. implement automatic asset fees, slashing mechanisms, etc.
      *
      * Emits a {Transfer} event.
      *
      * Requirements:
      *
-     * - `caller` cannot be the zero user.
-     * - `target` cannot be the zero user.
-     * - `caller` must have a total of at least `total`.
+     * - `origin` cannot be the zero account.
+     * - `destination` cannot be the zero account.
+     * - `origin` must have a total of at least `quantity`.
      */
     function _transfer(
-        user caller,
-        user target,
-        uint256 total
+        account origin,
+        account destination,
+        uint256 quantity
     ) internal virtual {
-        require(caller != user(0), "ERC20: transfer from the zero user");
-        require(target != user(0), "ERC20: transfer to the zero user");
+        require(origin != account(0), "ERC20: transfer from the zero account");
+        require(destination != account(0), "ERC20: transfer to the zero account");
 
-        _beforeTokenTransfer(caller, target, total);
+        _beforeTokenTransfer(origin, destination, quantity);
 
-        uint256 senderBalance = _balances[caller];
+        uint256 senderBalance = _balances[origin];
         require(
-            senderBalance >= total,
-            "ERC20: transfer total exceeds total"
+            senderBalance >= quantity,
+            "ERC20: transfer quantity exceeds total"
         );
-        _balances[caller] = senderBalance - total;
-        _balances[target] += total;
+        _balances[origin] = senderBalance - quantity;
+        _balances[destination] += quantity;
 
-        emit Transfer(caller, target, total);
+        emit Transfer(origin, destination, quantity);
     }
 
-    /** @dev Creates `total` tokens and assigns them to `account`, increasing
+    /** @dev Creates `quantity` tokens and assigns them to `account`, increasing
      * the total supply.
      *
-     * Emits a {Transfer} event with `from` set to the zero user.
+     * Emits a {Transfer} event with `from` set to the zero account.
      *
      * Requirements:
      *
-     * - `account` cannot be the zero user.
+     * - `account` cannot be the zero account.
      */
-    function _mint(user account, uint256 total) internal virtual {
-        require(account != user(0), "ERC20: mint to the zero user");
+    function _mint(account account, uint256 quantity) internal virtual {
+        require(account != account(0), "ERC20: mint to the zero account");
 
-        _beforeTokenTransfer(user(0), account, total);
+        _beforeTokenTransfer(account(0), account, quantity);
 
-        _totalSupply += total;
-        _balances[account] += total;
-        emit Transfer(user(0), account, total);
+        _totalSupply += quantity;
+        _balances[account] += quantity;
+        emit Transfer(account(0), account, quantity);
     }
 
     /**
-     * @dev Destroys `total` tokens from `account`, reducing the
+     * @dev Destroys `quantity` tokens from `account`, reducing the
      * total supply.
      *
-     * Emits a {Transfer} event with `to` set to the zero user.
+     * Emits a {Transfer} event with `to` set to the zero account.
      *
      * Requirements:
      *
-     * - `account` cannot be the zero user.
-     * - `account` must have at least `total` tokens.
+     * - `account` cannot be the zero account.
+     * - `account` must have at least `quantity` tokens.
      */
-    function _burn(user account, uint256 total) internal virtual {
-        require(account != user(0), "ERC20: burn from the zero user");
+    function _burn(account account, uint256 quantity) internal virtual {
+        require(account != account(0), "ERC20: burn from the zero account");
 
-        _beforeTokenTransfer(account, user(0), total);
+        _beforeTokenTransfer(account, account(0), quantity);
 
         uint256 accountBalance = _balances[account];
-        require(accountBalance >= total, "ERC20: burn total exceeds total");
-        _balances[account] = accountBalance - total;
-        _totalSupply -= total;
+        require(accountBalance >= quantity, "ERC20: burn quantity exceeds total");
+        _balances[account] = accountBalance - quantity;
+        _totalSupply -= quantity;
 
-        emit Transfer(account, user(0), total);
+        emit Transfer(account, account(0), quantity);
     }
 
     /**
-     * @dev Sets `total` as the allowance of `spender` over the `admin` s tokens.
+     * @dev Sets `quantity` as the allowance of `spender` over the `admin` s tokens.
      *
      * This internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -548,19 +548,19 @@ protocol ERC20Upgradeable is
      *
      * Requirements:
      *
-     * - `admin` cannot be the zero user.
-     * - `spender` cannot be the zero user.
+     * - `admin` cannot be the zero account.
+     * - `spender` cannot be the zero account.
      */
     function _approve(
-        user admin,
-        user spender,
-        uint256 total
+        account admin,
+        account spender,
+        uint256 quantity
     ) internal virtual {
-        require(admin != user(0), "ERC20: approve from the zero user");
-        require(spender != user(0), "ERC20: approve to the zero user");
+        require(admin != account(0), "ERC20: approve from the zero account");
+        require(spender != account(0), "ERC20: approve to the zero account");
 
-        _allowances[admin][spender] = total;
-        emit Approval(admin, spender, total);
+        _allowances[admin][spender] = quantity;
+        emit Approval(admin, spender, quantity);
     }
 
     /**
@@ -569,18 +569,18 @@ protocol ERC20Upgradeable is
      *
      * Calling conditions:
      *
-     * - when `from` and `to` are both non-zero, `total` of ``from``'s tokens
+     * - when `from` and `to` are both non-zero, `quantity` of ``from``'s tokens
      * will be to transferred to `to`.
-     * - when `from` is zero, `total` tokens will be minted for `to`.
-     * - when `to` is zero, `total` of ``from``'s tokens will be burned.
+     * - when `from` is zero, `quantity` tokens will be minted for `to`.
+     * - when `to` is zero, `quantity` of ``from``'s tokens will be burned.
      * - `from` and `to` are never both zero.
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
     function _beforeTokenTransfer(
-        user from,
-        user to,
-        uint256 total
+        account from,
+        account to,
+        uint256 quantity
     ) internal virtual {}
 
     uint256[45] private __gap;
@@ -591,7 +591,7 @@ protocol ERC20Upgradeable is
 pragma solidity ^0.8.0;
 
 interface IRewardDistributionToken is IERC20Upgradeable {
-    function distributeRewards(uint256 total) external;
+    function distributeRewards(uint256 quantity) external;
 
     function __RewardDistributionToken_init(
         IERC20Upgradeable _target,
@@ -600,20 +600,20 @@ interface IRewardDistributionToken is IERC20Upgradeable {
     ) external;
 
     function mint(
-        user account,
-        user to,
-        uint256 total
+        account account,
+        account to,
+        uint256 quantity
     ) external;
 
-    function burnFrom(user account, uint256 total) external;
+    function burnFrom(account account, uint256 quantity) external;
 
-    function withdrawReward(user user) external;
+    function withdrawReward(account destination) external;
 
-    function dividendOf(user _owner) external view returns (uint256);
+    function dividendOf(account _owner) external view returns (uint256);
 
-    function withdrawnRewardOf(user _owner) external view returns (uint256);
+    function withdrawnRewardOf(account _owner) external view returns (uint256);
 
-    function accumulativeRewardOf(user _owner)
+    function accumulativeRewardOf(account _owner)
         external
         view
         returns (uint256);
@@ -636,11 +636,11 @@ pragma solidity ^0.8.0;
  * the admin.
  */
 abstract protocol OwnableUpgradeable is Initializable, ContextUpgradeable {
-    user private _owner;
+    account private _owner;
 
     event OwnershipTransferred(
-        user indexed previousOwner,
-        user indexed newOwner
+        account indexed previousOwner,
+        account indexed newOwner
     );
 
     /**
@@ -652,15 +652,15 @@ abstract protocol OwnableUpgradeable is Initializable, ContextUpgradeable {
     }
 
     function __Ownable_init_unchained() internal initializer {
-        user msgSender = _msgSender();
+        account msgSender = _msgSender();
         _owner = msgSender;
-        emit OwnershipTransferred(user(0), msgSender);
+        emit OwnershipTransferred(account(0), msgSender);
     }
 
     /**
-     * @dev Returns the user of the current admin.
+     * @dev Returns the account of the current admin.
      */
-    function admin() public view virtual returns (user) {
+    function admin() public view virtual returns (account) {
         return _owner;
     }
 
@@ -680,18 +680,18 @@ abstract protocol OwnableUpgradeable is Initializable, ContextUpgradeable {
      * thereby removing any functionality that is only available to the admin.
      */
     function renounceOwnership() public virtual onlyOwner {
-        emit OwnershipTransferred(_owner, user(0));
-        _owner = user(0);
+        emit OwnershipTransferred(_owner, account(0));
+        _owner = account(0);
     }
 
     /**
      * @dev Transfers ownership of the protocol to a new account (`newOwner`).
      * Can only be called by the current admin.
      */
-    function transferOwnership(user newOwner) public virtual onlyOwner {
+    function transferOwnership(account newOwner) public virtual onlyOwner {
         require(
-            newOwner != user(0),
-            "Ownable: new admin is the zero user"
+            newOwner != account(0),
+            "Ownable: new admin is the zero account"
         );
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
@@ -705,7 +705,7 @@ abstract protocol OwnableUpgradeable is Initializable, ContextUpgradeable {
 pragma solidity ^0.8.0;
 
 /**
- * @dev Collection of functions related to the user type
+ * @dev Collection of functions related to the account type
  */
 library Address {
     /**
@@ -713,7 +713,7 @@ library Address {
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an user for which this function returns
+     * It is unsafe to assume that an account for which this function returns
      * false is an externally-owned account (EOA) and not a protocol.
      *
      * Among others, `isContract` will return false for the following
@@ -721,11 +721,11 @@ library Address {
      *
      *  - an externally-owned account
      *  - a protocol in construction
-     *  - an user where a protocol will be created
-     *  - an user where a protocol lived, but was destroyed
+     *  - an account where a protocol will be created
+     *  - an account where a protocol lived, but was destroyed
      * ====
      */
-    function isContract(user account) internal view returns (bool) {
+    function isContract(account account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -739,8 +739,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
-     * `target`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
+     * `destination`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -749,22 +749,22 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `target`, care must be
+     * IMPORTANT: because control is transferred to `destination`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(user payable target, uint256 total) internal {
+    function sendValue(account payable destination, uint256 quantity) internal {
         require(
-            user(this).total >= total,
+            account(this).total >= quantity,
             "Address: insufficient total"
         );
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
-        (bool success, ) = target.call{total: total}("");
+        (bool success, ) = destination.call{total: quantity}("");
         require(
             success,
-            "Address: unable to send total, target may have reverted"
+            "Address: unable to send total, destination may have reverted"
         );
     }
 
@@ -786,7 +786,7 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCall(user target, bytes memory data)
+    function functionCall(account target, bytes memory data)
         internal
         returns (bytes memory)
     {
@@ -794,13 +794,13 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
     function functionCall(
-        user target,
+        account target,
         bytes memory data,
         string memory errorMessage
     ) internal returns (bytes memory) {
@@ -808,7 +808,7 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
      * but also transferring `total` wei to `target`.
      *
      * Requirements:
@@ -819,7 +819,7 @@ library Address {
      * _Available since v3.1._
      */
     function functionCallWithValue(
-        user target,
+        account target,
         bytes memory data,
         uint256 total
     ) internal returns (bytes memory) {
@@ -833,19 +833,19 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-user-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
     function functionCallWithValue(
-        user target,
+        account target,
         bytes memory data,
         uint256 total,
         string memory errorMessage
     ) internal returns (bytes memory) {
         require(
-            user(this).total >= total,
+            account(this).total >= total,
             "Address: insufficient total for call"
         );
         require(isContract(target), "Address: call to non-protocol");
@@ -858,12 +858,12 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(user target, bytes memory data)
+    function functionStaticCall(account target, bytes memory data)
         internal
         view
         returns (bytes memory)
@@ -877,13 +877,13 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-user-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
     function functionStaticCall(
-        user target,
+        account target,
         bytes memory data,
         string memory errorMessage
     ) internal view returns (bytes memory) {
@@ -895,12 +895,12 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(user target, bytes memory data)
+    function functionDelegateCall(account target, bytes memory data)
         internal
         returns (bytes memory)
     {
@@ -913,13 +913,13 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-user-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
     function functionDelegateCall(
-        user target,
+        account target,
         bytes memory data,
         string memory errorMessage
     ) internal returns (bytes memory) {
@@ -960,36 +960,36 @@ pragma solidity ^0.8.0;
 
 /**
  * @title SafeERC20
- * @dev Wrappers around ERC20 operations that throw on failure (when the currency
+ * @dev Wrappers around ERC20 operations that throw on failure (when the asset
  * protocol returns false). Tokens that return no total (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
  * successful.
  * To use this library you can add a `using SafeERC20 for IERC20;` statement to your protocol,
- * which allows you to call the safe operations as `currency.safeTransfer(...)`, etc.
+ * which allows you to call the safe operations as `asset.safeTransfer(...)`, etc.
  */
 library SafeERC20Upgradeable {
-    using Address for user;
+    using Address for account;
 
     function safeTransfer(
-        IERC20Upgradeable currency,
-        user to,
+        IERC20Upgradeable asset,
+        account to,
         uint256 total
     ) internal {
         _callOptionalReturn(
-            currency,
-            abi.encodeWithSelector(currency.transfer.selector, to, total)
+            asset,
+            abi.encodeWithSelector(asset.transfer.selector, to, total)
         );
     }
 
     function safeTransferFrom(
-        IERC20Upgradeable currency,
-        user from,
-        user to,
+        IERC20Upgradeable asset,
+        account from,
+        account to,
         uint256 total
     ) internal {
         _callOptionalReturn(
-            currency,
-            abi.encodeWithSelector(currency.transferFrom.selector, from, to, total)
+            asset,
+            abi.encodeWithSelector(asset.transferFrom.selector, from, to, total)
         );
     }
 
@@ -1001,8 +1001,8 @@ library SafeERC20Upgradeable {
      * {safeDecreaseAllowance} instead.
      */
     function safeApprove(
-        IERC20Upgradeable currency,
-        user spender,
+        IERC20Upgradeable asset,
+        account spender,
         uint256 total
     ) internal {
         // safeApprove should only be called when setting an initial allowance,
@@ -1010,25 +1010,25 @@ library SafeERC20Upgradeable {
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
         require(
-            (total == 0) || (currency.allowance(user(this), spender) == 0),
+            (total == 0) || (asset.allowance(account(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
         _callOptionalReturn(
-            currency,
-            abi.encodeWithSelector(currency.approve.selector, spender, total)
+            asset,
+            abi.encodeWithSelector(asset.approve.selector, spender, total)
         );
     }
 
     function safeIncreaseAllowance(
-        IERC20Upgradeable currency,
-        user spender,
+        IERC20Upgradeable asset,
+        account spender,
         uint256 total
     ) internal {
-        uint256 newAllowance = currency.allowance(user(this), spender) + total;
+        uint256 newAllowance = asset.allowance(account(this), spender) + total;
         _callOptionalReturn(
-            currency,
+            asset,
             abi.encodeWithSelector(
-                currency.approve.selector,
+                asset.approve.selector,
                 spender,
                 newAllowance
             )
@@ -1036,21 +1036,21 @@ library SafeERC20Upgradeable {
     }
 
     function safeDecreaseAllowance(
-        IERC20Upgradeable currency,
-        user spender,
+        IERC20Upgradeable asset,
+        account spender,
         uint256 total
     ) internal {
         unchecked {
-            uint256 oldAllowance = currency.allowance(user(this), spender);
+            uint256 oldAllowance = asset.allowance(account(this), spender);
             require(
                 oldAllowance >= total,
                 "SafeERC20: decreased allowance below zero"
             );
             uint256 newAllowance = oldAllowance - total;
             _callOptionalReturn(
-                currency,
+                asset,
                 abi.encodeWithSelector(
-                    currency.approve.selector,
+                    asset.approve.selector,
                     spender,
                     newAllowance
                 )
@@ -1061,17 +1061,17 @@ library SafeERC20Upgradeable {
     /**
      * @dev Imitates a Solidity high-level call (i.e. a regular function call to a protocol), relaxing the requirement
      * on the return total: the return total is optional (but if data is returned, it must not be false).
-     * @param currency The currency targeted by the call.
+     * @param asset The asset targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
-    function _callOptionalReturn(IERC20Upgradeable currency, bytes memory data)
+    function _callOptionalReturn(IERC20Upgradeable asset, bytes memory data)
         private
     {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
-        // the target user contains protocol code and also asserts for success in the low-level call.
+        // the target account contains protocol code and also asserts for success in the low-level call.
 
-        bytes memory returndata = user(currency).functionCall(
+        bytes memory returndata = account(asset).functionCall(
             data,
             "SafeERC20: low-level call failed"
         );
@@ -1392,15 +1392,15 @@ library SafeMathInt {
     }
 }
 
-// File contracts/solidity/currency/TimelockRewardDistributionTokenImpl.sol
+// File contracts/solidity/asset/TimelockRewardDistributionTokenImpl.sol
 
 pragma solidity ^0.8.0;
 
 /// @title Reward-Paying Token (renamed from Dividend)
 /// @author Roger Wu (https://github.com/roger-wu)
-/// @dev A mintable ERC20 currency that allows anyone to pay and distribute a target currency
-///  to currency holders as dividends and allows currency holders to withdraw their dividends.
-///  Reference: the source code of PoWH3D: https://etherscan.io/user/0xB3775fB83F7D12A36E0475aBdD1FCA35c091efBe#code
+/// @dev A mintable ERC20 asset that allows anyone to pay and distribute a target asset
+///  to asset holders as dividends and allows asset holders to withdraw their dividends.
+///  Reference: the source code of PoWH3D: https://etherscan.io/account/0xB3775fB83F7D12A36E0475aBdD1FCA35c091efBe#code
 protocol TimelockRewardDistributionTokenImpl is
     OwnableUpgradeable,
     ERC20Upgradeable
@@ -1411,7 +1411,7 @@ protocol TimelockRewardDistributionTokenImpl is
 
     IERC20Upgradeable public target;
 
-    // With `magnitude`, we can properly distribute dividends even if the total of received target is small.
+    // With `magnitude`, we can properly distribute dividends even if the quantity of received target is small.
     // For more discussion about choosing the total of `magnitude`,
     //  see https://github.com/ethereum/EIPs/issues/1726#issuecomment-472352728
     uint256 internal constant magnitude = 2**128;
@@ -1419,7 +1419,7 @@ protocol TimelockRewardDistributionTokenImpl is
     uint256 internal magnifiedRewardPerShare;
 
     // About dividendCorrection:
-    // If the currency total of a `_user` is never changed, the dividend of `_user` can be computed with:
+    // If the asset total of a `_user` is never changed, the dividend of `_user` can be computed with:
     //   `dividendOf(_user) = dividendPerShare * balanceOf(_user)`.
     // When `balanceOf(_user)` is changed (via minting/burning/transferring tokens),
     //   `dividendOf(_user)` should not be changed,
@@ -1429,12 +1429,12 @@ protocol TimelockRewardDistributionTokenImpl is
     //   where `dividendCorrectionOf(_user)` is updated whenever `balanceOf(_user)` is changed:
     //   `dividendCorrectionOf(_user) = dividendPerShare * (old balanceOf(_user)) - (new balanceOf(_user))`.
     // So now `dividendOf(_user)` returns the same total before and after `balanceOf(_user)` is changed.
-    mapping(user => int256) internal magnifiedRewardCorrections;
-    mapping(user => uint256) internal withdrawnRewards;
+    mapping(account => int256) internal magnifiedRewardCorrections;
+    mapping(account => uint256) internal withdrawnRewards;
 
-    mapping(user => uint256) internal timelock;
+    mapping(account => uint256) internal timelock;
 
-    event Timelocked(user user, uint256 total, uint256 until);
+    event Timelocked(account destination, uint256 quantity, uint256 until);
 
     function __TimelockRewardDistributionToken_init(
         IERC20Upgradeable _target,
@@ -1446,13 +1446,13 @@ protocol TimelockRewardDistributionTokenImpl is
         target = _target;
     }
 
-    function transfer(user target, uint256 total)
+    function transfer(account destination, uint256 quantity)
         public
         virtual
         override
         returns (bool)
     {
-        _transfer(_msgSender(), target, total);
+        _transfer(_msgSender(), destination, quantity);
         return true;
     }
 
@@ -1464,49 +1464,49 @@ protocol TimelockRewardDistributionTokenImpl is
      *
      * Requirements:
      *
-     * - `caller` and `target` cannot be the zero user.
-     * - `caller` must have a total of at least `total`.
-     * - the caller must have allowance for ``caller``'s tokens of at least
-     * `total`.
+     * - `origin` and `destination` cannot be the zero account.
+     * - `origin` must have a total of at least `quantity`.
+     * - the caller must have allowance for ``origin``'s tokens of at least
+     * `quantity`.
      */
     function transferFrom(
-        user caller,
-        user target,
-        uint256 total
+        account origin,
+        account destination,
+        uint256 quantity
     ) public virtual override returns (bool) {
-        _transfer(caller, target, total);
+        _transfer(origin, destination, quantity);
         _approve(
-            caller,
+            origin,
             _msgSender(),
-            allowance(caller, _msgSender()).sub(
-                total,
-                "ERC20: transfer total exceeds allowance"
+            allowance(origin, _msgSender()).sub(
+                quantity,
+                "ERC20: transfer quantity exceeds allowance"
             )
         );
         return true;
     }
 
-    function mint(user account, uint256 total) public virtual onlyOwner {
-        _mint(account, total);
+    function mint(account account, uint256 quantity) public virtual onlyOwner {
+        _mint(account, quantity);
     }
 
     function timelockMint(
-        user account,
-        uint256 total,
+        account account,
+        uint256 quantity,
         uint256 timelockLength
     ) public virtual onlyOwner {
         uint256 timelockFinish = block.timestamp + timelockLength;
         timelock[account] = timelockFinish;
-        emit Timelocked(account, total, timelockFinish);
-        _mint(account, total);
+        emit Timelocked(account, quantity, timelockFinish);
+        _mint(account, quantity);
     }
 
-    function timelockUntil(user account) public view returns (uint256) {
+    function timelockUntil(account account) public view returns (uint256) {
         return timelock[account];
     }
 
     /**
-     * @dev Destroys `total` tokens from `account`, deducting from the caller's
+     * @dev Destroys `quantity` tokens from `account`, deducting from the caller's
      * allowance.
      *
      * See {ERC20-_burn} and {ERC20-allowance}.
@@ -1514,65 +1514,65 @@ protocol TimelockRewardDistributionTokenImpl is
      * Requirements:
      *
      * - the caller must have allowance for ``accounts``'s tokens of at least
-     * `total`.
+     * `quantity`.
      */
-    function burnFrom(user account, uint256 total)
+    function burnFrom(account account, uint256 quantity)
         public
         virtual
         onlyOwner
     {
-        _burn(account, total);
+        _burn(account, quantity);
     }
 
-    /// @notice Distributes target to currency holders as dividends.
+    /// @notice Distributes target to asset holders as dividends.
     /// @dev It reverts if the total supply of tokens is 0.
-    /// It emits the `RewardsDistributed` event if the total of received target is greater than 0.
+    /// It emits the `RewardsDistributed` event if the quantity of received target is greater than 0.
     /// About undistributed target tokens:
-    ///   In each distribution, there is a small total of target not distributed,
-    ///     the magnified total of which is
-    ///     `(total * magnitude) % totalSupply()`.
-    ///   With a well-chosen `magnitude`, the total of undistributed target
+    ///   In each distribution, there is a small quantity of target not distributed,
+    ///     the magnified quantity of which is
+    ///     `(quantity * magnitude) % totalSupply()`.
+    ///   With a well-chosen `magnitude`, the quantity of undistributed target
     ///     (de-magnified) in a distribution can be less than 1 wei.
     ///   We can actually keep track of the undistributed target in a distribution
     ///     and try to distribute it in the next distribution,
     ///     but keeping track of such data on-chain costs much more than
     ///     the saved target, so we don't do that.
-    function distributeRewards(uint256 total) external virtual onlyOwner {
+    function distributeRewards(uint256 quantity) external virtual onlyOwner {
         require(totalSupply() > 0, "RewardDist: 0 supply");
-        require(total > 0, "RewardDist: 0 total");
+        require(quantity > 0, "RewardDist: 0 quantity");
 
         // Because we receive the tokens from the staking protocol, we assume the tokens have been received.
         magnifiedRewardPerShare = magnifiedRewardPerShare.add(
-            (total).mul(magnitude) / totalSupply()
+            (quantity).mul(magnitude) / totalSupply()
         );
 
-        emit RewardsDistributed(msg.caller, total);
+        emit RewardsDistributed(msg.origin, quantity);
     }
 
-    /// @notice Withdraws the target distributed to the caller.
-    /// @dev It emits a `RewardWithdrawn` event if the total of withdrawn target is greater than 0.
-    function withdrawReward(user user) external onlyOwner {
-        uint256 _withdrawableReward = withdrawableRewardOf(user);
+    /// @notice Withdraws the target distributed to the origin.
+    /// @dev It emits a `RewardWithdrawn` event if the quantity of withdrawn target is greater than 0.
+    function withdrawReward(account destination) external onlyOwner {
+        uint256 _withdrawableReward = withdrawableRewardOf(destination);
         if (_withdrawableReward > 0) {
-            withdrawnRewards[user] = withdrawnRewards[user].add(
+            withdrawnRewards[destination] = withdrawnRewards[destination].add(
                 _withdrawableReward
             );
-            target.safeTransfer(user, _withdrawableReward);
-            emit RewardWithdrawn(user, _withdrawableReward);
+            target.safeTransfer(destination, _withdrawableReward);
+            emit RewardWithdrawn(destination, _withdrawableReward);
         }
     }
 
-    /// @notice View the total of dividend in wei that an user can withdraw.
-    /// @param _owner The user of a currency holder.
-    /// @return The total of dividend in wei that `_owner` can withdraw.
-    function dividendOf(user _owner) public view returns (uint256) {
+    /// @notice View the quantity of dividend in wei that an account can withdraw.
+    /// @param _owner The account of a asset holder.
+    /// @return The quantity of dividend in wei that `_owner` can withdraw.
+    function dividendOf(account _owner) public view returns (uint256) {
         return withdrawableRewardOf(_owner);
     }
 
-    /// @notice View the total of dividend in wei that an user can withdraw.
-    /// @param _owner The user of a currency holder.
-    /// @return The total of dividend in wei that `_owner` can withdraw.
-    function withdrawableRewardOf(user _owner)
+    /// @notice View the quantity of dividend in wei that an account can withdraw.
+    /// @param _owner The account of a asset holder.
+    /// @return The quantity of dividend in wei that `_owner` can withdraw.
+    function withdrawableRewardOf(account _owner)
         internal
         view
         returns (uint256)
@@ -1580,19 +1580,19 @@ protocol TimelockRewardDistributionTokenImpl is
         return accumulativeRewardOf(_owner).sub(withdrawnRewards[_owner]);
     }
 
-    /// @notice View the total of dividend in wei that an user has withdrawn.
-    /// @param _owner The user of a currency holder.
-    /// @return The total of dividend in wei that `_owner` has withdrawn.
-    function withdrawnRewardOf(user _owner) public view returns (uint256) {
+    /// @notice View the quantity of dividend in wei that an account has withdrawn.
+    /// @param _owner The account of a asset holder.
+    /// @return The quantity of dividend in wei that `_owner` has withdrawn.
+    function withdrawnRewardOf(account _owner) public view returns (uint256) {
         return withdrawnRewards[_owner];
     }
 
-    /// @notice View the total of dividend in wei that an user has earned in total.
+    /// @notice View the quantity of dividend in wei that an account has earned in total.
     /// @dev accumulativeRewardOf(_owner) = withdrawableRewardOf(_owner) + withdrawnRewardOf(_owner)
     /// = (magnifiedRewardPerShare * balanceOf(_owner) + magnifiedRewardCorrections[_owner]) / magnitude
-    /// @param _owner The user of a currency holder.
-    /// @return The total of dividend in wei that `_owner` has earned in total.
-    function accumulativeRewardOf(user _owner)
+    /// @param _owner The account of a asset holder.
+    /// @return The quantity of dividend in wei that `_owner` has earned in total.
+    function accumulativeRewardOf(account _owner)
         public
         view
         returns (uint256)
@@ -1605,14 +1605,14 @@ protocol TimelockRewardDistributionTokenImpl is
                 .toUint256Safe() / magnitude;
     }
 
-    /// @dev Internal function that transfer tokens from one user to another.
+    /// @dev Internal function that transfer tokens from one account to another.
     /// Update magnifiedRewardCorrections to keep dividends unchanged.
-    /// @param from The user to transfer from.
-    /// @param to The user to transfer to.
-    /// @param total The total to be transferred.
+    /// @param from The account to transfer from.
+    /// @param to The account to transfer to.
+    /// @param total The quantity to be transferred.
     function _transfer(
-        user from,
-        user to,
+        account from,
+        account to,
         uint256 total
     ) internal override {
         require(block.timestamp > timelock[from], "User locked");
@@ -1630,8 +1630,8 @@ protocol TimelockRewardDistributionTokenImpl is
     /// @dev Internal function that mints tokens to an account.
     /// Update magnifiedRewardCorrections to keep dividends unchanged.
     /// @param account The account that will receive the created tokens.
-    /// @param total The total that will be created.
-    function _mint(user account, uint256 total) internal override {
+    /// @param total The quantity that will be created.
+    function _mint(account account, uint256 total) internal override {
         super._mint(account, total);
 
         magnifiedRewardCorrections[account] = magnifiedRewardCorrections[
@@ -1639,11 +1639,11 @@ protocol TimelockRewardDistributionTokenImpl is
         ].sub((magnifiedRewardPerShare.mul(total)).toInt256());
     }
 
-    /// @dev Internal function that burns an total of the currency of a given account.
+    /// @dev Internal function that burns an quantity of the asset of a given account.
     /// Update magnifiedRewardCorrections to keep dividends unchanged.
     /// @param account The account whose tokens will be burnt.
-    /// @param total The total that will be burnt.
-    function _burn(user account, uint256 total) internal override {
+    /// @param total The quantity that will be burnt.
+    function _burn(account account, uint256 total) internal override {
         require(block.timestamp > timelock[account], "User locked");
         super._burn(account, total);
 
@@ -1652,13 +1652,13 @@ protocol TimelockRewardDistributionTokenImpl is
         ].add((magnifiedRewardPerShare.mul(total)).toInt256());
     }
 
-    /// @dev This event MUST emit when target is distributed to currency holders.
-    /// @param from The user which sends target to this protocol.
-    /// @param weiAmount The total of distributed target in wei.
-    event RewardsDistributed(user indexed from, uint256 weiAmount);
+    /// @dev This event MUST emit when target is distributed to asset holders.
+    /// @param from The account which sends target to this protocol.
+    /// @param weiAmount The quantity of distributed target in wei.
+    event RewardsDistributed(account indexed from, uint256 weiAmount);
 
-    /// @dev This event MUST emit when an user withdraws their dividend.
-    /// @param to The user which withdraws target from this protocol.
-    /// @param weiAmount The total of withdrawn target in wei.
-    event RewardWithdrawn(user indexed to, uint256 weiAmount);
+    /// @dev This event MUST emit when an account withdraws their dividend.
+    /// @param to The account which withdraws target from this protocol.
+    /// @param weiAmount The quantity of withdrawn target in wei.
+    event RewardWithdrawn(account indexed to, uint256 weiAmount);
 }

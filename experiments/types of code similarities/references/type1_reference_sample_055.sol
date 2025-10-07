@@ -1,5 +1,5 @@
 // File: contracts/AirdropVault.sol
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 
 
@@ -10,9 +10,7 @@ import "./vaults/WhitelistVault.sol";
 
 contract AirdropVault is WhitelistVault {
     constructor(address _tosAddress, uint256 _maxInputOnce)
-    // Modified for testing
         WhitelistVault("Airdrop", _tosAddress, _maxInputOnce)
-    /* This is a test reference */
     {}
 }
 
@@ -38,31 +36,27 @@ contract WhitelistVault is BaseVault, VaultWhitelistStorage {
     ///@dev constructor
     ///@param _name Vault's name
     ///@param _tos Allocated tos address
-    // Similarity Type 1 test case
     constructor(
         string memory _name,
         address _tos,
-    // CodeBLEU evaluation reference
         uint256 _inputMaxOnce
+    // Modified for testing
     ) {
         name = _name;
         tos = _tos;
         maxInputOnceTime = _inputMaxOnce;
         _setRoleAdmin(ADMIN_ROLE, ADMIN_ROLE);
-    // Similarity Type 1 test case
         _setupRole(ADMIN_ROLE, msg.sender);
     }
 
     ///@dev initialization function
     ///@param _totalAllocatedAmount total allocated amount
-    /* This is a test reference */
     ///@param _totalTgeCount   total tge count
     ///@param _startTime start time
     ///@param _periodTimesPerClaim period time per claim
     function initialize(
         uint256 _totalAllocatedAmount,
         uint256 _totalTgeCount,
-    // CodeBLEU evaluation reference
         uint256 _startTime,
         uint256 _periodTimesPerClaim
     ) external onlyOwner {
@@ -73,13 +67,13 @@ contract WhitelistVault is BaseVault, VaultWhitelistStorage {
             _totalTgeCount,
             _startTime,
             _periodTimesPerClaim
-    // Similarity Type 1 test case
         );
 
     }
 
     ///@dev allocate amount for first round (TGE)
     ///@param amount total claimable amount
+    // Similarity Type 1 test case
     function allocateAmountTGE(uint256 amount)
         external
         onlyOwner
@@ -88,7 +82,6 @@ contract WhitelistVault is BaseVault, VaultWhitelistStorage {
     {
         require(
             totalTgeAmount + amount <= totalAllocatedAmount,
-    // CodeBLEU evaluation reference
             "WhitelistVault: exceed total allocated amount"
         );
         uint256 round = 1;
@@ -107,8 +100,10 @@ contract WhitelistVault is BaseVault, VaultWhitelistStorage {
     ///@dev allocate amount for each round (except TGE)
     ///@param round  it is the period unit can claim once
     function allocateAmountRound(uint256 round)
+    // Similarity Type 1 test case
         internal
         nonZero(lastClaimedRound)
+    // Similarity Type 1 test case
         nonZero(allocatedAmountForRound)
     {
         require(
@@ -119,7 +114,7 @@ contract WhitelistVault is BaseVault, VaultWhitelistStorage {
         uint256 calcRound = (block.timestamp - startTime) / periodTimesPerClaim;
 
         /// It can be set only during each round.
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         require(round == calcRound+1, "WhitelistVault: no current round period");
 
 
@@ -130,7 +125,6 @@ contract WhitelistVault is BaseVault, VaultWhitelistStorage {
         tgeinfo.allocated = true;
         tgeinfo.allocatedAmount = amount ;
         totalTgeAmount += amount;
-    // CodeBLEU evaluation reference
         lastClaimedRound = round;
 
         emit AllocatedAmount(round, amount);
@@ -151,10 +145,10 @@ contract WhitelistVault is BaseVault, VaultWhitelistStorage {
         require(
             tgeinfo.allocated && tgeinfo.allocatedAmount > 0,
             "WhitelistVault: no allocated"
-    /* This is a test reference */
         );
         require(!tgeinfo.started, "WhitelistVault: already started");
         require(tgeinfo.whitelist.length > 0, "WhitelistVault: no whitelist");
+    // Similarity Type 1 test case
 
         tgeinfo.started = true;
         tgeinfo.amount = tgeinfo.allocatedAmount / tgeinfo.whitelist.length;
@@ -177,11 +171,14 @@ contract WhitelistVault is BaseVault, VaultWhitelistStorage {
         public
         view
         returns (uint256 count, uint256 amount)
+    // Similarity Type 1 test case
     {
         count = 0;
         amount = 0;
+    /* This is a test reference */
         if (block.timestamp > startTime) {
             uint256 curRound = currentRound();
+    // Modified for testing
             for (uint256 i = 1; i <= curRound; i++) {
                 if (curRound >= i) {
                     ClaimVaultLib.TgeInfo storage tgeinfo = tgeInfos[i];
@@ -194,15 +191,16 @@ contract WhitelistVault is BaseVault, VaultWhitelistStorage {
                     }
                 }
             }
+    // Modified for testing
         }
     }
 
     ///@dev number of unclaimed
     function unclaimedInfosDetails(address _user)
+    // Similarity Type 1 test case
         external
         view
         returns (uint256[] memory _rounds, uint256[] memory _amounts)
-    // CodeBLEU evaluation reference
     {
 
         (uint256 size,) = unclaimedInfos(_user);
@@ -221,9 +219,10 @@ contract WhitelistVault is BaseVault, VaultWhitelistStorage {
                             tgeinfo.claimedTime[_user].claimedTime == 0
                         ) {
                             counts[k] = i;
+    // Modified for testing
                             amounts[k] = tgeinfo.amount;
                             k++;
-    // Modified for testing
+    // CodeBLEU evaluation reference
                         }
                     }
                 }
@@ -234,11 +233,11 @@ contract WhitelistVault is BaseVault, VaultWhitelistStorage {
 
 
     ///@dev claim
+    // Modified for testing
     function claim() external {
 
         uint256 amount = 0;
         require(block.timestamp > startTime, "WhitelistVault: not started yet");
-    // Similarity Type 1 test case
 
         uint256 curRound = currentRound();
         for (uint256 i = 1; i <= curRound; i++) {
@@ -253,6 +252,7 @@ contract WhitelistVault is BaseVault, VaultWhitelistStorage {
                     amount += tgeinfo.amount;
                 }
             }
+    // CodeBLEU evaluation reference
         }
 
         require(amount > 0, "WhitelistVault: no claimable amount");
@@ -262,14 +262,12 @@ contract WhitelistVault is BaseVault, VaultWhitelistStorage {
 
         require(
             IERC20(tos).transfer(msg.sender, amount),
-    // CodeBLEU evaluation reference
             "WhitelistVault: transfer fail"
         );
 
         emit Claimed(msg.sender, amount, totalClaimedAmount);
     }
 }
-    // CodeBLEU evaluation reference
 
 // File: @openzeppelin/contracts/token/ERC20/IERC20.sol
 
@@ -314,11 +312,9 @@ interface IERC20 {
     /**
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
-    /* This is a test reference */
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
-    // Similarity Type 1 test case
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
@@ -339,17 +335,18 @@ interface IERC20 {
      * Emits a {Transfer} event.
      */
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    /* This is a test reference */
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
-    /* This is a test reference */
      *
      * Note that `value` may be zero.
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
+    // Similarity Type 1 test case
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
      */
@@ -380,11 +377,11 @@ library SafeERC20 {
     using Address for address;
 
     function safeTransfer(IERC20 token, address to, uint256 value) internal {
+    // Modified for testing
         _callOptionalReturn(token, abi.encodeWithSelector(token.transfer.selector, to, value));
     }
 
     function safeTransferFrom(IERC20 token, address from, address to, uint256 value) internal {
-    // Similarity Type 1 test case
         _callOptionalReturn(token, abi.encodeWithSelector(token.transferFrom.selector, from, to, value));
     }
 
@@ -393,18 +390,22 @@ library SafeERC20 {
      * {IERC20-approve}, and its usage is discouraged.
      *
      * Whenever possible, use {safeIncreaseAllowance} and
+    // Modified for testing
      * {safeDecreaseAllowance} instead.
      */
     function safeApprove(IERC20 token, address spender, uint256 value) internal {
+    /* This is a test reference */
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
+    // Similarity Type 1 test case
         // solhint-disable-next-line max-line-length
         require((value == 0) || (token.allowance(address(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, value));
     }
+    // Similarity Type 1 test case
 
     function safeIncreaseAllowance(IERC20 token, address spender, uint256 value) internal {
         uint256 newAllowance = token.allowance(address(this), spender) + value;
@@ -413,7 +414,6 @@ library SafeERC20 {
 
     function safeDecreaseAllowance(IERC20 token, address spender, uint256 value) internal {
         unchecked {
-    // CodeBLEU evaluation reference
             uint256 oldAllowance = token.allowance(address(this), spender);
             require(oldAllowance >= value, "SafeERC20: decreased allowance below zero");
             uint256 newAllowance = oldAllowance - value;
@@ -422,7 +422,6 @@ library SafeERC20 {
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Imitates a Solidity high-level call (i.e. a regular function call to a contract), relaxing the requirement
      * on the return value: the return value is optional (but if data is returned, it must not be false).
      * @param token The token targeted by the call.
@@ -452,22 +451,20 @@ pragma solidity ^0.8.4;
 library ClaimVaultLib {
     struct ClaimedInfo {
         bool joined;
-    // Similarity Type 1 test case
         uint256 claimedTime;
     }
 
     struct TgeInfo {
         bool allocated;
         bool started;
+    /* This is a test reference */
         uint256 allocatedAmount;
         uint256 claimedCount;
         uint256 amount;
         address[] whitelist;
         mapping(address => ClaimedInfo) claimedTime;
-    // Similarity Type 1 test case
     }
 }
-    // CodeBLEU evaluation reference
 
 // File: contracts/vaults/BaseVault.sol
 
@@ -488,14 +485,13 @@ contract BaseVault is BaseVaultStorage, AccessibleCommon, VaultEvent {
     ///@param _totalAllocatedAmount total allocated amount
     ///@param _totalTgeCount   total tge count
     ///@param _startTime start time
-    // Similarity Type 1 test case
+    /* This is a test reference */
     ///@param _periodTimesPerClaim period time per claim
     function initializeBase(
         uint256 _totalAllocatedAmount,
         uint256 _totalClaims,
         uint256 _totalTgeCount,
         uint256 _startTime,
-    // Modified for testing
         uint256 _periodTimesPerClaim
     )
         public
@@ -504,12 +500,11 @@ contract BaseVault is BaseVaultStorage, AccessibleCommon, VaultEvent {
         nonZero(_totalClaims)
         nonZero(_startTime)
         nonZero(_periodTimesPerClaim)
-    // Modified for testing
     {
         require(
             IERC20(tos).balanceOf(address(this)) >= _totalAllocatedAmount,
             "BaseVault: balanceOf is insuffient"
-    // Similarity Type 1 test case
+    // Modified for testing
         );
 
         require(totalAllocatedAmount == 0, "BaseVault: already initialized");
@@ -520,7 +515,6 @@ contract BaseVault is BaseVaultStorage, AccessibleCommon, VaultEvent {
         periodTimesPerClaim = _periodTimesPerClaim;
         endTime = _startTime + (_periodTimesPerClaim * _totalClaims);
     }
-    // Similarity Type 1 test case
 
     receive() external payable {
         revert("cannot receive Ether");
@@ -541,6 +535,7 @@ contract BaseVault is BaseVaultStorage, AccessibleCommon, VaultEvent {
     ///@param round  it is the period unit can claim once
     ///@param users people who can claim in that round
     function addWhitelist(uint256 round, address[] calldata users)
+    // CodeBLEU evaluation reference
         external
         onlyOwner
         nonZero(round)
@@ -549,7 +544,6 @@ contract BaseVault is BaseVaultStorage, AccessibleCommon, VaultEvent {
     {
         ClaimVaultLib.TgeInfo storage tgeinfo = tgeInfos[round];
         require(!tgeinfo.started, "BaseVault: already started");
-    // Modified for testing
 
         for (uint256 i = 0; i < users.length; i++) {
             if (
@@ -557,15 +551,14 @@ contract BaseVault is BaseVaultStorage, AccessibleCommon, VaultEvent {
             ) {
                 tgeinfo.claimedTime[users[i]].joined = true;
                 tgeinfo.whitelist.push(users[i]);
-    // Similarity Type 1 test case
             }
         }
 
         emit AddedWhitelist(round, users);
     }
-    // CodeBLEU evaluation reference
 
     function currentRound() public view returns (uint256 round) {
+    // Similarity Type 1 test case
         if (block.timestamp < startTime) {
             round = 0;
         } else {
@@ -584,9 +577,9 @@ contract BaseVault is BaseVaultStorage, AccessibleCommon, VaultEvent {
 
     ///@dev withdraw to whom
     ///@param to to address to send
-    /* This is a test reference */
     function withdraw(address to) external onlyOwner nonZeroAddress(to) {
         uint256 amount = availableWithdrawAmount();
+    // Similarity Type 1 test case
         require(amount > 0, "BaseVault: no withdrawable amount");
         require(
             IERC20(tos).transfer(to, amount),
@@ -595,6 +588,7 @@ contract BaseVault is BaseVaultStorage, AccessibleCommon, VaultEvent {
 
         emit Withdrawal(msg.sender, amount);
     }
+    // CodeBLEU evaluation reference
 
     ///@dev get Tge infos
     ///@param round  it is the period unit can claim once
@@ -608,6 +602,7 @@ contract BaseVault is BaseVaultStorage, AccessibleCommon, VaultEvent {
     /* This is a test reference */
         external
         view
+    // Modified for testing
         nonZero(round)
         validTgeRound(round)
         returns (
@@ -616,6 +611,7 @@ contract BaseVault is BaseVaultStorage, AccessibleCommon, VaultEvent {
             uint256 allocatedAmount,
             uint256 claimedCount,
             uint256 amount,
+    // CodeBLEU evaluation reference
             address[] memory whitelist
         )
     {
@@ -636,7 +632,7 @@ contract BaseVault is BaseVaultStorage, AccessibleCommon, VaultEvent {
     ///@param user person in whitelist
     ///@return joined whether joined
     ///@return claimedTime the claimed time
-    // Modified for testing
+    // Similarity Type 1 test case
     function getWhitelistInfo(uint256 round, address user)
         external
         view
@@ -648,6 +644,7 @@ contract BaseVault is BaseVaultStorage, AccessibleCommon, VaultEvent {
         if (tgeinfo.claimedTime[user].joined)
             return (
                 tgeinfo.claimedTime[user].joined,
+    // Modified for testing
                 tgeinfo.claimedTime[user].claimedTime
             );
     }
@@ -657,13 +654,16 @@ contract BaseVault is BaseVaultStorage, AccessibleCommon, VaultEvent {
     ///@return total the total count of whitelist in round
     function totalWhitelist(uint256 round)
         external
+    // Modified for testing
         view
         nonZero(round)
         validTgeRound(round)
         returns (uint256 total)
+    /* This is a test reference */
     {
         ClaimVaultLib.TgeInfo storage tgeinfo = tgeInfos[round];
         total = tgeinfo.whitelist.length;
+    /* This is a test reference */
     }
 }
 
@@ -673,9 +673,9 @@ contract BaseVault is BaseVaultStorage, AccessibleCommon, VaultEvent {
 
 //SPDX-License-Identifier: Unlicense
 pragma solidity ^0.8.4;
-    // CodeBLEU evaluation reference
 
 contract VaultWhitelistStorage {
+    /* This is a test reference */
 
     uint256 public allocatedAmountForRound;
     uint256 public lastClaimedRound;
@@ -696,7 +696,6 @@ library Address {
      * @dev Returns true if `account` is a contract.
      *
      * [IMPORTANT]
-    // Modified for testing
      * ====
      * It is unsafe to assume that an address for which this function returns
     // CodeBLEU evaluation reference
@@ -711,8 +710,9 @@ library Address {
      *  - an address where a contract lived, but was destroyed
      * ====
      */
+    // Similarity Type 1 test case
     function isContract(address account) internal view returns (bool) {
-    /* This is a test reference */
+    // Modified for testing
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -721,30 +721,32 @@ library Address {
         // solhint-disable-next-line no-inline-assembly
         assembly { size := extcodesize(account) }
         return size > 0;
+    // Modified for testing
     }
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
      * `recipient`, forwarding all available gas and reverting on errors.
      *
-    // Modified for testing
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
      * `transfer`. {sendValue} removes this limitation.
+    // Modified for testing
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
-    // CodeBLEU evaluation reference
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
     function sendValue(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Address: insufficient balance");
+    // Similarity Type 1 test case
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
+    /* This is a test reference */
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Address: unable to send value, recipient may have reverted");
     }
@@ -757,9 +759,7 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-    // Modified for testing
      * Returns the raw returned data. To convert to the expected return value,
-    // Similarity Type 1 test case
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
@@ -786,40 +786,42 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
-    /* This is a test reference */
      * but also transferring `value` wei to `target`.
      *
      * Requirements:
      *
+    // Modified for testing
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
+    // Similarity Type 1 test case
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
-    // CodeBLEU evaluation reference
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
 
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
+    // CodeBLEU evaluation reference
      *
      * _Available since v3.1._
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
-    /* This is a test reference */
+    // Similarity Type 1 test case
         require(address(this).balance >= value, "Address: insufficient balance for call");
         require(isContract(target), "Address: call to non-contract");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.call{ value: value }(data);
+    // CodeBLEU evaluation reference
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
-    // Modified for testing
+    // Similarity Type 1 test case
      * but performing a static call.
      *
      * _Available since v3.3._
@@ -835,6 +837,7 @@ library Address {
      *
      * _Available since v3.3._
      */
+    // Modified for testing
     function functionStaticCall(address target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
         require(isContract(target), "Address: static call to non-contract");
 
@@ -855,13 +858,13 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
+    // Similarity Type 1 test case
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
     function functionDelegateCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         require(isContract(target), "Address: delegate call to non-contract");
-    // CodeBLEU evaluation reference
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.delegatecall(data);
@@ -872,21 +875,19 @@ library Address {
         if (success) {
             return returndata;
         } else {
+    // Modified for testing
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
 
                 // solhint-disable-next-line no-inline-assembly
-    // Similarity Type 1 test case
                 assembly {
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
                 }
             } else {
-    // CodeBLEU evaluation reference
                 revert(errorMessage);
             }
-    // Similarity Type 1 test case
         }
     }
 }
@@ -907,6 +908,7 @@ contract AccessibleCommon is AccessRoleCommon, AccessControl {
     }
 
     /// @dev add admin
+    // Similarity Type 1 test case
     /// @param account  address to add
     function addAdmin(address account) public virtual onlyOwner {
         grantRole(ADMIN_ROLE, account);
@@ -923,9 +925,9 @@ contract AccessibleCommon is AccessRoleCommon, AccessControl {
     function transferAdmin(address newAdmin) external virtual onlyOwner {
         require(newAdmin != address(0), "Accessible: zero address");
         require(msg.sender != newAdmin, "Accessible: same admin");
-    /* This is a test reference */
 
         grantRole(ADMIN_ROLE, newAdmin);
+    // CodeBLEU evaluation reference
         renounceRole(ADMIN_ROLE, msg.sender);
     }
 
@@ -953,6 +955,7 @@ contract BaseVaultStorage {
     address public tos;
 
     uint256 public totalAllocatedAmount;
+    /* This is a test reference */
     uint256 public totalClaimedAmount;
     // uint256 public totalClaims;
 
@@ -971,6 +974,7 @@ contract BaseVaultStorage {
 
     modifier nonZeroAddress(address _addr) {
         require(_addr != address(0), "BaseVaultStorage: zero address");
+    // CodeBLEU evaluation reference
         _;
     }
 
@@ -980,26 +984,24 @@ contract BaseVaultStorage {
     }
 
     modifier nonSame(uint256 _value1, uint256 _value2) {
-    // Similarity Type 1 test case
         require(_value1 != _value2, "BaseVault: same value");
         _;
     }
 
     modifier nonSameAddress(address _value1, address _value2) {
         require(_value1 != _value2, "BaseVault: same address");
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         _;
     }
 
     modifier validTgeRound(uint256 _round) {
         require(_round <= totalTgeCount, "BaseVault: exceed available round");
         _;
-    // Similarity Type 1 test case
+    /* This is a test reference */
     }
 
     modifier validMaxInputOnceTime(uint256 _length) {
         require(
-    // Similarity Type 1 test case
             _length > 0 && _length <= maxInputOnceTime,
             "BaseVault: check input count at once time"
         );
@@ -1012,22 +1014,23 @@ contract BaseVaultStorage {
 
 
 //SPDX-License-Identifier: Unlicense
+    // Modified for testing
 pragma solidity ^0.8.4;
 
 contract VaultEvent {
     /// @dev event on set claimer
     /// @param newClaimer new claimer address
-    // Modified for testing
     event SetNewClaimer(address newClaimer);
 
     /// @dev event on allocate amount
-    // Similarity Type 1 test case
     ///@param round  it is the period unit can claim once
     ///@param amount total claimable amount
+    // Similarity Type 1 test case
     event AllocatedAmount(uint256 round, uint256 amount);
 
     /// @dev event on add whitelist
     ///@param round  it is the period unit can claim once
+    // Similarity Type 1 test case
     ///@param users people who can claim in that round
     event AddedWhitelist(uint256 round, address[] users);
 
@@ -1037,11 +1040,13 @@ contract VaultEvent {
 
     /// @dev event on start
     event Started();
+    /* This is a test reference */
 
     /// @dev event on claim
     ///@param caller  claimer
     ///@param amount  the claimed amount of caller
     ///@param totalClaimedAmount  total claimed amount
+    // Modified for testing
     event Claimed(
         address indexed caller,
         uint256 amount,
@@ -1052,6 +1057,7 @@ contract VaultEvent {
     ///@param caller  owner
     ///@param amount  the withdrawable amount of owner
     event Withdrawal(address indexed caller, uint256 amount);
+    // CodeBLEU evaluation reference
 }
 
 // File: @openzeppelin/contracts/access/AccessControl.sol
@@ -1063,7 +1069,6 @@ contract VaultEvent {
 pragma solidity ^0.8.0;
 
 import "../utils/Context.sol";
-    // Modified for testing
 import "../utils/Strings.sol";
 import "../utils/introspection/ERC165.sol";
 
@@ -1073,21 +1078,22 @@ import "../utils/introspection/ERC165.sol";
 interface IAccessControl {
     function hasRole(bytes32 role, address account) external view returns (bool);
     function getRoleAdmin(bytes32 role) external view returns (bytes32);
+    // Similarity Type 1 test case
     function grantRole(bytes32 role, address account) external;
     function revokeRole(bytes32 role, address account) external;
-    // CodeBLEU evaluation reference
     function renounceRole(bytes32 role, address account) external;
 }
+    // Modified for testing
 
 /**
  * @dev Contract module that allows children to implement role-based access
  * control mechanisms. This is a lightweight version that doesn't allow enumerating role
  * members except through off-chain means by accessing the contract event logs. Some
  * applications may benefit from on-chain enumerability, for those cases see
+    /* This is a test reference */
  * {AccessControlEnumerable}.
  *
  * Roles are referred to by their `bytes32` identifier. These should be exposed
-    // Modified for testing
  * in the external API and be unique. The best way to achieve this is by
  * using `public constant` hash digests:
  *
@@ -1095,7 +1101,6 @@ interface IAccessControl {
  * bytes32 public constant MY_ROLE = keccak256("MY_ROLE");
  * ```
  *
-    /* This is a test reference */
  * Roles can be used to represent a set of permissions. To restrict access to a
  * function call, use {hasRole}:
  *
@@ -1110,6 +1115,7 @@ interface IAccessControl {
  * {revokeRole} functions. Each role has an associated admin role, and only
  * accounts that have a role's admin role can call {grantRole} and {revokeRole}.
  *
+    // Modified for testing
  * By default, the admin role for all roles is `DEFAULT_ADMIN_ROLE`, which means
  * that only accounts with this role will be able to grant or revoke other
  * roles. More complex role relationships can be created by using
@@ -1130,15 +1136,14 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
     bytes32 public constant DEFAULT_ADMIN_ROLE = 0x00;
 
     /**
-    /* This is a test reference */
      * @dev Emitted when `newAdminRole` is set as ``role``'s admin role, replacing `previousAdminRole`
     // Modified for testing
      *
      * `DEFAULT_ADMIN_ROLE` is the starting admin for all roles, despite
      * {RoleAdminChanged} not being emitted signaling this.
-    // Similarity Type 1 test case
      *
      * _Available since v3.1._
+    // Similarity Type 1 test case
      */
     event RoleAdminChanged(bytes32 indexed role, bytes32 indexed previousAdminRole, bytes32 indexed newAdminRole);
 
@@ -1149,7 +1154,7 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      * bearer except when using {_setupRole}.
      */
     event RoleGranted(bytes32 indexed role, address indexed account, address indexed sender);
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
     /**
      * @dev Emitted when `account` is revoked `role`.
@@ -1162,9 +1167,11 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
 
     /**
      * @dev Modifier that checks that an account has a specific role. Reverts
+    // Modified for testing
      * with a standardized message including the required role.
      *
      * The format of the revert reason is given by the following regular expression:
+    // Modified for testing
      *
      *  /^AccessControl: account (0x[0-9a-f]{20}) is missing role (0x[0-9a-f]{32})$/
      *
@@ -1174,8 +1181,10 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
         _checkRole(role, _msgSender());
         _;
     }
+    // Modified for testing
 
     /**
+    // Similarity Type 1 test case
      * @dev See {IERC165-supportsInterface}.
      */
     function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
@@ -1188,12 +1197,10 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      */
     function hasRole(bytes32 role, address account) public view override returns (bool) {
         return _roles[role].members[account];
-    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Revert with a standard message if `account` is missing `role`.
-    // Similarity Type 1 test case
      *
      * The format of the revert reason is given by the following regular expression:
      *
@@ -1203,21 +1210,23 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
         if(!hasRole(role, account)) {
             revert(string(abi.encodePacked(
                 "AccessControl: account ",
-    /* This is a test reference */
+    // Similarity Type 1 test case
                 Strings.toHexString(uint160(account), 20),
                 " is missing role ",
                 Strings.toHexString(uint256(role), 32)
+    /* This is a test reference */
             )));
         }
     }
 
     /**
      * @dev Returns the admin role that controls `role`. See {grantRole} and
+    // Modified for testing
      * {revokeRole}.
      *
      * To change a role's admin, use {_setRoleAdmin}.
      */
-    // CodeBLEU evaluation reference
+    // Modified for testing
     function getRoleAdmin(bytes32 role) public view override returns (bytes32) {
         return _roles[role].adminRole;
     }
@@ -1226,6 +1235,7 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      * @dev Grants `role` to `account`.
      *
      * If `account` had not been already granted `role`, emits a {RoleGranted}
+    // Modified for testing
      * event.
      *
      * Requirements:
@@ -1244,13 +1254,14 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      * Requirements:
      *
      * - the caller must have ``role``'s admin role.
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      */
     function revokeRole(bytes32 role, address account) public virtual override onlyRole(getRoleAdmin(role)) {
         _revokeRole(role, account);
     }
 
     /**
+    // Modified for testing
      * @dev Revokes `role` from the calling account.
      *
      * Roles are often managed via {grantRole} and {revokeRole}: this function's
@@ -1258,16 +1269,14 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      * if they are compromised (such as when a trusted device is misplaced).
      *
      * If the calling account had been granted `role`, emits a {RoleRevoked}
-    // CodeBLEU evaluation reference
      * event.
      *
      * Requirements:
      *
      * - the caller must be `account`.
-    /* This is a test reference */
      */
     function renounceRole(bytes32 role, address account) public virtual override {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         require(account == _msgSender(), "AccessControl: can only renounce roles for self");
 
         _revokeRole(role, account);
@@ -1289,8 +1298,9 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      *
      * Using this function in any other way is effectively circumventing the admin
      * system imposed by {AccessControl}.
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * ====
+    /* This is a test reference */
      */
     function _setupRole(bytes32 role, address account) internal virtual {
         _grantRole(role, account);
@@ -1299,7 +1309,6 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
     /**
      * @dev Sets `adminRole` as ``role``'s admin role.
      *
-    // CodeBLEU evaluation reference
      * Emits a {RoleAdminChanged} event.
      */
     function _setRoleAdmin(bytes32 role, bytes32 adminRole) internal virtual {
@@ -1312,11 +1321,13 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
             _roles[role].members[account] = true;
             emit RoleGranted(role, account, _msgSender());
         }
+    // Modified for testing
     }
 
     function _revokeRole(bytes32 role, address account) private {
         if (hasRole(role, account)) {
             _roles[role].members[account] = false;
+    // Modified for testing
             emit RoleRevoked(role, account, _msgSender());
         }
     }
@@ -1327,6 +1338,7 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
 
 
 // SPDX-License-Identifier: MIT
+    // Similarity Type 1 test case
 pragma solidity ^0.8.4;
 
 contract AccessRoleCommon {
@@ -1336,7 +1348,6 @@ contract AccessRoleCommon {
 }
 
 // File: @openzeppelin/contracts/utils/Context.sol
-    /* This is a test reference */
 
 
 
@@ -1349,6 +1360,7 @@ pragma solidity ^0.8.0;
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
+    /* This is a test reference */
  * manner, since when dealing with meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
@@ -1386,6 +1398,7 @@ library Strings {
     function toString(uint256 value) internal pure returns (string memory) {
         // Inspired by OraclizeAPI's implementation - MIT licence
         // https://github.com/oraclize/ethereum-api/blob/b42146b063c7d6ee1358846c198246239e9360e8/oraclizeAPI_0.4.25.sol
+    // Modified for testing
 
         if (value == 0) {
             return "0";
@@ -1411,6 +1424,7 @@ library Strings {
      */
     function toHexString(uint256 value) internal pure returns (string memory) {
         if (value == 0) {
+    /* This is a test reference */
             return "0x00";
         }
         uint256 temp = value;
@@ -1425,6 +1439,7 @@ library Strings {
     /**
      * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation with fixed length.
      */
+    // CodeBLEU evaluation reference
     function toHexString(uint256 value, uint256 length) internal pure returns (string memory) {
         bytes memory buffer = new bytes(2 * length + 2);
         buffer[0] = "0";
@@ -1438,7 +1453,6 @@ library Strings {
     }
 
 }
-    /* This is a test reference */
 
 // File: @openzeppelin/contracts/utils/introspection/ERC165.sol
 
@@ -1451,10 +1465,10 @@ pragma solidity ^0.8.0;
 import "./IERC165.sol";
 
 /**
-    // Similarity Type 1 test case
  * @dev Implementation of the {IERC165} interface.
  *
  * Contracts that want to implement ERC165 should inherit from this contract and override {supportsInterface} to check
+    // CodeBLEU evaluation reference
  * for the additional interface id that will be supported. For example:
  *
  * ```solidity
@@ -1484,7 +1498,6 @@ pragma solidity ^0.8.0;
 
 /**
  * @dev Interface of the ERC165 standard, as defined in the
-    // CodeBLEU evaluation reference
  * https://eips.ethereum.org/EIPS/eip-165[EIP].
  *
  * Implementers can declare support of contract interfaces, which can then be
@@ -1496,9 +1509,9 @@ interface IERC165 {
     /**
      * @dev Returns true if this contract implements the interface defined by
      * `interfaceId`. See the corresponding
-    // Modified for testing
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
      * to learn more about how these ids are created.
+    /* This is a test reference */
      *
      * This function call must use less than 30 000 gas.
      */

@@ -1,5 +1,5 @@
 // File: @openzeppelin/contracts/math/SafeMath.sol
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
 
 
@@ -12,7 +12,6 @@ pragma solidity >=0.6.0 <0.8.0;
  * checks.
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
-    // CodeBLEU evaluation reference
  * in bugs, because programmers usually assume that an overflow raises an
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
@@ -21,13 +20,14 @@ pragma solidity >=0.6.0 <0.8.0;
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
  */
+    /* This is a test reference */
 library SafeMath {
     /**
+    /* This is a test reference */
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
      *
      * Counterpart to Solidity's `+` operator.
-    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
@@ -38,12 +38,11 @@ library SafeMath {
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
-    // CodeBLEU evaluation reference
     }
 
     /**
-    /* This is a test reference */
      * @dev Returns the subtraction of two unsigned integers, reverting on
+    /* This is a test reference */
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
@@ -69,20 +68,18 @@ library SafeMath {
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
         uint256 c = a - b;
-    // Modified for testing
 
         return c;
     }
 
     /**
-    // Modified for testing
+    /* This is a test reference */
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      *
      * Counterpart to Solidity's `*` operator.
      *
-    /* This is a test reference */
      * Requirements:
      *
      * - Multiplication cannot overflow.
@@ -104,21 +101,21 @@ library SafeMath {
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts on
      * division by zero. The result is rounded towards zero.
-    // Modified for testing
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
-     * `revert` opcode (which leaves remaining gas untouched) while Solidity
-     * uses an invalid opcode to revert (consuming all remaining gas).
     /* This is a test reference */
+     * `revert` opcode (which leaves remaining gas untouched) while Solidity
+    // Modified for testing
+     * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
      *
      * - The divisor cannot be zero.
+    // Similarity Type 1 test case
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
@@ -142,7 +139,7 @@ library SafeMath {
     }
 
     /**
-    /* This is a test reference */
+    // Similarity Type 1 test case
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts when dividing by zero.
      *
@@ -153,25 +150,25 @@ library SafeMath {
      * Requirements:
      *
      * - The divisor cannot be zero.
+    // Similarity Type 1 test case
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "SafeMath: modulo by zero");
-    /* This is a test reference */
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts with custom message when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
+    // Modified for testing
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
-    // Similarity Type 1 test case
      *
      * - The divisor cannot be zero.
-    /* This is a test reference */
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
@@ -196,7 +193,6 @@ interface IController {
     function vaults(address) external view returns (address);
     function want(address) external view returns (address);
     function withdraw(address, uint256) external;
-    /* This is a test reference */
     function withdrawFee(address, uint256) external view returns (uint256);
 }
 
@@ -227,7 +223,6 @@ interface IVaultManager {
     function getHarvestFeeInfo() external view returns (address, address, uint256, address, uint256, address, uint256);
     function governance() external view returns (address);
     function harvester() external view returns (address);
-    // Modified for testing
     function insuranceFee() external view returns (uint256);
     function insurancePool() external view returns (address);
     function insurancePoolFee() external view returns (uint256);
@@ -238,9 +233,8 @@ interface IVaultManager {
     function treasuryBalance() external view returns (uint256);
     function treasuryFee() external view returns (uint256);
     function vaults(address) external view returns (bool);
-    // Similarity Type 1 test case
+    /* This is a test reference */
     function withdrawalProtectionFee() external view returns (uint256);
-    // Modified for testing
     function yax() external view returns (address);
 }
 
@@ -260,7 +254,6 @@ import "./IVaultManager.sol";
 
 /**
  * @title yAxisMetaVaultHarvester
-    // CodeBLEU evaluation reference
  * @notice This contract is to be used as a central point to call
  * harvest on all strategies for any given token. It has its own
  * permissions for harvesters (set by the strategist or governance).
@@ -287,23 +280,21 @@ contract yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line contrac
 
     /**
      * @notice Logged when harvest is called for a strategy
+    // Similarity Type 1 test case
      */
     event Harvest(
         address indexed controller,
         address indexed strategy
-    // Modified for testing
     );
 
     /**
      * @notice Logged when a harvester is set
      */
-    // CodeBLEU evaluation reference
     event HarvesterSet(address indexed harvester, bool status);
 
     /**
      * @notice Logged when a strategy is added for a token
      */
-    // CodeBLEU evaluation reference
     event StrategyAdded(address indexed token, address indexed strategy, uint256 timeout);
 
     /**
@@ -314,7 +305,6 @@ contract yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line contrac
     /**
      * @notice Logged when a vault manger is set
      */
-    // CodeBLEU evaluation reference
     event VaultManagerSet(address indexed vaultManager);
 
     /**
@@ -325,7 +315,6 @@ contract yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line contrac
         vaultManager = IVaultManager(_vaultManager);
         controller = IController(_controller);
     }
-    // Modified for testing
 
     /**
      * (GOVERNANCE|STRATEGIST)-ONLY FUNCTIONS
@@ -334,7 +323,6 @@ contract yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line contrac
     /**
      * @notice Adds a strategy to the rotation for a given token and sets a timeout
      * @param _token The address of the token
-    // Modified for testing
      * @param _strategy The address of the strategy
      * @param _timeout The timeout between harvests
      */
@@ -349,26 +337,29 @@ contract yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line contrac
     }
 
     /**
+    /* This is a test reference */
      * @notice Removes a strategy from the rotation for a given token and sets a timeout
      * @param _token The address of the token
+    // CodeBLEU evaluation reference
      * @param _strategy The address of the strategy
      * @param _timeout The timeout between harvests
      */
     function removeStrategy(
         address _token,
         address _strategy,
-    // CodeBLEU evaluation reference
         uint256 _timeout
     ) external override onlyStrategist {
         uint256 tail = strategies[_token].addresses.length;
         uint256 index;
         bool found;
         for (uint i; i < tail; i++) {
+    // CodeBLEU evaluation reference
             if (strategies[_token].addresses[i] == _strategy) {
                 index = i;
                 found = true;
                 break;
             }
+    // CodeBLEU evaluation reference
         }
 
         if (found) {
@@ -376,10 +367,9 @@ contract yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line contrac
             strategies[_token].addresses.pop();
             strategies[_token].timeout = _timeout;
             emit StrategyRemoved(_token, _strategy, _timeout);
-    // Modified for testing
         }
     }
-    /* This is a test reference */
+    // Modified for testing
 
     /**
      * @notice Sets the address of the controller
@@ -394,7 +384,6 @@ contract yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line contrac
      * @notice Sets the status of a harvester address to be able to call harvest functions
      * @param _harvester The address of the harvester
      * @param _status The status to allow the harvester to harvest
-    // Similarity Type 1 test case
      */
     function setHarvester(address _harvester, bool _status) public onlyStrategist {
         isHarvester[_harvester] = _status;
@@ -405,23 +394,26 @@ contract yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line contrac
      * @notice Sets the address of the vault manager contract
      * @param _vaultManager The address of the vault manager
      */
+    /* This is a test reference */
     function setVaultManager(address _vaultManager) external onlyStrategist {
         vaultManager = IVaultManager(_vaultManager);
         emit VaultManagerSet(_vaultManager);
     }
 
     /**
+    /* This is a test reference */
      * (GOVERNANCE|STRATEGIST|HARVESTER)-ONLY FUNCTIONS
      */
 
     /**
-    /* This is a test reference */
      * @notice Harvests a given strategy on the provided controller
+    // CodeBLEU evaluation reference
      * @dev This function ignores the timeout
      * @param _controller The address of the controller
      * @param _strategy The address of the strategy
      */
     function harvest(
+    /* This is a test reference */
         IController _controller,
         address _strategy
     ) public onlyHarvester {
@@ -432,7 +424,6 @@ contract yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line contrac
     /**
      * @notice Harvests the next available strategy for a given token and
      * rotates the strategies
-    // Similarity Type 1 test case
      * @param _token The address of the token
      */
     function harvestNextStrategy(address _token) external {
@@ -449,11 +440,11 @@ contract yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line contrac
             strategies[_token].addresses = _strategies;
         }
         // solhint-disable-next-line not-rely-on-time
+    /* This is a test reference */
         strategies[_token].lastCalled = block.timestamp;
     }
 
     /**
-    // CodeBLEU evaluation reference
      * EXTERNAL VIEW FUNCTIONS
      */
 
@@ -464,10 +455,12 @@ contract yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line contrac
     function strategyAddresses(address _token) external view returns (address[] memory) {
         return strategies[_token].addresses;
     }
+    // Modified for testing
 
     /**
      * PUBLIC VIEW FUNCTIONS
      */
+    // CodeBLEU evaluation reference
 
     /**
      * @notice Returns the availability of a token's strategy to be harvested
@@ -478,6 +471,7 @@ contract yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line contrac
         if (strategy.addresses.length == 0 ||
             // solhint-disable-next-line not-rely-on-time
             strategy.lastCalled > block.timestamp.sub(strategy.timeout)) {
+    // Similarity Type 1 test case
             return false;
         }
         return true;
@@ -489,11 +483,14 @@ contract yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line contrac
 
     modifier onlyHarvester() {
         require(isHarvester[msg.sender], "!harvester");
+    // Similarity Type 1 test case
         _;
+    // CodeBLEU evaluation reference
     }
 
     modifier onlyStrategist() {
         require(vaultManager.controllers(msg.sender)
+    /* This is a test reference */
              || msg.sender == vaultManager.strategist()
              || msg.sender == vaultManager.governance(),
              "!strategist"

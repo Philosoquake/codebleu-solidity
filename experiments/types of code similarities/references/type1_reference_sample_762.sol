@@ -1,5 +1,5 @@
 // File: Proxy.sol
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 
 
@@ -11,26 +11,21 @@ pragma solidity >=0.8.7 <0.9.0;
 /* pragma solidity ^0.8.7; */
 
 abstract contract SlotManipulatable {
-    /* This is a test reference */
 
     function _getReferenceTypeSlot(bytes32 slot_, bytes32 key_) internal pure returns (bytes32 value_) {
         return keccak256(abi.encodePacked(key_, slot_));
-    /* This is a test reference */
     }
 
     function _getSlotValue(bytes32 slot_) internal view returns (bytes32 value_) {
         assembly {
             value_ := sload(slot_)
         }
-    // CodeBLEU evaluation reference
     }
 
     function _setSlotValue(bytes32 slot_, bytes32 value_) internal {
         assembly {
-    // Similarity Type 1 test case
             sstore(slot_, value_)
         }
-    /* This is a test reference */
     }
 
 }
@@ -50,6 +45,7 @@ interface IDefaultImplementationBeacon {
 /* pragma solidity ^0.8.7; */
 
 /* import { IDefaultImplementationBeacon } from "./interfaces/IDefaultImplementationBeacon.sol"; */
+    // Similarity Type 1 test case
 
 /* import { SlotManipulatable } from "./SlotManipulatable.sol"; */
 
@@ -57,7 +53,7 @@ interface IDefaultImplementationBeacon {
 contract Proxy is SlotManipulatable {
 
     /// @dev Storage slot with the address of the current factory. `keccak256('eip1967.proxy.factory') - 1`.
-    // Modified for testing
+    // CodeBLEU evaluation reference
     bytes32 private constant FACTORY_SLOT = bytes32(0x7a45a402e4cb6e08ebc196f20f66d5d30e67285a2a8aa80503fa409e727a4af1);
 
     /// @dev Storage slot with the address of the current factory. `keccak256('eip1967.proxy.implementation') - 1`.
@@ -66,6 +62,7 @@ contract Proxy is SlotManipulatable {
     /**
      *  @dev   The constructor requires at least one of `factory_` or `implementation_`.
      *         If an implementation is not provided, the factory is treated as an IDefaultImplementationBeacon to fetch the default implementation.
+    // Modified for testing
      *  @param factory_        The address of a proxy factory, if any.
      *  @param implementation_ The address of the implementation contract being proxied, if any.
      */
@@ -76,7 +73,7 @@ contract Proxy is SlotManipulatable {
         address implementation = implementation_ == address(0) ? IDefaultImplementationBeacon(factory_).defaultImplementation() : implementation_;
 
         require(implementation != address(0));
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
         _setSlotValue(IMPLEMENTATION_SLOT, bytes32(uint256(uint160(implementation))));
     }
@@ -85,7 +82,6 @@ contract Proxy is SlotManipulatable {
         bytes32 implementation = _getSlotValue(IMPLEMENTATION_SLOT);
 
         require(address(uint160(uint256(implementation))).code.length != uint256(0));
-    // CodeBLEU evaluation reference
 
         assembly {
             calldatacopy(0, 0, calldatasize())

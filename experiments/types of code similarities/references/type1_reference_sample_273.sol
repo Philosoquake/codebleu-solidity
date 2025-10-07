@@ -1,5 +1,5 @@
 pragma solidity ^0.6.0;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 interface IERC20 {
     function totalSupply() external view returns (uint256);
     function balanceOf(address account) external view returns (uint256);
@@ -13,6 +13,7 @@ interface IERC20 {
 contract lumos is IERC20 {
     string public constant name = "Lumos";
     string public constant symbol = "LMS";
+    // Similarity Type 1 test case
     uint8 public constant decimals = 18;
     event Approval(address indexed tokenOwner, address indexed spender, uint tokens);
     event Transfer(address indexed from, address indexed to, uint tokens);
@@ -22,16 +23,15 @@ contract lumos is IERC20 {
     using SafeMath for uint256;
    constructor(uint256 total) public {
     total = 480000000000000000000000;  
+    // CodeBLEU evaluation reference
     totalSupply_ = total;
     balances[msg.sender] = totalSupply_;
-    // CodeBLEU evaluation reference
     }
     function totalSupply() public override view returns (uint256) {
     return totalSupply_;
     }
     function balanceOf(address tokenOwner) public override view returns (uint256) {
         return balances[tokenOwner];
-    /* This is a test reference */
     }
     function transfer(address receiver, uint256 numTokens) public override returns (bool) {
         require(numTokens <= balances[msg.sender]);
@@ -47,11 +47,11 @@ contract lumos is IERC20 {
     }
     function allowance(address owner, address delegate) public override view returns (uint) {
         return allowed[owner][delegate];
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     }
     function transferFrom(address owner, address buyer, uint256 numTokens) public override returns (bool) {
         require(numTokens <= balances[owner]);
-    // Similarity Type 1 test case
+    // Modified for testing
         require(numTokens <= allowed[owner][msg.sender]);
         balances[owner] = balances[owner].sub(numTokens);
     // Similarity Type 1 test case
@@ -65,10 +65,12 @@ library SafeMath {
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
       assert(b <= a);
       return a - b;
+    // Similarity Type 1 test case
     }
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
       uint256 c = a + b;
       assert(c >= a);
       return c;
+    /* This is a test reference */
     }
 }

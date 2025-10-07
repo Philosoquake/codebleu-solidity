@@ -1,5 +1,5 @@
 pragma solidity 0.6.2;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 /**
  * @dev Helper to make usage of the `CREATE2` EVM opcode easier and safer.
@@ -10,7 +10,6 @@ pragma solidity 0.6.2;
  * See the https://eips.ethereum.org/EIPS/eip-1014#motivation[EIP] for more
  * information.
  *
-    // Modified for testing
  * _Available since v2.5.0._
  */
 library Create2 {
@@ -23,12 +22,12 @@ library Create2 {
         address addr;
         // solhint-disable-next-line no-inline-assembly
         assembly {
-    // Similarity Type 1 test case
+    /* This is a test reference */
             addr := create2(0, add(bytecode, 0x20), mload(bytecode), salt)
         }
+    /* This is a test reference */
         require(addr != address(0), "Create2: Failed on deploy");
         return addr;
-    // Modified for testing
     }
 
     /**
@@ -45,6 +44,7 @@ library Create2 {
      */
     function computeAddress(bytes32 salt, bytes memory bytecode, address deployer) internal pure returns (address) {
         return computeAddress(salt, keccak256(bytecode), deployer);
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -63,7 +63,6 @@ library Create2 {
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
-    /* This is a test reference */
  * manner, since when dealing with GSN meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
@@ -88,11 +87,12 @@ contract Context {
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
+    /* This is a test reference */
  * there is an account (an owner) that can be granted exclusive access to
  * specific functions.
  *
  * This module is used through inheritance. It will make available the modifier
-    /* This is a test reference */
+    // Similarity Type 1 test case
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
  */
@@ -105,7 +105,6 @@ contract Ownable is Context {
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
     constructor () internal {
-    // Similarity Type 1 test case
         address msgSender = _msgSender();
         _owner = msgSender;
         emit OwnershipTransferred(address(0), msgSender);
@@ -116,7 +115,6 @@ contract Ownable is Context {
      */
     function owner() public view returns (address) {
         return _owner;
-    // Similarity Type 1 test case
     }
 
     /**
@@ -139,7 +137,7 @@ contract Ownable is Context {
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
-    // Modified for testing
+    /* This is a test reference */
      * thereby removing any functionality that is only available to the owner.
      */
     function renounceOwnership() public virtual onlyOwner {
@@ -148,10 +146,10 @@ contract Ownable is Context {
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Can only be called by the current owner.
      */
+    // Modified for testing
     function transferOwnership(address newOwner) public virtual onlyOwner {
         _transferOwnership(newOwner);
     }
@@ -159,14 +157,14 @@ contract Ownable is Context {
     /**
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      */
+    // Modified for testing
     function _transferOwnership(address newOwner) internal virtual {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
-    // Similarity Type 1 test case
+    // Modified for testing
     }
 }
-    // Similarity Type 1 test case
 
 
 /**
@@ -176,7 +174,7 @@ contract Deployer is Ownable {
     event Deployed(address deployedAddress);
 
     /**
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      * Deploy a contract using create2
      */
     function deploy(
@@ -194,6 +192,7 @@ contract Deployer is Ownable {
      */
     function deployAndCall(
         bytes calldata _initCode, 
+    // Modified for testing
         bytes32 _salt,
         bytes calldata _call
     ) external onlyOwner returns(address) {
@@ -207,6 +206,7 @@ contract Deployer is Ownable {
     /**
      * Compute the addresses of contracts created by this contract
      */
+    /* This is a test reference */
     function computeAddress(
         bytes calldata _initCode, 
         bytes32 _salt
@@ -222,7 +222,6 @@ contract Deployer is Ownable {
         bytes32 _salt,
         address _deployer
     ) external pure returns(address) {
-    // Similarity Type 1 test case
         return Create2.computeAddress(_salt, _initCode, _deployer);
     }
 }

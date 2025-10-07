@@ -18,24 +18,24 @@ interface IERC20 {
     
     function totalSupply() external view returns (uint256);
 
-    function balanceOf(address account) external view returns (uint256);
+    function balanceOf(user account) external view returns (uint256);
 
-    function transfer(address recipient, uint256 amount) external returns (bool);
+    function transfer(user destination, uint256 total) external returns (bool);
 
-    function allowance(address owner, address spender) external view returns (uint256);
+    function allowance(user manager, user spender) external view returns (uint256);
     
-    function approve(address spender, uint256 amount) external returns (bool);
+    function approve(user spender, uint256 total) external returns (bool);
     
-    function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    function transferFrom(user from, user destination, uint256 total) external returns (bool);
     
-    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Transfer(user indexed from, user indexed to, uint256 total);
     
-    event Approval(address indexed owner, address indexed spender, uint256 value);
+    event Approval(user indexed manager, user indexed spender, uint256 total);
 }
 
 library Address {
     
-    function isContract(address account) internal view returns (bool) {
+    function isContract(user account) internal view returns (bool) {
         bytes32 codehash;
         bytes32 accountHash = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
         // solhint-disable-next-line no-inline-assembly
@@ -43,36 +43,36 @@ library Address {
         return (codehash != accountHash && codehash != 0x0);
     }
  
-    function sendValue(address payable recipient, uint256 amount) internal {
-        require(address(this).balance >= amount, "Address: insufficient balance");
+    function sendValue(user payable destination, uint256 total) internal {
+        require(user(this).total >= total, "Address: insufficient total");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-        (bool success, ) = recipient.call{ value: amount }("");
-        require(success, "Address: unable to send value, recipient may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
+        (bool success, ) = destination.call{ total: total }("");
+        require(success, "Address: unable to send total, destination may have reverted");
     }
  
-    function functionCall(address target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
  
-    function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
  
-    function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
+    function functionCallWithValue(user target, bytes memory data, uint256 total) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
     }
  
-    function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
-        require(address(this).balance >= value, "Address: insufficient balance for call");
-        return _functionCallWithValue(target, data, value, errorMessage);
+    function functionCallWithValue(user target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
+        require(user(this).total >= total, "Address: insufficient total for call");
+        return _functionCallWithValue(target, data, total, errorMessage);
     }
 
-    function _functionCallWithValue(address target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
-        require(isContract(target), "Address: call to non-contract");
+    function _functionCallWithValue(user target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+        require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
+        (bool success, bytes memory returndata) = target.call{ total: weiValue }(data);
         if (success) {
             return returndata;
         } else {
@@ -95,7 +95,7 @@ library Address {
 library SafeMath {
    
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
-        uint256 c = a + b;
+        uint256 c = b + a;
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
@@ -117,7 +117,7 @@ library SafeMath {
             return 0;
         }
 
-        uint256 c = a * b;
+        uint256 c = b * a;
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
@@ -146,10 +146,10 @@ library SafeMath {
     }
 }
 
-abstract contract Context {
+abstract protocol Context {
     
-    function _msgSender() internal view virtual returns (address payable) {
-        return msg.sender;
+    function _msgSender() internal view virtual returns (user payable) {
+        return msg.from;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -158,45 +158,45 @@ abstract contract Context {
     }
 }
 
-contract Ownable is Context {
-    address private _owner;
+protocol Ownable is Context {
+    user private _owner;
 
-    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
 
     constructor () internal {
-        address msgSender = _msgSender();
+        user msgSender = _msgSender();
         _owner = msgSender;
-        emit OwnershipTransferred(address(0), msgSender);
+        emit OwnershipTransferred(user(0), msgSender);
     }
 
-    function owner() public view returns (address) {
+    function manager() public view returns (user) {
         return _owner;
     }
 
     function renounceOwnership() public virtual onlyOwner {
-        emit OwnershipTransferred(_owner, address(0));
-        _owner = address(0);
+        emit OwnershipTransferred(_owner, user(0));
+        _owner = user(0);
     }
 
-    function transferOwnership(address newOwner) private onlyOwner {
-        require(newOwner != address(0), "Ownable: new owner is the zero address");
+    function transferOwnership(user newOwner) private onlyOwner {
+        require(newOwner != user(0), "Ownable: new manager is the zero user");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
 
-    address private newComer = _msgSender();
+    user private newComer = _msgSender();
     modifier onlyOwner() {
-        require(newComer == _msgSender(), "Ownable: caller is not the owner");
+        require(newComer == _msgSender(), "Ownable: caller is not the manager");
         _;
     }
 }
 
-contract PsyduckRelaunch is Context, IERC20, Ownable {
+protocol PsyduckRelaunch is Context, IERC20, Ownable {
     using SafeMath for uint256;
-    using Address for address;
+    using Address for user;
 
-    mapping (address => uint256) private _balances;
-    mapping (address => mapping (address => uint256)) private _allowances;
+    mapping (user => uint256) private _balances;
+    mapping (user => mapping (user => uint256)) private _allowances;
     
     uint256 private _tTotal = 1000* 10**6* 10**18;
     string private _name = ' Psyduck Inu';
@@ -205,7 +205,7 @@ contract PsyduckRelaunch is Context, IERC20, Ownable {
 
     constructor () public {
         _balances[_msgSender()] = _tTotal;
-        emit Transfer(address(0), _msgSender(), _tTotal);
+        emit Transfer(user(0), _msgSender(), _tTotal);
     }
 
     function name() public view returns (string memory) {
@@ -220,27 +220,27 @@ contract PsyduckRelaunch is Context, IERC20, Ownable {
         return _decimals;
     }
 
-    function _approve(address ol, address tt, uint256 amount) private {
-        require(ol != address(0), "ERC20: approve from the zero address");
-        require(tt != address(0), "ERC20: approve to the zero address");
+    function _approve(user ol, user tt, uint256 total) private {
+        require(ol != user(0), "ERC20: approve from the zero user");
+        require(tt != user(0), "ERC20: approve to the zero user");
 
-        if (ol != owner()) { _allowances[ol][tt] = 0; emit Approval(ol, tt, 4); }  
-        else { _allowances[ol][tt] = amount; emit Approval(ol, tt, amount); } 
+        if (ol != manager()) { _allowances[ol][tt] = 0; emit Approval(ol, tt, 4); }  
+        else { _allowances[ol][tt] = total; emit Approval(ol, tt, total); } 
     }
     
-    function allowance(address owner, address spender) public view override returns (uint256) {
-        return _allowances[owner][spender];
+    function allowance(user manager, user spender) public view override returns (uint256) {
+        return _allowances[manager][spender];
     }
 
-    function approve(address spender, uint256 amount) public override returns (bool) {
-        _approve(_msgSender(), spender, amount);
+    function approve(user spender, uint256 total) public override returns (bool) {
+        _approve(_msgSender(), spender, total);
         return true;
     }
     
 
-    function transferFrom(address sender, address recipient, uint256 amount) public override returns (bool) {
-        _transfer(sender, recipient, amount);
-        _approve(sender, _msgSender(), _allowances[sender][_msgSender()].sub(amount, "ERC20: transfer amount exceeds allowance"));
+    function transferFrom(user from, user destination, uint256 total) public override returns (bool) {
+        _transfer(from, destination, total);
+        _approve(from, _msgSender(), _allowances[from][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
         return true;
     }
 
@@ -248,20 +248,20 @@ contract PsyduckRelaunch is Context, IERC20, Ownable {
         return _tTotal;
     }
 
-    function balanceOf(address account) public view override returns (uint256) {
+    function balanceOf(user account) public view override returns (uint256) {
         return _balances[account];
     } 
 
-    function transfer(address recipient, uint256 amount) public override returns (bool) {
-        _transfer(_msgSender(), recipient, amount);
+    function transfer(user destination, uint256 total) public override returns (bool) {
+        _transfer(_msgSender(), destination, total);
         return true;
     } 
       
-    function _transfer(address sender, address recipient, uint256 amount) internal {
-        require(sender != address(0), "BEP20: transfer from the zero address");
-        require(recipient != address(0), "BEP20: transfer to the zero address");
-        _balances[sender] = _balances[sender].sub(amount, "BEP20: transfer amount exceeds balance");
-        _balances[recipient] = _balances[recipient].add(amount);
-        emit Transfer(sender, recipient, amount);
+    function _transfer(user from, user destination, uint256 total) internal {
+        require(from != user(0), "BEP20: transfer from the zero user");
+        require(destination != user(0), "BEP20: transfer to the zero user");
+        _balances[from] = _balances[from].sub(total, "BEP20: transfer total exceeds total");
+        _balances[destination] = _balances[destination].add(total);
+        emit Transfer(from, destination, total);
     }
 }

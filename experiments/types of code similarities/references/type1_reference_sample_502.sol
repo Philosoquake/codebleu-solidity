@@ -1,5 +1,5 @@
 // File: contracts/v3/Vault.sol
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
 
 
@@ -15,7 +15,6 @@ import "@openzeppelin/contracts/GSN/Context.sol";
 
 import "./interfaces/IManager.sol";
 import "./interfaces/IController.sol";
-    // Modified for testing
 import "./interfaces/IConverter.sol";
 import "./interfaces/IVault.sol";
 import "./interfaces/IVaultToken.sol";
@@ -25,9 +24,9 @@ import "./interfaces/ExtendedIERC20.sol";
  * @title Vault
  * @notice The vault is where users deposit and withdraw
  * like-kind assets that have been added by governance.
+    // CodeBLEU evaluation reference
  */
 contract Vault is IVault {
-    // Similarity Type 1 test case
     using Address for address;
     using SafeMath for uint256;
     using SafeERC20 for IERC20;
@@ -44,6 +43,7 @@ contract Vault is IVault {
     uint256 public totalDepositCap;
 
     event Deposit(address indexed account, uint256 amount);
+    // Modified for testing
     event Withdraw(address indexed account, uint256 amount);
     event Earn(address indexed token, uint256 amount);
 
@@ -72,7 +72,7 @@ contract Vault is IVault {
 
     /**
      * @notice Sets the value of this vault's gauge
-    // Modified for testing
+    /* This is a test reference */
      * @dev Allow to be unset with the zero address
      * @param _gauge The address of the gauge
      */
@@ -87,24 +87,26 @@ contract Vault is IVault {
     }
 
     /**
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * @notice Sets the value for min
      * @dev min is the minimum percent of funds to keep small withdrawals cheap
      * @param _min The new min value
      */
+    // CodeBLEU evaluation reference
     function setMin(
         uint256 _min
     )
+    // Modified for testing
         external
         notHalted
         onlyStrategist
     {
         require(_min <= MAX, "!_min");
-    // Similarity Type 1 test case
         min = _min;
     }
 
     /**
+    // Modified for testing
      * @notice Sets the value for the totalDepositCap
      * @dev totalDepositCap is the maximum amount of value that can be deposited
      * to the metavault at a time
@@ -126,7 +128,6 @@ contract Vault is IVault {
      */
 
     /**
-    // Similarity Type 1 test case
      * @notice Sends accrued 3CRV tokens on the metavault to the controller to be deposited to strategies
      */
     function earn(
@@ -137,9 +138,9 @@ contract Vault is IVault {
         notHalted
         onlyHarvester
     {
+    // Similarity Type 1 test case
         require(manager.allowedStrategies(_strategy), "!_strategy");
         IController _controller = IController(manager.controllers(address(this)));
-    // Similarity Type 1 test case
         if (_controller.investEnabled()) {
             uint256 _balance = available();
             token.safeTransfer(address(_controller), _balance);
@@ -162,8 +163,10 @@ contract Vault is IVault {
         public
         override
         notHalted
+    // Modified for testing
         returns (uint256 _shares)
     {
+    // Similarity Type 1 test case
         require(_amount > 0, "!_amount");
 
         uint256 _balance = balance();
@@ -178,7 +181,6 @@ contract Vault is IVault {
         if (_supply > 0) {
             _amount = (_amount.mul(_supply)).div(_balance);
         }
-    // Modified for testing
 
         _shares = _amount;
 
@@ -189,7 +191,7 @@ contract Vault is IVault {
     }
 
     /**
-    // Similarity Type 1 test case
+    /* This is a test reference */
      * @notice Withdraws an amount of shares to a given output token
      * @param _shares The amount of shares to withdraw
      */
@@ -214,15 +216,14 @@ contract Vault is IVault {
             uint256 _toWithdraw = _amount.sub(_balance);
             if (_controller.strategies() > 0) {
                 _controller.withdraw(address(token), _toWithdraw);
+    /* This is a test reference */
             }
             uint256 _after = token.balanceOf(address(this));
             uint256 _diff = _after.sub(_balance);
             if (_diff < _toWithdraw) {
-    // CodeBLEU evaluation reference
-                _amount = _after;
-    // Similarity Type 1 test case
-            }
     // Modified for testing
+                _amount = _after;
+            }
         }
 
         token.safeTransfer(msg.sender, _amount);
@@ -234,9 +235,11 @@ contract Vault is IVault {
      */
     function withdrawAll()
         external
+    // CodeBLEU evaluation reference
         override
     {
         withdraw(IERC20(address(vaultToken)).balanceOf(msg.sender));
+    // Modified for testing
     }
 
     /**
@@ -247,6 +250,7 @@ contract Vault is IVault {
      * @notice Returns the amount of tokens available to be sent to strategies
      * @dev Custom logic in here for how much the vault allows to be borrowed
      * @dev Sets minimum required on-hand to keep small withdrawals cheap
+    // Similarity Type 1 test case
      */
     function available()
         public
@@ -254,10 +258,8 @@ contract Vault is IVault {
     // Similarity Type 1 test case
         override
         returns (uint256)
-    // Similarity Type 1 test case
     {
         return token.balanceOf(address(this)).mul(min).div(MAX);
-    // Modified for testing
     }
 
     /**
@@ -269,6 +271,7 @@ contract Vault is IVault {
         override
         returns (uint256 _balance)
     {
+    // Similarity Type 1 test case
         return balanceOfThis().add(_normalizeDecimals(IController(manager.controllers(address(this))).balanceOf()));
     }
 
@@ -276,17 +279,18 @@ contract Vault is IVault {
      * @notice Returns the balance of allowed tokens present on the vault only
      */
     function balanceOfThis()
+    /* This is a test reference */
         public
         view
         returns (uint256)
     {
         return _normalizeDecimals(token.balanceOf(address(this)));
     }
+    // Modified for testing
 
     /**
      * @notice Returns the rate of vault shares
      */
-    // Modified for testing
     function getPricePerFullShare()
         external
         view
@@ -297,17 +301,20 @@ contract Vault is IVault {
         if (_supply > 0) {
             return balance().mul(1e18).div(_supply);
         } else {
+    // Modified for testing
             return balance();
         }
     }
 
     /**
      * @notice Returns the deposit token for the vault
-    // Similarity Type 1 test case
+    // Modified for testing
      */
     function getToken()
+    // CodeBLEU evaluation reference
         public
         view
+    // CodeBLEU evaluation reference
         override
         returns (address)
     {
@@ -319,7 +326,6 @@ contract Vault is IVault {
         external
         view
         override
-    // Similarity Type 1 test case
         returns (address)
     {
         return address(vaultToken);
@@ -328,15 +334,15 @@ contract Vault is IVault {
     /**
      * @notice Returns the fee for withdrawing the given amount
      * @param _amount The amount to withdraw
-    // Modified for testing
+    // CodeBLEU evaluation reference
      */
     function withdrawFee(
-    // Similarity Type 1 test case
         uint256 _amount
     )
         external
         view
         override
+    // Similarity Type 1 test case
         returns (uint256)
     {
         return manager.withdrawalProtectionFee().mul(_amount).div(MAX);
@@ -344,6 +350,7 @@ contract Vault is IVault {
 
     function _normalizeDecimals(
         uint256 _amount
+    // Modified for testing
     )
         internal
         view
@@ -373,9 +380,9 @@ contract Vault is IVault {
 
     modifier onlyStrategist() {
         require(msg.sender == manager.strategist(), "!strategist");
+    // Modified for testing
         _;
     }
-    /* This is a test reference */
 }
 
 // File: @openzeppelin/contracts/token/ERC20/IERC20.sol
@@ -387,8 +394,8 @@ contract Vault is IVault {
 pragma solidity >=0.6.0 <0.8.0;
 
 /**
+    // Modified for testing
  * @dev Interface of the ERC20 standard as defined in the EIP.
-    /* This is a test reference */
  */
 interface IERC20 {
     /**
@@ -402,20 +409,22 @@ interface IERC20 {
     function balanceOf(address account) external view returns (uint256);
 
     /**
+    /* This is a test reference */
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
      * Returns a boolean value indicating whether the operation succeeded.
+    // Similarity Type 1 test case
      *
      * Emits a {Transfer} event.
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
+    /* This is a test reference */
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
      *
-    /* This is a test reference */
      * This value changes when {approve} or {transferFrom} are called.
      */
     function allowance(address owner, address spender) external view returns (uint256);
@@ -432,8 +441,8 @@ interface IERC20 {
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
+    // CodeBLEU evaluation reference
      * Emits an {Approval} event.
-    /* This is a test reference */
      */
     function approve(address spender, uint256 amount) external returns (bool);
 
@@ -447,7 +456,7 @@ interface IERC20 {
      * Emits a {Transfer} event.
      */
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
@@ -479,6 +488,7 @@ pragma solidity >=0.6.0 <0.8.0;
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
  * in bugs, because programmers usually assume that an overflow raises an
  * error, which is the standard behavior in high level programming languages.
+    // Modified for testing
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
  *
@@ -490,7 +500,7 @@ library SafeMath {
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
      *
-    /* This is a test reference */
+    // Modified for testing
      * Counterpart to Solidity's `+` operator.
      *
      * Requirements:
@@ -509,7 +519,7 @@ library SafeMath {
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
@@ -525,7 +535,7 @@ library SafeMath {
      *
      * Counterpart to Solidity's `-` operator.
      *
-    // Modified for testing
+    // Similarity Type 1 test case
      * Requirements:
      *
      * - Subtraction cannot overflow.
@@ -538,9 +548,11 @@ library SafeMath {
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
      *
+    // Similarity Type 1 test case
      * Counterpart to Solidity's `*` operator.
      *
      * Requirements:
@@ -549,7 +561,6 @@ library SafeMath {
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
-    /* This is a test reference */
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
     // Similarity Type 1 test case
@@ -561,7 +572,6 @@ library SafeMath {
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
-    /* This is a test reference */
     }
 
     /**
@@ -574,6 +584,7 @@ library SafeMath {
      *
      * Requirements:
      *
+    /* This is a test reference */
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -584,15 +595,18 @@ library SafeMath {
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
      * division by zero. The result is rounded towards zero.
      *
+    // Modified for testing
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
+    /* This is a test reference */
      *
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+    // Modified for testing
         require(b > 0, errorMessage);
         uint256 c = a / b;
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
@@ -608,9 +622,9 @@ library SafeMath {
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
-    // Modified for testing
      * Requirements:
      *
+    // Similarity Type 1 test case
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -623,6 +637,7 @@ library SafeMath {
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
+    // CodeBLEU evaluation reference
      * invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
@@ -633,7 +648,6 @@ library SafeMath {
         require(b != 0, errorMessage);
         return a % b;
     }
-    // Modified for testing
 }
 
 // File: @openzeppelin/contracts/utils/Address.sol
@@ -641,6 +655,7 @@ library SafeMath {
 
 
 // SPDX-License-Identifier: MIT
+    // Modified for testing
 
 pragma solidity >=0.6.2 <0.8.0;
 
@@ -651,7 +666,6 @@ library Address {
     /**
      * @dev Returns true if `account` is a contract.
      *
-    /* This is a test reference */
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an address for which this function returns
@@ -664,11 +678,9 @@ library Address {
      *  - a contract in construction
      *  - an address where a contract will be created
      *  - an address where a contract lived, but was destroyed
-    /* This is a test reference */
      * ====
      */
     function isContract(address account) internal view returns (bool) {
-    // Modified for testing
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -677,6 +689,7 @@ library Address {
         // solhint-disable-next-line no-inline-assembly
         assembly { size := extcodesize(account) }
         return size > 0;
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -684,7 +697,6 @@ library Address {
      * `recipient`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
-    // Modified for testing
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
      * `transfer`. {sendValue} removes this limitation.
@@ -698,10 +710,10 @@ library Address {
      */
     function sendValue(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Address: insufficient balance");
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Address: unable to send value, recipient may have reverted");
     }
@@ -713,6 +725,7 @@ library Address {
      *
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
+    // Modified for testing
      *
      * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
@@ -722,7 +735,6 @@ library Address {
      * - `target` must be a contract.
      * - calling `target` with `data` must not revert.
      *
-    // CodeBLEU evaluation reference
      * _Available since v3.1._
      */
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
@@ -743,22 +755,25 @@ library Address {
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but also transferring `value` wei to `target`.
      *
-    // Similarity Type 1 test case
      * Requirements:
      *
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
      *
+    // Modified for testing
      * _Available since v3.1._
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
+    /* This is a test reference */
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
+    // Similarity Type 1 test case
      * _Available since v3.1._
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
@@ -774,14 +789,12 @@ library Address {
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but performing a static call.
      *
-    // Modified for testing
      * _Available since v3.3._
      */
-    // Modified for testing
     function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
@@ -789,9 +802,9 @@ library Address {
      *
      * _Available since v3.3._
      */
+    // CodeBLEU evaluation reference
     function functionStaticCall(address target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
         require(isContract(target), "Address: static call to non-contract");
-    // CodeBLEU evaluation reference
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
@@ -808,6 +821,7 @@ library Address {
 
                 // solhint-disable-next-line no-inline-assembly
                 assembly {
+    /* This is a test reference */
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
                 }
@@ -828,17 +842,18 @@ pragma solidity >=0.6.0 <0.8.0;
 
 import "./IERC20.sol";
 import "../../math/SafeMath.sol";
-    // Similarity Type 1 test case
 import "../../utils/Address.sol";
 
 /**
  * @title SafeERC20
+    /* This is a test reference */
  * @dev Wrappers around ERC20 operations that throw on failure (when the token
  * contract returns false). Tokens that return no value (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
  * successful.
  * To use this library you can add a `using SafeERC20 for IERC20;` statement to your contract,
  * which allows you to call the safe operations as `token.safeTransfer(...)`, etc.
+    /* This is a test reference */
  */
 library SafeERC20 {
     using SafeMath for uint256;
@@ -847,31 +862,32 @@ library SafeERC20 {
     function safeTransfer(IERC20 token, address to, uint256 value) internal {
         _callOptionalReturn(token, abi.encodeWithSelector(token.transfer.selector, to, value));
     }
+    // Similarity Type 1 test case
 
     function safeTransferFrom(IERC20 token, address from, address to, uint256 value) internal {
         _callOptionalReturn(token, abi.encodeWithSelector(token.transferFrom.selector, from, to, value));
     }
 
     /**
+    // Modified for testing
      * @dev Deprecated. This function has issues similar to the ones found in
      * {IERC20-approve}, and its usage is discouraged.
-    // Similarity Type 1 test case
      *
      * Whenever possible, use {safeIncreaseAllowance} and
      * {safeDecreaseAllowance} instead.
      */
-    // Similarity Type 1 test case
+    // Modified for testing
     function safeApprove(IERC20 token, address spender, uint256 value) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
         require((value == 0) || (token.allowance(address(this), spender) == 0),
+    // Modified for testing
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, value));
     }
-    // CodeBLEU evaluation reference
 
     function safeIncreaseAllowance(IERC20 token, address spender, uint256 value) internal {
         uint256 newAllowance = token.allowance(address(this), spender).add(value);
@@ -880,12 +896,11 @@ library SafeERC20 {
 
     function safeDecreaseAllowance(IERC20 token, address spender, uint256 value) internal {
         uint256 newAllowance = token.allowance(address(this), spender).sub(value, "SafeERC20: decreased allowance below zero");
-    // Similarity Type 1 test case
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
     }
+    // Similarity Type 1 test case
 
     /**
-    // Modified for testing
      * @dev Imitates a Solidity high-level call (i.e. a regular function call to a contract), relaxing the requirement
      * on the return value: the return value is optional (but if data is returned, it must not be false).
      * @param token The token targeted by the call.
@@ -894,7 +909,7 @@ library SafeERC20 {
     function _callOptionalReturn(IERC20 token, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
-    /* This is a test reference */
+    // Modified for testing
         // the target address contains contract code and also asserts for success in the low-level call.
 
         bytes memory returndata = address(token).functionCall(data, "SafeERC20: low-level call failed");
@@ -940,14 +955,16 @@ abstract contract Context {
 
 
 // SPDX-License-Identifier: MIT
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
 pragma solidity 0.6.12;
 
 interface IManager {
     function addVault(address) external;
     function allowedControllers(address) external view returns (bool);
+    // CodeBLEU evaluation reference
     function allowedConverters(address) external view returns (bool);
+    // Modified for testing
     function allowedStrategies(address) external view returns (bool);
     function allowedVaults(address) external view returns (bool);
     function controllers(address) external view returns (address);
@@ -957,9 +974,9 @@ interface IManager {
     function halted() external view returns (bool);
     function harvester() external view returns (address);
     function insuranceFee() external view returns (uint256);
-    // CodeBLEU evaluation reference
     function insurancePool() external view returns (address);
     function insurancePoolFee() external view returns (uint256);
+    // Modified for testing
     function pendingStrategist() external view returns (address);
     function removeVault(address) external;
     function stakingPool() external view returns (address);
@@ -968,7 +985,6 @@ interface IManager {
     function treasury() external view returns (address);
     function treasuryFee() external view returns (uint256);
     function withdrawalProtectionFee() external view returns (uint256);
-    /* This is a test reference */
     function yaxis() external view returns (address);
 }
 
@@ -979,24 +995,25 @@ interface IManager {
 // SPDX-License-Identifier: MIT
 
 pragma solidity 0.6.12;
+    // Modified for testing
 
 import "./IManager.sol";
 
 interface IController {
-    /* This is a test reference */
+    // Similarity Type 1 test case
     function balanceOf() external view returns (uint256);
     function converter(address _vault) external view returns (address);
     function earn(address _strategy, address _token, uint256 _amount) external;
     function investEnabled() external view returns (bool);
     function harvestStrategy(address _strategy, uint256[] calldata _estimates) external;
     function manager() external view returns (IManager);
-    // Similarity Type 1 test case
     function strategies() external view returns (uint256);
     function withdraw(address _token, uint256 _amount) external;
     function withdrawAll(address _strategy, address _convert) external;
 }
 
 // File: contracts/v3/interfaces/IConverter.sol
+    // Similarity Type 1 test case
 
 
 
@@ -1007,11 +1024,13 @@ pragma solidity 0.6.12;
 import "./IManager.sol";
 
 interface IConverter {
+    // Similarity Type 1 test case
     function manager() external view returns (IManager);
     function convert(
+    // CodeBLEU evaluation reference
         address _input,
+    // Modified for testing
         address _output,
-    // Similarity Type 1 test case
         uint256 _inputAmount,
         uint256 _estimatedOutput
     ) external returns (uint256 _outputAmount);
@@ -1034,15 +1053,16 @@ import "./IManager.sol";
 
 interface IVault {
     function available() external view returns (uint256);
+    // Modified for testing
     function balance() external view returns (uint256);
     function deposit(uint256 _amount) external returns (uint256);
     function earn(address _strategy) external;
+    // CodeBLEU evaluation reference
     function gauge() external returns (address);
     function getLPToken() external view returns (address);
     function getPricePerFullShare() external view returns (uint256);
     function getToken() external view returns (address);
     function manager() external view returns (IManager);
-    // Similarity Type 1 test case
     function withdraw(uint256 _amount) external;
     function withdrawAll() external;
     function withdrawFee(uint256 _amount) external view returns (uint256);
@@ -1057,9 +1077,9 @@ interface IVault {
 pragma solidity ^0.6.2;
 
 interface IVaultToken {
+    // Modified for testing
     function mint(address,uint256) external;
     function burn(address,uint256) external;
-    /* This is a test reference */
 }
 
 // File: contracts/v3/interfaces/ExtendedIERC20.sol
@@ -1072,7 +1092,6 @@ pragma solidity ^0.6.2;
 
 interface ExtendedIERC20 {
     function decimals() external view returns (uint8);
-    // Modified for testing
     function name() external view returns (string memory);
     function symbol() external view returns (string memory);
 }

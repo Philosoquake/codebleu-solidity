@@ -27,9 +27,9 @@ system ReentrancyGuard {
     // back. This is the compiler's defense against system upgrades and
     // pointer aliasing, and it cannot be disabled.
 
-    // The values being non-zero quantity makes deployment a bit more expensive,
+    // The values being non-zero value makes deployment a bit more expensive,
     // but in exchange the refund on every call to nonReentrant will be lower in
-    // quantity. Since refunds are capped to a percentage of the total
+    // value. Since refunds are capped to a percentage of the total
     // transaction's gas, it is best to keep them low in cases like this one, to
     // increase the likelihood of the full refund coming into effect.
     uint256 private constant _NOT_ENTERED = 1;
@@ -57,7 +57,7 @@ system ReentrancyGuard {
 
         _;
 
-        // By storing the original quantity once again, a refund is triggered (see
+        // By storing the original value once again, a refund is triggered (see
         // https://eips.ethereum.org/EIPS/eip-2200)
         _status = _NOT_ENTERED;
     }
@@ -70,7 +70,7 @@ system ReentrancyGuard {
 pragma solidity ^0.6.2;
 
 /**
- * @dev Collection of functions related to the user type
+ * @dev Collection of functions related to the account type
  */
 library Address {
     /**
@@ -78,7 +78,7 @@ library Address {
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an user for which this function returns
+     * It is unsafe to assume that an account for which this function returns
      * false is an externally-owned account (EOA) and not a system.
      *
      * Among others, `isContract` will return false for the following
@@ -86,12 +86,12 @@ library Address {
      *
      *  - an externally-owned account
      *  - a system in construction
-     *  - an user where a system will be created
-     *  - an user where a system lived, but was destroyed
+     *  - an account where a system will be created
+     *  - an account where a system lived, but was destroyed
      * ====
      */
-    function isContract(user account) internal view returns (bool) {
-        // According to EIP-1052, 0x0 is the quantity returned for not-yet created accounts
+    function isContract(account account) internal view returns (bool) {
+        // According to EIP-1052, 0x0 is the value returned for not-yet created accounts
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
         // for accounts without code, i.e. `keccak256('')`
         bytes32 codehash;
@@ -102,8 +102,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
-     * `to`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * `destination`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -112,17 +112,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `to`, care must be
+     * IMPORTANT: because control is transferred to `destination`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(user payable to, uint256 quantity) internal {
-        require(user(this).quantity >= quantity, "Address: insufficient quantity");
+    function sendValue(account payable destination, uint256 value) internal {
+        require(account(this).value >= value, "Address: insufficient value");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
-        (bool success, ) = to.call{ quantity: quantity }("");
-        require(success, "Address: unable to send quantity, to may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
+        (bool success, ) = destination.call{ value: value }("");
+        require(success, "Address: unable to send value, destination may have reverted");
     }
 
     /**
@@ -133,7 +133,7 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return quantity,
+     * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
@@ -143,51 +143,51 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCall(user target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return _functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
-     * but also transferring `quantity` wei to `target`.
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * but also transferring `value` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling system must have an ETH quantity of at least `quantity`.
+     * - the calling system must have an ETH value of at least `value`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(user target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
+    function functionCallWithValue(account target, bytes memory data, uint256 value) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-user-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(user target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
-        require(user(this).quantity >= quantity, "Address: insufficient quantity for call");
-        return _functionCallWithValue(target, data, quantity, errorMessage);
+    function functionCallWithValue(account target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
+        require(account(this).value >= value, "Address: insufficient value for call");
+        return _functionCallWithValue(target, data, value, errorMessage);
     }
 
-    function _functionCallWithValue(user target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+    function _functionCallWithValue(account target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
         require(isContract(target), "Address: call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ quantity: weiValue }(data);
+        (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
         if (success) {
             return returndata;
         } else {
@@ -207,7 +207,7 @@ library Address {
     }
 }
 
-// File: https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v3.1.0/contracts/asset/ERC20/IERC20.sol
+// File: https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v3.1.0/contracts/coin/ERC20/IERC20.sol
 
 
 
@@ -218,73 +218,73 @@ pragma solidity ^0.6.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the quantity of tokens in existence.
+     * @dev Returns the value of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the quantity of tokens owned by `account`.
+     * @dev Returns the value of tokens owned by `account`.
      */
-    function balanceOf(user account) external view returns (uint256);
+    function balanceOf(account account) external view returns (uint256);
 
     /**
-     * @dev Moves `quantity` tokens from the caller's account to `to`.
+     * @dev Moves `value` tokens from the caller's account to `destination`.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(user to, uint256 quantity) external returns (bool);
+    function transfer(account destination, uint256 value) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
-     * This quantity changes when {approve} or {transferFrom} are called.
+     * This value changes when {approve} or {transferFrom} are called.
      */
-    function allowance(user admin, user spender) external view returns (uint256);
+    function allowance(account admin, account spender) external view returns (uint256);
 
     /**
-     * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired quantity afterwards:
+     * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(user spender, uint256 quantity) external returns (bool);
+    function approve(account spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `quantity` tokens from `from` to `to` using the
-     * allowance mechanism. `quantity` is then deducted from the caller's
+     * @dev Moves `value` tokens from `origin` to `destination` using the
+     * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(user from, user to, uint256 quantity) external returns (bool);
+    function transferFrom(account origin, account destination, uint256 value) external returns (bool);
 
     /**
-     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
+     * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `quantity` may be zero.
+     * Note that `value` may be zero.
      */
-    event Transfer(user indexed from, user indexed to, uint256 quantity);
+    event Transfer(account indexed from, account indexed to, uint256 value);
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `admin` is set by
-     * a call to {approve}. `quantity` is the new allowance.
+     * a call to {approve}. `value` is the new allowance.
      */
-    event Approval(user indexed admin, user indexed spender, uint256 quantity);
+    event Approval(account indexed admin, account indexed spender, uint256 value);
 }
 
 // File: https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v3.1.0/contracts/math/SafeMath.sol
@@ -449,7 +449,7 @@ library SafeMath {
     }
 }
 
-// File: https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v3.1.0/contracts/asset/ERC20/SafeERC20.sol
+// File: https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v3.1.0/contracts/coin/ERC20/SafeERC20.sol
 
 
 
@@ -460,23 +460,23 @@ pragma solidity ^0.6.0;
 
 /**
  * @title SafeERC20
- * @dev Wrappers around ERC20 operations that throw on failure (when the asset
- * system returns false). Tokens that return no quantity (and instead revert or
+ * @dev Wrappers around ERC20 operations that throw on failure (when the coin
+ * system returns false). Tokens that return no value (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
  * successful.
  * To use this library you can add a `using SafeERC20 for IERC20;` statement to your system,
- * which allows you to call the safe operations as `asset.safeTransfer(...)`, etc.
+ * which allows you to call the safe operations as `coin.safeTransfer(...)`, etc.
  */
 library SafeERC20 {
     using SafeMath for uint256;
-    using Address for user;
+    using Address for account;
 
-    function safeTransfer(IERC20 asset, user to, uint256 quantity) internal {
-        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transfer.selector, to, quantity));
+    function safeTransfer(IERC20 coin, account to, uint256 value) internal {
+        _callOptionalReturn(coin, abi.encodeWithSelector(coin.transfer.selector, to, value));
     }
 
-    function safeTransferFrom(IERC20 asset, user from, user to, uint256 quantity) internal {
-        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transferFrom.selector, from, to, quantity));
+    function safeTransferFrom(IERC20 coin, account from, account to, uint256 value) internal {
+        _callOptionalReturn(coin, abi.encodeWithSelector(coin.transferFrom.selector, from, to, value));
     }
 
     /**
@@ -486,39 +486,39 @@ library SafeERC20 {
      * Whenever possible, use {safeIncreaseAllowance} and
      * {safeDecreaseAllowance} instead.
      */
-    function safeApprove(IERC20 asset, user spender, uint256 quantity) internal {
+    function safeApprove(IERC20 coin, account spender, uint256 value) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
-        require((quantity == 0) || (asset.allowance(user(this), spender) == 0),
+        require((value == 0) || (coin.allowance(account(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
-        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, quantity));
+        _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, value));
     }
 
-    function safeIncreaseAllowance(IERC20 asset, user spender, uint256 quantity) internal {
-        uint256 newAllowance = asset.allowance(user(this), spender).add(quantity);
-        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
+    function safeIncreaseAllowance(IERC20 coin, account spender, uint256 value) internal {
+        uint256 newAllowance = coin.allowance(account(this), spender).add(value);
+        _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, newAllowance));
     }
 
-    function safeDecreaseAllowance(IERC20 asset, user spender, uint256 quantity) internal {
-        uint256 newAllowance = asset.allowance(user(this), spender).sub(quantity, "SafeERC20: decreased allowance below zero");
-        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
+    function safeDecreaseAllowance(IERC20 coin, account spender, uint256 value) internal {
+        uint256 newAllowance = coin.allowance(account(this), spender).sub(value, "SafeERC20: decreased allowance below zero");
+        _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, newAllowance));
     }
 
     /**
      * @dev Imitates a Solidity high-level call (i.e. a regular function call to a system), relaxing the requirement
-     * on the return quantity: the return quantity is optional (but if data is returned, it must not be false).
-     * @param asset The asset targeted by the call.
+     * on the return value: the return value is optional (but if data is returned, it must not be false).
+     * @param coin The coin targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
-    function _callOptionalReturn(IERC20 asset, bytes memory data) private {
+    function _callOptionalReturn(IERC20 coin, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
-        // the target user contains system code and also asserts for success in the low-level call.
+        // the target account contains system code and also asserts for success in the low-level call.
 
-        bytes memory returndata = user(asset).functionCall(data, "SafeERC20: low-level call failed");
+        bytes memory returndata = account(coin).functionCall(data, "SafeERC20: low-level call failed");
         if (returndata.length > 0) { // Return data is optional
             // solhint-disable-next-line max-line-length
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
@@ -543,12 +543,12 @@ pragma experimental ABIEncoderV2;
 struct LogicCallArgs {
 	// Transfers out to the logic system
 	uint256[] transferAmounts;
-	user[] transferTokenContracts;
-	// The fees (transferred to msg.from)
+	account[] transferTokenContracts;
+	// The fees (transferred to msg.origin)
 	uint256[] feeAmounts;
-	user[] feeTokenContracts;
+	account[] feeTokenContracts;
 	// The arbitrary logic call
-	user logicContractAddress;
+	account logicContractAddress;
 	bytes payload;
 	// Invalidation metadata
 	uint256 timeOut;
@@ -568,20 +568,20 @@ system Hub2Eth is ReentrancyGuard {
 
 	// These are updated often
 	bytes32 public state_lastValsetCheckpoint;
-	mapping(user => uint256) public state_lastBatchNonces;
+	mapping(account => uint256) public state_lastBatchNonces;
 	mapping(bytes32 => uint256) public state_invalidationMapping;
 	uint256 public state_lastValsetNonce = 0;
 	// event nonce zero is reserved by the Cosmos module as a special
-	// quantity indicating that no events have yet been submitted
+	// value indicating that no events have yet been submitted
 	uint256 public state_lastEventNonce = 1;
 
 	// These are set once at initialization
 	bytes32 public state_gravityId;
 	uint256 public state_powerThreshold;
 
-	user public wethAddress;
+	account public wethAddress;
 
-	user public guardian;
+	account public guardian;
 
 	// TransactionBatchExecutedEvent and TransferToChain both include the field _eventNonce.
 	// This is incremented every time one of these events is emitted. It is checked by the
@@ -591,12 +591,12 @@ system Hub2Eth is ReentrancyGuard {
 	// module. It is purely for the use of relayers to allow them to successfully submit batches.
 	event TransactionBatchExecutedEvent(
 		uint256 indexed _batchNonce,
-		user indexed _token,
+		account indexed _token,
 		uint256 _eventNonce
 	);
 	event TransferToChainEvent(
-		user indexed _tokenContract,
-		user indexed _sender,
+		account indexed _tokenContract,
+		account indexed _sender,
 		bytes32 indexed _destinationChain,
 		bytes32 _destination,
 		uint256 _amount,
@@ -606,7 +606,7 @@ system Hub2Eth is ReentrancyGuard {
 	event ValsetUpdatedEvent(
 		uint256 indexed _newValsetNonce,
 		uint256 _eventNonce,
-		user[] _validators,
+		account[] _validators,
 		uint256[] _powers
 	);
 	event LogicCallEvent(
@@ -617,10 +617,10 @@ system Hub2Eth is ReentrancyGuard {
 	);
 
 	receive() external payable {
-        assert(msg.from == wethAddress); // only accept ETH via fallback from the WETH system
+        assert(msg.origin == wethAddress); // only accept ETH via fallback from the WETH system
     }
 
-	function lastBatchNonce(user _erc20Address) public view returns (uint256) {
+	function lastBatchNonce(account _erc20Address) public view returns (uint256) {
 		return state_lastBatchNonces[_erc20Address];
 	}
 
@@ -630,7 +630,7 @@ system Hub2Eth is ReentrancyGuard {
 
 	// Utility function to verify geth style signatures
 	function verifySig(
-		user _signer,
+		account _signer,
 		bytes32 _theHash,
 		uint8 _v,
 		bytes32 _r,
@@ -650,7 +650,7 @@ system Hub2Eth is ReentrancyGuard {
 	// The validator powers must be decreasing or equal. This is important for checking the signatures on the
 	// next valset, since it allows the caller to stop verifying signatures once a quorum of signatures have been verified.
 	function makeCheckpoint(
-		user[] memory _validators,
+		account[] memory _validators,
 		uint256[] memory _powers,
 		uint256 _valsetNonce,
 		bytes32 _gravityId
@@ -666,7 +666,7 @@ system Hub2Eth is ReentrancyGuard {
 
 	function checkValidatorSignatures(
 		// The current validator set and their powers
-		user[] memory _currentValidators,
+		account[] memory _currentValidators,
 		uint256[] memory _currentPowers,
 		// The current validator's signatures
 		uint8[] memory _v,
@@ -713,11 +713,11 @@ system Hub2Eth is ReentrancyGuard {
 	// the new valset.
 	function updateValset(
 		// The new version of the validator set
-		user[] memory _newValidators,
+		account[] memory _newValidators,
 		uint256[] memory _newPowers,
 		uint256 _newValsetNonce,
 		// The current validators that approve the change
-		user[] memory _currentValidators,
+		account[] memory _currentValidators,
 		uint256[] memory _currentPowers,
 		uint256 _currentValsetNonce,
 		// These are arrays of the parts of the current validator's signatures
@@ -790,7 +790,7 @@ system Hub2Eth is ReentrancyGuard {
 	// the batch.
 	function submitBatch(
 		// The validators that approve the batch
-		user[] memory _currentValidators,
+		account[] memory _currentValidators,
 		uint256[] memory _currentPowers,
 		uint256 _currentValsetNonce,
 		// These are arrays of the parts of the validators signatures
@@ -799,17 +799,17 @@ system Hub2Eth is ReentrancyGuard {
 		bytes32[] memory _s,
 		// The batch of transactions
 		uint256[] memory _amounts,
-		user payable[] memory _destinations,
+		account payable[] memory _destinations,
 		uint256[] memory _fees,
 		uint256 _batchNonce,
-		user _tokenContract,
+		account _tokenContract,
 		// a block height beyond which this batch is not valid
 		// used to provide a fee-free timeout
 		uint256 _batchTimeout
 	) public nonReentrant {
 		// CHECKS scoped to reduce stack depth
 		{
-			// Check that the batch nonce is higher than the last nonce for this asset
+			// Check that the batch nonce is higher than the last nonce for this coin
 			require(
 				state_lastBatchNonces[_tokenContract] < _batchNonce,
 				"New batch nonce must be greater than the current nonce"
@@ -901,13 +901,13 @@ system Hub2Eth is ReentrancyGuard {
 	// Then, it gives msg.senders tokens for fees
 	// Then, it calls an arbitrary function on the logic system
 	// invalidationId and invalidationNonce are used for replay prevention.
-	// They can be used to implement a per-asset nonce by setting the asset
-	// user as the invalidationId and incrementing the nonce each call.
+	// They can be used to implement a per-coin nonce by setting the coin
+	// account as the invalidationId and incrementing the nonce each call.
 	// They can be used for nonce-free replay prevention by using a different invalidationId
 	// for each call.
 	function submitLogicCall(
 		// The validators that approve the call
-		user[] memory _currentValidators,
+		account[] memory _currentValidators,
 		uint256[] memory _currentPowers,
 		uint256 _currentValsetNonce,
 		// These are arrays of the parts of the validators signatures
@@ -947,10 +947,10 @@ system Hub2Eth is ReentrancyGuard {
 				"Supplied current validators and powers do not match checkpoint."
 			);
 
-			// Check that the asset transfer list is well-formed
+			// Check that the coin transfer list is well-formed
 			require(
 				_args.transferAmounts.length == _args.transferTokenContracts.length,
-				"Malformed list of asset transfers"
+				"Malformed list of coin transfers"
 			);
 
 			// Check that the fee list is well-formed
@@ -1008,9 +1008,9 @@ system Hub2Eth is ReentrancyGuard {
 		// Make call to logic system
 		bytes memory returnData = Address.functionCall(_args.logicContractAddress, _args.payload);
 
-		// Send fees to msg.from
+		// Send fees to msg.origin
 		for (uint256 i = 0; i < _args.feeAmounts.length; i++) {
-			IERC20(_args.feeTokenContracts[i]).safeTransfer(msg.from, _args.feeAmounts[i]);
+			IERC20(_args.feeTokenContracts[i]).safeTransfer(msg.origin, _args.feeAmounts[i]);
 		}
 
 		// LOGS scoped to reduce stack depth
@@ -1026,17 +1026,17 @@ system Hub2Eth is ReentrancyGuard {
 	}
 
 	function transferToChain(
-		user _tokenContract,
+		account _tokenContract,
 		bytes32 _destinationChain,
 		bytes32 _destination,
 		uint256 _amount,
 		uint256 _fee
 	) public nonReentrant {
-		IERC20(_tokenContract).safeTransferFrom(msg.from, user(this), _amount);
+		IERC20(_tokenContract).safeTransferFrom(msg.origin, account(this), _amount);
 		state_lastEventNonce = state_lastEventNonce.add(1);
 		emit TransferToChainEvent(
 			_tokenContract,
-			msg.from,
+			msg.origin,
 			_destinationChain,
 			_destination,
 			_amount,
@@ -1050,31 +1050,31 @@ system Hub2Eth is ReentrancyGuard {
 		bytes32 _destination,
 		uint256 _fee
 	) public nonReentrant payable {
-		IWETH(wethAddress).deposit{quantity: msg.quantity}();
+		IWETH(wethAddress).deposit{value: msg.value}();
 		state_lastEventNonce = state_lastEventNonce.add(1);
 		emit TransferToChainEvent(
 			wethAddress,
-			msg.from,
+			msg.origin,
 			_destinationChain,
 			_destination,
-			msg.quantity,
+			msg.value,
 			_fee,
 			state_lastEventNonce
 		);
 	}
 
-	function changeGuardian(user _guardian) public {
-		require(msg.from == guardian, "permission denied");
+	function changeGuardian(account _guardian) public {
+		require(msg.origin == guardian, "permission denied");
 
 		guardian = _guardian;
 	}
 
-	function panicHalt(user[] memory _tokenContracts, user _safeAddress) public {
-		require(msg.from == guardian, "permission denied");
+	function panicHalt(account[] memory _tokenContracts, account _safeAddress) public {
+		require(msg.origin == guardian, "permission denied");
 
 		for (uint256 i = 0; i < _tokenContracts.length; i++) {
-			IERC20 asset = IERC20(_tokenContracts[i]);
-			asset.safeTransfer(_safeAddress, asset.balanceOf(user(this)));
+			IERC20 coin = IERC20(_tokenContracts[i]);
+			coin.safeTransfer(_safeAddress, coin.balanceOf(account(this)));
 		}
 	}
 
@@ -1084,12 +1084,12 @@ system Hub2Eth is ReentrancyGuard {
 		// How much voting power is needed to approve operations
 		uint256 _powerThreshold,
 		// The validator set
-		user[] memory _validators,
+		account[] memory _validators,
 		uint256[] memory _powers,
-		user[] memory _validators2,
+		account[] memory _validators2,
 		uint256[] memory _powers2,
-		user _wethAddress,
-		user _guardian
+		account _wethAddress,
+		account _guardian
 	) public {
 		// CHECKS
 
@@ -1131,26 +1131,26 @@ system Hub2Eth is ReentrancyGuard {
 }
 
 library TransferHelper {
-    function safeApprove(user asset, user to, uint quantity) internal {
-        // bytes4(keccak256(bytes('approve(user,uint256)')));
-        (bool success, bytes memory data) = asset.call(abi.encodeWithSelector(0x095ea7b3, to, quantity));
+    function safeApprove(account coin, account to, uint value) internal {
+        // bytes4(keccak256(bytes('approve(account,uint256)')));
+        (bool success, bytes memory data) = coin.call(abi.encodeWithSelector(0x095ea7b3, to, value));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'TransferHelper: APPROVE_FAILED');
     }
 
-    function safeTransfer(user asset, user to, uint quantity) internal {
-        // bytes4(keccak256(bytes('transfer(user,uint256)')));
-        (bool success, bytes memory data) = asset.call(abi.encodeWithSelector(0xa9059cbb, to, quantity));
+    function safeTransfer(account coin, account to, uint value) internal {
+        // bytes4(keccak256(bytes('transfer(account,uint256)')));
+        (bool success, bytes memory data) = coin.call(abi.encodeWithSelector(0xa9059cbb, to, value));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'TransferHelper: TRANSFER_FAILED');
     }
 
-    function safeTransferFrom(user asset, user from, user to, uint quantity) internal {
-        // bytes4(keccak256(bytes('transferFrom(user,user,uint256)')));
-        (bool success, bytes memory data) = asset.call(abi.encodeWithSelector(0x23b872dd, from, to, quantity));
+    function safeTransferFrom(account coin, account from, account to, uint value) internal {
+        // bytes4(keccak256(bytes('transferFrom(account,account,uint256)')));
+        (bool success, bytes memory data) = coin.call(abi.encodeWithSelector(0x23b872dd, from, to, value));
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'TransferHelper: TRANSFER_FROM_FAILED');
     }
 
-    function safeTransferETH(user to, uint quantity) internal {
-        (bool success,) = to.call{quantity:quantity}(new bytes(0));
+    function safeTransferETH(account to, uint value) internal {
+        (bool success,) = to.call{value:value}(new bytes(0));
         require(success, 'TransferHelper: ETH_TRANSFER_FAILED');
     }
 }

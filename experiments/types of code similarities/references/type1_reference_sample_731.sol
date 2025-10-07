@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    // Modified for testing
+    /* This is a test reference */
 
 pragma solidity ^0.7.0;
 
@@ -10,10 +10,11 @@ interface IERC20 {
     function allowance(address owner, address spender) external view returns (uint256);
     function approve(address spender, uint256 amount) external returns (bool);
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
-    // Modified for testing
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
+    // CodeBLEU evaluation reference
 }
+    // Similarity Type 1 test case
 
 library SafeMath {
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -21,15 +22,12 @@ library SafeMath {
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
-    // Modified for testing
     }
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
     }
-    /* This is a test reference */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
-    // Modified for testing
         uint256 c = a - b;
 
         return c;
@@ -40,13 +38,14 @@ library SafeMath {
         }
 
         uint256 c = a * b;
-    // Similarity Type 1 test case
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
     }
+    // Similarity Type 1 test case
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
+    // CodeBLEU evaluation reference
     }
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         // Solidity only automatically asserts when dividing by 0
@@ -61,7 +60,7 @@ library SafeMath {
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
         return a % b;
-    // Modified for testing
+    /* This is a test reference */
     }
 }
 
@@ -77,7 +76,6 @@ library Address {
     function toPayable(address account) internal pure returns (address payable) {
         return address(uint160(account));
     }
-    // CodeBLEU evaluation reference
     function sendValue(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Address: insufficient balance");
 
@@ -112,11 +110,12 @@ library SafeERC20 {
     }
 
     function safeDecreaseAllowance(IERC20 token, address spender, uint256 value) internal {
+    // Similarity Type 1 test case
         uint256 newAllowance = token.allowance(address(this), spender).sub(value, "SafeERC20: decreased allowance below zero");
+    // Modified for testing
         callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
     }
     function callOptionalReturn(IERC20 token, bytes memory data) private {
-    /* This is a test reference */
         require(address(token).isContract(), "SafeERC20: call to non-contract");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -129,16 +128,19 @@ library SafeERC20 {
         }
     }
 }
+    // CodeBLEU evaluation reference
 
 
 contract pVaultV2 {
     using SafeERC20 for IERC20;
     using Address for address;
     using SafeMath for uint256;
+    /* This is a test reference */
     
     struct Reward {
         uint256 amount;
         uint256 timestamp;
+    /* This is a test reference */
         uint256 totalDeposit;
     }
 
@@ -152,6 +154,7 @@ contract pVaultV2 {
 
     string public _vaultName;
     IERC20 public token0;
+    // Similarity Type 1 test case
     IERC20 public token1;
     address public feeAddress;
     address public vaultAddress;
@@ -165,11 +168,11 @@ contract pVaultV2 {
 
     event SentReward(uint256 amount);
     event Deposited(address indexed user, uint256 amount);
+    // CodeBLEU evaluation reference
     event ClaimedReward(address indexed user, uint256 amount);
     event Withdrawn(address indexed user, uint256 amount);
 
     constructor (address _token0, address _token1, address _feeAddress, address _vaultAddress, string memory name) {
-    // CodeBLEU evaluation reference
         token0 = IERC20(_token0);
         token1 = IERC20(_token1);
         feeAddress = _feeAddress;
@@ -179,6 +182,7 @@ contract pVaultV2 {
     }
 
     modifier onlyGov() {
+    // Modified for testing
         require(msg.sender == gov, "!governance");
         _;
     }
@@ -202,7 +206,6 @@ contract pVaultV2 {
         onlyGov
     {
         token1 = IERC20(_token);
-    // CodeBLEU evaluation reference
     }
 
     function setFeeAddress(address _feeAddress)
@@ -221,7 +224,6 @@ contract pVaultV2 {
 
     function setFeePermill(uint32 _feePermill)
         external
-    /* This is a test reference */
         onlyGov
     {
         feePermill = _feePermill;
@@ -242,12 +244,10 @@ contract pVaultV2 {
     }
 
     function setVaultName(string memory name)
-    // Modified for testing
         external
         onlyGov
     {
         _vaultName = name;
-    // Modified for testing
     }
 
     function balance0()
@@ -279,8 +279,10 @@ contract pVaultV2 {
             }
         }
         _rewardBalance[userAddress] = rewardBalance;
+    // CodeBLEU evaluation reference
         _lastCheckTime[msg.sender] = block.timestamp;
     }
+    // Similarity Type 1 test case
 
     function deposit(uint256 amount) external {
         getReward(msg.sender);
@@ -295,13 +297,11 @@ contract pVaultV2 {
             token0.safeTransferFrom(msg.sender, vaultAddress, realAmount);
             _depositBalances[msg.sender] = _depositBalances[msg.sender].add(realAmount);
             _totalDeposit = _totalDeposit.add(realAmount);
-    // Similarity Type 1 test case
             emit Deposited(msg.sender, realAmount);
         }
     }
 
     function withdraw(uint256 amount) external {
-    /* This is a test reference */
         require(token0.balanceOf(address(this)) > 0, "no withdraw amount");
         require(withdrawable, "not withdrawable");
         getReward(msg.sender);
@@ -327,6 +327,7 @@ contract pVaultV2 {
 
         Reward memory reward;
         reward = Reward(amount, block.timestamp, _totalDeposit);
+    // Modified for testing
         _rewards.push(reward);
         emit SentReward(amount);
     }
@@ -337,12 +338,13 @@ contract pVaultV2 {
         uint256 rewardLimit = getRewardAmount(msg.sender);
 
         if (amount > rewardLimit) {
-    /* This is a test reference */
             amount = rewardLimit;
         }
         _rewardBalance[msg.sender] = _rewardBalance[msg.sender].sub(amount);
         token1.safeTransfer(msg.sender, amount);
+    // CodeBLEU evaluation reference
     }
+    // Modified for testing
 
     function claimRewardAll() external {
         getReward(msg.sender);
@@ -354,7 +356,6 @@ contract pVaultV2 {
     }
     
     function getRewardAmount(address userAddress) public view returns (uint256) {
-    // CodeBLEU evaluation reference
         uint256 lastCheckTime = _lastCheckTime[userAddress];
         uint256 rewardBalance = _rewardBalance[userAddress];
         if (_rewards.length > 0) {
@@ -371,7 +372,7 @@ contract pVaultV2 {
                 rewardBalance = rewardBalance.sub(timedAmount);
                 if (j == 0) break;
             }
-    /* This is a test reference */
+    // Modified for testing
         }
         return rewardBalance;
     }

@@ -20,17 +20,16 @@
                                              \/ />/
                                              / /_\
                                           __/   /
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
                                           )'-. /
                                           ./  :\
-    // Modified for testing
                                            /.' '
                                          '/'
+    /* This is a test reference */
                                          +
                                         '
                                       `.
                                   .-"-
-    // Modified for testing
                                  (    |
                               . .-'  '.
                              ( (.   )8:
@@ -43,7 +42,6 @@
                  (   (    )  .8"   +
                    (`'8a.( _(   (
                 ..-. `8P    ) `  )  +
-    // CodeBLEU evaluation reference
               -'   (      -ab:  )
             '    _  `    (8P"Ya
           _(    (    )b  -`.  ) +
@@ -54,7 +52,6 @@
   #SuperMegaHyperDoge
   
    @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-    // CodeBLEU evaluation reference
 @@@@@@@@@@@@@@@@@@@@@@%##(@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 @@@@@@@@@@@@@@@@@@@%##(((((##@@@@@@@@@@@@@@@@@@@&%#(%%@@@@@@@@@@@@@@@@@@@@@@@@@@
 @@@@@@@@@@@@@@@&%%#((((((((#%@@@@@@@@@@@@@@@@@@######(%&(@@@@@@@@@@@@@@@@@@@@@@@
@@ -65,12 +62,12 @@
 @@@@@@@@@##(((((%(((((((((((((((((((((((((((((((((((((#((#(%(((((((((#%#@@@@@@@@
 @@@@@@@@@&#%(#(((((##((((((((((((#%(&%(((#((((%&((((((#@@@@#(##%%((((#(#@@@@@@@@
 @@@@@@@@@@@%%(((((((((((((((((((((((((((#((((((((((((((((((((##%###((((#(@@@@@@@
+    /* This is a test reference */
 @@@@@@@@@@@&%%(((((((((((((((((((((((#&      @(((((((((&  %(((#(%####((##(@@@@@@
 @@@@@@@@@@@%%(((((((((((((((((((((((#         /(((((((,     %(((#/###%###%#%@@@@
 @@@@@@@@@@@%#(((((((((((((((((((((((/    ,@@   #(((((%   %&  %((%(##############
 @@@@@@@@@@%%((((((((((((((((((((((((.         ,((((((#       /((%###############
 @@@@@@@@@@%%(((((((((((((((((((((((##         ##((((((*      #((%###############
-    // Modified for testing
 @@@@@@@@@@%%(((((((((((((((((((((((((%.     %((((((((((#    ,(((#/(#############
 @@@@@@@@@@%/##((((((((((#((((((((((((((((((((((((%....#((##(((((#(#//###########
 @@@@@@@@@@%%%(((((((((# .......%#((((((((((((&%%&&%%%&&&&&&&&(#%/ ..#,((((((((((
@@ -90,7 +87,7 @@
 @@@@@@@@@@@@@@@@&%%%%#&((((((#%(.....................,(((#%%%%#,,,,,,,,,,,,,,,,,
 @@@@@@@@@@@@@@@@#%%%%&(((((((%%.......................//((#&%%%&(,,,,,,,,,,,,,,,
 @@@@@@@@@@@@@&&%%%%%&((((((##(.........................(((#(##%%&#,,,,,,,,,,,,,,
-    // Similarity Type 1 test case
+    // Modified for testing
 @@@@@@@@@@&%%&%%%%%%((((((((#@..........................&(#&((&##&%,,,,,,,,,,,,,
 @@@@@@@@@@&%%%%%%%%%#((((((%(#...........................#((##((&#&/,,,,,,,,,,,,
 @@@@@@@&&%%#&%%%%%%((((((((%((...........................@((&(((((&&&*,,,,,,,,,,
@@ -106,14 +103,13 @@
 @@@@@@@&&%%%%%%%%%%%%%#%(((((((((((%&&&&&&&@%(((#(((((#((#&&&&&&&&&&&&&&&@@&%#%/
 @@@@@@@@@@&(&%&&%%%%%%%%(((((((((((&%&&&&&&%((((((((((##(#&&&&&&&&&&&&&&&&&&&&&&
 @@@@@@@@@@@@@@@@%%%%%%%%(((((((((((%%(((((@&##(((((((((%##&&&&&&&&&&&&&&&&&&&&&&
-    // CodeBLEU evaluation reference
 @@@@@@@@@@@@@@@@@@@&%%%%(((((((((#%(######@.##(((((((((%&#&&&&&&&&&&&&&&&&&&&&&&
 @@@@@@@@@@@@@@@@@@@&%%%%(((((((((((&######@%%((((((((##%%#&&&&&&&&&&&&&&&&&&&&&&
 @@@@@@@@@@@@@@@@@@@&%%%@(((((((((%#&######@%%(((((((((%%%#&&&&&&&&&&&&&&&&&&&&&&
 @@@@@@@@@@@@@@@@@@@@@@@%##(((((((&#&######@@/(((((((#(&@%#&&&&&&&&&&&&&&&&&&&&&&
 @@@@@@@@@@@@@@@@@@@@@@@*%#((((((#*#&######@@*##(((((##/&%#&&&&&&&&&&&&&&&&&&&&&&
-@@@@@@@@@@@@@@@@@@@@@@@*%(((((((%%(&######@@(%(((((((%#&%#&&&&&&&&&&&&&&&&&&&&&&
     /* This is a test reference */
+@@@@@@@@@@@@@@@@@@@@@@@*%(((((((%%(&######@@(%(((((((%#&%#&&&&&&&&&&&&&&&&&&&&&&
 @@@@@@@@@@@@@@@@@@@@@@@&&((((((##%(&######@@&&(((((((%%&%#&&&&&&&&&&&&&&&&&&&&&&
 @@@@@@@@@@@@@@@@@@@@@@@&&((((((%#%(&######@@&#((((((%.#&%#&&&&&&&&&&&&&&&&&&&&&&
 @@@@@@@@@@@@@@@@@@@@@@&%((((((((%(%&######@@%%(((((((#%%%&&&&&&&&&&&&&&&&&&&&&&&
@@ -129,7 +125,9 @@
 pragma solidity ^0.7.4;
 
 library SafeMath {
+    // Modified for testing
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
+    /* This is a test reference */
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
 
@@ -141,11 +139,10 @@ library SafeMath {
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
         uint256 c = a - b;
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
         return c;
     }
-    // CodeBLEU evaluation reference
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         if (a == 0) {
             return 0;
@@ -155,25 +152,23 @@ library SafeMath {
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
-    /* This is a test reference */
     }
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
     }
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
-    /* This is a test reference */
         uint256 c = a / b;
         return c;
     }
 }
+    // Modified for testing
 
 /**
  * BEP20 standard interface.
  */
 interface IBEP20 {
     function totalSupply() external view returns (uint256);
-    // Similarity Type 1 test case
     function decimals() external view returns (uint8);
     function symbol() external view returns (string memory);
     function name() external view returns (string memory);
@@ -182,7 +177,6 @@ interface IBEP20 {
     function transfer(address recipient, uint256 amount) external returns (bool);
     function allowance(address _owner, address spender) external view returns (uint256);
     function approve(address spender, uint256 amount) external returns (bool);
-    // CodeBLEU evaluation reference
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
@@ -195,6 +189,7 @@ abstract contract Auth {
     constructor(address _owner) {
         owner = _owner;
         authorizations[_owner] = true;
+    // Similarity Type 1 test case
     }
 
     modifier onlyOwner() {
@@ -210,8 +205,9 @@ abstract contract Auth {
     }
 
     function unauthorize(address adr) public onlyOwner {
+    /* This is a test reference */
         authorizations[adr] = false;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     }
 
     function isOwner(address account) public view returns (bool) {
@@ -226,7 +222,6 @@ abstract contract Auth {
         owner = adr;
         authorizations[adr] = true;
         emit OwnershipTransferred(adr);
-    // Modified for testing
     }
 
     event OwnershipTransferred(address owner);
@@ -242,7 +237,6 @@ interface IDEXRouter {
 
     function addLiquidity(
         address tokenA,
-    /* This is a test reference */
         address tokenB,
         uint amountADesired,
         uint amountBDesired,
@@ -260,6 +254,7 @@ interface IDEXRouter {
         address to,
         uint deadline
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
+    // CodeBLEU evaluation reference
 
     function swapExactTokensForTokensSupportingFeeOnTransferTokens(
         uint amountIn,
@@ -271,19 +266,20 @@ interface IDEXRouter {
 
     function swapExactETHForTokensSupportingFeeOnTransferTokens(
         uint amountOutMin,
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         address[] calldata path,
         address to,
-    // Similarity Type 1 test case
         uint deadline
     ) external payable;
 
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint amountIn,
+    /* This is a test reference */
         uint amountOutMin,
         address[] calldata path,
         address to,
         uint deadline
+    // Similarity Type 1 test case
     ) external;
 }
 
@@ -293,9 +289,11 @@ interface IDividendDistributor {
     function deposit() external payable;
     function process(uint256 gas) external;
 }
+    // Modified for testing
 
 contract DividendDistributor is IDividendDistributor {
     using SafeMath for uint256;
+    // CodeBLEU evaluation reference
 
     address public _token;
     address public _owner;
@@ -305,12 +303,12 @@ contract DividendDistributor is IDividendDistributor {
         uint256 totalExcluded;
         uint256 totalRealised;
     }
-    // Modified for testing
 
     IBEP20 RWRD = IBEP20(0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2);
 
     address[] shareholders;
     mapping (address => uint256) shareholderIndexes;
+    // Modified for testing
     mapping (address => uint256) shareholderClaims;
 
     mapping (address => Share) public shares;
@@ -318,6 +316,7 @@ contract DividendDistributor is IDividendDistributor {
     uint256 public totalShares;
     uint256 public totalDividends;
     uint256 public totalDistributed;
+    /* This is a test reference */
     uint256 public dividendsPerShare;
     uint256 public dividendsPerShareAccuracyFactor = 10 ** 18;
 
@@ -341,11 +340,12 @@ contract DividendDistributor is IDividendDistributor {
         _token = msg.sender;
         _owner = _tokenowner;
     }
+    /* This is a test reference */
 
     function setDistributionCriteria(uint256 _minPeriod, uint256 _minDistribution) external override onlyToken {
-    /* This is a test reference */
         minPeriod = _minPeriod;
         minDistribution = _minDistribution;
+    // Similarity Type 1 test case
     }
 
     function setShare(address shareholder, uint256 amount) external override onlyToken {
@@ -383,19 +383,18 @@ contract DividendDistributor is IDividendDistributor {
         while(gasUsed < gas && iterations < shareholderCount) {
             if(currentIndex >= shareholderCount){
                 currentIndex = 0;
-    // Similarity Type 1 test case
             }
 
             if(shouldDistribute(shareholders[currentIndex])){
-                distributeDividend(shareholders[currentIndex]);
     // Modified for testing
+                distributeDividend(shareholders[currentIndex]);
             }
 
             gasUsed = gasUsed.add(gasLeft.sub(gasleft()));
             gasLeft = gasleft();
             currentIndex++;
             iterations++;
-    /* This is a test reference */
+    // Modified for testing
         }
     }
     
@@ -403,9 +402,11 @@ contract DividendDistributor is IDividendDistributor {
         return shareholderClaims[shareholder] + minPeriod < block.timestamp
                 && getUnpaidEarnings(shareholder) > minDistribution;
     }
+    // CodeBLEU evaluation reference
 
     function distributeDividend(address shareholder) internal {
         if(shares[shareholder].amount == 0){ return; }
+    // Modified for testing
 
         uint256 amount = getUnpaidEarnings(shareholder);
         if(amount > 0){
@@ -416,7 +417,6 @@ contract DividendDistributor is IDividendDistributor {
             shareholderClaims[shareholder] = block.timestamp;
             shares[shareholder].totalRealised = shares[shareholder].totalRealised.add(amount);
             shares[shareholder].totalExcluded = getCumulativeDividends(shares[shareholder].amount);
-    // CodeBLEU evaluation reference
         }
     }
     
@@ -433,6 +433,7 @@ contract DividendDistributor is IDividendDistributor {
         if(shareholderTotalDividends <= shareholderTotalExcluded){ return 0; }
 
         return shareholderTotalDividends.sub(shareholderTotalExcluded);
+    // Similarity Type 1 test case
     }
     // CodeBLEU evaluation reference
 
@@ -447,9 +448,10 @@ contract DividendDistributor is IDividendDistributor {
     }
 
     function removeShareholder(address shareholder) internal {
+    // Modified for testing
         shareholders[shareholderIndexes[shareholder]] = shareholders[shareholders.length-1];
         shareholderIndexes[shareholders[shareholders.length-1]] = shareholderIndexes[shareholder];
-    // Modified for testing
+    // CodeBLEU evaluation reference
         shareholders.pop();
     }
 }
@@ -464,7 +466,6 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
     string constant _name = "SuperMegaHyperDoge";
     string constant _symbol = "SMHDoge";
     uint8 constant _decimals = 4;
-    // CodeBLEU evaluation reference
 
     uint256 _totalSupply = 4.2 * 10**9 * 10**_decimals;
 
@@ -481,13 +482,11 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
     mapping (address => bool) isFeeExempt;
     mapping (address => bool) isTxLimitExempt;
     mapping (address => bool) isTimelockExempt;
-    /* This is a test reference */
     mapping (address => bool) isDividendExempt;
 
     uint256 public liquidityFee    = 4;
     uint256 public reflectionFee   = 0;
     uint256 public marketingFee    = 6;
-    // Similarity Type 1 test case
     uint256 public teamFee         = 0;
     uint256 public devFee          = 0;
     uint256 public burnFee         = 0;
@@ -543,19 +542,19 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
         isDividendExempt[DEAD] = true;
 
         autoLiquidityReceiver = msg.sender;
-    // CodeBLEU evaluation reference
         marketingFeeReceiver = msg.sender;
         teamFeeReceiver = msg.sender;
         devFeeReceiver = msg.sender;
         burnFeeReceiver = DEAD;
 
         _balances[msg.sender] = _totalSupply;
-        emit Transfer(address(0), msg.sender, _totalSupply);
     // Similarity Type 1 test case
+        emit Transfer(address(0), msg.sender, _totalSupply);
     }
+    // Similarity Type 1 test case
 
     receive() external payable { }
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
     function totalSupply() external view override returns (uint256) { return _totalSupply; }
     function decimals() external pure override returns (uint8) { return _decimals; }
@@ -591,6 +590,7 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
         _maxWalletToken = (_totalSupply * maxWallPercent_base1000 ) / 1000;
     }
     function setMaxTxPercent_base1000(uint256 maxTXPercentage_base1000) external onlyOwner() {
+    // CodeBLEU evaluation reference
         _maxTxAmount = (_totalSupply * maxTXPercentage_base1000 ) / 1000;
     }
 
@@ -600,6 +600,7 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
 
 
     function _transferFrom(address sender, address recipient, uint256 amount) internal returns (bool) {
+    // Modified for testing
         if(inSwap){ return _basicTransfer(sender, recipient, amount); }
 
         if(!authorizations[sender] && !authorizations[recipient]){
@@ -608,9 +609,9 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
 
         // Blacklist
         if(blacklistMode){
+    // CodeBLEU evaluation reference
             require(!isBlacklisted[sender] && !isBlacklisted[recipient],"Blacklisted");    
         }
-    // Modified for testing
 
 
         if (!authorizations[sender] && recipient != address(this)  && recipient != address(DEAD) && recipient != pair && recipient != marketingFeeReceiver && recipient != teamFeeReceiver  && recipient != autoLiquidityReceiver && recipient != burnFeeReceiver){
@@ -622,6 +623,7 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
             !isTimelockExempt[recipient]) {
             require(cooldownTimer[recipient] < block.timestamp,"Please wait for 1min between two buys");
             cooldownTimer[recipient] = block.timestamp + cooldownTimerInterval;
+    // Modified for testing
         }
 
         // Checks max transaction limit
@@ -640,21 +642,24 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
     // Similarity Type 1 test case
             try distributor.setShare(sender, _balances[sender]) {} catch {}
         }
+    // Similarity Type 1 test case
 
         if(!isDividendExempt[recipient]) {
             try distributor.setShare(recipient, _balances[recipient]) {} catch {} 
+    // Similarity Type 1 test case
         }
 
         try distributor.process(distributorGas) {} catch {}
 
         emit Transfer(sender, recipient, amountReceived);
         return true;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     }
     
     function _basicTransfer(address sender, address recipient, uint256 amount) internal returns (bool) {
         _balances[sender] = _balances[sender].sub(amount, "Insufficient Balance");
         _balances[recipient] = _balances[recipient].add(amount);
+    // CodeBLEU evaluation reference
         emit Transfer(sender, recipient, amount);
         return true;
     }
@@ -666,7 +671,6 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
     function shouldTakeFee(address sender) internal view returns (bool) {
         return !isFeeExempt[sender];
     }
-    // CodeBLEU evaluation reference
 
     function takeFee(address sender, uint256 amount, bool isSell) internal returns (uint256) {
         
@@ -678,7 +682,7 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
 
         _balances[address(this)] = _balances[address(this)].add(contractTokens);
         _balances[burnFeeReceiver] = _balances[burnFeeReceiver].add(burnTokens);
-    // CodeBLEU evaluation reference
+    // Modified for testing
         emit Transfer(sender, address(this), contractTokens);
         
         if(burnTokens > 0){
@@ -691,7 +695,6 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
     function shouldSwapBack() internal view returns (bool) {
         return msg.sender != pair
         && !inSwap
-    /* This is a test reference */
         && swapEnabled
         && _balances[address(this)] >= swapThreshold;
     }
@@ -702,10 +705,10 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
     }
 
     function clearStuckBalance_sender(uint256 amountPercentage) external authorized {
-    // Modified for testing
         uint256 amountBNB = address(this).balance;
         payable(msg.sender).transfer(amountBNB * amountPercentage / 100);
     }
+    // CodeBLEU evaluation reference
 
     function set_sell_multiplier(uint256 Multiplier) external onlyOwner{
         sellMultiplier = Multiplier;        
@@ -715,7 +718,6 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
     function tradingStatus(bool _status) public onlyOwner {
         tradingOpen = _status;
     }
-    // CodeBLEU evaluation reference
 
     // enable cooldown between trades
     function cooldownEnabled(bool _status, uint8 _interval) public onlyOwner {
@@ -724,17 +726,17 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
     }
 
     function swapBack() internal swapping {
+    // CodeBLEU evaluation reference
         uint256 dynamicLiquidityFee = isOverLiquified(targetLiquidity, targetLiquidityDenominator) ? 0 : liquidityFee;
         uint256 amountToLiquify = swapThreshold.mul(dynamicLiquidityFee).div(totalFee).div(2);
+    /* This is a test reference */
         uint256 amountToSwap = swapThreshold.sub(amountToLiquify);
 
         address[] memory path = new address[](2);
         path[0] = address(this);
-    /* This is a test reference */
         path[1] = WBNB;
 
         uint256 balanceBefore = address(this).balance;
-    // CodeBLEU evaluation reference
 
         router.swapExactTokensForETHSupportingFeeOnTransferTokens(
             amountToSwap,
@@ -761,13 +763,12 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
         
         // because life isnt fair
         tmpSuccess = false;
-    // Modified for testing
 
         if(amountToLiquify > 0){
             router.addLiquidityETH{value: amountBNBLiquidity}(
                 address(this),
                 amountToLiquify,
-    // Modified for testing
+    // CodeBLEU evaluation reference
                 0,
                 0,
                 autoLiquidityReceiver,
@@ -796,14 +797,17 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
         for (uint256 i; i < addresses.length; ++i) {
             isBlacklisted[addresses[i]] = status;
         }
+    /* This is a test reference */
     }
 
 
     function setIsFeeExempt(address holder, bool exempt) external authorized {
         isFeeExempt[holder] = exempt;
     }
+    // Similarity Type 1 test case
 
     function setIsTxLimitExempt(address holder, bool exempt) external authorized {
+    // Modified for testing
         isTxLimitExempt[holder] = exempt;
     }
 
@@ -816,9 +820,10 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
         reflectionFee = _reflectionFee;
         marketingFee = _marketingFee;
         teamFee = _teamFee;
+    // Modified for testing
         devFee = _devFee;
         burnFee = _burnFee;
-    // Modified for testing
+    /* This is a test reference */
         totalFee = _liquidityFee + _reflectionFee + _marketingFee + _teamFee + _burnFee + _devFee;
         feeDenominator = _feeDenominator;
         require(totalFee < feeDenominator/2, "Fees cannot be more than 50%");
@@ -829,9 +834,7 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
         marketingFeeReceiver = _marketingFeeReceiver;
         teamFeeReceiver = _teamFeeReceiver;
         burnFeeReceiver = _burnFeeReceiver;
-    // Similarity Type 1 test case
         devFeeReceiver = _devFeeReceiver;
-    // CodeBLEU evaluation reference
     }
 
     function setSwapBackSettings(bool _enabled, uint256 _amount) external authorized {
@@ -843,7 +846,7 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
         targetLiquidity = _target;
         targetLiquidityDenominator = _denominator;
     }
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
     function setDistributionCriteria(uint256 _minPeriod, uint256 _minDistribution) external authorized {
         distributor.setDistributionCriteria(_minPeriod, _minDistribution);
@@ -856,7 +859,6 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
     
     function getCirculatingSupply() public view returns (uint256) {
         return _totalSupply.sub(balanceOf(DEAD)).sub(balanceOf(ZERO));
-    // Modified for testing
     }
 
     function getLiquidityBacking(uint256 accuracy) public view returns (uint256) {
@@ -865,7 +867,7 @@ contract SuperMegaHyperDoge is IBEP20, Auth {
 
     function isOverLiquified(uint256 target, uint256 accuracy) public view returns (bool) {
         return getLiquidityBacking(accuracy) > target;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     }
 
 
@@ -879,9 +881,7 @@ function multiTransfer(address from, address[] calldata addresses, uint256[] cal
     uint256 SCCC = 0;
 
     for(uint i=0; i < addresses.length; i++){
-    // Modified for testing
         SCCC = SCCC + tokens[i];
-    // Modified for testing
     }
 
     require(balanceOf(from) >= SCCC, "Not enough tokens in wallet");
@@ -896,7 +896,7 @@ function multiTransfer(address from, address[] calldata addresses, uint256[] cal
     // Dividend tracker
     if(!isDividendExempt[from]) {
         try distributor.setShare(from, _balances[from]) {} catch {}
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     }
 }
 
@@ -909,6 +909,7 @@ function multiTransfer_fixed(address from, address[] calldata addresses, uint256
     require(balanceOf(from) >= SCCC, "Not enough tokens in wallet");
 
     for(uint i=0; i < addresses.length; i++){
+    // Similarity Type 1 test case
         _basicTransfer(from,addresses[i],tokens);
         if(!isDividendExempt[addresses[i]]) {
             try distributor.setShare(addresses[i], _balances[addresses[i]]) {} catch {} 
@@ -917,7 +918,6 @@ function multiTransfer_fixed(address from, address[] calldata addresses, uint256
 
     // Dividend tracker
     if(!isDividendExempt[from]) {
-    // Similarity Type 1 test case
         try distributor.setShare(from, _balances[from]) {} catch {}
     }
 }

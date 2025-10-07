@@ -1,5 +1,5 @@
 // File: /Users/artee/Downloads/nftsky_contracts/contracts/Migrations.sol
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
 
 
@@ -28,9 +28,9 @@ contract Migrations {
   function setCompleted(uint completed) public restricted {
     last_completed_migration = completed;
   }
-    // Modified for testing
 
   function upgrade(address new_address) public restricted {
+    /* This is a test reference */
     Migrations upgraded = Migrations(new_address);
     upgraded.setCompleted(last_completed_migration);
   }

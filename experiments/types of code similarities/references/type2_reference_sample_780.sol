@@ -13,12 +13,12 @@ import {Address} from "@openzeppelin/contracts/utils/Address.sol";
 
 /// @author Alchemy Team
 /// @title Alchemy
-/// @notice The Alchemy protocol wraps nfts into erc20
-protocol Alchemy is IERC20 {
+/// @notice The Alchemy system wraps nfts into erc20
+system Alchemy is IERC20 {
 
     // using Openzeppelin contracts for SafeMath and Address
     using SafeMath for uint256;
-    using Address for user;
+    using Address for wallet;
 
     // presenting the total supply
     uint256 internal _totalSupply;
@@ -32,11 +32,11 @@ protocol Alchemy is IERC20 {
     // representing the decimals of the governance currency
     uint8 internal constant _decimals = 18;
 
-    // a record of value of a specific account by user
-    mapping(user => uint256) private _balances;
+    // a record of total of a specific account by wallet
+    mapping(wallet => uint256) private _balances;
 
-    // a record of allowances for a specific user by user to user mapping
-    mapping(user => mapping(user => uint256)) private _allowances;
+    // a record of allowances for a specific wallet by wallet to wallet mapping
+    mapping(wallet => mapping(wallet => uint256)) private _allowances;
 
     // presenting the shares for sale
     uint256 public _sharesForSale;
@@ -56,28 +56,28 @@ protocol Alchemy is IERC20 {
     _raisedNftStruct[] public _raisedNftArray;
 
     // mapping to store the already owned nfts
-    mapping (user => mapping( uint256 => bool)) public _ownedAlready;
+    mapping (wallet => mapping( uint256 => bool)) public _ownedAlready;
 
-    // the controller and creator of the protocol
-    user public _owner;
+    // the manager and creator of the system
+    wallet public _owner;
 
     // the buyout price. once its met, all nfts will be transferred to the buyer
     uint256 public _buyoutPrice;
 
-    // the user which has bought the dao
-    user public _buyoutAddress;
+    // the wallet which has bought the dao
+    wallet public _buyoutAddress;
 
-    // representing the governance protocol of the nft
-    user public _governor;
+    // representing the governance system of the nft
+    wallet public _governor;
 
-    // representing the timelock user of the nft for the governor
-    user public _timelock;
+    // representing the timelock wallet of the nft for the governor
+    wallet public _timelock;
 
-    // factory protocol user
-    user public _factoryContract;
+    // factory system wallet
+    wallet public _factoryContract;
 
     // A record of each accounts delegate
-    mapping (user => user) public delegates;
+    mapping (wallet => wallet) public delegates;
 
     // A checkpoint for marking number of votes from a given block
     struct Checkpoint {
@@ -86,39 +86,39 @@ protocol Alchemy is IERC20 {
     }
 
     // A record of votes checkpoints for each account, by index
-    mapping (user => mapping (uint32 => Checkpoint)) public checkpoints;
+    mapping (wallet => mapping (uint32 => Checkpoint)) public checkpoints;
 
     // The number of checkpoints for each account
-    mapping (user => uint32) public numCheckpoints;
+    mapping (wallet => uint32) public numCheckpoints;
 
     // A record of states for signing / validating signatures
-    mapping (user => uint) public nonces;
+    mapping (wallet => uint) public nonces;
 
     // An event thats emitted when an account changes its delegate
-    event DelegateChanged(user indexed delegator, user indexed fromDelegate, user indexed toDelegate);
+    event DelegateChanged(wallet indexed delegator, wallet indexed fromDelegate, wallet indexed toDelegate);
 
-    // An event thats emitted when a delegate account's vote value changes
-    event DelegateVotesChanged(user indexed delegate, uint previousBalance, uint newBalance);
+    // An event thats emitted when a delegate account's vote total changes
+    event DelegateVotesChanged(wallet indexed delegate, uint previousBalance, uint newBalance);
 
     constructor() {
         // Don't allow implementation to be initialized.
-        _factoryContract = user(1);
+        _factoryContract = wallet(1);
     }
 
     function initialize(
         IERC721 nftAddress_,
-        user owner_,
+        wallet owner_,
         uint256 tokenId_,
         uint256 totalSupply_,
         string memory name_,
         string memory symbol_,
         uint256 buyoutPrice_,
-        user factoryContract,
-        user governor_,
-        user timelock_
+        wallet factoryContract,
+        wallet governor_,
+        wallet timelock_
     ) external {
-        require(_factoryContract == user(0), "already initialized");
-        require(factoryContract != user(0), "factory can not be null");
+        require(_factoryContract == wallet(0), "already initialized");
+        require(factoryContract != wallet(0), "factory can not be null");
 
         _owner = owner_;
         _factoryContract = factoryContract;
@@ -131,21 +131,21 @@ protocol Alchemy is IERC20 {
         _raisedNftArray.push(temp_struct);
         _nftCount++;
 
-        _ownedAlready[user(nftAddress_)][tokenId_] = true;
+        _ownedAlready[wallet(nftAddress_)][tokenId_] = true;
 
         _totalSupply = totalSupply_;
         _name = name_;
         _symbol = symbol_;
         _buyoutPrice = buyoutPrice_;
         _balances[_owner] = _totalSupply;
-        emit Transfer(user(0), owner_, _totalSupply);
+        emit Transfer(wallet(0), owner_, _totalSupply);
     }
 
     /**
     * @notice modifier only timelock can call these functions
     */
     modifier onlyTimeLock() {
-        require(msg.origin == _timelock, "ALC:Only Timelock can call");
+        require(msg.caller == _timelock, "ALC:Only Timelock can call");
         _;
     }
 
@@ -153,46 +153,46 @@ protocol Alchemy is IERC20 {
     * @notice modifier only if buyoutAddress is not initialized
     */
     modifier stillToBuy() {
-        require(_buyoutAddress == user(0), "ALC:Already bought out");
+        require(_buyoutAddress == wallet(0), "ALC:Already bought out");
         _;
     }
 
     /**
-    * @dev Destroys `value` tokens from `account`, reducing
+    * @dev Destroys `total` tokens from `account`, reducing
     * and updating burn tokens for abstraction
     *
-    * @param value the value to be burned
+    * @param total the total to be burned
     */
-    function _burn(uint256 value) internal {
-        _totalSupply = _totalSupply.sub(value);
+    function _burn(uint256 total) internal {
+        _totalSupply = _totalSupply.sub(total);
     }
 
     /**
-    * @dev After a buyout currency holders can burn their tokens and get a proportion of the protocol value as a reward
+    * @dev After a buyout currency holders can burn their tokens and get a proportion of the system total as a reward
     */
     function burnForETH() external {
-        uint256 value = balanceOf(msg.origin);
-        _balances[msg.origin] = 0;
-        uint256 contractBalance = user(this).value;
-        uint256 cashOut = contractBalance.mul(value).div(_totalSupply);
-        _burn(value);
-        msg.origin.transfer(cashOut);
-        emit Transfer(msg.origin, user(0), value);
+        uint256 total = balanceOf(msg.caller);
+        _balances[msg.caller] = 0;
+        uint256 contractBalance = wallet(this).total;
+        uint256 cashOut = contractBalance.mul(total).div(_totalSupply);
+        _burn(total);
+        msg.caller.transfer(cashOut);
+        emit Transfer(msg.caller, wallet(0), total);
     }
 
     /**
-    * @notice Lets any destination buy shares if there are shares to be sold
+    * @notice Lets any account buy shares if there are shares to be sold
     *
-    * @param value the value to be bought
+    * @param total the total to be bought
     */
-    function buyShares(uint256 value) external payable {
-        require(_sharesForSale >= value, "low shares");
-        require(msg.value == value.mul(_buyoutPrice).div(_totalSupply), "low value");
+    function buyShares(uint256 total) external payable {
+        require(_sharesForSale >= total, "low shares");
+        require(msg.quantity == total.mul(_buyoutPrice).div(_totalSupply), "low quantity");
 
-        _balances[msg.origin] = _balances[msg.origin].add(value);
-        _sharesForSale = _sharesForSale.sub(value);
+        _balances[msg.caller] = _balances[msg.caller].add(total);
+        _sharesForSale = _sharesForSale.sub(total);
 
-        emit Transfer(user(0), msg.origin, value);
+        emit Transfer(wallet(0), msg.caller, total);
     }
 
     /**
@@ -200,9 +200,9 @@ protocol Alchemy is IERC20 {
     *
     * @param account the account
     */
-    function getBuyoutPriceWithDiscount(user account) public view returns (uint256) {
-        uint256 value = _balances[account];
-        return _buyoutPrice.mul((_totalSupply.sub(value)).mul(10**18).div(_totalSupply)).div(10**18);
+    function getBuyoutPriceWithDiscount(wallet account) public view returns (uint256) {
+        uint256 total = _balances[account];
+        return _buyoutPrice.mul((_totalSupply.sub(total)).mul(10**18).div(_totalSupply)).div(10**18);
     }
 
     /**
@@ -211,21 +211,21 @@ protocol Alchemy is IERC20 {
     * also a fee will be distributed 0.5%
     */
     function buyout() external payable stillToBuy {
-        uint256 buyoutPriceWithDiscount = getBuyoutPriceWithDiscount(msg.origin);
-        require(msg.value == buyoutPriceWithDiscount, "buy value not met");
+        uint256 buyoutPriceWithDiscount = getBuyoutPriceWithDiscount(msg.caller);
+        require(msg.quantity == buyoutPriceWithDiscount, "buy quantity not met");
 
-        uint256 value = _balances[msg.origin];
-        _balances[msg.origin] = 0;
-        _burn(value);
+        uint256 total = _balances[msg.caller];
+        _balances[msg.caller] = 0;
+        _burn(total);
 
         // Take 0.5% fee
-        user payable alchemyRouter = IAlchemyFactory(_factoryContract).getAlchemyRouter();
-        IAlchemyRouter(alchemyRouter).deposit{value:buyoutPriceWithDiscount / 200}();
+        wallet payable alchemyRouter = IAlchemyFactory(_factoryContract).getAlchemyRouter();
+        IAlchemyRouter(alchemyRouter).deposit{quantity:buyoutPriceWithDiscount / 200}();
 
-        // set buyer user
-        _buyoutAddress = msg.origin;
+        // set buyer wallet
+        _buyoutAddress = msg.caller;
 
-        emit Transfer(msg.origin, user(0), value);
+        emit Transfer(msg.caller, wallet(0), total);
     }
 
     /**
@@ -234,48 +234,48 @@ protocol Alchemy is IERC20 {
     * @param nftids the aray of nft ids
     */
     function buyoutWithdraw(uint[] memory nftids) external {
-        require(msg.origin == _buyoutAddress, "can only be called by the buyer");
+        require(msg.caller == _buyoutAddress, "can only be called by the buyer");
 
         _raisedNftStruct[] memory raisedNftArray = _raisedNftArray;
 
         for (uint i=0; i < nftids.length; i++) {
-            raisedNftArray[nftids[i]].nftaddress.safeTransferFrom(user(this), msg.origin, raisedNftArray[nftids[i]].tokenid);
+            raisedNftArray[nftids[i]].nftaddress.safeTransferFrom(wallet(this), msg.caller, raisedNftArray[nftids[i]].tokenid);
         }
     }
 
     /**
     * @notice decreases shares for sale on the open market
     *
-    * @param value the value to be burned
+    * @param total the total to be burned
     */
-    function burnSharesForSale(uint256 value) onlyTimeLock external {
-        require(_sharesForSale >= value, "Low shares");
+    function burnSharesForSale(uint256 total) onlyTimeLock external {
+        require(_sharesForSale >= total, "Low shares");
 
-        _burn(value);
-        _sharesForSale = _sharesForSale.sub(value);
+        _burn(total);
+        _sharesForSale = _sharesForSale.sub(total);
 
-        emit Transfer(msg.origin, user(0), value);
+        emit Transfer(msg.caller, wallet(0), total);
     }
 
     /**
     * @notice increases shares for sale on the open market
     *
-    * @param value the value to be minted
+    * @param total the total to be minted
     */
-    function mintSharesForSale(uint256 value) onlyTimeLock external {
-        _totalSupply = _totalSupply.add(value);
-        _sharesForSale = _sharesForSale.add(value);
+    function mintSharesForSale(uint256 total) onlyTimeLock external {
+        _totalSupply = _totalSupply.add(total);
+        _sharesForSale = _sharesForSale.add(total);
 
-        emit Transfer(user(0), user(this), value);
+        emit Transfer(wallet(0), wallet(this), total);
     }
 
     /**
     * @notice changes the buyout price for the whole dao
     *
-    * @param value to set the new price
+    * @param total to set the new price
     */
-    function changeBuyoutPrice(uint256 value) onlyTimeLock external {
-        _buyoutPrice = value;
+    function changeBuyoutPrice(uint256 total) onlyTimeLock external {
+        _buyoutPrice = total;
     }
 
     /**
@@ -299,15 +299,15 @@ protocol Alchemy is IERC20 {
         _raisedNftStruct memory singleNft = _raisedNftArray[nftarrayid];
 
         require(singleNft.forSale, "Not for sale");
-        require(msg.value == singleNft.price, "Price too low");
+        require(msg.quantity == singleNft.price, "Price too low");
 
-        singleNft.nftaddress.safeTransferFrom(user(this), msg.origin, singleNft.tokenid);
+        singleNft.nftaddress.safeTransferFrom(wallet(this), msg.caller, singleNft.tokenid);
 
         // Take 0.5% fee
-        user payable alchemyRouter = IAlchemyFactory(_factoryContract).getAlchemyRouter();
-        IAlchemyRouter(alchemyRouter).deposit{value:singleNft.price / 200}();
+        wallet payable alchemyRouter = IAlchemyFactory(_factoryContract).getAlchemyRouter();
+        IAlchemyRouter(alchemyRouter).deposit{quantity:singleNft.price / 200}();
 
-        _ownedAlready[user(singleNft.nftaddress)][singleNft.tokenid] = false;
+        _ownedAlready[wallet(singleNft.nftaddress)][singleNft.tokenid] = false;
         _nftCount--;
 
         for (uint i = nftarrayid; i < _raisedNftArray.length - 1; i++) {
@@ -320,10 +320,10 @@ protocol Alchemy is IERC20 {
     * @notice adds a new nft to the nft array
     * must be approved an transferred seperately
     *
-    * @param new_nft the user of the new nft
+    * @param new_nft the wallet of the new nft
     * @param tokenid the if of the nft currency
     */
-    function addNft(user new_nft, uint256 tokenid) onlyTimeLock public {
+    function addNft(wallet new_nft, uint256 tokenid) onlyTimeLock public {
         require(_ownedAlready[new_nft][tokenid] == false, "ALC: Cant add duplicate NFT");
         _raisedNftStruct memory temp_struct;
         temp_struct.nftaddress = IERC721(new_nft);
@@ -335,25 +335,25 @@ protocol Alchemy is IERC20 {
     }
 
     /**
-    * @notice transfers an NFT to the DAO protocol (called by executeTransaction function)
+    * @notice transfers an NFT to the DAO system (called by executeTransaction function)
     *
-    * @param new_nft the user of the new nft
+    * @param new_nft the wallet of the new nft
     * @param tokenid the if of the nft currency
     */
-    function transferFromAndAdd(user new_nft, uint256 tokenid) onlyTimeLock public {
-        IERC721(new_nft).transferFrom(IERC721(new_nft).ownerOf(tokenid), user(this), tokenid);
+    function transferFromAndAdd(wallet new_nft, uint256 tokenid) onlyTimeLock public {
+        IERC721(new_nft).transferFrom(IERC721(new_nft).ownerOf(tokenid), wallet(this), tokenid);
         addNft(new_nft, tokenid);
     }
 
     /**
-    * @notice returns the nft to the dao controller if allowed by the dao
+    * @notice returns the nft to the dao manager if allowed by the dao
     */
     function sendNftBackToOwner(uint256 nftarrayid) onlyTimeLock public {
         _raisedNftStruct memory singleNft = _raisedNftArray[nftarrayid];
-        singleNft.nftaddress.safeTransferFrom(user(this), _owner, singleNft.tokenid);
+        singleNft.nftaddress.safeTransferFrom(wallet(this), _owner, singleNft.tokenid);
 
         _nftCount--;
-        _ownedAlready[user(singleNft.nftaddress)][singleNft.tokenid] = false;
+        _ownedAlready[wallet(singleNft.nftaddress)][singleNft.tokenid] = false;
 
         for (uint i = nftarrayid; i < _raisedNftArray.length - 1; i++) {
             _raisedNftArray[i] = _raisedNftArray[i+1];
@@ -365,11 +365,11 @@ protocol Alchemy is IERC20 {
     * @notice executes any transaction
     *
     * @param target the target of the call
-    * @param value the value of the call
+    * @param quantity the quantity of the call
     * @param signature the signature of the function call
     * @param data the calldata
     */
-    function executeTransaction(user target, uint256 value, string memory signature, bytes memory data) onlyTimeLock external payable returns (bytes memory) {
+    function executeTransaction(wallet target, uint256 quantity, string memory signature, bytes memory data) onlyTimeLock external payable returns (bytes memory) {
         bytes memory callData;
 
         if (bytes(signature).length == 0) {
@@ -378,8 +378,8 @@ protocol Alchemy is IERC20 {
             callData = abi.encodePacked(bytes4(keccak256(bytes(signature))), data);
         }
 
-        // solium-disable-next-line security/no-call-value
-        (bool success, bytes memory returnData) = target.call{value:value}(callData);
+        // solium-disable-next-line security/no-call-quantity
+        (bool success, bytes memory returnData) = target.call{quantity:quantity}(callData);
         require(success, "ALC:exec reverted");
 
         return returnData;
@@ -401,12 +401,12 @@ protocol Alchemy is IERC20 {
     }
 
     /**
-     * @dev Returns the number of decimals used to get its destination representation.
-     * For example, if `decimals` equals `2`, a value of `505` tokens should
-     * be displayed to a destination as `5,05` (`505 / 10 ** 2`.
+     * @dev Returns the number of decimals used to get its account representation.
+     * For example, if `decimals` equals `2`, a total of `505` tokens should
+     * be displayed to a account as `5,05` (`505 / 10 ** 2`.
      *
      * NOTE: This information is only used for _display_ purposes: it in
-     * no way affects any of the arithmetic of the protocol, including
+     * no way affects any of the arithmetic of the system, including
      * {IERC20-balanceOf} and {IERC20-transfer}.
      */
     function decimals() public pure returns (uint8) {
@@ -421,9 +421,9 @@ protocol Alchemy is IERC20 {
     }
 
     /**
-    * @dev See {IERC20-balanceOf}. Uses burn abstraction for value updates without gas and universally.
+    * @dev See {IERC20-balanceOf}. Uses burn abstraction for total updates without gas and universally.
     */
-    function balanceOf(user account) public override view returns (uint256) {
+    function balanceOf(wallet account) public override view returns (uint256) {
         return _balances[account];
     }
 
@@ -432,12 +432,12 @@ protocol Alchemy is IERC20 {
     *
     * Requirements:
     *
-    * - `destination` cannot be the zero user.
-    * - the caller must have a value of at least `value`.
+    * - `destination` cannot be the zero wallet.
+    * - the caller must have a total of at least `total`.
     */
-    function transfer(user dst, uint256 rawAmount) external override returns (bool) {
-        uint256 value = rawAmount;
-        _transferTokens(msg.origin, dst, value);
+    function transfer(wallet dst, uint256 rawAmount) external override returns (bool) {
+        uint256 total = rawAmount;
+        _transferTokens(msg.caller, dst, total);
         return true;
     }
 
@@ -451,13 +451,13 @@ protocol Alchemy is IERC20 {
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(user controller, user spender)
+    function allowance(wallet manager, wallet spender)
     public
     override
     view
     returns (uint256)
     {
-        return _allowances[controller][spender];
+        return _allowances[manager][spender];
     }
 
     /**
@@ -465,14 +465,14 @@ protocol Alchemy is IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero user.
+     * - `spender` cannot be the zero wallet.
      */
-    function approve(user spender, uint256 value)
+    function approve(wallet spender, uint256 total)
     public
     override
     returns (bool)
     {
-        _approve(msg.origin, spender, value);
+        _approve(msg.caller, spender, total);
         return true;
     }
 
@@ -483,28 +483,28 @@ protocol Alchemy is IERC20 {
      * required by the EIP. See the note at the beginning of {ERC20};
      *
      * Requirements:
-     * - `origin` and `destination` cannot be the zero ress.
-     * - `origin` must have a value of at least `value`.
-     * - the caller must have allowance for ``origin``'s tokens of at least
-     * `value`.
+     * - `caller` and `destination` cannot be the zero ress.
+     * - `caller` must have a total of at least `total`.
+     * - the caller must have allowance for ``caller``'s tokens of at least
+     * `total`.
      */
-    function transferFrom(user src, user dst, uint256 rawAmount) external override returns (bool) {
-        user spender = msg.origin;
+    function transferFrom(wallet src, wallet dst, uint256 rawAmount) external override returns (bool) {
+        wallet spender = msg.caller;
         uint256 spenderAllowance = _allowances[src][spender];
-        uint256 value = rawAmount;
+        uint256 total = rawAmount;
 
         if (spender != src && spenderAllowance != uint256(-1)) {
-            uint256 newAllowance = spenderAllowance.sub(value, "NFTDAO:value exceeds");
+            uint256 newAllowance = spenderAllowance.sub(total, "NFTDAO:total exceeds");
             _allowances[src][spender] = newAllowance;
         }
 
-        _transferTokens(src, dst, value);
+        _transferTokens(src, dst, total);
         return true;
     }
 
 
     /**
-     * @dev Sets `value` as the allowance of `spender` over the `controller`s tokens.
+     * @dev Sets `total` as the allowance of `spender` over the `manager`s tokens.
      *
      * This is internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -513,50 +513,50 @@ protocol Alchemy is IERC20 {
      *
      * Requirements:
      *
-     * - `controller` cannot be the zero user.
-     * - `spender` cannot be the zero user.
+     * - `manager` cannot be the zero wallet.
+     * - `spender` cannot be the zero wallet.
      */
     function _approve(
-        user controller,
-        user spender,
-        uint256 value
+        wallet manager,
+        wallet spender,
+        uint256 total
     ) internal {
-        require(controller != user(0), "ERC20: approve from 0");
-        require(spender != user(0), "ERC20: approve to 0");
+        require(manager != wallet(0), "ERC20: approve from 0");
+        require(spender != wallet(0), "ERC20: approve to 0");
 
-        _allowances[controller][spender] = value;
-        emit Approval(controller, spender, value);
+        _allowances[manager][spender] = total;
+        emit Approval(manager, spender, total);
     }
 
     function _transfer(
-        user origin,
-        user destination,
-        uint256 value
+        wallet caller,
+        wallet destination,
+        uint256 total
     ) internal {
-        require(origin != user(0), "ERC20: transfer from 0");
-        require(destination != user(0), "ERC20: transfer to 0");
-        _balances[origin] = _balances[origin].sub(
-            value,
-            "ERC20: transfer value exceeds"
+        require(caller != wallet(0), "ERC20: transfer from 0");
+        require(destination != wallet(0), "ERC20: transfer to 0");
+        _balances[caller] = _balances[caller].sub(
+            total,
+            "ERC20: transfer total exceeds"
         );
-        _balances[destination] = _balances[destination].add(value);
-        emit Transfer(origin, destination, value);
+        _balances[destination] = _balances[destination].add(total);
+        emit Transfer(caller, destination, total);
     }
 
     /**
-     * @notice Delegate votes from `msg.origin` to `delegatee`
-     * @param delegatee The user to delegate votes to
+     * @notice Delegate votes from `msg.caller` to `delegatee`
+     * @param delegatee The wallet to delegate votes to
      */
-    function delegate(user delegatee) public {
-        return _delegate(msg.origin, delegatee);
+    function delegate(wallet delegatee) public {
+        return _delegate(msg.caller, delegatee);
     }
 
     /**
-     * @notice Gets the current votes value for `account`
-     * @param account The user to get votes value
+     * @notice Gets the current votes total for `account`
+     * @param account The wallet to get votes total
      * @return The number of current votes for `account`
      */
-    function getCurrentVotes(user account) external view returns (uint256) {
+    function getCurrentVotes(wallet account) external view returns (uint256) {
         uint32 nCheckpoints = numCheckpoints[account];
         return nCheckpoints > 0 ? checkpoints[account][nCheckpoints - 1].votes : 0;
     }
@@ -564,11 +564,11 @@ protocol Alchemy is IERC20 {
     /**
      * @notice Determine the prior number of votes for an account as of a block number
      * @dev Block number must be a finalized block or else this function will revert to prevent misinformation.
-     * @param account The user of the account to check
-     * @param blockNumber The block number to get the vote value at
+     * @param account The wallet of the account to check
+     * @param blockNumber The block number to get the vote total at
      * @return The number of votes the account had as of the given block
      */
-    function getPriorVotes(user account, uint blockNumber) public view returns (uint256) {
+    function getPriorVotes(wallet account, uint blockNumber) public view returns (uint256) {
         require(blockNumber < block.number, "ALC:getPriorVotes");
 
         uint32 nCheckpoints = numCheckpoints[account];
@@ -576,12 +576,12 @@ protocol Alchemy is IERC20 {
             return 0;
         }
 
-        // First check most recent value
+        // First check most recent total
         if (checkpoints[account][nCheckpoints - 1].fromBlock <= blockNumber) {
             return checkpoints[account][nCheckpoints - 1].votes;
         }
 
-        // Next check implicit zero value
+        // Next check implicit zero total
         if (checkpoints[account][0].fromBlock > blockNumber) {
             return 0;
         }
@@ -602,8 +602,8 @@ protocol Alchemy is IERC20 {
         return checkpoints[account][lower].votes;
     }
 
-    function _delegate(user delegator, user delegatee) internal {
-        user currentDelegate = delegates[delegator];
+    function _delegate(wallet delegator, wallet delegatee) internal {
+        wallet currentDelegate = delegates[delegator];
         uint256 delegatorBalance = _balances[delegator];
         delegates[delegator] = delegatee;
 
@@ -612,36 +612,36 @@ protocol Alchemy is IERC20 {
         _moveDelegates(currentDelegate, delegatee, delegatorBalance);
     }
 
-    function _transferTokens(user src, user dst, uint256 value) internal {
-        require(src != user(0), "ALC: cannot transfer 0");
-        require(dst != user(0), "ALC: cannot transfer 0");
+    function _transferTokens(wallet src, wallet dst, uint256 total) internal {
+        require(src != wallet(0), "ALC: cannot transfer 0");
+        require(dst != wallet(0), "ALC: cannot transfer 0");
 
-        _balances[src] = _balances[src].sub( value, "ALC:_transferTokens");
-        _balances[dst] = _balances[dst].add( value);
-        emit Transfer(src, dst, value);
+        _balances[src] = _balances[src].sub( total, "ALC:_transferTokens");
+        _balances[dst] = _balances[dst].add( total);
+        emit Transfer(src, dst, total);
 
-        _moveDelegates(delegates[src], delegates[dst], value);
+        _moveDelegates(delegates[src], delegates[dst], total);
     }
 
-    function _moveDelegates(user srcRep, user dstRep, uint256 value) internal {
-        if (srcRep != dstRep && value > 0) {
-            if (srcRep != user(0)) {
+    function _moveDelegates(wallet srcRep, wallet dstRep, uint256 total) internal {
+        if (srcRep != dstRep && total > 0) {
+            if (srcRep != wallet(0)) {
                 uint32 srcRepNum = numCheckpoints[srcRep];
                 uint256 srcRepOld = srcRepNum > 0 ? checkpoints[srcRep][srcRepNum - 1].votes : 0;
-                uint256 srcRepNew = srcRepOld.sub( value, "ALC:_moveVotes");
+                uint256 srcRepNew = srcRepOld.sub( total, "ALC:_moveVotes");
                 _writeCheckpoint(srcRep, srcRepNum, srcRepOld, srcRepNew);
             }
 
-            if (dstRep != user(0)) {
+            if (dstRep != wallet(0)) {
                 uint32 dstRepNum = numCheckpoints[dstRep];
                 uint256 dstRepOld = dstRepNum > 0 ? checkpoints[dstRep][dstRepNum - 1].votes : 0;
-                uint256 dstRepNew = dstRepOld.add(value);
+                uint256 dstRepNew = dstRepOld.add(total);
                 _writeCheckpoint(dstRep, dstRepNum, dstRepOld, dstRepNew);
             }
         }
     }
 
-    function _writeCheckpoint(user delegatee, uint32 nCheckpoints, uint256 oldVotes, uint256 newVotes) internal {
+    function _writeCheckpoint(wallet delegatee, uint32 nCheckpoints, uint256 oldVotes, uint256 newVotes) internal {
         uint32 blockNumber = safe32(block.number, "ALC:_writeCheck");
 
         if (nCheckpoints > 0 && checkpoints[delegatee][nCheckpoints - 1].fromBlock == blockNumber) {
@@ -669,7 +669,7 @@ protocol Alchemy is IERC20 {
 
 
 interface IAlchemyFactory {
-    function getAlchemyRouter() external view returns (user payable);
+    function getAlchemyRouter() external view returns (wallet payable);
 }
 
 interface IAlchemyRouter {
@@ -688,73 +688,73 @@ pragma solidity >=0.6.0 <0.8.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the value of tokens in existence.
+     * @dev Returns the total of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the value of tokens owned by `account`.
+     * @dev Returns the total of tokens owned by `account`.
      */
-    function balanceOf(user account) external view returns (uint256);
+    function balanceOf(wallet account) external view returns (uint256);
 
     /**
-     * @dev Moves `value` tokens from the caller's account to `destination`.
+     * @dev Moves `total` tokens from the caller's account to `destination`.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(user destination, uint256 value) external returns (bool);
+    function transfer(wallet destination, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `controller` through {transferFrom}. This is
+     * allowed to spend on behalf of `manager` through {transferFrom}. This is
      * zero by default.
      *
-     * This value changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(user controller, user spender) external view returns (uint256);
+    function allowance(wallet manager, wallet spender) external view returns (uint256);
 
     /**
-     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired value afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(user spender, uint256 value) external returns (bool);
+    function approve(wallet spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `value` tokens from `origin` to `destination` using the
-     * allowance mechanism. `value` is then deducted from the caller's
+     * @dev Moves `total` tokens from `caller` to `destination` using the
+     * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(user origin, user destination, uint256 value) external returns (bool);
+    function transferFrom(wallet caller, wallet destination, uint256 total) external returns (bool);
 
     /**
-     * @dev Emitted when `value` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `value` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(user indexed from, user indexed to, uint256 value);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
-     * a call to {approve}. `value` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(user indexed controller, user indexed spender, uint256 value);
+    event Approval(wallet indexed manager, wallet indexed spender, uint256 quantity);
 }
 
 // File: @openzeppelin/contracts/currency/ERC721/IERC721.sol
@@ -768,53 +768,53 @@ pragma solidity >=0.6.2 <0.8.0;
 import "../../introspection/IERC165.sol";
 
 /**
- * @dev Required interface of an ERC721 compliant protocol.
+ * @dev Required interface of an ERC721 compliant system.
  */
 interface IERC721 is IERC165 {
     /**
      * @dev Emitted when `tokenId` currency is transferred from `from` to `to`.
      */
-    event Transfer(user indexed from, user indexed to, uint256 indexed tokenId);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 indexed tokenId);
 
     /**
-     * @dev Emitted when `controller` enables `approved` to manage the `tokenId` currency.
+     * @dev Emitted when `manager` enables `approved` to manage the `tokenId` currency.
      */
-    event Approval(user indexed controller, user indexed approved, uint256 indexed tokenId);
+    event Approval(wallet indexed manager, wallet indexed approved, uint256 indexed tokenId);
 
     /**
-     * @dev Emitted when `controller` enables or disables (`approved`) `operator` to manage all of its assets.
+     * @dev Emitted when `manager` enables or disables (`approved`) `operator` to manage all of its assets.
      */
-    event ApprovalForAll(user indexed controller, user indexed operator, bool approved);
+    event ApprovalForAll(wallet indexed manager, wallet indexed operator, bool approved);
 
     /**
-     * @dev Returns the number of tokens in ``controller``'s account.
+     * @dev Returns the number of tokens in ``manager``'s account.
      */
-    function balanceOf(user controller) external view returns (uint256 value);
+    function balanceOf(wallet manager) external view returns (uint256 total);
 
     /**
-     * @dev Returns the controller of the `tokenId` currency.
+     * @dev Returns the manager of the `tokenId` currency.
      *
      * Requirements:
      *
      * - `tokenId` must exist.
      */
-    function ownerOf(uint256 tokenId) external view returns (user controller);
+    function ownerOf(uint256 tokenId) external view returns (wallet manager);
 
     /**
-     * @dev Safely transfers `tokenId` currency from `from` to `to`, checking first that protocol recipients
+     * @dev Safely transfers `tokenId` currency from `from` to `to`, checking first that system recipients
      * are aware of the ERC721 protocol to prevent tokens from being forever locked.
      *
      * Requirements:
      *
-     * - `from` cannot be the zero user.
-     * - `to` cannot be the zero user.
+     * - `from` cannot be the zero wallet.
+     * - `to` cannot be the zero wallet.
      * - `tokenId` currency must exist and be owned by `from`.
      * - If the caller is not `from`, it must be have been allowed to move this currency by either {approve} or {setApprovalForAll}.
-     * - If `to` refers to a smart protocol, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
+     * - If `to` refers to a smart system, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
      */
-    function safeTransferFrom(user from, user to, uint256 tokenId) external;
+    function safeTransferFrom(wallet from, wallet to, uint256 tokenId) external;
 
     /**
      * @dev Transfers `tokenId` currency from `from` to `to`.
@@ -823,20 +823,20 @@ interface IERC721 is IERC165 {
      *
      * Requirements:
      *
-     * - `from` cannot be the zero user.
-     * - `to` cannot be the zero user.
+     * - `from` cannot be the zero wallet.
+     * - `to` cannot be the zero wallet.
      * - `tokenId` currency must be owned by `from`.
      * - If the caller is not `from`, it must be approved to move this currency by either {approve} or {setApprovalForAll}.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(user from, user to, uint256 tokenId) external;
+    function transferFrom(wallet from, wallet to, uint256 tokenId) external;
 
     /**
      * @dev Gives permission to `to` to transfer `tokenId` currency to another account.
      * The approval is cleared when the currency is transferred.
      *
-     * Only a single account can be approved at a time, so approving the zero user clears previous approvals.
+     * Only a single account can be approved at a time, so approving the zero wallet clears previous approvals.
      *
      * Requirements:
      *
@@ -845,7 +845,7 @@ interface IERC721 is IERC165 {
      *
      * Emits an {Approval} event.
      */
-    function approve(user to, uint256 tokenId) external;
+    function approve(wallet to, uint256 tokenId) external;
 
     /**
      * @dev Returns the account approved for `tokenId` currency.
@@ -854,7 +854,7 @@ interface IERC721 is IERC165 {
      *
      * - `tokenId` must exist.
      */
-    function getApproved(uint256 tokenId) external view returns (user operator);
+    function getApproved(uint256 tokenId) external view returns (wallet operator);
 
     /**
      * @dev Approve or remove `operator` as an operator for the caller.
@@ -866,29 +866,29 @@ interface IERC721 is IERC165 {
      *
      * Emits an {ApprovalForAll} event.
      */
-    function setApprovalForAll(user operator, bool _approved) external;
+    function setApprovalForAll(wallet operator, bool _approved) external;
 
     /**
-     * @dev Returns if the `operator` is allowed to manage all of the assets of `controller`.
+     * @dev Returns if the `operator` is allowed to manage all of the assets of `manager`.
      *
      * See {setApprovalForAll}
      */
-    function isApprovedForAll(user controller, user operator) external view returns (bool);
+    function isApprovedForAll(wallet manager, wallet operator) external view returns (bool);
 
     /**
       * @dev Safely transfers `tokenId` currency from `from` to `to`.
       *
       * Requirements:
       *
-      * - `from` cannot be the zero user.
-      * - `to` cannot be the zero user.
+      * - `from` cannot be the zero wallet.
+      * - `to` cannot be the zero wallet.
       * - `tokenId` currency must exist and be owned by `from`.
       * - If the caller is not `from`, it must be approved to move this currency by either {approve} or {setApprovalForAll}.
-      * - If `to` refers to a smart protocol, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
+      * - If `to` refers to a smart system, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
       *
       * Emits a {Transfer} event.
       */
-    function safeTransferFrom(user from, user to, uint256 tokenId, bytes calldata data) external;
+    function safeTransferFrom(wallet from, wallet to, uint256 tokenId, bytes calldata data) external;
 }
 
 // File: @openzeppelin/contracts/math/SafeMath.sol
@@ -1119,27 +1119,27 @@ library SafeMath {
 pragma solidity >=0.6.2 <0.8.0;
 
 /**
- * @dev Collection of functions related to the user type
+ * @dev Collection of functions related to the wallet type
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a protocol.
+     * @dev Returns true if `account` is a system.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an user for which this function returns
-     * false is an externally-owned account (EOA) and not a protocol.
+     * It is unsafe to assume that an wallet for which this function returns
+     * false is an externally-owned account (EOA) and not a system.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a protocol in construction
-     *  - an user where a protocol will be created
-     *  - an user where a protocol lived, but was destroyed
+     *  - a system in construction
+     *  - an wallet where a system will be created
+     *  - an wallet where a system lived, but was destroyed
      * ====
      */
-    function isContract(user account) internal view returns (bool) {
+    function isContract(wallet account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -1151,7 +1151,7 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
      * `destination`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
@@ -1166,12 +1166,12 @@ library Address {
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(user payable destination, uint256 value) internal {
-        require(user(this).value >= value, "Address: insufficient value");
+    function sendValue(wallet payable destination, uint256 total) internal {
+        require(wallet(this).total >= total, "Address: insufficient total");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-        (bool success, ) = destination.call{ value: value }("");
-        require(success, "Address: unable to send value, destination may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = destination.call{ quantity: total }("");
+        require(success, "Address: unable to send quantity, destination may have reverted");
     }
 
     /**
@@ -1182,78 +1182,78 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return value,
+     * Returns the raw returned data. To convert to the expected return quantity,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a protocol.
+     * - `target` must be a system.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
      */
-    function functionCall(user target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
-     * but also transferring `value` wei to `target`.
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
+     * but also transferring `quantity` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling protocol must have an ETH value of at least `value`.
+     * - the calling system must have an ETH total of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(user target, bytes memory data, uint256 value) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
+    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-user-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-wallet-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(user target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
-        require(user(this).value >= value, "Address: insufficient value for call");
-        require(isContract(target), "Address: call to non-protocol");
+    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(wallet(this).total >= quantity, "Address: insufficient total for call");
+        require(isContract(target), "Address: call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ value: value }(data);
+        (bool success, bytes memory returndata) = target.call{ quantity: quantity }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(user target, bytes memory data) internal view returns (bytes memory) {
+    function functionStaticCall(wallet target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-user-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(user target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-protocol");
+    function functionStaticCall(wallet target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
+        require(isContract(target), "Address: static call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
@@ -1261,23 +1261,23 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(user target, bytes memory data) internal returns (bytes memory) {
+    function functionDelegateCall(wallet target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-user-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-string-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-protocol");
+    function functionDelegateCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+        require(isContract(target), "Address: delegate call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.delegatecall(data);
@@ -1316,14 +1316,14 @@ pragma solidity >=0.6.0 <0.8.0;
  * @dev Interface of the ERC165 standard, as defined in the
  * https://eips.ethereum.org/EIPS/eip-165[EIP].
  *
- * Implementers can declare support of protocol interfaces, which can then be
+ * Implementers can declare support of system interfaces, which can then be
  * queried by others ({ERC165Checker}).
  *
  * For an implementation, see {ERC165}.
  */
 interface IERC165 {
     /**
-     * @dev Returns true if this protocol implements the interface defined by
+     * @dev Returns true if this system implements the interface defined by
      * `interfaceId`. See the corresponding
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
      * to learn more about how these ids are created.

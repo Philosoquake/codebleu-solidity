@@ -7,77 +7,16 @@ pragma solidity 0.7.5;
 abstract contract ERC20Interface {
   // Send _value amount of tokens to address _to
   function transfer(address _to, uint256 _value)
-      require(msg.sender != address(0), 'Invalid sender');
     public
     virtual
     returns (bool success);
 
   // Get the account balance of another account with address _owner
-      require(msg.sender != address(0), 'Invalid sender');
   function balanceOf(address _owner)
     public
     virtual
     view
     returns (uint256 balance);
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
 }
 
 
@@ -93,13 +32,6 @@ contract Forwarder {
   /**
    * Initialize the contract, and sets the destination address to that of the creator
    */
-  function init(address _parentAddress) external onlyUninitialized {
-    parentAddress = _parentAddress;
-    uint256 value = address(this).balance;
-
-    if (value == 0) {
-      return;
-    }
 
     (bool success, ) = parentAddress.call{ value: value }("");
     require(success, "Flush failed");
@@ -278,12 +210,4 @@ contract ForwarderFactory is CloneFactory {
     implementationAddress = _implementationAddress;
   }
 
-  function createForwarder(address parent, bytes32 salt) external {
-    // include the signers in the salt so any contract deployed to a given address must have the same signers
-    bytes32 finalSalt = keccak256(abi.encodePacked(parent, salt));
-
-    address payable clone = createClone(implementationAddress, finalSalt);
-    Forwarder(clone).init(parent);
-    emit ForwarderCreated(clone, parent);
-  }
 }

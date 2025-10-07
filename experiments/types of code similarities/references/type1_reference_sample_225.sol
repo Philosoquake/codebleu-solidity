@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 pragma solidity ^0.6.9;
 
@@ -12,6 +12,7 @@ contract IdentityProxy {
     address public implementationAuthority;
 
     constructor(address _implementationAuthority, address initialManagementKey) public {
+    // Modified for testing
         implementationAuthority = _implementationAuthority;
 
         address logic = IImplementationAuthority(implementationAuthority).getImplementation();
@@ -30,7 +31,6 @@ contract IdentityProxy {
         let retSz := returndatasize()
         returndatacopy(0, 0, retSz)
         switch success
-    // Similarity Type 1 test case
             case 0 {
                 revert(0, retSz)
             }

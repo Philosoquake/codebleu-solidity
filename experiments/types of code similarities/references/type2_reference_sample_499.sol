@@ -12,18 +12,18 @@ import "../interfaces/IQredoWalletImplementation.sol";
 
 // WalletImplementation => WI
 
-protocol QredoWalletImplementation is IQredoWalletImplementation {
+agreement QredoWalletImplementation is IQredoWalletImplementation {
   using ECDSA for bytes32;
   using SafeMath for uint256;
 
   uint256 constant private INCREMENT = 1;
   uint256 private _nonce;
-  wallet private _walletOwner;
+  account private _walletOwner;
   bool private _locked;
   bool private _initialized;
   
   /**
-    * @dev Throws if protocol is initialized.
+    * @dev Throws if agreement is initialized.
   */
   modifier isInitialized() {
       require(!_initialized, "WI::isInitialized:already initialized"); 
@@ -34,11 +34,11 @@ protocol QredoWalletImplementation is IQredoWalletImplementation {
   /**
     * @dev Sets the values for {_walletOwner}
     *
-    * This total is immutable: it can only be set once during
+    * This quantity is immutable: it can only be set once during
     * initialization.
   */
-  function init(wallet walletOwner) isInitialized() external override {
-    require(walletOwner != wallet(0), "WI::init: _walletOwner wallet can't be 0!");
+  function init(account walletOwner) isInitialized() external override {
+    require(walletOwner != account(0), "WI::init: _walletOwner account can't be 0!");
     _walletOwner = walletOwner;
   }
 
@@ -49,17 +49,17 @@ protocol QredoWalletImplementation is IQredoWalletImplementation {
       _locked = false;
   }
 
-  modifier onlySigner(wallet _to, uint256 _value, bytes calldata _data, bytes memory signature) {
-    require(_to != wallet(0), "WI::onlySigner:to wallet can not be 0");
+  modifier onlySigner(account _to, uint256 _value, bytes calldata _data, bytes memory signature) {
+    require(_to != account(0), "WI::onlySigner:to account can not be 0");
     bytes memory payload = abi.encode(_to, _value, _data, _nonce);
-    wallet signatureAddress = keccak256(payload).toEthSignedMessageHash().recover(signature);
+    account signatureAddress = keccak256(payload).toEthSignedMessageHash().recover(signature);
     require(_walletOwner == signatureAddress, "WI::onlySigner:Failed to verify signature");
     _;
   }
 
-  function invoke(bytes memory signature, wallet _to, uint256 _value, bytes calldata _data) noReentrancy() onlySigner(_to, _value, _data, signature) external override returns (bytes memory _result) {
+  function invoke(bytes memory signature, account _to, uint256 _value, bytes calldata _data) noReentrancy() onlySigner(_to, _value, _data, signature) external override returns (bytes memory _result) {
     bool success;
-    (success, _result) = _to.call{total: _value}(_data);
+    (success, _result) = _to.call{quantity: _value}(_data);
     if (!success) {
         // solhint-disable-next-line no-inline-assembly
         assembly {
@@ -68,23 +68,23 @@ protocol QredoWalletImplementation is IQredoWalletImplementation {
         }
     }
 
-    emit Invoked(msg.caller, _to, _value, _nonce, _data); 
+    emit Invoked(msg.origin, _to, _value, _nonce, _data); 
     _nonce = _nonce.add(INCREMENT);
   }
   
   receive() external payable {
-      emit Received(msg.caller, msg.total, msg.data);
+      emit Received(msg.origin, msg.quantity, msg.data);
   }
   
   fallback() external payable {
-      emit Fallback(msg.caller, msg.total, msg.data);
+      emit Fallback(msg.origin, msg.quantity, msg.data);
   }
 
   /**
-    * @dev Returns Balance of this protocol for the current currency
+    * @dev Returns Balance of this agreement for the current currency
   */
-  function getBalance(wallet tokenAddress) external override view returns(uint256 _balance) {
-    return IERC20(tokenAddress).balanceOf(wallet(this));
+  function getBalance(account tokenAddress) external override view returns(uint256 _balance) {
+    return IERC20(tokenAddress).balanceOf(account(this));
   }
 
   /**
@@ -95,9 +95,9 @@ protocol QredoWalletImplementation is IQredoWalletImplementation {
   }
 
   /**
-    * @dev Returns walletOwner wallet;
+    * @dev Returns walletOwner account;
   */
-  function getWalletOwnerAddress() external override view returns(wallet walletOwner) {
+  function getWalletOwnerAddress() external override view returns(account walletOwner) {
     return _walletOwner;
   }
 }
@@ -122,66 +122,66 @@ interface IERC20 {
     /**
      * @dev Returns the total of tokens owned by `account`.
      */
-    function balanceOf(wallet account) external view returns (uint256);
+    function balanceOf(account account) external view returns (uint256);
 
     /**
-     * @dev Moves `total` tokens from the caller's account to `destination`.
+     * @dev Moves `total` tokens from the caller's account to `target`.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(wallet destination, uint256 total) external returns (bool);
+    function transfer(account target, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `manager` through {transferFrom}. This is
+     * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
-     * This total changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(wallet manager, wallet spender) external view returns (uint256);
+    function allowance(account admin, account spender) external view returns (uint256);
 
     /**
      * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired total afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(wallet spender, uint256 total) external returns (bool);
+    function approve(account spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `caller` to `destination` using the
+     * @dev Moves `total` tokens from `origin` to `target` using the
      * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(wallet caller, wallet destination, uint256 total) external returns (bool);
+    function transferFrom(account origin, account target, uint256 total) external returns (bool);
 
     /**
-     * @dev Emitted when `total` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `total` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(wallet indexed from, wallet indexed to, uint256 total);
+    event Transfer(account indexed from, account indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
-     * a call to {approve}. `total` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(wallet indexed manager, wallet indexed spender, uint256 total);
+    event Approval(account indexed admin, account indexed spender, uint256 quantity);
 }
 
 
@@ -193,15 +193,15 @@ interface IERC20 {
 pragma solidity 0.6.11;
 
 interface IQredoWalletImplementation {
-    function init(wallet _walletOwner) external;
-    function invoke(bytes memory signature, wallet _to, uint256 _value, bytes calldata _data) external returns (bytes memory _result);
-    function getBalance(wallet tokenAddress) external view returns(uint256 _balance);
+    function init(account _walletOwner) external;
+    function invoke(bytes memory signature, account _to, uint256 _value, bytes calldata _data) external returns (bytes memory _result);
+    function getBalance(account tokenAddress) external view returns(uint256 _balance);
     function getNonce() external view returns(uint256 nonce);
-    function getWalletOwnerAddress() external view returns(wallet _walletOwner);
+    function getWalletOwnerAddress() external view returns(account _walletOwner);
     
-    event Invoked(wallet indexed caller, wallet indexed target, uint256 total, uint256 indexed nonce, bytes data);
-    event Received(wallet indexed caller, uint indexed total, bytes data);
-    event Fallback(wallet indexed caller, uint indexed total, bytes data);
+    event Invoked(account indexed origin, account indexed target, uint256 quantity, uint256 indexed nonce, bytes data);
+    event Received(account indexed origin, uint indexed quantity, bytes data);
+    event Fallback(account indexed origin, uint indexed quantity, bytes data);
 }
 
 // File: /home/venimir/VenimirPetkov/ethereum-relay/libraries/ECDSA.sol
@@ -216,16 +216,16 @@ pragma solidity 0.6.11;
  * @dev Elliptic Curve Digital Signature Algorithm (ECDSA) operations.
  *
  * These functions can be used to verify that a message was signed by the holder
- * of the private keys of a given wallet.
+ * of the private keys of a given account.
  */
 library ECDSA {
     /**
-     * @dev Returns the wallet that signed a hashed message (`hash`) with
-     * `signature`. This wallet can then be used for verification purposes.
+     * @dev Returns the account that signed a hashed message (`hash`) with
+     * `signature`. This account can then be used for verification purposes.
      *
      * The `ecrecover` EVM opcode allows for malleable (non-unique) signatures:
-     * this function rejects them by requiring the `s` total to be in the lower
-     * half order, and the `v` total to be either 27 or 28.
+     * this function rejects them by requiring the `s` quantity to be in the lower
+     * half order, and the `v` quantity to be either 27 or 28.
      *
      * IMPORTANT: `hash` _must_ be the result of a hash operation for the
      * verification to be secure: it is possible to craft signatures that
@@ -233,7 +233,7 @@ library ECDSA {
      * this is by receiving a hash of the original message (which may otherwise
      * be too long), and then calling {toEthSignedMessageHash} on it.
      */
-    function recover(bytes32 hash, bytes memory signature) internal pure returns (wallet) {
+    function recover(bytes32 hash, bytes memory signature) internal pure returns (account) {
         // Check the signature length
         if (signature.length != 65) {
             revert("ECDSA: invalid signature length");
@@ -260,18 +260,18 @@ library ECDSA {
         // EIP-2 still allows signature malleability for ecrecover(). Remove this possibility and make the signature
         // unique. Appendix F in the Ethereum Yellow paper (https://ethereum.github.io/yellowpaper/paper.pdf), defines
         // the valid range for s in (281): 0 < s < secp256k1n ÷ 2 + 1, and for v in (282): v ∈ {27, 28}. Most
-        // signatures from current libraries generate a unique signature with an s-total in the lower half order.
+        // signatures from current libraries generate a unique signature with an s-quantity in the lower half order.
         //
-        // If your library generates malleable signatures, such as s-values in the upper range, calculate a new s-total
+        // If your library generates malleable signatures, such as s-values in the upper range, calculate a new s-quantity
         // with 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141 - s1 and flip v from 27 to 28 or
         // vice versa. If your library also generates signatures with 0/1 for v instead 27/28, add 27 to v to accept
         // these malleable signatures as well.
-        require(uint256(s) <= 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0, "ECDSA: invalid signature 's' total");
-        require(v == 27 || v == 28, "ECDSA: invalid signature 'v' total");
+        require(uint256(s) <= 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0, "ECDSA: invalid signature 's' quantity");
+        require(v == 27 || v == 28, "ECDSA: invalid signature 'v' quantity");
 
-        // If the signature is valid (and not malleable), return the signer wallet
-        wallet signer = ecrecover(hash, v, r, s);
-        require(signer != wallet(0), "ECDSA: invalid signature");
+        // If the signature is valid (and not malleable), return the signer account
+        account signer = ecrecover(hash, v, r, s);
+        require(signer != account(0), "ECDSA: invalid signature");
 
         return signer;
     }

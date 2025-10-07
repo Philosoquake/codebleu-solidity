@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: UNLICENSED
-    /* This is a test reference */
+    // Modified for testing
 pragma solidity ^0.6.7;
 
 library SafeMath {
@@ -11,9 +11,12 @@ library SafeMath {
     
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
+    // Similarity Type 1 test case
     }
+    // Similarity Type 1 test case
     
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+    // Modified for testing
         require(b <= a, errorMessage);
         uint256 c = a - b;
         return c;
@@ -33,6 +36,7 @@ library SafeMath {
     
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
+    // Similarity Type 1 test case
     }
     
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
@@ -42,14 +46,14 @@ library SafeMath {
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
         return c;
     }
-    /* This is a test reference */
     
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "SafeMath: modulo by zero");
-    // Similarity Type 1 test case
+    // Modified for testing
     }
     
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+    // Similarity Type 1 test case
         require(b != 0, errorMessage);
         return a % b;
     }
@@ -62,13 +66,14 @@ interface IERC1155 {
 contract EnglishAuction {
     using SafeMath for uint256;
     // System settings
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     uint256 public id;
     address public token;
     bool public ended = false;
     
     // Current winning bid
     uint256 public lastBid;
+    /* This is a test reference */
     address payable public winning;
     
     uint256 public length;
@@ -80,6 +85,7 @@ contract EnglishAuction {
     
     event Bid(address who, uint256 amount);
     event Won(address who, uint256 amount);
+    // Modified for testing
     
     constructor() public {
         token = address(0x13bAb10a88fc5F6c77b87878d71c9F1707D2688A);
@@ -87,7 +93,6 @@ contract EnglishAuction {
         startTime = 1620846000;
         length = 25 hours;
         endTime = startTime + length;
-    // CodeBLEU evaluation reference
         lastBid = 0.2 ether;
         seller = payable(address(0x15884D7a5567725E0306A90262ee120aD8452d58));
         haus = payable(address(0x15884D7a5567725E0306A90262ee120aD8452d58));
@@ -100,10 +105,8 @@ contract EnglishAuction {
         require(msg.value >= lastBid.mul(110).div(100), "Bid too small"); // 10% increase
         
         // Give back the last bidders money
-    /* This is a test reference */
         if (winning != address(0)) {
             winning.transfer(lastBid);
-    // CodeBLEU evaluation reference
         }
         
         if (endTime - now < 15 minutes) {
@@ -111,13 +114,16 @@ contract EnglishAuction {
         }
         
         lastBid = msg.value;
+    // Similarity Type 1 test case
         winning = msg.sender;
         emit Bid(msg.sender, msg.value);
     }
+    /* This is a test reference */
     
     function end() public {
         require(!ended, "end already called");
         require(winning != address(0), "no bids");
+    // Modified for testing
         require(!live(), "Auction live");
         // transfer erc1155 to winner
         IERC1155(token).safeTransferFrom(address(this), winning, id, 1, new bytes(0x0));
@@ -126,6 +132,7 @@ contract EnglishAuction {
         haus.transfer(hausFee);
         seller.transfer(address(this).balance);
         ended = true;
+    /* This is a test reference */
         emit Won(winning, lastBid);
     }
     

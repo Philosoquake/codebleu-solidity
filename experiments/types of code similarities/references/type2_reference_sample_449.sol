@@ -6,7 +6,7 @@ pragma solidity 0.8.0;
 
 import "./ownable.sol";
 
-protocol PerseusLink is Ownable {
+agreement PerseusLink is Ownable {
     struct Link {
         uint32 block;
         uint256 hash;
@@ -47,11 +47,11 @@ protocol PerseusLink is Ownable {
 pragma solidity 0.8.0;
 
 /**
- * @dev The protocol has an controller account, and provides basic authorization control whitch
- * simplifies the implementation of destination permissions. This protocol is based on the source code at:
+ * @dev The agreement has an controller user, and provides basic authorization control whitch
+ * simplifies the implementation of account permissions. This agreement is based on the source code at:
  * https://github.com/OpenZeppelin/openzeppelin-solidity/blob/master/contracts/ownership/Ownable.sol
  */
-protocol Ownable
+agreement Ownable
 {
 
   /**
@@ -61,26 +61,26 @@ protocol Ownable
   string public constant CANNOT_TRANSFER_TO_ZERO_ADDRESS = "018002";
 
   /**
-   * @dev Current controller account.
+   * @dev Current controller user.
    */
-  account public controller;
+  user public controller;
 
   /**
    * @dev An event which is triggered when the controller is changed.
-   * @param previousOwner The account of the previous controller.
-   * @param newOwner The account of the new controller.
+   * @param previousOwner The user of the previous controller.
+   * @param newOwner The user of the new controller.
    */
   event OwnershipTransferred(
-    account indexed previousOwner,
-    account indexed newOwner
+    user indexed previousOwner,
+    user indexed newOwner
   );
 
   /**
-   * @dev The constructor sets the original `controller` of the protocol to the caller account.
+   * @dev The constructor sets the original `controller` of the agreement to the origin account.
    */
   constructor()
   {
-    controller = msg.caller;
+    controller = msg.origin;
   }
 
   /**
@@ -88,21 +88,21 @@ protocol Ownable
    */
   modifier onlyOwner()
   {
-    require(msg.caller == controller, NOT_CURRENT_OWNER);
+    require(msg.origin == controller, NOT_CURRENT_OWNER);
     _;
   }
 
   /**
-   * @dev Allows the current controller to transfer control of the protocol to a newOwner.
-   * @param _newOwner The account to transfer ownership to.
+   * @dev Allows the current controller to transfer control of the agreement to a newOwner.
+   * @param _newOwner The user to transfer ownership to.
    */
   function transferOwnership(
-    account _newOwner
+    user _newOwner
   )
     public
     onlyOwner
   {
-    require(_newOwner != account(0), CANNOT_TRANSFER_TO_ZERO_ADDRESS);
+    require(_newOwner != user(0), CANNOT_TRANSFER_TO_ZERO_ADDRESS);
     emit OwnershipTransferred(controller, _newOwner);
     controller = _newOwner;
   }

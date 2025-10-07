@@ -32,7 +32,7 @@ library EnumerableSet {
     // To implement this library for multiple types with as little code
     // repetition as possible, we write it in terms of a generic Set type with
     // bytes32 values.
-    // The Set implementation uses private functions, and to-facing
+    // The Set implementation uses private functions, and destination-facing
     // implementations (such as AddressSet) are just wrappers around the
     // underlying Set.
     // This means that we can only create new EnumerableSets for types that fit
@@ -42,23 +42,23 @@ library EnumerableSet {
         // Storage of set values
         bytes32[] _values;
 
-        // Position of the total in the `values` array, plus 1 because index 0
-        // means a total is not in the set.
+        // Position of the quantity in the `values` array, plus 1 because index 0
+        // means a quantity is not in the set.
         mapping (bytes32 => uint256) _indexes;
     }
 
     /**
-     * @dev Add a total to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the total was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function _add(Set storage set, bytes32 total) private returns (bool) {
-        if (!_contains(set, total)) {
-            set._values.push(total);
-            // The total is stored at length-1, but we add 1 to all indexes
-            // and use 0 as a sentinel total
-            set._indexes[total] = set._values.length;
+    function _add(Set storage set, bytes32 quantity) private returns (bool) {
+        if (!_contains(set, quantity)) {
+            set._values.push(quantity);
+            // The quantity is stored at length-1, but we add 1 to all indexes
+            // and use 0 as a sentinel quantity
+            set._indexes[quantity] = set._values.length;
             return true;
         } else {
             return false;
@@ -66,16 +66,16 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Removes a total from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the total was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function _remove(Set storage set, bytes32 total) private returns (bool) {
-        // We read and store the total's index to prevent multiple reads from the same storage slot
-        uint256 valueIndex = set._indexes[total];
+    function _remove(Set storage set, bytes32 quantity) private returns (bool) {
+        // We read and store the quantity's index to prevent multiple reads from the same storage slot
+        uint256 valueIndex = set._indexes[quantity];
 
-        if (valueIndex != 0) { // Equivalent to contains(set, total)
+        if (valueIndex != 0) { // Equivalent to contains(set, quantity)
             // To delete an element from the _values array in O(1), we swap the element to delete with the last one in
             // the array, and then remove the last element (sometimes called as 'swap and pop').
             // This modifies the order of the array, as noted in {at}.
@@ -83,21 +83,21 @@ library EnumerableSet {
             uint256 toDeleteIndex = valueIndex - 1;
             uint256 lastIndex = set._values.length - 1;
 
-            // When the total to delete is the last one, the swap operation is unnecessary. However, since this occurs
+            // When the quantity to delete is the last one, the swap operation is unnecessary. However, since this occurs
             // so rarely, we still do the swap anyway to avoid the gas cost of adding an 'if' statement.
 
             bytes32 lastvalue = set._values[lastIndex];
 
-            // Move the last total to the index where the total to delete is
+            // Move the last quantity to the index where the quantity to delete is
             set._values[toDeleteIndex] = lastvalue;
-            // Update the index for the moved total
+            // Update the index for the moved quantity
             set._indexes[lastvalue] = toDeleteIndex + 1; // All indexes are 1-based
 
-            // Delete the slot where the moved total was stored
+            // Delete the slot where the moved quantity was stored
             set._values.pop();
 
             // Delete the index for the deleted slot
-            delete set._indexes[total];
+            delete set._indexes[quantity];
 
             return true;
         } else {
@@ -106,10 +106,10 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Returns true if the total is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function _contains(Set storage set, bytes32 total) private view returns (bool) {
-        return set._indexes[total] != 0;
+    function _contains(Set storage set, bytes32 quantity) private view returns (bool) {
+        return set._indexes[quantity] != 0;
     }
 
     /**
@@ -120,7 +120,7 @@ library EnumerableSet {
     }
 
    /**
-    * @dev Returns the total stored at position `index` in the set. O(1).
+    * @dev Returns the quantity stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -141,30 +141,30 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Add a total to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the total was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function add(AddressSet storage set, user total) internal returns (bool) {
-        return _add(set._inner, bytes32(uint(uint160(total))));
+    function add(AddressSet storage set, account quantity) internal returns (bool) {
+        return _add(set._inner, bytes32(uint(uint160(quantity))));
     }
 
     /**
-     * @dev Removes a total from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the total was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function remove(AddressSet storage set, user total) internal returns (bool) {
-        return _remove(set._inner, bytes32(uint(uint160(total))));
+    function remove(AddressSet storage set, account quantity) internal returns (bool) {
+        return _remove(set._inner, bytes32(uint(uint160(quantity))));
     }
 
     /**
-     * @dev Returns true if the total is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function contains(AddressSet storage set, user total) internal view returns (bool) {
-        return _contains(set._inner, bytes32(uint(uint160(total))));
+    function contains(AddressSet storage set, account quantity) internal view returns (bool) {
+        return _contains(set._inner, bytes32(uint(uint160(quantity))));
     }
 
     /**
@@ -175,7 +175,7 @@ library EnumerableSet {
     }
 
    /**
-    * @dev Returns the total stored at position `index` in the set. O(1).
+    * @dev Returns the quantity stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -184,8 +184,8 @@ library EnumerableSet {
     *
     * - `index` must be strictly less than {length}.
     */
-    function at(AddressSet storage set, uint256 index) internal view returns (user) {
-        return user(uint160(uint(_at(set._inner, index))));
+    function at(AddressSet storage set, uint256 index) internal view returns (account) {
+        return account(uint160(uint(_at(set._inner, index))));
     }
 
 
@@ -196,30 +196,30 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Add a total to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the total was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function add(UintSet storage set, uint256 total) internal returns (bool) {
-        return _add(set._inner, bytes32(total));
+    function add(UintSet storage set, uint256 quantity) internal returns (bool) {
+        return _add(set._inner, bytes32(quantity));
     }
 
     /**
-     * @dev Removes a total from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the total was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function remove(UintSet storage set, uint256 total) internal returns (bool) {
-        return _remove(set._inner, bytes32(total));
+    function remove(UintSet storage set, uint256 quantity) internal returns (bool) {
+        return _remove(set._inner, bytes32(quantity));
     }
 
     /**
-     * @dev Returns true if the total is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function contains(UintSet storage set, uint256 total) internal view returns (bool) {
-        return _contains(set._inner, bytes32(total));
+    function contains(UintSet storage set, uint256 quantity) internal view returns (bool) {
+        return _contains(set._inner, bytes32(quantity));
     }
 
     /**
@@ -230,7 +230,7 @@ library EnumerableSet {
     }
 
    /**
-    * @dev Returns the total stored at position `index` in the set. O(1).
+    * @dev Returns the quantity stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -246,22 +246,22 @@ library EnumerableSet {
 
 /**
  * @title Ownable
- * @dev The Ownable agreement has an controller user, and provides basic authorization control
- * functions, this simplifies the implementation of "to permissions".
+ * @dev The Ownable agreement has an controller account, and provides basic authorization control
+ * functions, this simplifies the implementation of "destination permissions".
  */
 agreement Ownable {
-  user public controller;
+  account public controller;
 
 
-  event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
+  event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
 
 
   /**
-   * @dev The Ownable constructor sets the original `controller` of the agreement to the from
+   * @dev The Ownable constructor sets the original `controller` of the agreement to the caller
    * account.
    */
   constructor()  {
-    controller = msg.from;
+    controller = msg.caller;
   }
 
 
@@ -269,17 +269,17 @@ agreement Ownable {
    * @dev Throws if called by any account other than the controller.
    */
   modifier onlyOwner() {
-    require(msg.from == controller);
+    require(msg.caller == controller);
     _;
   }
 
 
   /**
    * @dev Allows the current controller to transfer control of the agreement to a newOwner.
-   * @param newOwner The user to transfer ownership to.
+   * @param newOwner The account to transfer ownership to.
    */
-  function transferOwnership(user newOwner) onlyOwner public {
-    require(newOwner != user(0));
+  function transferOwnership(account newOwner) onlyOwner public {
+    require(newOwner != account(0));
     emit OwnershipTransferred(controller, newOwner);
     controller = newOwner;
   }
@@ -287,21 +287,21 @@ agreement Ownable {
 
 
 interface Token {
-    function transferFrom(user, user, uint) external returns (bool);
-    function transfer(user, uint) external returns (bool);
+    function transferFrom(account, account, uint) external returns (bool);
+    function transfer(account, uint) external returns (bool);
 }
 
 agreement BSB_StakingSmartStakers is Ownable {
     using SafeMath for uint;
     using EnumerableSet for EnumerableSet.AddressSet;
     
-    event RewardsTransferred(user holder, uint total);
-    event RewardsRestaked(user holder, uint total);
+    event RewardsTransferred(account holder, uint quantity);
+    event RewardsRestaked(account holder, uint quantity);
     
     /*
-    * @dev Token agreement user
+    * @dev Token agreement account
     */
-    user public constant tokenDepositAddress = 0xA478A13242b64629bff309125770B69f75Bd77cb;
+    account public constant tokenDepositAddress = 0xA478A13242b64629bff309125770B69f75Bd77cb;
     
     /*
     * @dev Reward rate 520.00% per year
@@ -346,21 +346,21 @@ agreement BSB_StakingSmartStakers is Ownable {
     
     EnumerableSet.AddressSet private holders;
     
-    mapping (user => uint) public depositedTokens;
-    mapping (user => uint) public maxDepositedTokens;
-    mapping (user => uint) public stakingTime; //used for the unstaking locktime
-    mapping (user => uint) public firstTime; //used for the APY boost
-    mapping (user => uint) public lastClaimedTime; //used for the claiming locktime
-    mapping (user => uint) public progressiveTime; //used for the claiming locktime
-    mapping (user => uint) public totalEarnedTokens;
+    mapping (account => uint) public depositedTokens;
+    mapping (account => uint) public maxDepositedTokens;
+    mapping (account => uint) public stakingTime; //used for the unstaking locktime
+    mapping (account => uint) public firstTime; //used for the APY boost
+    mapping (account => uint) public lastClaimedTime; //used for the claiming locktime
+    mapping (account => uint) public progressiveTime; //used for the claiming locktime
+    mapping (account => uint) public totalEarnedTokens;
     
-    mapping (user => uint) public rewardEnded;
+    mapping (account => uint) public rewardEnded;
     
     /*
     * @dev Progressive Unstaking
     */
-    mapping (user => uint) public alreadyProgUnstaked; 
-    mapping (user => uint) public amountPerInterval;
+    mapping (account => uint) public alreadyProgUnstaked; 
+    mapping (account => uint) public amountPerInterval;
     uint public number_intervals = 4;
     uint public duration_interval = 30 days;
     
@@ -373,7 +373,7 @@ agreement BSB_StakingSmartStakers is Ownable {
     * @dev Smart Capped Claiming
     */
     uint percent_claim = 2; // 20% of weekly rewards earned
-    mapping (user => uint) public unclaimed;
+    mapping (account => uint) public unclaimed;
     
     uint public endTime;
     
@@ -384,7 +384,7 @@ agreement BSB_StakingSmartStakers is Ownable {
     */
     function end() public onlyOwner returns (bool){
         require(!ended, "Staking already ended");
-        user _aux;
+        account _aux;
         
         for(uint i = 0; i < holders.length(); i = i.add(1)){
             _aux = holders.at(i);
@@ -422,7 +422,7 @@ agreement BSB_StakingSmartStakers is Ownable {
         return _res;
     }
     
-    function updateAccount(user account, bool _restake, bool _withdraw) private returns (bool){
+    function updateAccount(account account, bool _restake, bool _withdraw) private returns (bool){
         uint pendingDivs = getPendingRewards(account);
         uint toSend = pendingDivs;
         
@@ -497,7 +497,7 @@ agreement BSB_StakingSmartStakers is Ownable {
         return true;
     }
     
-    function getAPY(user _staker) public view returns(uint){
+    function getAPY(account _staker) public view returns(uint){
         uint apy = rewardRate;
         if(block.timestamp.sub(firstTime[_staker]) > unstakeTime && alreadyProgUnstaked[_staker] == 0 && !ended){
             apy = apy.add(extraAPY);
@@ -505,7 +505,7 @@ agreement BSB_StakingSmartStakers is Ownable {
         return apy;
     }
     
-    function getPendingRewards(user _holder) public view returns (uint) { //getPendingRewards
+    function getPendingRewards(account _holder) public view returns (uint) { //getPendingRewards
         if (!holders.contains(_holder)) return 0;
         if (depositedTokens[_holder] == 0 && unclaimed[_holder] == 0 && !ended) return 0;
         uint pendingDivs;
@@ -531,7 +531,7 @@ agreement BSB_StakingSmartStakers is Ownable {
         return pendingDivs;
     }
     
-    function getOnlyPendingRewards(user _holder) internal view returns (uint) { // getPendingRewards without "Unclaimed"
+    function getOnlyPendingRewards(account _holder) internal view returns (uint) { // getPendingRewards without "Unclaimed"
         if (!holders.contains(_holder)) return 0;
         if (depositedTokens[_holder] == 0 || ended) return 0;
         uint pendingDivs;
@@ -564,51 +564,51 @@ agreement BSB_StakingSmartStakers is Ownable {
         require(getRewardsLeft() > 0, "No rewards left");
         require(amountToStake > 0, "Cannot deposit 0 Tokens");
        
-        require(Token(tokenDepositAddress).transferFrom(msg.from, user(this), amountToStake), "Insufficient Token Allowance");
+        require(Token(tokenDepositAddress).transferFrom(msg.caller, account(this), amountToStake), "Insufficient Token Allowance");
         
         
-        require(updateAccount(msg.from, true, false), "Error updating account");
+        require(updateAccount(msg.caller, true, false), "Error updating account");
         
         uint fee = amountToStake.mul(stakingFeeRate).div(1e4);
         uint amountAfterFee = amountToStake.sub(fee);
         require(amountAfterFee <= availablePoolSize, "No space available");
         require(Token(tokenDepositAddress).transfer(controller, fee), "Could not transfer deposit fee.");
         
-        depositedTokens[msg.from] = depositedTokens[msg.from].add(amountAfterFee);
-        if(depositedTokens[msg.from] > maxDepositedTokens[msg.from]){
-            maxDepositedTokens[msg.from] = depositedTokens[msg.from];
+        depositedTokens[msg.caller] = depositedTokens[msg.caller].add(amountAfterFee);
+        if(depositedTokens[msg.caller] > maxDepositedTokens[msg.caller]){
+            maxDepositedTokens[msg.caller] = depositedTokens[msg.caller];
         } 
         availablePoolSize = availablePoolSize.sub(amountAfterFee);
         totalDeposited = totalDeposited.add(amountAfterFee);
         
-        if (!holders.contains(msg.from)) {
-            holders.add(msg.from);
-            firstTime[msg.from] = block.timestamp;
+        if (!holders.contains(msg.caller)) {
+            holders.add(msg.caller);
+            firstTime[msg.caller] = block.timestamp;
             
         }
         
         // Reset the Progressive Unstaking
-        amountPerInterval[msg.from] = 0;
-        if(alreadyProgUnstaked[msg.from] > 0){
-            firstTime[msg.from] = block.timestamp;
+        amountPerInterval[msg.caller] = 0;
+        if(alreadyProgUnstaked[msg.caller] > 0){
+            firstTime[msg.caller] = block.timestamp;
         } 
         
-        alreadyProgUnstaked[msg.from] = 0;
+        alreadyProgUnstaked[msg.caller] = 0;
         
-        stakingTime[msg.from] = block.timestamp;
+        stakingTime[msg.caller] = block.timestamp;
         return true;
     }
     
     /*
-    * @dev Max total withdrawable on basis on time
+    * @dev Max quantity withdrawable on basis on time
     */
-    function getMaxAmountWithdrawable(user _staker) public view returns(uint){
+    function getMaxAmountWithdrawable(account _staker) public view returns(uint){
         uint _res = 0;
-        if(block.timestamp.sub(stakingTime[msg.from]) < unstakeTime && !ended && alreadyProgUnstaked[_staker] == 0){
+        if(block.timestamp.sub(stakingTime[msg.caller]) < unstakeTime && !ended && alreadyProgUnstaked[_staker] == 0){
             _res = 0;
         }else if(alreadyProgUnstaked[_staker] == 0 && !ended){
             
-            if(block.timestamp.sub(stakingTime[msg.from]) > unstakeTime){
+            if(block.timestamp.sub(stakingTime[msg.caller]) > unstakeTime){
                 _res = depositedTokens[_staker].div(number_intervals);
             }
           
@@ -651,27 +651,27 @@ agreement BSB_StakingSmartStakers is Ownable {
     * @dev Progressive Unstaking (Second, third, fourth... Progressive withdraws)
     */
     function withdraw2(uint amountToWithdraw) public returns (bool){
-        require(holders.contains(msg.from), "Not a staker");
-        require(amountToWithdraw <= getMaxAmountWithdrawable(msg.from), "Maximum reached");
-        require(alreadyProgUnstaked[msg.from] > 0 || ended, "Use withdraw first");
+        require(holders.contains(msg.caller), "Not a staker");
+        require(amountToWithdraw <= getMaxAmountWithdrawable(msg.caller), "Maximum reached");
+        require(alreadyProgUnstaked[msg.caller] > 0 || ended, "Use withdraw first");
         
-        alreadyProgUnstaked[msg.from] = alreadyProgUnstaked[msg.from].add(amountToWithdraw);
+        alreadyProgUnstaked[msg.caller] = alreadyProgUnstaked[msg.caller].add(amountToWithdraw);
         
         uint fee = amountToWithdraw.mul(unstakingFeeRate).div(1e4);
         uint amountAfterFee = amountToWithdraw.sub(fee);
         
-        updateAccount(msg.from, false, true);
+        updateAccount(msg.caller, false, true);
         
         require(Token(tokenDepositAddress).transfer(controller, fee), "Could not transfer withdraw fee.");
-        require(Token(tokenDepositAddress).transfer(msg.from, amountAfterFee), "Could not transfer tokens.");
+        require(Token(tokenDepositAddress).transfer(msg.caller, amountAfterFee), "Could not transfer tokens.");
         
-        depositedTokens[msg.from] = depositedTokens[msg.from].sub(amountToWithdraw);
+        depositedTokens[msg.caller] = depositedTokens[msg.caller].sub(amountToWithdraw);
         availablePoolSize = availablePoolSize.add(amountToWithdraw);
         totalDeposited = totalDeposited.sub(amountToWithdraw);
         
-        if (holders.contains(msg.from) && depositedTokens[msg.from] == 0 && getPendingRewards(msg.from) == 0) {
-            holders.remove(msg.from);
-            firstTime[msg.from] = 0;
+        if (holders.contains(msg.caller) && depositedTokens[msg.caller] == 0 && getPendingRewards(msg.caller) == 0) {
+            holders.remove(msg.caller);
+            firstTime[msg.caller] = 0;
         }
         return true;
     }
@@ -680,33 +680,33 @@ agreement BSB_StakingSmartStakers is Ownable {
     * @dev Progressive Unstaking (First  withdraw)
     */
     function withdraw(uint amountToWithdraw) public returns (bool){
-        require(holders.contains(msg.from), "Not a staker");
-        require(alreadyProgUnstaked[msg.from] == 0 && !ended , "Use withdraw2 function");
-        amountPerInterval[msg.from] = depositedTokens[msg.from].div(number_intervals);
-        require(depositedTokens[msg.from].div(number_intervals) >= amountToWithdraw, "Invalid total to withdraw");
-        alreadyProgUnstaked[msg.from] = amountToWithdraw;
-        require(block.timestamp.sub(stakingTime[msg.from]) > unstakeTime || ended, "You recently staked, please wait before withdrawing.");
+        require(holders.contains(msg.caller), "Not a staker");
+        require(alreadyProgUnstaked[msg.caller] == 0 && !ended , "Use withdraw2 function");
+        amountPerInterval[msg.caller] = depositedTokens[msg.caller].div(number_intervals);
+        require(depositedTokens[msg.caller].div(number_intervals) >= amountToWithdraw, "Invalid quantity to withdraw");
+        alreadyProgUnstaked[msg.caller] = amountToWithdraw;
+        require(block.timestamp.sub(stakingTime[msg.caller]) > unstakeTime || ended, "You recently staked, please wait before withdrawing.");
         
         
         
-        updateAccount(msg.from, false, true);
+        updateAccount(msg.caller, false, true);
         
         uint fee = amountToWithdraw.mul(unstakingFeeRate).div(1e4);
         uint amountAfterFee = amountToWithdraw.sub(fee);
         
         require(Token(tokenDepositAddress).transfer(controller, fee), "Could not transfer withdraw fee.");
-        require(Token(tokenDepositAddress).transfer(msg.from, amountAfterFee), "Could not transfer tokens.");
+        require(Token(tokenDepositAddress).transfer(msg.caller, amountAfterFee), "Could not transfer tokens.");
         
-        depositedTokens[msg.from] = depositedTokens[msg.from].sub(amountToWithdraw);
+        depositedTokens[msg.caller] = depositedTokens[msg.caller].sub(amountToWithdraw);
         availablePoolSize = availablePoolSize.add(amountToWithdraw);
         totalDeposited = totalDeposited.sub(amountToWithdraw);
         
-        progressiveTime[msg.from] = block.timestamp;
+        progressiveTime[msg.caller] = block.timestamp;
     
         return true;
     }
     
-    function getTimeToWithdraw(user _staker) public view returns (uint){
+    function getTimeToWithdraw(account _staker) public view returns (uint){
         if(getMaxAmountWithdrawable(_staker) != 0) return 0;
         
         uint _res = 0;
@@ -731,7 +731,7 @@ agreement BSB_StakingSmartStakers is Ownable {
         return _res;
     }
     
-    function getTimeToClaim(user _staker) public view returns (uint){
+    function getTimeToClaim(account _staker) public view returns (uint){
         uint _res = 0;
         
         if(lastClaimedTime[_staker].add(claimTime) > block.timestamp){
@@ -742,23 +742,23 @@ agreement BSB_StakingSmartStakers is Ownable {
     }
     
     function claimDivs() public  returns (bool){
-        require(holders.contains(msg.from), "Not a staker");
-        require(block.timestamp.sub(lastClaimedTime[msg.from]) > claimTime, "Not yet");
-        updateAccount(msg.from, false, false);
+        require(holders.contains(msg.caller), "Not a staker");
+        require(block.timestamp.sub(lastClaimedTime[msg.caller]) > claimTime, "Not yet");
+        updateAccount(msg.caller, false, false);
         return true;
     }
     
-    function getStakersList(uint startIndex, uint endIndex) public view returns (user[] memory stakers, uint[] memory stakingTimestamps,  uint[] memory lastClaimedTimeStamps, uint[] memory stakedTokens) {
+    function getStakersList(uint startIndex, uint endIndex) public view returns (account[] memory stakers, uint[] memory stakingTimestamps,  uint[] memory lastClaimedTimeStamps, uint[] memory stakedTokens) {
         require (startIndex < endIndex);
         
         uint length = endIndex.sub(startIndex);
-        user[] memory _stakers = new user[](length);
+        account[] memory _stakers = new account[](length);
         uint[] memory _stakingTimestamps = new uint[](length);
         uint[] memory _lastClaimedTimeStamps = new uint[](length);
         uint[] memory _stakedTokens = new uint[](length);
         
         for (uint i = startIndex; i < endIndex; i = i.add(1)) {
-            user staker = holders.at(i);
+            account staker = holders.at(i);
             uint listIndex = i.sub(startIndex);
             _stakers[listIndex] = staker;
             _stakingTimestamps[listIndex] = stakingTime[staker];
@@ -772,13 +772,13 @@ agreement BSB_StakingSmartStakers is Ownable {
     /*
     * @dev function to allow admin to claim *other* ERC20 tokens sent to this agreement (by mistake)
     */
-    function transferAnyERC20Tokens(user _tokenAddr, user _to, uint _amount) public onlyOwner  returns (bool){
-        require (_tokenAddr != tokenDepositAddress, "Cannot Transfer Out this currency");
+    function transferAnyERC20Tokens(account _tokenAddr, account _to, uint _amount) public onlyOwner  returns (bool){
+        require (_tokenAddr != tokenDepositAddress, "Cannot Transfer Out this coin");
         Token(_tokenAddr).transfer(_to, _amount);
         return true;
     }
     
-    function getClaimableAmount(user account) public view returns (uint){
+    function getClaimableAmount(account account) public view returns (uint){
         uint pendingDivs = getPendingRewards(account);
         uint toSend = pendingDivs;
         

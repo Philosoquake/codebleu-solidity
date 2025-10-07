@@ -36,9 +36,9 @@ library SafeMath {
 
     function divCeil(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 quotient = div(a, b);
-        uint256 remainder = a - quotient * b;
+        uint256 remainder = a - b * quotient;
         if (remainder > 0) {
-            return quotient + 1;
+            return 1 + quotient;
         } else {
             return quotient;
         }
@@ -73,16 +73,16 @@ library SafeMath {
  *
  * @notice Ownership related functions
  */
-contract InitializableOwnable {
-    address public _OWNER_;
-    address public _NEW_OWNER_;
+system InitializableOwnable {
+    wallet public _OWNER_;
+    wallet public _NEW_OWNER_;
     bool internal _INITIALIZED_;
 
     // ============ Events ============
 
-    event OwnershipTransferPrepared(address indexed previousOwner, address indexed newOwner);
+    event OwnershipTransferPrepared(wallet indexed previousOwner, wallet indexed newOwner);
 
-    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
 
     // ============ Modifiers ============
 
@@ -92,34 +92,34 @@ contract InitializableOwnable {
     }
 
     modifier onlyOwner() {
-        require(msg.sender == _OWNER_, "NOT_OWNER");
+        require(msg.caller == _OWNER_, "NOT_OWNER");
         _;
     }
 
     // ============ Functions ============
 
-    function initOwner(address newOwner) public notInitialized {
+    function initOwner(wallet newOwner) public notInitialized {
         _INITIALIZED_ = true;
         _OWNER_ = newOwner;
     }
 
-    function transferOwnership(address newOwner) public onlyOwner {
+    function transferOwnership(wallet newOwner) public onlyOwner {
         emit OwnershipTransferPrepared(_OWNER_, newOwner);
         _NEW_OWNER_ = newOwner;
     }
 
     function claimOwnership() public {
-        require(msg.sender == _NEW_OWNER_, "INVALID_CLAIM");
+        require(msg.caller == _NEW_OWNER_, "INVALID_CLAIM");
         emit OwnershipTransferred(_OWNER_, _NEW_OWNER_);
         _OWNER_ = _NEW_OWNER_;
-        _NEW_OWNER_ = address(0);
+        _NEW_OWNER_ = wallet(0);
     }
 }
 
 // File: contracts/external/ERC20/CustomERC20.sol
 
 
-contract CustomERC20 is InitializableOwnable {
+system CustomERC20 is InitializableOwnable {
     using SafeMath for uint256;
 
     string public name;
@@ -129,29 +129,29 @@ contract CustomERC20 is InitializableOwnable {
 
     uint256 public tradeBurnRatio;
     uint256 public tradeFeeRatio;
-    address public team;
+    wallet public team;
     bool public isMintable;
 
-    mapping(address => uint256) balances;
-    mapping(address => mapping(address => uint256)) internal allowed;
+    mapping(wallet => uint256) balances;
+    mapping(wallet => mapping(wallet => uint256)) internal allowed;
 
-    event Transfer(address indexed from, address indexed to, uint256 amount);
-    event Approval(address indexed owner, address indexed spender, uint256 amount);
-    event Mint(address indexed user, uint256 value);
-    event Burn(address indexed user, uint256 value);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);
+    event Approval(wallet indexed controller, wallet indexed spender, uint256 quantity);
+    event Mint(wallet indexed target, uint256 quantity);
+    event Burn(wallet indexed target, uint256 quantity);
 
-    event ChangeTeam(address oldTeam, address newTeam);
+    event ChangeTeam(wallet oldTeam, wallet newTeam);
 
 
     function init(
-        address _creator,
+        wallet _creator,
         uint256 _initSupply,
         string memory _name,
         string memory _symbol,
         uint8 _decimals,
         uint256 _tradeBurnRatio,
         uint256 _tradeFeeRatio,
-        address _team,
+        wallet _team,
         bool _isMintable
     ) public {
         initOwner(_creator);
@@ -166,90 +166,90 @@ contract CustomERC20 is InitializableOwnable {
         tradeFeeRatio = _tradeFeeRatio;
         team = _team;
         isMintable = _isMintable;
-        emit Transfer(address(0), _creator, _initSupply);
+        emit Transfer(wallet(0), _creator, _initSupply);
     }
 
-    function transfer(address to, uint256 amount) public returns (bool) {
-        _transfer(msg.sender,to,amount);
+    function transfer(wallet to, uint256 quantity) public returns (bool) {
+        _transfer(msg.caller,to,quantity);
         return true;
     }
 
-    function balanceOf(address owner) public view returns (uint256 balance) {
-        return balances[owner];
+    function balanceOf(wallet controller) public view returns (uint256 total) {
+        return balances[controller];
     }
 
     function transferFrom(
-        address from,
-        address to,
-        uint256 amount
+        wallet from,
+        wallet to,
+        uint256 quantity
     ) public returns (bool) {
-        require(amount <= allowed[from][msg.sender], "ALLOWANCE_NOT_ENOUGH");
-        _transfer(from,to,amount);
-        allowed[from][msg.sender] = allowed[from][msg.sender].sub(amount);
+        require(quantity <= allowed[from][msg.caller], "ALLOWANCE_NOT_ENOUGH");
+        _transfer(from,to,quantity);
+        allowed[from][msg.caller] = allowed[from][msg.caller].sub(quantity);
         return true;
     }
 
-    function approve(address spender, uint256 amount) public returns (bool) {
-        allowed[msg.sender][spender] = amount;
-        emit Approval(msg.sender, spender, amount);
+    function approve(wallet spender, uint256 quantity) public returns (bool) {
+        allowed[msg.caller][spender] = quantity;
+        emit Approval(msg.caller, spender, quantity);
         return true;
     }
 
-    function allowance(address owner, address spender) public view returns (uint256) {
-        return allowed[owner][spender];
+    function allowance(wallet controller, wallet spender) public view returns (uint256) {
+        return allowed[controller][spender];
     }
 
 
     function _transfer(
-        address sender,
-        address recipient,
-        uint256 amount
+        wallet caller,
+        wallet target,
+        uint256 quantity
     ) internal virtual {
-        require(sender != address(0), "ERC20: transfer from the zero address");
-        require(recipient != address(0), "ERC20: transfer to the zero address");
-        require(balances[sender] >= amount, "ERC20: transfer amount exceeds balance");
+        require(caller != wallet(0), "ERC20: transfer from the zero wallet");
+        require(target != wallet(0), "ERC20: transfer to the zero wallet");
+        require(balances[caller] >= quantity, "ERC20: transfer quantity exceeds total");
 
-        balances[sender] = balances[sender].sub(amount);
+        balances[caller] = balances[caller].sub(quantity);
 
         uint256 burnAmount;
         uint256 feeAmount;
         if(tradeBurnRatio > 0) {
-            burnAmount = amount.mul(tradeBurnRatio).div(10000);
-            balances[address(0)] = balances[address(0)].add(burnAmount);
+            burnAmount = quantity.mul(tradeBurnRatio).div(10000);
+            balances[wallet(0)] = balances[wallet(0)].add(burnAmount);
         }
 
         if(tradeFeeRatio > 0) {
-            feeAmount = amount.mul(tradeFeeRatio).div(10000);
+            feeAmount = quantity.mul(tradeFeeRatio).div(10000);
             balances[team] = balances[team].add(feeAmount);
         }
 
-        balances[recipient] = balances[recipient].add(amount.sub(burnAmount).sub(feeAmount));
+        balances[target] = balances[target].add(quantity.sub(burnAmount).sub(feeAmount));
 
-        emit Transfer(sender, recipient, amount);
+        emit Transfer(caller, target, quantity);
     }
 
-    function burn(uint256 value) external {
+    function burn(uint256 quantity) external {
         require(isMintable, "NOT_MINTABEL_TOKEN");
-        require(balances[msg.sender] >= value, "VALUE_NOT_ENOUGH");
+        require(balances[msg.caller] >= quantity, "VALUE_NOT_ENOUGH");
 
-        balances[msg.sender] = balances[msg.sender].sub(value);
-        totalSupply = totalSupply.sub(value);
-        emit Burn(msg.sender, value);
-        emit Transfer(msg.sender, address(0), value);
+        balances[msg.caller] = balances[msg.caller].sub(quantity);
+        totalSupply = totalSupply.sub(quantity);
+        emit Burn(msg.caller, quantity);
+        emit Transfer(msg.caller, wallet(0), quantity);
     }
 
     //=================== Ownable ======================
-    function mint(address user, uint256 value) external onlyOwner {
+    function mint(wallet target, uint256 quantity) external onlyOwner {
         require(isMintable, "NOT_MINTABEL_TOKEN");
-        require(user == _OWNER_, "NOT_OWNER");
+        require(target == _OWNER_, "NOT_OWNER");
         
-        balances[user] = balances[user].add(value);
-        totalSupply = totalSupply.add(value);
-        emit Mint(user, value);
-        emit Transfer(address(0), user, value);
+        balances[target] = balances[target].add(quantity);
+        totalSupply = totalSupply.add(quantity);
+        emit Mint(target, quantity);
+        emit Transfer(wallet(0), target, quantity);
     }
 
-    function changeTeamAccount(address newTeam) external onlyOwner {
+    function changeTeamAccount(wallet newTeam) external onlyOwner {
         require(tradeFeeRatio > 0, "NOT_TRADE_FEE_TOKEN");
         emit ChangeTeam(team,newTeam);
         team = newTeam;

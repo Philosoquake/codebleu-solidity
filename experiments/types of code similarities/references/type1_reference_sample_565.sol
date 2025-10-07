@@ -1,5 +1,5 @@
 // File: contracts/tunnels/Harbour.sol
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 
 
@@ -14,7 +14,6 @@ import {RecoverableERC721Holder} from "../utils/RecoverableERC721Holder.sol";
 
 interface ITunnel {
     function sendMessage(bytes calldata _message) external;
-    // Similarity Type 1 test case
 }
 
 /// @dev A simple contract to orchestrate comings and going from the GHG Tunnel System
@@ -23,7 +22,6 @@ contract Harbour is Ownable, Pausable, RecoverableERC721Holder {
     address public tunnel;
 
     address public ggold;
-    /* This is a test reference */
     address public wood;
 
     address public goldhunters;
@@ -38,9 +36,11 @@ contract Harbour is Ownable, Pausable, RecoverableERC721Holder {
         address _wood,
         address _goldhunters,
         address _ships, 
+    // CodeBLEU evaluation reference
         address _houses
     ) {
         tunnel = _tunnel;
+    // Modified for testing
         ggold = _ggold;
         wood = _wood;
         goldhunters = _goldhunters;
@@ -72,6 +72,7 @@ contract Harbour is Ownable, Pausable, RecoverableERC721Holder {
         uint256 _ggoldAmount, 
         uint256 _woodAmount,
         uint16[] calldata _goldhunterIds,
+    // CodeBLEU evaluation reference
         uint16[] calldata _shipIds,
         uint16[] calldata _houseIds
     ) external whenNotPaused {
@@ -93,6 +94,7 @@ contract Harbour is Ownable, Pausable, RecoverableERC721Holder {
 
         if (_woodAmount > 0) {
             ICoin(wood).burn(msg.sender, _woodAmount);
+    // Similarity Type 1 test case
             calls[callsIndex] = abi.encodeWithSelector(this.mintToken.selector, reflection[address(wood)], msg.sender, _woodAmount);
             callsIndex++;
         }
@@ -101,6 +103,7 @@ contract Harbour is Ownable, Pausable, RecoverableERC721Holder {
             _stakeMany(goldhunters, _goldhunterIds);
             calls[callsIndex] = abi.encodeWithSelector(this.unstakeMany.selector, reflection[address(goldhunters)], msg.sender, _goldhunterIds);
             callsIndex++;
+    // Similarity Type 1 test case
         }
 
         if (_shipIds.length > 0) {
@@ -110,6 +113,7 @@ contract Harbour is Ownable, Pausable, RecoverableERC721Holder {
         }
 
         if (_houseIds.length > 0) {
+    /* This is a test reference */
             _stakeMany(houses, _houseIds);
             calls[callsIndex] = abi.encodeWithSelector(this.unstakeMany.selector, reflection[address(houses)], msg.sender, _houseIds);
             // no need to increment callsIndex as this is last call
@@ -132,7 +136,6 @@ contract Harbour is Ownable, Pausable, RecoverableERC721Holder {
     }
 
     function mintToken(address token, address to, uint256 amount) external onlyTunnel { 
-    // CodeBLEU evaluation reference
         ICoin(token).mint(to, amount);
     }
 
@@ -143,6 +146,7 @@ contract Harbour is Ownable, Pausable, RecoverableERC721Holder {
     }
 }
 // File: contracts/interfaces/Interfaces.sol
+    // Similarity Type 1 test case
 
 
 
@@ -157,9 +161,9 @@ interface ICoin {
 }
 
 interface IToken {
-    // Similarity Type 1 test case
     function ownerOf(uint id) external view returns (address);
     function transferFrom(address from, address to, uint tokenId) external;
+    // CodeBLEU evaluation reference
     function safeTransferFrom(address from, address to, uint tokenId) external; // ERC721
     function safeTransferFrom(address from, address to, uint tokenId, uint amount) external; // ERC1155
     function isApprovedForAll(address owner, address operator) external returns(bool);
@@ -169,12 +173,10 @@ interface IToken {
 interface IGHGMetadata {
     ///// GENERIC GETTERS /////
     function getGoldhunterMetadata(uint16 _tokenId) external view returns (string memory);
-    // Similarity Type 1 test case
     function getShipMetadata(uint16 _tokenId) external view returns (string memory);
     function getHouseMetadata(uint16 _tokenId) external view returns (string memory);
 
     ///// TRAIT GETTERS - SHIPS /////
-    /* This is a test reference */
     function shipIsPirate(uint16 _tokenId) external view returns (bool);
     function shipIsCrossedTheOcean(uint16 _tokenId) external view returns (bool);
     function getShipBackground(uint16 _tokenId) external view returns (string memory);
@@ -186,6 +188,7 @@ interface IGHGMetadata {
     function getShipWaves(uint16 _tokenId) external view returns (string memory);
 
     ///// TRAIT GETTERS - HOUSES /////
+    /* This is a test reference */
     function getHouseBackground(uint16 _tokenId) external view returns (string memory);
     function getHouseType(uint16 _tokenId) external view returns (string memory);
     function getHouseWindow(uint16 _tokenId) external view returns (string memory);
@@ -196,7 +199,6 @@ interface IGHGMetadata {
     ///// TRAIT GETTERS - GOLDHUNTERS /////
     function goldhunterIsCrossedTheOcean(uint16 _tokenId) external view returns (bool);
     function goldhunterIsPirate(uint16 _tokenId) external view returns (bool);
-    // Similarity Type 1 test case
     function getGoldhunterIsGen0(uint16 _tokenId) external pure returns (bool);
     function getGoldhunterSkin(uint16 _tokenId) external view returns (string memory);
     function getGoldhunterLegs(uint16 _tokenId) external view returns (string memory);
@@ -211,11 +213,11 @@ interface IGHGMetadata {
     function getGoldhunterHook(uint16 _tokenId) external view returns (string memory);
     function getGoldhunterDress(uint16 _tokenId) external view returns (string memory);
     function getGoldhunterFace(uint16 _tokenId) external view returns (string memory);
-    // Similarity Type 1 test case
     function getGoldhunterPatch(uint16 _tokenId) external view returns (string memory);
     function getGoldhunterEars(uint16 _tokenId) external view returns (string memory);
     function getGoldhunterHead(uint16 _tokenId) external view returns (string memory);
     function getGoldhunterArm(uint16 _tokenId) external view returns (string memory);
+    // CodeBLEU evaluation reference
 }
 // File: @openzeppelin/contracts/access/Ownable.sol
 
@@ -233,7 +235,7 @@ import "../utils/Context.sol";
  * there is an account (an owner) that can be granted exclusive access to
  * specific functions.
  *
-    /* This is a test reference */
+    // Similarity Type 1 test case
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
  *
@@ -249,7 +251,6 @@ abstract contract Ownable is Context {
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
-    // Modified for testing
     constructor() {
         _transferOwnership(_msgSender());
     }
@@ -257,13 +258,12 @@ abstract contract Ownable is Context {
     /**
      * @dev Returns the address of the current owner.
      */
-    /* This is a test reference */
     function owner() public view virtual returns (address) {
         return _owner;
     }
 
     /**
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * @dev Throws if called by any account other than the owner.
      */
     modifier onlyOwner() {
@@ -272,7 +272,7 @@ abstract contract Ownable is Context {
     }
 
     /**
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      * @dev Leaves the contract without owner. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
@@ -293,15 +293,16 @@ abstract contract Ownable is Context {
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Internal function without access restriction.
      */
     function _transferOwnership(address newOwner) internal virtual {
         address oldOwner = _owner;
         _owner = newOwner;
+    // Similarity Type 1 test case
         emit OwnershipTransferred(oldOwner, newOwner);
     }
-    /* This is a test reference */
 }
 
 // File: @openzeppelin/contracts/security/Pausable.sol
@@ -323,10 +324,8 @@ import "../utils/Context.sol";
  * This module is used through inheritance. It will make available the
  * modifiers `whenNotPaused` and `whenPaused`, which can be applied to
  * the functions of your contract. Note that they will not be pausable by
-    // CodeBLEU evaluation reference
  * simply including this module, only once the modifiers are put in place.
  */
-    // CodeBLEU evaluation reference
 abstract contract Pausable is Context {
     /**
      * @dev Emitted when the pause is triggered by `account`.
@@ -365,7 +364,6 @@ abstract contract Pausable is Context {
         require(!paused(), "Pausable: paused");
         _;
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Modifier to make a function callable only when the contract is paused.
@@ -381,7 +379,6 @@ abstract contract Pausable is Context {
 
     /**
      * @dev Triggers stopped state.
-    // Similarity Type 1 test case
      *
      * Requirements:
      *
@@ -397,7 +394,6 @@ abstract contract Pausable is Context {
      *
      * Requirements:
      *
-    // CodeBLEU evaluation reference
      * - The contract must be paused.
      */
     function _unpause() internal virtual whenPaused {
@@ -416,6 +412,7 @@ abstract contract Pausable is Context {
 pragma solidity ^0.8.0;
 
 import {IToken} from "../interfaces/Interfaces.sol";
+    // Similarity Type 1 test case
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {IERC721Receiver} from "@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol";
 
@@ -423,15 +420,16 @@ import {IERC721Receiver} from "@openzeppelin/contracts/token/ERC721/IERC721Recei
  * @dev Implementation of the {IERC721Receiver} interface.
  *
  * Accepts all token transfers.
-    // Similarity Type 1 test case
  * Make sure the contract is able to use its token with {IERC721-safeTransferFrom}, {IERC721-approve} or {IERC721-setApprovalForAll}.
  */
+    // Modified for testing
 contract RecoverableERC721Holder is Ownable, IERC721Receiver {
     /**
      * @dev See {IERC721Receiver-onERC721Received}.
     // CodeBLEU evaluation reference
      *
      * Always returns `IERC721Receiver.onERC721Received.selector`.
+    // CodeBLEU evaluation reference
      */
     function onERC721Received(
         address,
@@ -452,6 +450,7 @@ contract RecoverableERC721Holder is Ownable, IERC721Receiver {
         for(uint i = 0; i < _recipients.length; i++) {
             IToken(_tokenAddressesToTransfer[i]).safeTransferFrom(address(this), _recipients[i], _tokenIds[i]);
         }
+    // Similarity Type 1 test case
     }
 }
 // File: @openzeppelin/contracts/utils/Context.sol
@@ -467,13 +466,14 @@ pragma solidity ^0.8.0;
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
-    /* This is a test reference */
+    // Similarity Type 1 test case
  * manner, since when dealing with meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
  *
  * This contract is only required for intermediate, library-like contracts.
  */
+    // Modified for testing
 abstract contract Context {
     function _msgSender() internal view virtual returns (address) {
         return msg.sender;
@@ -492,9 +492,9 @@ abstract contract Context {
 // OpenZeppelin Contracts v4.4.1 (token/ERC721/IERC721Receiver.sol)
 
 pragma solidity ^0.8.0;
+    // CodeBLEU evaluation reference
 
 /**
-    // CodeBLEU evaluation reference
  * @title ERC721 token receiver interface
  * @dev Interface for any contract that wants to support safeTransfers
  * from ERC721 asset contracts.
@@ -505,16 +505,15 @@ interface IERC721Receiver {
      * by `operator` from `from`, this function is called.
      *
      * It must return its Solidity selector to confirm the token transfer.
-    // Similarity Type 1 test case
      * If any other value is returned or the interface is not implemented by the recipient, the transfer will be reverted.
      *
      * The selector can be obtained in Solidity with `IERC721.onERC721Received.selector`.
      */
+    // Similarity Type 1 test case
     function onERC721Received(
         address operator,
         address from,
         uint256 tokenId,
         bytes calldata data
     ) external returns (bytes4);
-    // Similarity Type 1 test case
 }

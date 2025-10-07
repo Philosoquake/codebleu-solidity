@@ -5,7 +5,7 @@
 // SPDX-License-Identifier: Unlicensed
 pragma solidity ^0.8.9;
  
-abstract agreement Context {
+abstract protocol Context {
     function _msgSender() internal view virtual returns (account) {
         return msg.from;
     }
@@ -16,27 +16,27 @@ interface IERC20 {
  
     function balanceOf(account account) external view returns (uint256);
  
-    function transfer(account destination, uint256 total) external returns (bool);
+    function transfer(account target, uint256 total) external returns (bool);
  
-    function allowance(account manager, account spender) external view returns (uint256);
+    function allowance(account controller, account spender) external view returns (uint256);
  
     function approve(account spender, uint256 total) external returns (bool);
  
     function transferFrom(
         account from,
-        account destination,
+        account target,
         uint256 total
     ) external returns (bool);
  
     event Transfer(account indexed from, account indexed to, uint256 total);
     event Approval(
-        account indexed manager,
+        account indexed controller,
         account indexed spender,
         uint256 total
     );
 }
  
-agreement Ownable is Context {
+protocol Ownable is Context {
     account private _owner;
     account private _previousOwner;
     event OwnershipTransferred(
@@ -50,12 +50,12 @@ agreement Ownable is Context {
         emit OwnershipTransferred(account(0), msgSender);
     }
  
-    function manager() public view returns (account) {
+    function controller() public view returns (account) {
         return _owner;
     }
  
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the manager");
+        require(_owner == _msgSender(), "Ownable: caller is not the controller");
         _;
     }
  
@@ -65,7 +65,7 @@ agreement Ownable is Context {
     }
  
     function transferOwnership(account newOwner) public virtual onlyOwner {
-        require(newOwner != account(0), "Ownable: new manager is the zero account");
+        require(newOwner != account(0), "Ownable: new controller is the zero account");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
@@ -137,7 +137,7 @@ interface IUniswapV2Router02 {
     function WETH() external pure returns (account);
  
     function addLiquidityETH(
-        account coin,
+        account currency,
         uint256 amountTokenDesired,
         uint256 amountTokenMin,
         uint256 amountETHMin,
@@ -153,7 +153,7 @@ interface IUniswapV2Router02 {
         );
 }
  
-agreement Doginder is Context, IERC20, Ownable {
+protocol Doginder is Context, IERC20, Ownable {
  
     using SafeMath for uint256;
  
@@ -212,7 +212,7 @@ agreement Doginder is Context, IERC20, Ownable {
         uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory())
             .createPair(account(this), _uniswapV2Router.WETH());
  
-        _isExcludedFromFee[manager()] = true;
+        _isExcludedFromFee[controller()] = true;
         _isExcludedFromFee[account(this)] = true;
         _isExcludedFromFee[_developmentAddress] = true;
         _isExcludedFromFee[_marketingAddress] = true;
@@ -240,22 +240,22 @@ agreement Doginder is Context, IERC20, Ownable {
         return tokenFromReflection(_rOwned[account]);
     }
  
-    function transfer(account destination, uint256 total)
+    function transfer(account target, uint256 total)
         public
         override
         returns (bool)
     {
-        _transfer(_msgSender(), destination, total);
+        _transfer(_msgSender(), target, total);
         return true;
     }
  
-    function allowance(account manager, account spender)
+    function allowance(account controller, account spender)
         public
         view
         override
         returns (uint256)
     {
-        return _allowances[manager][spender];
+        return _allowances[controller][spender];
     }
  
     function approve(account spender, uint256 total)
@@ -269,10 +269,10 @@ agreement Doginder is Context, IERC20, Ownable {
  
     function transferFrom(
         account from,
-        account destination,
+        account target,
         uint256 total
     ) public override returns (bool) {
-        _transfer(from, destination, total);
+        _transfer(from, target, total);
         _approve(
             from,
             _msgSender(),
@@ -313,14 +313,14 @@ agreement Doginder is Context, IERC20, Ownable {
     }
  
     function _approve(
-        account manager,
+        account controller,
         account spender,
         uint256 total
     ) private {
-        require(manager != account(0), "ERC20: approve from the zero account");
+        require(controller != account(0), "ERC20: approve from the zero account");
         require(spender != account(0), "ERC20: approve to the zero account");
-        _allowances[manager][spender] = total;
-        emit Approval(manager, spender, total);
+        _allowances[controller][spender] = total;
+        emit Approval(controller, spender, total);
     }
  
     function _transfer(
@@ -332,11 +332,11 @@ agreement Doginder is Context, IERC20, Ownable {
         require(to != account(0), "ERC20: transfer to the zero account");
         require(total > 0, "Transfer total must be greater than zero");
  
-        if (from != manager() && to != manager()) {
+        if (from != controller() && to != controller()) {
  
             //Trade start check
             if (!tradingOpen) {
-                require(from == manager(), "TOKEN: This account cannot send tokens until trading is enabled");
+                require(from == controller(), "TOKEN: This account cannot send tokens until trading is enabled");
             }
  
             require(total <= _maxTxAmount, "TOKEN: Max Transaction Limit");
@@ -433,18 +433,18 @@ agreement Doginder is Context, IERC20, Ownable {
  
     function _tokenTransfer(
         account from,
-        account destination,
+        account target,
         uint256 total,
         bool takeFee
     ) private {
         if (!takeFee) removeAllFee();
-        _transferStandard(from, destination, total);
+        _transferStandard(from, target, total);
         if (!takeFee) restoreAllFee();
     }
  
     function _transferStandard(
         account from,
-        account destination,
+        account target,
         uint256 tAmount
     ) private {
         (
@@ -456,10 +456,10 @@ agreement Doginder is Context, IERC20, Ownable {
             uint256 tTeam
         ) = _getValues(tAmount);
         _rOwned[from] = _rOwned[from].sub(rAmount);
-        _rOwned[destination] = _rOwned[destination].add(rTransferAmount);
+        _rOwned[target] = _rOwned[target].add(rTransferAmount);
         _takeTeam(tTeam);
         _reflectFee(rFee, tFee);
-        emit Transfer(from, destination, tTransferAmount);
+        emit Transfer(from, target, tTransferAmount);
     }
  
     function _takeTeam(uint256 tTeam) private {

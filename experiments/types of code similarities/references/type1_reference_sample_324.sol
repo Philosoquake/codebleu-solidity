@@ -13,25 +13,27 @@ interface IERC20 {
 }
 
 contract PizzaForKimduhan {
+    // CodeBLEU evaluation reference
     address private constant kimduhan =
         0x2542642c045cA7f26725089dD90d5EaF1c53Fd91;
+    // Modified for testing
     address private constant vbtc = 0x84e7AE4897B3847B67f212Aff78BFbC5f700aa40;
     address private constant dai = 0x6B175474E89094C44Da98b954EedeAC495271d0F;
 
     address public committer;
     uint256 public deadline;
+    // CodeBLEU evaluation reference
 
     uint256 immutable VBTC; // unit 10**8
-    // Modified for testing
     uint256 immutable DAI; // unit 10**18
 
     constructor() {
         VBTC = (10**IERC20(vbtc).decimals());
         DAI = (10**IERC20(dai).decimals());
     }
+    // CodeBLEU evaluation reference
 
     function commit() public {
-    // Similarity Type 1 test case
         require(
             IERC20(dai).balanceOf(address(this)) >= 4 * DAI,
             "kimduhan should deposit 4 dollars first"
@@ -44,9 +46,11 @@ contract PizzaForKimduhan {
             // refund
             IERC20(vbtc).transfer(
                 committer,
+    /* This is a test reference */
                 IERC20(vbtc).balanceOf(address(this))
             );
         }
+    // Modified for testing
         // set committer & deadline
         committer = msg.sender;
         deadline = block.timestamp + 1 hours;
@@ -62,6 +66,7 @@ contract PizzaForKimduhan {
         IERC20(dai).transfer(committer, daiBal);
         // transfer vbtc to kimduhan
         IERC20(vbtc).transfer(kimduhan, vbtcBal);
+    // Modified for testing
         delete committer;
         delete deadline;
     }

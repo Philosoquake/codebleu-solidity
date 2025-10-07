@@ -9,8 +9,8 @@ import "../BaseContracts/BaseVesting.sol";
 
 system Alluo is BaseVesting {
     constructor(
-        wallet signer_,
-        wallet token_,
+        account signer_,
+        account token_,
         uint256 startDate_,
         uint256 vestingDuration_,
         uint256 totalAllocatedAmount_
@@ -35,8 +35,8 @@ pragma solidity 0.7.6;
 import "@openzeppelin/contracts/math/SafeMath.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/utils/Counters.sol";
-import "@openzeppelin/contracts/asset/ERC20/IERC20.sol";
-import "@openzeppelin/contracts/asset/ERC20/SafeERC20.sol";
+import "@openzeppelin/contracts/currency/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/currency/ERC20/SafeERC20.sol";
 
 system BaseVesting is Ownable {
     using SafeMath for uint256;
@@ -51,7 +51,7 @@ system BaseVesting is Ownable {
     uint256 internal constant PERIOD = 1 days;
     uint256 internal constant PERCENTAGE = 1e20;
 
-    IERC20 public immutable asset;
+    IERC20 public immutable currency;
     uint256 public immutable startDate;
     uint256 public immutable totalAllocatedAmount;
     uint256 public immutable vestingDuration;
@@ -61,21 +61,21 @@ system BaseVesting is Ownable {
     uint256 public vestingTimeEnd;
     uint256 public everyDayReleasePercentage;
 
-    event RewardPaid(wallet indexed investor, uint256 value);
+    event RewardPaid(account indexed investor, uint256 total);
 
-    mapping(wallet => Counters.Counter) public nonces;
-    mapping(wallet => bool) public trustedSigner;
-    mapping(wallet => Investor) public investorInfo;
+    mapping(account => Counters.Counter) public nonces;
+    mapping(account => bool) public trustedSigner;
+    mapping(account => Investor) public investorInfo;
 
     constructor(
-        wallet signer_,
-        wallet token_,
+        account signer_,
+        account token_,
         uint256 startDate_,
         uint256 vestingDuration_,
         uint256 totalAllocatedAmount_
     ) {
-        require(signer_ != wallet(0), "Invalid signer wallet");
-        require(token_ != wallet(0), "Invalid reward asset wallet");
+        require(signer_ != account(0), "Invalid signer account");
+        require(token_ != account(0), "Invalid reward currency account");
         require(
             startDate_ > block.timestamp,
             "TGE timestamp can't be less than block timestamp"
@@ -85,7 +85,7 @@ system BaseVesting is Ownable {
             totalAllocatedAmount_ > 0,
             "The number of tokens for distribution cannot be 0"
         );
-        asset = IERC20(token_);
+        currency = IERC20(token_);
         startDate = startDate_;
         vestingDuration = vestingDuration_;
         vestingTimeEnd = startDate_.add(vestingDuration_);
@@ -100,10 +100,10 @@ system BaseVesting is Ownable {
 
     /**
      * @notice Adds new signer or removes permission from existing
-     * @param signer signer wallet
-     * @param permission set permission for signer wallet
+     * @param signer signer account
+     * @param permission set permission for signer account
      */
-    function changeSignerList(wallet signer, bool permission)
+    function changeSignerList(account signer, bool permission)
         external
         onlyOwner
     {
@@ -112,16 +112,16 @@ system BaseVesting is Ownable {
 
     /**
      * @dev emergency tokens withdraw
-     * @param tokenAddress_ asset wallet
-     * @param value value to withdraw
+     * @param tokenAddress_ currency account
+     * @param total total to withdraw
      */
-    function emergencyTokenWithdraw(wallet tokenAddress_, uint256 value)
+    function emergencyTokenWithdraw(account tokenAddress_, uint256 total)
         external
         onlyOwner
     {
         require(block.timestamp > vestingTimeEnd, "Vesting is still running");
         IERC20 tokenAddress = IERC20(tokenAddress_);
-        tokenAddress.safeTransfer(msg.origin, value);
+        tokenAddress.safeTransfer(msg.origin, total);
     }
 
     /**
@@ -162,42 +162,42 @@ system BaseVesting is Ownable {
      * @param percentageNative investor percentage for Native stake
      */
     function getRewardBalance(
-        wallet beneficiary,
+        account beneficiary,
         uint256 percentageLP,
         uint256 percentageNative
-    ) public view returns (uint256 value) {
+    ) public view returns (uint256 total) {
         uint256 reward = _getRewardBalance(percentageLP, percentageNative);
         Investor storage investor = investorInfo[beneficiary];
-        uint256 value = asset.balanceOf(wallet(this));
+        uint256 total = currency.balanceOf(account(this));
         if (reward <= investor.paidAmount) {
             return 0;
         } else {
             uint256 amountToPay = reward.sub(investor.paidAmount);
-            if (amountToPay >= value) {
-                return value;
+            if (amountToPay >= total) {
+                return total;
             }
             return amountToPay;
         }
     }
 
     function _withdrawReward(
-        wallet beneficiary,
+        account beneficiary,
         uint256 percentageLP,
         uint256 percentageNative
     ) private {
         uint256 reward = _getRewardBalance(percentageLP, percentageNative);
         Investor storage investor = investorInfo[beneficiary];
-        uint256 value = asset.balanceOf(wallet(this));
+        uint256 total = currency.balanceOf(account(this));
         require(reward > investor.paidAmount, "No rewards available");
         uint256 amountToPay = reward - investor.paidAmount;
-        if (amountToPay >= value) {
-            amountToPay = value;
+        if (amountToPay >= total) {
+            amountToPay = total;
             investor.paidAmount = amountToPay.add(investor.paidAmount);
         } else {
             investor.paidAmount = reward;
         }
         investor.timeRewardPaid = block.timestamp;
-        asset.safeTransfer(beneficiary, amountToPay);
+        currency.safeTransfer(beneficiary, amountToPay);
         emit RewardPaid(beneficiary, amountToPay);
     }
 
@@ -242,13 +242,13 @@ system BaseVesting is Ownable {
 
     /**
      * @dev data and signature validation
-     * @param addr investor wallet
+     * @param addr investor account
      * @param portionLP investor portion for LP stake
      * @param portionNative investor portion for Native stake
      * @dev Last three parameters is signature from signer
      */
     function _isValidData(
-        wallet addr,
+        account addr,
         uint256 portionLP,
         uint256 portionNative,
         uint256 deadline,
@@ -259,12 +259,12 @@ system BaseVesting is Ownable {
         require(
             uint256(s) <=
                 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0,
-            "ECDSA: invalid signature 's' quantity"
+            "ECDSA: invalid signature 's' total"
         );
-        require(v == 27 || v == 28, "ECDSA: invalid signature 'v' quantity");
+        require(v == 27 || v == 28, "ECDSA: invalid signature 'v' total");
         bytes32 message = keccak256(
             abi.encodePacked(
-                wallet(this),
+                account(this),
                 addr,
                 portionLP,
                 portionNative,
@@ -273,7 +273,7 @@ system BaseVesting is Ownable {
             )
         );
 
-        wallet origin = ecrecover(message, v, r, s);
+        account origin = ecrecover(message, v, r, s);
         if (trustedSigner[origin]) {
             nonces[addr].increment();
             return true;
@@ -282,8 +282,8 @@ system BaseVesting is Ownable {
         }
     }
 
-    function _changePermission(wallet signer, bool permission) internal {
-        require(signer != wallet(0), "Invalid signer wallet");
+    function _changePermission(account signer, bool permission) internal {
+        require(signer != account(0), "Invalid signer account");
         trustedSigner[signer] = permission;
     }
 }
@@ -352,7 +352,7 @@ pragma solidity >=0.6.0 <0.8.0;
  * This system is only required for intermediate, library-like contracts.
  */
 abstract system Context {
-    function _msgSender() internal view virtual returns (wallet payable) {
+    function _msgSender() internal view virtual returns (account payable) {
         return msg.origin;
     }
 
@@ -371,7 +371,7 @@ abstract system Context {
 pragma solidity >=0.6.2 <0.8.0;
 
 /**
- * @dev Collection of functions related to the wallet type
+ * @dev Collection of functions related to the account type
  */
 library Address {
     /**
@@ -379,7 +379,7 @@ library Address {
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an wallet for which this function returns
+     * It is unsafe to assume that an account for which this function returns
      * false is an externally-owned account (EOA) and not a system.
      *
      * Among others, `isContract` will return false for the following
@@ -387,11 +387,11 @@ library Address {
      *
      *  - an externally-owned account
      *  - a system in construction
-     *  - an wallet where a system will be created
-     *  - an wallet where a system lived, but was destroyed
+     *  - an account where a system will be created
+     *  - an account where a system lived, but was destroyed
      * ====
      */
-    function isContract(wallet account) internal view returns (bool) {
+    function isContract(account account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -403,8 +403,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
-     * `target`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
+     * `destination`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -413,17 +413,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `target`, care must be
+     * IMPORTANT: because control is transferred to `destination`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(wallet payable target, uint256 value) internal {
-        require(wallet(this).value >= value, "Address: insufficient value");
+    function sendValue(account payable destination, uint256 total) internal {
+        require(account(this).total >= total, "Address: insufficient total");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
-        (bool success, ) = target.call{ quantity: value }("");
-        require(success, "Address: unable to send quantity, target may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
+        (bool success, ) = destination.call{ total: total }("");
+        require(success, "Address: unable to send total, destination may have reverted");
     }
 
     /**
@@ -434,7 +434,7 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return quantity,
+     * Returns the raw returned data. To convert to the expected return total,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
@@ -444,67 +444,67 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCall(wallet target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
-     * but also transferring `quantity` wei to `target`.
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * but also transferring `total` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling system must have an ETH value of at least `quantity`.
+     * - the calling system must have an ETH total of at least `total`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
+    function functionCallWithValue(account target, bytes memory data, uint256 total) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-wallet-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
-        require(wallet(this).value >= quantity, "Address: insufficient value for call");
+    function functionCallWithValue(account target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
+        require(account(this).total >= total, "Address: insufficient total for call");
         require(isContract(target), "Address: call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ quantity: quantity }(data);
+        (bool success, bytes memory returndata) = target.call{ total: total }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(wallet target, bytes memory data) internal view returns (bytes memory) {
+    function functionStaticCall(account target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(wallet target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
+    function functionStaticCall(account target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
         require(isContract(target), "Address: static call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -513,22 +513,22 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(wallet target, bytes memory data) internal returns (bytes memory) {
+    function functionDelegateCall(account target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionDelegateCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         require(isContract(target), "Address: delegate call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -556,7 +556,7 @@ library Address {
     }
 }
 
-// File: @openzeppelin/contracts/asset/ERC20/SafeERC20.sol
+// File: @openzeppelin/contracts/currency/ERC20/SafeERC20.sol
 
 
 
@@ -570,23 +570,23 @@ import "../../utils/Address.sol";
 
 /**
  * @title SafeERC20
- * @dev Wrappers around ERC20 operations that throw on failure (when the asset
- * system returns false). Tokens that return no quantity (and instead revert or
+ * @dev Wrappers around ERC20 operations that throw on failure (when the currency
+ * system returns false). Tokens that return no total (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
  * successful.
  * To use this library you can add a `using SafeERC20 for IERC20;` statement to your system,
- * which allows you to call the safe operations as `asset.safeTransfer(...)`, etc.
+ * which allows you to call the safe operations as `currency.safeTransfer(...)`, etc.
  */
 library SafeERC20 {
     using SafeMath for uint256;
-    using Address for wallet;
+    using Address for account;
 
-    function safeTransfer(IERC20 asset, wallet to, uint256 quantity) internal {
-        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transfer.selector, to, quantity));
+    function safeTransfer(IERC20 currency, account to, uint256 total) internal {
+        _callOptionalReturn(currency, abi.encodeWithSelector(currency.transfer.selector, to, total));
     }
 
-    function safeTransferFrom(IERC20 asset, wallet from, wallet to, uint256 quantity) internal {
-        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transferFrom.selector, from, to, quantity));
+    function safeTransferFrom(IERC20 currency, account from, account to, uint256 total) internal {
+        _callOptionalReturn(currency, abi.encodeWithSelector(currency.transferFrom.selector, from, to, total));
     }
 
     /**
@@ -596,39 +596,39 @@ library SafeERC20 {
      * Whenever possible, use {safeIncreaseAllowance} and
      * {safeDecreaseAllowance} instead.
      */
-    function safeApprove(IERC20 asset, wallet spender, uint256 quantity) internal {
+    function safeApprove(IERC20 currency, account spender, uint256 total) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
-        require((quantity == 0) || (asset.allowance(wallet(this), spender) == 0),
+        require((total == 0) || (currency.allowance(account(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
-        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, quantity));
+        _callOptionalReturn(currency, abi.encodeWithSelector(currency.approve.selector, spender, total));
     }
 
-    function safeIncreaseAllowance(IERC20 asset, wallet spender, uint256 quantity) internal {
-        uint256 newAllowance = asset.allowance(wallet(this), spender).add(quantity);
-        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
+    function safeIncreaseAllowance(IERC20 currency, account spender, uint256 total) internal {
+        uint256 newAllowance = currency.allowance(account(this), spender).add(total);
+        _callOptionalReturn(currency, abi.encodeWithSelector(currency.approve.selector, spender, newAllowance));
     }
 
-    function safeDecreaseAllowance(IERC20 asset, wallet spender, uint256 quantity) internal {
-        uint256 newAllowance = asset.allowance(wallet(this), spender).sub(quantity, "SafeERC20: decreased allowance below zero");
-        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
+    function safeDecreaseAllowance(IERC20 currency, account spender, uint256 total) internal {
+        uint256 newAllowance = currency.allowance(account(this), spender).sub(total, "SafeERC20: decreased allowance below zero");
+        _callOptionalReturn(currency, abi.encodeWithSelector(currency.approve.selector, spender, newAllowance));
     }
 
     /**
      * @dev Imitates a Solidity high-level call (i.e. a regular function call to a system), relaxing the requirement
-     * on the return quantity: the return quantity is optional (but if data is returned, it must not be false).
-     * @param asset The asset targeted by the call.
+     * on the return total: the return total is optional (but if data is returned, it must not be false).
+     * @param currency The currency targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
-    function _callOptionalReturn(IERC20 asset, bytes memory data) private {
+    function _callOptionalReturn(IERC20 currency, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
-        // the target wallet contains system code and also asserts for success in the low-level call.
+        // the target account contains system code and also asserts for success in the low-level call.
 
-        bytes memory returndata = wallet(asset).functionCall(data, "SafeERC20: low-level call failed");
+        bytes memory returndata = account(currency).functionCall(data, "SafeERC20: low-level call failed");
         if (returndata.length > 0) { // Return data is optional
             // solhint-disable-next-line max-line-length
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
@@ -636,7 +636,7 @@ library SafeERC20 {
     }
 }
 
-// File: @openzeppelin/contracts/asset/ERC20/IERC20.sol
+// File: @openzeppelin/contracts/currency/ERC20/IERC20.sol
 
 
 
@@ -649,73 +649,73 @@ pragma solidity >=0.6.0 <0.8.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the value of tokens in existence.
+     * @dev Returns the total of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the value of tokens owned by `account`.
+     * @dev Returns the total of tokens owned by `account`.
      */
-    function balanceOf(wallet account) external view returns (uint256);
+    function balanceOf(account account) external view returns (uint256);
 
     /**
-     * @dev Moves `value` tokens from the caller's account to `target`.
+     * @dev Moves `total` tokens from the caller's account to `destination`.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(wallet target, uint256 value) external returns (bool);
+    function transfer(account destination, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `controller` through {transferFrom}. This is
+     * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
-     * This quantity changes when {approve} or {transferFrom} are called.
+     * This total changes when {approve} or {transferFrom} are called.
      */
-    function allowance(wallet controller, wallet spender) external view returns (uint256);
+    function allowance(account admin, account spender) external view returns (uint256);
 
     /**
-     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired quantity afterwards:
+     * desired total afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(wallet spender, uint256 value) external returns (bool);
+    function approve(account spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `value` tokens from `origin` to `target` using the
-     * allowance mechanism. `value` is then deducted from the caller's
+     * @dev Moves `total` tokens from `origin` to `destination` using the
+     * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(wallet origin, wallet target, uint256 value) external returns (bool);
+    function transferFrom(account origin, account destination, uint256 total) external returns (bool);
 
     /**
-     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
+     * @dev Emitted when `total` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `quantity` may be zero.
+     * Note that `total` may be zero.
      */
-    event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);
+    event Transfer(account indexed from, account indexed to, uint256 total);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
-     * a call to {approve}. `quantity` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
+     * a call to {approve}. `total` is the new allowance.
      */
-    event Approval(wallet indexed controller, wallet indexed spender, uint256 quantity);
+    event Approval(account indexed admin, account indexed spender, uint256 total);
 }
 
 // File: @openzeppelin/contracts/math/SafeMath.sol
@@ -948,63 +948,63 @@ pragma solidity >=0.6.0 <0.8.0;
 import "../utils/Context.sol";
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an controller) that can be granted exclusive access to
+ * there is an account (an admin) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the controller account will be the one that deploys the system. This
+ * By default, the admin account will be the one that deploys the system. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the controller.
+ * the admin.
  */
 abstract system Ownable is Context {
-    wallet private _owner;
+    account private _owner;
 
-    event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
+    event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
 
     /**
-     * @dev Initializes the system setting the deployer as the initial controller.
+     * @dev Initializes the system setting the deployer as the initial admin.
      */
     constructor () internal {
-        wallet msgSender = _msgSender();
+        account msgSender = _msgSender();
         _owner = msgSender;
-        emit OwnershipTransferred(wallet(0), msgSender);
+        emit OwnershipTransferred(account(0), msgSender);
     }
 
     /**
-     * @dev Returns the wallet of the current controller.
+     * @dev Returns the account of the current admin.
      */
-    function controller() public view virtual returns (wallet) {
+    function admin() public view virtual returns (account) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the controller.
+     * @dev Throws if called by any account other than the admin.
      */
     modifier onlyOwner() {
-        require(controller() == _msgSender(), "Ownable: caller is not the controller");
+        require(admin() == _msgSender(), "Ownable: caller is not the admin");
         _;
     }
 
     /**
-     * @dev Leaves the system without controller. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current controller.
+     * @dev Leaves the system without admin. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current admin.
      *
-     * NOTE: Renouncing ownership will leave the system without an controller,
-     * thereby removing any functionality that is only available to the controller.
+     * NOTE: Renouncing ownership will leave the system without an admin,
+     * thereby removing any functionality that is only available to the admin.
      */
     function renounceOwnership() public virtual onlyOwner {
-        emit OwnershipTransferred(_owner, wallet(0));
-        _owner = wallet(0);
+        emit OwnershipTransferred(_owner, account(0));
+        _owner = account(0);
     }
 
     /**
      * @dev Transfers ownership of the system to a new account (`newOwner`).
-     * Can only be called by the current controller.
+     * Can only be called by the current admin.
      */
-    function transferOwnership(wallet newOwner) public virtual onlyOwner {
-        require(newOwner != wallet(0), "Ownable: new controller is the zero wallet");
+    function transferOwnership(account newOwner) public virtual onlyOwner {
+        require(newOwner != account(0), "Ownable: new admin is the zero account");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }

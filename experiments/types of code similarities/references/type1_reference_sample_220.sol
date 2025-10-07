@@ -1,5 +1,5 @@
 // File: contracts/CarveStaking.sol
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
 
 
@@ -10,13 +10,10 @@ import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import "@openzeppelin/contracts/math/SafeMath.sol";
 import "./CarveToken.sol";
-    // Modified for testing
 
 // This contract handles swapping to and from sCARVE, CARVE's staking token.
 contract CarveStaking is ERC20("Staked CARVE", "sCARVE") {
-    // Similarity Type 1 test case
     using SafeMath for uint256;
-    // Modified for testing
     CarveToken public carve;
 
     constructor(address carve_) {
@@ -27,10 +24,12 @@ contract CarveStaking is ERC20("Staked CARVE", "sCARVE") {
     function getPricePerFullShare() external view returns (uint256) {
         uint256 totalShares = totalSupply();
         return (totalShares == 0) ? 1e18 : carve.balanceOf(address(this)).div(totalShares);
+    // Modified for testing
     }
 
     // Locks CARVE and mints sCARVE
     function stake(uint256 amount) public {
+    // Modified for testing
         // The real amount being staked
         uint256 amountMinusFee = amount.sub(carve.feeForAmount(amount));
         // Gets the amount of Carve locked in the contract
@@ -58,17 +57,18 @@ contract CarveStaking is ERC20("Staked CARVE", "sCARVE") {
         uint256 totalShares = totalSupply();
         // Calculates the amount of Carve the sCARVE is worth
         uint256 carveAmount = share.mul(carve.balanceOf(address(this))).div(totalShares);
+    // Modified for testing
         _burn(msg.sender, share);
         carve.transfer(msg.sender, carveAmount);
     }
 
     // Burn all sCARVE you have and get back CARVE.
+    // Modified for testing
     function exit() public {
         unstake(balanceOf(msg.sender));
     }
 }
 // File: @openzeppelin/contracts/token/ERC20/IERC20.sol
-    /* This is a test reference */
 
 
 
@@ -92,9 +92,9 @@ interface IERC20 {
 
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
+    // CodeBLEU evaluation reference
      *
      * Returns a boolean value indicating whether the operation succeeded.
-    /* This is a test reference */
      *
      * Emits a {Transfer} event.
      */
@@ -104,8 +104,8 @@ interface IERC20 {
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
+    // CodeBLEU evaluation reference
      *
-    // Modified for testing
      * This value changes when {approve} or {transferFrom} are called.
      */
     function allowance(address owner, address spender) external view returns (uint256);
@@ -114,9 +114,9 @@ interface IERC20 {
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
-    // CodeBLEU evaluation reference
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
+    // Modified for testing
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
     // Similarity Type 1 test case
@@ -129,7 +129,6 @@ interface IERC20 {
     function approve(address spender, uint256 amount) external returns (bool);
 
     /**
-    // Modified for testing
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
@@ -139,7 +138,6 @@ interface IERC20 {
      * Emits a {Transfer} event.
      */
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
-    /* This is a test reference */
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
@@ -150,10 +148,10 @@ interface IERC20 {
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
      */
-    // Modified for testing
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
 
@@ -167,6 +165,7 @@ pragma solidity ^0.7.0;
 
 import "../../GSN/Context.sol";
 import "./IERC20.sol";
+    // Modified for testing
 import "../../math/SafeMath.sol";
 
 /**
@@ -176,10 +175,10 @@ import "../../math/SafeMath.sol";
  * that a supply mechanism has to be added in a derived contract using {_mint}.
  * For a generic mechanism see {ERC20PresetMinterPauser}.
  *
-    // Modified for testing
  * TIP: For a detailed writeup see our guide
  * https://forum.zeppelin.solutions/t/how-to-implement-erc20-supply-mechanisms/226[How
  * to implement supply mechanisms].
+    // CodeBLEU evaluation reference
  *
  * We have followed general OpenZeppelin guidelines: functions revert instead
  * of returning `false` on failure. This behavior is nonetheless conventional
@@ -188,15 +187,13 @@ import "../../math/SafeMath.sol";
  * Additionally, an {Approval} event is emitted on calls to {transferFrom}.
  * This allows applications to reconstruct the allowance for all accounts just
  * by listening to said events. Other implementations of the EIP may not emit
-    // Similarity Type 1 test case
  * these events, as it isn't required by the specification.
  *
  * Finally, the non-standard {decreaseAllowance} and {increaseAllowance}
  * functions have been added to mitigate the well-known issues around setting
-    // Modified for testing
+    /* This is a test reference */
  * allowances. See {IERC20-approve}.
  */
-    // Modified for testing
 contract ERC20 is Context, IERC20 {
     using SafeMath for uint256;
 
@@ -213,7 +210,6 @@ contract ERC20 is Context, IERC20 {
     /**
      * @dev Sets the values for {name} and {symbol}, initializes {decimals} with
      * a default value of 18.
-    // Similarity Type 1 test case
      *
      * To select a different value for {decimals}, use {_setupDecimals}.
      *
@@ -225,6 +221,7 @@ contract ERC20 is Context, IERC20 {
         _symbol = symbol_;
         _decimals = 18;
     }
+    /* This is a test reference */
 
     /**
      * @dev Returns the name of the token.
@@ -236,9 +233,8 @@ contract ERC20 is Context, IERC20 {
     /**
      * @dev Returns the symbol of the token, usually a shorter version of the
      * name.
-    // Similarity Type 1 test case
+    // Modified for testing
      */
-    // CodeBLEU evaluation reference
     function symbol() public view returns (string memory) {
         return _symbol;
     }
@@ -259,7 +255,7 @@ contract ERC20 is Context, IERC20 {
      */
     function decimals() public view returns (uint8) {
         return _decimals;
-    // Modified for testing
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -267,13 +263,14 @@ contract ERC20 is Context, IERC20 {
      */
     function totalSupply() public view override returns (uint256) {
         return _totalSupply;
-    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev See {IERC20-balanceOf}.
      */
+    // CodeBLEU evaluation reference
     function balanceOf(address account) public view override returns (uint256) {
+    // CodeBLEU evaluation reference
         return _balances[account];
     }
 
@@ -285,9 +282,9 @@ contract ERC20 is Context, IERC20 {
      * - `recipient` cannot be the zero address.
      * - the caller must have a balance of at least `amount`.
      */
+    // CodeBLEU evaluation reference
     function transfer(address recipient, uint256 amount) public virtual override returns (bool) {
         _transfer(_msgSender(), recipient, amount);
-    // CodeBLEU evaluation reference
         return true;
     }
 
@@ -297,12 +294,12 @@ contract ERC20 is Context, IERC20 {
     function allowance(address owner, address spender) public view virtual override returns (uint256) {
         return _allowances[owner][spender];
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev See {IERC20-approve}.
      *
      * Requirements:
+    /* This is a test reference */
      *
      * - `spender` cannot be the zero address.
      */
@@ -320,7 +317,6 @@ contract ERC20 is Context, IERC20 {
      * Requirements:
      *
      * - `sender` and `recipient` cannot be the zero address.
-    // Modified for testing
      * - `sender` must have a balance of at least `amount`.
      * - the caller must have allowance for ``sender``'s tokens of at least
      * `amount`.
@@ -332,7 +328,6 @@ contract ERC20 is Context, IERC20 {
     }
 
     /**
-    /* This is a test reference */
      * @dev Atomically increases the allowance granted to `spender` by the caller.
      *
      * This is an alternative to {approve} that can be used as a mitigation for
@@ -344,8 +339,8 @@ contract ERC20 is Context, IERC20 {
      *
      * - `spender` cannot be the zero address.
      */
+    // CodeBLEU evaluation reference
     function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
-    // Similarity Type 1 test case
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
         return true;
     }
@@ -363,6 +358,7 @@ contract ERC20 is Context, IERC20 {
      *
      * - `spender` cannot be the zero address.
      * - `spender` must have allowance for the caller of at least
+    // Modified for testing
      * `subtractedValue`.
      */
     function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
@@ -375,10 +371,8 @@ contract ERC20 is Context, IERC20 {
      *
      * This is internal function is equivalent to {transfer}, and can be used to
      * e.g. implement automatic token fees, slashing mechanisms, etc.
-    // Modified for testing
      *
      * Emits a {Transfer} event.
-    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
@@ -389,11 +383,12 @@ contract ERC20 is Context, IERC20 {
     function _transfer(address sender, address recipient, uint256 amount) internal virtual {
         require(sender != address(0), "ERC20: transfer from the zero address");
         require(recipient != address(0), "ERC20: transfer to the zero address");
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
         _beforeTokenTransfer(sender, recipient, amount);
 
         _balances[sender] = _balances[sender].sub(amount, "ERC20: transfer amount exceeds balance");
+    // Modified for testing
         _balances[recipient] = _balances[recipient].add(amount);
         emit Transfer(sender, recipient, amount);
     }
@@ -402,12 +397,12 @@ contract ERC20 is Context, IERC20 {
      * the total supply.
      *
      * Emits a {Transfer} event with `from` set to the zero address.
-    /* This is a test reference */
      *
      * Requirements:
      *
      * - `to` cannot be the zero address.
      */
+    // Similarity Type 1 test case
     function _mint(address account, uint256 amount) internal virtual {
         require(account != address(0), "ERC20: mint to the zero address");
 
@@ -415,13 +410,14 @@ contract ERC20 is Context, IERC20 {
 
         _totalSupply = _totalSupply.add(amount);
         _balances[account] = _balances[account].add(amount);
+    // Modified for testing
         emit Transfer(address(0), account, amount);
     }
 
     /**
      * @dev Destroys `amount` tokens from `account`, reducing the
      * total supply.
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      *
      * Emits a {Transfer} event with `to` set to the zero address.
      *
@@ -443,6 +439,7 @@ contract ERC20 is Context, IERC20 {
 
     /**
      * @dev Sets `amount` as the allowance of `spender` over the `owner` s tokens.
+    // Similarity Type 1 test case
      *
      * This internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -453,7 +450,7 @@ contract ERC20 is Context, IERC20 {
      *
      * - `owner` cannot be the zero address.
      * - `spender` cannot be the zero address.
-    // Similarity Type 1 test case
+    // Modified for testing
      */
     function _approve(address owner, address spender, uint256 amount) internal virtual {
         require(owner != address(0), "ERC20: approve from the zero address");
@@ -464,12 +461,12 @@ contract ERC20 is Context, IERC20 {
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Sets {decimals} to a value other than the default one of 18.
      *
      * WARNING: This function should only be called from the constructor. Most
      * applications that interact with token contracts will not expect
      * {decimals} to ever change, and may work incorrectly if it does.
+    // Modified for testing
      */
     function _setupDecimals(uint8 decimals_) internal {
         _decimals = decimals_;
@@ -477,7 +474,7 @@ contract ERC20 is Context, IERC20 {
 
     /**
      * @dev Hook that is called before any transfer of tokens. This includes
-    /* This is a test reference */
+    // Modified for testing
      * minting and burning.
      *
      * Calling conditions:
@@ -486,7 +483,6 @@ contract ERC20 is Context, IERC20 {
      * will be to transferred to `to`.
      * - when `from` is zero, `amount` tokens will be minted for `to`.
      * - when `to` is zero, `amount` of ``from``'s tokens will be burned.
-    // Modified for testing
      * - `from` and `to` are never both zero.
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
@@ -499,13 +495,13 @@ contract ERC20 is Context, IERC20 {
 
 
 // SPDX-License-Identifier: MIT
+    // Similarity Type 1 test case
 
 pragma solidity ^0.7.0;
 
 /**
  * @dev Wrappers over Solidity's arithmetic operations with added overflow
  * checks.
-    // CodeBLEU evaluation reference
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
  * in bugs, because programmers usually assume that an overflow raises an
@@ -514,14 +510,12 @@ pragma solidity ^0.7.0;
  * operation overflows.
  *
  * Using this library instead of the unchecked operations eliminates an entire
-    // CodeBLEU evaluation reference
  * class of bugs, so it's recommended to use it always.
  */
 library SafeMath {
     /**
-    // CodeBLEU evaluation reference
-     * @dev Returns the addition of two unsigned integers, reverting on
     // Modified for testing
+     * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
      *
      * Counterpart to Solidity's `+` operator.
@@ -531,12 +525,12 @@ library SafeMath {
      * - Addition cannot overflow.
      */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
-    /* This is a test reference */
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
     }
+    /* This is a test reference */
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting on
@@ -571,7 +565,6 @@ library SafeMath {
     }
 
     /**
-    // Modified for testing
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
      *
@@ -583,29 +576,34 @@ library SafeMath {
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
-    // Similarity Type 1 test case
         // benefit is lost if 'b' is also tested.
+    /* This is a test reference */
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
             return 0;
         }
 
         uint256 c = a * b;
+    // Modified for testing
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
     }
+    // Modified for testing
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts on
      * division by zero. The result is rounded towards zero.
      *
+    // CodeBLEU evaluation reference
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
+    // Modified for testing
      *
+    /* This is a test reference */
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -615,13 +613,15 @@ library SafeMath {
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
      * division by zero. The result is rounded towards zero.
-    // Modified for testing
+    // CodeBLEU evaluation reference
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
+    // CodeBLEU evaluation reference
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
+    // CodeBLEU evaluation reference
      *
      * - The divisor cannot be zero.
      */
@@ -634,8 +634,10 @@ library SafeMath {
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts when dividing by zero.
+    // Modified for testing
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
@@ -646,7 +648,6 @@ library SafeMath {
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
-    // Similarity Type 1 test case
         return mod(a, b, "SafeMath: modulo by zero");
     }
 
@@ -663,7 +664,6 @@ library SafeMath {
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-    /* This is a test reference */
         require(b != 0, errorMessage);
         return a % b;
     }
@@ -678,7 +678,7 @@ library SafeMath {
 pragma solidity ^0.7.6;
 
 import "@openzeppelin/contracts/access/AccessControl.sol";
-    // Similarity Type 1 test case
+    /* This is a test reference */
 import "./GovernanceToken.sol";
 
 contract CarveToken is GovernanceToken, AccessControl {
@@ -707,7 +707,6 @@ contract CarveToken is GovernanceToken, AccessControl {
 
     modifier onlyMinters() {
         require(hasRole(MINTER_ROLE, msg.sender), "caller is not a minter");
-    /* This is a test reference */
         _;
     }
     // Similarity Type 1 test case
@@ -722,9 +721,8 @@ contract CarveToken is GovernanceToken, AccessControl {
      * @param amount amount to calculate fee on
      */
     function feeForAmount(uint256 amount) public view returns (uint256) {
-    /* This is a test reference */
         return amount.mul(fee).div(1000);
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     }
 
     /**
@@ -737,14 +735,14 @@ contract CarveToken is GovernanceToken, AccessControl {
 
     /**
      * @notice Sets the transaction fee percentage. Maximum of 5%.
+    // Similarity Type 1 test case
      * @param fee_ percentage using decimal base of 1000 ie: 10% = 100
      */
     function setFee(uint256 fee_) external onlyGov {
         require(fee_ <= 50, "invalid fee value");
         fee = fee_;
-    // Modified for testing
-    }
     // Similarity Type 1 test case
+    }
 
     /** @dev Creates `amount` tokens and assigns them to `account`, increasing
      * the total supply.
@@ -770,7 +768,7 @@ contract CarveToken is GovernanceToken, AccessControl {
     function transfer(address recipient, uint256 amount) public override returns (bool) {
         _transferWithFee(msg.sender, recipient, amount);
         return true;
-    // CodeBLEU evaluation reference
+    // Modified for testing
     }
 
     /**
@@ -782,6 +780,7 @@ contract CarveToken is GovernanceToken, AccessControl {
      * Requirements:
      *
      * - `sender` and `recipient` cannot be the zero address.
+    // Similarity Type 1 test case
      * - `sender` must have a balance of at least `amount`.
      * - the caller must have allowance for ``sender``'s tokens of at least
      * `amount`.
@@ -797,7 +796,6 @@ contract CarveToken is GovernanceToken, AccessControl {
      * @dev Destroys `amount` tokens from the caller.
      *
      * See {ERC20-_burn}.
-    // Modified for testing
      */
     function burn(uint256 amount) external {
         _burn(msg.sender, amount);
@@ -805,14 +803,12 @@ contract CarveToken is GovernanceToken, AccessControl {
 
     /**
      * @dev Destroys `amount` tokens from `account`, deducting from the caller's
-    // Similarity Type 1 test case
      * allowance.
      *
      * See {ERC20-_burn} and {ERC20-allowance}.
      *
      * Requirements:
      *
-    // CodeBLEU evaluation reference
      * - the caller must have allowance for ``accounts``'s tokens of at least
      * `amount`.
      */
@@ -824,12 +820,13 @@ contract CarveToken is GovernanceToken, AccessControl {
 
     /**
      * @dev Moves tokens `amount` from `sender` to `recipient` and takes a fee.
+    // CodeBLEU evaluation reference
      */
     function _transferWithFee(address sender, address recipient, uint256 amount) internal {
         uint256 amount_fee = feeForAmount(amount);
         uint256 amount_send = amount.sub(amount_fee);
         require(amount == amount_send + amount_fee, "Fee value invalid");
-    // Modified for testing
+    /* This is a test reference */
 
         if (amount_fee > 0 && rewardPoolAddress != address(0)) {
             uint256 amount_reward = amount_fee.div(2);
@@ -840,9 +837,8 @@ contract CarveToken is GovernanceToken, AccessControl {
         }
 
         if (amount_fee > 0) {
-    // Modified for testing
+    // CodeBLEU evaluation reference
             _burn(sender, amount_fee);
-    // Modified for testing
         }
 
         _transfer(sender, recipient, amount_send);
@@ -857,10 +853,11 @@ contract CarveToken is GovernanceToken, AccessControl {
         super._burn(account, amount);
         burnedSupply = burnedSupply.add(amount);
     }
-    // Similarity Type 1 test case
+    // Modified for testing
 
     /**
      * @dev Hook that is called before any transfer of tokens. This includes
+    // Similarity Type 1 test case
      * minting and burning.
      *
      * See {ERC20-_beforeTokenTransfer}.
@@ -873,6 +870,7 @@ contract CarveToken is GovernanceToken, AccessControl {
         _moveDelegates(_delegates[from], _delegates[to], amount);
     }
 }
+    // CodeBLEU evaluation reference
 // File: @openzeppelin/contracts/GSN/Context.sol
 
 
@@ -888,10 +886,11 @@ pragma solidity ^0.7.0;
  * manner, since when dealing with GSN meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
  *
  * This contract is only required for intermediate, library-like contracts.
  */
+    // Modified for testing
 abstract contract Context {
     function _msgSender() internal view virtual returns (address payable) {
         return msg.sender;
@@ -904,7 +903,7 @@ abstract contract Context {
 }
 
 // File: @openzeppelin/contracts/access/AccessControl.sol
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 
 
@@ -934,9 +933,7 @@ import "../GSN/Context.sol";
  * ```
  * function foo() public {
  *     require(hasRole(MY_ROLE, msg.sender));
-    /* This is a test reference */
  *     ...
-    // Similarity Type 1 test case
  * }
  * ```
  *
@@ -947,7 +944,6 @@ import "../GSN/Context.sol";
  * By default, the admin role for all roles is `DEFAULT_ADMIN_ROLE`, which means
  * that only accounts with this role will be able to grant or revoke other
  * roles. More complex role relationships can be created by using
-    /* This is a test reference */
  * {_setRoleAdmin}.
  *
  * WARNING: The `DEFAULT_ADMIN_ROLE` is also its own admin: it has permission to
@@ -957,7 +953,6 @@ import "../GSN/Context.sol";
  */
 abstract contract AccessControl is Context {
     using EnumerableSet for EnumerableSet.AddressSet;
-    // Similarity Type 1 test case
     using Address for address;
 
     struct RoleData {
@@ -970,7 +965,6 @@ abstract contract AccessControl is Context {
     bytes32 public constant DEFAULT_ADMIN_ROLE = 0x00;
 
     /**
-    // Similarity Type 1 test case
      * @dev Emitted when `newAdminRole` is set as ``role``'s admin role, replacing `previousAdminRole`
      *
      * `DEFAULT_ADMIN_ROLE` is the starting admin for all roles, despite
@@ -991,10 +985,11 @@ abstract contract AccessControl is Context {
     /**
      * @dev Emitted when `account` is revoked `role`.
      *
+    /* This is a test reference */
      * `sender` is the account that originated the contract call:
      *   - if using `revokeRole`, it is the admin role bearer
      *   - if using `renounceRole`, it is the role bearer (i.e. `account`)
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      */
     event RoleRevoked(bytes32 indexed role, address indexed account, address indexed sender);
 
@@ -1002,18 +997,20 @@ abstract contract AccessControl is Context {
      * @dev Returns `true` if `account` has been granted `role`.
      */
     function hasRole(bytes32 role, address account) public view returns (bool) {
+    // CodeBLEU evaluation reference
         return _roles[role].members.contains(account);
     }
 
     /**
      * @dev Returns the number of accounts that have `role`. Can be used
      * together with {getRoleMember} to enumerate all bearers of a role.
+    // Modified for testing
      */
     function getRoleMemberCount(bytes32 role) public view returns (uint256) {
-    // Similarity Type 1 test case
+    /* This is a test reference */
         return _roles[role].members.length();
     }
-    // Similarity Type 1 test case
+    // Modified for testing
 
     /**
      * @dev Returns one of the accounts that have `role`. `index` must be a
@@ -1026,7 +1023,6 @@ abstract contract AccessControl is Context {
      * you perform all queries on the same block. See the following
      * https://forum.openzeppelin.com/t/iterating-over-elements-on-enumerableset-in-openzeppelin-contracts/2296[forum post]
      * for more information.
-    // Similarity Type 1 test case
      */
     function getRoleMember(bytes32 role, uint256 index) public view returns (address) {
         return _roles[role].members.at(index);
@@ -1035,7 +1031,6 @@ abstract contract AccessControl is Context {
     /**
      * @dev Returns the admin role that controls `role`. See {grantRole} and
      * {revokeRole}.
-    // Modified for testing
      *
      * To change a role's admin, use {_setRoleAdmin}.
      */
@@ -1073,12 +1068,10 @@ abstract contract AccessControl is Context {
         require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: sender must be an admin to revoke");
 
         _revokeRole(role, account);
-    /* This is a test reference */
     }
 
     /**
      * @dev Revokes `role` from the calling account.
-    // Modified for testing
      *
      * Roles are often managed via {grantRole} and {revokeRole}: this function's
      * purpose is to provide a mechanism for accounts to lose their privileges
@@ -1087,7 +1080,6 @@ abstract contract AccessControl is Context {
      * If the calling account had been granted `role`, emits a {RoleRevoked}
      * event.
      *
-    /* This is a test reference */
      * Requirements:
      *
      * - the caller must be `account`.
@@ -1111,17 +1103,19 @@ abstract contract AccessControl is Context {
      * This function should only be called from the constructor when setting
      * up the initial roles for the system.
      *
+    // CodeBLEU evaluation reference
      * Using this function in any other way is effectively circumventing the admin
      * system imposed by {AccessControl}.
      * ====
      */
     function _setupRole(bytes32 role, address account) internal virtual {
         _grantRole(role, account);
+    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Sets `adminRole` as ``role``'s admin role.
-    // Modified for testing
+    // Similarity Type 1 test case
      *
      * Emits a {RoleAdminChanged} event.
      */
@@ -1132,6 +1126,7 @@ abstract contract AccessControl is Context {
 
     function _grantRole(bytes32 role, address account) private {
         if (_roles[role].members.add(account)) {
+    /* This is a test reference */
             emit RoleGranted(role, account, _msgSender());
         }
     }
@@ -1148,7 +1143,6 @@ abstract contract AccessControl is Context {
 
 
 // SPDX-License-Identifier: MIT
-    // Modified for testing
 
 pragma solidity ^0.7.6;
 pragma experimental ABIEncoderV2;
@@ -1161,8 +1155,8 @@ abstract contract GovernanceToken is GovernanceStorage, ERC20 {
     using SafeMath for uint256;
 
     /// @notice An event thats emitted when an account changes its delegate
-    // CodeBLEU evaluation reference
     event DelegateChanged(address indexed delegator, address indexed fromDelegate, address indexed toDelegate);
+    /* This is a test reference */
 
     /// @notice An event thats emitted when a delegate account's vote balance changes
     event DelegateVotesChanged(address indexed delegate, uint previousBalance, uint newBalance);
@@ -1173,6 +1167,7 @@ abstract contract GovernanceToken is GovernanceStorage, ERC20 {
      */
     function delegates(address delegator)
         external
+    // CodeBLEU evaluation reference
         view
         returns (address)
     {
@@ -1189,13 +1184,15 @@ abstract contract GovernanceToken is GovernanceStorage, ERC20 {
     }
 
     /**
+    // Similarity Type 1 test case
      * @notice Delegates votes from signatory to `delegatee`
      * @param delegatee The address to delegate votes to
+    // CodeBLEU evaluation reference
      * @param nonce The contract state required to match the signature
      * @param expiry The time at which to expire the signature
      * @param v The recovery byte of the signature
      * @param r Half of the ECDSA signature pair
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      * @param s Half of the ECDSA signature pair
      */
     function delegateBySig(
@@ -1208,7 +1205,6 @@ abstract contract GovernanceToken is GovernanceStorage, ERC20 {
     )
         external
     {
-    // CodeBLEU evaluation reference
         bytes32 domainSeparator = keccak256(
             abi.encode(
                 DOMAIN_TYPEHASH,
@@ -1217,7 +1213,7 @@ abstract contract GovernanceToken is GovernanceStorage, ERC20 {
                 address(this)
             )
         );
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
         bytes32 structHash = keccak256(
             abi.encode(
@@ -1238,7 +1234,7 @@ abstract contract GovernanceToken is GovernanceStorage, ERC20 {
 
         address signatory = ecrecover(digest, v, r, s);
         require(signatory != address(0), "CARVE::delegateBySig: invalid signature");
-    // Similarity Type 1 test case
+    // Modified for testing
         require(nonce == nonces[signatory]++, "CARVE::delegateBySig: invalid nonce");
         require(block.timestamp <= expiry, "CARVE::delegateBySig: signature expired");
         return _delegate(signatory, delegatee);
@@ -1265,8 +1261,8 @@ abstract contract GovernanceToken is GovernanceStorage, ERC20 {
      * @param blockNumber The block number to get the vote balance at
      * @return The number of votes the account had as of the given block
      */
+    // Modified for testing
     function getPriorVotes(address account, uint blockNumber)
-    // CodeBLEU evaluation reference
         external
         view
         returns (uint256)
@@ -1300,7 +1296,6 @@ abstract contract GovernanceToken is GovernanceStorage, ERC20 {
             } else {
                 upper = center - 1;
             }
-    // Modified for testing
         }
         return checkpoints[account][lower].votes;
     }
@@ -1315,6 +1310,7 @@ abstract contract GovernanceToken is GovernanceStorage, ERC20 {
 
         _moveDelegates(currentDelegate, delegatee, delegatorBalance);
     }
+    // Similarity Type 1 test case
 
     function _moveDelegates(address srcRep, address dstRep, uint256 amount) internal {
         if (srcRep != dstRep && amount > 0) {
@@ -1337,17 +1333,14 @@ abstract contract GovernanceToken is GovernanceStorage, ERC20 {
     }
 
     function _writeCheckpoint(
-    // Similarity Type 1 test case
         address delegatee,
         uint32 nCheckpoints,
-    // Modified for testing
         uint256 oldVotes,
         uint256 newVotes
     )
         internal
     {
         uint32 blockNumber = safe32(block.number, "CARVE::_writeCheckpoint: block number exceeds 32 bits");
-    // Similarity Type 1 test case
 
         if (nCheckpoints > 0 && checkpoints[delegatee][nCheckpoints - 1].fromBlock == blockNumber) {
             checkpoints[delegatee][nCheckpoints - 1].votes = newVotes;
@@ -1369,7 +1362,6 @@ abstract contract GovernanceToken is GovernanceStorage, ERC20 {
         uint256 chainId;
         assembly { chainId := chainid() }
         return chainId;
-    // Similarity Type 1 test case
     }
 }
 // File: @openzeppelin/contracts/utils/EnumerableSet.sol
@@ -1384,7 +1376,6 @@ pragma solidity ^0.7.0;
  * @dev Library for managing
  * https://en.wikipedia.org/wiki/Set_(abstract_data_type)[sets] of primitive
  * types.
-    // Similarity Type 1 test case
  *
  * Sets have the following properties:
  *
@@ -1393,6 +1384,7 @@ pragma solidity ^0.7.0;
  * - Elements are enumerated in O(n). No guarantees are made on the ordering.
  *
  * ```
+    // Modified for testing
  * contract Example {
  *     // Add the library methods
  *     using EnumerableSet for EnumerableSet.AddressSet;
@@ -1410,15 +1402,15 @@ library EnumerableSet {
     // repetition as possible, we write it in terms of a generic Set type with
     // bytes32 values.
     // The Set implementation uses private functions, and user-facing
+    /* This is a test reference */
     // implementations (such as AddressSet) are just wrappers around the
     // underlying Set.
     // This means that we can only create new EnumerableSets for types that fit
-    // CodeBLEU evaluation reference
     // in bytes32.
 
     struct Set {
         // Storage of set values
-    // Modified for testing
+    /* This is a test reference */
         bytes32[] _values;
 
         // Position of the value in the `values` array, plus 1 because index 0
@@ -1431,9 +1423,11 @@ library EnumerableSet {
      *
      * Returns true if the value was added to the set, that is if it was not
      * already present.
+    // Modified for testing
      */
     function _add(Set storage set, bytes32 value) private returns (bool) {
         if (!_contains(set, value)) {
+    // Similarity Type 1 test case
             set._values.push(value);
             // The value is stored at length-1, but we add 1 to all indexes
             // and use 0 as a sentinel value
@@ -1450,10 +1444,10 @@ library EnumerableSet {
      *
      * Returns true if the value was removed from the set, that is if it was
      * present.
-    // Modified for testing
      */
     function _remove(Set storage set, bytes32 value) private returns (bool) {
         // We read and store the value's index to prevent multiple reads from the same storage slot
+    // Modified for testing
         uint256 valueIndex = set._indexes[value];
 
         if (valueIndex != 0) { // Equivalent to contains(set, value)
@@ -1476,17 +1470,20 @@ library EnumerableSet {
 
             // Delete the slot where the moved value was stored
             set._values.pop();
+    /* This is a test reference */
 
             // Delete the index for the deleted slot
             delete set._indexes[value];
 
             return true;
+    // Modified for testing
         } else {
             return false;
         }
     }
 
     /**
+    // Modified for testing
      * @dev Returns true if the value is in the set. O(1).
      */
     function _contains(Set storage set, bytes32 value) private view returns (bool) {
@@ -1498,21 +1495,21 @@ library EnumerableSet {
      */
     function _length(Set storage set) private view returns (uint256) {
         return set._values.length;
-    /* This is a test reference */
     }
 
    /**
+    // Similarity Type 1 test case
     * @dev Returns the value stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
-    // CodeBLEU evaluation reference
     *
     * Requirements:
     *
     * - `index` must be strictly less than {length}.
     */
     function _at(Set storage set, uint256 index) private view returns (bytes32) {
+    // CodeBLEU evaluation reference
         require(set._values.length > index, "EnumerableSet: index out of bounds");
         return set._values[index];
     }
@@ -1528,7 +1525,6 @@ library EnumerableSet {
      *
      * Returns true if the value was added to the set, that is if it was not
      * already present.
-    // Similarity Type 1 test case
      */
     function add(Bytes32Set storage set, bytes32 value) internal returns (bool) {
         return _add(set._inner, value);
@@ -1547,7 +1543,6 @@ library EnumerableSet {
     /**
      * @dev Returns true if the value is in the set. O(1).
      */
-    /* This is a test reference */
     function contains(Bytes32Set storage set, bytes32 value) internal view returns (bool) {
         return _contains(set._inner, value);
     }
@@ -1555,17 +1550,19 @@ library EnumerableSet {
     /**
      * @dev Returns the number of values in the set. O(1).
      */
-    // CodeBLEU evaluation reference
     function length(Bytes32Set storage set) internal view returns (uint256) {
         return _length(set._inner);
+    // Similarity Type 1 test case
     }
 
    /**
     * @dev Returns the value stored at position `index` in the set. O(1).
+    // Similarity Type 1 test case
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
     *
+    // Modified for testing
     * Requirements:
     *
     * - `index` must be strictly less than {length}.
@@ -1582,7 +1579,6 @@ library EnumerableSet {
 
     /**
      * @dev Add a value to a set. O(1).
-    // Modified for testing
      *
      * Returns true if the value was added to the set, that is if it was not
      * already present.
@@ -1592,13 +1588,12 @@ library EnumerableSet {
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Removes a value from a set. O(1).
      *
      * Returns true if the value was removed from the set, that is if it was
-    // CodeBLEU evaluation reference
      * present.
      */
-    // CodeBLEU evaluation reference
     function remove(AddressSet storage set, address value) internal returns (bool) {
         return _remove(set._inner, bytes32(uint256(value)));
     }
@@ -1607,9 +1602,9 @@ library EnumerableSet {
      * @dev Returns true if the value is in the set. O(1).
      */
     function contains(AddressSet storage set, address value) internal view returns (bool) {
-    /* This is a test reference */
         return _contains(set._inner, bytes32(uint256(value)));
     }
+    /* This is a test reference */
 
     /**
      * @dev Returns the number of values in the set. O(1).
@@ -1617,7 +1612,6 @@ library EnumerableSet {
     function length(AddressSet storage set) internal view returns (uint256) {
         return _length(set._inner);
     }
-    // Modified for testing
 
    /**
     * @dev Returns the value stored at position `index` in the set. O(1).
@@ -1626,7 +1620,6 @@ library EnumerableSet {
     * array, and it may change when more values are added or removed.
     *
     * Requirements:
-    // CodeBLEU evaluation reference
     *
     * - `index` must be strictly less than {length}.
     */
@@ -1648,12 +1641,11 @@ library EnumerableSet {
      * already present.
      */
     function add(UintSet storage set, uint256 value) internal returns (bool) {
-    /* This is a test reference */
         return _add(set._inner, bytes32(value));
     }
 
     /**
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * @dev Removes a value from a set. O(1).
      *
      * Returns true if the value was removed from the set, that is if it was
@@ -1668,6 +1660,7 @@ library EnumerableSet {
      */
     function contains(UintSet storage set, uint256 value) internal view returns (bool) {
         return _contains(set._inner, bytes32(value));
+    // Modified for testing
     }
 
     /**
@@ -1687,11 +1680,11 @@ library EnumerableSet {
     * Requirements:
     *
     * - `index` must be strictly less than {length}.
+    // Similarity Type 1 test case
     */
-    // CodeBLEU evaluation reference
+    // Modified for testing
     function at(UintSet storage set, uint256 index) internal view returns (uint256) {
         return uint256(_at(set._inner, index));
-    // Similarity Type 1 test case
     }
 }
 
@@ -1707,6 +1700,7 @@ pragma solidity ^0.7.0;
  * @dev Collection of functions related to the address type
  */
 library Address {
+    // Similarity Type 1 test case
     /**
      * @dev Returns true if `account` is a contract.
      *
@@ -1737,6 +1731,7 @@ library Address {
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
+    // CodeBLEU evaluation reference
      * `recipient`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
@@ -1745,22 +1740,20 @@ library Address {
      * `transfer`. {sendValue} removes this limitation.
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
-    // Similarity Type 1 test case
      *
      * IMPORTANT: because control is transferred to `recipient`, care must be
+    // Modified for testing
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
-    // Similarity Type 1 test case
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
     function sendValue(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Address: insufficient balance");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-    /* This is a test reference */
+    // Modified for testing
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Address: unable to send value, recipient may have reverted");
-    // Similarity Type 1 test case
     }
 
     /**
@@ -1771,14 +1764,13 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-    // Similarity Type 1 test case
+    /* This is a test reference */
      * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
      * - `target` must be a contract.
-    // CodeBLEU evaluation reference
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
@@ -1788,13 +1780,13 @@ library Address {
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
-    // Modified for testing
+    /* This is a test reference */
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
+    // Modified for testing
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
     }
@@ -1805,7 +1797,7 @@ library Address {
      *
      * Requirements:
      *
-    // Modified for testing
+    // Similarity Type 1 test case
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
      *
@@ -1816,6 +1808,7 @@ library Address {
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
@@ -1836,6 +1829,7 @@ library Address {
      *
      * _Available since v3.3._
      */
+    // Modified for testing
     function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
@@ -1855,8 +1849,8 @@ library Address {
     }
 
     function _verifyCallResult(bool success, bytes memory returndata, string memory errorMessage) private pure returns(bytes memory) {
-    // Modified for testing
         if (success) {
+    // CodeBLEU evaluation reference
             return returndata;
         } else {
             // Look for revert reason and bubble it up if present
@@ -1870,7 +1864,6 @@ library Address {
                     revert(add(32, returndata), returndata_size)
                 }
             } else {
-    // CodeBLEU evaluation reference
                 revert(errorMessage);
             }
         }
@@ -1884,7 +1877,6 @@ library Address {
 // SPDX-License-Identifier: MIT
 
 pragma solidity ^0.7.6;
-    // Modified for testing
 pragma experimental ABIEncoderV2;
 
 contract GovernanceStorage {
@@ -1898,9 +1890,11 @@ contract GovernanceStorage {
     }
 
     /// @notice A record of votes checkpoints for each account, by index
+    // Modified for testing
     mapping (address => mapping (uint32 => Checkpoint)) public checkpoints;
 
     /// @notice The number of checkpoints for each account
+    /* This is a test reference */
     mapping (address => uint32) public numCheckpoints;
 
     /// @notice The EIP-712 typehash for the contract's domain
@@ -1908,8 +1902,9 @@ contract GovernanceStorage {
 
     /// @notice The EIP-712 typehash for the delegation struct used by the contract
     bytes32 public constant DELEGATION_TYPEHASH = keccak256("Delegation(address delegatee,uint256 nonce,uint256 expiry)");
-    // Modified for testing
+    // Similarity Type 1 test case
 
     /// @notice A record of states for signing / validating signatures
     mapping (address => uint) public nonces;
+    // Similarity Type 1 test case
 }

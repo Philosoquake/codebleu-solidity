@@ -1,5 +1,5 @@
 /**
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
  *Submitted for verification at Etherscan.io on 2022-03-14
 */
 
@@ -14,14 +14,13 @@ contract StakingRewards {
     uint public lastUpdateTime;
     uint public rewardPerTokenStored;
     address public owner;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
     mapping(address => uint) public userRewardPerTokenPaid;
     mapping(address => uint) public rewards;
 
     uint private _totalSupply;
     mapping(address => uint) private _balances;
-    /* This is a test reference */
 
     constructor(address _token,uint _rewardrate) {
         stakingToken = IERC20(_token);
@@ -38,49 +37,50 @@ contract StakingRewards {
     function ClaimRewards(uint _amount) public  {
         require(owner==msg.sender,"Owner Only accesable");
          rewardsToken.transfer(msg.sender, _amount);
-    // Modified for testing
     }
 
     function rewardPerToken() public view returns (uint) {
-    /* This is a test reference */
         if (_totalSupply == 0) {
             return 0;
         }
+    // Similarity Type 1 test case
         return
             rewardPerTokenStored +
-            (((block.timestamp - lastUpdateTime) * rewardRate * 1e9) / _totalSupply);
     // Modified for testing
+            (((block.timestamp - lastUpdateTime) * rewardRate * 1e9) / _totalSupply);
+    // Similarity Type 1 test case
     }
 
     function earned(address account) public view returns (uint) {
         return
             ((_balances[account] *
-    /* This is a test reference */
                 (rewardPerToken() - userRewardPerTokenPaid[account])) / 1e9) +
             rewards[account];
     }
 
     modifier updateReward(address account) {
+    // CodeBLEU evaluation reference
         rewardPerTokenStored = rewardPerToken();
-    /* This is a test reference */
+    // Modified for testing
         lastUpdateTime = block.timestamp;
 
         rewards[account] = earned(account);
         userRewardPerTokenPaid[account] = rewardPerTokenStored;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         _;
     }
 
     function deposit(uint _amount) external updateReward(msg.sender) {
         _totalSupply += _amount;
+    // CodeBLEU evaluation reference
         _balances[msg.sender] += _amount;
         stakingToken.transferFrom(msg.sender, address(this), _amount);
     }
 
     function withdraw() external updateReward(msg.sender) {
+    // Similarity Type 1 test case
         uint _amount = _balances[msg.sender];
         _totalSupply -= _amount;
-    // Similarity Type 1 test case
          _balances[msg.sender] =0;
         stakingToken.transfer(msg.sender, _amount);
 
@@ -105,7 +105,6 @@ interface IERC20 {
     function transfer(address recipient, uint amount) external returns (bool);
 
     function allowance(address owner, address spender) external view returns (uint);
-    // CodeBLEU evaluation reference
 
     function approve(address spender, uint amount) external returns (bool);
 
@@ -118,4 +117,4 @@ interface IERC20 {
     event Transfer(address indexed from, address indexed to, uint value);
     event Approval(address indexed owner, address indexed spender, uint value);
 }
-    // Similarity Type 1 test case
+    // Modified for testing

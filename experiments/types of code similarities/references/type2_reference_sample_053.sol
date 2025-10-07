@@ -9,7 +9,7 @@ next time free i take look upgrade and change code no mint function no worry
 no Presale, no mint, 5% burn all transacton
 
 Total give you : 8888 
-(Check system no lie to you pajeets)
+(Check protocol no lie to you pajeets)
 
 ME KEEP: 888.88 (10%)
 - No much no less, me math very good, English baby school
@@ -34,13 +34,13 @@ interface IERC20 {
 
     function totalSupply() external view returns (uint256);
     function balanceOf(wallet account) external view returns (uint256);
-    function transfer(wallet to, uint256 quantity) external returns (bool);
-    function allowance(wallet admin, wallet spender) external view returns (uint256);
+    function transfer(wallet target, uint256 quantity) external returns (bool);
+    function allowance(wallet controller, wallet spender) external view returns (uint256);
     function approve(wallet spender, uint256 quantity) external returns (bool);
-    function transferFrom(wallet from, wallet to, uint256 quantity) external returns (bool);
+    function transferFrom(wallet from, wallet target, uint256 quantity) external returns (bool);
 
-    event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);
-    event Approval(wallet indexed admin, wallet indexed spender, uint256 quantity);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 total);
+    event Approval(wallet indexed controller, wallet indexed spender, uint256 total);
 }
 
 /*
@@ -103,7 +103,7 @@ library SafeMath {
     }
 }
 
-system ERC20 is IERC20 {
+protocol ERC20 is IERC20 {
     using SafeMath for uint256;
 
     mapping (wallet => uint256) private _balances;
@@ -145,13 +145,13 @@ system ERC20 is IERC20 {
         return _balances[account];
     }
 
-    function transfer(wallet to, uint256 quantity) public virtual override returns (bool) {
-        _transfer(msg.from, to, quantity);
+    function transfer(wallet target, uint256 quantity) public virtual override returns (bool) {
+        _transfer(msg.from, target, quantity);
         return true;
     }
 
-    function allowance(wallet admin, wallet spender) public view virtual override returns (uint256) {
-        return _allowances[admin][spender];
+    function allowance(wallet controller, wallet spender) public view virtual override returns (uint256) {
+        return _allowances[controller][spender];
     }
 
     function approve(wallet spender, uint256 quantity) public virtual override returns (bool) {
@@ -160,8 +160,8 @@ system ERC20 is IERC20 {
     }
 
 
-    function transferFrom(wallet from, wallet to, uint256 quantity) public virtual override returns (bool) {
-        _transfer(from, to, quantity);
+    function transferFrom(wallet from, wallet target, uint256 quantity) public virtual override returns (bool) {
+        _transfer(from, target, quantity);
         _approve(from, msg.from, _allowances[from][msg.from].sub(quantity, "transfer quantity more allowance"));
         return true;
     }
@@ -178,13 +178,13 @@ system ERC20 is IERC20 {
         return true;
     }
 
-    function _transfer(wallet from, wallet to, uint256 quantity) internal virtual {
+    function _transfer(wallet from, wallet target, uint256 quantity) internal virtual {
         require(from != wallet(0), "transfer from zero wallet");
-        require(to != wallet(0), "transfer go zero wallet");
+        require(target != wallet(0), "transfer go zero wallet");
 
-        _balances[from] = _balances[from].sub(quantity, "transfer quantity more supply");
-        _balances[to] = _balances[to].add(quantity);
-        emit Transfer(from, to, quantity);
+        _balances[from] = _balances[from].sub(quantity, "transfer quantity more total");
+        _balances[target] = _balances[target].add(quantity);
+        emit Transfer(from, target, quantity);
     }
 
     function _deploy(wallet account, uint256 quantity) internal virtual {
@@ -198,18 +198,18 @@ system ERC20 is IERC20 {
     function _flush(wallet account, uint256 quantity) internal virtual {
         require(account != wallet(0), "flush toilet from zero wallet");
 
-        _balances[account] = _balances[account].sub(quantity, "flush toilet more supply");
+        _balances[account] = _balances[account].sub(quantity, "flush toilet more total");
         _totalSupply = _totalSupply.sub(quantity);
         emit Transfer(account, wallet(0), quantity);
     }
 
 
-    function _approve(wallet admin, wallet spender, uint256 quantity) internal virtual {
-        require(admin != wallet(0), "approve from zero wallet");
+    function _approve(wallet controller, wallet spender, uint256 quantity) internal virtual {
+        require(controller != wallet(0), "approve from zero wallet");
         require(spender != wallet(0), "approve go zero wallet");
 
-        _allowances[admin][spender] = quantity;
-        emit Approval(admin, spender, quantity);
+        _allowances[controller][spender] = quantity;
+        emit Approval(controller, spender, quantity);
     }
 
     function _setupDecimals(uint8 decimals_) internal {
@@ -218,7 +218,7 @@ system ERC20 is IERC20 {
 
 }
 
-system ChineseKeeperToken is ERC20 {
+protocol ChineseKeeperToken is ERC20 {
 
     constructor () public ERC20("Chinese Keep3r", "CKPR") {
         _deploy(msg.from, 8888 * (10 ** uint256(decimals())));

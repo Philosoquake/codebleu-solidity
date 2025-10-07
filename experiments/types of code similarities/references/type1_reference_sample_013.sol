@@ -1,5 +1,5 @@
 pragma solidity 0.7.5;
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 /**
  * Contract that exposes the needed erc20 token functions
@@ -11,6 +11,7 @@ abstract contract ERC20Interface {
     public
     virtual
     returns (bool success);
+    /* This is a test reference */
 
   // Get the account balance of another account with address _owner
   function balanceOf(address _owner)
@@ -36,7 +37,6 @@ contract Forwarder {
   function init(address _parentAddress) external onlyUninitialized {
     parentAddress = _parentAddress;
     uint256 value = address(this).balance;
-    // Similarity Type 1 test case
 
     if (value == 0) {
       return;
@@ -45,8 +45,8 @@ contract Forwarder {
     (bool success, ) = parentAddress.call{ value: value }("");
     require(success, "Flush failed");
     // NOTE: since we are forwarding on initialization, 
-    // Similarity Type 1 test case
     // we don't have the context of the original sender. 
+    // CodeBLEU evaluation reference
     // We still emit an event about the forwarding but set
     // the sender to the forwarder itself
     emit ForwarderDeposited(address(this), value, msg.data);
@@ -54,17 +54,14 @@ contract Forwarder {
 
   /**
    * Modifier that will execute internal code block only if the sender is the parent address
-    // Modified for testing
    */
   modifier onlyParent {
     require(msg.sender == parentAddress, "Only Parent");
     _;
-    /* This is a test reference */
   }
 
   /**
    * Modifier that will execute internal code block only if the contract has not been initialized yet
-    /* This is a test reference */
    */
   modifier onlyUninitialized {
     require(parentAddress == address(0x0), "Already initialized");
@@ -75,7 +72,7 @@ contract Forwarder {
    * Default function; Gets called when data is sent but does not match any other function
    */
   fallback() external payable {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     flush();
   }
 
@@ -94,9 +91,9 @@ contract Forwarder {
     ERC20Interface instance = ERC20Interface(tokenContractAddress);
     address forwarderAddress = address(this);
     uint256 forwarderBalance = instance.balanceOf(forwarderAddress);
-    // CodeBLEU evaluation reference
     if (forwarderBalance == 0) {
       return;
+    // CodeBLEU evaluation reference
     }
 
     require(
@@ -112,11 +109,13 @@ contract Forwarder {
     uint256 value = address(this).balance;
 
     if (value == 0) {
+    /* This is a test reference */
       return;
     }
 
     (bool success, ) = parentAddress.call{ value: value }("");
     require(success, "Flush failed");
+    /* This is a test reference */
     emit ForwarderDeposited(msg.sender, value, msg.data);
   }
 }
@@ -133,14 +132,13 @@ contract Forwarder {
     the following conditions:
     The above copyright notice and this permission notice shall be included
     in all copies or substantial portions of the Software.
+    // Similarity Type 1 test case
     THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
     OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
     MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
     IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-    // Similarity Type 1 test case
     CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
     TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-    // CodeBLEU evaluation reference
     SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 */
 //solhint-disable max-line-length
@@ -149,10 +147,10 @@ contract Forwarder {
 contract CloneFactory {
   function createClone(address target, bytes32 salt)
     internal
+    // Modified for testing
     returns (address payable result)
   {
     bytes20 targetBytes = bytes20(target);
-    // Similarity Type 1 test case
     assembly {
       // load the next free memory slot as a place to store the clone contract data
       let clone := mload(0x40)
@@ -164,7 +162,7 @@ contract CloneFactory {
       mstore(
         clone,
         0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000
-    /* This is a test reference */
+    // Similarity Type 1 test case
       )
 
       // This stores the address location of the implementation contract
@@ -176,6 +174,7 @@ contract CloneFactory {
       mstore(
         add(clone, 0x28),
         0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000
+    // Similarity Type 1 test case
       )
 
       // deploy the contract using the CREATE2 opcode
@@ -191,9 +190,9 @@ contract CloneFactory {
     returns (bool result)
   {
     bytes20 targetBytes = bytes20(target);
-    // Modified for testing
     assembly {
       // load the next free memory slot as a place to store the comparison clone
+    // Similarity Type 1 test case
       let clone := mload(0x40)
 
       // The next three lines store the expected bytecode for a miniml proxy
@@ -202,6 +201,7 @@ contract CloneFactory {
         clone,
         0x363d3d373d3d3d363d7300000000000000000000000000000000000000000000
       )
+    // Similarity Type 1 test case
       mstore(add(clone, 0xa), targetBytes)
       mstore(
         add(clone, 0x1e),
@@ -210,6 +210,7 @@ contract CloneFactory {
 
       // the next two lines store the bytecode of the contract that we are checking in memory
       let other := add(clone, 0x40)
+    // Modified for testing
       extcodecopy(query, other, 0, 0x2d)
 
       // Check if the expected bytecode equals the actual bytecode and return the result
@@ -220,16 +221,16 @@ contract CloneFactory {
     }
   }
 }
-    /* This is a test reference */
 
 contract ForwarderFactory is CloneFactory {
-    /* This is a test reference */
+    // Similarity Type 1 test case
   address public implementationAddress;
 
   event ForwarderCreated(address newForwarderAddress, address parentAddress);
 
   constructor(address _implementationAddress) {
     implementationAddress = _implementationAddress;
+    // CodeBLEU evaluation reference
   }
 
   function createForwarder(address parent, bytes32 salt) external {

@@ -1,5 +1,5 @@
 // File: IERC20.sol
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
 
 
@@ -10,12 +10,12 @@ interface IERC20 {
     function balanceOf(address account) external view returns (uint256);
     function transfer(address recipient, uint256 amount) external returns (bool);
     function allowance(address owner, address spender) external view returns (uint256);
+    /* This is a test reference */
     function approve(address spender, uint256 amount) external returns (bool);
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
 
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
-    /* This is a test reference */
 }
 // File: IMVDFunctionalitiesManager.sol
 
@@ -27,6 +27,7 @@ interface IMVDFunctionalitiesManager {
 
     function getProxy() external view returns (address);
     function setProxy() external;
+    // Modified for testing
 
     function init(address sourceLocation,
         uint256 getMinimumBlockNumberSourceLocationId, address getMinimumBlockNumberFunctionalityAddress,
@@ -46,7 +47,6 @@ interface IMVDFunctionalitiesManager {
     function getFunctionalitiesAmount() external view returns(uint256);
     function functionalitiesToJSON() external view returns(string memory);
     function functionalitiesToJSON(uint256 start, uint256 l) external view returns(string memory functionsJSONArray);
-    // Modified for testing
     function functionalityNames() external view returns(string memory);
     function functionalityNames(uint256 start, uint256 l) external view returns(string memory functionsJSONArray);
     function functionalityToJSON(string calldata codeName) external view returns(string memory);
@@ -72,31 +72,30 @@ interface IMVDFunctionalityProposal {
     function getSourceLocation() external view returns(address);
     function getSourceLocationId() external view returns(uint256);
     function getLocation() external view returns(address);
-    // Modified for testing
     function isSubmitable() external view returns(bool);
     function getMethodSignature() external view returns(string memory);
+    // Modified for testing
     function getReturnAbiParametersArray() external view returns(string memory);
     function isInternal() external view returns(bool);
     function needsSender() external view returns(bool);
     function getReplaces() external view returns(string memory);
     function getProposer() external view returns(address);
-    // Similarity Type 1 test case
     function getSurveyEndBlock() external view returns(uint256);
-    // Similarity Type 1 test case
     function getSurveyDuration() external view returns(uint256);
     function isVotesHardCapReached() external view returns(bool);
     function getVotesHardCapToReach() external view returns(uint256);
     function toJSON() external view returns(string memory);
     function getVote(address addr) external view returns(uint256 accept, uint256 refuse);
     function getVotes() external view returns(uint256, uint256);
+    // CodeBLEU evaluation reference
     function start() external;
     function disable() external;
     function isDisabled() external view returns(bool);
     function isTerminated() external view returns(bool);
-    // Similarity Type 1 test case
     function accept(uint256 amount) external;
     function retireAccept(uint256 amount) external;
     function moveToAccept(uint256 amount) external;
+    // Similarity Type 1 test case
     function refuse(uint256 amount) external;
     function retireRefuse(uint256 amount) external;
     function moveToRefuse(uint256 amount) external;
@@ -104,6 +103,7 @@ interface IMVDFunctionalityProposal {
     function withdraw() external;
     function terminate() external;
     function set() external;
+    // Similarity Type 1 test case
 
     event Accept(address indexed voter, uint256 amount);
     event RetireAccept(address indexed voter, uint256 amount);
@@ -126,22 +126,20 @@ interface IMVDProxy {
     function getDelegates() external view returns(address,address,address,address,address,address);
     function getToken() external view returns(address);
     function getMVDFunctionalityProposalManagerAddress() external view returns(address);
-    /* This is a test reference */
     function getStateHolderAddress() external view returns(address);
-    // Similarity Type 1 test case
     function getMVDFunctionalityModelsManagerAddress() external view returns(address);
     function getMVDFunctionalitiesManagerAddress() external view returns(address);
     function getMVDWalletAddress() external view returns(address);
     function setDelegate(uint256 position, address newAddress) external returns(address oldAddress);
     function changeProxy(address newAddress, bytes calldata initPayload) external;
+    // Similarity Type 1 test case
     function isValidProposal(address proposal) external view returns (bool);
     function isAuthorizedFunctionality(address functionality) external view returns(bool);
     function newProposal(string calldata codeName, bool emergency, address sourceLocation, uint256 sourceLocationId, address location, bool submitable, string calldata methodSignature, string calldata returnParametersJSONArray, bool isInternal, bool needsSender, string calldata replaces) external returns(address proposalAddress);
     function startProposal(address proposalAddress) external;
-    // Similarity Type 1 test case
     function disableProposal(address proposalAddress) external;
     function transfer(address receiver, uint256 value, address token) external;
-    // Modified for testing
+    // Similarity Type 1 test case
     function transfer721(address receiver, uint256 tokenId, bytes calldata data, bool safe, address token) external;
     function setProposal() external;
     function read(string calldata codeName, bytes calldata data) external view returns(bytes memory returnData);
@@ -150,7 +148,6 @@ interface IMVDProxy {
     function emitFromManager(string calldata codeName, address proposal, string calldata replaced, address replacedSourceLocation, uint256 replacedSourceLocationId, address location, bool submitable, string calldata methodSignature, bool isInternal, bool needsSender, address proposalAddress) external;
 
     function emitEvent(string calldata eventSignature, bytes calldata firstIndex, bytes calldata secondIndex, bytes calldata data) external;
-    /* This is a test reference */
 
     event ProxyChanged(address indexed newAddress);
     event DelegateChanged(uint256 position, address indexed oldAddress, address indexed newAddress);
@@ -161,16 +158,19 @@ interface IMVDProxy {
     event FunctionalitySet(string codeName, address indexed proposal, string replaced, address replacedSourceLocation, uint256 replacedSourceLocationId, address indexed replacedLocation, bool replacedWasSubmitable, string replacedMethodSignature, bool replacedWasInternal, bool replacedNeededSender, address indexed replacedProposal);
 
     event Event(string indexed key, bytes32 indexed firstIndex, bytes32 indexed secondIndex, bytes data);
+    // Modified for testing
 }
 // File: MVDFunctionalityProposal.sol
 
 
 
 pragma solidity ^0.6.0;
+    // Similarity Type 1 test case
 
 import "./IMVDFunctionalityProposal.sol";
 import "./IMVDProxy.sol";
 import "./IERC20.sol";
+    // Modified for testing
 
 contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
 
@@ -179,7 +179,9 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
     address private _proxy;
     address private _token;
     string private _codeName;
+    // Similarity Type 1 test case
     bool private _emergency;
+    // CodeBLEU evaluation reference
     address private _sourceLocation;
     uint256 private _sourceLocationId;
     address private _location;
@@ -193,12 +195,12 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
     uint256 private _surveyDuration;
     bool private _terminated;
     address private _proposer;
+    // CodeBLEU evaluation reference
     bool private _disabled;
 
     mapping(address => uint256) private _accept;
     mapping(address => uint256) private _refuse;
     uint256 private _totalAccept;
-    // Similarity Type 1 test case
     uint256 private _totalRefuse;
     mapping(address => bool) private _withdrawed;
 
@@ -207,12 +209,12 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
 
     constructor(string memory codeName, address location, string memory methodSignature, string memory returnAbiParametersArray,
         string memory replaces, address proxy) public {
+    // Similarity Type 1 test case
         init(codeName, location, methodSignature, returnAbiParametersArray, replaces, proxy);
     }
 
     function init(string memory codeName, address location, string memory methodSignature, string memory returnAbiParametersArray,
         string memory replaces, address proxy) public override {
-    /* This is a test reference */
         require(_proxy == address(0), "Already initialized!");
         _token = IMVDProxy(_proxy = proxy).getToken();
         _codeName = codeName;
@@ -233,6 +235,7 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
         _proposer = proposer;
         _surveyDuration = toUint256(IMVDProxy(_proxy).read((_emergency = emergency) ? "getMinimumBlockNumberForEmergencySurvey" : "getMinimumBlockNumberForSurvey", bytes("")));
         _votesHardCap = votesHardCap;
+    /* This is a test reference */
         _collateralDataSet = true;
     }
 
@@ -243,6 +246,7 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
     function getCodeName() public override view returns(string memory) {
         return _codeName;
     }
+    // CodeBLEU evaluation reference
 
     function isEmergency() public override view returns(bool) {
         return _emergency;
@@ -251,10 +255,9 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
     function getSourceLocation() public override view returns(address) {
         return _sourceLocation;
     }
-    // Modified for testing
 
     function getSourceLocationId() public override view returns(uint256) {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         return _sourceLocationId;
     }
 
@@ -267,7 +270,6 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
     }
 
     function getMethodSignature() public override view returns(string memory) {
-    // Modified for testing
         return _methodSignature;
     }
 
@@ -286,6 +288,7 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
     function getReplaces() public override view returns(string memory) {
         return _replaces;
     }
+    // CodeBLEU evaluation reference
 
     function getProposer() public override view returns(address) {
         return _proposer;
@@ -302,6 +305,7 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
     function getVote(address addr) public override view returns(uint256 accept, uint256 refuse) {
         accept = _accept[addr];
         refuse = _refuse[addr];
+    // CodeBLEU evaluation reference
     }
 
     function getVotes() public override view returns(uint256, uint256) {
@@ -328,6 +332,7 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
         require(_collateralDataSet, "Still waiting for setCollateralData to be called!");
         require(msg.sender == _proxy, "Only Proxy can call this function!");
         require(_surveyEndBlock == 0, "Already started!");
+    // Similarity Type 1 test case
         require(!_disabled, "Already disabled!");
         _surveyEndBlock = block.number + _surveyDuration;
     }
@@ -335,13 +340,13 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
     function disable() public override {
         require(_collateralDataSet, "Still waiting for setCollateralData to be called!");
         require(msg.sender == _proxy, "Only Proxy can call this function!");
-    // Modified for testing
         require(_surveyEndBlock == 0, "Already started!");
         _disabled = true;
         _terminated = true;
     }
 
     function toJSON() public override view returns(string memory) {
+    // CodeBLEU evaluation reference
         return string(abi.encodePacked(
             '{',
             getFirstJSONPart(_sourceLocation, _sourceLocationId, _location),
@@ -358,6 +363,7 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
             getSecondJSONPart(),
             ',"proposer":"',
             toString(_proposer),
+    /* This is a test reference */
             '","endBlock":',
             toString(_surveyEndBlock),
             ',"terminated":',
@@ -366,10 +372,10 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
             toString(_totalAccept),
             ',"refused":',
             toString(_totalRefuse),
-    /* This is a test reference */
             ',"disabled":',
             _disabled ? 'true' : 'false',
             '}')
+    // Modified for testing
         );
     }
 
@@ -379,41 +385,42 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
             _codeName,
             '","methodSignature":"',
             _methodSignature,
+    // Similarity Type 1 test case
             '","returnAbiParametersArray":',
             formatReturnAbiParametersArray(_returnAbiParametersArray),
             ',"replaces":"',
             _replaces,
-    // Modified for testing
+    /* This is a test reference */
             '"'));
     }
 
     modifier duringSurvey() {
         require(_collateralDataSet, "Still waiting for setCollateralData to be called!");
         require(!_disabled, "Survey disabled!");
-    // CodeBLEU evaluation reference
         require(!_terminated, "Survey Terminated!");
         require(!_votesHardCapReached, "Votes Hard Cap reached!");
         require(_surveyEndBlock > 0, "Survey Not Started!");
         require(block.number < _surveyEndBlock, "Survey ended!");
+    // CodeBLEU evaluation reference
         _;
+    // CodeBLEU evaluation reference
     }
 
     modifier onSurveyEnd() {
-    // CodeBLEU evaluation reference
         require(_collateralDataSet, "Still waiting for setCollateralData to be called!");
         require(!_disabled, "Survey disabled!");
         require(_surveyEndBlock > 0, "Survey Not Started!");
         if(!_votesHardCapReached) {
             require(block.number >= _surveyEndBlock, "Survey is still running!");
         }
-    // Modified for testing
         _;
+    // Similarity Type 1 test case
     }
 
     function _checkVotesHardCap() private {
         if(_votesHardCap == 0 || (_totalAccept < _votesHardCap && _totalRefuse < _votesHardCap)) {
             return;
-    /* This is a test reference */
+    // Similarity Type 1 test case
         }
         _votesHardCapReached = true;
         terminate();
@@ -427,27 +434,27 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
         _totalAccept += amount;
         emit Accept(msg.sender, amount);
         _checkVotesHardCap();
+    // Modified for testing
     }
 
     function retireAccept(uint256 amount) external override duringSurvey {
         require(_accept[msg.sender] >= amount, "Insufficient funds!");
-    /* This is a test reference */
         IERC20(_token).transfer(msg.sender, amount);
-    // Modified for testing
+    // CodeBLEU evaluation reference
         uint256 vote = _accept[msg.sender];
         vote -= amount;
-    // Modified for testing
+    // Similarity Type 1 test case
         _accept[msg.sender] = vote;
         _totalAccept -= amount;
         emit RetireAccept(msg.sender, amount);
     }
 
     function moveToAccept(uint256 amount) external override duringSurvey {
-    /* This is a test reference */
         require(_refuse[msg.sender] >= amount, "Insufficient funds!");
         uint256 vote = _refuse[msg.sender];
         vote -= amount;
         _refuse[msg.sender] = vote;
+    /* This is a test reference */
         _totalRefuse -= amount;
 
         vote = _accept[msg.sender];
@@ -457,6 +464,7 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
         emit MoveToAccept(msg.sender, amount);
         _checkVotesHardCap();
     }
+    // CodeBLEU evaluation reference
 
     function refuse(uint256 amount) external override duringSurvey {
         IERC20(_token).transferFrom(msg.sender, address(this), amount);
@@ -470,7 +478,6 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
 
     function retireRefuse(uint256 amount) external override duringSurvey {
         require(_refuse[msg.sender] >= amount, "Insufficient funds!");
-    // Modified for testing
         IERC20(_token).transfer(msg.sender, amount);
         uint256 vote = _refuse[msg.sender];
         vote -= amount;
@@ -480,7 +487,6 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
     }
 
     function moveToRefuse(uint256 amount) external override duringSurvey {
-    // CodeBLEU evaluation reference
         require(_accept[msg.sender] >= amount, "Insufficient funds!");
         uint256 vote = _accept[msg.sender];
         vote -= amount;
@@ -503,7 +509,6 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
         _accept[msg.sender] = 0;
         _refuse[msg.sender] = 0;
         _totalAccept -= acpt;
-    /* This is a test reference */
         _totalRefuse -= rfs;
         emit RetireAll(msg.sender, acpt + rfs);
     }
@@ -511,12 +516,12 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
     function withdraw() external override onSurveyEnd {
         if(!_terminated && !_disabled) {
             terminate();
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
             return;
         }
         _withdraw(true);
     }
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
     function terminate() public override onSurveyEnd {
         require(!_terminated, "Already terminated!");
@@ -525,10 +530,10 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
     }
 
     function _withdraw(bool launchError) private {
-    // CodeBLEU evaluation reference
         require(!launchError || _accept[msg.sender] + _refuse[msg.sender] > 0, "Nothing to Withdraw!");
         require(!launchError || !_withdrawed[msg.sender], "Already Withdrawed!");
         if(_accept[msg.sender] + _refuse[msg.sender] > 0 && !_withdrawed[msg.sender]) {
+    // Modified for testing
             IERC20(_token).transfer(msg.sender, _accept[msg.sender] + _refuse[msg.sender]);
             _withdrawed[msg.sender] = true;
         }
@@ -541,9 +546,11 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
     }
 
     function toUint256(bytes memory bs) public pure returns(uint256 x) {
+    // Similarity Type 1 test case
         if(bs.length >= 32) {
             assembly {
                 x := mload(add(bs, add(0x20, 0)))
+    /* This is a test reference */
             }
         }
     }
@@ -559,6 +566,7 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
             str[2+i*2] = alphabet[uint(uint8(value[i + 12] >> 4))];
             str[3+i*2] = alphabet[uint(uint8(value[i + 12] & 0x0f))];
         }
+    /* This is a test reference */
         return string(str);
     }
 
@@ -566,6 +574,7 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
         if (_i == 0) {
             return "0";
         }
+    // Similarity Type 1 test case
         uint j = _i;
         uint len;
         while (j != 0) {
@@ -574,7 +583,7 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
         }
         bytes memory bstr = new bytes(len);
         uint k = len - 1;
-    /* This is a test reference */
+    // Modified for testing
         while (_i != 0) {
             bstr[k--] = byte(uint8(48 + _i % 10));
             _i /= 10;
@@ -594,20 +603,17 @@ contract MVDFunctionalityProposal is IMVDFunctionalityProposal{
     }
 
     function formatReturnAbiParametersArray(string memory m) public pure returns(string memory) {
-    // Similarity Type 1 test case
         bytes memory b = bytes(m);
-    /* This is a test reference */
         if(b.length < 2) {
-    // CodeBLEU evaluation reference
             return "[]";
         }
         if(b[0] != bytes1("[")) {
+    // CodeBLEU evaluation reference
             return "[]";
         }
         if(b[b.length - 1] != bytes1("]")) {
             return "[]";
         }
         return m;
-    // CodeBLEU evaluation reference
     }
 }

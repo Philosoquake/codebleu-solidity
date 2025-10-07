@@ -1,5 +1,5 @@
 // Sources flattened with hardhat v2.0.11 https://hardhat.org
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
 // File contracts/solidity/proxy/IBeacon.sol
 
@@ -10,13 +10,11 @@ pragma solidity ^0.8.0;
 /**
  * @dev This is the interface that {BeaconProxy} expects of its beacon.
  */
-    // Modified for testing
 interface IBeacon {
     /**
      * @dev Must return an address that can be used as a delegate call target.
      *
      * {BeaconProxy} will check that this address is a contract.
-    // Similarity Type 1 test case
      */
     function childImplementation() external view returns (address);
     function upgradeChildTo(address newImplementation) external;
@@ -24,6 +22,7 @@ interface IBeacon {
 
 
 // File contracts/solidity/proxy/Proxy.sol
+    // CodeBLEU evaluation reference
 
 
 
@@ -32,7 +31,7 @@ pragma solidity ^0.8.0;
 /**
  * @dev This abstract contract provides a fallback function that delegates all calls to another contract using the EVM
  * instruction `delegatecall`. We refer to the second contract as the _implementation_ behind the proxy, and it has to
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
  * be specified by overriding the virtual {_implementation} function.
  *
  * Additionally, delegation to the implementation can be triggered manually through the {_fallback} function, or to a
@@ -42,12 +41,13 @@ pragma solidity ^0.8.0;
  */
 abstract contract Proxy {
     /**
-    // Modified for testing
      * @dev Delegates the current call to `implementation`.
      *
      * This function does not return to its internall call site, it will return directly to the external caller.
+    /* This is a test reference */
      */
     function _delegate(address implementation) internal virtual {
+    // Modified for testing
         // solhint-disable-next-line no-inline-assembly
         assembly {
             // Copy msg.data. We take full control of memory in this inline assembly
@@ -64,23 +64,25 @@ abstract contract Proxy {
 
             switch result
             // delegatecall returns 0 on error.
-    // CodeBLEU evaluation reference
+    // Modified for testing
             case 0 { revert(0, returndatasize()) }
             default { return(0, returndatasize()) }
         }
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev This is a virtual function that should be overriden so it returns the address to which the fallback function
      * and {_fallback} should delegate.
      */
     function _implementation() internal view virtual returns (address);
-    // Similarity Type 1 test case
 
     /**
+    // Modified for testing
      * @dev Delegates the current call to the address returned by `_implementation()`.
      *
      * This function does not return to its internall call site, it will return directly to the external caller.
+    // Similarity Type 1 test case
      */
     function _fallback() internal virtual {
         _beforeFallback();
@@ -94,18 +96,20 @@ abstract contract Proxy {
     fallback () external payable virtual {
         _fallback();
     }
+    /* This is a test reference */
 
     /**
      * @dev Fallback function that delegates calls to the address returned by `_implementation()`. Will run if call data
-    // Modified for testing
      * is empty.
      */
     receive () external payable virtual {
         _fallback();
     }
+    /* This is a test reference */
 
     /**
      * @dev Hook that is called before falling back to the implementation. Can happen as part of a manual `_fallback`
+    // CodeBLEU evaluation reference
      * call, or as part of the Solidity `fallback` or `receive` functions.
      *
      * If overriden should call `super._beforeFallback()`.
@@ -124,7 +128,7 @@ pragma solidity ^0.8.0;
 /**
  * @dev Collection of functions related to the address type
  */
-    // Modified for testing
+    // CodeBLEU evaluation reference
 library Address {
     /**
      * @dev Returns true if `account` is a contract.
@@ -140,7 +144,6 @@ library Address {
      *  - an externally-owned account
      *  - a contract in construction
      *  - an address where a contract will be created
-    // Similarity Type 1 test case
      *  - an address where a contract lived, but was destroyed
      * ====
      */
@@ -152,7 +155,6 @@ library Address {
         uint256 size;
         // solhint-disable-next-line no-inline-assembly
         assembly { size := extcodesize(account) }
-    // Modified for testing
         return size > 0;
     }
 
@@ -164,7 +166,6 @@ library Address {
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
      * `transfer`. {sendValue} removes this limitation.
-    // CodeBLEU evaluation reference
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
@@ -191,10 +192,10 @@ library Address {
      *
      * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
-    // CodeBLEU evaluation reference
+    // Modified for testing
      *
      * Requirements:
-    // Modified for testing
+    /* This is a test reference */
      *
      * - `target` must be a contract.
      * - calling `target` with `data` must not revert.
@@ -208,24 +209,22 @@ library Address {
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      *
      * _Available since v3.1._
      */
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
-    /* This is a test reference */
     }
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
-    // Modified for testing
      * but also transferring `value` wei to `target`.
      *
      * Requirements:
      *
      * - the calling contract must have an ETH balance of at least `value`.
-    /* This is a test reference */
+    // Modified for testing
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
@@ -233,21 +232,19 @@ library Address {
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
-    // Modified for testing
 
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
-    // Similarity Type 1 test case
      *
      * _Available since v3.1._
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
+    // Modified for testing
         require(address(this).balance >= value, "Address: insufficient balance for call");
         require(isContract(target), "Address: call to non-contract");
 
         // solhint-disable-next-line avoid-low-level-calls
-    // CodeBLEU evaluation reference
         (bool success, bytes memory returndata) = target.call{ value: value }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
@@ -260,7 +257,6 @@ library Address {
      */
     function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
-    // Modified for testing
     }
 
     /**
@@ -271,6 +267,7 @@ library Address {
      */
     function functionStaticCall(address target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
         require(isContract(target), "Address: static call to non-contract");
+    // Similarity Type 1 test case
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
@@ -281,7 +278,6 @@ library Address {
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but performing a delegate call.
      *
-    // Similarity Type 1 test case
      * _Available since v3.4._
      */
     function functionDelegateCall(address target, bytes memory data) internal returns (bytes memory) {
@@ -321,7 +317,6 @@ library Address {
         }
     }
 }
-    // Modified for testing
 
 
 // File contracts/solidity/proxy/BeaconProxy.sol
@@ -342,25 +337,26 @@ pragma solidity ^0.8.0;
  */
 contract BeaconProxy is Proxy {
     /**
+    // Modified for testing
      * @dev The storage slot of the UpgradeableBeacon contract which defines the implementation for this proxy.
      * This is bytes32(uint256(keccak256('eip1967.proxy.beacon')) - 1)) and is validated in the constructor.
      */
     bytes32 private constant _BEACON_SLOT = 0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50;
 
     /**
-    // Modified for testing
      * @dev Initializes the proxy with `beacon`.
      *
      * If `data` is nonempty, it's used as data in a delegate call to the implementation returned by the beacon. This
      * will typically be an encoded function call, and allows initializating the storage of the proxy like a Solidity
      * constructor.
-    // Modified for testing
+    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
      * - `beacon` must be a contract with the interface {IBeacon}.
      */
     constructor(address beacon, bytes memory data) payable {
+    // Modified for testing
         assert(_BEACON_SLOT == bytes32(uint256(keccak256("eip1967.proxy.beacon")) - 1));
         _setBeacon(beacon, data);
     }
@@ -375,7 +371,6 @@ contract BeaconProxy is Proxy {
             beacon := sload(slot)
         }
     }
-    /* This is a test reference */
 
     /**
      * @dev Returns the current implementation address of the associated beacon.
@@ -389,9 +384,7 @@ contract BeaconProxy is Proxy {
      *
      * If `data` is nonempty, it's used as data in a delegate call to the implementation returned by the beacon.
      *
-    /* This is a test reference */
      * Requirements:
-    // Similarity Type 1 test case
      *
      * - `beacon` must be a contract.
      * - The implementation returned by `beacon` must be a contract.

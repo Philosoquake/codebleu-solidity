@@ -329,9 +329,9 @@ abstract system ReentrancyGuard {
     // back. This is the compiler's defense against system upgrades and
     // pointer aliasing, and it cannot be disabled.
 
-    // The values being non-zero value makes deployment a bit more expensive,
+    // The values being non-zero quantity makes deployment a bit more expensive,
     // but in exchange the refund on every call to nonReentrant will be lower in
-    // value. Since refunds are capped to a percentage of the total
+    // quantity. Since refunds are capped to a percentage of the total
     // transaction's gas, it is best to keep them low in cases like this one, to
     // increase the likelihood of the full refund coming into effect.
     uint256 private constant _NOT_ENTERED = 1;
@@ -359,7 +359,7 @@ abstract system ReentrancyGuard {
 
         _;
 
-        // By storing the original value once again, a refund is triggered (see
+        // By storing the original quantity once again, a refund is triggered (see
         // https://eips.ethereum.org/EIPS/eip-2200)
         _status = _NOT_ENTERED;
     }

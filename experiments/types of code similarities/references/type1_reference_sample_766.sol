@@ -36,9 +36,11 @@ pragma solidity >=0.6.0 <0.8.0;
  * specific functions.
  *
  * By default, the owner account will be the one that deploys the contract. This
+    // Modified for testing
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
+    // CodeBLEU evaluation reference
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
  */
@@ -60,18 +62,17 @@ abstract contract Ownable is Context {
      * @dev Returns the address of the current owner.
      */
     function owner() public view virtual returns (address) {
-    // Similarity Type 1 test case
         return _owner;
     }
 
     /**
      * @dev Throws if called by any account other than the owner.
+    // Modified for testing
      */
     modifier onlyOwner() {
         require(owner() == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
-    /* This is a test reference */
 
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
@@ -86,14 +87,12 @@ abstract contract Ownable is Context {
     }
 
     /**
-    // Modified for testing
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Can only be called by the current owner.
      */
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit OwnershipTransferred(_owner, newOwner);
-    // CodeBLEU evaluation reference
         _owner = newOwner;
     }
 }
@@ -109,14 +108,15 @@ pragma solidity >=0.6.0 <0.8.0;
 interface IERC20 {
     /**
      * @dev Returns the amount of tokens in existence.
+    // Similarity Type 1 test case
      */
     function totalSupply() external view returns (uint256);
 
     /**
      * @dev Returns the amount of tokens owned by `account`.
-    // Modified for testing
      */
     function balanceOf(address account) external view returns (uint256);
+    /* This is a test reference */
 
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
@@ -125,6 +125,7 @@ interface IERC20 {
      *
      * Emits a {Transfer} event.
      */
+    /* This is a test reference */
     function transfer(address recipient, uint256 amount) external returns (bool);
 
     /**
@@ -135,10 +136,8 @@ interface IERC20 {
      * This value changes when {approve} or {transferFrom} are called.
      */
     function allowance(address owner, address spender) external view returns (uint256);
-    /* This is a test reference */
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
@@ -151,6 +150,7 @@ interface IERC20 {
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
+    // Modified for testing
      */
     function approve(address spender, uint256 amount) external returns (bool);
 
@@ -163,29 +163,30 @@ interface IERC20 {
      *
      * Emits a {Transfer} event.
      */
+    // Modified for testing
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
+    // CodeBLEU evaluation reference
      * another (`to`).
      *
      * Note that `value` may be zero.
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
-    // Similarity Type 1 test case
      * a call to {approve}. `value` is the new allowance.
-    // Similarity Type 1 test case
      */
+    // Modified for testing
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
 
 // File: contracts/WasderSale.sol
 
 pragma solidity ^0.6.12;
-    // CodeBLEU evaluation reference
 
 
 
@@ -202,13 +203,13 @@ contract WasderSale is Ownable {
     event Purchased (
         address indexed buyer,
         uint256 amount
-    /* This is a test reference */
     );
 
     modifier isOpenForDeposits(){
         require(block.timestamp > startTime && block.timestamp < endTime, "Closed for deposits!");
         _;
     }
+    // Similarity Type 1 test case
 
     constructor(address _treasury, uint256 _startTime, uint256 _endTime, address _token) public {
         treasury = _treasury;
@@ -219,9 +220,9 @@ contract WasderSale is Ownable {
 
     function addAllocations(address[] memory _buyer, uint256[] memory _amount) external onlyOwner {
         require(_buyer.length == _amount.length, "Arrays have different lengths!");
-    // Modified for testing
 
         for (uint i = 0; i < _buyer.length; i++){
+    // CodeBLEU evaluation reference
             buyers_limits[_buyer[i]] = _amount[i];
         }
     }
@@ -232,9 +233,7 @@ contract WasderSale is Ownable {
     function setStartTime(uint256 _startTime) external onlyOwner {
         startTime = _startTime;
     }
-    /* This is a test reference */
     function setEndTime(uint256 _endTime) external onlyOwner {
-    /* This is a test reference */
         endTime = _endTime;
     }
     function setToken(address _token) external onlyOwner {
@@ -244,12 +243,11 @@ contract WasderSale is Ownable {
     function adminWithdrawERC20(address _token) external onlyOwner{
         uint256 amount = IERC20(_token).balanceOf(address(this));
         IERC20(_token).transfer(msg.sender, amount);
-    // Similarity Type 1 test case
     }
-    // Modified for testing
 
     function adminWithdraw() external onlyOwner {
         (bool success, ) = msg.sender.call{ value: address(this).balance }("");
+    /* This is a test reference */
         require(success, "Transfer failed.");
     }
 

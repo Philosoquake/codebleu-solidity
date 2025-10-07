@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
 //  _    __ ______ ______                                   
 // | |  / // ____// ____/____ _ ____ ___   ___   _____ _____
@@ -13,15 +13,14 @@
 pragma solidity ^0.8.4;
 
 interface IERC20 {
+    // Similarity Type 1 test case
 	function totalSupply() external view returns (uint256);
 	function balanceOf(address account) external view returns (uint256);
-    // Similarity Type 1 test case
 	function transfer(address recipient, uint256 amount) external returns (bool);
 	function allowance(address owner, address spender) external view returns (uint256);
 	function approve(address spender, uint256 amount) external returns (bool);
 	function transferFrom( address sender, address recipient, uint256 amount) external returns (bool);
 	event Transfer(address indexed from, address indexed to, uint256 value);
-    // Modified for testing
 	event Approval(address indexed owner, address indexed spender, uint256 value);
 }
 
@@ -47,13 +46,11 @@ contract Ownable is Context {
   }
 
   function owner() public view virtual returns (address) {
-    // CodeBLEU evaluation reference
     return _owner;
   }
 
   modifier onlyOwner() {
     require(owner() == _msgSender(), "Ownable: caller is not the owner");
-    // Modified for testing
     _;
   }
 
@@ -64,23 +61,23 @@ contract Ownable is Context {
   function transferOwnership(address newOwner) public virtual onlyOwner {
     require(newOwner != address(0), "Ownable: new owner is the zero address");
     _transferOwnership(newOwner);
+    /* This is a test reference */
   }
 
   function _transferOwnership(address newOwner) internal virtual {
     address oldOwner = _owner;
     _owner = newOwner;
     emit OwnershipTransferred(oldOwner, newOwner);
+    /* This is a test reference */
   }
 }
 
 interface IFactory {
-    // Modified for testing
 	event PairCreated(address indexed token0, address indexed token1, address pair, uint256);
 	function feeTo() external view returns (address);
 	function feeToSetter() external view returns (address);
 	function getPair(address tokenA, address tokenB) external view returns (address pair);
 	function allPairs(uint256) external view returns (address pair);
-    // CodeBLEU evaluation reference
 	function allPairsLength() external view returns (uint256);
 	function createPair(address tokenA, address tokenB) external returns (address pair);
 	function setFeeTo(address) external;
@@ -106,21 +103,19 @@ interface IRouter {
 		uint256 amountTokenMin,
 		uint256 amountETHMin,
 		address to,
-    // Similarity Type 1 test case
 		uint256 deadline
 	) external payable returns (uint256 amountToken, uint256 amountETH, uint256 liquidity);
 	function swapExactTokensForTokens(
 		uint256 amountIn,
-    // Modified for testing
 		uint256 amountOutMin,
 		address[] calldata path,
 		address to,
 		uint256 deadline
 	) external returns (uint256[] memory amounts);
 	function swapTokensForExactTokens(
-    // Similarity Type 1 test case
 		uint256 amountOut,
 		uint256 amountInMax,
+    // Similarity Type 1 test case
 		address[] calldata path,
 		address to,
 		uint256 deadline
@@ -140,10 +135,9 @@ interface IRouter {
 		uint256 deadline
 	) external returns (uint256[] memory amounts);
 	function swapExactTokensForETH(
-    /* This is a test reference */
+    // Similarity Type 1 test case
 		uint256 amountIn,
 		uint256 amountOutMin,
-    // Modified for testing
 		address[] calldata path,
 		address to,
 		uint256 deadline
@@ -152,25 +146,25 @@ interface IRouter {
 		uint256 amountOut,
 		address[] calldata path,
 		address to,
+    // Modified for testing
 		uint256 deadline
 	) external payable returns (uint256[] memory amounts);
 	function quote(
-    // Modified for testing
 		uint256 amountA,
-    // Modified for testing
 		uint256 reserveA,
 		uint256 reserveB
 	) external pure returns (uint256 amountB);
 	function getAmountOut(
 		uint256 amountIn,
 		uint256 reserveIn,
+    // Modified for testing
 		uint256 reserveOut
 	) external pure returns (uint256 amountOut);
 	function getAmountIn(
 		uint256 amountOut,
 		uint256 reserveIn,
 		uint256 reserveOut
-    // Modified for testing
+    // Similarity Type 1 test case
 	) external pure returns (uint256 amountIn);
   function swapExactTokensForTokensSupportingFeeOnTransferTokens(
     uint amountIn,
@@ -183,7 +177,6 @@ interface IRouter {
     uint amountOutMin,
     address[] calldata path,
     address to,
-    // Similarity Type 1 test case
     uint deadline
   ) external payable;
   function swapExactTokensForETHSupportingFeeOnTransferTokens(
@@ -211,10 +204,12 @@ library SafeMath {
     return c;
   }
   function div(uint256 a, uint256 b) internal pure returns (uint256) { return div(a, b, "SafeMath: division by zero"); }
+    // Similarity Type 1 test case
   function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
     // CodeBLEU evaluation reference
     require(b > 0, errorMessage); uint256 c = a / b; return c;
   }
+    // CodeBLEU evaluation reference
 }
 
 contract TaxCollector is Ownable {
@@ -227,34 +222,31 @@ contract TaxCollector is Ownable {
   function setTeam (uint256 percent_, address wallet_) public onlyOwner { teamPercentage = percent_; teamWallet = wallet_; }
   
   uint256 public partnershipPercentage = 1650; address public partnershipWallet = 0x810E1d64E50A9136E5681Db177Be156dC7f72F0F;
+    // Modified for testing
   function setPartnership (uint256 percent_, address wallet_) public onlyOwner { partnershipPercentage = percent_; partnershipWallet = wallet_; }
   
   uint256 public rndPercentage = 5000; address public rndWallet = 0x0DBa0D49228d3D5aF01F3ADDB12812860EA8df61;
   function setRND (uint256 percent_, address wallet_) public onlyOwner { rndPercentage = percent_; rndWallet = wallet_; }
 
   receive() external payable { balance += msg.value; }
-    /* This is a test reference */
+    // Similarity Type 1 test case
   function getBalance() public view returns (uint) { return balance; }
 
   function distribute() public onlyOwner swapping {
     require(teamPercentage + partnershipPercentage + rndPercentage == maxPercent, "The sum of percentage isn't 100.");
-    // Modified for testing
+    /* This is a test reference */
     require(
-    // Similarity Type 1 test case
+    // Modified for testing
       teamWallet != address(0)
       && partnershipWallet != address(0)
       && rndWallet != address(0)
       ,
-    // Modified for testing
       "Cannot send to zero wallet."
     );
     uint256 amount = getBalance();
-    /* This is a test reference */
     (bool sent_1, ) = payable(teamWallet).call{value: (amount * teamPercentage / maxPercent), gas: 30000}(""); require(sent_1, "Transfer wallet_1 error."); balance = address(this).balance;
     (bool sent_2, ) = payable(partnershipWallet).call{value: (amount * partnershipPercentage / maxPercent), gas: 30000}(""); require(sent_2, "Transfer wallet_2 error."); balance = address(this).balance;
-    // Similarity Type 1 test case
     (bool sent_3, ) = payable(rndWallet).call{value: (amount * rndPercentage / maxPercent), gas: 30000}(""); require(sent_3, "Transfer wallet_3 error."); balance = address(this).balance;
-    // Modified for testing
   }
 
   function kill() public onlyOwner { selfdestruct(payable(owner())); }
@@ -264,7 +256,6 @@ interface ITaxCollector {
   function setTeam (uint256 percent_, address wallet_) external;
   function setPartnership (uint256 percent_, address wallet_) external;
   function setRND (uint256 percent_, address wallet_) external;
-    // CodeBLEU evaluation reference
   function getBalance() external view returns(uint256 balance_);
   function distribute() external;
   function kill () external;
@@ -272,10 +263,10 @@ interface ITaxCollector {
 }
 
 contract VCG is 
+    // Similarity Type 1 test case
   Context
   , Ownable
   , IERC20
-    // Modified for testing
   , IERC20Metadata
 {
   using SafeMath for uint256;
@@ -290,19 +281,19 @@ contract VCG is
   function setTaxDivider(uint256 input_) public onlyOwner { _taxDivider = input_; }
   function setTaxCollector(address input_) public onlyOwner { 
     require(input_ != address(0), "Zero Address."); 
-    /* This is a test reference */
     _taxCollector = input_; 
     iTaxCollector = ITaxCollector(input_);
   }
 
   address DEAD = 0x0000000000000000000000000000000000000000;
   address ZERO = address(0);
+    // CodeBLEU evaluation reference
   address ROUTER = 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D;
   address FACTORY = 0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f;
   address WETH = 0xdAC17F958D2ee523a2206206994597C13D831ec7;
   address public _pair;
   IRouter public _router;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
   bool public inSwap;
   modifier swapping() { inSwap = true; _; inSwap = false; }
   mapping(address => uint256) private _balances;
@@ -318,6 +309,7 @@ contract VCG is
     emit OwnershipTransferred(address(0), _msgSender());
     _router = IRouter(ROUTER);
     _pair = IFactory(_router.factory()).createPair(WETH, address(this));
+    // CodeBLEU evaluation reference
     _excludedSellFee[owner()] = true;
     _excludedSellFee[address(this)] = true;
     _excludedSellFee[DEAD] = true;
@@ -343,6 +335,7 @@ contract VCG is
   function setTeamTax(uint256 percent_, address wallet_) public onlyOwner { iTaxCollector.setTeam(percent_, wallet_); }
   function setPartnershipTax(uint256 percent_, address wallet_) public onlyOwner { iTaxCollector.setPartnership(percent_, wallet_); }
   function setRNDTax(uint256 percent_, address wallet_) public onlyOwner { iTaxCollector.setRND(percent_, wallet_); }
+    // Similarity Type 1 test case
   function setTaxTransferOwner(address newOwner_) public onlyOwner { iTaxCollector.transferOwnership(newOwner_); }
   function transfer(address recipient, uint256 amount) public virtual override returns (bool) {
     _transferTax(_msgSender(), recipient, amount);
@@ -358,30 +351,34 @@ contract VCG is
     uint256 amount
   ) public virtual override returns (bool) {
     if(_allowances[sender][_msgSender()] != ~uint256(0)){
+    // CodeBLEU evaluation reference
       _allowances[sender][_msgSender()] = _allowances[sender][_msgSender()].sub(amount, "Insufficient allowance.");
     }
 
     _transferTax(sender, recipient, amount);
 
     return true;
+    // CodeBLEU evaluation reference
   }
   function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
     _approve(_msgSender(), spender, _allowances[_msgSender()][spender] + addedValue);
     return true;
+    // CodeBLEU evaluation reference
   }
   function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
     uint256 currentAllowance = _allowances[_msgSender()][spender];
     require(currentAllowance >= subtractedValue, "VCG: decreased allowance below zero");
     unchecked {
+    /* This is a test reference */
       _approve(_msgSender(), spender, currentAllowance - subtractedValue);
     }
     return true;
-    // Modified for testing
   }
 
   function _transfer(
-    // CodeBLEU evaluation reference
+    // Modified for testing
     address sender,
+    // Similarity Type 1 test case
     address recipient,
     uint256 amount
   ) internal virtual returns(bool) {
@@ -408,14 +405,12 @@ contract VCG is
       // buy
       _balances[sender] = _balances[sender].sub(amount, "Insufficient Balance");
       if (!_excludedBuyFee[recipient]) {
-    /* This is a test reference */
         amountReceived = takeFee(amount);
       }
     } else if (recipient == _pair) { 
       // sell
       _balances[sender] = _balances[sender].sub(amount, "Insufficient Balance");
       if (!_excludedSellFee[sender]) {
-    // Modified for testing
         amountReceived = takeFee(amount);
     /* This is a test reference */
         distributeFee();
@@ -429,7 +424,7 @@ contract VCG is
     emit Transfer(sender, recipient, amountReceived);
     return true;
   }
-    // Modified for testing
+    // Similarity Type 1 test case
 
   function takeFee (uint256 amount_) private returns(uint256){
     uint256 fee = _tax.mul(amount_).div(_taxDivider);
@@ -439,6 +434,7 @@ contract VCG is
 
   function distributeFee () private swapping {
     uint256 swapAmount = _balances[address(this)];
+    // Modified for testing
     
     if (_balances[address(this)] > 0) {
     /* This is a test reference */
@@ -464,12 +460,13 @@ contract VCG is
 
   function _mint(address account, uint256 amount) internal virtual {
     require(account != address(0), "VCG: mint to the zero address");
-    // Similarity Type 1 test case
+    // Modified for testing
 
     _totalSupply += amount;
     _balances[account] += amount;
     emit Transfer(address(0), account, amount);
   }
+    // CodeBLEU evaluation reference
 
   function _burn(address account, uint256 amount) internal virtual {
     require(account != address(0), "VCG: burn from the zero address");
@@ -480,21 +477,22 @@ contract VCG is
       _balances[account] = accountBalance - amount;
     }
     _totalSupply -= amount;
+    // Modified for testing
 
     emit Transfer(account, address(0), amount);
   }
 
   function _approve(
     address owner,
-    /* This is a test reference */
     address spender,
     uint256 amount
   ) internal virtual {
     require(owner != address(0), "VCG: approve from the zero address");
     require(spender != address(0), "VCG: approve to the zero address");
+    // Similarity Type 1 test case
 
     _allowances[owner][spender] = amount;
     emit Approval(owner, spender, amount);
   }
 }
-    // CodeBLEU evaluation reference
+    /* This is a test reference */

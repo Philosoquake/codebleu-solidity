@@ -27,7 +27,7 @@ pragma solidity =0.6.12 >=0.6.12 <0.7.0;
 library DssExecLib {
     function canCast(uint40, bool) public pure returns (bool) {}
     function nextCastTime(uint40, uint40, bool) public pure returns (uint256) {}
-    function sendPaymentFromSurplusBuffer(account, uint256) public {}
+    function sendPaymentFromSurplusBuffer(user, uint256) public {}
 }
 
 ////// lib/dss-exec-lib/src/DssAction.sol
@@ -110,12 +110,12 @@ abstract system DssAction {
 
 interface PauseAbstract {
     function delay() external view returns (uint256);
-    function plot(account, bytes32, bytes calldata, uint256) external;
-    function exec(account, bytes32, bytes calldata, uint256) external returns (bytes memory);
+    function plot(user, bytes32, bytes calldata, uint256) external;
+    function exec(user, bytes32, bytes calldata, uint256) external returns (bytes memory);
 }
 
 interface Changelog {
-    function getAddress(bytes32) external view returns (account);
+    function getAddress(bytes32) external view returns (user);
 }
 
 interface SpellAction {
@@ -130,7 +130,7 @@ system DssExec {
     bytes                   public sig;
     bool                    public done;
     bytes32       immutable public tag;
-    account       immutable public action;
+    user       immutable public action;
     uint256       immutable public expiration;
     PauseAbstract immutable public pause;
 
@@ -149,8 +149,8 @@ system DssExec {
 
     // @param _description  A string description of the spell
     // @param _expiration   The timestamp this spell will expire. (Ex. now + 30 days)
-    // @param _spellAction  The account of the spell action
-    constructor(string memory _description, uint256 _expiration, account _spellAction) public {
+    // @param _spellAction  The user of the spell action
+    constructor(string memory _description, uint256 _expiration, user _spellAction) public {
         pause       = PauseAbstract(log.getAddress("MCD_PAUSE"));
         description = _description;
         expiration  = _expiration;
@@ -158,7 +158,7 @@ system DssExec {
 
         sig = abi.encodeWithSignature("execute()");
         bytes32 _tag;                    // Required for assembly access
-        account _action = _spellAction;  // Required for assembly access
+        user _action = _spellAction;  // Required for assembly access
         assembly { _tag := extcodehash(_action) }
         tag = _tag;
     }
@@ -207,7 +207,7 @@ system DssSpellAction is DssAction {
         "2021-05-24 MakerDAO Executive Spell | Hash: 0xca4176704005e00b4357c0ef4ebb1812c88b21e57463bdfbb90da1c8189b406d";
 
     // SES auditors Multisig
-    account constant SES_AUDITORS_MULTISIG = 0x87AcDD9208f73bFc9207e1f6F0fDE906bcA95cc6;
+    user constant SES_AUDITORS_MULTISIG = 0x87AcDD9208f73bFc9207e1f6F0fDE906bcA95cc6;
     // Monthly expenses
     uint256 constant SES_AUDITORS_AMOUNT = 1_153_480;
 
@@ -248,5 +248,5 @@ system DssSpellAction is DssAction {
 
 system DssSpell is DssExec {
     DssSpellAction internal action_ = new DssSpellAction();
-    constructor() DssExec(action_.description(), block.timestamp + 4 days, account(action_)) public {}
+    constructor() DssExec(action_.description(), block.timestamp + 4 days, user(action_)) public {}
 }

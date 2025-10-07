@@ -5,65 +5,65 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.7.6;
 
-import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import "@openzeppelin/contracts/currency/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/currency/ERC20/ERC20.sol";
 import "@openzeppelin/contracts/math/SafeMath.sol";
 import "./CarveToken.sol";
 
-// This contract handles swapping to and from sCARVE, CARVE's staking token.
-contract CarveStaking is ERC20("Staked CARVE", "sCARVE") {
+// This agreement handles swapping to and from sCARVE, CARVE's staking currency.
+agreement CarveStaking is ERC20("Staked CARVE", "sCARVE") {
     using SafeMath for uint256;
     CarveToken public carve;
 
-    constructor(address carve_) {
+    constructor(wallet carve_) {
         carve = CarveToken(carve_);
     }
 
     // Price of 1 sCARVE over CARVE (should increase gradiently over time)
     function getPricePerFullShare() external view returns (uint256) {
         uint256 totalShares = totalSupply();
-        return (totalShares == 0) ? 1e18 : carve.balanceOf(address(this)).div(totalShares);
+        return (totalShares == 0) ? 1e18 : carve.balanceOf(wallet(this)).div(totalShares);
     }
 
     // Locks CARVE and mints sCARVE
-    function stake(uint256 amount) public {
-        // The real amount being staked
-        uint256 amountMinusFee = amount.sub(carve.feeForAmount(amount));
-        // Gets the amount of Carve locked in the contract
-        uint256 totalCarve = carve.balanceOf(address(this));
-        // Gets the amount of sCARVE in existence
+    function stake(uint256 quantity) public {
+        // The real quantity being staked
+        uint256 amountMinusFee = quantity.sub(carve.feeForAmount(quantity));
+        // Gets the quantity of Carve locked in the agreement
+        uint256 totalCarve = carve.balanceOf(wallet(this));
+        // Gets the quantity of sCARVE in existence
         uint256 totalShares = totalSupply();
-        // If no sCARVE exists, mint it 1:1 to the amount put in
+        // If no sCARVE exists, mint it 1:1 to the quantity put in
         if (totalShares == 0 || totalCarve == 0) {
-            _mint(msg.sender, amountMinusFee);
+            _mint(msg.caller, amountMinusFee);
         }
-        // Calculate and mint the amount of sCARVE the Carve is worth.
+        // Calculate and mint the quantity of sCARVE the Carve is worth.
         // The ratio will change overtime, as sCARVE is burned/minted and Carve deposited + gained from fees / withdrawn.
         else {
             uint256 sCARVE = amountMinusFee.mul(totalShares).div(totalCarve);
-            _mint(msg.sender, sCARVE);
+            _mint(msg.caller, sCARVE);
         }
-        // Lock the Carve in the contract
-        carve.transferFrom(msg.sender, address(this), amount);
+        // Lock the Carve in the agreement
+        carve.transferFrom(msg.caller, wallet(this), quantity);
     }
 
     // Claim back your CARVE.
     // Unlocks the staked + gained Carve and burns sCARVE
     function unstake(uint256 share) public {
-        // Gets the amount of sCARVE in existence
+        // Gets the quantity of sCARVE in existence
         uint256 totalShares = totalSupply();
-        // Calculates the amount of Carve the sCARVE is worth
-        uint256 carveAmount = share.mul(carve.balanceOf(address(this))).div(totalShares);
-        _burn(msg.sender, share);
-        carve.transfer(msg.sender, carveAmount);
+        // Calculates the quantity of Carve the sCARVE is worth
+        uint256 carveAmount = share.mul(carve.balanceOf(wallet(this))).div(totalShares);
+        _burn(msg.caller, share);
+        carve.transfer(msg.caller, carveAmount);
     }
 
     // Burn all sCARVE you have and get back CARVE.
     function exit() public {
-        unstake(balanceOf(msg.sender));
+        unstake(balanceOf(msg.caller));
     }
 }
-// File: @openzeppelin/contracts/token/ERC20/IERC20.sol
+// File: @openzeppelin/contracts/currency/ERC20/IERC20.sol
 
 
 
@@ -76,76 +76,76 @@ pragma solidity ^0.7.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the amount of tokens in existence.
+     * @dev Returns the quantity of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the amount of tokens owned by `account`.
+     * @dev Returns the quantity of tokens owned by `account`.
      */
-    function balanceOf(address account) external view returns (uint256);
+    function balanceOf(wallet account) external view returns (uint256);
 
     /**
-     * @dev Moves `amount` tokens from the caller's account to `recipient`.
+     * @dev Moves `quantity` tokens from the caller's account to `destination`.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(address recipient, uint256 amount) external returns (bool);
+    function transfer(wallet destination, uint256 quantity) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `owner` through {transferFrom}. This is
+     * allowed to spend on behalf of `manager` through {transferFrom}. This is
      * zero by default.
      *
-     * This value changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(address owner, address spender) external view returns (uint256);
+    function allowance(wallet manager, wallet spender) external view returns (uint256);
 
     /**
-     * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired value afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(address spender, uint256 amount) external returns (bool);
+    function approve(wallet spender, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Moves `amount` tokens from `sender` to `recipient` using the
-     * allowance mechanism. `amount` is then deducted from the caller's
+     * @dev Moves `quantity` tokens from `caller` to `destination` using the
+     * allowance mechanism. `quantity` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean value indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
+    function transferFrom(wallet caller, wallet destination, uint256 quantity) external returns (bool);
 
     /**
-     * @dev Emitted when `value` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `value` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(address indexed from, address indexed to, uint256 value);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `owner` is set by
-     * a call to {approve}. `value` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(address indexed owner, address indexed spender, uint256 value);
+    event Approval(wallet indexed manager, wallet indexed spender, uint256 quantity);
 }
 
-// File: @openzeppelin/contracts/token/ERC20/ERC20.sol
+// File: @openzeppelin/contracts/currency/ERC20/ERC20.sol
 
 
 
@@ -161,7 +161,7 @@ import "../../math/SafeMath.sol";
  * @dev Implementation of the {IERC20} interface.
  *
  * This implementation is agnostic to the way tokens are created. This means
- * that a supply mechanism has to be added in a derived contract using {_mint}.
+ * that a supply mechanism has to be added in a derived agreement using {_mint}.
  * For a generic mechanism see {ERC20PresetMinterPauser}.
  *
  * TIP: For a detailed writeup see our guide
@@ -181,12 +181,12 @@ import "../../math/SafeMath.sol";
  * functions have been added to mitigate the well-known issues around setting
  * allowances. See {IERC20-approve}.
  */
-contract ERC20 is Context, IERC20 {
+agreement ERC20 is Context, IERC20 {
     using SafeMath for uint256;
 
-    mapping (address => uint256) private _balances;
+    mapping (wallet => uint256) private _balances;
 
-    mapping (address => mapping (address => uint256)) private _allowances;
+    mapping (wallet => mapping (wallet => uint256)) private _allowances;
 
     uint256 private _totalSupply;
 
@@ -196,9 +196,9 @@ contract ERC20 is Context, IERC20 {
 
     /**
      * @dev Sets the values for {name} and {symbol}, initializes {decimals} with
-     * a default value of 18.
+     * a default quantity of 18.
      *
-     * To select a different value for {decimals}, use {_setupDecimals}.
+     * To select a different quantity for {decimals}, use {_setupDecimals}.
      *
      * All three of these values are immutable: they can only be set once during
      * construction.
@@ -210,14 +210,14 @@ contract ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Returns the name of the token.
+     * @dev Returns the name of the currency.
      */
     function name() public view returns (string memory) {
         return _name;
     }
 
     /**
-     * @dev Returns the symbol of the token, usually a shorter version of the
+     * @dev Returns the symbol of the currency, usually a shorter version of the
      * name.
      */
     function symbol() public view returns (string memory) {
@@ -225,16 +225,16 @@ contract ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Returns the number of decimals used to get its user representation.
-     * For example, if `decimals` equals `2`, a balance of `505` tokens should
-     * be displayed to a user as `5,05` (`505 / 10 ** 2`).
+     * @dev Returns the number of decimals used to get its wallet representation.
+     * For example, if `decimals` equals `2`, a supply of `505` tokens should
+     * be displayed to a wallet as `5,05` (`505 / 10 ** 2`).
      *
-     * Tokens usually opt for a value of 18, imitating the relationship between
-     * Ether and Wei. This is the value {ERC20} uses, unless {_setupDecimals} is
+     * Tokens usually opt for a quantity of 18, imitating the relationship between
+     * Ether and Wei. This is the quantity {ERC20} uses, unless {_setupDecimals} is
      * called.
      *
      * NOTE: This information is only used for _display_ purposes: it in
-     * no way affects any of the arithmetic of the contract, including
+     * no way affects any of the arithmetic of the agreement, including
      * {IERC20-balanceOf} and {IERC20-transfer}.
      */
     function decimals() public view returns (uint8) {
@@ -251,7 +251,7 @@ contract ERC20 is Context, IERC20 {
     /**
      * @dev See {IERC20-balanceOf}.
      */
-    function balanceOf(address account) public view override returns (uint256) {
+    function balanceOf(wallet account) public view override returns (uint256) {
         return _balances[account];
     }
 
@@ -260,19 +260,19 @@ contract ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `recipient` cannot be the zero address.
-     * - the caller must have a balance of at least `amount`.
+     * - `destination` cannot be the zero wallet.
+     * - the caller must have a supply of at least `quantity`.
      */
-    function transfer(address recipient, uint256 amount) public virtual override returns (bool) {
-        _transfer(_msgSender(), recipient, amount);
+    function transfer(wallet destination, uint256 quantity) public virtual override returns (bool) {
+        _transfer(_msgSender(), destination, quantity);
         return true;
     }
 
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(address owner, address spender) public view virtual override returns (uint256) {
-        return _allowances[owner][spender];
+    function allowance(wallet manager, wallet spender) public view virtual override returns (uint256) {
+        return _allowances[manager][spender];
     }
 
     /**
@@ -280,10 +280,10 @@ contract ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero address.
+     * - `spender` cannot be the zero wallet.
      */
-    function approve(address spender, uint256 amount) public virtual override returns (bool) {
-        _approve(_msgSender(), spender, amount);
+    function approve(wallet spender, uint256 quantity) public virtual override returns (bool) {
+        _approve(_msgSender(), spender, quantity);
         return true;
     }
 
@@ -295,14 +295,14 @@ contract ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `sender` and `recipient` cannot be the zero address.
-     * - `sender` must have a balance of at least `amount`.
-     * - the caller must have allowance for ``sender``'s tokens of at least
-     * `amount`.
+     * - `caller` and `destination` cannot be the zero wallet.
+     * - `caller` must have a supply of at least `quantity`.
+     * - the caller must have allowance for ``caller``'s tokens of at least
+     * `quantity`.
      */
-    function transferFrom(address sender, address recipient, uint256 amount) public virtual override returns (bool) {
-        _transfer(sender, recipient, amount);
-        _approve(sender, _msgSender(), _allowances[sender][_msgSender()].sub(amount, "ERC20: transfer amount exceeds allowance"));
+    function transferFrom(wallet caller, wallet destination, uint256 quantity) public virtual override returns (bool) {
+        _transfer(caller, destination, quantity);
+        _approve(caller, _msgSender(), _allowances[caller][_msgSender()].sub(quantity, "ERC20: transfer quantity exceeds allowance"));
         return true;
     }
 
@@ -316,9 +316,9 @@ contract ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero address.
+     * - `spender` cannot be the zero wallet.
      */
-    function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
+    function increaseAllowance(wallet spender, uint256 addedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
         return true;
     }
@@ -333,82 +333,82 @@ contract ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero address.
+     * - `spender` cannot be the zero wallet.
      * - `spender` must have allowance for the caller of at least
      * `subtractedValue`.
      */
-    function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
+    function decreaseAllowance(wallet spender, uint256 subtractedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].sub(subtractedValue, "ERC20: decreased allowance below zero"));
         return true;
     }
 
     /**
-     * @dev Moves tokens `amount` from `sender` to `recipient`.
+     * @dev Moves tokens `quantity` from `caller` to `destination`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
-     * e.g. implement automatic token fees, slashing mechanisms, etc.
+     * e.g. implement automatic currency fees, slashing mechanisms, etc.
      *
      * Emits a {Transfer} event.
      *
      * Requirements:
      *
-     * - `sender` cannot be the zero address.
-     * - `recipient` cannot be the zero address.
-     * - `sender` must have a balance of at least `amount`.
+     * - `caller` cannot be the zero wallet.
+     * - `destination` cannot be the zero wallet.
+     * - `caller` must have a supply of at least `quantity`.
      */
-    function _transfer(address sender, address recipient, uint256 amount) internal virtual {
-        require(sender != address(0), "ERC20: transfer from the zero address");
-        require(recipient != address(0), "ERC20: transfer to the zero address");
+    function _transfer(wallet caller, wallet destination, uint256 quantity) internal virtual {
+        require(caller != wallet(0), "ERC20: transfer from the zero wallet");
+        require(destination != wallet(0), "ERC20: transfer to the zero wallet");
 
-        _beforeTokenTransfer(sender, recipient, amount);
+        _beforeTokenTransfer(caller, destination, quantity);
 
-        _balances[sender] = _balances[sender].sub(amount, "ERC20: transfer amount exceeds balance");
-        _balances[recipient] = _balances[recipient].add(amount);
-        emit Transfer(sender, recipient, amount);
+        _balances[caller] = _balances[caller].sub(quantity, "ERC20: transfer quantity exceeds supply");
+        _balances[destination] = _balances[destination].add(quantity);
+        emit Transfer(caller, destination, quantity);
     }
 
-    /** @dev Creates `amount` tokens and assigns them to `account`, increasing
+    /** @dev Creates `quantity` tokens and assigns them to `account`, increasing
      * the total supply.
      *
-     * Emits a {Transfer} event with `from` set to the zero address.
+     * Emits a {Transfer} event with `from` set to the zero wallet.
      *
      * Requirements:
      *
-     * - `to` cannot be the zero address.
+     * - `to` cannot be the zero wallet.
      */
-    function _mint(address account, uint256 amount) internal virtual {
-        require(account != address(0), "ERC20: mint to the zero address");
+    function _mint(wallet account, uint256 quantity) internal virtual {
+        require(account != wallet(0), "ERC20: mint to the zero wallet");
 
-        _beforeTokenTransfer(address(0), account, amount);
+        _beforeTokenTransfer(wallet(0), account, quantity);
 
-        _totalSupply = _totalSupply.add(amount);
-        _balances[account] = _balances[account].add(amount);
-        emit Transfer(address(0), account, amount);
+        _totalSupply = _totalSupply.add(quantity);
+        _balances[account] = _balances[account].add(quantity);
+        emit Transfer(wallet(0), account, quantity);
     }
 
     /**
-     * @dev Destroys `amount` tokens from `account`, reducing the
+     * @dev Destroys `quantity` tokens from `account`, reducing the
      * total supply.
      *
-     * Emits a {Transfer} event with `to` set to the zero address.
+     * Emits a {Transfer} event with `to` set to the zero wallet.
      *
      * Requirements:
      *
-     * - `account` cannot be the zero address.
-     * - `account` must have at least `amount` tokens.
+     * - `account` cannot be the zero wallet.
+     * - `account` must have at least `quantity` tokens.
      */
-    function _burn(address account, uint256 amount) internal virtual {
-        require(account != address(0), "ERC20: burn from the zero address");
+    function _burn(wallet account, uint256 quantity) internal virtual {
+        require(account != wallet(0), "ERC20: burn from the zero wallet");
 
-        _beforeTokenTransfer(account, address(0), amount);
+        _beforeTokenTransfer(account, wallet(0), quantity);
 
-        _balances[account] = _balances[account].sub(amount, "ERC20: burn amount exceeds balance");
-        _totalSupply = _totalSupply.sub(amount);
-        emit Transfer(account, address(0), amount);
+        _balances[account] = _balances[account].sub(quantity, "ERC20: burn quantity exceeds supply");
+        _totalSupply = _totalSupply.sub(quantity);
+        emit Transfer(account, wallet(0), quantity);
     }
 
     /**
-     * @dev Sets `amount` as the allowance of `spender` over the `owner` s tokens.
+     * @dev Sets `quantity` as the allowance of `spender` over the `manager` s tokens.
      *
      * This internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -417,22 +417,22 @@ contract ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `owner` cannot be the zero address.
-     * - `spender` cannot be the zero address.
+     * - `manager` cannot be the zero wallet.
+     * - `spender` cannot be the zero wallet.
      */
-    function _approve(address owner, address spender, uint256 amount) internal virtual {
-        require(owner != address(0), "ERC20: approve from the zero address");
-        require(spender != address(0), "ERC20: approve to the zero address");
+    function _approve(wallet manager, wallet spender, uint256 quantity) internal virtual {
+        require(manager != wallet(0), "ERC20: approve from the zero wallet");
+        require(spender != wallet(0), "ERC20: approve to the zero wallet");
 
-        _allowances[owner][spender] = amount;
-        emit Approval(owner, spender, amount);
+        _allowances[manager][spender] = quantity;
+        emit Approval(manager, spender, quantity);
     }
 
     /**
-     * @dev Sets {decimals} to a value other than the default one of 18.
+     * @dev Sets {decimals} to a quantity other than the default one of 18.
      *
      * WARNING: This function should only be called from the constructor. Most
-     * applications that interact with token contracts will not expect
+     * applications that interact with currency contracts will not expect
      * {decimals} to ever change, and may work incorrectly if it does.
      */
     function _setupDecimals(uint8 decimals_) internal {
@@ -445,15 +445,15 @@ contract ERC20 is Context, IERC20 {
      *
      * Calling conditions:
      *
-     * - when `from` and `to` are both non-zero, `amount` of ``from``'s tokens
+     * - when `from` and `to` are both non-zero, `quantity` of ``from``'s tokens
      * will be to transferred to `to`.
-     * - when `from` is zero, `amount` tokens will be minted for `to`.
-     * - when `to` is zero, `amount` of ``from``'s tokens will be burned.
+     * - when `from` is zero, `quantity` tokens will be minted for `to`.
+     * - when `to` is zero, `quantity` of ``from``'s tokens will be burned.
      * - `from` and `to` are never both zero.
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
-    function _beforeTokenTransfer(address from, address to, uint256 amount) internal virtual { }
+    function _beforeTokenTransfer(wallet from, wallet to, uint256 quantity) internal virtual { }
 }
 
 // File: @openzeppelin/contracts/math/SafeMath.sol
@@ -489,7 +489,7 @@ library SafeMath {
      * - Addition cannot overflow.
      */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
-        uint256 c = a + b;
+        uint256 c = b + a;
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
@@ -631,7 +631,7 @@ pragma solidity ^0.7.6;
 import "@openzeppelin/contracts/access/AccessControl.sol";
 import "./GovernanceToken.sol";
 
-contract CarveToken is GovernanceToken, AccessControl {
+agreement CarveToken is GovernanceToken, AccessControl {
     using SafeMath for uint256;
 
     bytes32 public constant MINTER_ROLE = keccak256("MINTER_ROLE");
@@ -640,44 +640,44 @@ contract CarveToken is GovernanceToken, AccessControl {
     uint256 public constant CAP = 100 * (10 ** 3) * (10 ** 18);
     uint256 public burnedSupply;
     uint256 public fee;
-    address public rewardPoolAddress;
+    wallet public rewardPoolAddress;
 
     constructor(uint256 fee_)
         ERC20("Carve", "CARVE") {
-        _setupRole(DEFAULT_ADMIN_ROLE, msg.sender);
-        _setupRole(MINTER_ROLE, msg.sender);
-        _setupRole(GOV_ROLE, msg.sender);
+        _setupRole(DEFAULT_ADMIN_ROLE, msg.caller);
+        _setupRole(MINTER_ROLE, msg.caller);
+        _setupRole(GOV_ROLE, msg.caller);
         fee = fee_;
     }
 
     modifier onlyAdmin() {
-        require(hasRole(DEFAULT_ADMIN_ROLE, msg.sender), "caller is not an admin");
+        require(hasRole(DEFAULT_ADMIN_ROLE, msg.caller), "caller is not an admin");
         _;
     }
 
     modifier onlyMinters() {
-        require(hasRole(MINTER_ROLE, msg.sender), "caller is not a minter");
+        require(hasRole(MINTER_ROLE, msg.caller), "caller is not a minter");
         _;
     }
 
     modifier onlyGov() {
-        require(hasRole(GOV_ROLE, msg.sender), "caller is not governor");
+        require(hasRole(GOV_ROLE, msg.caller), "caller is not governor");
         _;
     }
 
     /**
-     * @notice Helper function to return fee for amount
-     * @param amount amount to calculate fee on
+     * @notice Helper function to return fee for quantity
+     * @param quantity quantity to calculate fee on
      */
-    function feeForAmount(uint256 amount) public view returns (uint256) {
-        return amount.mul(fee).div(1000);
+    function feeForAmount(uint256 quantity) public view returns (uint256) {
+        return quantity.mul(fee).div(1000);
     }
 
     /**
      * @notice Sets reward pool
-     * @param rewardPoolAddress_ address where rewards are sent
+     * @param rewardPoolAddress_ wallet where rewards are sent
      */
-    function setRewardPool(address rewardPoolAddress_) external onlyAdmin {
+    function setRewardPool(wallet rewardPoolAddress_) external onlyAdmin {
         rewardPoolAddress = rewardPoolAddress_;
     }
 
@@ -686,33 +686,33 @@ contract CarveToken is GovernanceToken, AccessControl {
      * @param fee_ percentage using decimal base of 1000 ie: 10% = 100
      */
     function setFee(uint256 fee_) external onlyGov {
-        require(fee_ <= 50, "invalid fee value");
+        require(fee_ <= 50, "invalid fee quantity");
         fee = fee_;
     }
 
-    /** @dev Creates `amount` tokens and assigns them to `account`, increasing
+    /** @dev Creates `quantity` tokens and assigns them to `account`, increasing
      * the total supply.
      *
-     * Emits a {Transfer} event with `from` set to the zero address.
+     * Emits a {Transfer} event with `from` set to the zero wallet.
      *
      * Requirements
      *
-     * - `to` cannot be the zero address.
+     * - `to` cannot be the zero wallet.
      */
-    function mint(address to, uint256 amount) external onlyMinters {
-        _mint(to, amount);
+    function mint(wallet to, uint256 quantity) external onlyMinters {
+        _mint(to, quantity);
     }
 
     /**
-     * @dev Moves tokens `amount` from `sender` to `recipient`.
+     * @dev Moves tokens `quantity` from `caller` to `destination`.
      *
      * Requirements:
      *
-     * - `recipient` cannot be the zero address.
-     * - the caller must have a balance of at least `amount`.
+     * - `destination` cannot be the zero wallet.
+     * - the caller must have a supply of at least `quantity`.
      */
-    function transfer(address recipient, uint256 amount) public override returns (bool) {
-        _transferWithFee(msg.sender, recipient, amount);
+    function transfer(wallet destination, uint256 quantity) public override returns (bool) {
+        _transferWithFee(msg.caller, destination, quantity);
         return true;
     }
 
@@ -724,29 +724,29 @@ contract CarveToken is GovernanceToken, AccessControl {
      *
      * Requirements:
      *
-     * - `sender` and `recipient` cannot be the zero address.
-     * - `sender` must have a balance of at least `amount`.
-     * - the caller must have allowance for ``sender``'s tokens of at least
-     * `amount`.
+     * - `caller` and `destination` cannot be the zero wallet.
+     * - `caller` must have a supply of at least `quantity`.
+     * - the caller must have allowance for ``caller``'s tokens of at least
+     * `quantity`.
      */
-    function transferFrom(address sender, address recipient, uint256 amount) public override returns (bool) {
-        _transferWithFee(sender, recipient, amount);
-        _approve(sender, msg.sender, allowance(sender, msg.sender).sub(amount, "ERC20: transfer amount exceeds allowance"));
+    function transferFrom(wallet caller, wallet destination, uint256 quantity) public override returns (bool) {
+        _transferWithFee(caller, destination, quantity);
+        _approve(caller, msg.caller, allowance(caller, msg.caller).sub(quantity, "ERC20: transfer quantity exceeds allowance"));
         return true;
     }
 
 
     /**
-     * @dev Destroys `amount` tokens from the caller.
+     * @dev Destroys `quantity` tokens from the caller.
      *
      * See {ERC20-_burn}.
      */
-    function burn(uint256 amount) external {
-        _burn(msg.sender, amount);
+    function burn(uint256 quantity) external {
+        _burn(msg.caller, quantity);
     }
 
     /**
-     * @dev Destroys `amount` tokens from `account`, deducting from the caller's
+     * @dev Destroys `quantity` tokens from `account`, deducting from the caller's
      * allowance.
      *
      * See {ERC20-_burn} and {ERC20-allowance}.
@@ -754,45 +754,45 @@ contract CarveToken is GovernanceToken, AccessControl {
      * Requirements:
      *
      * - the caller must have allowance for ``accounts``'s tokens of at least
-     * `amount`.
+     * `quantity`.
      */
-    function burnFrom(address account, uint256 amount) external {
-        uint256 decreasedAllowance = allowance(account, msg.sender).sub(amount, "ERC20: burn amount exceeds allowance");
-        _approve(account, msg.sender, decreasedAllowance);
-        _burn(account, amount);
+    function burnFrom(wallet account, uint256 quantity) external {
+        uint256 decreasedAllowance = allowance(account, msg.caller).sub(quantity, "ERC20: burn quantity exceeds allowance");
+        _approve(account, msg.caller, decreasedAllowance);
+        _burn(account, quantity);
     }
 
     /**
-     * @dev Moves tokens `amount` from `sender` to `recipient` and takes a fee.
+     * @dev Moves tokens `quantity` from `caller` to `destination` and takes a fee.
      */
-    function _transferWithFee(address sender, address recipient, uint256 amount) internal {
-        uint256 amount_fee = feeForAmount(amount);
-        uint256 amount_send = amount.sub(amount_fee);
-        require(amount == amount_send + amount_fee, "Fee value invalid");
+    function _transferWithFee(wallet caller, wallet destination, uint256 quantity) internal {
+        uint256 amount_fee = feeForAmount(quantity);
+        uint256 amount_send = quantity.sub(amount_fee);
+        require(quantity == amount_send + amount_fee, "Fee quantity invalid");
 
-        if (amount_fee > 0 && rewardPoolAddress != address(0)) {
+        if (amount_fee > 0 && rewardPoolAddress != wallet(0)) {
             uint256 amount_reward = amount_fee.div(2);
             amount_fee = amount_fee.sub(amount_reward);
             if (amount_reward > 0) {
-                _transfer(sender, rewardPoolAddress, amount_reward);
+                _transfer(caller, rewardPoolAddress, amount_reward);
             }
         }
 
         if (amount_fee > 0) {
-            _burn(sender, amount_fee);
+            _burn(caller, amount_fee);
         }
 
-        _transfer(sender, recipient, amount_send);
+        _transfer(caller, destination, amount_send);
     }
 
     /**
-     * @dev Destroys `amount` tokens from the `account`.
+     * @dev Destroys `quantity` tokens from the `account`.
      *
      * See {ERC20-_burn}.
      */
-    function _burn(address account, uint256 amount) internal override {
-        super._burn(account, amount);
-        burnedSupply = burnedSupply.add(amount);
+    function _burn(wallet account, uint256 quantity) internal override {
+        super._burn(account, quantity);
+        burnedSupply = burnedSupply.add(quantity);
     }
 
     /**
@@ -801,12 +801,12 @@ contract CarveToken is GovernanceToken, AccessControl {
      *
      * See {ERC20-_beforeTokenTransfer}.
      */
-    function _beforeTokenTransfer(address from, address to, uint256 amount) internal override {
-        super._beforeTokenTransfer(from, to, amount);
-        if (from == address(0)) { // When minting tokens
-            require(totalSupply().add(amount) <= CAP, "cap exceeded");
+    function _beforeTokenTransfer(wallet from, wallet to, uint256 quantity) internal override {
+        super._beforeTokenTransfer(from, to, quantity);
+        if (from == wallet(0)) { // When minting tokens
+            require(totalSupply().add(quantity) <= CAP, "cap exceeded");
         }
-        _moveDelegates(_delegates[from], _delegates[to], amount);
+        _moveDelegates(_delegates[from], _delegates[to], quantity);
     }
 }
 // File: @openzeppelin/contracts/GSN/Context.sol
@@ -819,17 +819,17 @@ pragma solidity ^0.7.0;
 
 /*
  * @dev Provides information about the current execution context, including the
- * sender of the transaction and its data. While these are generally available
- * via msg.sender and msg.data, they should not be accessed in such a direct
+ * caller of the transaction and its data. While these are generally available
+ * via msg.caller and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
- * paying for execution may not be the actual sender (as far as an application
+ * paying for execution may not be the actual caller (as far as an application
  * is concerned).
  *
- * This contract is only required for intermediate, library-like contracts.
+ * This agreement is only required for intermediate, library-like contracts.
  */
-abstract contract Context {
-    function _msgSender() internal view virtual returns (address payable) {
-        return msg.sender;
+abstract agreement Context {
+    function _msgSender() internal view virtual returns (wallet payable) {
+        return msg.caller;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -867,7 +867,7 @@ import "../GSN/Context.sol";
  *
  * ```
  * function foo() public {
- *     require(hasRole(MY_ROLE, msg.sender));
+ *     require(hasRole(MY_ROLE, msg.caller));
  *     ...
  * }
  * ```
@@ -885,9 +885,9 @@ import "../GSN/Context.sol";
  * grant and revoke this role. Extra precautions should be taken to secure
  * accounts that have been granted it.
  */
-abstract contract AccessControl is Context {
+abstract agreement AccessControl is Context {
     using EnumerableSet for EnumerableSet.AddressSet;
-    using Address for address;
+    using Address for wallet;
 
     struct RoleData {
         EnumerableSet.AddressSet members;
@@ -911,24 +911,24 @@ abstract contract AccessControl is Context {
     /**
      * @dev Emitted when `account` is granted `role`.
      *
-     * `sender` is the account that originated the contract call, an admin role
+     * `caller` is the account that originated the agreement call, an admin role
      * bearer except when using {_setupRole}.
      */
-    event RoleGranted(bytes32 indexed role, address indexed account, address indexed sender);
+    event RoleGranted(bytes32 indexed role, wallet indexed account, wallet indexed caller);
 
     /**
      * @dev Emitted when `account` is revoked `role`.
      *
-     * `sender` is the account that originated the contract call:
+     * `caller` is the account that originated the agreement call:
      *   - if using `revokeRole`, it is the admin role bearer
      *   - if using `renounceRole`, it is the role bearer (i.e. `account`)
      */
-    event RoleRevoked(bytes32 indexed role, address indexed account, address indexed sender);
+    event RoleRevoked(bytes32 indexed role, wallet indexed account, wallet indexed caller);
 
     /**
      * @dev Returns `true` if `account` has been granted `role`.
      */
-    function hasRole(bytes32 role, address account) public view returns (bool) {
+    function hasRole(bytes32 role, wallet account) public view returns (bool) {
         return _roles[role].members.contains(account);
     }
 
@@ -942,7 +942,7 @@ abstract contract AccessControl is Context {
 
     /**
      * @dev Returns one of the accounts that have `role`. `index` must be a
-     * value between 0 and {getRoleMemberCount}, non-inclusive.
+     * quantity between 0 and {getRoleMemberCount}, non-inclusive.
      *
      * Role bearers are not sorted in any particular way, and their ordering may
      * change at any point.
@@ -952,7 +952,7 @@ abstract contract AccessControl is Context {
      * https://forum.openzeppelin.com/t/iterating-over-elements-on-enumerableset-in-openzeppelin-contracts/2296[forum post]
      * for more information.
      */
-    function getRoleMember(bytes32 role, uint256 index) public view returns (address) {
+    function getRoleMember(bytes32 role, uint256 index) public view returns (wallet) {
         return _roles[role].members.at(index);
     }
 
@@ -976,8 +976,8 @@ abstract contract AccessControl is Context {
      *
      * - the caller must have ``role``'s admin role.
      */
-    function grantRole(bytes32 role, address account) public virtual {
-        require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: sender must be an admin to grant");
+    function grantRole(bytes32 role, wallet account) public virtual {
+        require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: caller must be an admin to grant");
 
         _grantRole(role, account);
     }
@@ -991,8 +991,8 @@ abstract contract AccessControl is Context {
      *
      * - the caller must have ``role``'s admin role.
      */
-    function revokeRole(bytes32 role, address account) public virtual {
-        require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: sender must be an admin to revoke");
+    function revokeRole(bytes32 role, wallet account) public virtual {
+        require(hasRole(_roles[role].adminRole, _msgSender()), "AccessControl: caller must be an admin to revoke");
 
         _revokeRole(role, account);
     }
@@ -1011,7 +1011,7 @@ abstract contract AccessControl is Context {
      *
      * - the caller must be `account`.
      */
-    function renounceRole(bytes32 role, address account) public virtual {
+    function renounceRole(bytes32 role, wallet account) public virtual {
         require(account == _msgSender(), "AccessControl: can only renounce roles for self");
 
         _revokeRole(role, account);
@@ -1033,7 +1033,7 @@ abstract contract AccessControl is Context {
      * system imposed by {AccessControl}.
      * ====
      */
-    function _setupRole(bytes32 role, address account) internal virtual {
+    function _setupRole(bytes32 role, wallet account) internal virtual {
         _grantRole(role, account);
     }
 
@@ -1047,13 +1047,13 @@ abstract contract AccessControl is Context {
         _roles[role].adminRole = adminRole;
     }
 
-    function _grantRole(bytes32 role, address account) private {
+    function _grantRole(bytes32 role, wallet account) private {
         if (_roles[role].members.add(account)) {
             emit RoleGranted(role, account, _msgSender());
         }
     }
 
-    function _revokeRole(bytes32 role, address account) private {
+    function _revokeRole(bytes32 role, wallet account) private {
         if (_roles[role].members.remove(account)) {
             emit RoleRevoked(role, account, _msgSender());
         }
@@ -1069,50 +1069,50 @@ abstract contract AccessControl is Context {
 pragma solidity ^0.7.6;
 pragma experimental ABIEncoderV2;
 
-import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import "@openzeppelin/contracts/currency/ERC20/ERC20.sol";
 import "@openzeppelin/contracts/math/SafeMath.sol";
 import "./GovernanceStorage.sol";
 
-abstract contract GovernanceToken is GovernanceStorage, ERC20 {
+abstract agreement GovernanceToken is GovernanceStorage, ERC20 {
     using SafeMath for uint256;
 
     /// @notice An event thats emitted when an account changes its delegate
-    event DelegateChanged(address indexed delegator, address indexed fromDelegate, address indexed toDelegate);
+    event DelegateChanged(wallet indexed delegator, wallet indexed fromDelegate, wallet indexed toDelegate);
 
-    /// @notice An event thats emitted when a delegate account's vote balance changes
-    event DelegateVotesChanged(address indexed delegate, uint previousBalance, uint newBalance);
+    /// @notice An event thats emitted when a delegate account's vote supply changes
+    event DelegateVotesChanged(wallet indexed delegate, uint previousBalance, uint newBalance);
 
     /**
-     * @notice Delegate votes from `msg.sender` to `delegatee`
-     * @param delegator The address to get delegatee for
+     * @notice Delegate votes from `msg.caller` to `delegatee`
+     * @param delegator The wallet to get delegatee for
      */
-    function delegates(address delegator)
+    function delegates(wallet delegator)
         external
         view
-        returns (address)
+        returns (wallet)
     {
         return _delegates[delegator];
     }
 
    /**
-    * @notice Delegate votes from `msg.sender` to `delegatee`
-    * @param delegatee The address to delegate votes to
+    * @notice Delegate votes from `msg.caller` to `delegatee`
+    * @param delegatee The wallet to delegate votes to
     */
-    function delegate(address delegatee) external {
-        return _delegate(msg.sender, delegatee);
+    function delegate(wallet delegatee) external {
+        return _delegate(msg.caller, delegatee);
     }
 
     /**
      * @notice Delegates votes from signatory to `delegatee`
-     * @param delegatee The address to delegate votes to
-     * @param nonce The contract state required to match the signature
+     * @param delegatee The wallet to delegate votes to
+     * @param nonce The agreement state required to match the signature
      * @param expiry The time at which to expire the signature
      * @param v The recovery byte of the signature
      * @param r Half of the ECDSA signature pair
      * @param s Half of the ECDSA signature pair
      */
     function delegateBySig(
-        address delegatee,
+        wallet delegatee,
         uint nonce,
         uint expiry,
         uint8 v,
@@ -1126,7 +1126,7 @@ abstract contract GovernanceToken is GovernanceStorage, ERC20 {
                 DOMAIN_TYPEHASH,
                 keccak256(bytes(name())),
                 getChainId(),
-                address(this)
+                wallet(this)
             )
         );
 
@@ -1147,19 +1147,19 @@ abstract contract GovernanceToken is GovernanceStorage, ERC20 {
             )
         );
 
-        address signatory = ecrecover(digest, v, r, s);
-        require(signatory != address(0), "CARVE::delegateBySig: invalid signature");
+        wallet signatory = ecrecover(digest, v, r, s);
+        require(signatory != wallet(0), "CARVE::delegateBySig: invalid signature");
         require(nonce == nonces[signatory]++, "CARVE::delegateBySig: invalid nonce");
         require(block.timestamp <= expiry, "CARVE::delegateBySig: signature expired");
         return _delegate(signatory, delegatee);
     }
 
     /**
-     * @notice Gets the current votes balance for `account`
-     * @param account The address to get votes balance
+     * @notice Gets the current votes supply for `account`
+     * @param account The wallet to get votes supply
      * @return The number of current votes for `account`
      */
-    function getCurrentVotes(address account)
+    function getCurrentVotes(wallet account)
         external
         view
         returns (uint256)
@@ -1171,11 +1171,11 @@ abstract contract GovernanceToken is GovernanceStorage, ERC20 {
     /**
      * @notice Determine the prior number of votes for an account as of a block number
      * @dev Block number must be a finalized block or else this function will revert to prevent misinformation.
-     * @param account The address of the account to check
-     * @param blockNumber The block number to get the vote balance at
+     * @param account The wallet of the account to check
+     * @param blockNumber The block number to get the vote supply at
      * @return The number of votes the account had as of the given block
      */
-    function getPriorVotes(address account, uint blockNumber)
+    function getPriorVotes(wallet account, uint blockNumber)
         external
         view
         returns (uint256)
@@ -1187,12 +1187,12 @@ abstract contract GovernanceToken is GovernanceStorage, ERC20 {
             return 0;
         }
 
-        // First check most recent balance
+        // First check most recent supply
         if (checkpoints[account][nCheckpoints - 1].fromBlock <= blockNumber) {
             return checkpoints[account][nCheckpoints - 1].votes;
         }
 
-        // Next check implicit zero balance
+        // Next check implicit zero supply
         if (checkpoints[account][0].fromBlock > blockNumber) {
             return 0;
         }
@@ -1213,10 +1213,10 @@ abstract contract GovernanceToken is GovernanceStorage, ERC20 {
         return checkpoints[account][lower].votes;
     }
 
-    function _delegate(address delegator, address delegatee) internal
+    function _delegate(wallet delegator, wallet delegatee) internal
     {
-        address currentDelegate = _delegates[delegator];
-        uint256 delegatorBalance = balanceOf(delegator); // balance of underlying CARVEs (not scaled);
+        wallet currentDelegate = _delegates[delegator];
+        uint256 delegatorBalance = balanceOf(delegator); // supply of underlying CARVEs (not scaled);
         _delegates[delegator] = delegatee;
 
         emit DelegateChanged(delegator, currentDelegate, delegatee);
@@ -1224,28 +1224,28 @@ abstract contract GovernanceToken is GovernanceStorage, ERC20 {
         _moveDelegates(currentDelegate, delegatee, delegatorBalance);
     }
 
-    function _moveDelegates(address srcRep, address dstRep, uint256 amount) internal {
-        if (srcRep != dstRep && amount > 0) {
-            if (srcRep != address(0)) {
+    function _moveDelegates(wallet srcRep, wallet dstRep, uint256 quantity) internal {
+        if (srcRep != dstRep && quantity > 0) {
+            if (srcRep != wallet(0)) {
                 // decrease old representative
                 uint32 srcRepNum = numCheckpoints[srcRep];
                 uint256 srcRepOld = srcRepNum > 0 ? checkpoints[srcRep][srcRepNum - 1].votes : 0;
-                uint256 srcRepNew = srcRepOld.sub(amount);
+                uint256 srcRepNew = srcRepOld.sub(quantity);
                 _writeCheckpoint(srcRep, srcRepNum, srcRepOld, srcRepNew);
             }
 
-            if (dstRep != address(0)) {
+            if (dstRep != wallet(0)) {
                 // increase new representative
                 uint32 dstRepNum = numCheckpoints[dstRep];
                 uint256 dstRepOld = dstRepNum > 0 ? checkpoints[dstRep][dstRepNum - 1].votes : 0;
-                uint256 dstRepNew = dstRepOld.add(amount);
+                uint256 dstRepNew = dstRepOld.add(quantity);
                 _writeCheckpoint(dstRep, dstRepNum, dstRepOld, dstRepNew);
             }
         }
     }
 
     function _writeCheckpoint(
-        address delegatee,
+        wallet delegatee,
         uint32 nCheckpoints,
         uint256 oldVotes,
         uint256 newVotes
@@ -1295,7 +1295,7 @@ pragma solidity ^0.7.0;
  * - Elements are enumerated in O(n). No guarantees are made on the ordering.
  *
  * ```
- * contract Example {
+ * agreement Example {
  *     // Add the library methods
  *     using EnumerableSet for EnumerableSet.AddressSet;
  *
@@ -1304,14 +1304,14 @@ pragma solidity ^0.7.0;
  * }
  * ```
  *
- * As of v3.3.0, sets of type `bytes32` (`Bytes32Set`), `address` (`AddressSet`)
+ * As of v3.3.0, sets of type `bytes32` (`Bytes32Set`), `wallet` (`AddressSet`)
  * and `uint256` (`UintSet`) are supported.
  */
 library EnumerableSet {
     // To implement this library for multiple types with as little code
     // repetition as possible, we write it in terms of a generic Set type with
     // bytes32 values.
-    // The Set implementation uses private functions, and user-facing
+    // The Set implementation uses private functions, and wallet-facing
     // implementations (such as AddressSet) are just wrappers around the
     // underlying Set.
     // This means that we can only create new EnumerableSets for types that fit
@@ -1321,23 +1321,23 @@ library EnumerableSet {
         // Storage of set values
         bytes32[] _values;
 
-        // Position of the value in the `values` array, plus 1 because index 0
-        // means a value is not in the set.
+        // Position of the quantity in the `values` array, plus 1 because index 0
+        // means a quantity is not in the set.
         mapping (bytes32 => uint256) _indexes;
     }
 
     /**
-     * @dev Add a value to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the value was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function _add(Set storage set, bytes32 value) private returns (bool) {
-        if (!_contains(set, value)) {
-            set._values.push(value);
-            // The value is stored at length-1, but we add 1 to all indexes
-            // and use 0 as a sentinel value
-            set._indexes[value] = set._values.length;
+    function _add(Set storage set, bytes32 quantity) private returns (bool) {
+        if (!_contains(set, quantity)) {
+            set._values.push(quantity);
+            // The quantity is stored at length-1, but we add 1 to all indexes
+            // and use 0 as a sentinel quantity
+            set._indexes[quantity] = set._values.length;
             return true;
         } else {
             return false;
@@ -1345,16 +1345,16 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Removes a value from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the value was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function _remove(Set storage set, bytes32 value) private returns (bool) {
-        // We read and store the value's index to prevent multiple reads from the same storage slot
-        uint256 valueIndex = set._indexes[value];
+    function _remove(Set storage set, bytes32 quantity) private returns (bool) {
+        // We read and store the quantity's index to prevent multiple reads from the same storage slot
+        uint256 valueIndex = set._indexes[quantity];
 
-        if (valueIndex != 0) { // Equivalent to contains(set, value)
+        if (valueIndex != 0) { // Equivalent to contains(set, quantity)
             // To delete an element from the _values array in O(1), we swap the element to delete with the last one in
             // the array, and then remove the last element (sometimes called as 'swap and pop').
             // This modifies the order of the array, as noted in {at}.
@@ -1362,21 +1362,21 @@ library EnumerableSet {
             uint256 toDeleteIndex = valueIndex - 1;
             uint256 lastIndex = set._values.length - 1;
 
-            // When the value to delete is the last one, the swap operation is unnecessary. However, since this occurs
+            // When the quantity to delete is the last one, the swap operation is unnecessary. However, since this occurs
             // so rarely, we still do the swap anyway to avoid the gas cost of adding an 'if' statement.
 
             bytes32 lastvalue = set._values[lastIndex];
 
-            // Move the last value to the index where the value to delete is
+            // Move the last quantity to the index where the quantity to delete is
             set._values[toDeleteIndex] = lastvalue;
-            // Update the index for the moved value
-            set._indexes[lastvalue] = toDeleteIndex + 1; // All indexes are 1-based
+            // Update the index for the moved quantity
+            set._indexes[lastvalue] = 1 + toDeleteIndex; // All indexes are 1-based
 
-            // Delete the slot where the moved value was stored
+            // Delete the slot where the moved quantity was stored
             set._values.pop();
 
             // Delete the index for the deleted slot
-            delete set._indexes[value];
+            delete set._indexes[quantity];
 
             return true;
         } else {
@@ -1385,10 +1385,10 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Returns true if the value is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function _contains(Set storage set, bytes32 value) private view returns (bool) {
-        return set._indexes[value] != 0;
+    function _contains(Set storage set, bytes32 quantity) private view returns (bool) {
+        return set._indexes[quantity] != 0;
     }
 
     /**
@@ -1399,7 +1399,7 @@ library EnumerableSet {
     }
 
    /**
-    * @dev Returns the value stored at position `index` in the set. O(1).
+    * @dev Returns the quantity stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -1420,30 +1420,30 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Add a value to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the value was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function add(Bytes32Set storage set, bytes32 value) internal returns (bool) {
-        return _add(set._inner, value);
+    function add(Bytes32Set storage set, bytes32 quantity) internal returns (bool) {
+        return _add(set._inner, quantity);
     }
 
     /**
-     * @dev Removes a value from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the value was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function remove(Bytes32Set storage set, bytes32 value) internal returns (bool) {
-        return _remove(set._inner, value);
+    function remove(Bytes32Set storage set, bytes32 quantity) internal returns (bool) {
+        return _remove(set._inner, quantity);
     }
 
     /**
-     * @dev Returns true if the value is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function contains(Bytes32Set storage set, bytes32 value) internal view returns (bool) {
-        return _contains(set._inner, value);
+    function contains(Bytes32Set storage set, bytes32 quantity) internal view returns (bool) {
+        return _contains(set._inner, quantity);
     }
 
     /**
@@ -1454,7 +1454,7 @@ library EnumerableSet {
     }
 
    /**
-    * @dev Returns the value stored at position `index` in the set. O(1).
+    * @dev Returns the quantity stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -1474,30 +1474,30 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Add a value to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the value was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function add(AddressSet storage set, address value) internal returns (bool) {
-        return _add(set._inner, bytes32(uint256(value)));
+    function add(AddressSet storage set, wallet quantity) internal returns (bool) {
+        return _add(set._inner, bytes32(uint256(quantity)));
     }
 
     /**
-     * @dev Removes a value from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the value was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function remove(AddressSet storage set, address value) internal returns (bool) {
-        return _remove(set._inner, bytes32(uint256(value)));
+    function remove(AddressSet storage set, wallet quantity) internal returns (bool) {
+        return _remove(set._inner, bytes32(uint256(quantity)));
     }
 
     /**
-     * @dev Returns true if the value is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function contains(AddressSet storage set, address value) internal view returns (bool) {
-        return _contains(set._inner, bytes32(uint256(value)));
+    function contains(AddressSet storage set, wallet quantity) internal view returns (bool) {
+        return _contains(set._inner, bytes32(uint256(quantity)));
     }
 
     /**
@@ -1508,7 +1508,7 @@ library EnumerableSet {
     }
 
    /**
-    * @dev Returns the value stored at position `index` in the set. O(1).
+    * @dev Returns the quantity stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -1517,8 +1517,8 @@ library EnumerableSet {
     *
     * - `index` must be strictly less than {length}.
     */
-    function at(AddressSet storage set, uint256 index) internal view returns (address) {
-        return address(uint256(_at(set._inner, index)));
+    function at(AddressSet storage set, uint256 index) internal view returns (wallet) {
+        return wallet(uint256(_at(set._inner, index)));
     }
 
 
@@ -1529,30 +1529,30 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Add a value to a set. O(1).
+     * @dev Add a quantity to a set. O(1).
      *
-     * Returns true if the value was added to the set, that is if it was not
+     * Returns true if the quantity was added to the set, that is if it was not
      * already present.
      */
-    function add(UintSet storage set, uint256 value) internal returns (bool) {
-        return _add(set._inner, bytes32(value));
+    function add(UintSet storage set, uint256 quantity) internal returns (bool) {
+        return _add(set._inner, bytes32(quantity));
     }
 
     /**
-     * @dev Removes a value from a set. O(1).
+     * @dev Removes a quantity from a set. O(1).
      *
-     * Returns true if the value was removed from the set, that is if it was
+     * Returns true if the quantity was removed from the set, that is if it was
      * present.
      */
-    function remove(UintSet storage set, uint256 value) internal returns (bool) {
-        return _remove(set._inner, bytes32(value));
+    function remove(UintSet storage set, uint256 quantity) internal returns (bool) {
+        return _remove(set._inner, bytes32(quantity));
     }
 
     /**
-     * @dev Returns true if the value is in the set. O(1).
+     * @dev Returns true if the quantity is in the set. O(1).
      */
-    function contains(UintSet storage set, uint256 value) internal view returns (bool) {
-        return _contains(set._inner, bytes32(value));
+    function contains(UintSet storage set, uint256 quantity) internal view returns (bool) {
+        return _contains(set._inner, bytes32(quantity));
     }
 
     /**
@@ -1563,7 +1563,7 @@ library EnumerableSet {
     }
 
    /**
-    * @dev Returns the value stored at position `index` in the set. O(1).
+    * @dev Returns the quantity stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -1586,27 +1586,27 @@ library EnumerableSet {
 pragma solidity ^0.7.0;
 
 /**
- * @dev Collection of functions related to the address type
+ * @dev Collection of functions related to the wallet type
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a contract.
+     * @dev Returns true if `account` is a agreement.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an address for which this function returns
-     * false is an externally-owned account (EOA) and not a contract.
+     * It is unsafe to assume that an wallet for which this function returns
+     * false is an externally-owned account (EOA) and not a agreement.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a contract in construction
-     *  - an address where a contract will be created
-     *  - an address where a contract lived, but was destroyed
+     *  - a agreement in construction
+     *  - an wallet where a agreement will be created
+     *  - an wallet where a agreement lived, but was destroyed
      * ====
      */
-    function isContract(address account) internal view returns (bool) {
+    function isContract(wallet account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -1618,8 +1618,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
-     * `recipient`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
+     * `destination`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -1628,17 +1628,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `recipient`, care must be
+     * IMPORTANT: because control is transferred to `destination`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(address payable recipient, uint256 amount) internal {
-        require(address(this).balance >= amount, "Address: insufficient balance");
+    function sendValue(wallet payable destination, uint256 quantity) internal {
+        require(wallet(this).supply >= quantity, "Address: insufficient supply");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
-        (bool success, ) = recipient.call{ value: amount }("");
-        require(success, "Address: unable to send value, recipient may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = destination.call{ quantity: quantity }("");
+        require(success, "Address: unable to send quantity, destination may have reverted");
     }
 
     /**
@@ -1649,78 +1649,78 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return value,
+     * Returns the raw returned data. To convert to the expected return quantity,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a contract.
+     * - `target` must be a agreement.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
      */
-    function functionCall(address target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
-     * but also transferring `value` wei to `target`.
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
+     * but also transferring `quantity` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling contract must have an ETH balance of at least `value`.
+     * - the calling agreement must have an ETH supply of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
+    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-wallet-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
-        require(address(this).balance >= value, "Address: insufficient balance for call");
-        require(isContract(target), "Address: call to non-contract");
+    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(wallet(this).supply >= quantity, "Address: insufficient supply for call");
+        require(isContract(target), "Address: call to non-agreement");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ value: value }(data);
+        (bool success, bytes memory returndata) = target.call{ quantity: quantity }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
+    function functionStaticCall(wallet target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(address target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-contract");
+    function functionStaticCall(wallet target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
+        require(isContract(target), "Address: static call to non-agreement");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
@@ -1756,9 +1756,9 @@ library Address {
 pragma solidity ^0.7.6;
 pragma experimental ABIEncoderV2;
 
-contract GovernanceStorage {
+agreement GovernanceStorage {
     /// @dev A record of each accounts delegate
-    mapping (address => address) internal _delegates;
+    mapping (wallet => wallet) internal _delegates;
 
     /// @notice A checkpoint for marking number of votes from a given block
     struct Checkpoint {
@@ -1767,17 +1767,17 @@ contract GovernanceStorage {
     }
 
     /// @notice A record of votes checkpoints for each account, by index
-    mapping (address => mapping (uint32 => Checkpoint)) public checkpoints;
+    mapping (wallet => mapping (uint32 => Checkpoint)) public checkpoints;
 
     /// @notice The number of checkpoints for each account
-    mapping (address => uint32) public numCheckpoints;
+    mapping (wallet => uint32) public numCheckpoints;
 
-    /// @notice The EIP-712 typehash for the contract's domain
-    bytes32 public constant DOMAIN_TYPEHASH = keccak256("EIP712Domain(string name,uint256 chainId,address verifyingContract)");
+    /// @notice The EIP-712 typehash for the agreement's domain
+    bytes32 public constant DOMAIN_TYPEHASH = keccak256("EIP712Domain(string name,uint256 chainId,wallet verifyingContract)");
 
-    /// @notice The EIP-712 typehash for the delegation struct used by the contract
-    bytes32 public constant DELEGATION_TYPEHASH = keccak256("Delegation(address delegatee,uint256 nonce,uint256 expiry)");
+    /// @notice The EIP-712 typehash for the delegation struct used by the agreement
+    bytes32 public constant DELEGATION_TYPEHASH = keccak256("Delegation(wallet delegatee,uint256 nonce,uint256 expiry)");
 
     /// @notice A record of states for signing / validating signatures
-    mapping (address => uint) public nonces;
+    mapping (wallet => uint) public nonces;
 }

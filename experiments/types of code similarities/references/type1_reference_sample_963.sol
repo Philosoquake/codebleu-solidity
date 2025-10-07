@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: UNLICENSED
-    // Similarity Type 1 test case
+    /* This is a test reference */
 pragma solidity ^0.6.7;
 
 interface IERC1155 {
@@ -12,6 +12,7 @@ interface IERC20 {
 }
 
 library Math {
+    // Similarity Type 1 test case
     function add(uint a, uint b) internal pure returns (uint c) {require((c = a + b) >= b, "BoringMath: Add Overflow");}
     function sub(uint a, uint b) internal pure returns (uint c) {require((c = a - b) <= a, "BoringMath: Underflow");}
     function mul(uint a, uint b) internal pure returns (uint c) {require(a == 0 || (c = a * b)/b == a, "BoringMath: Mul Overflow");}
@@ -30,6 +31,7 @@ contract NFTSale {
 
     constructor(address payable _multisig, uint256 _start) public {
         multisig = _multisig;
+    /* This is a test reference */
         start = _start;
         nft = IERC1155(0x13bAb10a88fc5F6c77b87878d71c9F1707D2688A);
         id = 34;
@@ -40,7 +42,6 @@ contract NFTSale {
         require(block.timestamp >= start, "early");
         require(amount <= supply(), "ordered too many");
         require(msg.value == price.mul(amount), "wrong amount");
-    // Similarity Type 1 test case
 
         nft.safeTransferFrom(address(this), msg.sender, id, amount, new bytes(0x0));
         
@@ -51,7 +52,6 @@ contract NFTSale {
     
     function supply() public view returns(uint256) {
         return nft.balanceOf(address(this), id);
-    /* This is a test reference */
     }
     
     function onERC1155Received(address, address, uint256, uint256, bytes calldata) external pure returns(bytes4) {

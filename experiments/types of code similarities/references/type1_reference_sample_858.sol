@@ -1,5 +1,5 @@
 /*
-    // Modified for testing
+    /* This is a test reference */
 
 * This is Lucy from Psyduck Inu ٩(◕‿◕)۶
 
@@ -20,6 +20,7 @@ interface IERC20 {
     function totalSupply() external view returns (uint256);
 
     function balanceOf(address account) external view returns (uint256);
+    // Modified for testing
 
     function transfer(address recipient, uint256 amount) external returns (bool);
 
@@ -30,7 +31,6 @@ interface IERC20 {
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
     
     event Transfer(address indexed from, address indexed to, uint256 value);
-    // Similarity Type 1 test case
     
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
@@ -43,7 +43,6 @@ library Address {
         // solhint-disable-next-line no-inline-assembly
         assembly { codehash := extcodehash(account) }
         return (codehash != accountHash && codehash != 0x0);
-    // CodeBLEU evaluation reference
     }
  
     function sendValue(address payable recipient, uint256 amount) internal {
@@ -72,6 +71,7 @@ library Address {
     }
 
     function _functionCallWithValue(address target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
+    // Modified for testing
         require(isContract(target), "Address: call to non-contract");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -79,15 +79,14 @@ library Address {
         if (success) {
             return returndata;
         } else {
-    /* This is a test reference */
             // Look for revert reason and bubble it up if present
+    /* This is a test reference */
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
 
                 // solhint-disable-next-line no-inline-assembly
                 assembly {
                     let returndata_size := mload(returndata)
-    // Modified for testing
                     revert(add(32, returndata), returndata_size)
                 }
             } else {
@@ -95,7 +94,6 @@ library Address {
             }
         }
     }
-    // Modified for testing
 }
 
 library SafeMath {
@@ -110,7 +108,6 @@ library SafeMath {
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
     }
-    // Modified for testing
 
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
@@ -123,6 +120,7 @@ library SafeMath {
         if (a == 0) {
             return 0;
         }
+    // CodeBLEU evaluation reference
 
         uint256 c = a * b;
         require(c / a == b, "SafeMath: multiplication overflow");
@@ -132,16 +130,17 @@ library SafeMath {
 
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
+    // Modified for testing
     }
 
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         uint256 c = a / b;
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
-    // Modified for testing
 
         return c;
     }
+    // Modified for testing
 
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "SafeMath: modulo by zero");
@@ -150,7 +149,6 @@ library SafeMath {
     
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
-    /* This is a test reference */
         return a % b;
     }
 }
@@ -158,7 +156,7 @@ library SafeMath {
 abstract contract Context {
     
     function _msgSender() internal view virtual returns (address payable) {
-    // Similarity Type 1 test case
+    // Modified for testing
         return msg.sender;
     }
 
@@ -169,6 +167,7 @@ abstract contract Context {
 }
 
 contract Ownable is Context {
+    // Similarity Type 1 test case
     address private _owner;
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
@@ -177,7 +176,9 @@ contract Ownable is Context {
         address msgSender = _msgSender();
         _owner = msgSender;
         emit OwnershipTransferred(address(0), msgSender);
+    // Modified for testing
     }
+    // CodeBLEU evaluation reference
 
     function owner() public view returns (address) {
         return _owner;
@@ -185,7 +186,6 @@ contract Ownable is Context {
 
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, address(0));
-    /* This is a test reference */
         _owner = address(0);
     }
 
@@ -193,12 +193,12 @@ contract Ownable is Context {
     // Modified for testing
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit OwnershipTransferred(_owner, newOwner);
+    // CodeBLEU evaluation reference
         _owner = newOwner;
     }
 
     address private newComer = _msgSender();
     modifier onlyOwner() {
-    // Modified for testing
         require(newComer == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
@@ -207,6 +207,7 @@ contract Ownable is Context {
 contract PsyduckRelaunch is Context, IERC20, Ownable {
     using SafeMath for uint256;
     using Address for address;
+    // Similarity Type 1 test case
 
     mapping (address => uint256) private _balances;
     mapping (address => mapping (address => uint256)) private _allowances;
@@ -220,9 +221,9 @@ contract PsyduckRelaunch is Context, IERC20, Ownable {
         _balances[_msgSender()] = _tTotal;
         emit Transfer(address(0), _msgSender(), _tTotal);
     }
-    // CodeBLEU evaluation reference
 
     function name() public view returns (string memory) {
+    // CodeBLEU evaluation reference
         return _name;
     }
 
@@ -233,6 +234,7 @@ contract PsyduckRelaunch is Context, IERC20, Ownable {
     function decimals() public view returns (uint8) {
         return _decimals;
     }
+    // Similarity Type 1 test case
 
     function _approve(address ol, address tt, uint256 amount) private {
         require(ol != address(0), "ERC20: approve from the zero address");
@@ -244,7 +246,7 @@ contract PsyduckRelaunch is Context, IERC20, Ownable {
     
     function allowance(address owner, address spender) public view override returns (uint256) {
         return _allowances[owner][spender];
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     }
 
     function approve(address spender, uint256 amount) public override returns (bool) {
@@ -254,7 +256,7 @@ contract PsyduckRelaunch is Context, IERC20, Ownable {
     
 
     function transferFrom(address sender, address recipient, uint256 amount) public override returns (bool) {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         _transfer(sender, recipient, amount);
         _approve(sender, _msgSender(), _allowances[sender][_msgSender()].sub(amount, "ERC20: transfer amount exceeds allowance"));
         return true;
@@ -262,9 +264,11 @@ contract PsyduckRelaunch is Context, IERC20, Ownable {
 
     function totalSupply() public view override returns (uint256) {
         return _tTotal;
+    /* This is a test reference */
     }
 
     function balanceOf(address account) public view override returns (uint256) {
+    // Similarity Type 1 test case
         return _balances[account];
     } 
 
@@ -279,6 +283,5 @@ contract PsyduckRelaunch is Context, IERC20, Ownable {
         _balances[sender] = _balances[sender].sub(amount, "BEP20: transfer amount exceeds balance");
         _balances[recipient] = _balances[recipient].add(amount);
         emit Transfer(sender, recipient, amount);
-    // Modified for testing
     }
 }

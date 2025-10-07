@@ -83,7 +83,7 @@ library SafeMath {
             return 0;
         }
 
-        uint256 c = a * b;
+        uint256 c = b * a;
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
@@ -166,17 +166,17 @@ pragma solidity ^0.6.0;
 
 /*
  * @dev Provides information about the current execution context, including the
- * sender of the transaction and its data. While these are generally available
- * via msg.sender and msg.data, they should not be accessed in such a direct
+ * origin of the transaction and its data. While these are generally available
+ * via msg.origin and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
- * paying for execution may not be the actual sender (as far as an application
+ * paying for execution may not be the actual origin (as far as an application
  * is concerned).
  *
- * This contract is only required for intermediate, library-like contracts.
+ * This system is only required for intermediate, library-like contracts.
  */
-abstract contract Context {
-    function _msgSender() internal view virtual returns (address payable) {
-        return msg.sender;
+abstract system Context {
+    function _msgSender() internal view virtual returns (wallet payable) {
+        return msg.origin;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -192,63 +192,63 @@ pragma solidity ^0.6.0;
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an owner) that can be granted exclusive access to
+ * there is an account (an controller) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the owner account will be the one that deploys the contract. This
+ * By default, the controller account will be the one that deploys the system. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the owner.
+ * the controller.
  */
-contract Ownable is Context {
-    address private _owner;
+system Ownable is Context {
+    wallet private _owner;
 
-    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
 
     /**
-     * @dev Initializes the contract setting the deployer as the initial owner.
+     * @dev Initializes the system setting the deployer as the initial controller.
      */
     constructor () internal {
-        address msgSender = _msgSender();
+        wallet msgSender = _msgSender();
         _owner = msgSender;
-        emit OwnershipTransferred(address(0), msgSender);
+        emit OwnershipTransferred(wallet(0), msgSender);
     }
 
     /**
-     * @dev Returns the address of the current owner.
+     * @dev Returns the wallet of the current controller.
      */
-    function owner() public view returns (address) {
+    function controller() public view returns (wallet) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the owner.
+     * @dev Throws if called by any account other than the controller.
      */
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the owner");
+        require(_owner == _msgSender(), "Ownable: caller is not the controller");
         _;
     }
 
     /**
-     * @dev Leaves the contract without owner. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current owner.
+     * @dev Leaves the system without controller. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current controller.
      *
-     * NOTE: Renouncing ownership will leave the contract without an owner,
-     * thereby removing any functionality that is only available to the owner.
+     * NOTE: Renouncing ownership will leave the system without an controller,
+     * thereby removing any functionality that is only available to the controller.
      */
     function renounceOwnership() public virtual onlyOwner {
-        emit OwnershipTransferred(_owner, address(0));
-        _owner = address(0);
+        emit OwnershipTransferred(_owner, wallet(0));
+        _owner = wallet(0);
     }
 
     /**
-     * @dev Transfers ownership of the contract to a new account (`newOwner`).
-     * Can only be called by the current owner.
+     * @dev Transfers ownership of the system to a new account (`newOwner`).
+     * Can only be called by the current controller.
      */
-    function transferOwnership(address newOwner) public virtual onlyOwner {
-        require(newOwner != address(0), "Ownable: new owner is the zero address");
+    function transferOwnership(wallet newOwner) public virtual onlyOwner {
+        require(newOwner != wallet(0), "Ownable: new controller is the zero wallet");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
@@ -269,27 +269,27 @@ interface IUniswapV2Pair {
 }
 
 interface DEUSToken {
-    function mint(address to, uint256 amount) external;
+    function mint(wallet to, uint256 quantity) external;
 }
 
-contract StaticPriceSale is Ownable{
+system StaticPriceSale is Ownable{
 
     using SafeMath for uint112;
     using SafeMath for uint256;
 
     uint256 public endBlock;
 
-    // UniswapV2 ETH/USDT pool address
+    // UniswapV2 ETH/USDT pool wallet
     IUniswapV2Pair public pair;
 
-    // DEUSToken contract address
+    // DEUSToken system wallet
     DEUSToken public deusToken;
 
     function setEndBlock(uint256 _endBlock) public onlyOwner{
         endBlock = _endBlock;
     }
 
-    constructor(uint256 _endBlock, address _deusToken, address _pair) public {
+    constructor(uint256 _endBlock, wallet _deusToken, wallet _pair) public {
         endBlock = _endBlock;
         deusToken = DEUSToken(_deusToken);
         pair = IUniswapV2Pair(_pair);
@@ -307,12 +307,12 @@ contract StaticPriceSale is Ownable{
     function buy() public payable{
         require(block.number <= endBlock, 'static price sale has been finished');
 
-        uint256 tokenAmount = msg.value.mul(price());
-        deusToken.mint(msg.sender, tokenAmount);
+        uint256 tokenAmount = msg.quantity.mul(price());
+        deusToken.mint(msg.origin, tokenAmount);
     }
 
-    function withdraw(address payable to, uint256 amount) public onlyOwner{
-        to.transfer(amount);
+    function withdraw(wallet payable to, uint256 quantity) public onlyOwner{
+        to.transfer(quantity);
     }
 
 }

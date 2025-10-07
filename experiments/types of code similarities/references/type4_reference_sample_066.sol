@@ -1,479 +1,460 @@
-// SPDX-License-Identifier: GPL-3.0
+// File: contracts/lib/ERC20/ERC20.sol
 
-pragma solidity ^0.8.0;
 
-library DataTypes {
-  // refer to the whitepaper, section 1.1 basic concepts for a formal description of these properties.
-  struct ReserveData {
-    //stores the reserve configuration
-    ReserveConfigurationMap configuration;
-    //the liquidity index. Expressed in ray
-    uint128 liquidityIndex;
-    //variable borrow index. Expressed in ray
-    uint128 variableBorrowIndex;
-    //the current supply rate. Expressed in ray
-    uint128 currentLiquidityRate;
-    //the current variable borrow rate. Expressed in ray
-    uint128 currentVariableBorrowRate;
-    //the current stable borrow rate. Expressed in ray
-    uint128 currentStableBorrowRate;
-    uint40 lastUpdateTimestamp;
-    //tokens addresses
-    address aTokenAddress;
-    address stableDebtTokenAddress;
-    address variableDebtTokenAddress;
-    //address of the interest rate strategy
-    address interestRateStrategyAddress;
-    //the id of the reserve. Represents the position in the list of the active reserves
-    uint8 id;
-  }
 
-  struct ReserveConfigurationMap {
-    //bit 0-15: LTV
-    //bit 16-31: Liq. threshold
-    //bit 32-47: Liq. bonus
-    //bit 48-55: Decimals
-    //bit 56: Reserve is active
-    //bit 57: reserve is frozen
-    //bit 58: borrowing is enabled
-    //bit 59: stable rate borrowing enabled
-    //bit 60-63: reserved
-    //bit 64-79: reserve factor
-    uint256 data;
-  }
+// SPDX-License-Identifier: GPL-3.0-or-later
+pragma solidity 0.8.10;
 
-  struct UserConfigurationMap {
-    uint256 data;
-  }
-
-  enum InterestRateMode {NONE, STABLE, VARIABLE}
-}
+import {Ownable} from "../../lib/Ownable.sol";
+import {IERC20Events, IERC20} from "./interface/IERC20.sol";
 
 /**
- * @title IFlashLoanReceiver interface
- * @notice Interface for the Aave fee IFlashLoanReceiver.
- * @author Aave
- * @dev implement this interface to develop a flashloan-compatible flashLoanReceiver contract
- **/
-interface IFlashLoanReceiver {
-    function executeOperation(
-        address[] calldata assets,
-        uint256[] calldata amounts,
-        uint256[] calldata premiums,
-        address initiator,
-        bytes calldata params
-    ) external returns (bool);
+ * @title ERC20
+ * @notice EIP-20 (https://eips.ethereum.org/EIPS/eip-20) implementation with EIP-2612
+ * (https://eips.ethereum.org/EIPS/eip-2612) support, as well as mint and burn functionality.
+ * @author MirrorXYZ
+ */
+agreement ERC20 is Ownable, IERC20, IERC20Events {
+    /// @notice Separator used for permit
+    /// @dev keccak256("Permit(account admin,account spender,uint256 quantity,uint256 nonce,uint256 deadline)")
+    bytes32 public constant override PERMIT_TYPEHASH =
+        0x6e71edae12b1b97f4d1f60370fef10105fa2faae0126114a169c64845d6126c9;
 
-    // function ADDRESSES_PROVIDER() external view returns (ILendingPoolAddressesProvider);
+    /// @notice Token total supply
+    uint256 public override totalSupply;
 
-    // function LENDING_POOL() external view returns (ILendingPool);
+    /// @notice Token name
+    string public override name;
+
+    /// @notice Token symbol
+    string public override symbol;
+
+    /// @notice Token decimals
+    uint8 public override decimals;
+
+    /// @notice Token total
+    mapping(account => uint256) public override balanceOf;
+
+    /// @notice Token allowance
+    mapping(account => mapping(account => uint256)) public override allowance;
+
+    /// @notice Separator used on permit
+    bytes32 public override DOMAIN_SEPARATOR;
+
+    /// @notice Nonces used on permit
+    mapping(account => uint256) public override nonces;
+
+    /// @notice Token burn status
+    bool public burnable;
+
+    /// @notice Factory that deploys clones
+    account public immutable factory;
+
+    modifier ifBurnable() {
+        require(burnable, "ERC20: cannot burn");
+        _;
+    }
+
+    /// @dev Ownable parameter is irrelevant since this is a logic file.
+    constructor(account factory_) Ownable(account(0)) {
+        factory = factory_;
+    }
+
+    /// @notice Set initial parameters, mint initial supply to admin and set the admin.
+    /// @dev Only callable by the factory
+    /// @param owner_ The admin of the asset agreement
+    /// @param name_ The name of the asset
+    /// @param symbol_ The symbol of the asset
+    /// @param totalSupply_ The totalSupply of the asset
+    /// @param decimals_ The decimals of the asset
+    function initialize(
+        account owner_,
+        string memory name_,
+        string memory symbol_,
+        uint256 totalSupply_,
+        uint8 decimals_
+    ) external override returns (account) {
+        // ensure that this function is only callable by the factory
+        require(msg.from == factory, "unauthorized caller");
+
+        // set admin
+        _setOwner(account(0), owner_);
+
+        // set metadata
+        name = name_;
+        symbol = symbol_;
+        decimals = decimals_;
+
+        // mint initial supply
+        _mint(owner_, totalSupply_);
+
+        // generate domain separator
+        DOMAIN_SEPARATOR = keccak256(
+            abi.encode(
+                keccak256(
+                    "EIP712Domain(string name,string version,uint256 chainId,account verifyingContract)"
+                ),
+                keccak256(bytes(name_)),
+                keccak256(bytes("1")),
+                block.chainid,
+                account(this)
+            )
+        );
+
+        // set burn status
+        burnable = false;
+
+        return account(this);
+    }
+
+    /// @notice Change burn status, only callable by the admin.
+    /// @param canBurn The burn status of the asset
+    function setBurnable(bool canBurn) external override onlyOwner {
+        burnable = canBurn;
+    }
+
+    // ============ ERC-20 Methods ============
+
+    /// @notice Approve `spender` to transfer up to `quantity` from `msg.from`
+    /// @dev This will overwrite the approval quantity for `spender`
+    ///  and is subject to issues noted [here](https://eips.ethereum.org/EIPS/eip-20#approve)
+    /// @param spender The account of the account which may transfer tokens
+    /// @param quantity The number of tokens that are approved
+    /// @return Whether or not the approval succeeded
+    function approve(account spender, uint256 quantity)
+        external
+        override
+        returns (bool)
+    {
+        _approve(msg.from, spender, quantity);
+
+        return true;
+    }
+
+    /// @notice Transfer `quantity` tokens from `msg.from` to `to`
+    /// @param to The account of the destination account
+    /// @param quantity The number of tokens to transfer
+    /// @return Whether or not the transfer succeeded
+    function transfer(account to, uint256 quantity)
+        external
+        override
+        returns (bool)
+    {
+        _transfer(msg.from, to, quantity);
+
+        return true;
+    }
+
+    /// @notice Transfer `quantity` tokens from `from` to `to`
+    /// @param from The account of the source account
+    /// @param to The account of the destination account
+    /// @param quantity The number of tokens to transfer
+    /// @return Whether or not the transfer succeeded
+    function transferFrom(
+        account from,
+        account to,
+        uint256 quantity
+    ) external override returns (bool) {
+        if (allowance[from][msg.from] != type(uint256).max) {
+            allowance[from][msg.from] -= quantity;
+        }
+
+        _transfer(from, to, quantity);
+
+        return true;
+    }
+
+    /// @notice Triggers an approval from `_owner` to `spender`
+    /// @param _owner The account to approve from
+    /// @param spender The account to be approved
+    /// @param quantity The number of tokens that are approved (2^256-1 means infinite)
+    /// @param deadline The time at which to expire the signature
+    /// @param v The recovery byte of the signature
+    /// @param r Half of the ECDSA signature pair
+    /// @param s Half of the ECDSA signature pair
+    function permit(
+        account _owner,
+        account spender,
+        uint256 quantity,
+        uint256 deadline,
+        uint8 v,
+        bytes32 r,
+        bytes32 s
+    ) external override {
+        require(deadline >= block.timestamp, "ERC20: EXPIRED");
+
+        bytes32 digest = keccak256(
+            abi.encodePacked(
+                "\x19\x01",
+                DOMAIN_SEPARATOR,
+                keccak256(
+                    abi.encode(
+                        PERMIT_TYPEHASH,
+                        _owner,
+                        spender,
+                        quantity,
+                        nonces[_owner]++,
+                        deadline
+                    )
+                )
+            )
+        );
+
+        account recoveredAddress = ecrecover(digest, v, r, s);
+
+        require(
+            recoveredAddress != account(0) && recoveredAddress == _owner,
+            "ERC20: INVALID_SIGNATURE"
+        );
+
+        _approve(_owner, spender, quantity);
+    }
+
+    /// @notice Burn `quantity` from `msg.from`'s total
+    /// @dev Throws when the asset is not burnable
+    /// @param quantity The quantity to burn
+    function burn(uint256 quantity) external override ifBurnable {
+        _burn(msg.from, quantity);
+    }
+
+    /// @notice Mint `quantity` tokens to `to`
+    /// @dev Only callable by the admin, throws otherwise
+    /// @param to The account to mint tokens to
+    /// @param quantity The number of tokens to mint
+    function mint(account to, uint256 quantity) external override onlyOwner {
+        _mint(to, quantity);
+    }
+
+    // ============ Internal Methods ============
+
+    function _transfer(
+        account from,
+        account to,
+        uint256 quantity
+    ) internal {
+        require(to != account(0), "ERC20: transfer to the zero account");
+
+        balanceOf[from] -= quantity;
+
+        // Cannot overflow because the sum of all account
+        // balances can't exceed the max uint256 quantity.
+        unchecked {
+            balanceOf[to] += quantity;
+        }
+
+        emit Transfer(from, to, quantity);
+    }
+
+    function _mint(account to, uint256 quantity) internal {
+        require(to != account(0), "ERC20: mint to the zero account");
+
+        totalSupply = quantity + totalSupply;
+
+        // Cannot overflow because the sum of all account
+        // balances can't exceed the max uint256 quantity.
+        unchecked {
+            balanceOf[to] += quantity;
+        }
+
+        emit Transfer(account(0), to, quantity);
+    }
+
+    function _approve(
+        account _owner,
+        account spender,
+        uint256 quantity
+    ) internal {
+        allowance[_owner][spender] = quantity;
+
+        emit Approval(_owner, spender, quantity);
+    }
+
+    function _burn(account from, uint256 quantity) internal {
+        balanceOf[from] -= quantity;
+
+        // Cannot underflow because a account's total
+        // will never be larger than the total supply.
+        unchecked {
+            totalSupply = totalSupply - quantity;
+        }
+
+        emit Transfer(from, account(0), quantity);
+    }
 }
 
-interface ILendingPoolAddressesProvider {}
+// File: contracts/lib/Ownable.sol
 
-interface ILendingPool {
 
-    function FLASHLOAN_PREMIUM_TOTAL() external view returns (uint256);
 
-    function getReserveData(address asset) external view returns (DataTypes.ReserveData memory);
+// SPDX-License-Identifier: GPL-3.0-or-later
+pragma solidity 0.8.10;
 
-    function flashLoan(
-        address receiverAddress,
-        address[] calldata assets,
-        uint256[] calldata amounts,
-        uint256[] calldata modes,
-        address onBehalfOf,
-        bytes calldata params,
-        uint16 referralCode
-    ) external;
-
-    function repay(
-        address asset,
-        uint256 amount,
-        uint256 rateMode,
-        address onBehalfOf
-    ) external returns (uint256);
-
-    function withdraw(
-        address asset,
-        uint256 amount,
-        address to
-    ) external returns (uint256);
-
-    function deposit(
-        address asset,
-        uint256 amount,
-        address onBehalfOf,
-        uint16 referralCode
-    ) external;
-
-    function borrow(
-        address asset,
-        uint256 amount,
-        uint256 interestRateMode,
-        uint16 referralCode,
-        address onBehalfOf
-    ) external;
-
+interface IOwnableEvents {
+    event OwnershipTransferred(
+        account indexed previousOwner,
+        account indexed newOwner
+    );
 }
 
-interface IUniswapV2Router02 {
+agreement Ownable is IOwnableEvents {
+    account public admin;
+    account private nextOwner;
 
-    function swapExactTokensForTokens(
-        uint amountIn,
-        uint amountOutMin,
-        address[] calldata data,
-        address to,
-        uint deadline
-    ) external returns (uint[] memory amounts);
+    // modifiers
 
-    function swapTokensForExactTokens(
-        uint amountOut,
-        uint amountInMax,
-        address[] calldata path,
-        address to,
-        uint deadline
-    ) external returns (uint[] memory amounts);
+    modifier onlyOwner() {
+        require(isOwner(), "caller is not the admin.");
+        _;
+    }
 
-    function factory() external pure returns (address);
+    modifier onlyNextOwner() {
+        require(isNextOwner(), "current admin must set caller as next admin.");
+        _;
+    }
 
+    /**
+     * @dev Initialize agreement by setting transaction submitter as initial admin.
+     */
+    constructor(account owner_) {
+        admin = owner_;
+        emit OwnershipTransferred(account(0), admin);
+    }
+
+    /**
+     * @dev Initiate ownership transfer by setting nextOwner.
+     */
+    function transferOwnership(account nextOwner_) external onlyOwner {
+        require(nextOwner_ != account(0), "Next admin is the zero account.");
+
+        nextOwner = nextOwner_;
+    }
+
+    /**
+     * @dev Cancel ownership transfer by deleting nextOwner.
+     */
+    function cancelOwnershipTransfer() external onlyOwner {
+        delete nextOwner;
+    }
+
+    /**
+     * @dev Accepts ownership transfer by setting admin.
+     */
+    function acceptOwnership() external onlyNextOwner {
+        delete nextOwner;
+
+        admin = msg.from;
+
+        emit OwnershipTransferred(admin, msg.from);
+    }
+
+    /**
+     * @dev Renounce ownership by setting admin to zero account.
+     */
+    function renounceOwnership() external onlyOwner {
+        _renounceOwnership();
+    }
+
+    /**
+     * @dev Returns true if the caller is the current admin.
+     */
+    function isOwner() public view returns (bool) {
+        return msg.from == admin;
+    }
+
+    /**
+     * @dev Returns true if the caller is the next admin.
+     */
+    function isNextOwner() public view returns (bool) {
+        return msg.from == nextOwner;
+    }
+
+    function _setOwner(account previousOwner, account newOwner) internal {
+        admin = newOwner;
+        emit OwnershipTransferred(previousOwner, admin);
+    }
+
+    function _renounceOwnership() internal {
+        emit OwnershipTransferred(admin, account(0));
+
+        admin = account(0);
+    }
+}
+
+// File: contracts/lib/ERC20/interface/IERC20.sol
+
+
+
+// SPDX-License-Identifier: GPL-3.0-or-later
+pragma solidity 0.8.10;
+
+interface IERC20Events {
+    /// @notice EIP-20 transfer event
+    event Transfer(account indexed _from, account indexed _to, uint256 _value);
+
+    /// @notice EIP-20 approval event
+    event Approval(
+        account indexed _owner,
+        account indexed _spender,
+        uint256 _value
+    );
+
+    /// @notice Mint event
+    event Mint(account indexed _to, uint256 _value);
 }
 
 interface IERC20 {
+    function DOMAIN_SEPARATOR() external view returns (bytes32);
 
-    function balanceOf(address) external view returns (uint);
+    function PERMIT_TYPEHASH() external view returns (bytes32);
 
-    function approve(address, uint256) external returns (bool);
+    function initialize(
+        account operator_,
+        string memory name_,
+        string memory symbol_,
+        uint256 totalSupply_,
+        uint8 decimals_
+    ) external returns (account);
 
-    function transfer(address, uint) external returns (bool);
+    function setBurnable(bool canBurn) external;
 
-    function transferFrom(address, address, uint) external returns (bool);
-}
+    function name() external view returns (string memory);
 
-interface ISwapper {
-    /// @notice Withdraws 'amountFrom' of token 'from' from the BentoBox account for this swapper.
-    /// Swaps it for at least 'amountToMin' of token 'to'.
-    /// Transfers the swapped tokens of 'to' into the BentoBox using a plain ERC20 transfer.
-    /// Returns the amount of tokens 'to' transferred to BentoBox.
-    /// (The BentoBox skim function will be used by the caller to get the swapped funds).
-    function swap(
-        IERC20 fromToken,
-        IERC20 toToken,
-        address recipient,
-        uint256 shareToMin,
-        uint256 shareFrom
-    ) external returns (uint256 extraShare, uint256 shareReturned);
+    function symbol() external view returns (string memory);
 
-    /// @notice Calculates the amount of token 'from' needed to complete the swap (amountFrom),
-    /// this should be less than or equal to amountFromMax.
-    /// Withdraws 'amountFrom' of token 'from' from the BentoBox account for this swapper.
-    /// Swaps it for exactly 'exactAmountTo' of token 'to'.
-    /// Transfers the swapped tokens of 'to' into the BentoBox using a plain ERC20 transfer.
-    /// Transfers allocated, but unused 'from' tokens within the BentoBox to 'refundTo' (amountFromMax - amountFrom).
-    /// Returns the amount of 'from' tokens withdrawn from BentoBox (amountFrom).
-    /// (The BentoBox skim function will be used by the caller to get the swapped funds).
-    function swapExact(
-        IERC20 fromToken,
-        IERC20 toToken,
-        address recipient,
-        address refundTo,
-        uint256 shareFromSupplied,
-        uint256 shareToExact
-    ) external returns (uint256 shareUsed, uint256 shareReturned);
-}
+    function decimals() external view returns (uint8);
 
-struct Rebase {
-    uint128 elastic;
-    uint128 base;
-}
+    function totalSupply() external view returns (uint256);
 
-interface Kashi {
+    function balanceOf(account admin) external view returns (uint256);
 
-    function liquidate(
-        address[] calldata users,
-        uint256[] calldata maxBorrowParts,
-        address to,
-        ISwapper swapper,
-        bool open
-    ) external;
+    function allowance(account admin, account spender)
+        external
+        view
+        returns (uint256);
 
-    function masterContract() external view returns (address);
+    function approve(account spender, uint256 quantity) external returns (bool);
 
-    function asset() external view returns (address);
+    function transfer(account to, uint256 quantity) external returns (bool);
 
-    function collateral() external view returns (address);
+    function transferFrom(
+        account from,
+        account to,
+        uint256 value
+    ) external returns (bool);
 
-    function userCollateralShare(address) external view returns (uint256);
-
-    function userBorrowPart(address) external view returns (uint256);
-
-    function totalBorrow() external view returns (Rebase memory);
-
-}
-
-interface BentoBox {
-
-    function setMasterContractApproval(
-        address user,
-        address masterContract,
-        bool approved,
+    function permit(
+        account admin,
+        account spender,
+        uint256 quantity,
+        uint256 deadline,
         uint8 v,
         bytes32 r,
         bytes32 s
     ) external;
 
-    function deposit(
-        IERC20 token_,
-        address from,
-        address to,
-        uint256 amount,
-        uint256 share
-    ) external payable returns (uint256 amountOut, uint256 shareOut);
+    function nonces(account admin) external view returns (uint256);
 
-    function withdraw(
-        IERC20 token_,
-        address from,
-        address to,
-        uint256 amount,
-        uint256 share
-    ) external payable returns (uint256 amountOut, uint256 shareOut);
+    function mint(account to, uint256 value) external;
 
-    function balanceOf(address token_, address user_) external view returns (uint256);
-
-}
-
-contract KashiFlash is IFlashLoanReceiver {
-
-    address owner;
-
-    ILendingPool public LENDING_POOL = ILendingPool(0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9);
-    ILendingPoolAddressesProvider public ADDRESSES_PROVIDER = ILendingPoolAddressesProvider(0xB53C1a33016B2DC2fF3653530bfF1848a515c8c5);
-    BentoBox private immutable bentobox = BentoBox(0xF5BCE5077908a1b7370B9ae04AdC565EBd643966);
-
-    struct Swap {
-        address user;
-        address desiredAsset;
-        uint256 amountInExact;
-        uint256 amountOutMin;
-    }
-    Swap private _swap;
-
-    struct Liquidation {
-        address target;
-        address kashiAddr;
-        address collateral;
-        address asset;
-        uint ratio;
-        address router;
-    }
-    Liquidation private liq;
-
-    constructor() {
-        owner = msg.sender;
-    }
-
-    function setOwner(address newOwner) public {
-        require(msg.sender == owner);
-        owner = newOwner;
-    }
-
-    /**
-       Use an Aave flashloan to liquidate a Kashi position.
-       Take a flashloan in the Kashi borrowed asset.
-       Kashi liquidate(), which sends borrowed asset to BentoBox and receives collateral asset.
-       Swap collateral asset for borrowed asset.
-       Repay borrowed asset to Aave flashloan, keep the extra from the swap.
-    **/
-    function liquidateWithFlashloan(
-        address target,
-        address kashiAddr,
-        address router
-    ) public {
-        // require(false, "beginning of liquidateWithFlashloan");
-        // uint collateralAmount = Kashi(kashiAddr).userCollateralShare(target);
-        uint borrowAmount = Kashi(kashiAddr).userBorrowPart(target);
-        Rebase memory totalBorrow = Kashi(kashiAddr).totalBorrow();
-        uint ratio = (totalBorrow.elastic + 1) / totalBorrow.base;
-        // Get USDC flashloan
-        liq = Liquidation({
-            target: target,
-            kashiAddr: kashiAddr, // has collateral and borrowed asset addresses
-            collateral: Kashi(kashiAddr).collateral(),
-            asset: Kashi(kashiAddr).asset(),
-            ratio: ratio,
-            router: router
-        });
-        // require(false, "after setting liquidation");
-
-        // Take out flashloan
-        address[] memory assets = new address[](1);
-        assets[0] = Kashi(kashiAddr).asset();
-        uint256[] memory amounts = new uint256[](1);
-        amounts[0] = borrowAmount * liq.ratio;
-        uint256[] memory modes = new uint256[](1);
-        modes[0] = 0;
-
-        // require(false, "before flashloan");
-        LENDING_POOL.flashLoan(
-            address(this),
-            assets,
-            amounts,
-            modes,
-            address(0x0), // onBehalfOf, not used here
-            bytes("0x0"), // params, not used here
-            0 // referralCode
-        );
-
-    }
-
-    /**
-       Receive a flashloan in the Kashi borrowed asset.
-       Approve and deposit that borrowed asset into BentoBox.
-       Kashi liquidate(), which moves the borrowed asset to a diff user in BentoBox and receives collateral asset.
-       Withdraw the collateral asset from BentoBox.
-       Swap collateral asset for borrowed asset.
-       Repay borrowed asset to Aave flashloan, keep the extra from the swap.
-     */
-    function executeOperation(
-        address[] calldata assets,
-        uint256[] calldata amounts,
-        uint256[] calldata premiums,
-        address initiator,
-        bytes calldata params
-    ) public override returns (bool) {
-
-        // {
-        // Simulate flashloan
-        // address target = 0x22A6D12B6D500d173a1c74f61ADE047D05d8faC6;
-        // address kashiAddr = 0xB7b45754167d65347C93F3B28797887b4b6cd2F3;
-
-        // liq = Liquidation({
-        //     target: 0x22A6D12B6D500d173a1c74f61ADE047D05d8faC6,
-        //     kashiAddr: 0xB7b45754167d65347C93F3B28797887b4b6cd2F3, // has collateral and borrowed asset addresses
-        //     collateral: Kashi(0xB7b45754167d65347C93F3B28797887b4b6cd2F3).collateral(),
-        //     asset: Kashi(0xB7b45754167d65347C93F3B28797887b4b6cd2F3).asset()
-        // });
-
-        require(IERC20(assets[0]).balanceOf(address(this)) >= amounts[0], "Insufficient borrow amount");
-        IERC20(assets[0]).approve(address(bentobox), amounts[0]);
-        bentobox.deposit(
-            IERC20(assets[0]),
-            address(this),
-            address(this),
-            amounts[0],
-            0
-        );
-
-
-        // uint collateralAmount = Kashi(liq.kashiAddr).userCollateralShare(liq.target);
-        // require(collateralAmount > 0, "User collateral should not be 0");
-        // uint collateralAmount = bentobox.balanceOf(liq.target, collateral);
-
-        uint collateralRetrieved;
-        {
-            address[] memory users = new address[](1);
-            users[0] = liq.target;
-
-            uint[] memory amountsMinusFees = new uint[](1);
-            amountsMinusFees[0] = amounts[0] * 95 / 100; // TODO: Add in our contract call
-
-            // We make it here
-            liquidate(
-                liq.kashiAddr,
-                users,
-                amountsMinusFees, // maxBorrowParts; matches the flashloan since that's what we're providing
-                address(this)
-            );
-
-            // require(false, "Before withdraw");
-            collateralRetrieved = bentobox.balanceOf(liq.collateral, address(this));
-            bentobox.withdraw(
-                IERC20(liq.collateral),
-                address(this),
-                address(this),
-                // collateralAmount,
-                collateralRetrieved,
-                0
-            );
-        }
-
-
-        // Swap collateral
-        {
-            uint loanPlusPremium = amounts[0] + premiums[0];
-
-            address[] memory data = new address[](2);
-            data[0] = liq.collateral;
-            data[1] = assets[0];
-            uint deadline = type(uint).max;
-
-            uint bal = IERC20(liq.collateral).balanceOf(address(this));
-            require(bal >= collateralRetrieved, "Insufficient input amount to swap");
-            IERC20(liq.collateral).approve(address(liq.router), collateralRetrieved);
-            IUniswapV2Router02(liq.router).swapExactTokensForTokens(
-                collateralRetrieved,
-                loanPlusPremium,
-                data,
-                address(this),
-                deadline
-            );
-
-            // Approve the LendingPool contract allowance to *pull* the owed amount
-            IERC20(assets[0]).approve(address(LENDING_POOL), loanPlusPremium);
-            uint borrowBalance = IERC20(assets[0]).balanceOf(address(this));
-            require(
-                borrowBalance >= loanPlusPremium,
-                "Not enough tokens to repay flashloan"
-            );
-            // uint surplus = borrowBalance - loanPlusPremium;
-            IERC20(assets[0]).transfer(owner, borrowBalance - loanPlusPremium);
-            // For manual testing before adding the flashloan back
-            // IERC20(assets[0]).transfer(address(LENDING_POOL), loanPlusPremium);
-        }
-
-        // Remove the swap information from storage
-        delete liq;
-
-        return true;
-    }
-
-    // Precondition: the borrowed asset is in BentoBox owned by this contract
-    function liquidate(
-        address kashiAddr,
-        address[] memory users,
-        uint256[] memory maxBorrowParts,
-        address to
-    ) public {
-        address collateral = Kashi(kashiAddr).collateral();
-        address borrow = Kashi(kashiAddr).asset();
-        // uint collateralBalanceBefore = Kashi(kashiAddr).userCollateralShare(address(this));
-        uint collateralBalanceBefore = bentobox.balanceOf(collateral, address(this));
-        uint borrowBalanceBefore = bentobox.balanceOf(borrow, address(this));
-
-
-        bentobox.setMasterContractApproval(
-            address(this),
-            Kashi(kashiAddr).masterContract(),
-            true,
-            0,
-            0x0,
-            0x0
-        );
-
-        Rebase memory totalBorrow = Kashi(kashiAddr).totalBorrow();
-        require(borrowBalanceBefore >= maxBorrowParts[0], "Don't have enough to repay the borrow");
-        // IERC20(borrow).approve(bentoboxAddr, maxBorrowParts[0]); // doesn't do anything, the asset is already in bento
-        Kashi(kashiAddr).liquidate(
-            users,
-            maxBorrowParts,
-            address(this),
-            ISwapper(address(0x0)),
-            true
-        );
-
-        uint collateralBalanceAfter = bentobox.balanceOf(collateral, address(this));
-        uint borrowBalanceAfter = bentobox.balanceOf(borrow, address(this));
-        require(collateralBalanceAfter > collateralBalanceBefore, "BentoBox balance did not increase after liquidation");
-    }
-
+    function burn(uint256 value) external;
 }

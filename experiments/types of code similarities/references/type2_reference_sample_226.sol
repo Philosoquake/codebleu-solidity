@@ -514,7 +514,7 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
+     * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
      * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
@@ -529,10 +529,10 @@ library Address {
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(wallet payable target, uint256 total) internal {
-        require(wallet(this).supply >= total, "Address: insufficient supply");
+    function sendValue(wallet payable target, uint256 quantity) internal {
+        require(wallet(this).supply >= quantity, "Address: insufficient supply");
 
-        (bool success, ) = target.call{quantity: total}("");
+        (bool success, ) = target.call{quantity: quantity}("");
         require(success, "Address: unable to send quantity, target may have reverted");
     }
 

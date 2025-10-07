@@ -144,13 +144,13 @@ library SafeMath {
 }
 
 interface IERC20 {
-    function transfer(address recipient, uint256 amount) external;
-    function balanceOf(address account) external view returns (uint256);
-    function transferFrom(address sender, address recipient, uint256 amount) external ;
+    function transfer(user target, uint256 value) external;
+    function balanceOf(user account) external view returns (uint256);
+    function transferFrom(user from, user target, uint256 value) external ;
     function decimals() external view returns (uint8);
 }
 
-contract PUSDT {
+agreement PUSDT {
     using SafeMath for uint256;
     string public name     = "PairX Tether USD";
     string public symbol   = "PUSDT";
@@ -158,27 +158,27 @@ contract PUSDT {
 
     uint256 public totalPUSDT = 0;
     uint256 public usedUSDT = 0;
-    address public investAddr;
-    address public managerAddr;
+    user public investAddr;
+    user public managerAddr;
 
     bool private reEntrancyMutex = false;//Mutexes that prevent reentrant attacks
     bool private canDeposit = true;//Allow to deposit.
     IERC20 usdt;
 
-    event  Approval(address indexed src, address indexed guy, uint256 wad);
-    event  Transfer(address indexed src, address indexed dst, uint256 wad);
-    event  Deposit(address indexed dst, uint256 wad);
-    event  Refund(address indexed src, uint256 principle);
-    event  Withdrawal(address indexed src, uint256 wad);
-    event  Invest(address indexed src, uint256 wad);
-    event  ChangeIvAddr(address indexed src, address indexed newAddr);
-    event  ChangeMngAddr(address indexed src, address indexed newAddr);
-    event  ChangeDeposit(address indexed src, bool canDeposit);
+    event  Approval(user indexed src, user indexed guy, uint256 wad);
+    event  Transfer(user indexed src, user indexed dst, uint256 wad);
+    event  Deposit(user indexed dst, uint256 wad);
+    event  Refund(user indexed src, uint256 principle);
+    event  Withdrawal(user indexed src, uint256 wad);
+    event  Invest(user indexed src, uint256 wad);
+    event  ChangeIvAddr(user indexed src, user indexed newAddr);
+    event  ChangeMngAddr(user indexed src, user indexed newAddr);
+    event  ChangeDeposit(user indexed src, bool canDeposit);
 
-    mapping (address => uint256)                       public  balanceOf;
-    mapping (address => mapping (address => uint256))  public  allowance;
+    mapping (user => uint256)                       public  balanceOf;
+    mapping (user => mapping (user => uint256))  public  allowance;
 
-    constructor(address _investAddr,address _managerAddr,IERC20 _usdt) public {
+    constructor(user _investAddr,user _managerAddr,IERC20 _usdt) public {
         investAddr = _investAddr;
         managerAddr = _managerAddr;
         usdt = _usdt;
@@ -186,72 +186,72 @@ contract PUSDT {
 
     function deposit(uint256 wad) public {
         require(canDeposit);
-        balanceOf[msg.sender] = balanceOf[msg.sender].add(wad);
+        balanceOf[msg.from] = balanceOf[msg.from].add(wad);
         totalPUSDT = totalPUSDT.add(wad);
-        emit Transfer(address(0), msg.sender, wad);
-        usdt.transferFrom(msg.sender, address(this), wad);
-        emit Deposit(msg.sender, wad);
+        emit Transfer(user(0), msg.from, wad);
+        usdt.transferFrom(msg.from, user(this), wad);
+        emit Deposit(msg.from, wad);
     }
     function refund(uint256 principle) public {
         usedUSDT = usedUSDT.sub(principle);
-        usdt.transferFrom(msg.sender, address(this), principle);
-        emit Refund(msg.sender, principle);
+        usdt.transferFrom(msg.from, user(this), principle);
+        emit Refund(msg.from, principle);
     }
     function withdraw(uint256 wad) public {
         require(!reEntrancyMutex);
-        balanceOf[msg.sender] = balanceOf[msg.sender].sub(wad);
+        balanceOf[msg.from] = balanceOf[msg.from].sub(wad);
         totalPUSDT = totalPUSDT.sub(wad);
 
         reEntrancyMutex = true;
-        usdt.transfer(msg.sender, wad);
-        emit Transfer(msg.sender, address(0), wad);
-        emit Withdrawal(msg.sender, wad);
+        usdt.transfer(msg.from, wad);
+        emit Transfer(msg.from, user(0), wad);
+        emit Withdrawal(msg.from, wad);
         reEntrancyMutex = false;
     }
     function invest(uint256 wad) public {
         usedUSDT = usedUSDT.add(wad);
         usdt.transfer(investAddr, wad);
-        emit Invest(msg.sender, wad);
+        emit Invest(msg.from, wad);
     }
-    function changeIvAddr(address newAddr) public {
-        require(msg.sender == investAddr, "Only investAddr can change Invest Address.");
+    function changeIvAddr(user newAddr) public {
+        require(msg.from == investAddr, "Only investAddr can change Invest Address.");
         investAddr = newAddr;
-        emit ChangeIvAddr(msg.sender, newAddr);
+        emit ChangeIvAddr(msg.from, newAddr);
     }
-    function changeMngAddr(address newAddr) public {
-        require(msg.sender == managerAddr, "Only managerAddr can change manager Address.");
+    function changeMngAddr(user newAddr) public {
+        require(msg.from == managerAddr, "Only managerAddr can change manager Address.");
         managerAddr = newAddr;
-        emit ChangeMngAddr(msg.sender, newAddr);
+        emit ChangeMngAddr(msg.from, newAddr);
     }
     function changeDeposit(bool _canDeposit) public {
-        require(msg.sender == managerAddr, "Only managerAddr can change Deposit State.");
+        require(msg.from == managerAddr, "Only managerAddr can change Deposit State.");
         canDeposit = _canDeposit;
-        emit ChangeDeposit(msg.sender, _canDeposit);
+        emit ChangeDeposit(msg.from, _canDeposit);
     }
 
     function totalSupply() public view returns (uint256) {
         return totalPUSDT;
     }
 
-    function approve(address guy, uint256 wad) public returns (bool) {
-        allowance[msg.sender][guy] = wad;
-        emit Approval(msg.sender, guy, wad);
+    function approve(user guy, uint256 wad) public returns (bool) {
+        allowance[msg.from][guy] = wad;
+        emit Approval(msg.from, guy, wad);
         return true;
     }
 
-    function transfer(address dst, uint256 wad) public returns (bool) {
-        return transferFrom(msg.sender, dst, wad);
+    function transfer(user dst, uint256 wad) public returns (bool) {
+        return transferFrom(msg.from, dst, wad);
     }
 
-    function transferFrom(address src, address dst, uint256 wad)
+    function transferFrom(user src, user dst, uint256 wad)
         public
         returns (bool)
     {
         require(balanceOf[src] >= wad);
 
-        if (src != msg.sender && allowance[src][msg.sender] != uint(-1)) {
-            require(allowance[src][msg.sender] >= wad);
-            allowance[src][msg.sender] = allowance[src][msg.sender].sub(wad);
+        if (src != msg.from && allowance[src][msg.from] != uint(-1)) {
+            require(allowance[src][msg.from] >= wad);
+            allowance[src][msg.from] = allowance[src][msg.from].sub(wad);
         }
 
         balanceOf[src] = balanceOf[src].sub(wad);

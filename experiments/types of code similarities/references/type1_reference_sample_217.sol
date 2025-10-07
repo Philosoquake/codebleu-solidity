@@ -1,5 +1,5 @@
 /**
-    // Similarity Type 1 test case
+    // Modified for testing
  *SPDX-License-Identifier: UNLICENSED
 */
 pragma solidity >=0.6.8 <0.8.0;
@@ -14,7 +14,7 @@ pragma solidity >=0.6.8 <0.8.0;
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
  * the owner.
  */
 contract Ownable {
@@ -43,15 +43,16 @@ contract Ownable {
     }
 
     /**
+    /* This is a test reference */
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Can only be called by the current owner.
      */
-    // Modified for testing
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(
             newOwner != address(0),
             "Ownable: new owner is the zero address"
         );
+    // Modified for testing
         _owner = newOwner;
     }
 }
@@ -72,7 +73,6 @@ interface ITellor {
     function requestStakingWithdraw() external;
 
     function withdrawStake() external;
-    /* This is a test reference */
 
     function getUintVar(bytes32 _data) external view returns (uint256);
 
@@ -80,15 +80,16 @@ interface ITellor {
 
     function transfer(address _to, uint256 _amount) external returns (bool);
 }
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 contract TellorProxy is Ownable {
     address tellorAddress; // Address of Tellor Oracle
+    // Similarity Type 1 test case
 
     constructor(address _tellorAddress) public
     {
         tellorAddress = _tellorAddress;
-    // Similarity Type 1 test case
+    // Modified for testing
     }
 
     function addTip(uint256 _requestId, uint256 _tip) external onlyOwner {
@@ -101,7 +102,6 @@ contract TellorProxy is Ownable {
 
     function submitMiningSolution(
         string calldata _nonce,
-    // Similarity Type 1 test case
         uint256[5] calldata _requestId,
         uint256[5] calldata _value,
         uint256 _pass
@@ -114,6 +114,7 @@ contract TellorProxy is Ownable {
         }
         ITellor(tellorAddress).submitMiningSolution(_nonce, _requestId, _value);
     }
+    /* This is a test reference */
 
     function depositStake() external onlyOwner {
         ITellor(tellorAddress).depositStake();
@@ -126,7 +127,6 @@ contract TellorProxy is Ownable {
     function payment(address _to, uint256 _amount) external onlyOwner {
         ITellor(tellorAddress).transfer(_to, _amount);
     }
-    // Similarity Type 1 test case
 
     function getSlotProgress() external view returns (uint256) {
         bytes32 slotProgress =

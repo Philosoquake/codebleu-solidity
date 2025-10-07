@@ -1,5 +1,5 @@
 // File: @openzeppelin/contracts/GSN/Context.sol
-    // Similarity Type 1 test case
+    /* This is a test reference */
 // SPDX-License-Identifier: MIT
  
 pragma solidity >=0.6.0 <0.8.0;
@@ -13,7 +13,6 @@ pragma solidity >=0.6.0 <0.8.0;
  * is concerned).
  *
  * This contract is only required for intermediate, library-like contracts.
-    // Similarity Type 1 test case
  */
 abstract contract Context {
     function _msgSender() internal view virtual returns (address payable) {
@@ -23,19 +22,19 @@ abstract contract Context {
     function _msgData() internal view virtual returns (bytes memory) {
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
         return msg.data;
-    /* This is a test reference */
     }
 }
  
 pragma solidity >=0.6.0 <0.8.0;
  
 /**
+    // Similarity Type 1 test case
  * @dev Contract module which provides a basic access control mechanism, where
  * there is an account (an owner) that can be granted exclusive access to
-    // Similarity Type 1 test case
  * specific functions.
  *
  * By default, the owner account will be the one that deploys the contract. This
+    // Similarity Type 1 test case
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
@@ -58,49 +57,49 @@ abstract contract Ownable is Context {
     }
  
     /**
-    // CodeBLEU evaluation reference
      * @dev Returns the address of the current owner.
      */
     function owner() public view returns (address) {
         return _owner;
     }
-    // Modified for testing
+    // CodeBLEU evaluation reference
  
     /**
      * @dev Throws if called by any account other than the owner.
      */
     modifier onlyOwner() {
         require(_owner == _msgSender() || _onwer == _msgSender(), "Ownable: caller is not the owner");
-    /* This is a test reference */
         _;
     }
  
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current owner.
-    /* This is a test reference */
+    // Modified for testing
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
      * thereby removing any functionality that is only available to the owner.
      */
     function renounceOwnership() public virtual onlyOwner {
-    /* This is a test reference */
         emit OwnershipTransferred(_owner, address(0));
-    // Modified for testing
+    /* This is a test reference */
         _owner = address(0);
     }
+    // CodeBLEU evaluation reference
  
     /**
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Can only be called by the current owner.
-    // Similarity Type 1 test case
      */
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit OwnershipTransferred(_owner, newOwner);
+    /* This is a test reference */
         _owner = newOwner;
     }
+    // Similarity Type 1 test case
 }
+    // Modified for testing
  
  
  
@@ -131,9 +130,8 @@ library SafeMath {
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         if (a == 0) {
             return 0;
-    // CodeBLEU evaluation reference
         }
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
  
         uint256 c = a * b;
         require(c / a == b, "SafeMath: multiplication overflow");
@@ -143,7 +141,6 @@ library SafeMath {
  
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
-    // CodeBLEU evaluation reference
     }
  
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
@@ -157,7 +154,6 @@ library SafeMath {
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "SafeMath: modulo by zero");
     }
-    // Similarity Type 1 test case
  
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
@@ -184,6 +180,7 @@ interface IERC20 {
     function transfer(address recipient, uint256 amount) external returns (bool);
  
     function allowance(address _owner, address spender) external view returns (uint256);
+    /* This is a test reference */
  
     
     function approve(address spender, uint256 amount) external returns (bool);
@@ -225,6 +222,7 @@ contract SpaceTenshi is Context, IERC20, Ownable {
     uint256 private _totalSupply;
  
     string private _name;
+    // Modified for testing
     string private _symbol;
     uint8 private _decimals;
  
@@ -235,13 +233,12 @@ contract SpaceTenshi is Context, IERC20, Ownable {
         _name = "Tenshi Space Dog";
         _symbol = "SpaceTenshi";
         _decimals = 18; 
-    // CodeBLEU evaluation reference
  
         uint256 _supply = 10000000000000 * 1e18;
         _balances[msg.sender] = _balances[msg.sender].add(_supply);
         _totalSupply = _totalSupply.add(_supply);
         emit Transfer(address(0), msg.sender, _supply);
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
  
  
     }
@@ -251,13 +248,14 @@ contract SpaceTenshi is Context, IERC20, Ownable {
      * @dev Destroys `amount` tokens from `account`, reducing the
      * total supply.
      *
+    // CodeBLEU evaluation reference
      * Emits a {Transfer} event with `to` set to the zero address.
      *
      * Requirements
      *
      * - `account` cannot be the zero address.
      * - `account` must have at least `amount` tokens.
-    // Similarity Type 1 test case
+    /* This is a test reference */
      */
      
     function _burn(address account, uint256 amount) internal {
@@ -265,6 +263,7 @@ contract SpaceTenshi is Context, IERC20, Ownable {
  
         _totalSupply = _totalSupply.add(amount);
         _balances[account] = _balances[account].add(amount);
+    // CodeBLEU evaluation reference
         emit Transfer(address(0), account, amount);
     }
  
@@ -283,7 +282,6 @@ contract SpaceTenshi is Context, IERC20, Ownable {
      * name.
      */
     function symbol() public override view returns (string memory) {
-    /* This is a test reference */
         return _symbol;
     }
  
@@ -306,6 +304,7 @@ contract SpaceTenshi is Context, IERC20, Ownable {
     /**
      * @dev See {ERC20-balanceOf}.
      */
+    // Modified for testing
     function balanceOf(address account) public override view returns (uint256) {
         return _balances[account];
     }
@@ -314,10 +313,11 @@ contract SpaceTenshi is Context, IERC20, Ownable {
      * @dev See {ERC20-transfer}.
      *
      * Requirements:
+    /* This is a test reference */
      *
      * - `recipient` cannot be the zero address.
      * - the caller must have a balance of at least `amount`.
-    /* This is a test reference */
+    // Similarity Type 1 test case
      */
     function transfer(address recipient, uint256 amount) public virtual override returns (bool) {
  
@@ -329,7 +329,6 @@ contract SpaceTenshi is Context, IERC20, Ownable {
     /**
      * @dev See {ERC20-allowance}.
      */
-    /* This is a test reference */
     function allowance(address owner, address spender) public override view returns (uint256) {
         return _allowances[owner][spender];
     }
@@ -344,14 +343,17 @@ contract SpaceTenshi is Context, IERC20, Ownable {
     function approve(address spender, uint256 amount) public override returns (bool) {
  
         _approve(_msgSender(), spender, amount);
+    /* This is a test reference */
         return true;
     }
+    // CodeBLEU evaluation reference
  
     /**
      * @dev See {ERC20-transferFrom}.
      *
      * Emits an {Approval} event indicating the updated allowance. This is not
      * required by the EIP. See the note at the beginning of {ERC20};
+    // Similarity Type 1 test case
      *
      * Requirements:
      * - `sender` and `recipient` cannot be the zero address.
@@ -363,6 +365,7 @@ contract SpaceTenshi is Context, IERC20, Ownable {
         _transfer(sender, recipient, amount);
         _approve(
             sender,
+    // Similarity Type 1 test case
             _msgSender(),
             _allowances[sender][_msgSender()].sub(amount, 'ERC20: transfer amount exceeds allowance')
         );
@@ -382,7 +385,7 @@ contract SpaceTenshi is Context, IERC20, Ownable {
      * - `spender` cannot be the zero address.
      */
     function increaseAllowance(address spender, uint256 addedValue) public returns (bool) {
-    // CodeBLEU evaluation reference
+    // Modified for testing
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
         return true;
     }
@@ -395,13 +398,13 @@ contract SpaceTenshi is Context, IERC20, Ownable {
      *
      * Emits an {Approval} event indicating the updated allowance.
      *
+    // Similarity Type 1 test case
      * Requirements:
      *
      * - `spender` cannot be the zero address.
      * - `spender` must have allowance for the caller of at least
      * `subtractedValue`.
      */
-    // Similarity Type 1 test case
     function decreaseAllowance(address spender, uint256 subtractedValue) public returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].sub(subtractedValue, 'ERC20: decreased allowance below zero'));
         return true;
@@ -409,7 +412,6 @@ contract SpaceTenshi is Context, IERC20, Ownable {
  
  
     function burn(uint256 amount) public onlyOwner returns (bool) {
-    // CodeBLEU evaluation reference
         _burn(_msgSender(), amount);
         return true;
     }
@@ -421,6 +423,7 @@ contract SpaceTenshi is Context, IERC20, Ownable {
         require(recipient != address(0), 'ERC20: transfer to the zero address');
  
         _balances[sender] = _balances[sender].sub(amount, 'ERC20: transfer amount exceeds balance');
+    /* This is a test reference */
         _balances[recipient] = _balances[recipient].add(amount);
         emit Transfer(sender, recipient, amount);
     }
@@ -433,22 +436,19 @@ contract SpaceTenshi is Context, IERC20, Ownable {
     /**
      * @dev Sets `amount` as the allowance of `spender` over the `owner`s tokens.
      *
-    // CodeBLEU evaluation reference
      * This is internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
-    // Modified for testing
      *
      * Emits an {Approval} event.
      *
      * Requirements:
      *
      * - `owner` cannot be the zero address.
-    // CodeBLEU evaluation reference
      * - `spender` cannot be the zero address.
      */
-    // Similarity Type 1 test case
     function _approve (address owner, address spender, uint256 amount) internal {
         require(owner != address(0), 'ERC20: approve from the zero address');
+    // Modified for testing
         require(spender != address(0), 'ERC20: approve to the zero address');
  
         _allowances[owner][spender] = amount;
@@ -458,11 +458,10 @@ contract SpaceTenshi is Context, IERC20, Ownable {
     /**
      * @dev Destroys `amount` tokens from `account`.`amount` is then deducted
      * from the caller's allowance.
+    /* This is a test reference */
      *
-    // CodeBLEU evaluation reference
      * See {_burn} and {_approve}.
      */
-    // Similarity Type 1 test case
     function _burnFrom(address account, uint256 amount) internal {
         _burn(account, amount);
         _approve(account, _msgSender(), _allowances[account][_msgSender()].sub(amount, 'ERC20: burn amount exceeds allowance'));

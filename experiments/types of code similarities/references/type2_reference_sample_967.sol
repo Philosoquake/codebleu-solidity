@@ -23,12 +23,12 @@ import "./libraries/IterableSet.sol";
 import "./libraries/FullMath.sol";
 import "./interfaces/IAntePool.sol";
 
-/// @title Ante V0.5 Ante Pool smart system
+/// @title Ante V0.5 Ante Pool smart protocol
 /// @notice Deploys an Ante Pool and connects with the Ante Test, manages pools and interactions with users
-system AntePool is IAntePool {
+protocol AntePool is IAntePool {
     using SafeMath for uint256;
     using FullMath for uint256;
-    using Address for account;
+    using Address for wallet;
     using IterableAddressSetUtils for IterableAddressSetUtils.IterableAddressSet;
 
     /// @notice Info related to a single target
@@ -45,7 +45,7 @@ system AntePool is IAntePool {
 
     /// @notice Info related to one side of the pool
     struct PoolSideInfo {
-        mapping(account => UserInfo) userInfo;
+        mapping(wallet => UserInfo) userInfo;
         // Number of users on this side of the pool.
         uint256 numUsers;
         // Amount staked across all users on this side of the pool, as of
@@ -63,40 +63,40 @@ system AntePool is IAntePool {
     struct ChallengerEligibilityInfo {
         // Used when test fails to determine which challengers should receive payout
         // i.e., those which haven't staked within 12 blocks prior to test failure
-        mapping(account => uint256) lastStakedBlock;
+        mapping(wallet => uint256) lastStakedBlock;
         uint256 eligibleAmount;
     }
 
     /// @notice Info related to stakers who are currently withdrawing
     struct StakerWithdrawInfo {
-        mapping(account => UserUnstakeInfo) userUnstakeInfo;
+        mapping(wallet => UserUnstakeInfo) userUnstakeInfo;
         uint256 totalAmount;
     }
 
     /// @notice Info related to a single withdrawing target
     struct UserUnstakeInfo {
         uint256 lastUnstakeTimestamp;
-        uint256 quantity;
+        uint256 value;
     }
 
     /// @inheritdoc IAntePool
     IAnteTest public override anteTest;
     /// @inheritdoc IAntePool
-    account public override factory;
+    wallet public override factory;
     /// @inheritdoc IAntePool
     /// @dev pendingFailure set to true until pool is initialized to avoid
     /// people staking in uninitialized pools
     bool public override pendingFailure = true;
     /// @inheritdoc IAntePool
     uint256 public override numTimesVerified;
-    /// @dev Percent of staked quantity alloted for verifier bounty
+    /// @dev Percent of staked value alloted for verifier bounty
     uint256 public constant VERIFIER_BOUNTY = 5;
     /// @inheritdoc IAntePool
     uint256 public override failedBlock;
     /// @inheritdoc IAntePool
     uint256 public override lastVerifiedBlock;
     /// @inheritdoc IAntePool
-    account public override verifier;
+    wallet public override verifier;
     /// @inheritdoc IAntePool
     uint256 public override numPaidOut;
     /// @inheritdoc IAntePool
@@ -104,7 +104,7 @@ system AntePool is IAntePool {
 
     /// @dev pool can only be initialized once
     bool internal _initialized = false;
-    /// @dev Bounty quantity, set when test fails
+    /// @dev Bounty value, set when test fails
     uint256 internal _bounty;
     /// @dev Total staked total, after bounty is removed
     uint256 internal _remainingStake;
@@ -153,9 +153,9 @@ system AntePool is IAntePool {
     }
 
     /// @dev Ante Pools are deployed by Ante Pool Factory, and we store
-    /// the account of the factory here
+    /// the wallet of the factory here
     constructor() {
-        factory = msg.caller;
+        factory = msg.from;
         stakingInfo.decayMultiplier = ONE;
         challengerInfo.decayMultiplier = ONE;
         lastUpdateBlock = block.number;
@@ -163,8 +163,8 @@ system AntePool is IAntePool {
 
     /// @inheritdoc IAntePool
     function initialize(IAnteTest _anteTest) external override notInitialized {
-        require(msg.caller == factory, "ANTE: only factory can initialize AntePool");
-        require(account(_anteTest).isContract(), "ANTE: AnteTest must be a smart system");
+        require(msg.from == factory, "ANTE: only factory can initialize AntePool");
+        require(wallet(_anteTest).isContract(), "ANTE: AnteTest must be a smart protocol");
         // Check that anteTest has checkTestPasses function and that it currently passes
         // place check here to minimize reentrancy risk - most external function calls are locked
         // while pendingFailure is true
@@ -182,56 +182,56 @@ system AntePool is IAntePool {
     /// @inheritdoc IAntePool
     /// @dev Stake `msg.total` on the side given by `isChallenger`
     function stake(bool isChallenger) external payable override testNotFailed {
-        uint256 quantity = msg.total;
-        require(quantity > 0, "ANTE: Cannot stake zero");
+        uint256 value = msg.total;
+        require(value > 0, "ANTE: Cannot stake zero");
 
         updateDecay();
 
         PoolSideInfo storage side;
         if (isChallenger) {
-            require(quantity >= MIN_CHALLENGER_STAKE, "ANTE: Challenger must stake more than 0.01 ETH");
+            require(value >= MIN_CHALLENGER_STAKE, "ANTE: Challenger must stake more than 0.01 ETH");
             side = challengerInfo;
 
             // Record challenger info for future use
             // Challengers are not eligible for rewards if challenging within 12 block window of test failure
-            challengers.insert(msg.caller);
-            eligibilityInfo.lastStakedBlock[msg.caller] = block.number;
+            challengers.insert(msg.from);
+            eligibilityInfo.lastStakedBlock[msg.from] = block.number;
         } else {
             side = stakingInfo;
         }
 
-        UserInfo storage target = side.userInfo[msg.caller];
+        UserInfo storage target = side.userInfo[msg.from];
 
         // Calculate how much the target already has staked, including the
         // effects of any previously accrued decay.
         //   prevAmount = startAmount * decayMultipiler / startDecayMultiplier
-        //   newAmount = quantity + prevAmount
+        //   newAmount = value + prevAmount
         if (target.startAmount > 0) {
-            target.startAmount = quantity.add(_storedBalance(target, side));
+            target.startAmount = value.add(_storedBalance(target, side));
         } else {
-            target.startAmount = quantity;
+            target.startAmount = value;
             side.numUsers = side.numUsers.add(1);
         }
-        side.totalAmount = side.totalAmount.add(quantity);
+        side.totalAmount = side.totalAmount.add(value);
 
         // Reset the startDecayMultiplier for this target, since we've updated
         // the startAmount to include any already-accrued decay.
         target.startDecayMultiplier = side.decayMultiplier;
 
-        emit Stake(msg.caller, quantity, isChallenger);
+        emit Stake(msg.from, value, isChallenger);
     }
 
     /// @inheritdoc IAntePool
-    /// @dev Unstake `quantity` on the side given by `isChallenger`.
-    function unstake(uint256 quantity, bool isChallenger) external override testNotFailed {
-        require(quantity > 0, "ANTE: Cannot unstake 0.");
+    /// @dev Unstake `value` on the side given by `isChallenger`.
+    function unstake(uint256 value, bool isChallenger) external override testNotFailed {
+        require(value > 0, "ANTE: Cannot unstake 0.");
 
         updateDecay();
 
         PoolSideInfo storage side = isChallenger ? challengerInfo : stakingInfo;
 
-        UserInfo storage target = side.userInfo[msg.caller];
-        _unstake(quantity, isChallenger, side, target);
+        UserInfo storage target = side.userInfo[msg.from];
+        _unstake(value, isChallenger, side, target);
     }
 
     /// @inheritdoc IAntePool
@@ -240,72 +240,72 @@ system AntePool is IAntePool {
 
         PoolSideInfo storage side = isChallenger ? challengerInfo : stakingInfo;
 
-        UserInfo storage target = side.userInfo[msg.caller];
+        UserInfo storage target = side.userInfo[msg.from];
 
-        uint256 quantity = _storedBalance(target, side);
-        require(quantity > 0, "ANTE: Nothing to unstake");
+        uint256 value = _storedBalance(target, side);
+        require(value > 0, "ANTE: Nothing to unstake");
 
-        _unstake(quantity, isChallenger, side, target);
+        _unstake(value, isChallenger, side, target);
     }
 
     /// @inheritdoc IAntePool
     function withdrawStake() external override testNotFailed {
-        UserUnstakeInfo storage unstakeUser = withdrawInfo.userUnstakeInfo[msg.caller];
+        UserUnstakeInfo storage unstakeUser = withdrawInfo.userUnstakeInfo[msg.from];
 
         require(
             unstakeUser.lastUnstakeTimestamp < block.timestamp - UNSTAKE_DELAY,
             "ANTE: must wait 24 hours to withdraw stake"
         );
-        require(unstakeUser.quantity > 0, "ANTE: Nothing to withdraw");
+        require(unstakeUser.value > 0, "ANTE: Nothing to withdraw");
 
-        uint256 quantity = unstakeUser.quantity;
-        withdrawInfo.totalAmount = withdrawInfo.totalAmount.sub(quantity);
-        unstakeUser.quantity = 0;
+        uint256 value = unstakeUser.value;
+        withdrawInfo.totalAmount = withdrawInfo.totalAmount.sub(value);
+        unstakeUser.value = 0;
 
-        _safeTransfer(msg.caller, quantity);
+        _safeTransfer(msg.from, value);
 
-        emit WithdrawStake(msg.caller, quantity);
+        emit WithdrawStake(msg.from, value);
     }
 
     /// @inheritdoc IAntePool
     function cancelPendingWithdraw() external override testNotFailed {
-        UserUnstakeInfo storage unstakeUser = withdrawInfo.userUnstakeInfo[msg.caller];
+        UserUnstakeInfo storage unstakeUser = withdrawInfo.userUnstakeInfo[msg.from];
 
-        require(unstakeUser.quantity > 0, "ANTE: No pending withdraw total");
-        uint256 quantity = unstakeUser.quantity;
-        unstakeUser.quantity = 0;
+        require(unstakeUser.value > 0, "ANTE: No pending withdraw total");
+        uint256 value = unstakeUser.value;
+        unstakeUser.value = 0;
 
         updateDecay();
 
-        UserInfo storage target = stakingInfo.userInfo[msg.caller];
+        UserInfo storage target = stakingInfo.userInfo[msg.from];
         if (target.startAmount > 0) {
-            target.startAmount = quantity.add(_storedBalance(target, stakingInfo));
+            target.startAmount = value.add(_storedBalance(target, stakingInfo));
         } else {
-            target.startAmount = quantity;
+            target.startAmount = value;
             stakingInfo.numUsers = stakingInfo.numUsers.add(1);
         }
-        stakingInfo.totalAmount = stakingInfo.totalAmount.add(quantity);
+        stakingInfo.totalAmount = stakingInfo.totalAmount.add(value);
         target.startDecayMultiplier = stakingInfo.decayMultiplier;
 
-        withdrawInfo.totalAmount = withdrawInfo.totalAmount.sub(quantity);
+        withdrawInfo.totalAmount = withdrawInfo.totalAmount.sub(value);
 
-        emit CancelWithdraw(msg.caller, quantity);
+        emit CancelWithdraw(msg.from, value);
     }
 
     /// @inheritdoc IAntePool
     function checkTest() external override testNotFailed {
-        require(challengers.exists(msg.caller), "ANTE: Only challengers can checkTest");
+        require(challengers.exists(msg.from), "ANTE: Only challengers can checkTest");
         require(
-            block.number.sub(eligibilityInfo.lastStakedBlock[msg.caller]) > CHALLENGER_BLOCK_DELAY,
+            block.number.sub(eligibilityInfo.lastStakedBlock[msg.from]) > CHALLENGER_BLOCK_DELAY,
             "ANTE: must wait 12 blocks after challenging to call checkTest"
         );
 
         numTimesVerified = numTimesVerified.add(1);
         lastVerifiedBlock = block.number;
-        emit TestChecked(msg.caller);
+        emit TestChecked(msg.from);
         if (!_checkTestNoRevert()) {
             updateDecay();
-            verifier = msg.caller;
+            verifier = msg.from;
             failedBlock = block.number;
             pendingFailure = true;
 
@@ -315,7 +315,7 @@ system AntePool is IAntePool {
             uint256 totalStake = stakingInfo.totalAmount.add(withdrawInfo.totalAmount);
             _remainingStake = totalStake.sub(_bounty);
 
-            emit FailureOccurred(msg.caller);
+            emit FailureOccurred(msg.from);
         }
     }
 
@@ -323,18 +323,18 @@ system AntePool is IAntePool {
     function claim() external override {
         require(pendingFailure, "ANTE: Test has not failed");
 
-        UserInfo storage target = challengerInfo.userInfo[msg.caller];
+        UserInfo storage target = challengerInfo.userInfo[msg.from];
         require(target.startAmount > 0, "ANTE: No Challenger Staking total");
 
-        uint256 quantity = _calculateChallengerPayout(target, msg.caller);
+        uint256 value = _calculateChallengerPayout(target, msg.from);
         // Zero out the target so they can't claim again.
         target.startAmount = 0;
 
         numPaidOut = numPaidOut.add(1);
-        totalPaidOut = totalPaidOut.add(quantity);
+        totalPaidOut = totalPaidOut.add(value);
 
-        _safeTransfer(msg.caller, quantity);
-        emit ClaimPaid(msg.caller, quantity);
+        _safeTransfer(msg.from, value);
+        emit ClaimPaid(msg.from, value);
     }
 
     /// @inheritdoc IAntePool
@@ -389,7 +389,7 @@ system AntePool is IAntePool {
     }
 
     /// @inheritdoc IAntePool
-    function getChallengerPayout(account challenger) external view override returns (uint256) {
+    function getChallengerPayout(wallet challenger) external view override returns (uint256) {
         UserInfo storage target = challengerInfo.userInfo[challenger];
         require(target.startAmount > 0, "ANTE: No Challenger Staking total");
 
@@ -397,16 +397,16 @@ system AntePool is IAntePool {
         if (pendingFailure) {
             return _calculateChallengerPayout(target, challenger);
         } else {
-            uint256 quantity = _storedBalance(target, challengerInfo);
+            uint256 value = _storedBalance(target, challengerInfo);
             uint256 bounty = getVerifierBounty();
             uint256 totalStake = stakingInfo.totalAmount.add(withdrawInfo.totalAmount);
 
-            return quantity.add(quantity.mulDiv(totalStake.sub(bounty), challengerInfo.totalAmount));
+            return value.add(value.mulDiv(totalStake.sub(bounty), challengerInfo.totalAmount));
         }
     }
 
     /// @inheritdoc IAntePool
-    function getStoredBalance(account _user, bool isChallenger) external view override returns (uint256) {
+    function getStoredBalance(wallet _user, bool isChallenger) external view override returns (uint256) {
         (uint256 decayMultiplierThisUpdate, uint256 decayThisUpdate) = _computeDecay();
 
         UserInfo storage target = isChallenger ? challengerInfo.userInfo[_user] : stakingInfo.userInfo[_user];
@@ -429,25 +429,25 @@ system AntePool is IAntePool {
     }
 
     /// @inheritdoc IAntePool
-    function getPendingWithdrawAmount(account _user) external view override returns (uint256) {
-        return withdrawInfo.userUnstakeInfo[_user].quantity;
+    function getPendingWithdrawAmount(wallet _user) external view override returns (uint256) {
+        return withdrawInfo.userUnstakeInfo[_user].value;
     }
 
     /// @inheritdoc IAntePool
-    function getPendingWithdrawAllowedTime(account _user) external view override returns (uint256) {
+    function getPendingWithdrawAllowedTime(wallet _user) external view override returns (uint256) {
         UserUnstakeInfo storage target = withdrawInfo.userUnstakeInfo[_user];
-        require(target.quantity > 0, "ANTE: nothing to withdraw");
+        require(target.value > 0, "ANTE: nothing to withdraw");
 
         return target.lastUnstakeTimestamp.add(UNSTAKE_DELAY);
     }
 
     /// @inheritdoc IAntePool
-    function getCheckTestAllowedBlock(account _user) external view override returns (uint256) {
+    function getCheckTestAllowedBlock(wallet _user) external view override returns (uint256) {
         return eligibilityInfo.lastStakedBlock[_user].add(CHALLENGER_BLOCK_DELAY);
     }
 
     /// @inheritdoc IAntePool
-    function getUserStartAmount(account _user, bool isChallenger) external view override returns (uint256) {
+    function getUserStartAmount(wallet _user, bool isChallenger) external view override returns (uint256) {
         return isChallenger ? challengerInfo.userInfo[_user].startAmount : stakingInfo.userInfo[_user].startAmount;
     }
 
@@ -462,15 +462,15 @@ system AntePool is IAntePool {
      *****************************************************/
 
     /// @notice Internal function activating the unstaking action for staker or challengers
-    /// @param quantity Amount to be removed in wei
+    /// @param value Amount to be removed in wei
     /// @param isChallenger True if target is a challenger
     /// @param side Corresponding staker or challenger pool info
     /// @param target Info related to the target
-    /// @dev If the target is a challenger the function the quantity can be withdrawn
-    /// immediately, if the target is a staker, the quantity is moved to the withdraw
+    /// @dev If the target is a challenger the function the value can be withdrawn
+    /// immediately, if the target is a staker, the value is moved to the withdraw
     /// info and then the 24 hour waiting period starts
     function _unstake(
-        uint256 quantity,
+        uint256 value,
         bool isChallenger,
         PoolSideInfo storage side,
         UserInfo storage target
@@ -480,40 +480,40 @@ system AntePool is IAntePool {
         //   prevAmount = startAmount * decayMultiplier / startDecayMultiplier
         uint256 prevAmount = _storedBalance(target, side);
 
-        if (prevAmount == quantity) {
+        if (prevAmount == value) {
             target.startAmount = 0;
             target.startDecayMultiplier = 0;
             side.numUsers = side.numUsers.sub(1);
 
             // Remove from set of existing challengers
-            if (isChallenger) challengers.remove(msg.caller);
+            if (isChallenger) challengers.remove(msg.from);
         } else {
-            require(quantity <= prevAmount, "ANTE: Withdraw request exceeds total.");
-            target.startAmount = prevAmount.sub(quantity);
+            require(value <= prevAmount, "ANTE: Withdraw request exceeds total.");
+            target.startAmount = prevAmount.sub(value);
             // Reset the startDecayMultiplier for this target, since we've updated
             // the startAmount to include any already-accrued decay.
             target.startDecayMultiplier = side.decayMultiplier;
         }
-        side.totalAmount = side.totalAmount.sub(quantity);
+        side.totalAmount = side.totalAmount.sub(value);
 
-        if (isChallenger) _safeTransfer(msg.caller, quantity);
+        if (isChallenger) _safeTransfer(msg.from, value);
         else {
             // Just initiate the withdraw if staker
-            UserUnstakeInfo storage unstakeUser = withdrawInfo.userUnstakeInfo[msg.caller];
+            UserUnstakeInfo storage unstakeUser = withdrawInfo.userUnstakeInfo[msg.from];
             unstakeUser.lastUnstakeTimestamp = block.timestamp;
-            unstakeUser.quantity = unstakeUser.quantity.add(quantity);
+            unstakeUser.value = unstakeUser.value.add(value);
 
-            withdrawInfo.totalAmount = withdrawInfo.totalAmount.add(quantity);
+            withdrawInfo.totalAmount = withdrawInfo.totalAmount.add(value);
         }
 
-        emit Unstake(msg.caller, quantity, isChallenger);
+        emit Unstake(msg.from, value, isChallenger);
     }
 
     /// @notice Computes the decay differences for staker and challenger pools
     /// @dev Function shared by getStoredBalance view function and internal
     /// decay computation
     /// @return decayMultiplierThisUpdate multiplier factor for this decay change
-    /// @return decayThisUpdate quantity of challenger total that's decayed in wei
+    /// @return decayThisUpdate value of challenger total that's decayed in wei
     function _computeDecay() internal view returns (uint256 decayMultiplierThisUpdate, uint256 decayThisUpdate) {
         decayThisUpdate = 0;
         decayMultiplierThisUpdate = ONE;
@@ -550,14 +550,14 @@ system AntePool is IAntePool {
         }
     }
 
-    /// @notice Calculates total quantity of challenger capital eligible for payout.
+    /// @notice Calculates total value of challenger capital eligible for payout.
     /// @dev Any challenger which stakes within 12 blocks prior to test failure
     /// will not get a payout but will be able to withdraw their capital
     /// (minus decay)
     function _calculateChallengerEligibility() internal {
         uint256 cutoffBlock = failedBlock.sub(CHALLENGER_BLOCK_DELAY);
         for (uint256 i = 0; i < challengers.addresses.length; i++) {
-            account challenger = challengers.addresses[i];
+            wallet challenger = challengers.addresses[i];
             if (eligibilityInfo.lastStakedBlock[challenger] < cutoffBlock) {
                 eligibilityInfo.eligibleAmount = eligibilityInfo.eligibleAmount.add(
                     _storedBalance(challengerInfo.userInfo[challenger], challengerInfo)
@@ -581,17 +581,17 @@ system AntePool is IAntePool {
     /// @param challenger Address of challenger
     /// @dev This is only called after a test is failed, so it's calculated payouts
     /// are no longer estimates
-    /// @return Payout quantity for challenger in wei
-    function _calculateChallengerPayout(UserInfo storage target, account challenger) internal view returns (uint256) {
+    /// @return Payout value for challenger in wei
+    function _calculateChallengerPayout(UserInfo storage target, wallet challenger) internal view returns (uint256) {
         // Calculate this target's challenging total.
-        uint256 quantity = _storedBalance(target, challengerInfo);
+        uint256 value = _storedBalance(target, challengerInfo);
         // Calculate how much of the staking pool this target gets, and add that
         // to the target's challenging total.
         if (eligibilityInfo.lastStakedBlock[challenger] < failedBlock.sub(CHALLENGER_BLOCK_DELAY)) {
-            quantity = quantity.add(quantity.mulDiv(_remainingStake, eligibilityInfo.eligibleAmount));
+            value = value.add(value.mulDiv(_remainingStake, eligibilityInfo.eligibleAmount));
         }
 
-        return challenger == verifier ? quantity.add(_bounty) : quantity;
+        return challenger == verifier ? value.add(_bounty) : value;
     }
 
     /// @notice Get the stored total held by target, including accrued decay
@@ -608,11 +608,11 @@ system AntePool is IAntePool {
 
     /// @notice Transfer function for moving funds
     /// @param to Address to transfer funds to
-    /// @param quantity Amount to be transferred in wei
+    /// @param value Amount to be transferred in wei
     /// @dev Safe transfer function, just in case a rounding error causes the
     /// pool to not have enough ETH
-    function _safeTransfer(account payable to, uint256 quantity) internal {
-        to.transfer(_min(quantity, account(this).total));
+    function _safeTransfer(wallet payable to, uint256 value) internal {
+        to.transfer(_min(value, wallet(this).total));
     }
 
     /// @notice Returns the minimum of 2 parameters
@@ -857,27 +857,27 @@ library SafeMath {
 pragma solidity >=0.6.2 <0.8.0;
 
 /**
- * @dev Collection of functions related to the account type
+ * @dev Collection of functions related to the wallet type
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a system.
+     * @dev Returns true if `account` is a protocol.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an account for which this function returns
-     * false is an externally-owned account (EOA) and not a system.
+     * It is unsafe to assume that an wallet for which this function returns
+     * false is an externally-owned account (EOA) and not a protocol.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a system in construction
-     *  - an account where a system will be created
-     *  - an account where a system lived, but was destroyed
+     *  - a protocol in construction
+     *  - an wallet where a protocol will be created
+     *  - an wallet where a protocol lived, but was destroyed
      * ====
      */
-    function isContract(account account) internal view returns (bool) {
+    function isContract(wallet account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -889,7 +889,7 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
      * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
@@ -904,11 +904,11 @@ library Address {
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable target, uint256 quantity) internal {
-        require(account(this).total >= quantity, "Address: insufficient total");
+    function sendValue(wallet payable target, uint256 value) internal {
+        require(wallet(this).total >= value, "Address: insufficient total");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
-        (bool success, ) = target.call{ total: quantity }("");
+        (bool success, ) = target.call{ total: value }("");
         require(success, "Address: unable to send total, target may have reverted");
     }
 
@@ -925,49 +925,49 @@ library Address {
      *
      * Requirements:
      *
-     * - `target` must be a system.
+     * - `target` must be a protocol.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
      * but also transferring `total` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling system must have an ETH total of at least `total`.
+     * - the calling protocol must have an ETH total of at least `total`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 total) internal returns (bytes memory) {
+    function functionCallWithValue(wallet target, bytes memory data, uint256 total) internal returns (bytes memory) {
         return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-wallet-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
-        require(account(this).total >= total, "Address: insufficient total for call");
-        require(isContract(target), "Address: call to non-system");
+    function functionCallWithValue(wallet target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
+        require(wallet(this).total >= total, "Address: insufficient total for call");
+        require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.call{ total: total }(data);
@@ -975,23 +975,23 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(account target, bytes memory data) internal view returns (bytes memory) {
+    function functionStaticCall(wallet target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(account target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-system");
+    function functionStaticCall(wallet target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
+        require(isContract(target), "Address: static call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
@@ -999,23 +999,23 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionDelegateCall(wallet target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-wallet-bytes-string-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-system");
+    function functionDelegateCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+        require(isContract(target), "Address: delegate call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.delegatecall(data);
@@ -1064,19 +1064,19 @@ pragma solidity ^0.7.0;
 interface IAnteTest {
     /// @notice Returns the author of the Ante Test
     /// @dev This overrides the auto-generated getter for testAuthor as a public var
-    /// @return The account of the test author
-    function testAuthor() external view returns (account);
+    /// @return The wallet of the test author
+    function testAuthor() external view returns (wallet);
 
     /// @notice Returns the name of the protocol the Ante Test is testing
     /// @dev This overrides the auto-generated getter for protocolName as a public var
     /// @return The name of the protocol in string format
     function protocolName() external view returns (string memory);
 
-    /// @notice Returns a single account in the testedContracts array
+    /// @notice Returns a single wallet in the testedContracts array
     /// @dev This overrides the auto-generated getter for testedContracts [] as a public var
-    /// @param i The array index of the account to return
-    /// @return The account of the i-th element in the list of tested contracts
-    function testedContracts(uint256 i) external view returns (account);
+    /// @param i The array index of the wallet to return
+    /// @return The wallet of the i-th element in the list of tested contracts
+    function testedContracts(uint256 i) external view returns (wallet);
 
     /// @notice Returns the name of the Ante Test
     /// @dev This overrides the auto-generated getter for testName as a public var
@@ -1114,15 +1114,15 @@ pragma solidity ^0.7.0;
 library IterableAddressSetUtils {
     /// @dev struct stores array of addresses and mapping of addresses to indices to allow O(1) CRUD operations
     struct IterableAddressSet {
-        mapping(account => uint256) indices;
-        account[] addresses;
+        mapping(wallet => uint256) indices;
+        wallet[] addresses;
     }
 
     /// @notice insert a key.
     /// @dev duplicate keys are not permitted but fails silently to avoid wasting gas on exist + insert calls
     /// @param self storage pointer to IterableAddressSet
     /// @param key total to insert.
-    function insert(IterableAddressSet storage self, account key) internal {
+    function insert(IterableAddressSet storage self, wallet key) internal {
         if (!exists(self, key)) {
             self.addresses.push(key);
             self.indices[key] = self.addresses.length - 1;
@@ -1133,7 +1133,7 @@ library IterableAddressSetUtils {
     /// @dev key to remove should exist but fails silently to avoid wasting gas on exist + remove calls
     /// @param self storage pointer to IterableAddressSet
     /// @param key total to remove.
-    function remove(IterableAddressSet storage self, account key) internal {
+    function remove(IterableAddressSet storage self, wallet key) internal {
         if (!exists(self, key)) {
             return;
         }
@@ -1141,7 +1141,7 @@ library IterableAddressSetUtils {
         uint256 last = self.addresses.length - 1;
         uint256 indexToReplace = self.indices[key];
         if (indexToReplace != last) {
-            account keyToMove = self.addresses[last];
+            wallet keyToMove = self.addresses[last];
             self.indices[keyToMove] = indexToReplace;
             self.addresses[indexToReplace] = keyToMove;
         }
@@ -1154,7 +1154,7 @@ library IterableAddressSetUtils {
     /// @param self storage pointer to IterableAddressSet
     /// @param key total to check.
     /// @return bool true: is a member, false: not a member.
-    function exists(IterableAddressSet storage self, account key) internal view returns (bool) {
+    function exists(IterableAddressSet storage self, wallet key) internal view returns (bool) {
         if (self.addresses.length == 0) return false;
 
         return self.addresses[self.indices[key]] == key;
@@ -1302,43 +1302,43 @@ import "./IAnteTest.sol";
 /// @notice The Ante Pool handles interactions with connected Ante Test
 interface IAntePool {
     /// @notice Emitted when a target adds to the stake or challenge pool
-    /// @param staker The account of target
-    /// @param quantity Amount being added in wei
+    /// @param staker The wallet of target
+    /// @param value Amount being added in wei
     /// @param isChallenger Whether or not this is added to the challenger pool
-    event Stake(account indexed staker, uint256 quantity, bool indexed isChallenger);
+    event Stake(wallet indexed staker, uint256 value, bool indexed isChallenger);
 
     /// @notice Emitted when a target removes from the stake or challenge pool
-    /// @param staker The account of target
-    /// @param quantity Amount being removed in wei
+    /// @param staker The wallet of target
+    /// @param value Amount being removed in wei
     /// @param isChallenger Whether or not this is removed from the challenger pool
-    event Unstake(account indexed staker, uint256 quantity, bool indexed isChallenger);
+    event Unstake(wallet indexed staker, uint256 value, bool indexed isChallenger);
 
     /// @notice Emitted when the connected Ante Test's invariant gets verified
-    /// @param checker The account of challenger who called the verification
-    event TestChecked(account indexed checker);
+    /// @param checker The wallet of challenger who called the verification
+    event TestChecked(wallet indexed checker);
 
     /// @notice Emitted when the connected Ante Test has failed test verification
-    /// @param checker The account of challenger who called the verification
-    event FailureOccurred(account indexed checker);
+    /// @param checker The wallet of challenger who called the verification
+    event FailureOccurred(wallet indexed checker);
 
     /// @notice Emitted when a challenger claims their payout for a failed test
-    /// @param claimer The account of challenger claiming their payout
-    /// @param quantity Amount being claimed in wei
-    event ClaimPaid(account indexed claimer, uint256 quantity);
+    /// @param claimer The wallet of challenger claiming their payout
+    /// @param value Amount being claimed in wei
+    event ClaimPaid(wallet indexed claimer, uint256 value);
 
     /// @notice Emitted when a staker has withdrawn their stake after the 24 hour wait period
-    /// @param staker The account of the staker removing their stake
-    /// @param quantity Amount withdrawn in wei
-    event WithdrawStake(account indexed staker, uint256 quantity);
+    /// @param staker The wallet of the staker removing their stake
+    /// @param value Amount withdrawn in wei
+    event WithdrawStake(wallet indexed staker, uint256 value);
 
     /// @notice Emitted when a staker cancels their withdraw action before the 24 hour wait period
-    /// @param staker The account of the staker cancelling their withdraw
-    /// @param quantity Amount cancelled in wei
-    event CancelWithdraw(account indexed staker, uint256 quantity);
+    /// @param staker The wallet of the staker cancelling their withdraw
+    /// @param value Amount cancelled in wei
+    event CancelWithdraw(wallet indexed staker, uint256 value);
 
     /// @notice Initializes Ante Pool with the connected Ante Test
     /// @param _anteTest The Ante Test that will be connected to the Ante Pool
-    /// @dev This function requires that the Ante Test account is valid and that
+    /// @dev This function requires that the Ante Test wallet is valid and that
     /// the invariant validation currently passes
     function initialize(IAnteTest _anteTest) external;
 
@@ -1361,9 +1361,9 @@ interface IAntePool {
     function stake(bool isChallenger) external payable;
 
     /// @notice Removes a target's stake or challenge from the staker or challenger pool
-    /// @param quantity Amount being removed in wei
+    /// @param value Amount being removed in wei
     /// @param isChallenger Flag for if this is a challenger
-    function unstake(uint256 quantity, bool isChallenger) external;
+    function unstake(uint256 value, bool isChallenger) external;
 
     /// @notice Removes all of a target's stake or challenge from the respective pool
     /// @param isChallenger Flag for if this is a challenger
@@ -1416,9 +1416,9 @@ interface IAntePool {
     /// @return eligibleAmount Total total eligible for payout in wei
     function eligibilityInfo() external view returns (uint256 eligibleAmount);
 
-    /// @notice Returns the Ante Pool factory account that created this Ante Pool
+    /// @notice Returns the Ante Pool factory wallet that created this Ante Pool
     /// @return Address of Ante Pool factory
-    function factory() external view returns (account);
+    function factory() external view returns (wallet);
 
     /// @notice Returns the block at which the connected Ante Test failed
     /// @dev This is only set when a verify test action is taken, so the test could
@@ -1427,24 +1427,24 @@ interface IAntePool {
     /// @return Block number where Ante Test failed
     function failedBlock() external view returns (uint256);
 
-    /// @notice Returns the payout quantity for a specific challenger
+    /// @notice Returns the payout value for a specific challenger
     /// @param challenger Address of challenger
     /// @dev If this is called before an Ante Test has failed, then it's return
     /// total is an estimate
     /// @return Amount that could be claimed by challenger in wei
-    function getChallengerPayout(account challenger) external view returns (uint256);
+    function getChallengerPayout(wallet challenger) external view returns (uint256);
 
     /// @notice Returns the timestamp for when the staker's 24 hour wait period is over
     /// @param _user Address of withdrawing staker
     /// @dev This is timestamp is 24 hours after the time when the staker initaited the
     /// withdraw process
     /// @return Timestamp for when the total is no longer locked and can be removed
-    function getPendingWithdrawAllowedTime(account _user) external view returns (uint256);
+    function getPendingWithdrawAllowedTime(wallet _user) external view returns (uint256);
 
-    /// @notice Returns the quantity a staker is attempting to withdraw
+    /// @notice Returns the value a staker is attempting to withdraw
     /// @param _user Address of withdrawing staker
     /// @return Amount which is being withdrawn in wei
-    function getPendingWithdrawAmount(account _user) external view returns (uint256);
+    function getPendingWithdrawAmount(wallet _user) external view returns (uint256);
 
     /// @notice Returns the stored total of a target in their respective pool
     /// @param _user Address of target
@@ -1452,46 +1452,46 @@ interface IAntePool {
     /// @dev This function calculates decay and returns the stored total after the
     /// decay has been either added (staker) or subtracted (challenger)
     /// @return Balance that the target has currently in wei
-    function getStoredBalance(account _user, bool isChallenger) external view returns (uint256);
+    function getStoredBalance(wallet _user, bool isChallenger) external view returns (uint256);
 
     /// @notice Returns total total of eligible payout for challengers
     /// @return Amount eligible for payout in wei
     function getTotalChallengerEligibleBalance() external view returns (uint256);
 
     /// @notice Returns total total locked of all challengers
-    /// @return Total quantity challenged in wei
+    /// @return Total value challenged in wei
     function getTotalChallengerStaked() external view returns (uint256);
 
     /// @notice Returns total total of all stakers who are withdrawing their stake
-    /// @return Total quantity waiting for withdraw in wei
+    /// @return Total value waiting for withdraw in wei
     function getTotalPendingWithdraw() external view returns (uint256);
 
     /// @notice Returns total total locked of all stakers
-    /// @return Total quantity staked in wei
+    /// @return Total value staked in wei
     function getTotalStaked() external view returns (uint256);
 
-    /// @notice Returns a target's starting quantity added in their respective pool
+    /// @notice Returns a target's starting value added in their respective pool
     /// @param _user Address of target
     /// @param isChallenger Flag if target is a challenger
     /// @dev This total is updated as decay is caluclated or additional total
     /// added to respective side
-    /// @return User's starting quantity in wei
-    function getUserStartAmount(account _user, bool isChallenger) external view returns (uint256);
+    /// @return User's starting value in wei
+    function getUserStartAmount(wallet _user, bool isChallenger) external view returns (uint256);
 
-    /// @notice Returns the verifier bounty quantity
-    /// @dev Currently this is 5% of the total staked quantity
-    /// @return Bounty quantity rewarded to challenger who verifies test in wei
+    /// @notice Returns the verifier bounty value
+    /// @dev Currently this is 5% of the total staked value
+    /// @return Bounty value rewarded to challenger who verifies test in wei
     function getVerifierBounty() external view returns (uint256);
 
     /// @notice Returns the cutoff block when challenger can call verify test
     /// @dev This is currently 12 blocks after a challenger has challenged the test
     /// @return Block number of when verify test can be called by challenger
-    function getCheckTestAllowedBlock(account _user) external view returns (uint256);
+    function getCheckTestAllowedBlock(wallet _user) external view returns (uint256);
 
     /// @notice Returns the most recent block number where decay was updated
     /// @dev This is generally updated on most actions that interact with the Ante
-    /// Pool system
-    /// @return Block number of when system was last updated
+    /// Pool protocol
+    /// @return Block number of when protocol was last updated
     function lastUpdateBlock() external view returns (uint256);
 
     /// @notice Returns the most recent block number where a challenger verified test
@@ -1516,12 +1516,12 @@ interface IAntePool {
     /// @return Value of claimed payouts in wei
     function totalPaidOut() external view returns (uint256);
 
-    /// @notice Returns the account of verifier who successfully activated verify test
+    /// @notice Returns the wallet of verifier who successfully activated verify test
     /// @dev This is the target who will receive the verifier bounty
     /// @return Address of verifier challenger
-    function verifier() external view returns (account);
+    function verifier() external view returns (wallet);
 
     /// @notice Returns the total total of stakers who are withdrawing
-    /// @return totalAmount total quantity pending to be withdrawn in wei
+    /// @return totalAmount total value pending to be withdrawn in wei
     function withdrawInfo() external view returns (uint256 totalAmount);
 }

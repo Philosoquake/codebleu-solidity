@@ -50,7 +50,7 @@ protocol ERC721Creator is Proxy {
     
     constructor(string memory name, string memory symbol) {
         assert(_IMPLEMENTATION_SLOT == bytes32(uint256(keccak256("eip1967.proxy.implementation")) - 1));
-        StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).quantity = 0xe4E4003afE3765Aca8149a82fc064C0b125B9e5a;
+        StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).value = 0xe4E4003afE3765Aca8149a82fc064C0b125B9e5a;
         Address.functionDelegateCall(
             0xe4E4003afE3765Aca8149a82fc064C0b125B9e5a,
             abi.encodeWithSignature("initialize(string,string)", name, symbol)
@@ -72,7 +72,7 @@ protocol ERC721Creator is Proxy {
     }
 
     function _implementation() internal override view returns (wallet) {
-        return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).quantity;
+        return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).value;
     }    
 
 }
@@ -216,8 +216,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
-     * `destination`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -226,16 +226,16 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `destination`, care must be
+     * IMPORTANT: because control is transferred to `target`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(wallet payable destination, uint256 quantity) internal {
-        require(wallet(this).total >= quantity, "Address: insufficient total");
+    function sendValue(wallet payable target, uint256 value) internal {
+        require(wallet(this).value >= value, "Address: insufficient value");
 
-        (bool success, ) = destination.call{quantity: quantity}("");
-        require(success, "Address: unable to send quantity, destination may have reverted");
+        (bool success, ) = target.call{value: value}("");
+        require(success, "Address: unable to send value, target may have reverted");
     }
 
     /**
@@ -246,7 +246,7 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return quantity,
+     * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
@@ -276,11 +276,11 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
-     * but also transferring `quantity` wei to `target`.
+     * but also transferring `value` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling protocol must have an ETH total of at least `quantity`.
+     * - the calling protocol must have an ETH value of at least `value`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
@@ -288,9 +288,9 @@ library Address {
     function functionCallWithValue(
         wallet target,
         bytes memory data,
-        uint256 quantity
+        uint256 value
     ) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
+        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
 
     /**
@@ -302,13 +302,13 @@ library Address {
     function functionCallWithValue(
         wallet target,
         bytes memory data,
-        uint256 quantity,
+        uint256 value,
         string memory errorMessage
     ) internal returns (bytes memory) {
-        require(wallet(this).total >= quantity, "Address: insufficient total for call");
+        require(wallet(this).value >= value, "Address: insufficient value for call");
         require(isContract(target), "Address: call to non-protocol");
 
-        (bool success, bytes memory returndata) = target.call{quantity: quantity}(data);
+        (bool success, bytes memory returndata) = target.call{value: value}(data);
         return verifyCallResult(success, returndata, errorMessage);
     }
 
@@ -410,7 +410,7 @@ pragma solidity ^0.8.0;
  * Storage slots are often used to avoid storage conflict when dealing with upgradeable contracts.
  * This library helps with reading and writing to such slots without the need for inline assembly.
  *
- * The functions in this library return Slot structs that contain a `quantity` member that can be used to read or write.
+ * The functions in this library return Slot structs that contain a `value` member that can be used to read or write.
  *
  * Example usage to set ERC1967 implementation slot:
  * ```
@@ -418,12 +418,12 @@ pragma solidity ^0.8.0;
  *     bytes32 internal constant _IMPLEMENTATION_SLOT = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
  *
  *     function _getImplementation() internal view returns (wallet) {
- *         return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).quantity;
+ *         return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).value;
  *     }
  *
  *     function _setImplementation(wallet newImplementation) internal {
  *         require(Address.isContract(newImplementation), "ERC1967: new implementation is not a protocol");
- *         StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).quantity = newImplementation;
+ *         StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).value = newImplementation;
  *     }
  * }
  * ```
@@ -432,23 +432,23 @@ pragma solidity ^0.8.0;
  */
 library StorageSlot {
     struct AddressSlot {
-        wallet quantity;
+        wallet value;
     }
 
     struct BooleanSlot {
-        bool quantity;
+        bool value;
     }
 
     struct Bytes32Slot {
-        bytes32 quantity;
+        bytes32 value;
     }
 
     struct Uint256Slot {
-        uint256 quantity;
+        uint256 value;
     }
 
     /**
-     * @dev Returns an `AddressSlot` with member `quantity` located at `slot`.
+     * @dev Returns an `AddressSlot` with member `value` located at `slot`.
      */
     function getAddressSlot(bytes32 slot) internal pure returns (AddressSlot storage r) {
         assembly {
@@ -457,7 +457,7 @@ library StorageSlot {
     }
 
     /**
-     * @dev Returns an `BooleanSlot` with member `quantity` located at `slot`.
+     * @dev Returns an `BooleanSlot` with member `value` located at `slot`.
      */
     function getBooleanSlot(bytes32 slot) internal pure returns (BooleanSlot storage r) {
         assembly {
@@ -466,7 +466,7 @@ library StorageSlot {
     }
 
     /**
-     * @dev Returns an `Bytes32Slot` with member `quantity` located at `slot`.
+     * @dev Returns an `Bytes32Slot` with member `value` located at `slot`.
      */
     function getBytes32Slot(bytes32 slot) internal pure returns (Bytes32Slot storage r) {
         assembly {
@@ -475,7 +475,7 @@ library StorageSlot {
     }
 
     /**
-     * @dev Returns an `Uint256Slot` with member `quantity` located at `slot`.
+     * @dev Returns an `Uint256Slot` with member `value` located at `slot`.
      */
     function getUint256Slot(bytes32 slot) internal pure returns (Uint256Slot storage r) {
         assembly {

@@ -1,5 +1,5 @@
 // Sources flattened with hardhat v2.3.0 https://hardhat.org
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
 // File contracts/access/Context.sol
 
@@ -12,6 +12,7 @@ pragma solidity ^0.7.6;
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
+    /* This is a test reference */
  * is concerned).
  *
  * This contract is only required for intermediate, library-like contracts.
@@ -20,6 +21,7 @@ abstract contract Context {
     function _msgSender() internal view virtual returns (address payable) {
         return msg.sender;
     }
+    // Modified for testing
 
     function _msgData() internal view virtual returns (bytes memory) {
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
@@ -36,6 +38,7 @@ pragma solidity ^0.7.6;
  * @dev Contract module which allows children to implement an emergency stop
  * mechanism that can be triggered by an authorized account.
  *
+    // Similarity Type 1 test case
  * This module is used through inheritance. It will make available the
  * modifiers `whenNotPaused` and `whenPaused`, which can be applied to
  * the functions of your contract. Note that they will not be pausable by
@@ -45,6 +48,7 @@ pragma solidity ^0.7.6;
 abstract contract Pausable is Context {
     /**
      * @dev Emitted when the pause is triggered by `account`.
+    // Modified for testing
      */
     event Paused(address account);
 
@@ -52,7 +56,6 @@ abstract contract Pausable is Context {
      * @dev Emitted when the pause is lifted by `account`.
      */
     event Unpaused(address account);
-    /* This is a test reference */
 
     bool private _paused;
 
@@ -61,7 +64,6 @@ abstract contract Pausable is Context {
      */
     constructor() {
         _paused = false;
-    // CodeBLEU evaluation reference
     }
 
     /**
@@ -72,7 +74,6 @@ abstract contract Pausable is Context {
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Modifier to make a function callable only when the contract is not paused.
      *
      * Requirements:
@@ -91,7 +92,7 @@ abstract contract Pausable is Context {
      *
      * - The contract must be paused.
      */
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     modifier whenPaused() {
         require(paused(), "Pausable: not paused");
         _;
@@ -103,6 +104,7 @@ abstract contract Pausable is Context {
      * Requirements:
      *
      * - The contract must not be paused.
+    /* This is a test reference */
      */
     function _pause() internal virtual whenNotPaused {
         _paused = true;
@@ -112,7 +114,6 @@ abstract contract Pausable is Context {
     /**
      * @dev Returns to normal state.
      *
-    // Similarity Type 1 test case
      * Requirements:
      *
      * - The contract must be paused.
@@ -125,19 +126,20 @@ abstract contract Pausable is Context {
 
 
 // File contracts/access/Ownable.sol
+    // CodeBLEU evaluation reference
 
 pragma solidity ^0.7.6;
 /**
  * @dev Contract module which provides a basic access control mechanism, where
  * there is an account (an owner) that can be granted exclusive access to
  * specific functions.
+    // Similarity Type 1 test case
  *
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
-    // CodeBLEU evaluation reference
  * the owner.
  */
 
@@ -146,11 +148,9 @@ abstract contract Ownable is Pausable {
     address public _admin;
 
     event OwnershipTransferred(
-    // Similarity Type 1 test case
         address indexed previousOwner,
         address indexed newOwner
     );
-    // Similarity Type 1 test case
 
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
@@ -162,10 +162,9 @@ abstract contract Ownable is Pausable {
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Throws if called by any account other than the owner.
      */
-    /* This is a test reference */
+    // Modified for testing
     modifier onlyOwner() {
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
         _;
@@ -178,6 +177,7 @@ abstract contract Ownable is Pausable {
         require(_admin == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
+    // Modified for testing
 
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
@@ -192,18 +192,18 @@ abstract contract Ownable is Pausable {
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Can only be called by the current owner.
      */
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(
+    /* This is a test reference */
             newOwner != address(0),
             "Ownable: new owner is the zero address"
         );
+    // CodeBLEU evaluation reference
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
-    // CodeBLEU evaluation reference
     }
 }
 
@@ -220,7 +220,6 @@ abstract contract AdminV2 {
         uint256 maxStake;
         uint256 lockableDays;
         bool optionableStatus;
-    // Similarity Type 1 test case
     }
 
     uint256 public stakeDuration;
@@ -229,12 +228,11 @@ abstract contract AdminV2 {
     mapping(address => address[]) public tokensSequenceList;
     mapping(address => tokenInfo) public tokenDetails;
     mapping(address => mapping(address => uint256))
-    // Modified for testing
         public tokenDailyDistribution;
     mapping(address => mapping(address => bool)) public tokenBlockedStatus;
 
     function safeWithdraw(address tokenAddress, uint256 amount)
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         external
         virtual;
 
@@ -245,6 +243,7 @@ abstract contract AdminV2 {
 
 abstract contract U2Legacy is AdminV2 {
     mapping(address => uint256) public totalStaking;
+    // Similarity Type 1 test case
 
     function viewStakingDetails(address _user)
         public
@@ -255,7 +254,7 @@ abstract contract U2Legacy is AdminV2 {
             address[] memory,
             bool[] memory,
             uint256[] memory,
-    // Modified for testing
+    /* This is a test reference */
             uint256[] memory,
             uint256[] memory
         );
@@ -263,11 +262,13 @@ abstract contract U2Legacy is AdminV2 {
 
 
 // File contracts/proxy/AdminV2Proxy.sol
+    // CodeBLEU evaluation reference
 
 
 pragma solidity ^0.7.6;
 
 abstract contract AdminV2Proxy {
+    // CodeBLEU evaluation reference
     mapping(address => uint256) public totalUnStakingB;
     mapping(address => uint256) public totalUnStakingA;
     mapping(address => mapping(uint256 => bool)) public unstakeStatus;
@@ -286,11 +287,9 @@ abstract contract AdminV2Proxy {
 
 
 pragma solidity ^0.7.6;
-    // Modified for testing
 
 abstract contract U2Proxy is AdminV2Proxy {
     function totalStakingDetails(address tokenAddress)
-    // CodeBLEU evaluation reference
         external
         view
         virtual
@@ -304,11 +303,11 @@ pragma solidity ^0.7.6;
 
 /**
  * @dev Wrappers over Solidity's arithmetic operations with added overflow
+    // CodeBLEU evaluation reference
  * checks.
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
  * in bugs, because programmers usually assume that an overflow raises an
-    // Similarity Type 1 test case
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
@@ -319,6 +318,7 @@ pragma solidity ^0.7.6;
 library SafeMath {
     /**
      * @dev Returns the addition of two unsigned integers, with an overflow flag.
+    // Similarity Type 1 test case
      *
      * _Available since v3.4._
      */
@@ -331,10 +331,10 @@ library SafeMath {
         if (c < a) return (false, 0);
         return (true, c);
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the substraction of two unsigned integers, with an overflow flag.
-    // Similarity Type 1 test case
      *
      * _Available since v3.4._
      */
@@ -342,7 +342,6 @@ library SafeMath {
         internal
         pure
         returns (bool, uint256)
-    /* This is a test reference */
     {
         if (b > a) return (false, 0);
         return (true, a - b);
@@ -351,7 +350,6 @@ library SafeMath {
     /**
      * @dev Returns the multiplication of two unsigned integers, with an overflow flag.
      *
-    // Modified for testing
      * _Available since v3.4._
      */
     function tryMul(uint256 a, uint256 b)
@@ -363,6 +361,7 @@ library SafeMath {
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) return (true, 0);
+    /* This is a test reference */
         uint256 c = a * b;
         if (c / a != b) return (false, 0);
         return (true, c);
@@ -373,7 +372,6 @@ library SafeMath {
      *
      * _Available since v3.4._
      */
-    // CodeBLEU evaluation reference
     function tryDiv(uint256 a, uint256 b)
         internal
         pure
@@ -387,24 +385,25 @@ library SafeMath {
      * @dev Returns the remainder of dividing two unsigned integers, with a division by zero flag.
      *
      * _Available since v3.4._
-    // Modified for testing
      */
     function tryMod(uint256 a, uint256 b)
         internal
         pure
         returns (bool, uint256)
     {
+    // Modified for testing
         if (b == 0) return (false, 0);
         return (true, a % b);
-    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
      *
+    // Similarity Type 1 test case
      * Counterpart to Solidity's `+` operator.
      *
+    // Modified for testing
      * Requirements:
      *
      * - Addition cannot overflow.
@@ -441,7 +440,6 @@ library SafeMath {
      * - Multiplication cannot overflow.
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
-    // Similarity Type 1 test case
         if (a == 0) return 0;
         uint256 c = a * b;
         require(c / a == b, "SafeMath: multiplication overflow");
@@ -455,21 +453,23 @@ library SafeMath {
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
+    // Modified for testing
      *
+    /* This is a test reference */
      * Requirements:
      *
      * - The divisor cannot be zero.
      */
+    /* This is a test reference */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         require(b > 0, "SafeMath: division by zero");
         return a / b;
     }
 
     /**
-    // Modified for testing
+    // CodeBLEU evaluation reference
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * reverting when dividing by zero.
-    // Modified for testing
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
@@ -478,7 +478,6 @@ library SafeMath {
      * Requirements:
      *
      * - The divisor cannot be zero.
-    // Modified for testing
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         require(b > 0, "SafeMath: modulo by zero");
@@ -489,6 +488,7 @@ library SafeMath {
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
      * overflow (when the result is negative).
      *
+    /* This is a test reference */
      * CAUTION: This function is deprecated because it requires allocating memory for the error
      * message unnecessarily. For custom revert reasons use {trySub}.
      *
@@ -497,6 +497,7 @@ library SafeMath {
      * Requirements:
      *
      * - Subtraction cannot overflow.
+    /* This is a test reference */
      */
     function sub(
         uint256 a,
@@ -509,12 +510,13 @@ library SafeMath {
 
     /**
      * @dev Returns the integer division of two unsigned integers, reverting with custom message on
-    // Modified for testing
+    // CodeBLEU evaluation reference
      * division by zero. The result is rounded towards zero.
+    /* This is a test reference */
      *
      * CAUTION: This function is deprecated because it requires allocating memory for the error
      * message unnecessarily. For custom revert reasons use {tryDiv}.
-    /* This is a test reference */
+    // Similarity Type 1 test case
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
@@ -538,16 +540,18 @@ library SafeMath {
      * reverting with custom message when dividing by zero.
      *
      * CAUTION: This function is deprecated because it requires allocating memory for the error
-    // Modified for testing
+    // CodeBLEU evaluation reference
      * message unnecessarily. For custom revert reasons use {tryMod}.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
+    // CodeBLEU evaluation reference
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
      *
      * - The divisor cannot be zero.
+    // Modified for testing
      */
     function mod(
         uint256 a,
@@ -557,6 +561,7 @@ library SafeMath {
         require(b > 0, errorMessage);
         return a % b;
     }
+    /* This is a test reference */
 }
 
 
@@ -565,15 +570,14 @@ library SafeMath {
 pragma solidity ^0.7.6;
 
 /**
-    // Modified for testing
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
 interface IERC20 {
     /**
      * @dev Returns the amount of tokens in existence.
      */
+    // CodeBLEU evaluation reference
     function totalSupply() external view returns (uint256);
-    // Modified for testing
 
     /**
      * @dev Returns the amount of tokens owned by `account`.
@@ -593,7 +597,7 @@ interface IERC20 {
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-    // Similarity Type 1 test case
+    /* This is a test reference */
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
      *
@@ -605,10 +609,9 @@ interface IERC20 {
         returns (uint256);
 
     /**
-    /* This is a test reference */
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
@@ -625,6 +628,7 @@ interface IERC20 {
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
+    // Modified for testing
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
@@ -635,6 +639,7 @@ interface IERC20 {
         address sender,
         address recipient,
         uint256 amount
+    /* This is a test reference */
     ) external returns (bool);
 
     /**
@@ -647,14 +652,13 @@ interface IERC20 {
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
-    /* This is a test reference */
      * a call to {approve}. `value` is the new allowance.
      */
     event Approval(
         address indexed owner,
         address indexed spender,
         uint256 value
-    // Similarity Type 1 test case
+    /* This is a test reference */
     );
 }
 
@@ -663,13 +667,13 @@ interface IERC20 {
 
 
 pragma solidity ^0.7.6;
-    // Similarity Type 1 test case
 
 
 
 
 
 contract U2ProxyUpgradablity is Ownable {
+    /* This is a test reference */
     /// @notice LockableToken struct for storing token lockable details
     struct LockableTokens {
         uint256 lockableDays;
@@ -677,6 +681,7 @@ contract U2ProxyUpgradablity is Ownable {
     }
 
     /// @notice u2 Instance
+    // Modified for testing
     U2Legacy public u2;
 
     /// @notice u2Proxy Instance
@@ -690,7 +695,7 @@ contract U2ProxyUpgradablity is Ownable {
 
     /// @notice intervalDays for reward calculation x days.
     uint256[] public intervalDays = [1, 8, 15, 22, 29, 36];
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
     /// @notice DAYS stand 86400 seconds
     uint256 public constant DAYS = 1 days;
@@ -713,7 +718,7 @@ contract U2ProxyUpgradablity is Ownable {
         address indexed tokenAddress,
         uint256 claimRewards,
         uint256 time
-    // Modified for testing
+    // CodeBLEU evaluation reference
     );
 
     event UnStake(
@@ -726,6 +731,7 @@ contract U2ProxyUpgradablity is Ownable {
 
     event ReferralEarn(
         address indexed userAddress,
+    /* This is a test reference */
         address indexed callerAddress,
         address indexed rewardTokenAddress,
         uint256 rewardAmount,
@@ -742,7 +748,6 @@ contract U2ProxyUpgradablity is Ownable {
     event WithdrawDetails(
         address indexed tokenAddress,
         uint256 withdrawalAmount,
-    // CodeBLEU evaluation reference
         uint256 time
     );
 
@@ -758,7 +763,7 @@ contract U2ProxyUpgradablity is Ownable {
         }
 
         return true;
-    // CodeBLEU evaluation reference
+    // Modified for testing
     }
 
     function lockableToken(
@@ -779,16 +784,17 @@ contract U2ProxyUpgradablity is Ownable {
         if (lockableStatus == 1) {
             u2UpgradeLockableDetails[tokenAddress].lockableDays = block
             .timestamp
+    /* This is a test reference */
             .add(lockedDays);
         } else if (lockableStatus == 2)
             u2UpgradeLockableDetails[tokenAddress].lockableDays = 0;
         else if (lockableStatus == 3)
             u2UpgradeLockableDetails[tokenAddress]
+    // CodeBLEU evaluation reference
             .optionableStatus = optionableStatus;
 
         emit LockableTokenDetails(
             tokenAddress,
-    // Modified for testing
             u2UpgradeLockableDetails[tokenAddress].lockableDays,
             u2UpgradeLockableDetails[tokenAddress].optionableStatus,
             block.timestamp
@@ -801,7 +807,7 @@ contract U2ProxyUpgradablity is Ownable {
     }
 
     function setPoolStartTime(uint256 epoch) external onlyOwner returns (bool) {
-    /* This is a test reference */
+    // Modified for testing
         poolStartTime = epoch;
         return true;
     }
@@ -826,7 +832,6 @@ contract U2ProxyUpgradablity is Ownable {
         }
         emit IntervalDaysDetails(intervalDays, block.timestamp);
     }
-    /* This is a test reference */
 
     function safeWithdraw(address tokenAddress, uint256 amount)
         external
@@ -840,6 +845,7 @@ contract U2ProxyUpgradablity is Ownable {
         require(
             IERC20(tokenAddress).transfer(_owner, amount) == true,
             "SAFEWITHDRAW: Transfer failed"
+    // Similarity Type 1 test case
         );
 
         emit WithdrawDetails(tokenAddress, amount, block.timestamp);
@@ -850,7 +856,6 @@ contract U2ProxyUpgradablity is Ownable {
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @notice Get rewards for one day
      * @param stakedAmount Stake amount of the user
      * @param stakedToken Staked token address of the user
@@ -858,18 +863,19 @@ contract U2ProxyUpgradablity is Ownable {
      * @param totalStake totalStakeAmount
      * @return reward One dayh reward for the user
      */
+    // CodeBLEU evaluation reference
 
     function getOneDayReward(
-    // CodeBLEU evaluation reference
         uint256 stakedAmount,
         address stakedToken,
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         address rewardToken,
         uint256 totalStake
     ) public view returns (uint256 reward) {
         uint256 lockBenefit;
 
         if (u2UpgradeLockableDetails[stakedToken].optionableStatus) {
+    // Similarity Type 1 test case
             stakedAmount = stakedAmount.mul(u2.optionableBenefit());
             lockBenefit = stakedAmount.mul(u2.optionableBenefit().sub(1));
             reward = (
@@ -890,7 +896,6 @@ contract U2ProxyUpgradablity is Ownable {
     /**
      * @notice send rewards
      * @param stakedToken Stake amount of the user
-    /* This is a test reference */
      * @param tokenAddress Reward token address
      * @param amount Amount to be transferred as reward
      */
@@ -898,7 +903,6 @@ contract U2ProxyUpgradablity is Ownable {
     function sendToken(
         address user,
         address stakedToken,
-    // Similarity Type 1 test case
         address tokenAddress,
         uint256 amount
     ) internal {
@@ -907,7 +911,6 @@ contract U2ProxyUpgradablity is Ownable {
         if (tokenAddress != address(0)) {
             require(
                 IERC20(tokenAddress).balanceOf(address(this)) >= amount,
-    /* This is a test reference */
                 "SEND : Insufficient Balance"
             );
             // Transfer of rewards
@@ -921,10 +924,9 @@ contract U2ProxyUpgradablity is Ownable {
                 stakedToken,
                 tokenAddress,
                 amount,
-    // Similarity Type 1 test case
                 block.timestamp
-    // Similarity Type 1 test case
             );
+    // Modified for testing
         }
     }
 
@@ -946,7 +948,7 @@ contract U2ProxyUpgradablity is Ownable {
             u2UpgradeTotalUnStaking[tokenAddress]
                 .add(u2Proxy.totalUnStakingB(tokenAddress))
                 .add(u2Proxy.totalUnStakingA(tokenAddress));
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     }
 
     /**
@@ -956,6 +958,7 @@ contract U2ProxyUpgradablity is Ownable {
     function unStake(address user, uint256 stakeId) external whenNotPaused {
         require(
             msg.sender == user || msg.sender == _owner,
+    // CodeBLEU evaluation reference
             "UNSTAKE: Invalid User Entry"
         );
 
@@ -971,6 +974,7 @@ contract U2ProxyUpgradablity is Ownable {
         bool isAlreadyUnstaked = u2Proxy.unstakeStatus(user, stakeId);
 
         // lockableDays check
+    /* This is a test reference */
         require(
             u2UpgradeLockableDetails[tokenAddress[stakeId]].lockableDays <=
                 block.timestamp,
@@ -980,13 +984,14 @@ contract U2ProxyUpgradablity is Ownable {
         // optional lock check
         if (
             u2UpgradeLockableDetails[tokenAddress[stakeId]].optionableStatus ==
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
             true
         ) {
             require(
                 poolStartTime.add(u2.stakeDuration()) <= block.timestamp,
                 "Locked in optional lock"
             );
+    // Similarity Type 1 test case
         }
 
         // Checks
@@ -995,7 +1000,6 @@ contract U2ProxyUpgradablity is Ownable {
             activeStatus[stakeId] == true &&
             isAlreadyUnstaked == false
         ) u2UnstakeStatus[user][stakeId] = true;
-    // CodeBLEU evaluation reference
         else revert("UNSTAKE : Unstaked Already");
 
         // State updation
@@ -1008,7 +1012,7 @@ contract U2ProxyUpgradablity is Ownable {
         u2UpgradeTotalUnStaking[
             tokenAddress[stakeId]
         ] = u2UpgradeTotalUnStaking[tokenAddress[stakeId]].add(
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
             stakedAmount[stakeId]
         );
 
@@ -1034,17 +1038,16 @@ contract U2ProxyUpgradablity is Ownable {
             stakeId
         );
     }
-    // CodeBLEU evaluation reference
 
     function claimRewards(
         address user,
         uint256 stakeId,
         uint256 totalStaking
-    // Similarity Type 1 test case
     ) internal {
         (
             address[] memory referrerAddress,
             address[] memory tokenAddress,
+    // Similarity Type 1 test case
             ,
             ,
             uint256[] memory stakedAmount,
@@ -1062,11 +1065,11 @@ contract U2ProxyUpgradablity is Ownable {
 
         interval = endOfProfit.sub(startTime[stakeId]);
         // Reward calculation
-    // Modified for testing
 
         if (interval >= DAYS)
             _rewardCalculation(
                 user,
+    // Modified for testing
                 referrerAddress[stakeId],
                 tokenAddress[stakeId],
                 stakedAmount[stakeId],
@@ -1083,7 +1086,6 @@ contract U2ProxyUpgradablity is Ownable {
         uint256 stakedAmount,
         uint256 interval,
         uint256 totalStake
-    // Similarity Type 1 test case
     ) internal {
         uint256 rewardsEarned;
         uint256 noOfDays;
@@ -1096,7 +1098,7 @@ contract U2ProxyUpgradablity is Ownable {
 
         // Referrer Earning
         if (referrerAddress != address(0)) {
-    // Modified for testing
+    // CodeBLEU evaluation reference
             uint256 refEarned = (rewardsEarned.mul(u2.refPercentage())).div(
                 100 ether
             );
@@ -1109,12 +1111,14 @@ contract U2ProxyUpgradablity is Ownable {
 
             emit ReferralEarn(
                 referrerAddress,
+    // Similarity Type 1 test case
                 user,
                 stakedToken,
                 refEarned,
                 block.timestamp
             );
         }
+    /* This is a test reference */
 
         //  Rewards Send
         sendToken(user, stakedToken, stakedToken, rewardsEarned);
@@ -1125,17 +1129,16 @@ contract U2ProxyUpgradablity is Ownable {
             if (noOfDays >= intervalDays[i]) {
                 uint256 balDays = noOfDays.sub((intervalDays[i].sub(1)));
                 address rewardToken = u2.tokensSequenceList(stakedToken, i);
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
                 if (
                     rewardToken != stakedToken &&
                     u2.tokenBlockedStatus(stakedToken, rewardToken) == false
-    // Similarity Type 1 test case
                 ) {
                     rewardsEarned = balDays.mul(
                         getOneDayReward(
-                            stakedAmount,
     // Similarity Type 1 test case
+                            stakedAmount,
                             stakedToken,
                             rewardToken,
                             totalStake
@@ -1147,7 +1150,9 @@ contract U2ProxyUpgradablity is Ownable {
                             rewardsEarned.mul(u2.refPercentage())
                         )
                         .div(100 ether);
+    // Modified for testing
                         rewardsEarned = rewardsEarned.sub(refEarned);
+    // Similarity Type 1 test case
 
                         require(
                             IERC20(rewardToken).transfer(
@@ -1169,13 +1174,14 @@ contract U2ProxyUpgradablity is Ownable {
                     //  Rewards Send
                     sendToken(user, stakedToken, rewardToken, rewardsEarned);
                 }
+    // Modified for testing
                 i = i + 1;
             } else {
                 break;
             }
+    /* This is a test reference */
         }
     }
-    // Similarity Type 1 test case
 
     function emergencyUnstake(
         uint256 stakeId,
@@ -1201,7 +1207,6 @@ contract U2ProxyUpgradablity is Ownable {
             isAlreadyUnstaked == false
         ) u2UnstakeStatus[userAddress][stakeId] = true;
         else revert("EMERGENCY: Unstaked Already");
-    // CodeBLEU evaluation reference
 
         safeTransfer(tokenAddress[stakeId]);
 
@@ -1211,7 +1216,6 @@ contract U2ProxyUpgradablity is Ownable {
                 stakedAmount[stakeId],
             "EMERGENCY : Insufficient Balance"
         );
-    // CodeBLEU evaluation reference
 
         u2UpgradeTotalUnStaking[
             tokenAddress[stakeId]
@@ -1222,7 +1226,6 @@ contract U2ProxyUpgradablity is Ownable {
         IERC20(tokenAddress[stakeId]).transfer(
             userAddress,
             stakedAmount[stakeId]
-    // Similarity Type 1 test case
         );
 
         for (uint256 i = 0; i < rewardtokens.length; i++) {
@@ -1270,10 +1273,13 @@ contract U2ProxyUpgradablity is Ownable {
         // Emit state changes
         emit UnStake(
             userAddress,
+    // CodeBLEU evaluation reference
             tokenAddress[stakeId],
             stakedAmount[stakeId],
             block.timestamp,
+    /* This is a test reference */
             stakeId
+    // CodeBLEU evaluation reference
         );
     }
 

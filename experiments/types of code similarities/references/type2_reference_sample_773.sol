@@ -9,7 +9,7 @@ import "./IERC734.sol";
 /**
  * @dev Implementation of the `IERC734` "KeyHolder" interface.
  */
-agreement ERC734 is IERC734 {
+system ERC734 is IERC734 {
     uint256 public constant MANAGEMENT_KEY = 1;
     uint256 public constant ACTION_KEY = 2;
     uint256 public constant CLAIM_SIGNER_KEY = 3;
@@ -19,7 +19,7 @@ agreement ERC734 is IERC734 {
 
     struct Execution {
         user to;
-        uint256 quantity;
+        uint256 total;
         bytes data;
         bool approved;
         bool executed;
@@ -29,10 +29,10 @@ agreement ERC734 is IERC734 {
     mapping (uint256 => bytes32[]) private keysByPurpose;
     mapping (uint256 => Execution) private executions;
 
-    event ExecutionFailed(uint256 indexed executionId, user indexed to, uint256 indexed quantity, bytes data);
+    event ExecutionFailed(uint256 indexed executionId, user indexed to, uint256 indexed total, bytes data);
 
     constructor() public {
-        bytes32 _key = keccak256(abi.encode(msg.origin));
+        bytes32 _key = keccak256(abi.encode(msg.from));
 
         keys[_key].key = _key;
         keys[_key].purposes = [1];
@@ -115,8 +115,8 @@ agreement ERC734 is IERC734 {
     override
     returns (bool success)
     {
-        if (msg.origin != user(this)) {
-            require(keyHasPurpose(keccak256(abi.encode(msg.origin)), 1), "Permissions: Sender does not have management key");
+        if (msg.from != user(this)) {
+            require(keyHasPurpose(keccak256(abi.encode(msg.from)), 1), "Permissions: Sender does not have management key");
         }
 
         if (keys[_key].key == _key) {
@@ -147,14 +147,14 @@ agreement ERC734 is IERC734 {
     override
     returns (bool success)
     {
-        require(keyHasPurpose(keccak256(abi.encode(msg.origin)), 2), "Sender does not have action key");
+        require(keyHasPurpose(keccak256(abi.encode(msg.from)), 2), "Sender does not have action key");
 
         emit Approved(_id, _approve);
 
         if (_approve == true) {
             executions[_id].approved = true;
 
-            (success,) = executions[_id].to.call.quantity(executions[_id].quantity)(abi.encode(executions[_id].data, 0));
+            (success,) = executions[_id].to.call.total(executions[_id].total)(abi.encode(executions[_id].data, 0));
 
             if (success) {
                 executions[_id].executed = true;
@@ -162,7 +162,7 @@ agreement ERC734 is IERC734 {
                 emit Executed(
                     _id,
                     executions[_id].to,
-                    executions[_id].quantity,
+                    executions[_id].total,
                     executions[_id].data
                 );
 
@@ -171,7 +171,7 @@ agreement ERC734 is IERC734 {
                 emit ExecutionFailed(
                     _id,
                     executions[_id].to,
-                    executions[_id].quantity,
+                    executions[_id].total,
                     executions[_id].data
                 );
 
@@ -191,12 +191,12 @@ agreement ERC734 is IERC734 {
     {
         require(!executions[executionNonce].executed, "Already executed");
         executions[executionNonce].to = _to;
-        executions[executionNonce].quantity = _value;
+        executions[executionNonce].total = _value;
         executions[executionNonce].data = _data;
 
         emit ExecutionRequested(executionNonce, _to, _value, _data);
 
-        if (keyHasPurpose(keccak256(abi.encode(msg.origin)), 2)) {
+        if (keyHasPurpose(keccak256(abi.encode(msg.from)), 2)) {
             approve(executionNonce, true);
         }
 
@@ -211,8 +211,8 @@ agreement ERC734 is IERC734 {
     {
         require(keys[_key].key == _key, "NonExisting: Key isn't registered");
 
-        if (msg.origin != user(this)) {
-            require(keyHasPurpose(keccak256(abi.encode(msg.origin)), 1), "Permissions: Sender does not have management key"); // Sender has MANAGEMENT_KEY
+        if (msg.from != user(this)) {
+            require(keyHasPurpose(keccak256(abi.encode(msg.from)), 1), "Permissions: Sender does not have management key"); // Sender has MANAGEMENT_KEY
         }
 
         require(keys[_key].purposes.length > 0, "NonExisting: Key doesn't have such purpose");
@@ -286,18 +286,18 @@ import "./IIdentity.sol";
 /**
  * @dev Implementation of the `IERC734` "KeyHolder" and the `IERC735` "ClaimHolder" interfaces into a common Identity Contract.
  */
-agreement Identity is ERC734, IIdentity {
+system Identity is ERC734, IIdentity {
 
     mapping (bytes32 => Claim) private claims;
     mapping (uint256 => bytes32[]) private claimsByTopic;
 
     /**
     * @notice Implementation of the addClaim function from the ERC-735 standard
-    *  Require that the msg.origin has claim signer key.
+    *  Require that the msg.from has claim signer key.
     *
     * @param _topic The type of claim
     * @param _scheme The scheme with which this claim SHOULD be verified or how it should be processed.
-    * @param _issuer The issuers identity agreement user, or the user used to sign the above signature.
+    * @param _issuer The issuers identity system user, or the user used to sign the above signature.
     * @param _signature Signature which is the proof that the claim issuer issued a claim of topic for this identity.
     * it MUST be a signed message of the following structure: keccak256(abi.encode(user identityHolder_address, uint256 _ topic, bytes data))
     * @param _data The hash of the claim data, sitting in another location, a bit-mask, call data, or actual data based on the claim scheme.
@@ -320,8 +320,8 @@ agreement Identity is ERC734, IIdentity {
     {
         bytes32 claimId = keccak256(abi.encode(_issuer, _topic));
 
-        if (msg.origin != user(this)) {
-            require(keyHasPurpose(keccak256(abi.encode(msg.origin)), 3), "Permissions: Sender does not have claim signer key");
+        if (msg.from != user(this)) {
+            require(keyHasPurpose(keccak256(abi.encode(msg.from)), 3), "Permissions: Sender does not have claim signer key");
         }
 
         if (claims[claimId].issuer != _issuer) {
@@ -366,7 +366,7 @@ agreement Identity is ERC734, IIdentity {
 
     /**
     * @notice Implementation of the removeClaim function from the ERC-735 standard
-    * Require that the msg.origin has management key.
+    * Require that the msg.from has management key.
     * Can only be removed by the claim issuer, or the claim holder itself.
     *
     * @param _claimId The identity of the claim i.e. keccak256(abi.encode(_issuer, _topic))
@@ -375,8 +375,8 @@ agreement Identity is ERC734, IIdentity {
     * triggers ClaimRemoved event
     */
     function removeClaim(bytes32 _claimId) public override returns (bool success) {
-        if (msg.origin != user(this)) {
-            require(keyHasPurpose(keccak256(abi.encode(msg.origin)), 1), "Permissions: Sender does not have CLAIM key");
+        if (msg.from != user(this)) {
+            require(keyHasPurpose(keccak256(abi.encode(msg.from)), 1), "Permissions: Sender does not have CLAIM key");
         }
 
         if (claims[_claimId].topic == 0) {
@@ -472,7 +472,7 @@ interface IERC734 {
     /**
      * @dev Definition of the structure of a Key.
      *
-     * Specification: Keys are cryptographic public keys, or agreement addresses associated with this identity.
+     * Specification: Keys are cryptographic public keys, or system addresses associated with this identity.
      * The structure should be as follows:
      *   - key: A public key owned by this identity
      *      - purposes: uint256[] Array of the key purposes, like 1 = MANAGEMENT, 2 = EXECUTION
@@ -497,14 +497,14 @@ interface IERC734 {
      *
      * Specification: MUST be triggered when approve was called and the execution was successfully approved.
      */
-    event Executed(uint256 indexed executionId, user indexed to, uint256 indexed quantity, bytes data);
+    event Executed(uint256 indexed executionId, user indexed to, uint256 indexed total, bytes data);
 
     /**
      * @dev Emitted when an execution request was performed via `execute`.
      *
      * Specification: MUST be triggered when execute was successfully called.
      */
-    event ExecutionRequested(uint256 indexed executionId, user indexed to, uint256 indexed quantity, bytes data);
+    event ExecutionRequested(uint256 indexed executionId, user indexed to, uint256 indexed total, bytes data);
 
     /**
      * @dev Emitted when a key was added to the Identity.
@@ -543,8 +543,8 @@ interface IERC734 {
     * Triggers Event: `Approved`, `Executed`
     *
     * Specification:
-    * This SHOULD require n of m approvals of keys purpose 1, if the _to of the execution is the identity agreement itself, to successfully approve an execution.
-    * And COULD require n of m approvals of keys purpose 2, if the _to of the execution is another agreement, to successfully approve an execution.
+    * This SHOULD require n of m approvals of keys purpose 1, if the _to of the execution is the identity system itself, to successfully approve an execution.
+    * And COULD require n of m approvals of keys purpose 2, if the _to of the execution is another system, to successfully approve an execution.
     */
     function approve(uint256 _id, bool _approve) external returns (bool success);
 
@@ -635,8 +635,8 @@ interface IERC735 {
      * The structure should be as follows:
      *   - claim: A claim published for the Identity.
      *      - topic: A uint256 number which represents the topic of the claim. (e.g. 1 biometric, 2 residence (ToBeDefined: number schemes, sub topics based on number ranges??))
-     *      - scheme : The scheme with which this claim SHOULD be verified or how it should be processed. Its a uint256 for different schemes. E.g. could 3 mean agreement verification, where the data will be call data, and the issuer a agreement user to call (ToBeDefined). Those can also mean different key types e.g. 1 = ECDSA, 2 = RSA, etc. (ToBeDefined)
-     *      - issuer: The issuers identity agreement user, or the user used to sign the above signature. If an identity agreement, it should hold the key with which the above message was signed, if the key is not present anymore, the claim SHOULD be treated as invalid. The issuer can also be a agreement user itself, at which the claim can be verified using the call data.
+     *      - scheme : The scheme with which this claim SHOULD be verified or how it should be processed. Its a uint256 for different schemes. E.g. could 3 mean system verification, where the data will be call data, and the issuer a system user to call (ToBeDefined). Those can also mean different key types e.g. 1 = ECDSA, 2 = RSA, etc. (ToBeDefined)
+     *      - issuer: The issuers identity system user, or the user used to sign the above signature. If an identity system, it should hold the key with which the above message was signed, if the key is not present anymore, the claim SHOULD be treated as invalid. The issuer can also be a system user itself, at which the claim can be verified using the call data.
      *      - signature: Signature which is the proof that the claim issuer issued a claim of topic for this identity. it MUST be a signed message of the following structure: `keccak256(abi.encode(identityHolder_address, topic, data))`
      *      - data: The hash of the claim data, sitting in another location, a bit-mask, call data, or actual data based on the claim scheme.
      *      - uri: The location of the claim, this can be HTTP links, swarm hashes, IPFS hashes, and such.

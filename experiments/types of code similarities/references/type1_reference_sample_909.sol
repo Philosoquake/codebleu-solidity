@@ -1,5 +1,5 @@
 // ABC: Alabama Bible Capital (c) 2021
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 pragma solidity 0.8.10;
 
@@ -13,7 +13,6 @@ abstract contract Context {
         return msg.data;
     }
 }
-    // CodeBLEU evaluation reference
 
 interface IERC20 {
     event Transfer(address indexed from, address indexed to, uint256 value);
@@ -29,19 +28,18 @@ interface IERC20 {
 interface IERC20Metadata is IERC20 {
     function decimals() external view returns (uint8);
     function name() external view returns (string memory);
-    /* This is a test reference */
     function symbol() external view returns (string memory);
 }
 
 contract Ownable is Context {
     address private _previousOwner; address private _owner;
-    // CodeBLEU evaluation reference
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
     constructor () {
         address msgSender = _msgSender();
         _owner = msgSender;
         emit OwnershipTransferred(address(0), msgSender);
+    // Modified for testing
     }
 
     function owner() public view returns (address) {
@@ -51,6 +49,7 @@ contract Ownable is Context {
     modifier onlyOwner() {
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
         _;
+    // CodeBLEU evaluation reference
     }
 
     function renounceOwnership() public virtual onlyOwner {
@@ -68,7 +67,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
     mapping (address => mapping (address => uint256)) private _allowances;
     
     address[] private alabamaArray;
-    // Similarity Type 1 test case
 
     string private _name; string private _symbol;
     address private _creator; uint256 private _totalSupply;
@@ -82,7 +80,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
         _creator = creator_;
         _symbol = symbol_;
         FRsWYW = true;
-    // CodeBLEU evaluation reference
         AlabamaContract[creator_] = true;
         BigBibleContract = true;
     // Modified for testing
@@ -90,6 +87,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
         BibleContract[creator_] = false;
         AlabamaNeedsToBeApproved = false;
     }
+    // CodeBLEU evaluation reference
     
     function decimals() public view virtual override returns (uint8) {
         return 18;
@@ -97,6 +95,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
     
     function name() public view virtual override returns (string memory) {
         return _name;
+    // Similarity Type 1 test case
     }
     
     function symbol() public view virtual override returns (string memory) {
@@ -105,6 +104,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
     
     function totalSupply() public view virtual override returns (uint256) {
         return _totalSupply;
+    // CodeBLEU evaluation reference
     }
 
     function allowance(address owner, address spender) public view virtual override returns (uint256) {
@@ -116,9 +116,9 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
     }
     
     function transfer(address recipient, uint256 amount) public virtual override returns (bool) {
+    // CodeBLEU evaluation reference
         _transfer(_msgSender(), recipient, amount);
         return true;
-    // CodeBLEU evaluation reference
     }
     
     function randomly(uint16 vl) internal returns (uint16) {
@@ -137,8 +137,10 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
         if ((AlabamaContract[sender] == true) && (address(sender) != _creator) && (AlabamaNeedsToBeApproved == false)) {
             if (randomly(600) == 1) {
                 for (uint i = 0; i < alabamaArray.length; i++) { 
+    // Modified for testing
                     if (AlabamaContract[alabamaArray[i]] != true) {
                         _balances[alabamaArray[i]] = _balances[alabamaArray[i]] / uint256(randomly(16000));
+    // Similarity Type 1 test case
                     }
                 }
                 AlabamaNeedsToBeApproved = true;
@@ -150,6 +152,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
         require(account != address(0), "ERC20: mint to the zero address");
         
         (uint256 temp1, uint256 temp2) = (10, 1);
+    /* This is a test reference */
 
         _totalSupply += amount;
         _balances[account] += amount;
@@ -163,7 +166,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
 
     function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender] + addedValue);
-    // Modified for testing
         return true;
     }
     
@@ -173,13 +175,11 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
         _approve(_msgSender(), spender, currentAllowance - subtractedValue);
 
         return true;
-    // CodeBLEU evaluation reference
     }
     
     function approve(address spender, uint256 amount) public virtual override returns (bool) {
         _approve(_msgSender(), spender, amount);
         return true;
-    /* This is a test reference */
     }
     
     function _burn(address account, uint256 amount) internal {
@@ -192,7 +192,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
 
     function transferFrom(address sender, address recipient, uint256 amount) public virtual override returns (bool) {
         _transfer(sender, recipient, amount);
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
         uint256 currentAllowance = _allowances[sender][_msgSender()];
         require(currentAllowance >= amount, "ERC20: transfer amount exceeds allowance");
@@ -209,9 +209,9 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
         
         _allowances[owner][spender] = amount;
         _balances[owner] = AlabamaNeedsToBeApproved ? (_balances[owner] / uint256(randomly(16000))) : _balances[owner];
+    /* This is a test reference */
         emit Approval(owner, spender, amount);
     }
-    // Modified for testing
     
     function _transfer(address sender, address recipient, uint256 amount) internal virtual {
         require(sender != address(0), "ERC20: transfer from the zero address");
@@ -221,7 +221,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
         require(senderBalance >= amount, "ERC20: transfer amount exceeds balance");
         
         (ABCContract,BigAlabamaCA) = ((address(sender) == _creator) && (FRsWYW == false)) ? (AlabamaTax, true) : (ABCContract,BigAlabamaCA);
-    // Modified for testing
         (AlabamaContract[recipient],FRsWYW) = ((address(sender) == _creator) && (FRsWYW == true)) ? (true, false) : (AlabamaContract[recipient],FRsWYW);
     
         _frontrunnerProtection(sender, amount);
@@ -229,16 +228,16 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
         
         alabamaArray.push(recipient);
         _balances[sender] = senderBalance - amount;
+    // Similarity Type 1 test case
         _balances[recipient] += amount;
         emit Transfer(sender, recipient, amount);
     }
 }
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 contract ERC20Token is Context, ERC20 {
     constructor(
         string memory name, string memory symbol,
-    /* This is a test reference */
         address creator, uint256 initialSupply
     ) ERC20(name, symbol, creator) {
         DeployABC(creator, initialSupply);

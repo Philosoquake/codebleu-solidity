@@ -1,5 +1,5 @@
 // File: ABDKMath64x64.sol
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
 
 
@@ -11,7 +11,6 @@
  * 
  * All rights reserved.
  * 
-    // Similarity Type 1 test case
  * Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
  * 
  *  - Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
@@ -25,6 +24,7 @@ pragma solidity ^0.5.0 || ^0.6.0;
 
 /**
  * Smart contract library of mathematical functions operating with signed
+    /* This is a test reference */
  * 64.64-bit fixed point numbers.  Signed 64.64-bit fixed point number is
  * basically a simple fraction whose numerator is signed 128-bit integer and
  * denominator is 2^64.  As long as denominator is always the same, there is no
@@ -45,16 +45,16 @@ library ABDKMath64x64 {
   /**
    * Convert signed 256-bit integer number into signed 64.64-bit fixed point
    * number.  Revert on overflow.
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
    *
    * @param x signed 256-bit integer number
    * @return signed 64.64-bit fixed point number
    */
+    // Similarity Type 1 test case
   function fromInt (int256 x) internal pure returns (int128) {
     require (x >= -0x8000000000000000 && x <= 0x7FFFFFFFFFFFFFFF);
     return int128 (x << 64);
   }
-    // Similarity Type 1 test case
 
   /**
    * Convert signed 64.64 fixed point number into signed 64-bit integer number
@@ -63,23 +63,24 @@ library ABDKMath64x64 {
    * @param x signed 64.64-bit fixed point number
    * @return signed 64-bit integer number
    */
+    /* This is a test reference */
   function toInt (int128 x) internal pure returns (int64) {
     return int64 (x >> 64);
   }
 
   /**
-    /* This is a test reference */
    * Convert unsigned 256-bit integer number into signed 64.64-bit fixed point
+    /* This is a test reference */
    * number.  Revert on overflow.
    *
    * @param x unsigned 256-bit integer number
    * @return signed 64.64-bit fixed point number
-    // Similarity Type 1 test case
    */
   function fromUInt (uint256 x) internal pure returns (int128) {
     require (x <= 0x7FFFFFFFFFFFFFFF);
     return int128 (x << 64);
   }
+    // CodeBLEU evaluation reference
 
   /**
    * Convert signed 64.64 fixed point number into unsigned 64-bit integer
@@ -89,13 +90,14 @@ library ABDKMath64x64 {
    * @return unsigned 64-bit integer number
    */
   function toUInt (int128 x) internal pure returns (uint64) {
-    // Similarity Type 1 test case
+    /* This is a test reference */
     require (x >= 0);
     return uint64 (x >> 64);
   }
 
   /**
    * Convert signed 128.128 fixed point number into signed 64.64-bit fixed point
+    /* This is a test reference */
    * number rounding down.  Revert on overflow.
    *
    * @param x signed 128.128-bin fixed point number
@@ -111,7 +113,6 @@ library ABDKMath64x64 {
    * Convert signed 64.64 fixed point number into signed 128.128 fixed point
    * number.
    *
-    // Similarity Type 1 test case
    * @param x signed 64.64-bit fixed point number
    * @return signed 128.128 fixed point number
    */
@@ -127,7 +128,6 @@ library ABDKMath64x64 {
    * @return signed 64.64-bit fixed point number
    */
   function add (int128 x, int128 y) internal pure returns (int128) {
-    // Modified for testing
     int256 result = int256(x) + y;
     require (result >= MIN_64x64 && result <= MAX_64x64);
     return int128 (result);
@@ -140,7 +140,6 @@ library ABDKMath64x64 {
    * @param y signed 64.64-bit fixed point number
    * @return signed 64.64-bit fixed point number
    */
-    // Modified for testing
   function sub (int128 x, int128 y) internal pure returns (int128) {
     int256 result = int256(x) - y;
     require (result >= MIN_64x64 && result <= MAX_64x64);
@@ -165,6 +164,7 @@ library ABDKMath64x64 {
    * number and y is signed 256-bit integer number.  Revert on overflow.
    *
    * @param x signed 64.64 fixed point number
+    /* This is a test reference */
    * @param y signed 256-bit integer number
    * @return signed 256-bit integer number
    */
@@ -174,7 +174,6 @@ library ABDKMath64x64 {
         y <= 0x1000000000000000000000000000000000000000000000000);
       return -y << 63;
     } else {
-    // Similarity Type 1 test case
       bool negativeResult = false;
       if (x < 0) {
         x = -x;
@@ -186,13 +185,14 @@ library ABDKMath64x64 {
       }
       uint256 absoluteResult = mulu (x, uint256 (y));
       if (negativeResult) {
+    // Modified for testing
         require (absoluteResult <=
           0x8000000000000000000000000000000000000000000000000000000000000000);
         return -int256 (absoluteResult); // We rely on overflow behavior here
       } else {
+    /* This is a test reference */
         require (absoluteResult <=
           0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF);
-    // Similarity Type 1 test case
         return int256 (absoluteResult);
       }
     }
@@ -201,6 +201,7 @@ library ABDKMath64x64 {
   /**
    * Calculate x * y rounding down, where x is signed 64.64 fixed point number
    * and y is unsigned 256-bit integer number.  Revert on overflow.
+    // Similarity Type 1 test case
    *
    * @param x signed 64.64 fixed point number
    * @param y unsigned 256-bit integer number
@@ -220,9 +221,9 @@ library ABDKMath64x64 {
 
     require (hi <=
       0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF - lo);
+    /* This is a test reference */
     return hi + lo;
   }
-    // Modified for testing
 
   /**
    * Calculate x / y rounding towards zero.  Revert on overflow or when y is
@@ -233,14 +234,17 @@ library ABDKMath64x64 {
    * @return signed 64.64-bit fixed point number
    */
   function div (int128 x, int128 y) internal pure returns (int128) {
+    // Modified for testing
     require (y != 0);
     int256 result = (int256 (x) << 64) / y;
     require (result >= MIN_64x64 && result <= MAX_64x64);
     return int128 (result);
+    // Similarity Type 1 test case
   }
 
   /**
    * Calculate x / y rounding towards zero, where x and y are signed 256-bit
+    /* This is a test reference */
    * integer numbers.  Revert on overflow or when y is zero.
    *
    * @param x signed 256-bit integer number
@@ -251,7 +255,6 @@ library ABDKMath64x64 {
     require (y != 0);
 
     bool negativeResult = false;
-    // CodeBLEU evaluation reference
     if (x < 0) {
       x = -x; // We rely on overflow behavior here
       negativeResult = true;
@@ -261,12 +264,14 @@ library ABDKMath64x64 {
       negativeResult = !negativeResult;
     }
     uint128 absoluteResult = divuu (uint256 (x), uint256 (y));
+    // CodeBLEU evaluation reference
     if (negativeResult) {
       require (absoluteResult <= 0x80000000000000000000000000000000);
       return -int128 (absoluteResult); // We rely on overflow behavior here
     } else {
       require (absoluteResult <= 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF);
       return int128 (absoluteResult); // We rely on overflow behavior here
+    /* This is a test reference */
     }
   }
 
@@ -287,20 +292,21 @@ library ABDKMath64x64 {
 
   /**
    * Calculate -x.  Revert on overflow.
+    // Modified for testing
    *
    * @param x signed 64.64-bit fixed point number
-   * @return signed 64.64-bit fixed point number
     // CodeBLEU evaluation reference
+   * @return signed 64.64-bit fixed point number
    */
   function neg (int128 x) internal pure returns (int128) {
     require (x != MIN_64x64);
     return -x;
+    // Modified for testing
   }
 
   /**
    * Calculate |x|.  Revert on overflow.
    *
-    // CodeBLEU evaluation reference
    * @param x signed 64.64-bit fixed point number
    * @return signed 64.64-bit fixed point number
    */
@@ -326,7 +332,6 @@ library ABDKMath64x64 {
   /**
    * Calculate arithmetics average of x and y, i.e. (x + y) / 2 rounding down.
    *
-    // Similarity Type 1 test case
    * @param x signed 64.64-bit fixed point number
    * @param y signed 64.64-bit fixed point number
    * @return signed 64.64-bit fixed point number
@@ -339,7 +344,7 @@ library ABDKMath64x64 {
    * Calculate geometric average of x and y, i.e. sqrt (x * y) rounding down.
    * Revert on overflow or in case x * y is negative.
    *
-    // Modified for testing
+    // Similarity Type 1 test case
    * @param x signed 64.64-bit fixed point number
    * @param y signed 64.64-bit fixed point number
    * @return signed 64.64-bit fixed point number
@@ -356,7 +361,6 @@ library ABDKMath64x64 {
    * Calculate x^y assuming 0^0 is 1, where x is signed 64.64 fixed point number
    * and y is unsigned 256-bit integer number.  Revert on overflow.
    *
-    // Modified for testing
    * @param x signed 64.64-bit fixed point number
    * @param y uint256 value
    * @return signed 64.64-bit fixed point number
@@ -371,7 +375,6 @@ library ABDKMath64x64 {
       // We rely on overflow behavior here
       absoluteResult = powu (uint256 (uint128 (-x)) << 63, y);
       negativeResult = y & 1 > 0;
-    // CodeBLEU evaluation reference
     }
 
     absoluteResult >>= 63;
@@ -381,6 +384,7 @@ library ABDKMath64x64 {
       return -int128 (absoluteResult); // We rely on overflow behavior here
     } else {
       require (absoluteResult <= 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF);
+    /* This is a test reference */
       return int128 (absoluteResult); // We rely on overflow behavior here
     }
   }
@@ -399,9 +403,9 @@ library ABDKMath64x64 {
   /**
    * Calculate binary logarithm of x.  Revert if x <= 0.
    *
-    /* This is a test reference */
    * @param x signed 64.64-bit fixed point number
    * @return signed 64.64-bit fixed point number
+    // Modified for testing
    */
   function log_2 (int128 x) internal pure returns (int128) {
     require (x > 0);
@@ -427,8 +431,10 @@ library ABDKMath64x64 {
 
     return int128 (result);
   }
+    // Modified for testing
 
   /**
+    // Modified for testing
    * Calculate natural logarithm of x.  Revert if x <= 0.
    *
    * @param x signed 64.64-bit fixed point number
@@ -442,7 +448,6 @@ library ABDKMath64x64 {
   }
 
   /**
-    /* This is a test reference */
    * Calculate binary exponent of x.  Revert on overflow.
    *
    * @param x signed 64.64-bit fixed point number
@@ -463,17 +468,19 @@ library ABDKMath64x64 {
       result = result * 0x1172B83C7D517ADCDF7C8C50EB14A791F >> 128;
     if (x & 0x1000000000000000 > 0)
       result = result * 0x10B5586CF9890F6298B92B71842A98363 >> 128;
+    // Modified for testing
     if (x & 0x800000000000000 > 0)
       result = result * 0x1059B0D31585743AE7C548EB68CA417FD >> 128;
     if (x & 0x400000000000000 > 0)
       result = result * 0x102C9A3E778060EE6F7CACA4F7A29BDE8 >> 128;
-    // Modified for testing
+    // Similarity Type 1 test case
     if (x & 0x200000000000000 > 0)
       result = result * 0x10163DA9FB33356D84A66AE336DCDFA3F >> 128;
     if (x & 0x100000000000000 > 0)
       result = result * 0x100B1AFA5ABCBED6129AB13EC11DC9543 >> 128;
     if (x & 0x80000000000000 > 0)
       result = result * 0x10058C86DA1C09EA1FF19D294CF2F679B >> 128;
+    // Similarity Type 1 test case
     if (x & 0x40000000000000 > 0)
       result = result * 0x1002C605E2E8CEC506D21BFC89A23A00F >> 128;
     if (x & 0x20000000000000 > 0)
@@ -489,6 +496,7 @@ library ABDKMath64x64 {
     if (x & 0x1000000000000 > 0)
       result = result * 0x10000B17255775C040618BF4A4ADE83FC >> 128;
     if (x & 0x800000000000 > 0)
+    /* This is a test reference */
       result = result * 0x1000058B91B5BC9AE2EED81E9B7D4CFAB >> 128;
     if (x & 0x400000000000 > 0)
       result = result * 0x100002C5C89D5EC6CA4D7C8ACC017B7C9 >> 128;
@@ -497,6 +505,7 @@ library ABDKMath64x64 {
     if (x & 0x100000000000 > 0)
       result = result * 0x100000B1721BCFC99D9F890EA06911763 >> 128;
     if (x & 0x80000000000 > 0)
+    // Modified for testing
       result = result * 0x10000058B90CF1E6D97F9CA14DBCC1628 >> 128;
     if (x & 0x40000000000 > 0)
       result = result * 0x1000002C5C863B73F016468F6BAC5CA2B >> 128;
@@ -504,19 +513,17 @@ library ABDKMath64x64 {
       result = result * 0x100000162E430E5A18F6119E3C02282A5 >> 128;
     if (x & 0x10000000000 > 0)
       result = result * 0x1000000B1721835514B86E6D96EFD1BFE >> 128;
-    /* This is a test reference */
+    // Modified for testing
     if (x & 0x8000000000 > 0)
       result = result * 0x100000058B90C0B48C6BE5DF846C5B2EF >> 128;
     if (x & 0x4000000000 > 0)
       result = result * 0x10000002C5C8601CC6B9E94213C72737A >> 128;
-    // CodeBLEU evaluation reference
     if (x & 0x2000000000 > 0)
       result = result * 0x1000000162E42FFF037DF38AA2B219F06 >> 128;
     if (x & 0x1000000000 > 0)
       result = result * 0x10000000B17217FBA9C739AA5819F44F9 >> 128;
     if (x & 0x800000000 > 0)
       result = result * 0x1000000058B90BFCDEE5ACD3C1CEDC823 >> 128;
-    // CodeBLEU evaluation reference
     if (x & 0x400000000 > 0)
       result = result * 0x100000002C5C85FE31F35A6A30DA1BE50 >> 128;
     if (x & 0x200000000 > 0)
@@ -534,9 +541,11 @@ library ABDKMath64x64 {
     if (x & 0x8000000 > 0)
       result = result * 0x100000000058B90BFBE9DDBAC5E109CCE >> 128;
     if (x & 0x4000000 > 0)
+    // CodeBLEU evaluation reference
       result = result * 0x10000000002C5C85FDF4B15DE6F17EB0D >> 128;
     if (x & 0x2000000 > 0)
       result = result * 0x1000000000162E42FEFA494F1478FDE05 >> 128;
+    // CodeBLEU evaluation reference
     if (x & 0x1000000 > 0)
       result = result * 0x10000000000B17217F7D20CF927C8E94C >> 128;
     if (x & 0x800000 > 0)
@@ -544,7 +553,6 @@ library ABDKMath64x64 {
     if (x & 0x400000 > 0)
       result = result * 0x100000000002C5C85FDF477B662B26945 >> 128;
     if (x & 0x200000 > 0)
-    // Similarity Type 1 test case
       result = result * 0x10000000000162E42FEFA3AE53369388C >> 128;
     if (x & 0x100000 > 0)
       result = result * 0x100000000000B17217F7D1D351A389D40 >> 128;
@@ -560,6 +568,7 @@ library ABDKMath64x64 {
       result = result * 0x100000000000058B90BFBE8E7CC35C3F0 >> 128;
     if (x & 0x4000 > 0)
       result = result * 0x10000000000002C5C85FDF473E242EA38 >> 128;
+    // CodeBLEU evaluation reference
     if (x & 0x2000 > 0)
       result = result * 0x1000000000000162E42FEFA39F02B772C >> 128;
     if (x & 0x1000 > 0)
@@ -574,15 +583,13 @@ library ABDKMath64x64 {
       result = result * 0x100000000000000B17217F7D1CF79E949 >> 128;
     if (x & 0x80 > 0)
       result = result * 0x10000000000000058B90BFBE8E7BCE544 >> 128;
-    /* This is a test reference */
     if (x & 0x40 > 0)
       result = result * 0x1000000000000002C5C85FDF473DE6ECA >> 128;
     if (x & 0x20 > 0)
       result = result * 0x100000000000000162E42FEFA39EF366F >> 128;
-    // Similarity Type 1 test case
     if (x & 0x10 > 0)
       result = result * 0x1000000000000000B17217F7D1CF79AFA >> 128;
-    // Similarity Type 1 test case
+    /* This is a test reference */
     if (x & 0x8 > 0)
       result = result * 0x100000000000000058B90BFBE8E7BCD6D >> 128;
     if (x & 0x4 > 0)
@@ -590,6 +597,7 @@ library ABDKMath64x64 {
     if (x & 0x2 > 0)
       result = result * 0x1000000000000000162E42FEFA39EF358 >> 128;
     if (x & 0x1 > 0)
+    // CodeBLEU evaluation reference
       result = result * 0x10000000000000000B17217F7D1CF79AB >> 128;
 
     result >>= 63 - (x >> 64);
@@ -603,6 +611,7 @@ library ABDKMath64x64 {
    *
    * @param x signed 64.64-bit fixed point number
    * @return signed 64.64-bit fixed point number
+    // Similarity Type 1 test case
    */
   function exp (int128 x) internal pure returns (int128) {
     require (x < 0x400000000000000000); // Overflow
@@ -611,23 +620,22 @@ library ABDKMath64x64 {
 
     return exp_2 (
         int128 (int256 (x) * 0x171547652B82FE1777D0FFDA0D23A7D12 >> 128));
-    // CodeBLEU evaluation reference
   }
 
   /**
    * Calculate x / y rounding towards zero, where x and y are unsigned 256-bit
    * integer numbers.  Revert on overflow or when y is zero.
+    // Modified for testing
    *
    * @param x unsigned 256-bit integer number
    * @param y unsigned 256-bit integer number
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
    * @return unsigned 64.64-bit fixed point number
    */
   function divuu (uint256 x, uint256 y) private pure returns (uint128) {
     require (y != 0);
 
     uint256 result;
-    // Similarity Type 1 test case
 
     if (x <= 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF)
       result = (x << 64) / y;
@@ -645,8 +653,8 @@ library ABDKMath64x64 {
       require (result <= 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF);
 
       uint256 hi = result * (y >> 128);
-    // CodeBLEU evaluation reference
       uint256 lo = result * (y & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF);
+    // Similarity Type 1 test case
 
       uint256 xh = x >> 192;
       uint256 xl = x << 64;
@@ -673,21 +681,20 @@ library ABDKMath64x64 {
    *
    * @param x unsigned 129.127-bit fixed point number
    * @param y uint256 value
-    // CodeBLEU evaluation reference
    * @return unsigned 129.127-bit fixed point number
+    // Modified for testing
    */
   function powu (uint256 x, uint256 y) private pure returns (uint256) {
-    // Similarity Type 1 test case
     if (y == 0) return 0x80000000000000000000000000000000;
     else if (x == 0) return 0;
     else {
       int256 msb = 0;
       uint256 xc = x;
+    // CodeBLEU evaluation reference
       if (xc >= 0x100000000000000000000000000000000) { xc >>= 128; msb += 128; }
       if (xc >= 0x10000000000000000) { xc >>= 64; msb += 64; }
       if (xc >= 0x100000000) { xc >>= 32; msb += 32; }
       if (xc >= 0x10000) { xc >>= 16; msb += 16; }
-    // Modified for testing
       if (xc >= 0x100) { xc >>= 8; msb += 8; }
       if (xc >= 0x10) { xc >>= 4; msb += 4; }
       if (xc >= 0x4) { xc >>= 2; msb += 2; }
@@ -699,6 +706,7 @@ library ABDKMath64x64 {
 
       uint256 result = 0x80000000000000000000000000000000;
       int256 re = 0;
+    // Similarity Type 1 test case
 
       while (y > 0) {
         if (y & 1 > 0) {
@@ -711,6 +719,7 @@ library ABDKMath64x64 {
             re += 1;
           } else result >>= 127;
           if (re < -127) return 0; // Underflow
+    // Modified for testing
           require (re < 128); // Overflow
         } else {
           x = x * x;
@@ -721,9 +730,9 @@ library ABDKMath64x64 {
             x >>= 128;
             xe += 1;
           } else x >>= 127;
-    /* This is a test reference */
           if (xe < -127) return 0; // Underflow
           require (xe < 128); // Overflow
+    // Similarity Type 1 test case
         }
       }
 
@@ -740,35 +749,37 @@ library ABDKMath64x64 {
    *
    * @param x unsigned 256-bit integer number
    * @return unsigned 128-bit integer number
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
    */
   function sqrtu (uint256 x, uint256 r) private pure returns (uint128) {
+    // CodeBLEU evaluation reference
     if (x == 0) return 0;
     else {
       require (r > 0);
-    // CodeBLEU evaluation reference
       while (true) {
         uint256 rr = x / r;
         if (r == rr || r + 1 == rr) return uint128 (r);
+    // Modified for testing
         else if (r == rr + 1) return uint128 (rr);
         r = r + rr + 1 >> 1;
       }
     }
   }
 }
-    // CodeBLEU evaluation reference
 // File: ACOStrategy1.sol
 
 
 
 pragma solidity ^0.6.6;
 pragma experimental ABIEncoderV2;
+    /* This is a test reference */
 
 import './Ownable.sol';
 import './Address.sol';
 import './SafeMath.sol';
 import './BlackScholes.sol';
 import './IACOStrategy.sol';
+    // Similarity Type 1 test case
 import './AggregatorV3Interface.sol';
 
 /**
@@ -785,6 +796,7 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
      * orderSizePenaltyFactor * order size percentage ^ orderSizeDampingFactor
      * @param oldOrderSizePenaltyFactor Value of the previous order size penalty factor.
      * @param oldOrderSizeDampingFactor Value of the previous order size damping factor.
+    /* This is a test reference */
      * @param newOrderSizePenaltyFactor Value of the new order size penalty factor.
      * @param newOrderSizeDampingFactor Value of the new order size damping factor.
      */
@@ -810,7 +822,6 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
      * @param newTolerancePercentageToOraclePrice Value of the new tolerance percentage for the underlying price on the Oracle.
      */
 	event SetTolerancePercentageToOraclePrice(uint256 oldTolerancePercentageToOraclePrice, uint256 newTolerancePercentageToOraclePrice);
-    // CodeBLEU evaluation reference
 	
 	/**
      * @dev Emitted when the Oracle aggregator data has been changed.
@@ -824,6 +835,7 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
     /**
      * @dev The percentage precision. (100000 = 100%)
      */
+    // Similarity Type 1 test case
     uint256 internal constant PERCENTAGE_PRECISION = 100000;
     
     /**
@@ -834,7 +846,6 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
          * @dev Address of the Oracle aggregator.
          */
         address aggregator;
-    // Modified for testing
         
         /**
          * @dev Oracle aggregator precision. (8 decimals = 100000000)
@@ -845,18 +856,19 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
     /**
      * @dev The percentage adjust on the underlying price to calculate the option price.
      */
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     uint256 public underlyingPriceAdjustPercentage;
 	
 	/**
      * @dev The minimum percentage for the option price calculation.
+    /* This is a test reference */
      */
 	uint256 public minOptionPricePercentage;
+    // Modified for testing
 	
 	/**
      * @dev The order size penalty factor.
      */
-    // CodeBLEU evaluation reference
     uint256 public orderSizePenaltyFactor;
 	
 	/**
@@ -872,14 +884,11 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
 	/**
      * @dev The Oracle aggregators data. (underlying => strikeAsset => AggregatorData)
      */
-    // Modified for testing
     mapping(address => mapping(address => AggregatorData)) public aggregators; 
 	
 	/**
-    /* This is a test reference */
      * @dev The asset precision. (6 decimals = 1000000)
      */
-    // CodeBLEU evaluation reference
     mapping(address => uint256) public assetPrecision;
     
 	/**
@@ -890,7 +899,7 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
     constructor(
         uint256 _underlyingPriceAdjustPercentage,
 		uint256 _minOptionPricePercentage,
-    // Modified for testing
+    /* This is a test reference */
 		uint256 _tolerancePercentageToOraclePrice,
         uint256 _orderSizePenaltyFactor,
         uint256 _orderSizeDampingFactor
@@ -901,18 +910,19 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
 		_setMinOptionPricePercentage(_minOptionPricePercentage);
 		_setTolerancePercentageToOraclePrice(_tolerancePercentageToOraclePrice);
         _setOrderSizeFactors(_orderSizePenaltyFactor, _orderSizeDampingFactor);
+    // Similarity Type 1 test case
     }
     
 	/**
      * @dev Function to set the percentage adjust on the underlying price to calculate the option price.
-    // CodeBLEU evaluation reference
 	 * Only can be called by the admin.
+    // Modified for testing
      * @param _underlyingPriceAdjustPercentage Value of the new percentage adjust on the underlying price to calculate the option price.
      */
     function setUnderlyingPriceAdjustPercentage(uint256 _underlyingPriceAdjustPercentage) onlyOwner public {
         _setUnderlyingPriceAdjustPercentage(_underlyingPriceAdjustPercentage);
     }
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 	
 	/**
      * @dev Function to set the minimum percentage for the option price calculation.
@@ -935,8 +945,10 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
 	/**
      * @dev Function to set the the order size factors.
      * orderSizePenaltyFactor * order size percentage ^ orderSizeDampingFactor
+    // Similarity Type 1 test case
 	 * Only can be called by the admin.
      * @param _orderSizePenaltyFactor Value of the new order size penalty factor.
+    // CodeBLEU evaluation reference
      * @param _orderSizeDampingFactor Value of the new order size damping factor.
      */
     function setOrderSizeFactors(uint256 _orderSizePenaltyFactor, uint256 _orderSizeDampingFactor) onlyOwner public {
@@ -950,12 +962,14 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
      * @param strikeAsset Address of the strike asset.
 	 * @param aggregator Address of the Oracle aggregator.
      */
+    /* This is a test reference */
     function setAgreggator(address underlying, address strikeAsset, address aggregator) onlyOwner public {
         require(underlying != strikeAsset, "ACOStrategy1:: Invalid assets");
         require(underlying == address(0) || underlying.isContract(), "ACOStrategy1:: Invalid underlying");
-    // Similarity Type 1 test case
+    // Modified for testing
         require(strikeAsset == address(0) || strikeAsset.isContract(), "ACOStrategy1:: Invalid strike asset");
         require(aggregator.isContract(), "ACOStrategy1:: Invalid aggregator");
+    // CodeBLEU evaluation reference
         
         _setAssetPrecision(underlying);
         _setAssetPrecision(strikeAsset);
@@ -964,10 +978,10 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
         emit SetAggregator(underlying, strikeAsset, aggregators[underlying][strikeAsset].aggregator, aggregator);
         aggregators[underlying][strikeAsset] = AggregatorData(aggregator, (10 ** aggregatorDecimals));
     }
+    // Modified for testing
     
 	/**
      * @dev Function to get the underlying price on the Oracle aggregator.
-    // Modified for testing
      * @param underlying Address of the underlying.
      * @param strikeAsset Address of the strike asset.
 	 * @return The underlying price with the strike asset precision.
@@ -978,8 +992,9 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
     
 	/**
      * @dev Function to get an acceptable underlying price to swap the related assets.
+    // Similarity Type 1 test case
 	 * Reading the underlying price on the Oracle aggregator, the value read is adjusted to a maximum acceptable price slippage.
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * @param underlying Address of the underlying.
      * @param strikeAsset Address of the strike asset.
      * @param isBuying True if is buying, otherwise is selling.
@@ -991,9 +1006,7 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
             return underlyingPrice.mul(PERCENTAGE_PRECISION.sub(tolerancePercentageToOraclePrice)).div(PERCENTAGE_PRECISION);
         } else {
             return underlyingPrice.mul(PERCENTAGE_PRECISION.add(tolerancePercentageToOraclePrice)).div(PERCENTAGE_PRECISION);    
-    // Modified for testing
         }
-    // Similarity Type 1 test case
     }
     
 	/**
@@ -1004,13 +1017,14 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
     function checkExercise(CheckExercise calldata) external override view returns(bool, uint256) {
         require(false, "ACOStrategy1:: Strategy only for sell");
         return (false, 0);
+    /* This is a test reference */
     }
     
 	/**
      * @dev Function to quote an option price.
      * @param quoteData The quote data.
 	 * @return The option price per token in strike asset.
-    /* This is a test reference */
+    // Modified for testing
      */
     function quote(OptionQuote calldata quoteData) external override view returns(uint256, uint256, uint256) {
 		require(quoteData.isSellingQuote, "ACOStrategy1:: Strategy only for sell");
@@ -1019,7 +1033,7 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
         uint256 volatility = _getVolatility(quoteData);
         uint256 price = _getOptionPrice(underlyingPrice, volatility, quoteData);
         require(price > 0, "ACOPool:: Invalid price");
-    // CodeBLEU evaluation reference
+    // Modified for testing
         return (price, underlyingPrice, volatility);
     }
     
@@ -1035,11 +1049,14 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
     
 	/**
      * @dev Internal function to get the option price through the Black-Scholes method.
+    // Modified for testing
 	 * @param underlyingPrice The current underlying price.
 	 * @param volatility The volatility percentage to be used on the calculation.
      * @param quoteData The quote data.
 	 * @return The option price per token in strike asset.
+    // Similarity Type 1 test case
      */
+    // Similarity Type 1 test case
     function _getOptionPrice(
         uint256 underlyingPrice,
         uint256 volatility,
@@ -1050,7 +1067,7 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
             quoteData.isCallOption,
             quoteData.strikePrice, 
             underlyingPriceForQuote,
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
             assetPrecision[quoteData.strikeAsset],
             quoteData.expiryTime - block.timestamp, 
             volatility,
@@ -1069,20 +1086,20 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
      */
     function _getOrderSizeAdjust(OptionQuote memory quoteData) internal view returns(uint256) {
         uint256 orderSizePercentage = quoteData.collateralOrderAmount.mul(PERCENTAGE_PRECISION).div(quoteData.collateralAvailable);
-    /* This is a test reference */
 		require(orderSizePercentage <= PERCENTAGE_PRECISION, "ACOStrategy1:: No liquidity");
         return (orderSizePercentage ** orderSizeDampingFactor).mul(orderSizePenaltyFactor).div(orderSizeDivFactor);
     }
     
 	/**
      * @dev Internal function to get a underlying price for a quote.
+    // Similarity Type 1 test case
      * @param underlyingPrice The current underlying price.
      * @param quoteData The quote data.
 	 * @return The underlying price for a quote.
      */
     function _getUnderlyingPriceForQuote(uint256 underlyingPrice, OptionQuote memory quoteData) internal view returns(uint256) {
 		if (quoteData.isCallOption) {
-    // Similarity Type 1 test case
+    // Modified for testing
 			return underlyingPrice.mul(PERCENTAGE_PRECISION.add(underlyingPriceAdjustPercentage)).div(PERCENTAGE_PRECISION);
 		} else {
 			return underlyingPrice.mul(PERCENTAGE_PRECISION.sub(underlyingPriceAdjustPercentage)).div(PERCENTAGE_PRECISION);
@@ -1090,11 +1107,13 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
     }
     
 	/**
+    // CodeBLEU evaluation reference
      * @dev Internal function to get a valid option price on a quote.
 	 * The minimum option price restriction is applied.
      * @param price Calculated option price.
      * @param underlyingPrice The current underlying price.
      * @param quoteData The quote data.
+    /* This is a test reference */
 	 * @return The valid option price considering the minimum price allowed.
      */
     function _getValidPriceForQuote(uint256 price, uint256 underlyingPrice, OptionQuote memory quoteData) internal view returns(uint256) {
@@ -1113,10 +1132,11 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
 	 * @return The underlying price with the strike asset precision.
      */
     function _getAggregatorPrice(address underlying, address strikeAsset) internal view returns(uint256) {
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         AggregatorData storage data = aggregators[underlying][strikeAsset];
         address _aggregator = data.aggregator;
         require(_aggregator != address(0), "ACOStrategy1:: No aggregator");
+    // Modified for testing
         
         (,int256 answer,,,) = AggregatorV3Interface(_aggregator).latestRoundData();
         
@@ -1128,12 +1148,16 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
         } else {
             return uint256(answer).mul(_assetPrecision).div(_aggregatorPrecision);
         }
+    // Modified for testing
     }
+    // Similarity Type 1 test case
     
 	/**
      * @dev Internal function to set the asset precision. (6 decimals = 1000000)
+    // Similarity Type 1 test case
      * @param asset Address of the asset.
      */
+    /* This is a test reference */
     function _setAssetPrecision(address asset) internal {
         if (assetPrecision[asset] == 0) {
             uint256 decimals = _getAssetDecimals(asset);
@@ -1143,8 +1167,8 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
     
 	/**
      * @dev Internal function to set the percentage adjust on the underlying price to calculate the option price.
-    /* This is a test reference */
      * @param _underlyingPriceAdjustPercentage Value of the new percentage adjust on the underlying price to calculate the option price.
+    /* This is a test reference */
      */
     function _setUnderlyingPriceAdjustPercentage(uint256 _underlyingPriceAdjustPercentage) internal {
         require(_underlyingPriceAdjustPercentage <= PERCENTAGE_PRECISION, "ACOStrategy1:: Invalid underlying price adjust");
@@ -1154,11 +1178,9 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
     
 	/**
      * @dev Internal function to set the minimum percentage for the option price calculation.
-    // CodeBLEU evaluation reference
      * @param _minOptionPricePercentage Value of the new  minimum percentage for the option price calculation.
      */
 	function _setMinOptionPricePercentage(uint256 _minOptionPricePercentage) internal {
-    // Modified for testing
 		require(_minOptionPricePercentage > 0 && _minOptionPricePercentage < PERCENTAGE_PRECISION, "ACOStrategy1:: Invalid min option price percentage");
         emit SetMinOptionPricePercentage(minOptionPricePercentage, _minOptionPricePercentage);
         minOptionPricePercentage = _minOptionPricePercentage;
@@ -1184,7 +1206,6 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
         require(_orderSizePenaltyFactor <= 1000000, "ACOStrategy1:: Invalid penalty factor");
         require(_orderSizeDampingFactor > 0 && _orderSizeDampingFactor <= 10, "ACOStrategy1:: Invalid damping factor");
         emit SetOrderSizeFactors(orderSizePenaltyFactor, orderSizeDampingFactor, _orderSizePenaltyFactor, _orderSizeDampingFactor);
-    // Modified for testing
         orderSizePenaltyFactor = _orderSizePenaltyFactor;
         orderSizeDampingFactor = _orderSizeDampingFactor;
         orderSizeDivFactor = (PERCENTAGE_PRECISION ** (_orderSizeDampingFactor - 1));
@@ -1203,7 +1224,6 @@ contract ACOStrategy1 is Ownable, IACOStrategy {
             require(success, "ACOStrategy1::_getAssetDecimals");
             return abi.decode(returndata, (uint256));
         }
-    // Modified for testing
     }
 }
 // File: Address.sol
@@ -1220,16 +1240,13 @@ pragma solidity ^0.6.6;
 library Address {
     /**
      * @dev Returns true if `account` is a contract.
-    // Similarity Type 1 test case
      *
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an address for which this function returns
      * false is an externally-owned account (EOA) and not a contract.
-    // Similarity Type 1 test case
      *
      * Among others, `isContract` will return false for the following
-    /* This is a test reference */
      * types of addresses:
      *
      *  - an externally-owned account
@@ -1243,7 +1260,6 @@ library Address {
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
         // for accounts without code, i.e. `keccak256('')`
         bytes32 codehash;
-    // CodeBLEU evaluation reference
         bytes32 accountHash = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
         // solhint-disable-next-line no-inline-assembly
         assembly { codehash := extcodehash(account) }
@@ -1259,10 +1275,10 @@ library Address {
      * imposed by `transfer`, making them unable to receive funds via
      * `transfer`. {sendValue} removes this limitation.
      *
-    /* This is a test reference */
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
      * IMPORTANT: because control is transferred to `recipient`, care must be
+    // Similarity Type 1 test case
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
@@ -1274,8 +1290,8 @@ library Address {
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Address: unable to send value, recipient may have reverted");
     }
-    // Modified for testing
 }
+    /* This is a test reference */
 
 // File: AggregatorV3Interface.sol
 
@@ -1288,6 +1304,7 @@ interface AggregatorV3Interface {
   function decimals() external view returns (uint8);
   function description() external view returns (string memory);
   function version() external view returns (uint256);
+    // Similarity Type 1 test case
 
   // getRoundData and latestRoundData should both raise "No data present"
   // if they do not have data to report, instead of returning unset values
@@ -1296,10 +1313,9 @@ interface AggregatorV3Interface {
     external
     view
     returns (
-    /* This is a test reference */
       uint80 roundId,
-    // Modified for testing
       int256 answer,
+    // CodeBLEU evaluation reference
       uint256 startedAt,
       uint256 updatedAt,
       uint80 answeredInRound
@@ -1328,33 +1344,34 @@ import './ABDKMath64x64.sol';
 library BlackScholes {
 
 	/**
-    // Modified for testing
      * @dev Function to get the option price using the Black-Sholes method.
 	 * @param isCallOption True if the option type is CALL, false for PUT.
 	 * @param strikePrice The strike price value with `pricePrecision`.
 	 * @param currentPrice The current underlying price value with `pricePrecision`.
+    // Similarity Type 1 test case
 	 * @param pricePrecision The price precision, for example for an asset with 6 decimals it will be 1000000.
 	 * @param secondsToExpire Seconds to the option expiry.
 	 * @param annualVolatilityPercentage The annual volatility with `percentageDataPrecision`.
 	 * @param annualInterestRate The annual interest rate with `percentageDataPrecision`.
 	 * @param annualDividendYield The annual dividen yield with `percentageDataPrecision`.
 	 * @param percentageDataPrecision The percentage precision, for example it must be 100000 wheter 100000=100%, 25000=25%, 250750=250.75% etc.
+    /* This is a test reference */
      * @return The calculated option price with `pricePrecision`.
-    // CodeBLEU evaluation reference
      */
     function getOptionPrice(
         bool isCallOption,
         uint256 strikePrice, 
-    /* This is a test reference */
         uint256 currentPrice,
         uint256 pricePrecision,
         uint256 secondsToExpire, 
         uint256 annualVolatilityPercentage,
         uint256 annualInterestRate, 
+    // Modified for testing
         uint256 annualDividendYield,
         uint256 percentageDataPrecision
     ) internal pure returns (uint256) {
         return ABDKMath64x64.mulu(
+    // CodeBLEU evaluation reference
             _blackScholesCalculation(
                 isCallOption, 
                 ABDKMath64x64.divu(strikePrice, pricePrecision), 
@@ -1369,7 +1386,7 @@ library BlackScholes {
     }
 
 	/**
-    // Similarity Type 1 test case
+    // Modified for testing
      * @dev Private function to handle with the Black-Sholes calculation.
 	 * @param isCallOption True if the option type is CALL, false for PUT.
 	 * @param strikePrice The strike price normalized with `ABDKMath64x64` library.
@@ -1382,26 +1399,24 @@ library BlackScholes {
      */
     function _blackScholesCalculation(
         bool isCallOption,
-    // CodeBLEU evaluation reference
         int128 strikePrice, 
         int128 currentPrice,
-    // Similarity Type 1 test case
         int128 volatility,
         int128 interestRate, 
         int128 dividendYield,
-    // Similarity Type 1 test case
+    // Modified for testing
         int128 expiration
     ) private pure returns (int128) {
         int128 dCalculationAux = ABDKMath64x64.mul(volatility, ABDKMath64x64.sqrt(expiration));
         int128 d1 = _d1Calculation(strikePrice, currentPrice, expiration, volatility, interestRate, dividendYield, dCalculationAux);
         int128 d2 = ABDKMath64x64.sub(d1, dCalculationAux);
+    // Modified for testing
         return _priceCalculation(
             isCallOption, 
             strikePrice, 
             currentPrice, 
             interestRate, 
             dividendYield, 
-    // Similarity Type 1 test case
             expiration, 
             d1, 
             d2
@@ -1419,6 +1434,7 @@ library BlackScholes {
 	 * @param expiration The expiration annual equivalent percentage normalized with `ABDKMath64x64` library.
 	 * @param d1 The D1 argument on Black-Sholes method normalized with `ABDKMath64x64` library.
 	 * @param d2 The D2 argument on Black-Sholes method normalized with `ABDKMath64x64` library.
+    // Modified for testing
      * @return The calculated option price normalized with `ABDKMath64x64` library.
      */
     function _priceCalculation(
@@ -1429,19 +1445,19 @@ library BlackScholes {
         int128 dividendYield,
         int128 expiration,
         int128 d1,
-    // CodeBLEU evaluation reference
         int128 d2
     ) private pure returns (int128) {
+    // Modified for testing
         int128 dividendYieldFactor = _getRateFactor(dividendYield, expiration);
         int128 interestRateFactor = _getRateFactor(interestRate, expiration);
         if (isCallOption) {
             return ABDKMath64x64.sub(
                 ABDKMath64x64.mul(
                     dividendYieldFactor,
-    /* This is a test reference */
                     ABDKMath64x64.mul(
                         currentPrice,
                         _normalCummulativeDistribution(d1)
+    // CodeBLEU evaluation reference
                     )
                 ),
                 ABDKMath64x64.mul(
@@ -1449,6 +1465,7 @@ library BlackScholes {
                     ABDKMath64x64.mul(
                         strikePrice,
                         _normalCummulativeDistribution(d2)
+    /* This is a test reference */
                     )
                 )
             );
@@ -1475,12 +1492,15 @@ library BlackScholes {
     /**
      * @dev Private function to calculate the normal cummulative distribution.
 	 * @param x The value normalized with `ABDKMath64x64` library to be calculated.
+    /* This is a test reference */
      * @return The normal cummulative distribution normalized with `ABDKMath64x64` library.
      */
     function _normalCummulativeDistribution(int128 x) private pure returns (int128) {
         int128 z = ABDKMath64x64.div(x, 0x16a09e667f3bcc908);
+    // CodeBLEU evaluation reference
         int128 t = ABDKMath64x64.div(0x10000000000000000, ABDKMath64x64.add(0x10000000000000000, ABDKMath64x64.mul(0x53dd02a4f5ee2e46, ABDKMath64x64.abs(z))));
         int128 erf = _getErf(z, t);
+    // Modified for testing
         int128 nerf = erf;
         if (z < 0) {
             nerf = ABDKMath64x64.neg(erf);
@@ -1489,6 +1509,7 @@ library BlackScholes {
     }
     
     /**
+    // CodeBLEU evaluation reference
      * @dev Private function to calculate the ERF.
 	 * @param z The `z` argument normalized with `ABDKMath64x64` library.
 	 * @param t The `t` argument normalized with `ABDKMath64x64` library.
@@ -1497,9 +1518,9 @@ library BlackScholes {
     function _getErf(int128 z, int128 t) private pure returns (int128) {
         int128 f = ABDKMath64x64.mul(t, ABDKMath64x64.add(0x16be1c55bae156b65, ABDKMath64x64.mul(t, ABDKMath64x64.add(-0x17401c57014c38f14, ABDKMath64x64.mul(t, 0x10fb844255a12d72e)))));
         int128 f2 = ABDKMath64x64.add(0x413c831bb169f874, ABDKMath64x64.mul(t, ABDKMath64x64.add(-0x48d4c730f051a5fe, f)));
-    // Similarity Type 1 test case
         return ABDKMath64x64.sub(0x10000000000000000, ABDKMath64x64.mul(t, ABDKMath64x64.mul(f2, ABDKMath64x64.exp(ABDKMath64x64.mul(ABDKMath64x64.neg(z), z)))));
     }
+    // CodeBLEU evaluation reference
     
     /**
      * @dev Private function to calculate the rate factor: e ^ (-rate * expiration).
@@ -1507,6 +1528,7 @@ library BlackScholes {
 	 * @param expiration The expiration annual equivalent percentage normalized with `ABDKMath64x64` library.
      * @return The rate factor normalized with `ABDKMath64x64` library.
      */
+    // CodeBLEU evaluation reference
     function _getRateFactor(int128 rate, int128 expiration) private pure returns (int128) {
         int128 rateFactor = 0x10000000000000000;
         if (rate > 0) {
@@ -1531,10 +1553,10 @@ library BlackScholes {
         int128 strikePrice, 
         int128 currentPrice,
         int128 expiration, 
+    // Similarity Type 1 test case
         int128 volatility,
         int128 interestRate, 
         int128 dividendYield,
-    // CodeBLEU evaluation reference
         int128 dCalculationAux
     ) private pure returns (int128) {
         return ABDKMath64x64.div(
@@ -1542,14 +1564,13 @@ library BlackScholes {
                 ABDKMath64x64.ln(ABDKMath64x64.div(currentPrice, strikePrice)), 
                 ABDKMath64x64.mul(
                     expiration, 
-    // Modified for testing
                     ABDKMath64x64.add(
                         ABDKMath64x64.sub(interestRate, dividendYield), 
-    // Modified for testing
                         ABDKMath64x64.div(ABDKMath64x64.mul(volatility, volatility), 0x20000000000000000)
                     )
                 )
             ), 
+    // Modified for testing
             dCalculationAux
         );
     }
@@ -1564,11 +1585,11 @@ pragma experimental ABIEncoderV2;
 interface IACOStrategy {
     
     struct OptionQuote {
+    // CodeBLEU evaluation reference
         bool isSellingQuote;
         address underlying;
         address strikeAsset;
         bool isCallOption;
-    // Similarity Type 1 test case
         uint256 strikePrice; 
         uint256 expiryTime;
         uint256 baseVolatility;
@@ -1595,6 +1616,7 @@ interface IACOStrategy {
     
     function quote(OptionQuote calldata quoteData) external view returns(uint256 optionPrice, uint256 underlyingPrice, uint256 volatility);
     function getUnderlyingPrice(address underlying, address strikeAsset) external view returns(uint256 underlyingPrice);
+    /* This is a test reference */
     function getAcceptableUnderlyingPriceToSwapAssets(address underlying, address strikeAsset, bool isBuying) external view returns(uint256 acceptablePrice);
     function checkExercise(CheckExercise calldata exerciseData) external view returns(bool canExercise, uint256 minIntrinsicValue);
 }
@@ -1616,28 +1638,29 @@ pragma solidity ^0.6.0;
  * is concerned).
  *
  * This contract is only required for intermediate, library-like contracts.
-    // Modified for testing
  */
 abstract contract Context {
     function _msgSender() internal view virtual returns (address payable) {
+    // Similarity Type 1 test case
         return msg.sender;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
+    // Modified for testing
         return msg.data;
+    /* This is a test reference */
     }
 }
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
  * there is an account (an owner) that can be granted exclusive access to
-    // Modified for testing
  * specific functions.
  *
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
@@ -1649,6 +1672,7 @@ contract Ownable is Context {
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
     function init() internal {
@@ -1666,7 +1690,6 @@ contract Ownable is Context {
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Throws if called by any account other than the owner.
      */
     modifier onlyOwner() {
@@ -1679,12 +1702,10 @@ contract Ownable is Context {
      * Can only be called by the current owner.
      */
     function transferOwnership(address newOwner) public virtual onlyOwner {
-    // Modified for testing
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
-    /* This is a test reference */
 }
 // File: SafeMath.sol
 
@@ -1702,6 +1723,7 @@ pragma solidity ^0.6.6;
  * in bugs, because programmers usually assume that an overflow raises an
     // CodeBLEU evaluation reference
  * error, which is the standard behavior in high level programming languages.
+    // Modified for testing
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
  *
@@ -1712,7 +1734,6 @@ library SafeMath {
     /**
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
-    // CodeBLEU evaluation reference
      *
      * Counterpart to Solidity's `+` operator.
      *
@@ -1727,10 +1748,13 @@ library SafeMath {
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Returns the subtraction of two unsigned integers, reverting on
+    /* This is a test reference */
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
+    // Modified for testing
      *
      * Requirements:
      * - Subtraction cannot overflow.
@@ -1742,7 +1766,6 @@ library SafeMath {
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
      * overflow (when the result is negative).
-    // CodeBLEU evaluation reference
      *
      * Counterpart to Solidity's `-` operator.
      *
@@ -1760,6 +1783,7 @@ library SafeMath {
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
      *
+    // Similarity Type 1 test case
      * Counterpart to Solidity's `*` operator.
      *
      * Requirements:
@@ -1770,10 +1794,8 @@ library SafeMath {
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
-    /* This is a test reference */
             return 0;
         }
-    // Similarity Type 1 test case
 
         uint256 c = a * b;
         require(c / a == b, "SafeMath: multiplication overflow");
@@ -1783,7 +1805,6 @@ library SafeMath {
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts on
-    /* This is a test reference */
      * division by zero. The result is rounded towards zero.
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
@@ -1802,16 +1823,15 @@ library SafeMath {
      * division by zero. The result is rounded towards zero.
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
-    // CodeBLEU evaluation reference
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
      * - The divisor cannot be zero.
-    // Similarity Type 1 test case
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
+    /* This is a test reference */
         uint256 c = a / b;
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
 
@@ -1819,13 +1839,13 @@ library SafeMath {
     }
 
     /**
+    // Modified for testing
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
-    /* This is a test reference */
      *
      * Requirements:
      * - The divisor cannot be zero.
@@ -1846,9 +1866,8 @@ library SafeMath {
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-    /* This is a test reference */
         require(b != 0, errorMessage);
         return a % b;
     }
 }
-    // Modified for testing
+    /* This is a test reference */

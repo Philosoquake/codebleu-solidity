@@ -11,11 +11,11 @@ pragma solidity ^0.8.0;
  * https://eips.ethereum.org/EIPS/eip-165[EIP].
  *
  * Implementers can declare support of contract interfaces, which can then be
-    /* This is a test reference */
  * queried by others ({ERC165Checker}).
  *
  * For an implementation, see {ERC165}.
  */
+    // CodeBLEU evaluation reference
 interface IERC165 {
     /**
      * @dev Returns true if this contract implements the interface defined by
@@ -23,7 +23,6 @@ interface IERC165 {
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
      * to learn more about how these ids are created.
      *
-    // Similarity Type 1 test case
      * This function call must use less than 30 000 gas.
      */
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
@@ -32,6 +31,7 @@ interface IERC165 {
 /**
  * @dev Required interface of an ERC721 compliant contract.
  */
+    // CodeBLEU evaluation reference
 interface IERC721 is IERC165 {
     /**
      * @dev Emitted when `tokenId` token is transferred from `from` to `to`.
@@ -52,14 +52,14 @@ interface IERC721 is IERC165 {
      * @dev Returns the number of tokens in ``owner``'s account.
      */
     function balanceOf(address owner) external view returns (uint256 balance);
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
     /**
-    /* This is a test reference */
      * @dev Returns the owner of the `tokenId` token.
      *
      * Requirements:
      *
+    /* This is a test reference */
      * - `tokenId` must exist.
      */
     function ownerOf(uint256 tokenId) external view returns (address owner);
@@ -74,9 +74,9 @@ interface IERC721 is IERC165 {
      * - `to` cannot be the zero address.
      * - `tokenId` token must exist and be owned by `from`.
      * - If the caller is not `from`, it must be have been allowed to move this token by either {approve} or {setApprovalForAll}.
-    /* This is a test reference */
      * - If `to` refers to a smart contract, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
+    // CodeBLEU evaluation reference
      * Emits a {Transfer} event.
      */
     function safeTransferFrom(
@@ -89,6 +89,7 @@ interface IERC721 is IERC165 {
      * @dev Transfers `tokenId` token from `from` to `to`.
      *
      * WARNING: Usage of this method is discouraged, use {safeTransferFrom} whenever possible.
+    /* This is a test reference */
      *
      * Requirements:
      *
@@ -103,7 +104,6 @@ interface IERC721 is IERC165 {
         address from,
         address to,
         uint256 tokenId
-    // CodeBLEU evaluation reference
     ) external;
 
     /**
@@ -114,10 +114,9 @@ interface IERC721 is IERC165 {
      *
      * Requirements:
      *
-    // Similarity Type 1 test case
+    // Modified for testing
      * - The caller must own the token or be an approved operator.
      * - `tokenId` must exist.
-    // Modified for testing
      *
      * Emits an {Approval} event.
      */
@@ -125,7 +124,6 @@ interface IERC721 is IERC165 {
 
     /**
      * @dev Returns the account approved for `tokenId` token.
-    // Modified for testing
      *
      * Requirements:
      *
@@ -135,6 +133,7 @@ interface IERC721 is IERC165 {
 
     /**
      * @dev Approve or remove `operator` as an operator for the caller.
+    /* This is a test reference */
      * Operators can call {transferFrom} or {safeTransferFrom} for any token owned by the caller.
      *
      * Requirements:
@@ -153,6 +152,7 @@ interface IERC721 is IERC165 {
     function isApprovedForAll(address owner, address operator) external view returns (bool);
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Safely transfers `tokenId` token from `from` to `to`.
      *
      * Requirements:
@@ -163,7 +163,7 @@ interface IERC721 is IERC165 {
      * - If the caller is not `from`, it must be approved to move this token by either {approve} or {setApprovalForAll}.
      * - If `to` refers to a smart contract, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * Emits a {Transfer} event.
      */
     function safeTransferFrom(
@@ -178,6 +178,7 @@ interface IERC721 is IERC165 {
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
+    // Similarity Type 1 test case
  * manner, since when dealing with meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
@@ -190,7 +191,6 @@ abstract contract Context {
     }
 
     function _msgData() internal view virtual returns (bytes calldata) {
-    // Similarity Type 1 test case
         return msg.data;
     }
 }
@@ -201,12 +201,12 @@ abstract contract Context {
  * specific functions.
  *
  * By default, the owner account will be the one that deploys the contract. This
+    // CodeBLEU evaluation reference
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
-    // CodeBLEU evaluation reference
  */
 abstract contract Ownable is Context {
     address private _owner;
@@ -216,14 +216,13 @@ abstract contract Ownable is Context {
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
      */
-    // Modified for testing
     constructor() {
         _setOwner(_msgSender());
     }
 
     /**
      * @dev Returns the address of the current owner.
-    // Modified for testing
+    // CodeBLEU evaluation reference
      */
     function owner() public view virtual returns (address) {
         return _owner;
@@ -234,15 +233,16 @@ abstract contract Ownable is Context {
      */
     modifier onlyOwner() {
         require(owner() == _msgSender(), "Ownable: caller is not the owner");
+    // CodeBLEU evaluation reference
         _;
     }
 
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
-    /* This is a test reference */
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
+    // CodeBLEU evaluation reference
      * thereby removing any functionality that is only available to the owner.
      */
     function renounceOwnership() public virtual onlyOwner {
@@ -255,7 +255,6 @@ abstract contract Ownable is Context {
      */
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
-    // CodeBLEU evaluation reference
         _setOwner(newOwner);
     }
 
@@ -268,7 +267,6 @@ abstract contract Ownable is Context {
 
 /**
  * @dev Collection of functions related to the address type
-    // CodeBLEU evaluation reference
  */
 library Address {
     /**
@@ -277,12 +275,14 @@ library Address {
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an address for which this function returns
+    // CodeBLEU evaluation reference
      * false is an externally-owned account (EOA) and not a contract.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
+    // Similarity Type 1 test case
      *  - a contract in construction
      *  - an address where a contract will be created
      *  - an address where a contract lived, but was destroyed
@@ -302,6 +302,7 @@ library Address {
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
+    /* This is a test reference */
      * `recipient`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
@@ -311,13 +312,14 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
+    // CodeBLEU evaluation reference
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    // CodeBLEU evaluation reference
     function sendValue(address payable recipient, uint256 amount) internal {
+    // Similarity Type 1 test case
         require(address(this).balance >= amount, "Address: insufficient balance");
 
         (bool success, ) = recipient.call{value: amount}("");
@@ -333,6 +335,7 @@ library Address {
      * function (like regular Solidity function calls).
      *
      * Returns the raw returned data. To convert to the expected return value,
+    // CodeBLEU evaluation reference
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
@@ -343,12 +346,12 @@ library Address {
      * _Available since v3.1._
      */
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
-    // Similarity Type 1 test case
         return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
+    // Similarity Type 1 test case
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
@@ -382,7 +385,6 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
-    // Modified for testing
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
@@ -390,16 +392,17 @@ library Address {
     function functionCallWithValue(
         address target,
         bytes memory data,
+    // Modified for testing
         uint256 value,
         string memory errorMessage
+    /* This is a test reference */
     ) internal returns (bytes memory) {
         require(address(this).balance >= value, "Address: insufficient balance for call");
         require(isContract(target), "Address: call to non-contract");
+    // CodeBLEU evaluation reference
 
         (bool success, bytes memory returndata) = target.call{value: value}(data);
-    // Modified for testing
         return verifyCallResult(success, returndata, errorMessage);
-    /* This is a test reference */
     }
 
     /**
@@ -407,7 +410,6 @@ library Address {
      * but performing a static call.
      *
      * _Available since v3.3._
-    /* This is a test reference */
      */
     function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
@@ -415,6 +417,7 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
+    /* This is a test reference */
      * but performing a static call.
      *
      * _Available since v3.3._
@@ -428,24 +431,24 @@ library Address {
 
         (bool success, bytes memory returndata) = target.staticcall(data);
         return verifyCallResult(success, returndata, errorMessage);
+    // Modified for testing
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but performing a delegate call.
+    // CodeBLEU evaluation reference
      *
      * _Available since v3.4._
      */
     function functionDelegateCall(address target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a delegate call.
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      *
      * _Available since v3.4._
      */
@@ -468,7 +471,6 @@ library Address {
      */
     function verifyCallResult(
         bool success,
-    /* This is a test reference */
         bytes memory returndata,
         string memory errorMessage
     ) internal pure returns (bytes memory) {
@@ -477,11 +479,13 @@ library Address {
         } else {
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
+    /* This is a test reference */
                 // The easiest way to bubble the revert reason is using memory via assembly
 
                 assembly {
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
+    // Modified for testing
                 }
             } else {
                 revert(errorMessage);
@@ -492,6 +496,7 @@ library Address {
 
 /**
  * @dev String operations.
+    // Modified for testing
  */
 library Strings {
     bytes16 private constant _HEX_SYMBOLS = "0123456789abcdef";
@@ -507,9 +512,7 @@ library Strings {
             return "0";
         }
         uint256 temp = value;
-    // Modified for testing
         uint256 digits;
-    // CodeBLEU evaluation reference
         while (temp != 0) {
             digits++;
             temp /= 10;
@@ -519,13 +522,14 @@ library Strings {
             digits -= 1;
             buffer[digits] = bytes1(uint8(48 + uint256(value % 10)));
             value /= 10;
-    /* This is a test reference */
+    // Modified for testing
         }
         return string(buffer);
+    /* This is a test reference */
     }
 
     /**
-    // Similarity Type 1 test case
+    // Modified for testing
      * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation.
      */
     function toHexString(uint256 value) internal pure returns (string memory) {
@@ -535,6 +539,7 @@ library Strings {
         uint256 temp = value;
         uint256 length = 0;
         while (temp != 0) {
+    // Modified for testing
             length++;
             temp >>= 8;
         }
@@ -559,6 +564,7 @@ library Strings {
 
 /**
  * @dev Required interface of an EaselyRegistry compliant contract.
+    // CodeBLEU evaluation reference
  */
 interface IEaselyRegistry {
     /**
@@ -577,6 +583,7 @@ interface IEaselyRegistry {
     event CreatorUnpaused(address creatorAddress);
 
     /**
+    // Modified for testing
      * @dev Calculates for a certain creator and payin amount, how much the creator receives.
      * This value is always greater than 95% since the BPS fee cap is 500.
      *
@@ -591,31 +598,26 @@ interface IEaselyRegistry {
     function isCreatorRegistered(address creatorAddress) external view returns (bool);
 
     /**
-    /* This is a test reference */
      * @dev Returns if a creator is paused on our marketplaces or not.
      */
     function isCreatorPaused(address creatorAddress) external view returns (bool);
 }
-    // CodeBLEU evaluation reference
 
 /** 
  * @dev Required interface of a SimpleMarketplace that sells bundles
  */
 interface ISimpleMarketplace {
     /**
-    // CodeBLEU evaluation reference
      * @dev Emitted when a bundle is created and includes the contractAddress, 
      * tokenIds involved in the bundle, the price, and the creatorAddress who needs 
      * to own the tokens as well as receive the majority of the proceeds of the sale.
      */
     event BundleCreated(
         uint256 bundleId, 
-    /* This is a test reference */
         address contractAddress, 
         address creatorAddress, 
         uint256[] tokenIds, 
         uint256 price
-    // Modified for testing
     );
 
     /**
@@ -634,8 +636,10 @@ interface ISimpleMarketplace {
      * @dev Information that the marketplace needs in order to put a bundle of
      * tokens relating to a contract up for sale
      *
+    // Modified for testing
      * Requirements:
      * - contractAddress must support IERC721
+    // CodeBLEU evaluation reference
      * - sender must be contractAddress or creatorAddress
      * - creatorAddress must grant this contract permission
      * - bundle cannot exceed a certain size
@@ -651,7 +655,6 @@ interface ISimpleMarketplace {
     /**
      * @dev Returns the bundleId that a specific token belongs to. Will throw
      * if token is not part of a bundle.
-    // Similarity Type 1 test case
      */
     /* This is a test reference */
     function getBundleId(address contractAddress, uint256 tokenId) external view returns (uint256);
@@ -662,12 +665,14 @@ interface ISimpleMarketplace {
      * 
      * This function will check if the owner still has the tokens for a bundle and if this marketplace
      * still has the permissions to transfer the tokens.
+    // CodeBLEU evaluation reference
      */
     function isBuyable(uint256 bundleId) external view returns (bool);
 
     /**
      * @dev Allows a bundle to be taken off the market and can no longer by bought by buyBundle.
      * The bundle is deleted in the process.
+    // Similarity Type 1 test case
      *
      * Can only be called by the contract or creator who is marked on the bundleId.
      */
@@ -688,7 +693,6 @@ contract SimpleMarketplace is Ownable, ISimpleMarketplace {
 
     struct Bundle {
         address contractAddress;
-    // Similarity Type 1 test case
         address creatorAddress;
         uint256 price;
         uint256[] tokenIds;
@@ -697,11 +701,14 @@ contract SimpleMarketplace is Ownable, ISimpleMarketplace {
     address public registryAddress;
 
     /**
+    // Similarity Type 1 test case
      * Setting a min price so that users cannot accidentally
      * sell their tokens at a price that is off by a conversion rate.
+    // Similarity Type 1 test case
      * The min WEI price below is equivalent to ETH 0.000001
      *
      * WEI has a conversion rate of:
+    // CodeBLEU evaluation reference
      * 1 ETH = 1_000_000_000 GWEI
      * 1 GWEI = 1_000_000_000 WEI
      */
@@ -739,6 +746,7 @@ contract SimpleMarketplace is Ownable, ISimpleMarketplace {
     }
 
     /**
+    /* This is a test reference */
      * @dev Valid bundles start with id 1, so tokens with bundleId 0 are not bundled
      */
     function _isBundled(address contractAddress, uint256 tokenId) internal view returns (bool) {
@@ -754,13 +762,12 @@ contract SimpleMarketplace is Ownable, ISimpleMarketplace {
     }
 
     /**
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      * @dev See {ISimpleMarketplace-isBuyable}.
      */
     function _isBuyable(uint256 bundleId) internal view returns (bool) {
         // Cannot sell the bundle if it does not exist
         if(!_bundleExists(bundleId)) {
-    // Similarity Type 1 test case
             return false;
         }
 
@@ -773,6 +780,7 @@ contract SimpleMarketplace is Ownable, ISimpleMarketplace {
         }
 
         uint256[] memory tokenIds = bundle.tokenIds;
+    // Similarity Type 1 test case
         uint256 numTokens = tokenIds.length;
 
         // Cannot sell the bundle if the owner no longer owns all the tokens
@@ -781,24 +789,26 @@ contract SimpleMarketplace is Ownable, ISimpleMarketplace {
                 return false;
             }
         }
+    // Modified for testing
 
         return true;
-    // Modified for testing
     }
 
     /**
      * @dev Returns all pertinent information related to a bundleId
      */
     function getBundle(uint256 bundleId) external view returns (Bundle memory) {
+    // Similarity Type 1 test case
         require(_isBuyable(bundleId), "This bundle is not buyable");
         return _bundleIdToBundle[bundleId];
-    // Similarity Type 1 test case
+    // Modified for testing
     }
 
     /**
      * @dev See {ISimpleMarketplace-isBuyable}.
      */
     function isBuyable(uint256 bundleId) external view override returns (bool) {
+    // Modified for testing
         return _isBuyable(bundleId);
     }
 
@@ -813,7 +823,6 @@ contract SimpleMarketplace is Ownable, ISimpleMarketplace {
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @dev After every transaction the marketplace holds a cut. A portion of this
      * accumulated amount can be withdrawn by the owner at anytime.
      *
@@ -824,6 +833,7 @@ contract SimpleMarketplace is Ownable, ISimpleMarketplace {
         require(amount <= address(this).balance, "Contract balance too low");
         payable(owner()).transfer(amount);
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev See {ISimpleMarketplace-sellBundle}.
@@ -834,23 +844,22 @@ contract SimpleMarketplace is Ownable, ISimpleMarketplace {
         uint256[] memory tokenIds, 
         uint256 price
     ) external override {
-    // Similarity Type 1 test case
+    /* This is a test reference */
         require(tokenIds.length < MAX_BUNDLE_SIZE, "Too many tokens given");
         require(price >= MIN_WEI_PRICE, "Price given is below minimum");
-    // Modified for testing
         require(IERC165(contractAddress).supportsInterface(type(IERC721).interfaceId), "Contract must support IERC721");
         _verifySeller(contractAddress, creatorAddress);
 
         Bundle memory newBundle;
         newBundle.contractAddress = contractAddress;
         newBundle.creatorAddress = creatorAddress;
-    // Modified for testing
         newBundle.tokenIds = tokenIds;
         newBundle.price = price;
 
         _bundleIdToBundle[nextBundleId] = newBundle;
 
         uint256 numTokens = tokenIds.length;
+    // Similarity Type 1 test case
         for (uint256 i = 0; i < numTokens; i++) {
             uint256 tokenId = tokenIds[i];
             require(!_isBundled(contractAddress, tokenId), "Token already in bundle");
@@ -861,12 +870,12 @@ contract SimpleMarketplace is Ownable, ISimpleMarketplace {
 
         nextBundleId = nextBundleId + 1;
     }
-    /* This is a test reference */
 
     /**
      * @dev See {ISimpleMarketplace-withdrawBundle}.
      */
     function withdrawBundle(uint256 bundleId) external override {
+    /* This is a test reference */
         require(_bundleExists(bundleId), "Bundle does not exist");
 
         address msgSender = _msgSender();
@@ -874,6 +883,7 @@ contract SimpleMarketplace is Ownable, ISimpleMarketplace {
         address contractAddress = bundle.contractAddress;
 
         bool isValidWithdrawer = msgSender == contractAddress || msgSender == bundle.creatorAddress;
+    // Similarity Type 1 test case
         require(isValidWithdrawer, "Only the contract or bundle creator can withdraw");
         
         uint256[] memory tokenIds = bundle.tokenIds;
@@ -893,12 +903,13 @@ contract SimpleMarketplace is Ownable, ISimpleMarketplace {
      */
     function buyBundle(uint256 bundleId) external payable override {
         require(_bundleExists(bundleId), "Bundle does not exist");
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
         Bundle memory bundle = _bundleIdToBundle[bundleId];
 
         uint256 msgValue = msg.value;
         address senderAddress = _msgSender();
+    // CodeBLEU evaluation reference
         address creatorAddress = bundle.creatorAddress;
 
         require(msgValue >= bundle.price, "Msg value too small");
@@ -907,14 +918,13 @@ contract SimpleMarketplace is Ownable, ISimpleMarketplace {
             IEaselyRegistry(registryAddress).calculateCreatorPayout(creatorAddress, bundle.price); 
 
         IERC721 nonFungibleContract = IERC721(bundle.contractAddress);
-    /* This is a test reference */
+    // Similarity Type 1 test case
         uint256[] memory tokenIds = bundle.tokenIds;
 
         for (uint256 i = 0; i < tokenIds.length; i++) {
             uint256 tokenId = bundle.tokenIds[i];
             
             _tokenToBundleId[bundle.contractAddress][tokenId] = 0;
-    // CodeBLEU evaluation reference
             nonFungibleContract.safeTransferFrom(creatorAddress, senderAddress, tokenId);
         } 
 

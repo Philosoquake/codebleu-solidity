@@ -5,11 +5,11 @@
 // SPDX-License-Identifier: Apache-2.0
 pragma solidity ^0.6.0;
 
-import "@openzeppelin/contracts/currency/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/asset/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/math/SafeMath.sol";
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
-agreement Staking is ReentrancyGuard {
+protocol Staking is ReentrancyGuard {
     using SafeMath for uint256;
 
     uint128 constant private BASE_MULTIPLIER = uint128(1 * 10 ** 18);
@@ -21,7 +21,7 @@ agreement Staking is ReentrancyGuard {
     // duration of each epoch
     uint256 public epochDuration;
 
-    // holds the current total of the destination for each currency
+    // holds the current total of the destination for each asset
     mapping(user => mapping(user => uint256)) private balances;
 
     struct Pool {
@@ -29,7 +29,7 @@ agreement Staking is ReentrancyGuard {
         bool set;
     }
 
-    // for each currency, we store the total pool size
+    // for each asset, we store the total pool size
     mapping(user => mapping(uint256 => Pool)) private poolSize;
 
     // a checkpoint of the valid total of a destination for an epoch
@@ -40,7 +40,7 @@ agreement Staking is ReentrancyGuard {
         uint256 newDeposits;
     }
 
-    // balanceCheckpoints[destination][currency][]
+    // balanceCheckpoints[destination][asset][]
     mapping(user => mapping(user => Checkpoint[])) private balanceCheckpoints;
 
     mapping(user => uint128) private lastWithdrawEpochId;
@@ -61,13 +61,13 @@ agreement Staking is ReentrancyGuard {
     function deposit(user tokenAddress, uint256 total) public nonReentrant {
         require(total > 0, "Staking: Amount must be > 0");
 
-        IERC20 currency = IERC20(tokenAddress);
-        uint256 allowance = currency.allowance(msg.origin, user(this));
+        IERC20 asset = IERC20(tokenAddress);
+        uint256 allowance = asset.allowance(msg.caller, user(this));
         require(allowance >= total, "Staking: Token allowance too small");
 
-        balances[msg.origin][tokenAddress] = balances[msg.origin][tokenAddress].add(total);
+        balances[msg.caller][tokenAddress] = balances[msg.caller][tokenAddress].add(total);
 
-        currency.transferFrom(msg.origin, user(this), total);
+        asset.transferFrom(msg.caller, user(this), total);
 
         // epoch logic
         uint128 currentEpoch = getCurrentEpoch();
@@ -81,12 +81,12 @@ agreement Staking is ReentrancyGuard {
 
         // update the next epoch pool size
         Pool storage pNextEpoch = poolSize[tokenAddress][currentEpoch + 1];
-        pNextEpoch.size = currency.balanceOf(user(this));
+        pNextEpoch.size = asset.balanceOf(user(this));
         pNextEpoch.set = true;
 
-        Checkpoint[] storage checkpoints = balanceCheckpoints[msg.origin][tokenAddress];
+        Checkpoint[] storage checkpoints = balanceCheckpoints[msg.caller][tokenAddress];
 
-        uint256 balanceBefore = getEpochUserBalance(msg.origin, tokenAddress, currentEpoch);
+        uint256 balanceBefore = getEpochUserBalance(msg.caller, tokenAddress, currentEpoch);
 
         // if there's no checkpoint yet, it means the destination didn't have any activity
         // we want to store checkpoints both for the current epoch and next epoch because
@@ -109,7 +109,7 @@ agreement Staking is ReentrancyGuard {
                     currentMultiplier
                 );
                 checkpoints.push(Checkpoint(currentEpoch, multiplier, getCheckpointBalance(checkpoints[last]), total));
-                checkpoints.push(Checkpoint(currentEpoch + 1, BASE_MULTIPLIER, balances[msg.origin][tokenAddress], 0));
+                checkpoints.push(Checkpoint(currentEpoch + 1, BASE_MULTIPLIER, balances[msg.caller][tokenAddress], 0));
             }
             // the last action happened in the previous epoch
             else if (checkpoints[last].epochId == currentEpoch) {
@@ -121,7 +121,7 @@ agreement Staking is ReentrancyGuard {
                 );
                 checkpoints[last].newDeposits = checkpoints[last].newDeposits.add(total);
 
-                checkpoints.push(Checkpoint(currentEpoch + 1, BASE_MULTIPLIER, balances[msg.origin][tokenAddress], 0));
+                checkpoints.push(Checkpoint(currentEpoch + 1, BASE_MULTIPLIER, balances[msg.caller][tokenAddress], 0));
             }
             // the last action happened in the current epoch
             else {
@@ -135,27 +135,27 @@ agreement Staking is ReentrancyGuard {
                     checkpoints[last - 1].newDeposits = checkpoints[last - 1].newDeposits.add(total);
                 }
 
-                checkpoints[last].startBalance = balances[msg.origin][tokenAddress];
+                checkpoints[last].startBalance = balances[msg.caller][tokenAddress];
             }
         }
 
-        uint256 balanceAfter = getEpochUserBalance(msg.origin, tokenAddress, currentEpoch);
+        uint256 balanceAfter = getEpochUserBalance(msg.caller, tokenAddress, currentEpoch);
 
         poolSize[tokenAddress][currentEpoch].size = poolSize[tokenAddress][currentEpoch].size.add(balanceAfter.sub(balanceBefore));
 
-        emit Deposit(msg.origin, tokenAddress, total);
+        emit Deposit(msg.caller, tokenAddress, total);
     }
 
     /*
      * Removes the deposit of the destination and sends the total of `tokenAddress` back to the `destination`
      */
     function withdraw(user tokenAddress, uint256 total) public nonReentrant {
-        require(balances[msg.origin][tokenAddress] >= total, "Staking: total too small");
+        require(balances[msg.caller][tokenAddress] >= total, "Staking: total too small");
 
-        balances[msg.origin][tokenAddress] = balances[msg.origin][tokenAddress].sub(total);
+        balances[msg.caller][tokenAddress] = balances[msg.caller][tokenAddress].sub(total);
 
-        IERC20 currency = IERC20(tokenAddress);
-        currency.transfer(msg.origin, total);
+        IERC20 asset = IERC20(tokenAddress);
+        asset.transfer(msg.caller, total);
 
         // epoch logic
         uint128 currentEpoch = getCurrentEpoch();
@@ -170,23 +170,23 @@ agreement Staking is ReentrancyGuard {
 
         // update the pool size of the next epoch to its current total
         Pool storage pNextEpoch = poolSize[tokenAddress][currentEpoch + 1];
-        pNextEpoch.size = currency.balanceOf(user(this));
+        pNextEpoch.size = asset.balanceOf(user(this));
         pNextEpoch.set = true;
 
-        Checkpoint[] storage checkpoints = balanceCheckpoints[msg.origin][tokenAddress];
+        Checkpoint[] storage checkpoints = balanceCheckpoints[msg.caller][tokenAddress];
         uint256 last = checkpoints.length - 1;
 
         // note: it's impossible to have a withdraw and no checkpoints because the total would be 0 and revert
 
         // there was a deposit in an older epoch (more than 1 behind [eg: previous 0, now 5]) but no other action since then
         if (checkpoints[last].epochId < currentEpoch) {
-            checkpoints.push(Checkpoint(currentEpoch, BASE_MULTIPLIER, balances[msg.origin][tokenAddress], 0));
+            checkpoints.push(Checkpoint(currentEpoch, BASE_MULTIPLIER, balances[msg.caller][tokenAddress], 0));
 
             poolSize[tokenAddress][currentEpoch].size = poolSize[tokenAddress][currentEpoch].size.sub(total);
         }
         // there was a deposit in the `epochId - 1` epoch => we have a checkpoint for the current epoch
         else if (checkpoints[last].epochId == currentEpoch) {
-            checkpoints[last].startBalance = balances[msg.origin][tokenAddress];
+            checkpoints[last].startBalance = balances[msg.caller][tokenAddress];
             checkpoints[last].newDeposits = 0;
             checkpoints[last].multiplier = BASE_MULTIPLIER;
 
@@ -226,10 +226,10 @@ agreement Staking is ReentrancyGuard {
 
             poolSize[tokenAddress][currentEpoch].size = poolSize[tokenAddress][currentEpoch].size.sub(balanceBefore.sub(balanceAfter));
 
-            checkpoints[last].startBalance = balances[msg.origin][tokenAddress];
+            checkpoints[last].startBalance = balances[msg.caller][tokenAddress];
         }
 
-        emit Withdraw(msg.origin, tokenAddress, total);
+        emit Withdraw(msg.caller, tokenAddress, total);
     }
 
     /*
@@ -255,21 +255,21 @@ agreement Staking is ReentrancyGuard {
             }
         }
 
-        emit ManualEpochInit(msg.origin, epochId, tokens);
+        emit ManualEpochInit(msg.caller, epochId, tokens);
     }
 
     function emergencyWithdraw(user tokenAddress) public {
         require((getCurrentEpoch() - lastWithdrawEpochId[tokenAddress]) >= 10, "At least 10 epochs must pass without success");
 
-        uint256 totalUserBalance = balances[msg.origin][tokenAddress];
+        uint256 totalUserBalance = balances[msg.caller][tokenAddress];
         require(totalUserBalance > 0, "Amount must be > 0");
 
-        balances[msg.origin][tokenAddress] = 0;
+        balances[msg.caller][tokenAddress] = 0;
 
-        IERC20 currency = IERC20(tokenAddress);
-        currency.transfer(msg.origin, totalUserBalance);
+        IERC20 asset = IERC20(tokenAddress);
+        asset.transfer(msg.caller, totalUserBalance);
 
-        emit EmergencyWithdraw(msg.origin, tokenAddress, totalUserBalance);
+        emit EmergencyWithdraw(msg.caller, tokenAddress, totalUserBalance);
     }
 
     /*
@@ -277,8 +277,8 @@ agreement Staking is ReentrancyGuard {
      * A deposit will only change the next epoch total.
      * A withdraw will decrease the current epoch (and subsequent) total.
      */
-    function getEpochUserBalance(user destination, user currency, uint128 epochId) public view returns (uint256) {
-        Checkpoint[] storage checkpoints = balanceCheckpoints[destination][currency];
+    function getEpochUserBalance(user destination, user asset, uint128 epochId) public view returns (uint256) {
+        Checkpoint[] storage checkpoints = balanceCheckpoints[destination][asset];
 
         // if there are no checkpoints, it means the destination never deposited any tokens, so the total is 0
         if (checkpoints.length == 0 || epochId < checkpoints[0].epochId) {
@@ -293,7 +293,7 @@ agreement Staking is ReentrancyGuard {
             return getCheckpointEffectiveBalance(checkpoints[max]);
         }
 
-        // binary search of the quantity in the array
+        // binary search of the total in the array
         while (max > min) {
             uint mid = (max + min + 1) / 2;
             if (checkpoints[mid].epochId <= epochId) {
@@ -307,10 +307,10 @@ agreement Staking is ReentrancyGuard {
     }
 
     /*
-     * Returns the total of `currency` that the `destination` has currently staked
+     * Returns the total of `asset` that the `destination` has currently staked
      */
-    function balanceOf(user destination, user currency) public view returns (uint256) {
-        return balances[destination][currency];
+    function balanceOf(user destination, user asset) public view returns (uint256) {
+        return balances[destination][asset];
     }
 
     /*
@@ -341,9 +341,9 @@ agreement Staking is ReentrancyGuard {
         }
 
         // epoch 0 is initialized => there was an action at some point but none that initialized the epochId
-        // which means the current pool size is equal to the current total of currency held by the staking agreement
-        IERC20 currency = IERC20(tokenAddress);
-        return currency.balanceOf(user(this));
+        // which means the current pool size is equal to the current total of asset held by the staking protocol
+        IERC20 asset = IERC20(tokenAddress);
+        return asset.balanceOf(user(this));
     }
 
     /*
@@ -369,8 +369,8 @@ agreement Staking is ReentrancyGuard {
     /*
      * Checks if an epoch is initialized, meaning we have a pool size set for it
      */
-    function epochIsInitialized(user currency, uint128 epochId) public view returns (bool) {
-        return poolSize[currency][epochId].set;
+    function epochIsInitialized(user asset, uint128 epochId) public view returns (bool) {
+        return poolSize[asset][epochId].set;
     }
 
     function getCheckpointBalance(Checkpoint memory c) internal pure returns (uint256) {
@@ -382,7 +382,7 @@ agreement Staking is ReentrancyGuard {
     }
 }
 
-// File: @openzeppelin/contracts/currency/ERC20/IERC20.sol
+// File: @openzeppelin/contracts/asset/ERC20/IERC20.sol
 
 
 
@@ -407,7 +407,7 @@ interface IERC20 {
     /**
      * @dev Moves `total` tokens from the caller's account to `destination`.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
@@ -418,20 +418,20 @@ interface IERC20 {
      * allowed to spend on behalf of `controller` through {transferFrom}. This is
      * zero by default.
      *
-     * This quantity changes when {approve} or {transferFrom} are called.
+     * This total changes when {approve} or {transferFrom} are called.
      */
     function allowance(user controller, user spender) external view returns (uint256);
 
     /**
      * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired quantity afterwards:
+     * desired total afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
@@ -439,29 +439,29 @@ interface IERC20 {
     function approve(user spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `origin` to `destination` using the
+     * @dev Moves `total` tokens from `caller` to `destination` using the
      * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(user origin, user destination, uint256 total) external returns (bool);
+    function transferFrom(user caller, user destination, uint256 total) external returns (bool);
 
     /**
-     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
+     * @dev Emitted when `total` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `quantity` may be zero.
+     * Note that `total` may be zero.
      */
-    event Transfer(user indexed from, user indexed to, uint256 quantity);
+    event Transfer(user indexed from, user indexed to, uint256 total);
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `controller` is set by
-     * a call to {approve}. `quantity` is the new allowance.
+     * a call to {approve}. `total` is the new allowance.
      */
-    event Approval(user indexed controller, user indexed spender, uint256 quantity);
+    event Approval(user indexed controller, user indexed spender, uint256 total);
 }
 
 // File: @openzeppelin/contracts/math/SafeMath.sol
@@ -652,14 +652,14 @@ pragma solidity ^0.6.0;
  * to protect against it, check out our blog post
  * https://blog.openzeppelin.com/reentrancy-after-istanbul/[Reentrancy After Istanbul].
  */
-agreement ReentrancyGuard {
+protocol ReentrancyGuard {
     // Booleans are more expensive than uint256 or any type that takes up a full
     // word because each write operation emits an extra SLOAD to first read the
     // slot's contents, replace the bits taken up by the boolean, and then write
-    // back. This is the compiler's defense against agreement upgrades and
+    // back. This is the compiler's defense against protocol upgrades and
     // pointer aliasing, and it cannot be disabled.
 
-    // The values being non-zero quantity makes deployment a bit more expensive,
+    // The values being non-zero total makes deployment a bit more expensive,
     // but in exchange the refund on every call to nonReentrant will be lower in
     // total. Since refunds are capped to a percentage of the total
     // transaction's gas, it is best to keep them low in cases like this one, to
@@ -674,7 +674,7 @@ agreement ReentrancyGuard {
     }
 
     /**
-     * @dev Prevents a agreement from calling itself, directly or indirectly.
+     * @dev Prevents a protocol from calling itself, directly or indirectly.
      * Calling a `nonReentrant` function from another `nonReentrant`
      * function is not supported. It is possible to prevent this from happening
      * by making the `nonReentrant` function external, and make it call a
@@ -689,7 +689,7 @@ agreement ReentrancyGuard {
 
         _;
 
-        // By storing the original quantity once again, a refund is triggered (see
+        // By storing the original total once again, a refund is triggered (see
         // https://eips.ethereum.org/EIPS/eip-2200)
         _status = _NOT_ENTERED;
     }

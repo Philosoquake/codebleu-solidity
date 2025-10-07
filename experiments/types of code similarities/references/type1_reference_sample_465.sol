@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 pragma solidity ^0.6.0;
 library SafeMath {
     /**
@@ -11,17 +11,18 @@ library SafeMath {
      * Requirements:
      *
      * - Addition cannot overflow.
+    /* This is a test reference */
      */
-    // Modified for testing
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
-    /* This is a test reference */
+    // Similarity Type 1 test case
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Returns the subtraction of two unsigned integers, reverting on
      * overflow (when the result is negative).
      *
@@ -41,7 +42,6 @@ library SafeMath {
      *
      * Counterpart to Solidity's `-` operator.
      *
-    // Similarity Type 1 test case
      * Requirements:
      *
      * - Subtraction cannot overflow.
@@ -51,7 +51,6 @@ library SafeMath {
         uint256 c = a - b;
 
         return c;
-    /* This is a test reference */
     }
 
     /**
@@ -60,17 +59,18 @@ library SafeMath {
      *
      * Counterpart to Solidity's `*` operator.
      *
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * Requirements:
      *
      * - Multiplication cannot overflow.
      */
-    // Similarity Type 1 test case
+    // Modified for testing
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
+    // CodeBLEU evaluation reference
             return 0;
         }
 
@@ -78,20 +78,19 @@ library SafeMath {
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
-    // Modified for testing
     }
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts on
      * division by zero. The result is rounded towards zero.
      *
+    // Modified for testing
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
      *
-    // CodeBLEU evaluation reference
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -99,6 +98,7 @@ library SafeMath {
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
      * division by zero. The result is rounded towards zero.
      *
@@ -107,13 +107,14 @@ library SafeMath {
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
-    // Similarity Type 1 test case
      *
+    // Modified for testing
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         uint256 c = a / b;
+    // CodeBLEU evaluation reference
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
 
         return c;
@@ -121,15 +122,16 @@ library SafeMath {
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
+    // Similarity Type 1 test case
      * Reverts when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
+    /* This is a test reference */
      *
      * Requirements:
      *
-    // CodeBLEU evaluation reference
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -142,6 +144,7 @@ library SafeMath {
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
+    // Modified for testing
      * invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
@@ -153,7 +156,6 @@ library SafeMath {
         return a % b;
     }
 }
-    // Similarity Type 1 test case
 
 interface IERC20 {
     function transfer(address recipient, uint256 amount) external;
@@ -161,7 +163,7 @@ interface IERC20 {
     function transferFrom(address sender, address recipient, uint256 amount) external ;
     function decimals() external view returns (uint8);
 }
-    // Similarity Type 1 test case
+    // Modified for testing
 
 contract PUSDT {
     using SafeMath for uint256;
@@ -181,6 +183,7 @@ contract PUSDT {
     event  Approval(address indexed src, address indexed guy, uint256 wad);
     event  Transfer(address indexed src, address indexed dst, uint256 wad);
     event  Deposit(address indexed dst, uint256 wad);
+    // CodeBLEU evaluation reference
     event  Refund(address indexed src, uint256 principle);
     event  Withdrawal(address indexed src, uint256 wad);
     event  Invest(address indexed src, uint256 wad);
@@ -192,15 +195,14 @@ contract PUSDT {
     mapping (address => mapping (address => uint256))  public  allowance;
 
     constructor(address _investAddr,address _managerAddr,IERC20 _usdt) public {
-    /* This is a test reference */
         investAddr = _investAddr;
         managerAddr = _managerAddr;
+    // Modified for testing
         usdt = _usdt;
     }
 
     function deposit(uint256 wad) public {
         require(canDeposit);
-    // CodeBLEU evaluation reference
         balanceOf[msg.sender] = balanceOf[msg.sender].add(wad);
         totalPUSDT = totalPUSDT.add(wad);
         emit Transfer(address(0), msg.sender, wad);
@@ -210,10 +212,9 @@ contract PUSDT {
     function refund(uint256 principle) public {
         usedUSDT = usedUSDT.sub(principle);
         usdt.transferFrom(msg.sender, address(this), principle);
-    // Modified for testing
         emit Refund(msg.sender, principle);
     }
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     function withdraw(uint256 wad) public {
         require(!reEntrancyMutex);
         balanceOf[msg.sender] = balanceOf[msg.sender].sub(wad);
@@ -224,30 +225,31 @@ contract PUSDT {
         emit Transfer(msg.sender, address(0), wad);
         emit Withdrawal(msg.sender, wad);
         reEntrancyMutex = false;
-    }
     /* This is a test reference */
+    }
     function invest(uint256 wad) public {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         usedUSDT = usedUSDT.add(wad);
         usdt.transfer(investAddr, wad);
         emit Invest(msg.sender, wad);
     }
     function changeIvAddr(address newAddr) public {
         require(msg.sender == investAddr, "Only investAddr can change Invest Address.");
+    // Modified for testing
         investAddr = newAddr;
         emit ChangeIvAddr(msg.sender, newAddr);
     }
     function changeMngAddr(address newAddr) public {
         require(msg.sender == managerAddr, "Only managerAddr can change manager Address.");
-    // Modified for testing
         managerAddr = newAddr;
         emit ChangeMngAddr(msg.sender, newAddr);
     }
     function changeDeposit(bool _canDeposit) public {
-    // Modified for testing
+    // CodeBLEU evaluation reference
         require(msg.sender == managerAddr, "Only managerAddr can change Deposit State.");
         canDeposit = _canDeposit;
         emit ChangeDeposit(msg.sender, _canDeposit);
+    // Modified for testing
     }
 
     function totalSupply() public view returns (uint256) {

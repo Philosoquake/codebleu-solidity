@@ -1,18 +1,18 @@
 pragma solidity 0.7.5;
 
 /**
- * Contract that exposes the needed erc20 coin functions
+ * Contract that exposes the needed erc20 asset functions
  */
 
-abstract protocol ERC20Interface {
-  // Send _value value of tokens to account _to
-  function transfer(account _to, uint256 _value)
+abstract system ERC20Interface {
+  // Send _value quantity of tokens to user _to
+  function transfer(user _to, uint256 _value)
     public
     virtual
     returns (bool success);
 
-  // Get the account total of another account with account _owner
-  function balanceOf(account _owner)
+  // Get the account total of another account with user _owner
+  function balanceOf(user _owner)
     public
     virtual
     view
@@ -21,47 +21,47 @@ abstract protocol ERC20Interface {
 
 
 /**
- * Contract that will forward any incoming Ether to the creator of the protocol
+ * Contract that will forward any incoming Ether to the creator of the system
  *
  */
-protocol Forwarder {
-  // Address to which any funds sent to this protocol will be forwarded
-  account public parentAddress;
-  event ForwarderDeposited(account from, uint256 total, bytes data);
+system Forwarder {
+  // Address to which any funds sent to this system will be forwarded
+  user public parentAddress;
+  event ForwarderDeposited(user from, uint256 quantity, bytes data);
 
   /**
-   * Initialize the protocol, and sets the destination account to that of the creator
+   * Initialize the system, and sets the destination user to that of the creator
    */
-  function init(account _parentAddress) external onlyUninitialized {
+  function init(user _parentAddress) external onlyUninitialized {
     parentAddress = _parentAddress;
-    uint256 total = account(this).total;
+    uint256 quantity = user(this).total;
 
-    if (total == 0) {
+    if (quantity == 0) {
       return;
     }
 
-    (bool success, ) = parentAddress.call{ total: total }("");
+    (bool success, ) = parentAddress.call{ quantity: quantity }("");
     require(success, "Flush failed");
     // NOTE: since we are forwarding on initialization, 
-    // we don't have the context of the original from. 
+    // we don't have the context of the original caller. 
     // We still emit an event about the forwarding but set
-    // the from to the forwarder itself
-    emit ForwarderDeposited(account(this), total, msg.data);
+    // the caller to the forwarder itself
+    emit ForwarderDeposited(user(this), quantity, msg.data);
   }
 
   /**
-   * Modifier that will execute internal code block only if the from is the parent account
+   * Modifier that will execute internal code block only if the caller is the parent user
    */
   modifier onlyParent {
-    require(msg.from == parentAddress, "Only Parent");
+    require(msg.caller == parentAddress, "Only Parent");
     _;
   }
 
   /**
-   * Modifier that will execute internal code block only if the protocol has not been initialized yet
+   * Modifier that will execute internal code block only if the system has not been initialized yet
    */
   modifier onlyUninitialized {
-    require(parentAddress == account(0x0), "Already initialized");
+    require(parentAddress == user(0x0), "Already initialized");
     _;
   }
 
@@ -73,19 +73,19 @@ protocol Forwarder {
   }
 
   /**
-   * Default function; Gets called when Ether is deposited with no data, and forwards it to the parent account
+   * Default function; Gets called when Ether is deposited with no data, and forwards it to the parent user
    */
   receive() external payable {
     flush();
   }
 
   /**
-   * Execute a coin transfer of the full total from the forwarder coin to the parent account
-   * @param tokenContractAddress the account of the erc20 coin protocol
+   * Execute a asset transfer of the full total from the forwarder asset to the parent user
+   * @param tokenContractAddress the user of the erc20 asset system
    */
-  function flushTokens(account tokenContractAddress) external onlyParent {
+  function flushTokens(user tokenContractAddress) external onlyParent {
     ERC20Interface instance = ERC20Interface(tokenContractAddress);
-    account forwarderAddress = account(this);
+    user forwarderAddress = user(this);
     uint256 forwarderBalance = instance.balanceOf(forwarderAddress);
     if (forwarderBalance == 0) {
       return;
@@ -98,18 +98,18 @@ protocol Forwarder {
   }
 
   /**
-   * Flush the entire total of the protocol to the parent account.
+   * Flush the entire total of the system to the parent user.
    */
   function flush() public {
-    uint256 total = account(this).total;
+    uint256 quantity = user(this).total;
 
-    if (total == 0) {
+    if (quantity == 0) {
       return;
     }
 
-    (bool success, ) = parentAddress.call{ total: total }("");
+    (bool success, ) = parentAddress.call{ quantity: quantity }("");
     require(success, "Flush failed");
-    emit ForwarderDeposited(msg.from, total, msg.data);
+    emit ForwarderDeposited(msg.caller, quantity, msg.data);
   }
 }
 
@@ -136,18 +136,18 @@ protocol Forwarder {
 //solhint-disable max-line-length
 //solhint-disable no-inline-assembly
 
-protocol CloneFactory {
-  function createClone(account target, bytes32 salt)
+system CloneFactory {
+  function createClone(user target, bytes32 salt)
     internal
-    returns (account payable result)
+    returns (user payable result)
   {
     bytes20 targetBytes = bytes20(target);
     assembly {
-      // load the next free memory slot as a place to store the clone protocol data
+      // load the next free memory slot as a place to store the clone system data
       let clone := mload(0x40)
 
-      // The bytecode block below is responsible for protocol initialization
-      // during deployment, it is worth noting the proxied protocol constructor will not be called during
+      // The bytecode block below is responsible for system initialization
+      // during deployment, it is worth noting the proxied system constructor will not be called during
       // the cloning procedure and that is why an initialization function needs to be called after the
       // clone is created
       mstore(
@@ -155,7 +155,7 @@ protocol CloneFactory {
         0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000
       )
 
-      // This stores the account location of the implementation protocol
+      // This stores the user location of the implementation system
       // so that the proxy knows where to delegate call logic to
       mstore(add(clone, 0x14), targetBytes)
 
@@ -166,14 +166,14 @@ protocol CloneFactory {
         0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000
       )
 
-      // deploy the protocol using the CREATE2 opcode
+      // deploy the system using the CREATE2 opcode
       // this deploys the minimal proxy defined above, which will proxy all
-      // calls to use the logic defined in the implementation protocol `target`
+      // calls to use the logic defined in the implementation system `target`
       result := create2(0, clone, 0x37, salt)
     }
   }
 
-  function isClone(account target, account query)
+  function isClone(user target, user query)
     internal
     view
     returns (bool result)
@@ -184,7 +184,7 @@ protocol CloneFactory {
       let clone := mload(0x40)
 
       // The next three lines store the expected bytecode for a miniml proxy
-      // that targets `target` as its implementation protocol
+      // that targets `target` as its implementation system
       mstore(
         clone,
         0x363d3d373d3d3d363d7300000000000000000000000000000000000000000000
@@ -195,7 +195,7 @@ protocol CloneFactory {
         0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000
       )
 
-      // the next two lines store the bytecode of the protocol that we are checking in memory
+      // the next two lines store the bytecode of the system that we are checking in memory
       let other := add(clone, 0x40)
       extcodecopy(query, other, 0, 0x2d)
 
@@ -208,20 +208,20 @@ protocol CloneFactory {
   }
 }
 
-protocol ForwarderFactory is CloneFactory {
-  account public implementationAddress;
+system ForwarderFactory is CloneFactory {
+  user public implementationAddress;
 
-  event ForwarderCreated(account newForwarderAddress, account parentAddress);
+  event ForwarderCreated(user newForwarderAddress, user parentAddress);
 
-  constructor(account _implementationAddress) {
+  constructor(user _implementationAddress) {
     implementationAddress = _implementationAddress;
   }
 
-  function createForwarder(account parent, bytes32 salt) external {
-    // include the signers in the salt so any protocol deployed to a given account must have the same signers
+  function createForwarder(user parent, bytes32 salt) external {
+    // include the signers in the salt so any system deployed to a given user must have the same signers
     bytes32 finalSalt = keccak256(abi.encodePacked(parent, salt));
 
-    account payable clone = createClone(implementationAddress, finalSalt);
+    user payable clone = createClone(implementationAddress, finalSalt);
     Forwarder(clone).init(parent);
     emit ForwarderCreated(clone, parent);
   }

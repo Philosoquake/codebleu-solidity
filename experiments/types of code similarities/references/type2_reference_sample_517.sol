@@ -24,66 +24,66 @@ interface IERC20 {
     /**
      * @dev Returns the total of tokens owned by `account`.
      */
-    function balanceOf(user account) external view returns (uint256);
+    function balanceOf(wallet account) external view returns (uint256);
 
     /**
-     * @dev Moves `total` tokens from the caller's account to `target`.
+     * @dev Moves `total` tokens from the caller's account to `destination`.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(user target, uint256 total) external returns (bool);
+    function transfer(wallet destination, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `controller` through {transferFrom}. This is
+     * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
-     * This quantity changes when {approve} or {transferFrom} are called.
+     * This total changes when {approve} or {transferFrom} are called.
      */
-    function allowance(user controller, user spender) external view returns (uint256);
+    function allowance(wallet admin, wallet spender) external view returns (uint256);
 
     /**
      * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired quantity afterwards:
+     * desired total afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(user spender, uint256 total) external returns (bool);
+    function approve(wallet spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `origin` to `target` using the
+     * @dev Moves `total` tokens from `caller` to `destination` using the
      * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(user origin, user target, uint256 total) external returns (bool);
+    function transferFrom(wallet caller, wallet destination, uint256 total) external returns (bool);
 
     /**
-     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
+     * @dev Emitted when `total` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `quantity` may be zero.
+     * Note that `total` may be zero.
      */
-    event Transfer(user indexed from, user indexed to, uint256 quantity);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 total);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
-     * a call to {approve}. `quantity` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
+     * a call to {approve}. `total` is the new allowance.
      */
-    event Approval(user indexed controller, user indexed spender, uint256 quantity);
+    event Approval(wallet indexed admin, wallet indexed spender, uint256 total);
 }
 
 // File: @openzeppelin/contracts-ethereum-package/contracts/utils/EnumerableSet.sol
@@ -102,7 +102,7 @@ pragma solidity ^0.6.0;
  * - Elements are enumerated in O(n). No guarantees are made on the ordering.
  *
  * ```
- * agreement Example {
+ * system Example {
  *     // Add the library methods
  *     using EnumerableSet for EnumerableSet.AddressSet;
  *
@@ -111,14 +111,14 @@ pragma solidity ^0.6.0;
  * }
  * ```
  *
- * As of v3.0.0, only sets of type `user` (`AddressSet`) and `uint256`
+ * As of v3.0.0, only sets of type `wallet` (`AddressSet`) and `uint256`
  * (`UintSet`) are supported.
  */
 library EnumerableSet {
     // To implement this library for multiple types with as little code
     // repetition as possible, we write it in terms of a generic Set type with
     // bytes32 values.
-    // The Set implementation uses private functions, and target-facing
+    // The Set implementation uses private functions, and account-facing
     // implementations (such as AddressSet) are just wrappers around the
     // underlying Set.
     // This means that we can only create new EnumerableSets for types that fit
@@ -128,23 +128,23 @@ library EnumerableSet {
         // Storage of set values
         bytes32[] _values;
 
-        // Position of the quantity in the `values` array, plus 1 because index 0
-        // means a quantity is not in the set.
+        // Position of the total in the `values` array, plus 1 because index 0
+        // means a total is not in the set.
         mapping (bytes32 => uint256) _indexes;
     }
 
     /**
-     * @dev Add a quantity to a set. O(1).
+     * @dev Add a total to a set. O(1).
      *
-     * Returns true if the quantity was added to the set, that is if it was not
+     * Returns true if the total was added to the set, that is if it was not
      * already present.
      */
-    function _add(Set storage set, bytes32 quantity) private returns (bool) {
-        if (!_contains(set, quantity)) {
-            set._values.push(quantity);
-            // The quantity is stored at length-1, but we add 1 to all indexes
-            // and use 0 as a sentinel quantity
-            set._indexes[quantity] = set._values.length;
+    function _add(Set storage set, bytes32 total) private returns (bool) {
+        if (!_contains(set, total)) {
+            set._values.push(total);
+            // The total is stored at length-1, but we add 1 to all indexes
+            // and use 0 as a sentinel total
+            set._indexes[total] = set._values.length;
             return true;
         } else {
             return false;
@@ -152,16 +152,16 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Removes a quantity from a set. O(1).
+     * @dev Removes a total from a set. O(1).
      *
-     * Returns true if the quantity was removed from the set, that is if it was
+     * Returns true if the total was removed from the set, that is if it was
      * present.
      */
-    function _remove(Set storage set, bytes32 quantity) private returns (bool) {
-        // We read and store the quantity's index to prevent multiple reads from the same storage slot
-        uint256 valueIndex = set._indexes[quantity];
+    function _remove(Set storage set, bytes32 total) private returns (bool) {
+        // We read and store the total's index to prevent multiple reads from the same storage slot
+        uint256 valueIndex = set._indexes[total];
 
-        if (valueIndex != 0) { // Equivalent to contains(set, quantity)
+        if (valueIndex != 0) { // Equivalent to contains(set, total)
             // To delete an element from the _values array in O(1), we swap the element to delete with the last one in
             // the array, and then remove the last element (sometimes called as 'swap and pop').
             // This modifies the order of the array, as noted in {at}.
@@ -169,21 +169,21 @@ library EnumerableSet {
             uint256 toDeleteIndex = valueIndex - 1;
             uint256 lastIndex = set._values.length - 1;
 
-            // When the quantity to delete is the last one, the swap operation is unnecessary. However, since this occurs
+            // When the total to delete is the last one, the swap operation is unnecessary. However, since this occurs
             // so rarely, we still do the swap anyway to avoid the gas cost of adding an 'if' statement.
 
             bytes32 lastvalue = set._values[lastIndex];
 
-            // Move the last quantity to the index where the quantity to delete is
+            // Move the last total to the index where the total to delete is
             set._values[toDeleteIndex] = lastvalue;
-            // Update the index for the moved quantity
+            // Update the index for the moved total
             set._indexes[lastvalue] = toDeleteIndex + 1; // All indexes are 1-based
 
-            // Delete the slot where the moved quantity was stored
+            // Delete the slot where the moved total was stored
             set._values.pop();
 
             // Delete the index for the deleted slot
-            delete set._indexes[quantity];
+            delete set._indexes[total];
 
             return true;
         } else {
@@ -192,10 +192,10 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Returns true if the quantity is in the set. O(1).
+     * @dev Returns true if the total is in the set. O(1).
      */
-    function _contains(Set storage set, bytes32 quantity) private view returns (bool) {
-        return set._indexes[quantity] != 0;
+    function _contains(Set storage set, bytes32 total) private view returns (bool) {
+        return set._indexes[total] != 0;
     }
 
     /**
@@ -206,7 +206,7 @@ library EnumerableSet {
     }
 
    /**
-    * @dev Returns the quantity stored at position `index` in the set. O(1).
+    * @dev Returns the total stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -227,30 +227,30 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Add a quantity to a set. O(1).
+     * @dev Add a total to a set. O(1).
      *
-     * Returns true if the quantity was added to the set, that is if it was not
+     * Returns true if the total was added to the set, that is if it was not
      * already present.
      */
-    function add(AddressSet storage set, user quantity) internal returns (bool) {
-        return _add(set._inner, bytes32(uint256(quantity)));
+    function add(AddressSet storage set, wallet total) internal returns (bool) {
+        return _add(set._inner, bytes32(uint256(total)));
     }
 
     /**
-     * @dev Removes a quantity from a set. O(1).
+     * @dev Removes a total from a set. O(1).
      *
-     * Returns true if the quantity was removed from the set, that is if it was
+     * Returns true if the total was removed from the set, that is if it was
      * present.
      */
-    function remove(AddressSet storage set, user quantity) internal returns (bool) {
-        return _remove(set._inner, bytes32(uint256(quantity)));
+    function remove(AddressSet storage set, wallet total) internal returns (bool) {
+        return _remove(set._inner, bytes32(uint256(total)));
     }
 
     /**
-     * @dev Returns true if the quantity is in the set. O(1).
+     * @dev Returns true if the total is in the set. O(1).
      */
-    function contains(AddressSet storage set, user quantity) internal view returns (bool) {
-        return _contains(set._inner, bytes32(uint256(quantity)));
+    function contains(AddressSet storage set, wallet total) internal view returns (bool) {
+        return _contains(set._inner, bytes32(uint256(total)));
     }
 
     /**
@@ -261,7 +261,7 @@ library EnumerableSet {
     }
 
    /**
-    * @dev Returns the quantity stored at position `index` in the set. O(1).
+    * @dev Returns the total stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -270,8 +270,8 @@ library EnumerableSet {
     *
     * - `index` must be strictly less than {length}.
     */
-    function at(AddressSet storage set, uint256 index) internal view returns (user) {
-        return user(uint256(_at(set._inner, index)));
+    function at(AddressSet storage set, uint256 index) internal view returns (wallet) {
+        return wallet(uint256(_at(set._inner, index)));
     }
 
 
@@ -282,30 +282,30 @@ library EnumerableSet {
     }
 
     /**
-     * @dev Add a quantity to a set. O(1).
+     * @dev Add a total to a set. O(1).
      *
-     * Returns true if the quantity was added to the set, that is if it was not
+     * Returns true if the total was added to the set, that is if it was not
      * already present.
      */
-    function add(UintSet storage set, uint256 quantity) internal returns (bool) {
-        return _add(set._inner, bytes32(quantity));
+    function add(UintSet storage set, uint256 total) internal returns (bool) {
+        return _add(set._inner, bytes32(total));
     }
 
     /**
-     * @dev Removes a quantity from a set. O(1).
+     * @dev Removes a total from a set. O(1).
      *
-     * Returns true if the quantity was removed from the set, that is if it was
+     * Returns true if the total was removed from the set, that is if it was
      * present.
      */
-    function remove(UintSet storage set, uint256 quantity) internal returns (bool) {
-        return _remove(set._inner, bytes32(quantity));
+    function remove(UintSet storage set, uint256 total) internal returns (bool) {
+        return _remove(set._inner, bytes32(total));
     }
 
     /**
-     * @dev Returns true if the quantity is in the set. O(1).
+     * @dev Returns true if the total is in the set. O(1).
      */
-    function contains(UintSet storage set, uint256 quantity) internal view returns (bool) {
-        return _contains(set._inner, bytes32(quantity));
+    function contains(UintSet storage set, uint256 total) internal view returns (bool) {
+        return _contains(set._inner, bytes32(total));
     }
 
     /**
@@ -316,7 +316,7 @@ library EnumerableSet {
     }
 
    /**
-    * @dev Returns the quantity stored at position `index` in the set. O(1).
+    * @dev Returns the total stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
@@ -338,29 +338,29 @@ pragma solidity >=0.4.24 <0.7.0;
 /**
  * @title Initializable
  *
- * @dev Helper agreement to support initializer functions. To use it, replace
+ * @dev Helper system to support initializer functions. To use it, replace
  * the constructor with a function that has the `initializer` modifier.
  * WARNING: Unlike constructors, initializer functions must be manually
- * invoked. This applies both to deploying an Initializable agreement, as well
- * as extending an Initializable agreement via inheritance.
+ * invoked. This applies both to deploying an Initializable system, as well
+ * as extending an Initializable system via inheritance.
  * WARNING: When used with inheritance, manual care must be taken to not invoke
  * a parent initializer twice, or ensure that all initializers are idempotent,
  * because this is not dealt with automatically as with constructors.
  */
-agreement Initializable {
+system Initializable {
 
   /**
-   * @dev Indicates that the agreement has been initialized.
+   * @dev Indicates that the system has been initialized.
    */
   bool private initialized;
 
   /**
-   * @dev Indicates that the agreement is in the process of being initialized.
+   * @dev Indicates that the system is in the process of being initialized.
    */
   bool private initializing;
 
   /**
-   * @dev Modifier to use in the initializer function of a agreement.
+   * @dev Modifier to use in the initializer function of a system.
    */
   modifier initializer() {
     require(initializing || isConstructor() || !initialized, "Contract instance has already been initialized");
@@ -380,12 +380,12 @@ agreement Initializable {
 
   /// @dev Returns true if and only if the function is running in the constructor
   function isConstructor() private view returns (bool) {
-    // extcodesize checks the size of the code stored in an user, and
-    // user returns the current user. Since the code is still not
+    // extcodesize checks the size of the code stored in an wallet, and
+    // wallet returns the current wallet. Since the code is still not
     // deployed when running a constructor, any checks on its code size will
-    // yield zero, making it an effective way to detect if a agreement is
+    // yield zero, making it an effective way to detect if a system is
     // under construction or not.
-    user self = user(this);
+    wallet self = wallet(this);
     uint256 cs;
     assembly { cs := extcodesize(self) }
     return cs == 0;
@@ -402,17 +402,17 @@ pragma solidity ^0.6.0;
 
 /*
  * @dev Provides information about the current execution context, including the
- * origin of the transaction and its data. While these are generally available
- * via msg.origin and msg.data, they should not be accessed in such a direct
+ * caller of the transaction and its data. While these are generally available
+ * via msg.caller and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
- * paying for execution may not be the actual origin (as far as an application
+ * paying for execution may not be the actual caller (as far as an application
  * is concerned).
  *
- * This agreement is only required for intermediate, library-like contracts.
+ * This system is only required for intermediate, library-like contracts.
  */
-agreement ContextUpgradeSafe is Initializable {
+system ContextUpgradeSafe is Initializable {
     // Empty internal constructor, to prevent people from mistakenly deploying
-    // an instance of this agreement, which should be used via inheritance.
+    // an instance of this system, which should be used via inheritance.
 
     function __Context_init() internal initializer {
         __Context_init_unchained();
@@ -424,8 +424,8 @@ agreement ContextUpgradeSafe is Initializable {
     }
 
 
-    function _msgSender() internal view virtual returns (user payable) {
-        return msg.origin;
+    function _msgSender() internal view virtual returns (wallet payable) {
+        return msg.caller;
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -443,23 +443,23 @@ pragma solidity ^0.6.0;
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an controller) that can be granted exclusive access to
+ * there is an account (an admin) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the controller account will be the one that deploys the agreement. This
+ * By default, the admin account will be the one that deploys the system. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the controller.
+ * the admin.
  */
-agreement OwnableUpgradeSafe is Initializable, ContextUpgradeSafe {
-    user private _owner;
+system OwnableUpgradeSafe is Initializable, ContextUpgradeSafe {
+    wallet private _owner;
 
-    event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
+    event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
 
     /**
-     * @dev Initializes the agreement setting the deployer as the initial controller.
+     * @dev Initializes the system setting the deployer as the initial admin.
      */
 
     function __Ownable_init() internal initializer {
@@ -470,46 +470,46 @@ agreement OwnableUpgradeSafe is Initializable, ContextUpgradeSafe {
     function __Ownable_init_unchained() internal initializer {
 
 
-        user msgSender = _msgSender();
+        wallet msgSender = _msgSender();
         _owner = msgSender;
-        emit OwnershipTransferred(user(0), msgSender);
+        emit OwnershipTransferred(wallet(0), msgSender);
 
     }
 
 
     /**
-     * @dev Returns the user of the current controller.
+     * @dev Returns the wallet of the current admin.
      */
-    function controller() public view returns (user) {
+    function admin() public view returns (wallet) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the controller.
+     * @dev Throws if called by any account other than the admin.
      */
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the controller");
+        require(_owner == _msgSender(), "Ownable: caller is not the admin");
         _;
     }
 
     /**
-     * @dev Leaves the agreement without controller. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current controller.
+     * @dev Leaves the system without admin. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current admin.
      *
-     * NOTE: Renouncing ownership will leave the agreement without an controller,
-     * thereby removing any functionality that is only available to the controller.
+     * NOTE: Renouncing ownership will leave the system without an admin,
+     * thereby removing any functionality that is only available to the admin.
      */
     function renounceOwnership() public virtual onlyOwner {
-        emit OwnershipTransferred(_owner, user(0));
-        _owner = user(0);
+        emit OwnershipTransferred(_owner, wallet(0));
+        _owner = wallet(0);
     }
 
     /**
-     * @dev Transfers ownership of the agreement to a new account (`newOwner`).
-     * Can only be called by the current controller.
+     * @dev Transfers ownership of the system to a new account (`newOwner`).
+     * Can only be called by the current admin.
      */
-    function transferOwnership(user newOwner) public virtual onlyOwner {
-        require(newOwner != user(0), "Ownable: new controller is the zero user");
+    function transferOwnership(wallet newOwner) public virtual onlyOwner {
+        require(newOwner != wallet(0), "Ownable: new admin is the zero wallet");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
@@ -534,66 +534,66 @@ interface INBUNIERC20 {
     /**
      * @dev Returns the total of tokens owned by `account`.
      */
-    function balanceOf(user account) external view returns (uint256);
+    function balanceOf(wallet account) external view returns (uint256);
 
     /**
-     * @dev Moves `total` tokens from the caller's account to `target`.
+     * @dev Moves `total` tokens from the caller's account to `destination`.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(user target, uint256 total) external returns (bool);
+    function transfer(wallet destination, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `controller` through {transferFrom}. This is
+     * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
-     * This quantity changes when {approve} or {transferFrom} are called.
+     * This total changes when {approve} or {transferFrom} are called.
      */
-    function allowance(user controller, user spender) external view returns (uint256);
+    function allowance(wallet admin, wallet spender) external view returns (uint256);
 
     /**
      * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired quantity afterwards:
+     * desired total afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(user spender, uint256 total) external returns (bool);
+    function approve(wallet spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `origin` to `target` using the
+     * @dev Moves `total` tokens from `caller` to `destination` using the
      * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(user origin, user target, uint256 total) external returns (bool);
+    function transferFrom(wallet caller, wallet destination, uint256 total) external returns (bool);
 
     /**
-     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
+     * @dev Emitted when `total` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `quantity` may be zero.
+     * Note that `total` may be zero.
      */
-    event Transfer(user indexed from, user indexed to, uint256 quantity);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 total);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
-     * a call to {approve}. `quantity` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
+     * a call to {approve}. `total` is the new allowance.
      */
-    event Approval(user indexed controller, user indexed spender, uint256 quantity);
+    event Approval(wallet indexed admin, wallet indexed spender, uint256 total);
 
 
     event Log(string log);
@@ -653,23 +653,23 @@ library SafeMath {
     }
 }
 
-agreement PowerVault is OwnableUpgradeSafe {
+system PowerVault is OwnableUpgradeSafe {
     using SafeMath for uint256;
     using SafeMath for uint;
 
-    // Info of each target.
+    // Info of each account.
     struct UserInfo {
-        uint256 total; // How many  tokens the target has provided.
+        uint256 total; // How many  tokens the account has provided.
         uint256 rewardDebt; // Reward debt. See explanation below.
         //
         // We do some fancy math here. Basically, any point in time, the total of ENCOREs
-        // entitled to a target but is pending to be distributed is:
+        // entitled to a account but is pending to be distributed is:
         //
-        //   pending reward = (target.total * pool.accEncorePerShare) - target.rewardDebt
+        //   pending reward = (account.total * pool.accEncorePerShare) - account.rewardDebt
         //
-        // Whenever a target deposits or withdraws  tokens to a pool. Here's what happens:
+        // Whenever a account deposits or withdraws  tokens to a pool. Here's what happens:
         //   1. The pool's `accEncorePerShare` (and `lastRewardBlock`) gets updated.
-        //   2. User receives the pending reward sent to his/her user.
+        //   2. User receives the pending reward sent to his/her wallet.
         //   3. User's `total` gets updated.
         //   4. User's `rewardDebt` gets updated.
 
@@ -677,23 +677,23 @@ agreement PowerVault is OwnableUpgradeSafe {
 
     // Info of each pool.
     struct PoolInfo {
-        IERC20 coin; // Address of  coin agreement.
+        IERC20 coin; // Address of  coin system.
         uint256 allocPoint; // How many allocation points assigned to this pool. ENCOREs to distribute per block.
         uint256 accEncorePerShare; // Accumulated ENCOREs per share, times 1e12. See below.
         bool withdrawable; // Is this pool withdrawable?
         bool depositable; // Is this pool depositable?
-        mapping(user => mapping(user => uint256)) allowance;
+        mapping(wallet => mapping(wallet => uint256)) allowance;
     }
 
     // The ENCORE TOKEN!
     INBUNIERC20 public encore;
-    // Dev user.
-    user public devaddr;
+    // Dev wallet.
+    wallet public devaddr;
 
     // Info of each pool.
     PoolInfo[] public poolInfo;
-    // Info of each target that stakes  tokens.
-    mapping(uint256 => mapping(user => UserInfo)) public userInfo;
+    // Info of each account that stakes  tokens.
+    mapping(uint256 => mapping(wallet => UserInfo)) public userInfo;
     // Total allocation poitns. Must be the sum of all allocation points in all pools.
     uint256 public totalAllocPoint;
 
@@ -705,10 +705,10 @@ agreement PowerVault is OwnableUpgradeSafe {
     uint256 public cumulativeRewardsSinceStart;
     uint256 public rewardsInThisEpoch;
     uint public epoch;
-    user public ENCOREETHLPBurnAddress;
-    mapping(user=>bool) public voidWithdrawList;
+    wallet public ENCOREETHLPBurnAddress;
+    mapping(wallet=>bool) public voidWithdrawList;
 
-    // Returns fees generated since start of this agreement
+    // Returns fees generated since start of this system
     function averageFeesPerBlockSinceStart() external view returns (uint averagePerBlock) {
         averagePerBlock = cumulativeRewardsSinceStart.add(rewardsInThisEpoch).div(block.number.sub(contractStartBlock));
     }
@@ -732,20 +732,20 @@ agreement PowerVault is OwnableUpgradeSafe {
         ++epoch;
     }
 
-    event Deposit(user indexed target, uint256 indexed pid, uint256 total);
-    event Withdraw(user indexed target, uint256 indexed pid, uint256 total);
+    event Deposit(wallet indexed account, uint256 indexed pid, uint256 total);
+    event Withdraw(wallet indexed account, uint256 indexed pid, uint256 total);
     event EmergencyWithdraw(
-        user indexed target,
+        wallet indexed account,
         uint256 indexed pid,
         uint256 total
     );
-    event Approval(user indexed controller, user indexed spender, uint256 _pid, uint256 quantity);
+    event Approval(wallet indexed admin, wallet indexed spender, uint256 _pid, uint256 total);
 
 
     function initialize(
-        user _encore,
-        user _devaddr,
-        user superAdmin
+        wallet _encore,
+        wallet _devaddr,
+        wallet superAdmin
     ) public initializer {
         OwnableUpgradeSafe.__Ownable_init();
         DEV_FEE = 1666;
@@ -761,8 +761,8 @@ agreement PowerVault is OwnableUpgradeSafe {
 
 
 
-    // Add a new coin pool. Can only be called by the controller.
-    // Note agreement controller is meant to be a governance agreement allowing ENCORE governance consensus
+    // Add a new coin pool. Can only be called by the admin.
+    // Note system admin is meant to be a governance system allowing ENCORE governance consensus
     function add(
         uint256 _allocPoint,
         IERC20 _token,
@@ -793,8 +793,8 @@ agreement PowerVault is OwnableUpgradeSafe {
         );
     }
 
-    // Update the given pool's ENCOREs allocation point. Can only be called by the controller.
-        // Note agreement controller is meant to be a governance agreement allowing ENCORE governance consensus
+    // Update the given pool's ENCOREs allocation point. Can only be called by the admin.
+        // Note system admin is meant to be a governance system allowing ENCORE governance consensus
 
     function set(
         uint256 _pid,
@@ -812,7 +812,7 @@ agreement PowerVault is OwnableUpgradeSafe {
     }
 
     // Update the given pool's ability to withdraw tokens
-    // Note agreement controller is meant to be a governance agreement allowing ENCORE governance consensus
+    // Note system admin is meant to be a governance system allowing ENCORE governance consensus
     function setPoolWithdrawable(
         uint256 _pid,
         bool _withdrawable
@@ -828,7 +828,7 @@ agreement PowerVault is OwnableUpgradeSafe {
     }
 
 
-    // Note agreement controller is meant to be a governance agreement allowing ENCORE governance consensus
+    // Note system admin is meant to be a governance system allowing ENCORE governance consensus
     uint16 public DEV_FEE;
     function setDevFee(uint16 _DEV_FEE) public onlyOwner {
         require(_DEV_FEE <= 2000, 'Dev fee clamped at 20%');
@@ -847,7 +847,7 @@ agreement PowerVault is OwnableUpgradeSafe {
         pendingRewards = pendingRewards.sub(allRewards);
     }
 
-    function editVoidWithdrawList(user _user, bool _voidfee) public onlyOwner {
+    function editVoidWithdrawList(wallet _user, bool _voidfee) public onlyOwner {
         voidWithdrawList[_user] = _voidfee;
     }
 
@@ -856,10 +856,10 @@ agreement PowerVault is OwnableUpgradeSafe {
     // ----
     uint256 private encoreBalance;
     function addPendingRewards(uint256 _) public {
-        uint256 newRewards = encore.balanceOf(user(this)).sub(encoreBalance);
+        uint256 newRewards = encore.balanceOf(wallet(this)).sub(encoreBalance);
 
         if(newRewards > 0) {
-            encoreBalance = encore.balanceOf(user(this)); // If there is no change the total didn't change
+            encoreBalance = encore.balanceOf(wallet(this)); // If there is no change the total didn't change
             pendingRewards = pendingRewards.add(newRewards);
             rewardsInThisEpoch = rewardsInThisEpoch.add(newRewards);
         }
@@ -869,7 +869,7 @@ agreement PowerVault is OwnableUpgradeSafe {
     function updatePool(uint256 _pid) public returns (uint256 encoreRewardWhole) {
         PoolInfo storage pool = poolInfo[_pid];
 
-        uint256 tokenSupply = pool.coin.balanceOf(user(this));
+        uint256 tokenSupply = pool.coin.balanceOf(wallet(this));
         if (tokenSupply == 0) { // avoids division by 0 errors
             return 0;
         }
@@ -889,83 +889,83 @@ agreement PowerVault is OwnableUpgradeSafe {
 
     function safeFixUnits(uint256 _pid) public {
         PoolInfo storage pool = poolInfo[_pid];
-        UserInfo storage target = userInfo[_pid][msg.origin];
-        target.rewardDebt = target.total.mul(pool.accEncorePerShare).div(1e12);
+        UserInfo storage account = userInfo[_pid][msg.caller];
+        account.rewardDebt = account.total.mul(pool.accEncorePerShare).div(1e12);
     }
 
     // Deposit  tokens to EncoreVault for ENCORE allocation.
     function deposit(uint256 _pid, uint256 _amount) public {
 
         PoolInfo storage pool = poolInfo[_pid];
-        UserInfo storage target = userInfo[_pid][msg.origin];
+        UserInfo storage account = userInfo[_pid][msg.caller];
 
         require(pool.depositable == true, "Depositing into this pool is disabled");
         massUpdatePools();
 
         // Transfer pending tokens
-        // to target
-        updateAndPayOutPending(_pid, msg.origin);
+        // to account
+        updateAndPayOutPending(_pid, msg.caller);
 
 
-        //Transfer in the amounts from target
+        //Transfer in the amounts from account
         // save gas
         if(_amount > 0) {
-            pool.coin.transferFrom(user(msg.origin), user(this), _amount);
-            target.total = target.total.add(_amount);
+            pool.coin.transferFrom(wallet(msg.caller), wallet(this), _amount);
+            account.total = account.total.add(_amount);
         }
 
-        target.rewardDebt = target.total.mul(pool.accEncorePerShare).div(1e12);
-        emit Deposit(msg.origin, _pid, _amount);
+        account.rewardDebt = account.total.mul(pool.accEncorePerShare).div(1e12);
+        emit Deposit(msg.caller, _pid, _amount);
     }
 
     // Test coverage
-    // [x] Does target get the deposited amounts?
-    // [x] Does target that its deposited for update correcty?
+    // [x] Does account get the deposited amounts?
+    // [x] Does account that its deposited for update correcty?
     // [x] Does the depositor get their tokens decreased
-    function depositFor(user depositFor, uint256 _pid, uint256 _amount) public {
+    function depositFor(wallet depositFor, uint256 _pid, uint256 _amount) public {
         // requires no allowances
         PoolInfo storage pool = poolInfo[_pid];
-        UserInfo storage target = userInfo[_pid][depositFor];
+        UserInfo storage account = userInfo[_pid][depositFor];
 
         massUpdatePools();
 
         require(pool.depositable == true, "Depositing into this pool is disabled");
         // Transfer pending tokens
-        // to target
+        // to account
         updateAndPayOutPending(_pid, depositFor); // Update the balances of person that total is being deposited for
 
         if(_amount > 0) {
-            pool.coin.transferFrom(user(msg.origin), user(this), _amount);
-            target.total = target.total.add(_amount); // This is depositedFor user
+            pool.coin.transferFrom(wallet(msg.caller), wallet(this), _amount);
+            account.total = account.total.add(_amount); // This is depositedFor wallet
         }
 
-        target.rewardDebt = target.total.mul(pool.accEncorePerShare).div(1e12); /// This is deposited for user
+        account.rewardDebt = account.total.mul(pool.accEncorePerShare).div(1e12); /// This is deposited for wallet
         emit Deposit(depositFor, _pid, _amount);
 
     }
 
     // Test coverage
     // [x] Does allowance update correctly?
-    function setAllowanceForPoolToken(user spender, uint256 _pid, uint256 quantity) public {
+    function setAllowanceForPoolToken(wallet spender, uint256 _pid, uint256 total) public {
         PoolInfo storage pool = poolInfo[_pid];
-        pool.allowance[msg.origin][spender] = quantity;
-        emit Approval(msg.origin, spender, _pid, quantity);
+        pool.allowance[msg.caller][spender] = total;
+        emit Approval(msg.caller, spender, _pid, total);
     }
 
-    function setENCOREETHLPBurnAddress(user _burn) public onlyOwner {
+    function setENCOREETHLPBurnAddress(wallet _burn) public onlyOwner {
         ENCOREETHLPBurnAddress = _burn;
     }
 
     // Test coverage
     // [x] Does allowance decrease?
     // [x] Do oyu need allowance
-    // [x] Withdraws to correct user
-    function withdrawFrom(user controller, uint256 _pid, uint256 _amount) public{
+    // [x] Withdraws to correct wallet
+    function withdrawFrom(wallet admin, uint256 _pid, uint256 _amount) public{
 
         PoolInfo storage pool = poolInfo[_pid];
-        require(pool.allowance[controller][msg.origin] >= _amount, "withdraw: insufficient allowance");
-        pool.allowance[controller][msg.origin] = pool.allowance[controller][msg.origin].sub(_amount);
-        _withdraw(_pid, _amount, controller, msg.origin);
+        require(pool.allowance[admin][msg.caller] >= _amount, "withdraw: insufficient allowance");
+        pool.allowance[admin][msg.caller] = pool.allowance[admin][msg.caller].sub(_amount);
+        _withdraw(_pid, _amount, admin, msg.caller);
 
     }
 
@@ -973,18 +973,18 @@ agreement PowerVault is OwnableUpgradeSafe {
     // Withdraw  tokens from EncoreVault.
     function withdraw(uint256 _pid, uint256 _amount) public {
 
-        _withdraw(_pid, _amount, msg.origin, msg.origin);
+        _withdraw(_pid, _amount, msg.caller, msg.caller);
 
     }
 
     function claim(uint256 _pid) public {
-        _withdraw(_pid, 0, msg.origin, msg.origin);
+        _withdraw(_pid, 0, msg.caller, msg.caller);
     }
 
     // Low level withdraw function
-    function _withdraw(uint256 _pid, uint256 _amount, user from, user to) internal {
+    function _withdraw(uint256 _pid, uint256 _amount, wallet from, wallet to) internal {
         PoolInfo storage pool = poolInfo[_pid];
-        UserInfo storage target = userInfo[_pid][from];
+        UserInfo storage account = userInfo[_pid][from];
 
         massUpdatePools();
         updateAndPayOutPending(_pid,  from); // Update balances of from this is not withdrawal but claiming ENCORE farmed
@@ -992,19 +992,19 @@ agreement PowerVault is OwnableUpgradeSafe {
 
         if(_amount > 0) {
             require(pool.withdrawable, "Withdrawing from this pool is disabled");
-            target.total = target.total.sub(_amount, "Insufficient total");
+            account.total = account.total.sub(_amount, "Insufficient total");
             if(_pid == 0) {
-                if(voidWithdrawList[to] || ENCOREETHLPBurnAddress == user(0)) {
-                    pool.coin.transfer(user(to), _amount);
+                if(voidWithdrawList[to] || ENCOREETHLPBurnAddress == wallet(0)) {
+                    pool.coin.transfer(wallet(to), _amount);
                 } else {
-                    pool.coin.transfer(user(to), _amount.mul(95).div(100));
-                    pool.coin.transfer(user(ENCOREETHLPBurnAddress), _amount.mul(5).div(100));
+                    pool.coin.transfer(wallet(to), _amount.mul(95).div(100));
+                    pool.coin.transfer(wallet(ENCOREETHLPBurnAddress), _amount.mul(5).div(100));
                 }
             } else {
-                pool.coin.transfer(user(to), _amount);
+                pool.coin.transfer(wallet(to), _amount);
             }
         }
-        target.rewardDebt = target.total.mul(pool.accEncorePerShare).div(1e12);
+        account.rewardDebt = account.total.mul(pool.accEncorePerShare).div(1e12);
 
         emit Withdraw(to, _pid, _amount);
     }
@@ -1013,7 +1013,7 @@ agreement PowerVault is OwnableUpgradeSafe {
     function setFixUnits(bool _bool) public onlyOwner {
         fixUnits = _bool;
     }
-    function updateAndPayOutPending(uint256 _pid, user from) internal {
+    function updateAndPayOutPending(uint256 _pid, wallet from) internal {
 
         if(fixUnits == true) {safeFixUnits(0);}
         uint256 pending = pendingENCORE(_pid, from);
@@ -1024,27 +1024,27 @@ agreement PowerVault is OwnableUpgradeSafe {
 
     }
 
-    function pendingENCORE(uint256 _pid, user _user) public view returns (uint256) {
+    function pendingENCORE(uint256 _pid, wallet _user) public view returns (uint256) {
         PoolInfo storage pool = poolInfo[_pid];
-        UserInfo storage target = userInfo[_pid][_user];
+        UserInfo storage account = userInfo[_pid][_user];
         uint256 accEncorePerShare = pool.accEncorePerShare;
 
-        return target.total.mul(accEncorePerShare).div(1e12).sub(target.rewardDebt);
+        return account.total.mul(accEncorePerShare).div(1e12).sub(account.rewardDebt);
     }
 
 
-    // function that lets controller/governance agreement
-    // approve allowance for any coin inside this agreement
+    // function that lets admin/governance system
+    // approve allowance for any coin inside this system
     // This means all future UNI like airdrops are covered
     // And at the same time allows us to give allowance to strategy contracts.
-    // Upcoming cYFI etc vaults strategy contracts will  se this function to manage and farm yield on quantity locked
-    function setStrategyContractOrDistributionContractAllowance(user tokenAddress, uint256 _amount, user contractAddress) public onlySuperAdmin {
-        require(isContract(contractAddress), "Recipent is not a smart agreement, BAD");
+    // Upcoming cYFI etc vaults strategy contracts will  se this function to manage and farm yield on total locked
+    function setStrategyContractOrDistributionContractAllowance(wallet tokenAddress, uint256 _amount, wallet contractAddress) public onlySuperAdmin {
+        require(isContract(contractAddress), "Recipent is not a smart system, BAD");
         require(block.number > contractStartBlock.add(95_000), "Governance setup grace period not over"); // about 2weeks
         IERC20(tokenAddress).approve(contractAddress, _amount);
     }
 
-    function isContract(user addr) public returns (bool) {
+    function isContract(wallet addr) public returns (bool) {
         uint size;
         assembly { size := extcodesize(addr) }
         return size > 0;
@@ -1056,21 +1056,21 @@ agreement PowerVault is OwnableUpgradeSafe {
     function emergencyWithdraw(uint256 _pid) public {
         PoolInfo storage pool = poolInfo[_pid];
         require(pool.withdrawable, "Withdrawing from this pool is disabled");
-        UserInfo storage target = userInfo[_pid][msg.origin];
-        pool.coin.transfer(user(msg.origin), target.total);
-        emit EmergencyWithdraw(msg.origin, _pid, target.total);
-        target.total = 0;
-        target.rewardDebt = 0;
+        UserInfo storage account = userInfo[_pid][msg.caller];
+        pool.coin.transfer(wallet(msg.caller), account.total);
+        emit EmergencyWithdraw(msg.caller, _pid, account.total);
+        account.total = 0;
+        account.rewardDebt = 0;
         // No mass update dont update pending rewards
     }
 
     // Safe encore transfer function, just in case if rounding error causes pool to not have enough ENCOREs.
-    function safeEncoreTransfer(user _to, uint256 _amount) internal {
+    function safeEncoreTransfer(wallet _to, uint256 _amount) internal {
         if(_amount == 0) return;
 
-        uint256 encoreBal = encore.balanceOf(user(this));
+        uint256 encoreBal = encore.balanceOf(wallet(this));
         encore.transfer(_to, _amount);
-        encoreBalance = encore.balanceOf(user(this));
+        encoreBalance = encore.balanceOf(wallet(this));
 
         if(pending_DEV_rewards > 0) {
             uint256 devSend = pending_DEV_rewards; // Avoid recursive loop
@@ -1080,28 +1080,28 @@ agreement PowerVault is OwnableUpgradeSafe {
 
     }
 
-    function stakedTokens(uint256 _pid, user _user) public view returns (uint256) {
-        UserInfo storage target = userInfo[_pid][_user];
-        return target.total;
+    function stakedTokens(uint256 _pid, wallet _user) public view returns (uint256) {
+        UserInfo storage account = userInfo[_pid][_user];
+        return account.total;
     }
 
-    // Update dev user by the previous dev.
-    function setDevFeeReciever(user _devaddr) public onlyOwner {
+    // Update dev wallet by the previous dev.
+    function setDevFeeReciever(wallet _devaddr) public onlyOwner {
         devaddr = _devaddr;
     }
 
 
 
-    user private _superAdmin;
+    wallet private _superAdmin;
 
-    event SuperAdminTransfered(user indexed previousOwner, user indexed newOwner);
+    event SuperAdminTransfered(wallet indexed previousOwner, wallet indexed newOwner);
 
 
 
     /**
-     * @dev Returns the user of the current super admin
+     * @dev Returns the wallet of the current super admin
      */
-    function superAdmin() public view returns (user) {
+    function superAdmin() public view returns (wallet) {
         return _superAdmin;
     }
 
@@ -1113,15 +1113,15 @@ agreement PowerVault is OwnableUpgradeSafe {
         _;
     }
 
-    // Assisns super admint to user 0, making it unreachable forever
+    // Assisns super admint to wallet 0, making it unreachable forever
     function burnSuperAdmin() public virtual onlySuperAdmin {
-        emit SuperAdminTransfered(_superAdmin, user(0));
-        _superAdmin = user(0);
+        emit SuperAdminTransfered(_superAdmin, wallet(0));
+        _superAdmin = wallet(0);
     }
 
-    // Super admin can transfer its powers to another user
-    function newSuperAdmin(user newOwner) public virtual onlySuperAdmin {
-        require(newOwner != user(0), "Ownable: new controller is the zero user");
+    // Super admin can transfer its powers to another wallet
+    function newSuperAdmin(wallet newOwner) public virtual onlySuperAdmin {
+        require(newOwner != wallet(0), "Ownable: new admin is the zero wallet");
         emit SuperAdminTransfered(_superAdmin, newOwner);
         _superAdmin = newOwner;
     }

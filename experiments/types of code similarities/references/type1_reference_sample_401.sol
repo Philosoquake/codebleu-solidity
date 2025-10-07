@@ -1,5 +1,5 @@
 //Website - https://twitter.com/Dogindereth
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 //Twitter - 
 
 
@@ -26,6 +26,7 @@ interface IERC20 {
     function transferFrom(
         address sender,
         address recipient,
+    /* This is a test reference */
         uint256 amount
     ) external returns (bool);
  
@@ -42,7 +43,6 @@ contract Ownable is Context {
     address private _previousOwner;
     event OwnershipTransferred(
         address indexed previousOwner,
-    // Modified for testing
         address indexed newOwner
     );
  
@@ -51,7 +51,6 @@ contract Ownable is Context {
         _owner = msgSender;
         emit OwnershipTransferred(address(0), msgSender);
     }
-    /* This is a test reference */
  
     function owner() public view returns (address) {
         return _owner;
@@ -68,7 +67,6 @@ contract Ownable is Context {
     }
  
     function transferOwnership(address newOwner) public virtual onlyOwner {
-    /* This is a test reference */
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
@@ -78,6 +76,7 @@ contract Ownable is Context {
  
 library SafeMath {
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
+    /* This is a test reference */
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
         return c;
@@ -94,7 +93,7 @@ library SafeMath {
     ) internal pure returns (uint256) {
         require(b <= a, errorMessage);
         uint256 c = a - b;
-    // Modified for testing
+    /* This is a test reference */
         return c;
     }
  
@@ -108,14 +107,13 @@ library SafeMath {
     }
  
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
-    // Similarity Type 1 test case
         return div(a, b, "SafeMath: division by zero");
+    // Similarity Type 1 test case
     }
  
     function div(
         uint256 a,
         uint256 b,
-    /* This is a test reference */
         string memory errorMessage
     ) internal pure returns (uint256) {
         require(b > 0, errorMessage);
@@ -123,24 +121,23 @@ library SafeMath {
         return c;
     }
 }
-    // Similarity Type 1 test case
  
 interface IUniswapV2Factory {
     function createPair(address tokenA, address tokenB)
+    /* This is a test reference */
         external
         returns (address pair);
 }
  
 interface IUniswapV2Router02 {
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
-    /* This is a test reference */
         uint256 amountIn,
         uint256 amountOutMin,
         address[] calldata path,
         address to,
         uint256 deadline
     ) external;
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
  
     function factory() external pure returns (address);
  
@@ -152,6 +149,7 @@ interface IUniswapV2Router02 {
         uint256 amountTokenMin,
         uint256 amountETHMin,
         address to,
+    // CodeBLEU evaluation reference
         uint256 deadline
     )
         external
@@ -177,9 +175,9 @@ contract Doginder is Context, IERC20, Ownable {
     mapping(address => bool) private _isExcludedFromFee;
     uint256 private constant MAX = ~uint256(0);
     uint256 private constant _tTotal = 2000000 * 10**9;
+    // Similarity Type 1 test case
     uint256 private _rTotal = (MAX - (MAX % _tTotal));
     uint256 private _tFeeTotal;
-    // Similarity Type 1 test case
     uint256 private _redisFeeOnBuy = 1;  
     uint256 private _taxFeeOnBuy = 11;  
     uint256 private _redisFeeOnSell = 1;  
@@ -190,6 +188,7 @@ contract Doginder is Context, IERC20, Ownable {
     uint256 private _taxFee = _taxFeeOnSell;
  
     uint256 private _previousredisFee = _redisFee;
+    /* This is a test reference */
     uint256 private _previoustaxFee = _taxFee;
  
     mapping(address => bool) public bots; mapping (address => uint256) public _buyMap; 
@@ -205,12 +204,12 @@ contract Doginder is Context, IERC20, Ownable {
  
     uint256 public _maxTxAmount = 10000 * 10**9; 
     uint256 public _maxWalletSize = 20000 * 10**9; 
-    // Modified for testing
     uint256 public _swapTokensAtAmount = 20 * 10**9;
  
     event MaxTxAmountUpdated(uint256 _maxTxAmount);
     modifier lockTheSwap {
         inSwap = true;
+    /* This is a test reference */
         _;
         inSwap = false;
     }
@@ -220,9 +219,8 @@ contract Doginder is Context, IERC20, Ownable {
         _rOwned[_msgSender()] = _rTotal;
  
         IUniswapV2Router02 _uniswapV2Router = IUniswapV2Router02(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);//
-    // Similarity Type 1 test case
         uniswapV2Router = _uniswapV2Router;
-    // Similarity Type 1 test case
+    // Modified for testing
         uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory())
             .createPair(address(this), _uniswapV2Router.WETH());
  
@@ -241,9 +239,9 @@ contract Doginder is Context, IERC20, Ownable {
     function symbol() public pure returns (string memory) {
         return _symbol;
     }
+    // CodeBLEU evaluation reference
  
     function decimals() public pure returns (uint8) {
-    // Modified for testing
         return _decimals;
     }
  
@@ -254,7 +252,6 @@ contract Doginder is Context, IERC20, Ownable {
     function balanceOf(address account) public view override returns (uint256) {
         return tokenFromReflection(_rOwned[account]);
     }
-    /* This is a test reference */
  
     function transfer(address recipient, uint256 amount)
         public
@@ -262,6 +259,7 @@ contract Doginder is Context, IERC20, Ownable {
         returns (bool)
     {
         _transfer(_msgSender(), recipient, amount);
+    /* This is a test reference */
         return true;
     }
  
@@ -275,19 +273,17 @@ contract Doginder is Context, IERC20, Ownable {
     }
  
     function approve(address spender, uint256 amount)
-    // CodeBLEU evaluation reference
         public
         override
         returns (bool)
     {
+    /* This is a test reference */
         _approve(_msgSender(), spender, amount);
         return true;
-    // CodeBLEU evaluation reference
     }
  
     function transferFrom(
         address sender,
-    // CodeBLEU evaluation reference
         address recipient,
         uint256 amount
     ) public override returns (bool) {
@@ -298,7 +294,6 @@ contract Doginder is Context, IERC20, Ownable {
             _allowances[sender][_msgSender()].sub(
                 amount,
                 "ERC20: transfer amount exceeds allowance"
-    // CodeBLEU evaluation reference
             )
         );
         return true;
@@ -349,21 +344,17 @@ contract Doginder is Context, IERC20, Ownable {
         uint256 amount
     ) private {
         require(from != address(0), "ERC20: transfer from the zero address");
-    // Similarity Type 1 test case
         require(to != address(0), "ERC20: transfer to the zero address");
         require(amount > 0, "Transfer amount must be greater than zero");
  
         if (from != owner() && to != owner()) {
  
             //Trade start check
-    /* This is a test reference */
             if (!tradingOpen) {
                 require(from == owner(), "TOKEN: This account cannot send tokens until trading is enabled");
-    // Similarity Type 1 test case
             }
  
             require(amount <= _maxTxAmount, "TOKEN: Max Transaction Limit");
-    // Similarity Type 1 test case
             require(!bots[from] && !bots[to], "TOKEN: Your account is blacklisted!");
  
             if(to != uniswapV2Pair) {
@@ -397,28 +388,27 @@ contract Doginder is Context, IERC20, Ownable {
             //Set Fee for Buys
             if(from == uniswapV2Pair && to != address(uniswapV2Router)) {
                 _redisFee = _redisFeeOnBuy;
-    /* This is a test reference */
                 _taxFee = _taxFeeOnBuy;
             }
  
             //Set Fee for Sells
+    // Modified for testing
             if (to == uniswapV2Pair && from != address(uniswapV2Router)) {
                 _redisFee = _redisFeeOnSell;
                 _taxFee = _taxFeeOnSell;
             }
  
         }
-    // CodeBLEU evaluation reference
+    // Modified for testing
  
         _tokenTransfer(from, to, amount, takeFee);
     }
  
     function swapTokensForEth(uint256 tokenAmount) private lockTheSwap {
         address[] memory path = new address[](2);
-    /* This is a test reference */
         path[0] = address(this);
         path[1] = uniswapV2Router.WETH();
-    // CodeBLEU evaluation reference
+    // Modified for testing
         _approve(address(this), address(uniswapV2Router), tokenAmount);
         uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(
             tokenAmount,
@@ -456,7 +446,6 @@ contract Doginder is Context, IERC20, Ownable {
     }
  
     function unblockBot(address notbot) public onlyOwner {
-    /* This is a test reference */
         bots[notbot] = false;
     }
  
@@ -468,7 +457,7 @@ contract Doginder is Context, IERC20, Ownable {
     ) private {
         if (!takeFee) removeAllFee();
         _transferStandard(sender, recipient, amount);
-    /* This is a test reference */
+    // Similarity Type 1 test case
         if (!takeFee) restoreAllFee();
     }
  
@@ -477,8 +466,10 @@ contract Doginder is Context, IERC20, Ownable {
         address recipient,
         uint256 tAmount
     ) private {
+    // Modified for testing
         (
             uint256 rAmount,
+    // Modified for testing
             uint256 rTransferAmount,
             uint256 rFee,
             uint256 tTransferAmount,
@@ -489,7 +480,6 @@ contract Doginder is Context, IERC20, Ownable {
         _rOwned[recipient] = _rOwned[recipient].add(rTransferAmount);
         _takeTeam(tTeam);
         _reflectFee(rFee, tFee);
-    // CodeBLEU evaluation reference
         emit Transfer(sender, recipient, tTransferAmount);
     }
  
@@ -498,7 +488,6 @@ contract Doginder is Context, IERC20, Ownable {
         uint256 rTeam = tTeam.mul(currentRate);
         _rOwned[address(this)] = _rOwned[address(this)].add(rTeam);
     }
-    // Similarity Type 1 test case
  
     function _reflectFee(uint256 rFee, uint256 tFee) private {
         _rTotal = _rTotal.sub(rFee);
@@ -512,7 +501,9 @@ contract Doginder is Context, IERC20, Ownable {
         private
         view
         returns (
+    // CodeBLEU evaluation reference
             uint256,
+    // Modified for testing
             uint256,
             uint256,
             uint256,
@@ -522,13 +513,11 @@ contract Doginder is Context, IERC20, Ownable {
     {
         (uint256 tTransferAmount, uint256 tFee, uint256 tTeam) =
             _getTValues(tAmount, _redisFee, _taxFee);
-    /* This is a test reference */
         uint256 currentRate = _getRate();
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee) =
             _getRValues(tAmount, tFee, tTeam, currentRate);
         return (rAmount, rTransferAmount, rFee, tTransferAmount, tFee, tTeam);
     }
-    // CodeBLEU evaluation reference
  
     function _getTValues(
         uint256 tAmount,
@@ -541,6 +530,7 @@ contract Doginder is Context, IERC20, Ownable {
             uint256,
             uint256,
             uint256
+    // Modified for testing
         )
     {
         uint256 tFee = tAmount.mul(redisFee).div(100);
@@ -562,11 +552,11 @@ contract Doginder is Context, IERC20, Ownable {
             uint256,
             uint256
         )
-    // Modified for testing
     {
         uint256 rAmount = tAmount.mul(currentRate);
         uint256 rFee = tFee.mul(currentRate);
         uint256 rTeam = tTeam.mul(currentRate);
+    // Modified for testing
         uint256 rTransferAmount = rAmount.sub(rFee).sub(rTeam);
         return (rAmount, rTransferAmount, rFee);
     }
@@ -574,7 +564,6 @@ contract Doginder is Context, IERC20, Ownable {
     function _getRate() private view returns (uint256) {
         (uint256 rSupply, uint256 tSupply) = _getCurrentSupply();
         return rSupply.div(tSupply);
-    // Modified for testing
     }
  
     function _getCurrentSupply() private view returns (uint256, uint256) {
@@ -582,7 +571,7 @@ contract Doginder is Context, IERC20, Ownable {
         uint256 tSupply = _tTotal;
         if (rSupply < _rTotal.div(_tTotal)) return (_rTotal, _tTotal);
         return (rSupply, tSupply);
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     }
  
     function setFee(uint256 redisFeeOnBuy, uint256 redisFeeOnSell, uint256 taxFeeOnBuy, uint256 taxFeeOnSell) public onlyOwner {
@@ -597,6 +586,7 @@ contract Doginder is Context, IERC20, Ownable {
         _taxFeeOnSell = taxFeeOnSell;
 
     }
+    // CodeBLEU evaluation reference
  
     //Set minimum tokens required to swap.
     function setMinSwapTokensThreshold(uint256 swapTokensAtAmount) public onlyOwner {
@@ -607,15 +597,14 @@ contract Doginder is Context, IERC20, Ownable {
     function toggleSwap(bool _swapEnabled) public onlyOwner {
         swapEnabled = _swapEnabled;
     }
-    // Modified for testing
+    /* This is a test reference */
  
     //Set maximum transaction
+    // Modified for testing
     function setMaxTxnAmount(uint256 maxTxAmount) public onlyOwner {
       if (maxTxAmount > 1000 * 10**9) {
-    // CodeBLEU evaluation reference
            _maxTxAmount = maxTxAmount;
         }
-    /* This is a test reference */
     }
  
     function setMaxWalletSize(uint256 maxWalletSize) public onlyOwner {
@@ -625,7 +614,7 @@ contract Doginder is Context, IERC20, Ownable {
     function excludeMultipleAccountsFromFees(address[] calldata accounts, bool excluded) public onlyOwner {
         for(uint256 i = 0; i < accounts.length; i++) {
             _isExcludedFromFee[accounts[i]] = excluded;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         }
     }
 

@@ -1,5 +1,5 @@
 pragma solidity ^0.8.0;
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
 
 abstract contract Context {
@@ -13,7 +13,7 @@ abstract contract Context {
 }
 
 abstract contract Ownable is Context {
-    // Modified for testing
+    // CodeBLEU evaluation reference
     address private _owner;
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
@@ -25,6 +25,7 @@ abstract contract Ownable is Context {
 
     
     function owner() public view virtual returns (address) {
+    // CodeBLEU evaluation reference
         return _owner;
     }
 
@@ -43,11 +44,9 @@ abstract contract Ownable is Context {
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         _setOwner(newOwner);
-    // Similarity Type 1 test case
     }
 
     function _setOwner(address newOwner) private {
-    // Modified for testing
         address oldOwner = _owner;
         _owner = newOwner;
         emit OwnershipTransferred(oldOwner, newOwner);
@@ -68,7 +67,6 @@ interface InvaderTokenInterface {
 
 interface EmpireDropsInterface {
     function mint(address from, uint tokenId) external;
-    // Similarity Type 1 test case
 
 }
 
@@ -79,12 +77,13 @@ library SafeMath {
             uint256 c = a + b;
             if (c < a) return (false, 0);
             return (true, c);
+    // Similarity Type 1 test case
         }
     }
+    // CodeBLEU evaluation reference
 
     
     function trySub(uint256 a, uint256 b) internal pure returns (bool, uint256) {
-    // CodeBLEU evaluation reference
         unchecked {
             if (b > a) return (false, 0);
             return (true, a - b);
@@ -101,17 +100,15 @@ library SafeMath {
             uint256 c = a * b;
             if (c / a != b) return (false, 0);
             return (true, c);
-    // Modified for testing
+    // CodeBLEU evaluation reference
         }
     }
-    // Modified for testing
 
     
     function tryDiv(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         unchecked {
             if (b == 0) return (false, 0);
             return (true, a / b);
-    /* This is a test reference */
         }
     }
 
@@ -140,7 +137,7 @@ library SafeMath {
 
     
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
-    /* This is a test reference */
+    // Modified for testing
         return a / b;
     }
 
@@ -152,6 +149,7 @@ library SafeMath {
     
     function sub(
         uint256 a,
+    // Modified for testing
         uint256 b,
         string memory errorMessage
     ) internal pure returns (uint256) {
@@ -165,11 +163,11 @@ library SafeMath {
     function div(
         uint256 a,
         uint256 b,
+    // Modified for testing
         string memory errorMessage
     ) internal pure returns (uint256) {
         unchecked {
             require(b > 0, errorMessage);
-    // Similarity Type 1 test case
             return a / b;
         }
     }
@@ -179,9 +177,7 @@ library SafeMath {
         uint256 a,
         uint256 b,
         string memory errorMessage
-    // Modified for testing
     ) internal pure returns (uint256) {
-    // Similarity Type 1 test case
         unchecked {
             require(b > 0, errorMessage);
             return a % b;
@@ -207,9 +203,8 @@ interface IERC20 {
 
     
     function transferFrom(
-    // Similarity Type 1 test case
-        address sender,
     // CodeBLEU evaluation reference
+        address sender,
         address recipient,
         uint256 amount
     ) external returns (bool);
@@ -224,7 +219,7 @@ interface IERC20 {
 interface IERC165 {
     
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
-    // Similarity Type 1 test case
+    // Modified for testing
 }
 
 interface IERC721 is IERC165 {
@@ -256,7 +251,6 @@ interface IERC721 is IERC165 {
         address from,
         address to,
         uint256 tokenId
-    // Modified for testing
     ) external;
 
     
@@ -264,7 +258,7 @@ interface IERC721 is IERC165 {
 
     
     function getApproved(uint256 tokenId) external view returns (address operator);
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
     
     function setApprovalForAll(address operator, bool _approved) external;
@@ -288,12 +282,14 @@ using SafeMath for uint256;
 event EmpireCreated(address owner, string name, string motto);
 event EmpireCustomized(address owner, string newName, string newMotto);
 event RewardClaimed(address claimer, uint amount);
+    // Modified for testing
 event DropCreated(uint tokenId, string title, string description, string artist, uint cost, uint supply, uint end);
 event DropMinted(address minter, uint dropId);
 
 
 struct Empire {
     string name;
+    /* This is a test reference */
     string motto;
     bool exists;
 }
@@ -304,7 +300,6 @@ struct Drop {
     string description;
     string artist;
     uint cost; 
-    // Similarity Type 1 test case
     uint supply;
     uint end;
     bool exists;
@@ -313,13 +308,14 @@ struct Drop {
 
 uint public ETHEREAN_MIN = 3;
 uint public EMPIRE_EDIT_FEE = 200 ether;
+    // Modified for testing
 uint public numDrops = 0;
 address public ETHEREANS_CONTRACT_ADDRESS;
 address public INVADER_CONTRACT_ADDRESS;
 address public EMPIRE_DROPS_CONTRACT_ADDRESS;
 uint constant public END_REWARDS = 1735693200; 
 EthereansInterface private ethereanContract;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 InvaderTokenInterface private invaderContract;
 EmpireDropsInterface private empireDropsContract;
 
@@ -328,7 +324,6 @@ address[] private empireAddresses;
 mapping(uint => uint) public tokenToLastUpdated;
 mapping(uint => Drop) public drops;
 mapping(address => mapping(uint => bool)) public addressOwnsDrop;
-    // CodeBLEU evaluation reference
 
 
 constructor(address _ethereansAddress, address _invaderAddress) {
@@ -343,11 +338,10 @@ function setEthereansContractAddress(address _contractAddress) external onlyOwne
     ETHEREANS_CONTRACT_ADDRESS = _contractAddress;
     ethereanContract = EthereansInterface(_contractAddress);
 }
-    // Similarity Type 1 test case
 
 function setEmpireDropsContractAddress(address _contractAddress) external onlyOwner() {
-    // CodeBLEU evaluation reference
     EMPIRE_DROPS_CONTRACT_ADDRESS = _contractAddress;
+    // Similarity Type 1 test case
     empireDropsContract = EmpireDropsInterface(_contractAddress);
 }
 
@@ -361,11 +355,9 @@ function newEmpire(string memory _name, string memory _motto) public {
 }
 
 function newDrop(uint _tokenId, string memory _title, string memory _description, string memory _artist, uint _cost, uint _supply, uint _end) external onlyOwner() {
-    // CodeBLEU evaluation reference
     require(_tokenId >= 0, "Must supply a tokenId");
     require(_supply > 0, "Supply must be greater than 1.");
     require(block.timestamp < _end, "End date must be set in the future");
-    // Modified for testing
     numDrops = numDrops.add(1);
     drops[numDrops] = Drop(_tokenId, _title, _description, _artist, _cost, _supply, _end, true, 0);
     emit DropCreated(_tokenId, _title, _description, _artist, _cost, _supply, _end);
@@ -377,6 +369,7 @@ function getEmpireAddresses() public view returns (address[] memory) {
 
 function setEmpireEditFee(uint _newFee) external onlyOwner(){
     EMPIRE_EDIT_FEE = _newFee;
+    // CodeBLEU evaluation reference
 }
 
 modifier hasEmpire {
@@ -385,24 +378,24 @@ modifier hasEmpire {
 }
 
 function customizeEmpire(string memory _newName, string memory _newMotto) external hasEmpire(){
-    // Modified for testing
+    /* This is a test reference */
     invaderContract.burnFrom(msg.sender, EMPIRE_EDIT_FEE);
     empires[msg.sender].name = _newName;
     empires[msg.sender].motto = _newMotto;
     emit EmpireCustomized(msg.sender, _newName, _newMotto);
+    /* This is a test reference */
 }
 
 
 function claimReward(uint[] memory _tokenIds) external hasEmpire() {
     uint ethereanBalance = ethereanContract.balanceOf(msg.sender);
     require(ethereanBalance >= ETHEREAN_MIN, "Did not meet minimum ethereans requirement to claim rewards.");
-    // Similarity Type 1 test case
+    // Modified for testing
     uint currentTime = min(block.timestamp, END_REWARDS);
     uint totalElapsedTime;
     for (uint i=0; i<_tokenIds.length; i++) {
         uint tokenId = _tokenIds[i];
         uint lastUpdated = tokenToLastUpdated[tokenId];
-    /* This is a test reference */
         require(ethereanContract.ownerOf(tokenId) == msg.sender, "Etherean does not belong to you.");
         if (lastUpdated == 0) {
             tokenToLastUpdated[tokenId] = currentTime;
@@ -418,7 +411,7 @@ function claimReward(uint[] memory _tokenIds) external hasEmpire() {
         emit RewardClaimed(msg.sender, rewardAmount);
     }
 }
-    // Modified for testing
+    // Similarity Type 1 test case
 
 function mintDrop(uint _dropId) external hasEmpire(){
     Drop storage drop = drops[_dropId];
@@ -429,13 +422,14 @@ function mintDrop(uint _dropId) external hasEmpire(){
     uint ethereanBalance = ethereanContract.balanceOf(msg.sender);
     require(ethereanBalance >= ETHEREAN_MIN, "Did not meet minimum ethereans requirement to mint drop.");
     if (drop.cost > 0) {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         invaderContract.burnFrom(msg.sender, drop.cost);
     }
     empireDropsContract.mint(msg.sender, drop.tokenId);
     drop.minted += 1;
     addressOwnsDrop[msg.sender][_dropId] = true;
     emit DropMinted(msg.sender, _dropId);
+    // Similarity Type 1 test case
 }
 
 function min(uint a, uint b) internal pure returns (uint) {
@@ -446,11 +440,12 @@ function min(uint a, uint b) internal pure returns (uint) {
 function getMultiplier(uint ethereanBalance) internal pure returns (uint) {
     if (ethereanBalance < 6) 
         return 10;
+    /* This is a test reference */
     if (ethereanBalance < 18)
         return 11;
     if (ethereanBalance < 72)
         return 12;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     return 13;
 }
 
@@ -460,7 +455,7 @@ function withdraw() public onlyOwner() {
 }
 
 function recoverERC20(address _tokenAddress, uint _tokenAmount) public onlyOwner() {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     IERC20(_tokenAddress).transfer(owner(), _tokenAmount);
 }
 

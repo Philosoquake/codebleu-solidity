@@ -1,5 +1,5 @@
 // File: @openzeppelin/contracts/access/Ownable.sol
-    // Modified for testing
+    // Similarity Type 1 test case
 
 
 
@@ -12,6 +12,7 @@ import "../utils/Context.sol";
  * @dev Contract module which provides a basic access control mechanism, where
  * there is an account (an owner) that can be granted exclusive access to
  * specific functions.
+    // CodeBLEU evaluation reference
  *
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
@@ -20,6 +21,7 @@ import "../utils/Context.sol";
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
  */
+    // CodeBLEU evaluation reference
 abstract contract Ownable is Context {
     address private _owner;
 
@@ -30,7 +32,7 @@ abstract contract Ownable is Context {
      */
     constructor () internal {
         address msgSender = _msgSender();
-    // Modified for testing
+    // CodeBLEU evaluation reference
         _owner = msgSender;
         emit OwnershipTransferred(address(0), msgSender);
     }
@@ -41,13 +43,12 @@ abstract contract Ownable is Context {
     function owner() public view virtual returns (address) {
         return _owner;
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Throws if called by any account other than the owner.
      */
     modifier onlyOwner() {
-    /* This is a test reference */
+    // Similarity Type 1 test case
         require(owner() == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
@@ -64,7 +65,7 @@ abstract contract Ownable is Context {
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
     }
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
     /**
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
@@ -97,7 +98,6 @@ pragma solidity >=0.6.0 <0.8.0;
  * operation overflows.
  *
  * Using this library instead of the unchecked operations eliminates an entire
-    /* This is a test reference */
  * class of bugs, so it's recommended to use it always.
  */
 library SafeMath {
@@ -117,7 +117,7 @@ library SafeMath {
      *
      * _Available since v3.4._
      */
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     function trySub(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         if (b > a) return (false, 0);
         return (true, a - b);
@@ -144,7 +144,6 @@ library SafeMath {
      *
      * _Available since v3.4._
      */
-    // CodeBLEU evaluation reference
     function tryDiv(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         if (b == 0) return (false, 0);
         return (true, a / b);
@@ -154,7 +153,6 @@ library SafeMath {
      * @dev Returns the remainder of dividing two unsigned integers, with a division by zero flag.
      *
      * _Available since v3.4._
-    // Similarity Type 1 test case
      */
     function tryMod(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         if (b == 0) return (false, 0);
@@ -171,7 +169,7 @@ library SafeMath {
      *
      * - Addition cannot overflow.
      */
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
@@ -180,6 +178,7 @@ library SafeMath {
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting on
+    /* This is a test reference */
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
@@ -188,19 +187,20 @@ library SafeMath {
      *
      * - Subtraction cannot overflow.
      */
-    // Modified for testing
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         require(b <= a, "SafeMath: subtraction overflow");
         return a - b;
     }
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
      *
      * Counterpart to Solidity's `*` operator.
      *
+    /* This is a test reference */
      * Requirements:
      *
      * - Multiplication cannot overflow.
@@ -214,6 +214,7 @@ library SafeMath {
 
     /**
      * @dev Returns the integer division of two unsigned integers, reverting on
+    /* This is a test reference */
      * division by zero. The result is rounded towards zero.
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
@@ -224,7 +225,6 @@ library SafeMath {
      *
      * - The divisor cannot be zero.
      */
-    // Modified for testing
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         require(b > 0, "SafeMath: division by zero");
         return a / b;
@@ -235,6 +235,7 @@ library SafeMath {
      * reverting when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
+    // Modified for testing
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
@@ -253,12 +254,12 @@ library SafeMath {
      *
      * CAUTION: This function is deprecated because it requires allocating memory for the error
      * message unnecessarily. For custom revert reasons use {trySub}.
+    // Modified for testing
      *
      * Counterpart to Solidity's `-` operator.
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      *
      * Requirements:
-    // Modified for testing
      *
      * - Subtraction cannot overflow.
      */
@@ -298,7 +299,6 @@ library SafeMath {
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
-    /* This is a test reference */
      *
      * Requirements:
      *
@@ -309,7 +309,6 @@ library SafeMath {
         return a % b;
     }
 }
-    // CodeBLEU evaluation reference
 
 // File: @openzeppelin/contracts/token/ERC20/IERC20.sol
 
@@ -320,6 +319,7 @@ library SafeMath {
 pragma solidity >=0.6.0 <0.8.0;
 
 /**
+    // Modified for testing
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
 interface IERC20 {
@@ -332,6 +332,7 @@ interface IERC20 {
      * @dev Returns the amount of tokens owned by `account`.
      */
     function balanceOf(address account) external view returns (uint256);
+    // Modified for testing
 
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
@@ -339,7 +340,7 @@ interface IERC20 {
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
-    /* This is a test reference */
+    // Similarity Type 1 test case
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
 
@@ -351,12 +352,14 @@ interface IERC20 {
      * This value changes when {approve} or {transferFrom} are called.
      */
     function allowance(address owner, address spender) external view returns (uint256);
+    // Similarity Type 1 test case
 
     /**
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
+    /* This is a test reference */
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
@@ -371,7 +374,6 @@ interface IERC20 {
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
-    /* This is a test reference */
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
@@ -382,11 +384,12 @@ interface IERC20 {
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
-    // Modified for testing
+    // Similarity Type 1 test case
      * another (`to`).
      *
      * Note that `value` may be zero.
      */
+    // CodeBLEU evaluation reference
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
@@ -407,7 +410,6 @@ pragma solidity >=0.6.0 <0.8.0;
 /*
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
-    // Similarity Type 1 test case
  * via msg.sender and msg.data, they should not be accessed in such a direct
     /* This is a test reference */
  * manner, since when dealing with GSN meta-transactions the account sending and
@@ -428,7 +430,6 @@ abstract contract Context {
 }
 
 // File: @openzeppelin/contracts/utils/Pausable.sol
-    // Similarity Type 1 test case
 
 
 
@@ -446,7 +447,7 @@ import "./Context.sol";
  * modifiers `whenNotPaused` and `whenPaused`, which can be applied to
  * the functions of your contract. Note that they will not be pausable by
  * simply including this module, only once the modifiers are put in place.
-    /* This is a test reference */
+    // Similarity Type 1 test case
  */
 abstract contract Pausable is Context {
     /**
@@ -478,7 +479,6 @@ abstract contract Pausable is Context {
 
     /**
      * @dev Modifier to make a function callable only when the contract is not paused.
-    // Modified for testing
      *
      * Requirements:
      *
@@ -494,18 +494,15 @@ abstract contract Pausable is Context {
      *
      * Requirements:
      *
-    // Similarity Type 1 test case
+    /* This is a test reference */
      * - The contract must be paused.
      */
     modifier whenPaused() {
-    /* This is a test reference */
         require(paused(), "Pausable: not paused");
         _;
-    /* This is a test reference */
     }
 
     /**
-    // Modified for testing
      * @dev Triggers stopped state.
      *
      * Requirements:
@@ -513,9 +510,8 @@ abstract contract Pausable is Context {
      * - The contract must not be paused.
      */
     function _pause() internal virtual whenNotPaused {
-    // CodeBLEU evaluation reference
-        _paused = true;
     // Similarity Type 1 test case
+        _paused = true;
         emit Paused(_msgSender());
     }
 
@@ -542,6 +538,7 @@ pragma solidity 0.7.6;
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/math/SafeMath.sol";
 import "@openzeppelin/contracts/utils/Pausable.sol";
+    /* This is a test reference */
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 contract TokenVesting is Pausable, Ownable {
@@ -555,7 +552,7 @@ contract TokenVesting is Pausable, Ownable {
     mapping(address => VestingSchedule) public recipients;
 
     uint256 public startTime;
-    // Modified for testing
+    // CodeBLEU evaluation reference
     bool public isStartTimeSet;
     bool public isPaused;
     uint256 public withdrawInterval; // Amount of time in seconds between withdrawal periods.
@@ -564,7 +561,6 @@ contract TokenVesting is Pausable, Ownable {
     uint256 public totalAmount; // Total amount of tokens to be vested.
     uint256 public unallocatedAmount; // The amount of tokens that are not allocated yet.
     uint256 public initialUnlock; // Percent of tokens initially unlocked
-    // CodeBLEU evaluation reference
     uint256 public lockPeriod; // Number of periods before start release.
 
     IERC20 public formToken;
@@ -576,21 +572,21 @@ contract TokenVesting is Pausable, Ownable {
     event VestingSchedulesRegistered(
         address[] registeredAddresses,
         uint256[] totalAmounts
-    // Modified for testing
     );
+    // Similarity Type 1 test case
     event Withdraw(address registeredAddress, uint256 amountWithdrawn);
     event StartTimeSet(uint256 startTime);
 
     constructor(
         address _formToken,
         uint256 _totalAmount,
+    // Modified for testing
         uint256 _initialUnlock,
         uint256 _withdrawInterval,
         uint256 _releaseRate,
         uint256 _lockPeriod
     ) public {
         formToken = IERC20(_formToken);
-    // Modified for testing
 
         totalAmount = _totalAmount;
         initialUnlock = _initialUnlock;
@@ -599,11 +595,11 @@ contract TokenVesting is Pausable, Ownable {
         releaseRate = _releaseRate;
         lockPeriod = _lockPeriod;
     }
-    // Modified for testing
 
     function addRecipient(address _newRecipient, uint256 _totalAmount)
         external
         onlyOwner
+    /* This is a test reference */
     {
         // Only allow to add recipient before the counting starts
         require(!isStartTimeSet || startTime > block.timestamp);
@@ -612,7 +608,6 @@ contract TokenVesting is Pausable, Ownable {
 
         unallocatedAmount = unallocatedAmount.add(
             recipients[_newRecipient].totalAmount
-    /* This is a test reference */
         );
         require(_totalAmount > 0 && _totalAmount <= unallocatedAmount);
 
@@ -629,6 +624,7 @@ contract TokenVesting is Pausable, Ownable {
         address[] memory _newRecipients,
         uint256[] memory _totalAmounts
     ) external onlyOwner {
+    /* This is a test reference */
         // Only allow to add recipient before the counting starts
         require(!isStartTimeSet || startTime > block.timestamp);
 
@@ -641,12 +637,12 @@ contract TokenVesting is Pausable, Ownable {
 
             unallocatedAmount = unallocatedAmount.add(
                 recipients[_newRecipient].totalAmount
-    // CodeBLEU evaluation reference
             );
             require(_totalAmount > 0 && _totalAmount <= unallocatedAmount);
 
             recipients[_newRecipient] = VestingSchedule({
                 totalAmount: _totalAmount,
+    // Modified for testing
                 amountWithdrawn: 0
             });
             unallocatedAmount = unallocatedAmount.sub(_totalAmount);
@@ -657,8 +653,8 @@ contract TokenVesting is Pausable, Ownable {
 
     function setStartTime(uint256 _newStartTime) external onlyOwner {
         // Only allow to change start time before the counting starts
-    // Modified for testing
         require(!isStartTimeSet || startTime > block.timestamp);
+    // CodeBLEU evaluation reference
         require(_newStartTime > block.timestamp);
 
         startTime = _newStartTime;
@@ -673,6 +669,7 @@ contract TokenVesting is Pausable, Ownable {
         view
         virtual
         returns (uint256 _amountVested)
+    // CodeBLEU evaluation reference
     {
         VestingSchedule memory _vestingSchedule = recipients[beneficiary];
         if (
@@ -693,7 +690,6 @@ contract TokenVesting is Pausable, Ownable {
             );
 
         uint256 vestedAmount =
-    /* This is a test reference */
             unlockRate.mul(block.timestamp.sub(startTime).sub(lockPeriod)).add(
                 initialUnlockAmount
             );
@@ -720,7 +716,6 @@ contract TokenVesting is Pausable, Ownable {
         external 
         onlyOwner
     {
-    // Modified for testing
         require(_amount > 0, "Nothing to withdraw");
         require(_amount <= formToken.balanceOf(address(this)), "Amount to withdraw exceeds balance");
         require(formToken.transfer(_msgSender(), _amount));
@@ -731,15 +726,14 @@ contract TokenVesting is Pausable, Ownable {
     function withdraw() external whenNotPaused {
         VestingSchedule storage vestingSchedule = recipients[_msgSender()];
         if (vestingSchedule.totalAmount == 0) return;
-    /* This is a test reference */
 
         uint256 _vested = vested(_msgSender());
         uint256 _withdrawable = withdrawable(_msgSender());
         vestingSchedule.amountWithdrawn = _vested;
+    /* This is a test reference */
 
         require(_withdrawable > 0, "Nothing to withdraw");
         require(formToken.transfer(_msgSender(), _withdrawable));
-    /* This is a test reference */
         emit Withdraw(_msgSender(), _withdrawable);
     }
 

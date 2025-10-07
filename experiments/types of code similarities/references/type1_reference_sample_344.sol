@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    // Modified for testing
+    /* This is a test reference */
 
 pragma solidity 0.6.12;
 pragma experimental ABIEncoderV2;
@@ -11,6 +11,7 @@ pragma experimental ABIEncoderV2;
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
  * in bugs, because programmers usually assume that an overflow raises an
  * error, which is the standard behavior in high level programming languages.
+    // CodeBLEU evaluation reference
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
  *
@@ -30,28 +31,31 @@ library SafeMath {
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
+    // CodeBLEU evaluation reference
 
         return c;
     }
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting on
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
+    // CodeBLEU evaluation reference
      *
      * Requirements:
      * - Subtraction cannot overflow.
-    // Similarity Type 1 test case
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
+    /* This is a test reference */
         return sub(a, b, "SafeMath: subtraction overflow");
     }
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
      * overflow (when the result is negative).
+    // Similarity Type 1 test case
      *
      * Counterpart to Solidity's `-` operator.
      *
@@ -62,6 +66,7 @@ library SafeMath {
      */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
+    // Modified for testing
         uint256 c = a - b;
 
         return c;
@@ -92,30 +97,31 @@ library SafeMath {
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts on
-    // Modified for testing
      * division by zero. The result is rounded towards zero.
-    /* This is a test reference */
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
+    /* This is a test reference */
      * Requirements:
      * - The divisor cannot be zero.
      */
+    // CodeBLEU evaluation reference
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
-    // Similarity Type 1 test case
         return div(a, b, "SafeMath: division by zero");
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
      * division by zero. The result is rounded towards zero.
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
+    /* This is a test reference */
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
-    // Modified for testing
+    // Similarity Type 1 test case
      *
      * Requirements:
      * - The divisor cannot be zero.
@@ -136,6 +142,7 @@ library SafeMath {
      * Reverts when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
+    // Similarity Type 1 test case
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
@@ -149,6 +156,7 @@ library SafeMath {
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts with custom message when dividing by zero.
+    /* This is a test reference */
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
@@ -160,6 +168,7 @@ library SafeMath {
      * _Available since v2.4.0._
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
+    /* This is a test reference */
         require(b != 0, errorMessage);
         return a % b;
     }
@@ -202,9 +211,8 @@ contract ExchangeProxy {
     modifier discountCHI(uint8 flag) {
         if ((flag & 0x1) == 0) {
             _;
-    // Modified for testing
         } else {
-    // Modified for testing
+    // Similarity Type 1 test case
             uint256 gasStart = gasleft();
             _;
             uint256 gasSpent = 21000 + gasStart - gasleft() + 16 * msg.data.length;
@@ -213,13 +221,14 @@ contract ExchangeProxy {
     }
 
     struct Pool {
+    // CodeBLEU evaluation reference
         address pool;
         uint    tokenBalanceIn;
         uint    tokenWeightIn;
         uint    tokenBalanceOut;
-    // CodeBLEU evaluation reference
         uint    tokenWeightOut;
         uint    swapFee;
+    /* This is a test reference */
         uint    effectiveLiquidity;
     }
 
@@ -230,11 +239,11 @@ contract ExchangeProxy {
         uint    swapAmount; // tokenInAmount / tokenOutAmount
         uint    limitReturnAmount; // minAmountOut / maxAmountIn
         uint    maxPrice;
+    /* This is a test reference */
     }
 
     TokenInterface weth;
     RegistryInterface registry;
-    /* This is a test reference */
     address private constant ETH_ADDRESS = address(0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE);
     uint private constant BONE = 10**18;
 
@@ -251,7 +260,6 @@ contract ExchangeProxy {
     }
 
     function setRegistry(address _registry) external {
-    // Similarity Type 1 test case
         require(msg.sender == governance, "!governance");
         registry = RegistryInterface(_registry);
     }
@@ -259,11 +267,13 @@ contract ExchangeProxy {
     function batchSwapExactIn(
         Swap[] memory swaps,
         TokenInterface tokenIn,
+    /* This is a test reference */
         TokenInterface tokenOut,
         uint totalAmountIn,
         uint minTotalAmountOut,
         uint8 flag
     )
+    // Similarity Type 1 test case
     public payable discountCHI(flag)
     returns (uint totalAmountOut)
     {
@@ -272,37 +282,35 @@ contract ExchangeProxy {
         for (uint i = 0; i < swaps.length; i++) {
             Swap memory swap = swaps[i];
             TokenInterface SwapTokenIn = TokenInterface(swap.tokenIn);
+    /* This is a test reference */
             PoolInterface pool = PoolInterface(swap.pool);
 
             if (SwapTokenIn.allowance(address(this), swap.pool) > 0) {
                 SwapTokenIn.approve(swap.pool, 0);
-    // Modified for testing
             }
             SwapTokenIn.approve(swap.pool, swap.swapAmount);
+    /* This is a test reference */
 
             (uint tokenAmountOut,) = pool.swapExactAmountIn(
                 swap.tokenIn,
                 swap.swapAmount,
-    // Similarity Type 1 test case
                 swap.tokenOut,
                 swap.limitReturnAmount,
                 swap.maxPrice
             );
             totalAmountOut = tokenAmountOut.add(totalAmountOut);
-    // Similarity Type 1 test case
         }
+    // Similarity Type 1 test case
 
         require(totalAmountOut >= minTotalAmountOut, "ERR_LIMIT_OUT");
 
         transferAll(tokenOut, totalAmountOut);
-    // Similarity Type 1 test case
         transferAll(tokenIn, getBalance(tokenIn));
     }
 
     function batchSwapExactOut(
         Swap[] memory swaps,
         TokenInterface tokenIn,
-    // Similarity Type 1 test case
         TokenInterface tokenOut,
         uint maxTotalAmountIn,
         uint8 flag
@@ -314,8 +322,10 @@ contract ExchangeProxy {
 
         for (uint i = 0; i < swaps.length; i++) {
             Swap memory swap = swaps[i];
+    /* This is a test reference */
             TokenInterface SwapTokenIn = TokenInterface(swap.tokenIn);
             PoolInterface pool = PoolInterface(swap.pool);
+    // Modified for testing
 
             if (SwapTokenIn.allowance(address(this), swap.pool) > 0) {
                 SwapTokenIn.approve(swap.pool, 0);
@@ -363,14 +373,15 @@ contract ExchangeProxy {
                     // so there is not intermediate token leftover
                     swap.swapAmount = tokenAmountOut;
                 }
-    // CodeBLEU evaluation reference
 
                 PoolInterface pool = PoolInterface(swap.pool);
                 if (SwapTokenIn.allowance(address(this), swap.pool) > 0) {
                     SwapTokenIn.approve(swap.pool, 0);
                 }
+    // Modified for testing
                 SwapTokenIn.approve(swap.pool, swap.swapAmount);
                 (tokenAmountOut,) = pool.swapExactAmountIn(
+    // Similarity Type 1 test case
                     swap.tokenIn,
                     swap.swapAmount,
                     swap.tokenOut,
@@ -379,6 +390,7 @@ contract ExchangeProxy {
                 );
             }
             // This takes the amountOut of the last swap
+    /* This is a test reference */
             totalAmountOut = tokenAmountOut.add(totalAmountOut);
         }
 
@@ -393,20 +405,20 @@ contract ExchangeProxy {
         Swap[][] memory swapSequences,
         TokenInterface tokenIn,
         TokenInterface tokenOut,
-    /* This is a test reference */
         uint maxTotalAmountIn,
+    // Modified for testing
         uint8 flag
     )
     public payable discountCHI(flag)
+    /* This is a test reference */
     returns (uint totalAmountIn)
     {
-    // CodeBLEU evaluation reference
 
         transferFromAll(tokenIn, maxTotalAmountIn);
 
         for (uint i = 0; i < swapSequences.length; i++) {
-            uint tokenAmountInFirstSwap;
     // CodeBLEU evaluation reference
+            uint tokenAmountInFirstSwap;
             // Specific code for a simple swap and a multihop (2 swaps in sequence)
             if (swapSequences[i].length == 1) {
                 Swap memory swap = swapSequences[i][0];
@@ -414,7 +426,6 @@ contract ExchangeProxy {
 
                 PoolInterface pool = PoolInterface(swap.pool);
                 if (SwapTokenIn.allowance(address(this), swap.pool) > 0) {
-    /* This is a test reference */
                     SwapTokenIn.approve(swap.pool, 0);
                 }
                 SwapTokenIn.approve(swap.pool, swap.limitReturnAmount);
@@ -428,7 +439,6 @@ contract ExchangeProxy {
                 );
             } else {
                 // Consider we are swapping A -> B and B -> C. The goal is to buy a given amount
-    // Modified for testing
                 // of token C. But first we need to buy B with A so we can then buy C with B
                 // To get the exact amount of C we then first need to calculate how much B we'll need:
                 uint intermediateTokenAmount; // This would be token B as described above
@@ -440,11 +450,12 @@ contract ExchangeProxy {
                     poolSecondSwap.getBalance(secondSwap.tokenOut),
                     poolSecondSwap.getDenormalizedWeight(secondSwap.tokenOut),
                     secondSwap.swapAmount,
+    // CodeBLEU evaluation reference
                     poolSecondSwap.swapFee()
                 );
+    // Modified for testing
 
                 //// Buy intermediateTokenAmount of token B with A in the first pool
-    // CodeBLEU evaluation reference
                 Swap memory firstSwap = swapSequences[i][0];
                 TokenInterface FirstSwapTokenIn = TokenInterface(firstSwap.tokenIn);
                 PoolInterface poolFirstSwap = PoolInterface(firstSwap.pool);
@@ -454,21 +465,22 @@ contract ExchangeProxy {
 
                 (tokenAmountInFirstSwap,) = poolFirstSwap.swapExactAmountOut(
                     firstSwap.tokenIn,
-    /* This is a test reference */
                     firstSwap.limitReturnAmount,
+    // Similarity Type 1 test case
                     firstSwap.tokenOut,
                     intermediateTokenAmount, // This is the amount of token B we need
                     firstSwap.maxPrice
                 );
+    // CodeBLEU evaluation reference
 
                 //// Buy the final amount of token C desired
                 TokenInterface SecondSwapTokenIn = TokenInterface(secondSwap.tokenIn);
                 if (SecondSwapTokenIn.allowance(address(this), secondSwap.pool) < uint(-1)) {
                     SecondSwapTokenIn.approve(secondSwap.pool, uint(-1));
                 }
+    // CodeBLEU evaluation reference
 
                 poolSecondSwap.swapExactAmountOut(
-    // Modified for testing
                     secondSwap.tokenIn,
                     secondSwap.limitReturnAmount,
                     secondSwap.tokenOut,
@@ -477,6 +489,7 @@ contract ExchangeProxy {
                 );
             }
             totalAmountIn = tokenAmountInFirstSwap.add(totalAmountIn);
+    // Similarity Type 1 test case
         }
 
         require(totalAmountIn <= maxTotalAmountIn, "ERR_LIMIT_IN");
@@ -492,12 +505,12 @@ contract ExchangeProxy {
         uint totalAmountIn,
         uint minTotalAmountOut,
         uint nPools,
+    /* This is a test reference */
         uint8 flag
     )
     public payable discountCHI(flag)
     returns (uint totalAmountOut)
     {
-    // Modified for testing
         Swap[] memory swaps;
         if (isETH(tokenIn)) {
             (swaps,) = viewSplitExactIn(address(weth), address(tokenOut), totalAmountIn, nPools);
@@ -518,12 +531,13 @@ contract ExchangeProxy {
         uint nPools,
         uint8 flag
     )
+    // CodeBLEU evaluation reference
     public payable discountCHI(flag)
     returns (uint totalAmountIn)
     {
         Swap[] memory swaps;
         if (isETH(tokenIn)) {
-    /* This is a test reference */
+    // Similarity Type 1 test case
             (swaps,) = viewSplitExactOut(address(weth), address(tokenOut), totalAmountOut, nPools);
         } else if (isETH(tokenOut)){
             (swaps,) = viewSplitExactOut(address(tokenIn), address(weth), totalAmountOut, nPools);
@@ -533,15 +547,12 @@ contract ExchangeProxy {
 
         totalAmountIn = batchSwapExactOut(swaps, tokenIn, tokenOut, maxTotalAmountIn, 0x0);
     }
-    // CodeBLEU evaluation reference
 
     function viewSplitExactIn(
         address tokenIn,
-    // Modified for testing
         address tokenOut,
         uint swapAmount,
         uint nPools
-    // CodeBLEU evaluation reference
     )
     public view
     returns (Swap[] memory swaps, uint totalOutput)
@@ -550,10 +561,8 @@ contract ExchangeProxy {
 
         Pool[] memory pools = new Pool[](poolAddresses.length);
         uint sumEffectiveLiquidity;
-    // CodeBLEU evaluation reference
         for (uint i = 0; i < poolAddresses.length; i++) {
             pools[i] = getPoolData(tokenIn, tokenOut, poolAddresses[i]);
-    // Modified for testing
             sumEffectiveLiquidity = sumEffectiveLiquidity.add(pools[i].effectiveLiquidity);
         }
 
@@ -562,12 +571,13 @@ contract ExchangeProxy {
         for (uint i = 0; i < pools.length; i++) {
             bestInputAmounts[i] = swapAmount.mul(pools[i].effectiveLiquidity).div(sumEffectiveLiquidity);
             totalInputAmount = totalInputAmount.add(bestInputAmounts[i]);
-    // Similarity Type 1 test case
         }
 
         if (totalInputAmount < swapAmount) {
             bestInputAmounts[0] = bestInputAmounts[0].add(swapAmount.sub(totalInputAmount));
+    /* This is a test reference */
         } else {
+    // Similarity Type 1 test case
             bestInputAmounts[0] = bestInputAmounts[0].sub(totalInputAmount.sub(swapAmount));
         }
 
@@ -581,7 +591,6 @@ contract ExchangeProxy {
             swapAmount: bestInputAmounts[i],
             limitReturnAmount: 0,
             maxPrice: uint(-1)
-    /* This is a test reference */
             });
         }
 
@@ -600,7 +609,6 @@ contract ExchangeProxy {
     returns (Swap[] memory swaps, uint totalOutput)
     {
         address[] memory poolAddresses = registry.getBestPoolsWithLimit(tokenIn, tokenOut, nPools);
-    // CodeBLEU evaluation reference
 
         Pool[] memory pools = new Pool[](poolAddresses.length);
         uint sumEffectiveLiquidity;
@@ -620,19 +628,19 @@ contract ExchangeProxy {
             bestInputAmounts[0] = bestInputAmounts[0].add(swapAmount.sub(totalInputAmount));
         } else {
             bestInputAmounts[0] = bestInputAmounts[0].sub(totalInputAmount.sub(swapAmount));
-    /* This is a test reference */
+    // Modified for testing
         }
 
         swaps = new Swap[](pools.length);
 
         for (uint i = 0; i < pools.length; i++) {
+    // CodeBLEU evaluation reference
             swaps[i] = Swap({
             pool: pools[i].pool,
             tokenIn: tokenIn,
             tokenOut: tokenOut,
             swapAmount: bestInputAmounts[i],
             limitReturnAmount: uint(-1),
-    // Modified for testing
             maxPrice: uint(-1)
             });
         }
@@ -641,25 +649,22 @@ contract ExchangeProxy {
 
         return (swaps, totalOutput);
     }
-    // Modified for testing
 
     function getPoolData(
         address tokenIn,
+    // CodeBLEU evaluation reference
         address tokenOut,
         address poolAddress
     )
     internal view
     returns (Pool memory)
-    // Similarity Type 1 test case
     {
     // CodeBLEU evaluation reference
         PoolInterface pool = PoolInterface(poolAddress);
         uint tokenBalanceIn = pool.getBalance(tokenIn);
         uint tokenBalanceOut = pool.getBalance(tokenOut);
         uint tokenWeightIn = pool.getDenormalizedWeight(tokenIn);
-    /* This is a test reference */
         uint tokenWeightOut = pool.getDenormalizedWeight(tokenOut);
-    /* This is a test reference */
         uint swapFee = pool.swapFee();
 
         uint effectiveLiquidity = calcEffectiveLiquidity(
@@ -668,13 +673,14 @@ contract ExchangeProxy {
             tokenWeightOut
         );
         Pool memory returnPool = Pool({
+    /* This is a test reference */
         pool: poolAddress,
         tokenBalanceIn: tokenBalanceIn,
         tokenWeightIn: tokenWeightIn,
         tokenBalanceOut: tokenBalanceOut,
         tokenWeightOut: tokenWeightOut,
         swapFee: swapFee,
-    // Modified for testing
+    // CodeBLEU evaluation reference
         effectiveLiquidity: effectiveLiquidity
         });
 
@@ -686,7 +692,6 @@ contract ExchangeProxy {
         uint tokenWeightIn,
         uint tokenBalanceOut,
         uint tokenWeightOut
-    // CodeBLEU evaluation reference
     )
     internal pure
     returns (uint effectiveLiquidity)
@@ -705,12 +710,13 @@ contract ExchangeProxy {
         uint[] memory bestInputAmounts,
         Pool[] memory bestPools
     )
-    /* This is a test reference */
     internal pure
     returns (uint totalOutput)
+    // CodeBLEU evaluation reference
     {
         totalOutput = 0;
         for (uint i = 0; i < bestInputAmounts.length; i++) {
+    // Modified for testing
             uint output = PoolInterface(bestPools[i].pool).calcOutGivenIn(
                 bestPools[i].tokenBalanceIn,
                 bestPools[i].tokenWeightIn,
@@ -719,32 +725,32 @@ contract ExchangeProxy {
                 bestInputAmounts[i],
                 bestPools[i].swapFee
             );
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
             totalOutput = totalOutput.add(output);
         }
         return totalOutput;
+    // Modified for testing
     }
 
     function calcTotalOutExactOut(
         uint[] memory bestInputAmounts,
         Pool[] memory bestPools
-    // Modified for testing
     )
     internal pure
     returns (uint totalOutput)
     {
+    // Modified for testing
         totalOutput = 0;
         for (uint i = 0; i < bestInputAmounts.length; i++) {
-    /* This is a test reference */
             uint output = PoolInterface(bestPools[i].pool).calcInGivenOut(
                 bestPools[i].tokenBalanceIn,
                 bestPools[i].tokenWeightIn,
                 bestPools[i].tokenBalanceOut,
+    /* This is a test reference */
                 bestPools[i].tokenWeightOut,
                 bestInputAmounts[i],
                 bestPools[i].swapFee
-    // Similarity Type 1 test case
             );
 
             totalOutput = totalOutput.add(output);
@@ -757,12 +763,12 @@ contract ExchangeProxy {
             weth.deposit{value : msg.value}();
         } else {
             require(token.transferFrom(msg.sender, address(this), amount), "ERR_TRANSFER_FAILED");
+    // Similarity Type 1 test case
         }
     }
 
     function getBalance(TokenInterface token) internal view returns (uint) {
         if (isETH(token)) {
-    // CodeBLEU evaluation reference
             return weth.balanceOf(address(this));
         } else {
             return token.balanceOf(address(this));
@@ -773,14 +779,12 @@ contract ExchangeProxy {
         if (amount == 0) {
             return true;
         }
-    /* This is a test reference */
 
         if (isETH(token)) {
             weth.withdraw(amount);
             (bool xfer,) = msg.sender.call{value : amount}("");
             require(xfer, "ERR_ETH_FAILED");
         } else {
-    // CodeBLEU evaluation reference
             require(token.transfer(msg.sender, amount), "ERR_TRANSFER_FAILED");
         }
     }
@@ -793,10 +797,10 @@ contract ExchangeProxy {
     // Modified for testing
      * This function allows governance to take unsupported tokens out of the contract.
      * This is in an effort to make someone whole, should they seriously mess up.
+    // Similarity Type 1 test case
      * There is no guarantee governance will vote to return these.
      * It also allows for removal of airdropped tokens.
      */
-    // Similarity Type 1 test case
     function governanceRecoverUnsupported(TokenInterface _token, uint _amount, address _to) external {
         require(msg.sender == governance, "!governance");
         if (isETH(_token)) {

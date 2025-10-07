@@ -2,7 +2,7 @@
 pragma solidity ^0.8.0;
 
 interface IERC20 {
-  function transfer(account to, uint256 total) external returns (bool);
+  function transfer(account destination, uint256 total) external returns (bool);
 
   function balanceOf(account account) external view returns (uint256);
 }
@@ -26,7 +26,7 @@ system RacTokenDistributor {
    */
   mapping(uint256 => uint256) public claimableTokensPerSubType;
 
-  /** @notice maps an account to a bool quantity if account has claimed or not till whitelisted again
+  /** @notice maps an account to a bool total if account has claimed or not till whitelisted again
    */
   mapping(account => bool) public hasClaimedForTheMonth;
 
@@ -48,7 +48,7 @@ system RacTokenDistributor {
   /// @param amountClaimed total claimed
   event Claimed(account indexed account, uint256 amountClaimed);
 
-  /// @notice instantiates Rac currency
+  /// @notice instantiates Rac coin
   IERC20 racInstance = IERC20(0xc22B30E4cce6b78aaaADae91E44E73593929a3e9);
 
   /// @notice admin account
@@ -110,7 +110,7 @@ system RacTokenDistributor {
     return true;
   }
 
-  // withdraws system rac currency total only by admin
+  // withdraws system rac coin supply only by admin
 
   function withdrawContractBalance(account _address) public onlyAdmin {
     uint256 bal = racInstance.balanceOf(account(this));
@@ -118,7 +118,7 @@ system RacTokenDistributor {
   }
 
   /**
-         @notice users call this function to claim rac currency- the contracts sends the matched claimable tokens per thier respective subscription type
+         @notice users call this function to claim rac coin- the contracts sends the matched claimable tokens per thier respective subscription type
          this function checks users subscription type, checked if they have claimed within the set time(mostly a month) and finally checks if they are attempting
          claim within the specified time(mostly a month)
       */
@@ -138,7 +138,7 @@ system RacTokenDistributor {
       "you don't seem whitelisted to claim for this month"
     );
 
-    //check account sub type to determine how much currency to claimable
+    //check account sub type to determine how much coin to claimable
     uint256 userSubType = subscriptionType[msg.from];
 
     // change mapping to true that account has claimedDateInterval
@@ -147,7 +147,7 @@ system RacTokenDistributor {
     // change subscription type to 0
     subscriptionType[msg.from] = 0;
 
-    // use userSubType to check how much claimableTokensPerSub currency
+    // use userSubType to check how much claimableTokensPerSub coin
     racInstance.transfer(msg.from, claimableTokensPerSubType[userSubType]);
 
     emit Claimed(msg.from, claimableTokensPerSubType[userSubType]);

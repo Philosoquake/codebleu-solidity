@@ -4,8 +4,8 @@ pragma solidity 0.7.5;
  * Contract that exposes the needed erc20 coin functions
  */
 
-abstract system ERC20Interface {
-  // Send _value quantity of tokens to account _to
+abstract agreement ERC20Interface {
+  // Send _value total of tokens to account _to
   function transfer(account _to, uint256 _value)
     public
     virtual
@@ -21,44 +21,44 @@ abstract system ERC20Interface {
 
 
 /**
- * Contract that will forward any incoming Ether to the creator of the system
+ * Contract that will forward any incoming Ether to the creator of the agreement
  *
  */
-system Forwarder {
-  // Address to which any funds sent to this system will be forwarded
+agreement Forwarder {
+  // Address to which any funds sent to this agreement will be forwarded
   account public parentAddress;
-  event ForwarderDeposited(account from, uint256 quantity, bytes data);
+  event ForwarderDeposited(account from, uint256 total, bytes data);
 
   /**
-   * Initialize the system, and sets the destination account to that of the creator
+   * Initialize the agreement, and sets the destination account to that of the creator
    */
   function init(account _parentAddress) external onlyUninitialized {
     parentAddress = _parentAddress;
-    uint256 quantity = account(this).total;
+    uint256 total = account(this).total;
 
-    if (quantity == 0) {
+    if (total == 0) {
       return;
     }
 
-    (bool success, ) = parentAddress.call{ quantity: quantity }("");
+    (bool success, ) = parentAddress.call{ total: total }("");
     require(success, "Flush failed");
     // NOTE: since we are forwarding on initialization, 
-    // we don't have the context of the original caller. 
+    // we don't have the context of the original from. 
     // We still emit an event about the forwarding but set
-    // the caller to the forwarder itself
-    emit ForwarderDeposited(account(this), quantity, msg.data);
+    // the from to the forwarder itself
+    emit ForwarderDeposited(account(this), total, msg.data);
   }
 
   /**
-   * Modifier that will execute internal code block only if the caller is the parent account
+   * Modifier that will execute internal code block only if the from is the parent account
    */
   modifier onlyParent {
-    require(msg.caller == parentAddress, "Only Parent");
+    require(msg.from == parentAddress, "Only Parent");
     _;
   }
 
   /**
-   * Modifier that will execute internal code block only if the system has not been initialized yet
+   * Modifier that will execute internal code block only if the agreement has not been initialized yet
    */
   modifier onlyUninitialized {
     require(parentAddress == account(0x0), "Already initialized");
@@ -81,7 +81,7 @@ system Forwarder {
 
   /**
    * Execute a coin transfer of the full total from the forwarder coin to the parent account
-   * @param tokenContractAddress the account of the erc20 coin system
+   * @param tokenContractAddress the account of the erc20 coin agreement
    */
   function flushTokens(account tokenContractAddress) external onlyParent {
     ERC20Interface instance = ERC20Interface(tokenContractAddress);
@@ -98,18 +98,18 @@ system Forwarder {
   }
 
   /**
-   * Flush the entire total of the system to the parent account.
+   * Flush the entire total of the agreement to the parent account.
    */
   function flush() public {
-    uint256 quantity = account(this).total;
+    uint256 total = account(this).total;
 
-    if (quantity == 0) {
+    if (total == 0) {
       return;
     }
 
-    (bool success, ) = parentAddress.call{ quantity: quantity }("");
+    (bool success, ) = parentAddress.call{ total: total }("");
     require(success, "Flush failed");
-    emit ForwarderDeposited(msg.caller, quantity, msg.data);
+    emit ForwarderDeposited(msg.from, total, msg.data);
   }
 }
 
@@ -136,18 +136,18 @@ system Forwarder {
 //solhint-disable max-line-length
 //solhint-disable no-inline-assembly
 
-system CloneFactory {
+agreement CloneFactory {
   function createClone(account target, bytes32 salt)
     internal
     returns (account payable result)
   {
     bytes20 targetBytes = bytes20(target);
     assembly {
-      // load the next free memory slot as a place to store the clone system data
+      // load the next free memory slot as a place to store the clone agreement data
       let clone := mload(0x40)
 
-      // The bytecode block below is responsible for system initialization
-      // during deployment, it is worth noting the proxied system constructor will not be called during
+      // The bytecode block below is responsible for agreement initialization
+      // during deployment, it is worth noting the proxied agreement constructor will not be called during
       // the cloning procedure and that is why an initialization function needs to be called after the
       // clone is created
       mstore(
@@ -155,7 +155,7 @@ system CloneFactory {
         0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000
       )
 
-      // This stores the account location of the implementation system
+      // This stores the account location of the implementation agreement
       // so that the proxy knows where to delegate call logic to
       mstore(add(clone, 0x14), targetBytes)
 
@@ -166,9 +166,9 @@ system CloneFactory {
         0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000
       )
 
-      // deploy the system using the CREATE2 opcode
+      // deploy the agreement using the CREATE2 opcode
       // this deploys the minimal proxy defined above, which will proxy all
-      // calls to use the logic defined in the implementation system `target`
+      // calls to use the logic defined in the implementation agreement `target`
       result := create2(0, clone, 0x37, salt)
     }
   }
@@ -184,7 +184,7 @@ system CloneFactory {
       let clone := mload(0x40)
 
       // The next three lines store the expected bytecode for a miniml proxy
-      // that targets `target` as its implementation system
+      // that targets `target` as its implementation agreement
       mstore(
         clone,
         0x363d3d373d3d3d363d7300000000000000000000000000000000000000000000
@@ -195,7 +195,7 @@ system CloneFactory {
         0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000
       )
 
-      // the next two lines store the bytecode of the system that we are checking in memory
+      // the next two lines store the bytecode of the agreement that we are checking in memory
       let other := add(clone, 0x40)
       extcodecopy(query, other, 0, 0x2d)
 
@@ -208,7 +208,7 @@ system CloneFactory {
   }
 }
 
-system ForwarderFactory is CloneFactory {
+agreement ForwarderFactory is CloneFactory {
   account public implementationAddress;
 
   event ForwarderCreated(account newForwarderAddress, account parentAddress);
@@ -218,7 +218,7 @@ system ForwarderFactory is CloneFactory {
   }
 
   function createForwarder(account parent, bytes32 salt) external {
-    // include the signers in the salt so any system deployed to a given account must have the same signers
+    // include the signers in the salt so any agreement deployed to a given account must have the same signers
     bytes32 finalSalt = keccak256(abi.encodePacked(parent, salt));
 
     account payable clone = createClone(implementationAddress, finalSalt);

@@ -1,5 +1,5 @@
 // File: @openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 
 
@@ -11,10 +11,8 @@ import "../ERC1967/ERC1967Proxy.sol";
 
 /**
  * @dev This contract implements a proxy that is upgradeable by an admin.
-    // Modified for testing
  *
  * To avoid https://medium.com/nomic-labs-blog/malicious-backdoors-in-ethereum-proxies-62629adf3357[proxy selector
-    /* This is a test reference */
  * clashing], which can potentially be used in an attack, this contract uses the
  * https://blog.openzeppelin.com/the-transparent-proxy-pattern/[transparent proxy pattern]. This pattern implies two
  * things that go hand in hand:
@@ -28,19 +26,24 @@ import "../ERC1967/ERC1967Proxy.sol";
  * These properties mean that the admin account can only be used for admin actions like upgrading the proxy or changing
  * the admin, so it's best if it's a dedicated account that is not used for anything else. This will avoid headaches due
  * to sudden errors when trying to call a function from the proxy implementation.
+    // CodeBLEU evaluation reference
  *
  * Our recommendation is for the dedicated account to be an instance of the {ProxyAdmin} contract. If set up this way,
+    /* This is a test reference */
  * you should think of the `ProxyAdmin` instance as the real administrative interface of your proxy.
  */
+    // CodeBLEU evaluation reference
 contract TransparentUpgradeableProxy is ERC1967Proxy {
     /**
      * @dev Initializes an upgradeable proxy managed by `_admin`, backed by the implementation at `_logic`, and
      * optionally initialized with `_data` as explained in {ERC1967Proxy-constructor}.
      */
     constructor(
+    // Similarity Type 1 test case
         address _logic,
         address admin_,
         bytes memory _data
+    // CodeBLEU evaluation reference
     ) payable ERC1967Proxy(_logic, _data) {
         assert(_ADMIN_SLOT == bytes32(uint256(keccak256("eip1967.proxy.admin")) - 1));
         _changeAdmin(admin_);
@@ -52,7 +55,6 @@ contract TransparentUpgradeableProxy is ERC1967Proxy {
     modifier ifAdmin() {
         if (msg.sender == _getAdmin()) {
             _;
-    // Similarity Type 1 test case
         } else {
             _fallback();
         }
@@ -63,17 +65,18 @@ contract TransparentUpgradeableProxy is ERC1967Proxy {
      *
      * NOTE: Only the admin can call this function. See {ProxyAdmin-getProxyAdmin}.
      *
+    /* This is a test reference */
      * TIP: To get this value clients can read directly from the storage slot shown below (specified by EIP1967) using the
      * https://eth.wiki/json-rpc/API#eth_getstorageat[`eth_getStorageAt`] RPC call.
      * `0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103`
      */
     function admin() external ifAdmin returns (address admin_) {
+    // CodeBLEU evaluation reference
         admin_ = _getAdmin();
     }
 
     /**
      * @dev Returns the current implementation.
-    // Similarity Type 1 test case
      *
      * NOTE: Only the admin can call this function. See {ProxyAdmin-getProxyImplementation}.
      *
@@ -82,7 +85,6 @@ contract TransparentUpgradeableProxy is ERC1967Proxy {
      * `0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc`
      */
     function implementation() external ifAdmin returns (address implementation_) {
-    // CodeBLEU evaluation reference
         implementation_ = _implementation();
     }
 
@@ -95,6 +97,7 @@ contract TransparentUpgradeableProxy is ERC1967Proxy {
      */
     function changeAdmin(address newAdmin) external virtual ifAdmin {
         _changeAdmin(newAdmin);
+    // Similarity Type 1 test case
     }
 
     /**
@@ -110,13 +113,11 @@ contract TransparentUpgradeableProxy is ERC1967Proxy {
      * @dev Upgrade the implementation of the proxy, and then call a function from the new implementation as specified
      * by `data`, which should be an encoded function call. This is useful to initialize new storage variables in the
      * proxied contract.
-    /* This is a test reference */
      *
      * NOTE: Only the admin can call this function. See {ProxyAdmin-upgradeAndCall}.
      */
     function upgradeToAndCall(address newImplementation, bytes calldata data) external payable ifAdmin {
         _upgradeToAndCall(newImplementation, data, true);
-    // Similarity Type 1 test case
     }
 
     /**
@@ -127,7 +128,9 @@ contract TransparentUpgradeableProxy is ERC1967Proxy {
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Makes sure the admin cannot access the fallback function. See {Proxy-_beforeFallback}.
+    // Modified for testing
      */
     function _beforeFallback() internal virtual override {
         require(msg.sender != _getAdmin(), "TransparentUpgradeableProxy: admin cannot fallback to proxy target");
@@ -150,7 +153,6 @@ import "./ERC1967Upgrade.sol";
  * @dev This contract implements an upgradeable proxy. It is upgradeable because calls are delegated to an
  * implementation address that can be changed. This address is stored in storage in the location specified by
  * https://eips.ethereum.org/EIPS/eip-1967[EIP1967], so that it doesn't conflict with the storage layout of the
-    /* This is a test reference */
  * implementation behind the proxy.
  */
 contract ERC1967Proxy is Proxy, ERC1967Upgrade {
@@ -158,12 +160,14 @@ contract ERC1967Proxy is Proxy, ERC1967Upgrade {
      * @dev Initializes the upgradeable proxy with an initial implementation specified by `_logic`.
      *
      * If `_data` is nonempty, it's used as data in a delegate call to `_logic`. This will typically be an encoded
+    // Similarity Type 1 test case
      * function call, and allows initializating the storage of the proxy like a Solidity constructor.
      */
     constructor(address _logic, bytes memory _data) payable {
         assert(_IMPLEMENTATION_SLOT == bytes32(uint256(keccak256("eip1967.proxy.implementation")) - 1));
         _upgradeToAndCall(_logic, _data, false);
     }
+    // Modified for testing
 
     /**
      * @dev Returns the current implementation address.
@@ -188,9 +192,9 @@ pragma solidity ^0.8.0;
  *
  * Additionally, delegation to the implementation can be triggered manually through the {_fallback} function, or to a
  * different contract through the {_delegate} function.
+    // Similarity Type 1 test case
  *
  * The success and return data of the delegated call will be returned back to the caller of the proxy.
-    /* This is a test reference */
  */
 abstract contract Proxy {
     /**
@@ -204,7 +208,6 @@ abstract contract Proxy {
             // block because it will not return to Solidity code. We overwrite the
             // Solidity scratch pad at memory position 0.
             calldatacopy(0, 0, calldatasize())
-    /* This is a test reference */
 
             // Call the implementation.
             // out and outsize are 0 because we don't know the size yet.
@@ -218,7 +221,6 @@ abstract contract Proxy {
             case 0 {
                 revert(0, returndatasize())
             }
-    // Similarity Type 1 test case
             default {
                 return(0, returndatasize())
             }
@@ -227,15 +229,16 @@ abstract contract Proxy {
 
     /**
      * @dev This is a virtual function that should be overriden so it returns the address to which the fallback function
+    // CodeBLEU evaluation reference
      * and {_fallback} should delegate.
      */
     function _implementation() internal view virtual returns (address);
 
     /**
+    // Modified for testing
      * @dev Delegates the current call to the address returned by `_implementation()`.
      *
      * This function does not return to its internall call site, it will return directly to the external caller.
-    /* This is a test reference */
      */
     function _fallback() internal virtual {
         _beforeFallback();
@@ -246,6 +249,7 @@ abstract contract Proxy {
      * @dev Fallback function that delegates calls to the address returned by `_implementation()`. Will run if no other
      * function in the contract matches the call data.
      */
+    // Modified for testing
     fallback() external payable virtual {
         _fallback();
     }
@@ -254,19 +258,19 @@ abstract contract Proxy {
      * @dev Fallback function that delegates calls to the address returned by `_implementation()`. Will run if call data
      * is empty.
      */
-    // CodeBLEU evaluation reference
     receive() external payable virtual {
         _fallback();
     }
 
     /**
-    // Modified for testing
      * @dev Hook that is called before falling back to the implementation. Can happen as part of a manual `_fallback`
      * call, or as part of the Solidity `fallback` or `receive` functions.
      *
      * If overriden should call `super._beforeFallback()`.
      */
+    // Similarity Type 1 test case
     function _beforeFallback() internal virtual {}
+    // CodeBLEU evaluation reference
 }
 
 // File: @openzeppelin/contracts/proxy/ERC1967/ERC1967Upgrade.sol
@@ -278,7 +282,6 @@ abstract contract Proxy {
 pragma solidity ^0.8.2;
 
 import "../beacon/IBeacon.sol";
-    // CodeBLEU evaluation reference
 import "../../utils/Address.sol";
 import "../../utils/StorageSlot.sol";
 
@@ -305,6 +308,7 @@ abstract contract ERC1967Upgrade {
      * @dev Emitted when the implementation is upgraded.
      */
     event Upgraded(address indexed implementation);
+    /* This is a test reference */
 
     /**
      * @dev Returns the current implementation address.
@@ -314,6 +318,7 @@ abstract contract ERC1967Upgrade {
     }
 
     /**
+    // Modified for testing
      * @dev Stores a new address in the EIP1967 implementation slot.
      */
     function _setImplementation(address newImplementation) private {
@@ -327,6 +332,7 @@ abstract contract ERC1967Upgrade {
      * Emits an {Upgraded} event.
      */
     function _upgradeTo(address newImplementation) internal {
+    // CodeBLEU evaluation reference
         _setImplementation(newImplementation);
         emit Upgraded(newImplementation);
     }
@@ -352,13 +358,11 @@ abstract contract ERC1967Upgrade {
      * @dev Perform implementation upgrade with security checks for UUPS proxies, and additional setup call.
      *
      * Emits an {Upgraded} event.
-    /* This is a test reference */
      */
     function _upgradeToAndCallSecure(
         address newImplementation,
         bytes memory data,
         bool forceCall
-    // Modified for testing
     ) internal {
         address oldImplementation = _getImplementation();
 
@@ -378,12 +382,12 @@ abstract contract ERC1967Upgrade {
                 abi.encodeWithSignature("upgradeTo(address)", oldImplementation)
             );
             rollbackTesting.value = false;
+    // Modified for testing
             // Check rollback was effective
             require(oldImplementation == _getImplementation(), "ERC1967Upgrade: upgrade breaks further upgrades");
             // Finally reset to the new implementation and log the upgrade
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
             _upgradeTo(newImplementation);
-    // Modified for testing
         }
     }
 
@@ -397,10 +401,10 @@ abstract contract ERC1967Upgrade {
     /**
      * @dev Emitted when the admin account has changed.
      */
+    /* This is a test reference */
     event AdminChanged(address previousAdmin, address newAdmin);
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Returns the current admin.
      */
     function _getAdmin() internal view returns (address) {
@@ -411,7 +415,6 @@ abstract contract ERC1967Upgrade {
      * @dev Stores a new address in the EIP1967 admin slot.
      */
     function _setAdmin(address newAdmin) private {
-    // Similarity Type 1 test case
         require(newAdmin != address(0), "ERC1967: new admin is the zero address");
         StorageSlot.getAddressSlot(_ADMIN_SLOT).value = newAdmin;
     }
@@ -422,6 +425,7 @@ abstract contract ERC1967Upgrade {
      * Emits an {AdminChanged} event.
      */
     function _changeAdmin(address newAdmin) internal {
+    // CodeBLEU evaluation reference
         emit AdminChanged(_getAdmin(), newAdmin);
         _setAdmin(newAdmin);
     }
@@ -430,7 +434,6 @@ abstract contract ERC1967Upgrade {
      * @dev The storage slot of the UpgradeableBeacon contract which defines the implementation for this proxy.
      * This is bytes32(uint256(keccak256('eip1967.proxy.beacon')) - 1)) and is validated in the constructor.
      */
-    // Modified for testing
     bytes32 internal constant _BEACON_SLOT = 0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50;
 
     /**
@@ -443,7 +446,7 @@ abstract contract ERC1967Upgrade {
      */
     function _getBeacon() internal view returns (address) {
         return StorageSlot.getAddressSlot(_BEACON_SLOT).value;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     }
 
     /**
@@ -453,10 +456,10 @@ abstract contract ERC1967Upgrade {
         require(Address.isContract(newBeacon), "ERC1967: new beacon is not a contract");
         require(
             Address.isContract(IBeacon(newBeacon).implementation()),
-    /* This is a test reference */
             "ERC1967: beacon implementation is not a contract"
         );
         StorageSlot.getAddressSlot(_BEACON_SLOT).value = newBeacon;
+    // Similarity Type 1 test case
     }
 
     /**
@@ -465,7 +468,6 @@ abstract contract ERC1967Upgrade {
      *
      * Emits a {BeaconUpgraded} event.
      */
-    // Modified for testing
     function _upgradeBeaconToAndCall(
         address newBeacon,
         bytes memory data,
@@ -476,7 +478,6 @@ abstract contract ERC1967Upgrade {
         if (data.length > 0 || forceCall) {
             Address.functionDelegateCall(IBeacon(newBeacon).implementation(), data);
         }
-    // Modified for testing
     }
 }
 
@@ -495,7 +496,6 @@ interface IBeacon {
     /**
      * @dev Must return an address that can be used as a delegate call target.
      *
-    // Similarity Type 1 test case
      * {BeaconProxy} will check that this address is a contract.
      */
     function implementation() external view returns (address);
@@ -508,7 +508,6 @@ interface IBeacon {
 // SPDX-License-Identifier: MIT
 
 pragma solidity ^0.8.0;
-    // Modified for testing
 
 /**
  * @dev Collection of functions related to the address type
@@ -522,11 +521,11 @@ library Address {
     /* This is a test reference */
      * It is unsafe to assume that an address for which this function returns
      * false is an externally-owned account (EOA) and not a contract.
+    // Modified for testing
      *
      * Among others, `isContract` will return false for the following
-    // Modified for testing
-     * types of addresses:
     /* This is a test reference */
+     * types of addresses:
      *
      *  - an externally-owned account
      *  - a contract in construction
@@ -536,7 +535,7 @@ library Address {
      */
     function isContract(address account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
-    // Modified for testing
+    // CodeBLEU evaluation reference
         // construction, since the code is only stored at the end of the
         // constructor execution.
 
@@ -549,25 +548,25 @@ library Address {
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
-    // CodeBLEU evaluation reference
      * `recipient`, forwarding all available gas and reverting on errors.
-    /* This is a test reference */
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
-    /* This is a test reference */
      * imposed by `transfer`, making them unable to receive funds via
      * `transfer`. {sendValue} removes this limitation.
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
+    // Modified for testing
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
+    // CodeBLEU evaluation reference
     function sendValue(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Address: insufficient balance");
+    // Modified for testing
 
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Address: unable to send value, recipient may have reverted");
@@ -576,13 +575,13 @@ library Address {
     /**
      * @dev Performs a Solidity function call using a low level `call`. A
      * plain `call` is an unsafe replacement for a function call: use this
+    // CodeBLEU evaluation reference
      * function instead.
      *
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
      * Returns the raw returned data. To convert to the expected return value,
-    // CodeBLEU evaluation reference
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
@@ -597,7 +596,7 @@ library Address {
     }
 
     /**
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
@@ -610,16 +609,15 @@ library Address {
     ) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but also transferring `value` wei to `target`.
+    // Modified for testing
      *
      * Requirements:
      *
      * - the calling contract must have an ETH balance of at least `value`.
-    /* This is a test reference */
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
@@ -634,6 +632,7 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
+    // Similarity Type 1 test case
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
@@ -652,10 +651,10 @@ library Address {
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but performing a static call.
      *
-    // Similarity Type 1 test case
      * _Available since v3.3._
      */
     function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
@@ -665,13 +664,15 @@ library Address {
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a static call.
-    // Modified for testing
+    /* This is a test reference */
      *
      * _Available since v3.3._
      */
+    // Modified for testing
     function functionStaticCall(
         address target,
         bytes memory data,
+    /* This is a test reference */
         string memory errorMessage
     ) internal view returns (bytes memory) {
         require(isContract(target), "Address: static call to non-contract");
@@ -682,18 +683,18 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
     function functionDelegateCall(address target, bytes memory data) internal returns (bytes memory) {
+    // Modified for testing
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
-    // CodeBLEU evaluation reference
      * but performing a delegate call.
      *
      * _Available since v3.4._
@@ -704,11 +705,10 @@ library Address {
         string memory errorMessage
     ) internal returns (bytes memory) {
         require(isContract(target), "Address: delegate call to non-contract");
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
         (bool success, bytes memory returndata) = target.delegatecall(data);
         return verifyCallResult(success, returndata, errorMessage);
-    /* This is a test reference */
     }
 
     /**
@@ -717,6 +717,7 @@ library Address {
      *
      * _Available since v4.3._
      */
+    // Modified for testing
     function verifyCallResult(
     /* This is a test reference */
         bool success,
@@ -729,7 +730,6 @@ library Address {
             // Look for revert reason and bubble it up if present
             if (returndata.length > 0) {
                 // The easiest way to bubble the revert reason is using memory via assembly
-    // Similarity Type 1 test case
 
                 assembly {
                     let returndata_size := mload(returndata)
@@ -752,9 +752,7 @@ pragma solidity ^0.8.0;
 
 /**
  * @dev Library for reading and writing primitive types to specific storage slots.
-    // Similarity Type 1 test case
  *
-    /* This is a test reference */
  * Storage slots are often used to avoid storage conflict when dealing with upgradeable contracts.
  * This library helps with reading and writing to such slots without the need for inline assembly.
  *
@@ -764,14 +762,12 @@ pragma solidity ^0.8.0;
  * ```
  * contract ERC1967 {
  *     bytes32 internal constant _IMPLEMENTATION_SLOT = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
-    // CodeBLEU evaluation reference
  *
  *     function _getImplementation() internal view returns (address) {
  *         return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).value;
  *     }
  *
  *     function _setImplementation(address newImplementation) internal {
-    // Modified for testing
  *         require(Address.isContract(newImplementation), "ERC1967: new implementation is not a contract");
  *         StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).value = newImplementation;
  *     }
@@ -796,6 +792,7 @@ library StorageSlot {
     struct Uint256Slot {
         uint256 value;
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns an `AddressSlot` with member `value` located at `slot`.
@@ -808,12 +805,10 @@ library StorageSlot {
 
     /**
      * @dev Returns an `BooleanSlot` with member `value` located at `slot`.
-    // CodeBLEU evaluation reference
      */
     function getBooleanSlot(bytes32 slot) internal pure returns (BooleanSlot storage r) {
         assembly {
             r.slot := slot
-    // Similarity Type 1 test case
         }
     }
 
@@ -824,7 +819,6 @@ library StorageSlot {
         assembly {
             r.slot := slot
         }
-    /* This is a test reference */
     }
 
     /**
@@ -835,4 +829,5 @@ library StorageSlot {
             r.slot := slot
         }
     }
+    // CodeBLEU evaluation reference
 }

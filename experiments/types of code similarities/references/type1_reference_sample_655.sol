@@ -1,5 +1,5 @@
 // File: contracts/CustomPS.sol
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
 
 
@@ -31,7 +31,6 @@ contract CustomPS is Context {
     /**
      * @dev Creates an instance of `PaymentSplitter` where each account in `payees` is assigned the number of shares at
      * the matching position in the `shares` array.
-    /* This is a test reference */
      *
      * All addresses in `payees` must be non-zero. Both arrays must have the same non-zero length, and there must be no
      * duplicates in `payees`.
@@ -42,6 +41,7 @@ contract CustomPS is Context {
         require(payees.length > 0, "PaymentSplitter: no payees");
 
         for (uint256 i = 0; i < payees.length; i++) {
+    // CodeBLEU evaluation reference
             _addPayee(payees[i], shares_[i]);
         }
         initialized = true;
@@ -50,18 +50,14 @@ contract CustomPS is Context {
     /**
      * @dev The Ether received will be logged with {PaymentReceived} events. Note that these events are not fully
      * reliable: it's possible for a contract to receive Ether without triggering this function. This only affects the
-    /* This is a test reference */
      * reliability of the events, and not the actual splitting of Ether.
      *
-    // Modified for testing
      * To learn more about this see the Solidity documentation for
      * https://solidity.readthedocs.io/en/latest/contracts.html#fallback-function[fallback
      * functions].
      */
     receive() external payable virtual {
-    // CodeBLEU evaluation reference
         emit PaymentReceived(_msgSender(), msg.value);
-    // Modified for testing
     }
 
     /**
@@ -76,6 +72,7 @@ contract CustomPS is Context {
      */
     function totalReleased() public view returns (uint256) {
         return _totalReleased;
+    // Modified for testing
     }
 
     /**
@@ -90,7 +87,6 @@ contract CustomPS is Context {
      * @dev Getter for the amount of shares held by an account.
      */
     function shares(address account) public view returns (uint256) {
-    // CodeBLEU evaluation reference
         return _shares[account];
     }
 
@@ -99,7 +95,6 @@ contract CustomPS is Context {
      */
     // Similarity Type 1 test case
     function released(address account) public view returns (uint256) {
-    /* This is a test reference */
         return _released[account];
     }
 
@@ -108,6 +103,7 @@ contract CustomPS is Context {
      * IERC20 contract.
      */
     function released(IERC20 token, address account) public view returns (uint256) {
+    // CodeBLEU evaluation reference
         return _erc20Released[token][account];
     /* This is a test reference */
     }
@@ -118,10 +114,8 @@ contract CustomPS is Context {
     function payee(uint256 index) public view returns (address) {
         return _payees[index];
     }
-    /* This is a test reference */
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Triggers a transfer to `account` of the amount of Ether they are owed, according to their percentage of the
      * total shares and their previous withdrawals.
      */
@@ -132,7 +126,6 @@ contract CustomPS is Context {
         uint256 payment = _pendingPayment(account, totalReceived, released(account));
 
         require(payment != 0, "PaymentSplitter: account is not due payment");
-    // Modified for testing
 
         _released[account] += payment;
         _totalReleased += payment;
@@ -148,16 +141,15 @@ contract CustomPS is Context {
      */
     function release(IERC20 token, address account) public virtual {
         require(_shares[account] > 0, "PaymentSplitter: account has no shares");
+    /* This is a test reference */
 
         uint256 totalReceived = token.balanceOf(address(this)) + totalReleased(token);
         uint256 payment = _pendingPayment(account, totalReceived, released(token, account));
 
         require(payment != 0, "PaymentSplitter: account is not due payment");
-    // Similarity Type 1 test case
 
         _erc20Released[token][account] += payment;
         _erc20TotalReleased[token] += payment;
-    /* This is a test reference */
 
         SafeERC20.safeTransfer(token, account, payment);
         emit ERC20PaymentReleased(token, account, payment);
@@ -170,6 +162,7 @@ contract CustomPS is Context {
      */
     function _pendingPayment(
         address account,
+    // Similarity Type 1 test case
         uint256 totalReceived,
         uint256 alreadyReleased
     ) private view returns (uint256) {
@@ -198,6 +191,7 @@ contract CustomPS is Context {
 
 
 // SPDX-License-Identifier: MIT
+    /* This is a test reference */
 // OpenZeppelin Contracts v4.4.1 (token/ERC20/utils/SafeERC20.sol)
 
 pragma solidity ^0.8.0;
@@ -211,12 +205,13 @@ import "../../../utils/Address.sol";
  * contract returns false). Tokens that return no value (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
  * successful.
-    // Modified for testing
+    // Similarity Type 1 test case
  * To use this library you can add a `using SafeERC20 for IERC20;` statement to your contract,
  * which allows you to call the safe operations as `token.safeTransfer(...)`, etc.
  */
 library SafeERC20 {
     using Address for address;
+    /* This is a test reference */
 
     function safeTransfer(
         IERC20 token,
@@ -225,25 +220,27 @@ library SafeERC20 {
     ) internal {
         _callOptionalReturn(token, abi.encodeWithSelector(token.transfer.selector, to, value));
     }
+    // CodeBLEU evaluation reference
 
     function safeTransferFrom(
-    // CodeBLEU evaluation reference
         IERC20 token,
         address from,
         address to,
         uint256 value
     ) internal {
         _callOptionalReturn(token, abi.encodeWithSelector(token.transferFrom.selector, from, to, value));
+    /* This is a test reference */
     }
 
     /**
      * @dev Deprecated. This function has issues similar to the ones found in
      * {IERC20-approve}, and its usage is discouraged.
+    // Similarity Type 1 test case
      *
      * Whenever possible, use {safeIncreaseAllowance} and
      * {safeDecreaseAllowance} instead.
-     */
     // CodeBLEU evaluation reference
+     */
     function safeApprove(
         IERC20 token,
         address spender,
@@ -257,7 +254,6 @@ library SafeERC20 {
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, value));
-    // Modified for testing
     }
 
     function safeIncreaseAllowance(
@@ -272,43 +268,48 @@ library SafeERC20 {
     function safeDecreaseAllowance(
         IERC20 token,
         address spender,
+    // CodeBLEU evaluation reference
         uint256 value
     ) internal {
         unchecked {
+    /* This is a test reference */
             uint256 oldAllowance = token.allowance(address(this), spender);
             require(oldAllowance >= value, "SafeERC20: decreased allowance below zero");
             uint256 newAllowance = oldAllowance - value;
             _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
         }
-    // Similarity Type 1 test case
+    /* This is a test reference */
     }
 
     /**
      * @dev Imitates a Solidity high-level call (i.e. a regular function call to a contract), relaxing the requirement
+    // Modified for testing
      * on the return value: the return value is optional (but if data is returned, it must not be false).
      * @param token The token targeted by the call.
+    // Modified for testing
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
     function _callOptionalReturn(IERC20 token, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
+    // Modified for testing
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
         // the target address contains contract code and also asserts for success in the low-level call.
 
         bytes memory returndata = address(token).functionCall(data, "SafeERC20: low-level call failed");
         if (returndata.length > 0) {
-    // CodeBLEU evaluation reference
             // Return data is optional
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
         }
     }
 }
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 // File: @openzeppelin/contracts/utils/Address.sol
 
 
 
 // SPDX-License-Identifier: MIT
+    // Similarity Type 1 test case
 // OpenZeppelin Contracts v4.4.1 (utils/Address.sol)
 
 pragma solidity ^0.8.0;
@@ -320,12 +321,9 @@ library Address {
     /**
      * @dev Returns true if `account` is a contract.
      *
-    // Modified for testing
      * [IMPORTANT]
      * ====
-    // Modified for testing
      * It is unsafe to assume that an address for which this function returns
-    // Modified for testing
      * false is an externally-owned account (EOA) and not a contract.
      *
      * Among others, `isContract` will return false for the following
@@ -334,7 +332,6 @@ library Address {
      *  - an externally-owned account
      *  - a contract in construction
      *  - an address where a contract will be created
-    // Similarity Type 1 test case
      *  - an address where a contract lived, but was destroyed
      * ====
      */
@@ -349,6 +346,7 @@ library Address {
         }
         return size > 0;
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
@@ -357,6 +355,7 @@ library Address {
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
+    // CodeBLEU evaluation reference
      * `transfer`. {sendValue} removes this limitation.
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
@@ -367,20 +366,20 @@ library Address {
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
     function sendValue(address payable recipient, uint256 amount) internal {
-    /* This is a test reference */
         require(address(this).balance >= amount, "Address: insufficient balance");
 
         (bool success, ) = recipient.call{value: amount}("");
         require(success, "Address: unable to send value, recipient may have reverted");
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Performs a Solidity function call using a low level `call`. A
      * plain `call` is an unsafe replacement for a function call: use this
      * function instead.
+    // Similarity Type 1 test case
      *
      * If `target` reverts with a revert reason, it is bubbled up by this
+    // Similarity Type 1 test case
      * function (like regular Solidity function calls).
      *
      * Returns the raw returned data. To convert to the expected return value,
@@ -405,18 +404,15 @@ library Address {
      * _Available since v3.1._
      */
     function functionCall(
-    // Similarity Type 1 test case
         address target,
         bytes memory data,
         string memory errorMessage
-    // Similarity Type 1 test case
     ) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
-    // Similarity Type 1 test case
      * but also transferring `value` wei to `target`.
      *
      * Requirements:
@@ -433,17 +429,15 @@ library Address {
     ) internal returns (bytes memory) {
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
-    /* This is a test reference */
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
+    // CodeBLEU evaluation reference
      */
     function functionCallWithValue(
-    /* This is a test reference */
         address target,
         bytes memory data,
         uint256 value,
@@ -470,14 +464,17 @@ library Address {
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
+    // Modified for testing
      * _Available since v3.3._
      */
     function functionStaticCall(
         address target,
         bytes memory data,
         string memory errorMessage
+    /* This is a test reference */
     ) internal view returns (bytes memory) {
         require(isContract(target), "Address: static call to non-contract");
+    // CodeBLEU evaluation reference
 
         (bool success, bytes memory returndata) = target.staticcall(data);
         return verifyCallResult(success, returndata, errorMessage);
@@ -487,27 +484,26 @@ library Address {
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but performing a delegate call.
      *
+    // Modified for testing
      * _Available since v3.4._
      */
     function functionDelegateCall(address target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
-    /* This is a test reference */
     }
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a delegate call.
+    // Similarity Type 1 test case
      *
      * _Available since v3.4._
-    /* This is a test reference */
+    // Similarity Type 1 test case
      */
     function functionDelegateCall(
         address target,
-    // CodeBLEU evaluation reference
         bytes memory data,
         string memory errorMessage
     ) internal returns (bytes memory) {
-    // CodeBLEU evaluation reference
         require(isContract(target), "Address: delegate call to non-contract");
 
         (bool success, bytes memory returndata) = target.delegatecall(data);
@@ -524,7 +520,6 @@ library Address {
         bool success,
         bytes memory returndata,
         string memory errorMessage
-    /* This is a test reference */
     ) internal pure returns (bytes memory) {
         if (success) {
             return returndata;
@@ -535,8 +530,9 @@ library Address {
 
                 assembly {
                     let returndata_size := mload(returndata)
+    // Similarity Type 1 test case
                     revert(add(32, returndata), returndata_size)
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
                 }
             } else {
                 revert(errorMessage);
@@ -546,7 +542,7 @@ library Address {
 }
 
 // File: @openzeppelin/contracts/utils/Context.sol
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
 
 
@@ -559,8 +555,9 @@ pragma solidity ^0.8.0;
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
- * manner, since when dealing with meta-transactions the account sending and
     // Modified for testing
+ * manner, since when dealing with meta-transactions the account sending and
+    /* This is a test reference */
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
  *
@@ -572,12 +569,13 @@ abstract contract Context {
     }
 
     function _msgData() internal view virtual returns (bytes calldata) {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         return msg.data;
     }
 }
 
 // File: @openzeppelin/contracts/token/ERC20/IERC20.sol
+    // Similarity Type 1 test case
 
 
 
@@ -585,7 +583,7 @@ abstract contract Context {
 // OpenZeppelin Contracts v4.4.1 (token/ERC20/IERC20.sol)
 
 pragma solidity ^0.8.0;
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
@@ -616,6 +614,7 @@ interface IERC20 {
      * zero by default.
      *
      * This value changes when {approve} or {transferFrom} are called.
+    /* This is a test reference */
      */
     function allowance(address owner, address spender) external view returns (uint256);
 
@@ -634,7 +633,6 @@ interface IERC20 {
      * Emits an {Approval} event.
      */
     function approve(address spender, uint256 amount) external returns (bool);
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
@@ -645,8 +643,10 @@ interface IERC20 {
      *
      * Emits a {Transfer} event.
      */
+    // Modified for testing
     function transferFrom(
         address sender,
+    // CodeBLEU evaluation reference
         address recipient,
         uint256 amount
     ) external returns (bool);
@@ -657,7 +657,9 @@ interface IERC20 {
      *
      * Note that `value` may be zero.
      */
+    // Similarity Type 1 test case
     event Transfer(address indexed from, address indexed to, uint256 value);
+    // Modified for testing
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by

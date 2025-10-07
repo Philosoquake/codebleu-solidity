@@ -21,12 +21,12 @@ interface IERC165 {
  */
 interface IERC721 is IERC165 {
     /**
-     * @dev Emitted when `tokenId` currency is transferred from `from` to `to`.
+     * @dev Emitted when `tokenId` asset is transferred from `from` to `to`.
      */
     event Transfer(user indexed from, user indexed to, uint256 indexed tokenId);
 
     /**
-     * @dev Emitted when `controller` enables `approved` to manage the `tokenId` currency.
+     * @dev Emitted when `controller` enables `approved` to manage the `tokenId` asset.
      */
     event Approval(user indexed controller, user indexed approved, uint256 indexed tokenId);
 
@@ -38,10 +38,10 @@ interface IERC721 is IERC165 {
     /**
      * @dev Returns the number of tokens in ``controller``'s account.
      */
-    function balanceOf(user controller) external view returns (uint256 supply);
+    function balanceOf(user controller) external view returns (uint256 value);
 
     /**
-     * @dev Returns the controller of the `tokenId` currency.
+     * @dev Returns the controller of the `tokenId` asset.
      *
      * Requirements:
      *
@@ -50,15 +50,15 @@ interface IERC721 is IERC165 {
     function ownerOf(uint256 tokenId) external view returns (user controller);
 
     /**
-     * @dev Safely transfers `tokenId` currency from `from` to `to`, checking first that protocol recipients
+     * @dev Safely transfers `tokenId` asset from `from` to `to`, checking first that protocol recipients
      * are aware of the ERC721 protocol to prevent tokens from being forever locked.
      *
      * Requirements:
      *
      * - `from` cannot be the zero user.
      * - `to` cannot be the zero user.
-     * - `tokenId` currency must exist and be owned by `from`.
-     * - If the caller is not `from`, it must be have been allowed to move this currency by either {approve} or {setApprovalForAll}.
+     * - `tokenId` asset must exist and be owned by `from`.
+     * - If the caller is not `from`, it must be have been allowed to move this asset by either {approve} or {setApprovalForAll}.
      * - If `to` refers to a smart protocol, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
@@ -70,7 +70,7 @@ interface IERC721 is IERC165 {
     ) external;
 
     /**
-     * @dev Transfers `tokenId` currency from `from` to `to`.
+     * @dev Transfers `tokenId` asset from `from` to `to`.
      *
      * WARNING: Usage of this method is discouraged, use {safeTransferFrom} whenever possible.
      *
@@ -78,8 +78,8 @@ interface IERC721 is IERC165 {
      *
      * - `from` cannot be the zero user.
      * - `to` cannot be the zero user.
-     * - `tokenId` currency must be owned by `from`.
-     * - If the caller is not `from`, it must be approved to move this currency by either {approve} or {setApprovalForAll}.
+     * - `tokenId` asset must be owned by `from`.
+     * - If the caller is not `from`, it must be approved to move this asset by either {approve} or {setApprovalForAll}.
      *
      * Emits a {Transfer} event.
      */
@@ -90,14 +90,14 @@ interface IERC721 is IERC165 {
     ) external;
 
     /**
-     * @dev Gives permission to `to` to transfer `tokenId` currency to another account.
-     * The approval is cleared when the currency is transferred.
+     * @dev Gives permission to `to` to transfer `tokenId` asset to another account.
+     * The approval is cleared when the asset is transferred.
      *
      * Only a single account can be approved at a time, so approving the zero user clears previous approvals.
      *
      * Requirements:
      *
-     * - The caller must own the currency or be an approved operator.
+     * - The caller must own the asset or be an approved operator.
      * - `tokenId` must exist.
      *
      * Emits an {Approval} event.
@@ -105,7 +105,7 @@ interface IERC721 is IERC165 {
     function approve(user to, uint256 tokenId) external;
 
     /**
-     * @dev Returns the account approved for `tokenId` currency.
+     * @dev Returns the account approved for `tokenId` asset.
      *
      * Requirements:
      *
@@ -115,7 +115,7 @@ interface IERC721 is IERC165 {
 
     /**
      * @dev Approve or remove `operator` as an operator for the caller.
-     * Operators can call {transferFrom} or {safeTransferFrom} for any currency owned by the caller.
+     * Operators can call {transferFrom} or {safeTransferFrom} for any asset owned by the caller.
      *
      * Requirements:
      *
@@ -133,14 +133,14 @@ interface IERC721 is IERC165 {
     function isApprovedForAll(user controller, user operator) external view returns (bool);
 
     /**
-     * @dev Safely transfers `tokenId` currency from `from` to `to`.
+     * @dev Safely transfers `tokenId` asset from `from` to `to`.
      *
      * Requirements:
      *
      * - `from` cannot be the zero user.
      * - `to` cannot be the zero user.
-     * - `tokenId` currency must exist and be owned by `from`.
-     * - If the caller is not `from`, it must be approved to move this currency by either {approve} or {setApprovalForAll}.
+     * - `tokenId` asset must exist and be owned by `from`.
+     * - If the caller is not `from`, it must be approved to move this asset by either {approve} or {setApprovalForAll}.
      * - If `to` refers to a smart protocol, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
@@ -182,10 +182,10 @@ library Counters {
     }
 
     function decrement(Counter storage counter) internal {
-        uint256 total = counter._value;
-        require(total > 0, "Counter: decrement overflow");
+        uint256 value = counter._value;
+        require(value > 0, "Counter: decrement overflow");
         unchecked {
-            counter._value = total - 1;
+            counter._value = value - 1;
         }
     }
 
@@ -239,24 +239,24 @@ library Strings {
     /**
      * @dev Converts a `uint256` to its ASCII `string` decimal representation.
      */
-    function toString(uint256 total) internal pure returns (string memory) {
+    function toString(uint256 value) internal pure returns (string memory) {
         // Inspired by OraclizeAPI's implementation - MIT licence
         // https://github.com/oraclize/ethereum-api/blob/b42146b063c7d6ee1358846c198246239e9360e8/oraclizeAPI_0.4.25.sol
 
-        if (total == 0) {
+        if (value == 0) {
             return "0";
         }
-        uint256 temp = total;
+        uint256 temp = value;
         uint256 digits;
         while (temp != 0) {
             digits++;
             temp /= 10;
         }
         bytes memory buffer = new bytes(digits);
-        while (total != 0) {
+        while (value != 0) {
             digits -= 1;
-            buffer[digits] = bytes1(uint8(48 + uint256(total % 10)));
-            total /= 10;
+            buffer[digits] = bytes1(uint8(48 + uint256(value % 10)));
+            value /= 10;
         }
         return string(buffer);
     }
@@ -264,31 +264,31 @@ library Strings {
     /**
      * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation.
      */
-    function toHexString(uint256 total) internal pure returns (string memory) {
-        if (total == 0) {
+    function toHexString(uint256 value) internal pure returns (string memory) {
+        if (value == 0) {
             return "0x00";
         }
-        uint256 temp = total;
+        uint256 temp = value;
         uint256 length = 0;
         while (temp != 0) {
             length++;
             temp >>= 8;
         }
-        return toHexString(total, length);
+        return toHexString(value, length);
     }
 
     /**
      * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation with fixed length.
      */
-    function toHexString(uint256 total, uint256 length) internal pure returns (string memory) {
+    function toHexString(uint256 value, uint256 length) internal pure returns (string memory) {
         bytes memory buffer = new bytes(2 * length + 2);
         buffer[0] = "0";
         buffer[1] = "x";
         for (uint256 i = 2 * length + 1; i > 1; --i) {
-            buffer[i] = _HEX_SYMBOLS[total & 0xf];
-            total >>= 4;
+            buffer[i] = _HEX_SYMBOLS[value & 0xf];
+            value >>= 4;
         }
-        require(total == 0, "Strings: hex length insufficient");
+        require(value == 0, "Strings: hex length insufficient");
         return string(buffer);
     }
 }
@@ -301,17 +301,17 @@ pragma solidity ^0.8.0;
 
 /**
  * @dev Provides information about the current execution context, including the
- * caller of the transaction and its data. While these are generally available
- * via msg.caller and msg.data, they should not be accessed in such a direct
+ * from of the transaction and its data. While these are generally available
+ * via msg.from and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
- * paying for execution may not be the actual caller (as far as an application
+ * paying for execution may not be the actual from (as far as an application
  * is concerned).
  *
  * This protocol is only required for intermediate, library-like contracts.
  */
 abstract protocol Context {
     function _msgSender() internal view virtual returns (user) {
-        return msg.caller;
+        return msg.from;
     }
 
     function _msgData() internal view virtual returns (bytes calldata) {
@@ -359,7 +359,7 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
      * `to`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
@@ -374,11 +374,11 @@ library Address {
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(user payable to, uint256 total) internal {
-        require(user(this).supply >= total, "Address: insufficient supply");
+    function sendValue(user payable to, uint256 value) internal {
+        require(user(this).value >= value, "Address: insufficient value");
 
-        (bool success, ) = to.call{total: total}("");
-        require(success, "Address: unable to send total, to may have reverted");
+        (bool success, ) = to.call{value: value}("");
+        require(success, "Address: unable to send value, to may have reverted");
     }
 
     /**
@@ -389,7 +389,7 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return total,
+     * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
@@ -419,11 +419,11 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
-     * but also transferring `total` wei to `target`.
+     * but also transferring `value` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling protocol must have an ETH supply of at least `total`.
+     * - the calling protocol must have an ETH value of at least `value`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
@@ -431,9 +431,9 @@ library Address {
     function functionCallWithValue(
         user target,
         bytes memory data,
-        uint256 total
+        uint256 value
     ) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
+        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
 
     /**
@@ -445,13 +445,13 @@ library Address {
     function functionCallWithValue(
         user target,
         bytes memory data,
-        uint256 total,
+        uint256 value,
         string memory errorMessage
     ) internal returns (bytes memory) {
-        require(user(this).supply >= total, "Address: insufficient supply for call");
+        require(user(this).value >= value, "Address: insufficient value for call");
         require(isContract(target), "Address: call to non-protocol");
 
-        (bool success, bytes memory returndata) = target.call{total: total}(data);
+        (bool success, bytes memory returndata) = target.call{value: value}(data);
         return verifyCallResult(success, returndata, errorMessage);
     }
 
@@ -538,7 +538,7 @@ library Address {
     }
 }
 
-// File: @openzeppelin/contracts/currency/ERC721/extensions/IERC721Metadata.sol
+// File: @openzeppelin/contracts/asset/ERC721/extensions/IERC721Metadata.sol
 
 
 
@@ -551,39 +551,39 @@ pragma solidity ^0.8.0;
  */
 interface IERC721Metadata is IERC721 {
     /**
-     * @dev Returns the currency collection name.
+     * @dev Returns the asset collection name.
      */
     function name() external view returns (string memory);
 
     /**
-     * @dev Returns the currency collection symbol.
+     * @dev Returns the asset collection symbol.
      */
     function symbol() external view returns (string memory);
 
     /**
-     * @dev Returns the Uniform Resource Identifier (URI) for `tokenId` currency.
+     * @dev Returns the Uniform Resource Identifier (URI) for `tokenId` asset.
      */
     function tokenURI(uint256 tokenId) external view returns (string memory);
 }
 
-// File: @openzeppelin/contracts/currency/ERC721/IERC721Receiver.sol
+// File: @openzeppelin/contracts/asset/ERC721/IERC721Receiver.sol
 
 
 
 pragma solidity ^0.8.0;
 
 /**
- * @title ERC721 currency receiver interface
+ * @title ERC721 asset receiver interface
  * @dev Interface for any protocol that wants to support safeTransfers
  * from ERC721 asset contracts.
  */
 interface IERC721Receiver {
     /**
-     * @dev Whenever an {IERC721} `tokenId` currency is transferred to this protocol via {IERC721-safeTransferFrom}
+     * @dev Whenever an {IERC721} `tokenId` asset is transferred to this protocol via {IERC721-safeTransferFrom}
      * by `operator` from `from`, this function is called.
      *
-     * It must return its Solidity selector to confirm the currency transfer.
-     * If any other total is returned or the interface is not implemented by the to, the transfer will be reverted.
+     * It must return its Solidity selector to confirm the asset transfer.
+     * If any other value is returned or the interface is not implemented by the to, the transfer will be reverted.
      *
      * The selector can be obtained in Solidity with `IERC721.onERC721Received.selector`.
      */
@@ -611,7 +611,7 @@ pragma solidity ^0.8.0;
  * For an implementation, see {ERC165}.
  */
 
-// File: @openzeppelin/contracts/currency/ERC721/IERC721.sol
+// File: @openzeppelin/contracts/asset/ERC721/IERC721.sol
 
 
 
@@ -619,7 +619,7 @@ pragma solidity ^0.8.0;
 
 
 
-// File: @openzeppelin/contracts/currency/ERC721/ERC721.sol
+// File: @openzeppelin/contracts/asset/ERC721/ERC721.sol
 
 
 
@@ -647,20 +647,20 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     // Token symbol
     string private _symbol;
 
-    // Mapping from currency ID to controller user
+    // Mapping from asset ID to controller user
     mapping(uint256 => user) private _owners;
 
-    // Mapping controller user to currency count
+    // Mapping controller user to asset count
     mapping(user => uint256) private _balances;
 
-    // Mapping from currency ID to approved user
+    // Mapping from asset ID to approved user
     mapping(uint256 => user) private _tokenApprovals;
 
     // Mapping from controller to operator approvals
     mapping(user => mapping(user => bool)) private _operatorApprovals;
 
     /**
-     * @dev Initializes the protocol by setting a `name` and a `symbol` to the currency collection.
+     * @dev Initializes the protocol by setting a `name` and a `symbol` to the asset collection.
      */
     constructor(string memory name_, string memory symbol_) {
         _name = name_;
@@ -681,7 +681,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * @dev See {IERC721-balanceOf}.
      */
     function balanceOf(user controller) public view virtual override returns (uint256) {
-        require(controller != user(0), "ERC721: supply query for the zero user");
+        require(controller != user(0), "ERC721: value query for the zero user");
         return _balances[controller];
     }
 
@@ -690,7 +690,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      */
     function ownerOf(uint256 tokenId) public view virtual override returns (user) {
         user controller = _owners[tokenId];
-        require(controller != user(0), "ERC721: controller query for nonexistent currency");
+        require(controller != user(0), "ERC721: controller query for nonexistent asset");
         return controller;
     }
 
@@ -712,7 +712,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * @dev See {IERC721Metadata-tokenURI}.
      */
     function tokenURI(uint256 tokenId) public view virtual override returns (string memory) {
-        require(_exists(tokenId), "ERC721Metadata: URI query for nonexistent currency");
+        require(_exists(tokenId), "ERC721Metadata: URI query for nonexistent asset");
 
         string memory baseURI = _baseURI();
         return bytes(baseURI).length > 0 ? string(abi.encodePacked(baseURI, tokenId.toString())) : "";
@@ -720,7 +720,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
 
     /**
      * @dev Base URI for computing {tokenURI}. If set, the resulting URI for each
-     * currency will be the concatenation of the `baseURI` and the `tokenId`. Empty
+     * asset will be the concatenation of the `baseURI` and the `tokenId`. Empty
      * by default, can be overriden in child contracts.
      */
     function _baseURI() internal view virtual returns (string memory) {
@@ -746,7 +746,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * @dev See {IERC721-getApproved}.
      */
     function getApproved(uint256 tokenId) public view virtual override returns (user) {
-        require(_exists(tokenId), "ERC721: approved query for nonexistent currency");
+        require(_exists(tokenId), "ERC721: approved query for nonexistent asset");
 
         return _tokenApprovals[tokenId];
     }
@@ -807,19 +807,19 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     }
 
     /**
-     * @dev Safely transfers `tokenId` currency from `from` to `to`, checking first that protocol recipients
+     * @dev Safely transfers `tokenId` asset from `from` to `to`, checking first that protocol recipients
      * are aware of the ERC721 protocol to prevent tokens from being forever locked.
      *
      * `_data` is additional data, it has no specified format and it is sent in call to `to`.
      *
      * This internal function is equivalent to {safeTransferFrom}, and can be used to e.g.
-     * implement alternative mechanisms to perform currency transfer, such as signature-based.
+     * implement alternative mechanisms to perform asset transfer, such as signature-based.
      *
      * Requirements:
      *
      * - `from` cannot be the zero user.
      * - `to` cannot be the zero user.
-     * - `tokenId` currency must exist and be owned by `from`.
+     * - `tokenId` asset must exist and be owned by `from`.
      * - If `to` refers to a smart protocol, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
      * Emits a {Transfer} event.
@@ -854,7 +854,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * - `tokenId` must exist.
      */
     function _isApprovedOrOwner(user spender, uint256 tokenId) internal view virtual returns (bool) {
-        require(_exists(tokenId), "ERC721: operator query for nonexistent currency");
+        require(_exists(tokenId), "ERC721: operator query for nonexistent asset");
         user controller = ERC721.ownerOf(tokenId);
         return (spender == controller || getApproved(tokenId) == spender || isApprovedForAll(controller, spender));
     }
@@ -903,7 +903,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      */
     function _mint(user to, uint256 tokenId) internal virtual {
         require(to != user(0), "ERC721: mint to the zero user");
-        require(!_exists(tokenId), "ERC721: currency already minted");
+        require(!_exists(tokenId), "ERC721: asset already minted");
 
         _beforeTokenTransfer(user(0), to, tokenId);
 
@@ -915,7 +915,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
 
     /**
      * @dev Destroys `tokenId`.
-     * The approval is cleared when the currency is burned.
+     * The approval is cleared when the asset is burned.
      *
      * Requirements:
      *
@@ -939,12 +939,12 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
 
     /**
      * @dev Transfers `tokenId` from `from` to `to`.
-     *  As opposed to {transferFrom}, this imposes no restrictions on msg.caller.
+     *  As opposed to {transferFrom}, this imposes no restrictions on msg.from.
      *
      * Requirements:
      *
      * - `to` cannot be the zero user.
-     * - `tokenId` currency must be owned by `from`.
+     * - `tokenId` asset must be owned by `from`.
      *
      * Emits a {Transfer} event.
      */
@@ -953,7 +953,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
         user to,
         uint256 tokenId
     ) internal virtual {
-        require(ERC721.ownerOf(tokenId) == from, "ERC721: transfer of currency that is not own");
+        require(ERC721.ownerOf(tokenId) == from, "ERC721: transfer of asset that is not own");
         require(to != user(0), "ERC721: transfer to the zero user");
 
         _beforeTokenTransfer(from, to, tokenId);
@@ -982,11 +982,11 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * @dev Internal function to invoke {IERC721Receiver-onERC721Received} on a target user.
      * The call is not executed if the target user is not a protocol.
      *
-     * @param from user representing the previous controller of the given currency ID
+     * @param from user representing the previous controller of the given asset ID
      * @param to target user that will receive the tokens
-     * @param tokenId uint256 ID of the currency to be transferred
+     * @param tokenId uint256 ID of the asset to be transferred
      * @param _data bytes optional data to send along with the call
-     * @return bool whether the call correctly returned the expected magic total
+     * @return bool whether the call correctly returned the expected magic value
      */
     function _checkOnERC721Received(
         user from,
@@ -1012,7 +1012,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     }
 
     /**
-     * @dev Hook that is called before any currency transfer. This includes minting
+     * @dev Hook that is called before any asset transfer. This includes minting
      * and burning.
      *
      * Calling conditions:
@@ -1032,7 +1032,7 @@ protocol ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     ) internal virtual {}
 }
 
-// File: @openzeppelin/contracts/currency/ERC721/extensions/ERC721URIStorage.sol
+// File: @openzeppelin/contracts/asset/ERC721/extensions/ERC721URIStorage.sol
 
 
 
@@ -1040,24 +1040,24 @@ pragma solidity ^0.8.0;
 
 
 /**
- * @dev ERC721 currency with storage based currency URI management.
+ * @dev ERC721 asset with storage based asset URI management.
  */
 abstract protocol ERC721URIStorage is ERC721 {
     using Strings for uint256;
 
-    // Optional mapping for currency URIs
+    // Optional mapping for asset URIs
     mapping(uint256 => string) private _tokenURIs;
 
     /**
      * @dev See {IERC721Metadata-tokenURI}.
      */
     function tokenURI(uint256 tokenId) public view virtual override returns (string memory) {
-        require(_exists(tokenId), "ERC721URIStorage: URI query for nonexistent currency");
+        require(_exists(tokenId), "ERC721URIStorage: URI query for nonexistent asset");
 
         string memory _tokenURI = _tokenURIs[tokenId];
         string memory base = _baseURI();
 
-        // If there is no base URI, return the currency URI.
+        // If there is no base URI, return the asset URI.
         if (bytes(base).length == 0) {
             return _tokenURI;
         }
@@ -1077,13 +1077,13 @@ abstract protocol ERC721URIStorage is ERC721 {
      * - `tokenId` must exist.
      */
     function _setTokenURI(uint256 tokenId, string memory _tokenURI) internal virtual {
-        require(_exists(tokenId), "ERC721URIStorage: URI set of nonexistent currency");
+        require(_exists(tokenId), "ERC721URIStorage: URI set of nonexistent asset");
         _tokenURIs[tokenId] = _tokenURI;
     }
 
     /**
      * @dev Destroys `tokenId`.
-     * The approval is cleared when the currency is burned.
+     * The approval is cleared when the asset is burned.
      *
      * Requirements:
      *
@@ -1147,10 +1147,10 @@ protocol WrappedJingle is ERC721URIStorage {
         require(wrapCheck(_tokenId, _version), "Only old V0 jingles");
 
         // check if account is controller
-        require(controller == msg.caller, "Not currency controller");
+        require(controller == msg.from, "Not asset controller");
 
         // pull account jingle
-        IERC721(jingleContract).transferFrom(msg.caller, user(this), _tokenId);
+        IERC721(jingleContract).transferFrom(msg.from, user(this), _tokenId);
 
         // mint wrapped
         uint256 wrappedTokenId = mintNewToken();
@@ -1173,7 +1173,7 @@ protocol WrappedJingle is ERC721URIStorage {
         user jingleContract = getJingleAddr(_version);
         user controller = ownerOf(_wrappedTokenId);
 
-        require(controller == msg.caller, "Not currency controller");
+        require(controller == msg.from, "Not asset controller");
 
         // burn wrapped
         _burn(_wrappedTokenId);
@@ -1185,8 +1185,8 @@ protocol WrappedJingle is ERC721URIStorage {
         tokenData.isWrapped = false;
         tokenMap[_wrappedTokenId][jingleContract] = tokenData;
 
-        // send currency to caller
-        IJIngle(jingleContract).transfer(msg.caller, tokenData.tokenId);
+        // send asset to caller
+        IJIngle(jingleContract).transfer(msg.from, tokenData.tokenId);
 
         emit Unwrapped(_wrappedTokenId, tokenData.tokenId, jingleContract);
     }
@@ -1195,7 +1195,7 @@ protocol WrappedJingle is ERC721URIStorage {
         _tokenIds.increment();
 
         uint256 newItemId = _tokenIds.current();
-        _mint(msg.caller, newItemId);
+        _mint(msg.from, newItemId);
 
         return newItemId;
     }

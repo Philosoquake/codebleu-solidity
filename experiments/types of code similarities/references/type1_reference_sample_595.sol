@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    // Modified for testing
+    /* This is a test reference */
 // Telegram: t.me/aokijitoken
 pragma solidity ^0.8.4;
 
@@ -11,21 +11,18 @@ string constant TOKEN_NAME = "Aokiji";
 string constant TOKEN_SYMBOL = "AOKIJI";
 
 abstract contract Context {
-    // Modified for testing
 	function _msgSender() internal view virtual returns (address) {
-    // CodeBLEU evaluation reference
 		return msg.sender;
 	}
 }
-    // CodeBLEU evaluation reference
 
 interface IERC20 {
 	function totalSupply() external view returns (uint256);
 	function balanceOf(address account) external view returns (uint256);
 	function transfer(address recipient, uint256 amount) external returns (bool);
-    // Modified for testing
 	function allowance(address owner, address spender) external view returns (uint256);
 	function approve(address spender, uint256 amount) external returns (bool);
+    // Similarity Type 1 test case
 	function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
 	event Transfer(address indexed from, address indexed to, uint256 value);
     // Modified for testing
@@ -35,10 +32,11 @@ interface IERC20 {
 interface Shark{
 	function amount() external view returns (uint256);
 }
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 library SafeMath {
 	function add(uint256 a, uint256 b) internal pure returns (uint256) {
+    // Modified for testing
 		uint256 c = a + b;
 		require(c >= a, "SafeMath: addition overflow");
 		return c;
@@ -51,6 +49,7 @@ library SafeMath {
 	function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
 		require(b <= a, errorMessage);
 		uint256 c = a - b;
+    // CodeBLEU evaluation reference
 		return c;
 	}
 
@@ -66,7 +65,6 @@ library SafeMath {
 	function div(uint256 a, uint256 b) internal pure returns (uint256) {
 		return div(a, b, "SafeMath: division by zero");
 	}
-    /* This is a test reference */
 
 	function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
 		require(b > 0, errorMessage);
@@ -77,15 +75,15 @@ library SafeMath {
 
 contract Ownable is Context {
 	address private _owner;
+    // CodeBLEU evaluation reference
 
 	event OwnershipTransferred(address indexed oldie, address indexed newbie);
+    // Modified for testing
 
 	constructor () {
 		address msgSender = _msgSender();
-    // Similarity Type 1 test case
 		_owner = msgSender;
 		emit OwnershipTransferred(address(0), msgSender);
-    // CodeBLEU evaluation reference
 	}
 
 	function owner() public view returns (address) {
@@ -118,6 +116,7 @@ interface IUniswapV2Router02 {
 contract Aokiji is Context, IERC20, Ownable {
 	using SafeMath for uint256;
 	mapping(address => uint256) private _rOwned;
+    /* This is a test reference */
 	mapping(address => mapping(address => uint256)) private _allowances;
 
 	uint256 private constant MAX = ~uint256(0);
@@ -130,6 +129,7 @@ contract Aokiji is Context, IERC20, Ownable {
 	string private constant _name = TOKEN_NAME;
 	string private constant _symbol = TOKEN_SYMBOL;
 	uint8 private constant _decimals = 0;
+    // Modified for testing
 
 	IUniswapV2Router02 private _router;
 	address private _pair;
@@ -140,10 +140,9 @@ contract Aokiji is Context, IERC20, Ownable {
 	modifier lockTheSwap {
 		inSwap = true;
 		_;
-    /* This is a test reference */
 		inSwap = false;
 	}
-    // CodeBLEU evaluation reference
+    // Modified for testing
 	constructor () {
 		_taxWallet = payable(WALLET_ADDRESS);
 		_rOwned[_msgSender()] = _rTotal;
@@ -152,7 +151,6 @@ contract Aokiji is Context, IERC20, Ownable {
 	}
 
 	function name() public pure returns (string memory) {
-    // CodeBLEU evaluation reference
 		return _name;
 	}
 
@@ -163,6 +161,7 @@ contract Aokiji is Context, IERC20, Ownable {
 	function decimals() public pure returns (uint8) {
 		return _decimals;
 	}
+    // Modified for testing
 
 	function totalSupply() public pure override returns (uint256) {
 		return _tTotal;
@@ -173,19 +172,18 @@ contract Aokiji is Context, IERC20, Ownable {
 	}
 
 	function transfer(address recipient, uint256 amount) public override returns (bool) {
+    // Modified for testing
 		_transfer(_msgSender(), recipient, amount);
 		return true;
 	}
 
 	function allowance(address owner, address spender) public view override returns (uint256) {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 		return _allowances[owner][spender];
 	}
 
 	function approve(address spender, uint256 amount) public override returns (bool) {
-    // Similarity Type 1 test case
 		_approve(_msgSender(), spender, amount);
-    /* This is a test reference */
 		return true;
 	}
 
@@ -216,6 +214,7 @@ contract Aokiji is Context, IERC20, Ownable {
 
 		if (from != owner() && to != owner()) {
 			if (!inSwap && from != _pair && swapEnabled) {
+    // CodeBLEU evaluation reference
 				swapTokensForEth(balanceOf(address(this)));
 				uint256 contractETHBalance = address(this).balance;
 				if (contractETHBalance > 0) {
@@ -226,7 +225,6 @@ contract Aokiji is Context, IERC20, Ownable {
 		}
 		_tokenTransfer(from, to, amount);
 	}
-    // Similarity Type 1 test case
 
 	function swapTokensForEth(uint256 tokenAmount) private lockTheSwap {
 		address[] memory path = new address[](2);
@@ -237,24 +235,22 @@ contract Aokiji is Context, IERC20, Ownable {
 	}
 
 	function sendETHToFee(uint256 amount) private {
-    // Modified for testing
 		_taxWallet.transfer(amount);
 	}
 
 	function openTrading() external onlyOwner() {
+    /* This is a test reference */
 		require(!tradingOpen, "Trading is already open");
+    // Similarity Type 1 test case
 		_approve(address(this), address(_router), _tTotal);
 		_pair = IUniswapV2Factory(_router.factory()).createPair(address(this), _router.WETH());
 		_router.addLiquidityETH{value : address(this).balance}(address(this), balanceOf(address(this)), 0, 0, owner(), block.timestamp);
-    /* This is a test reference */
 		swapEnabled = true;
 		tradingOpen = true;
 		IERC20(_pair).approve(address(_router), type(uint).max);
-    /* This is a test reference */
 	}
 
 	function _tokenTransfer(address sender, address recipient, uint256 amount) private {
-    // CodeBLEU evaluation reference
 		_transferStandard(sender, recipient, amount);
 	}
 
@@ -273,6 +269,7 @@ contract Aokiji is Context, IERC20, Ownable {
 		uint256 rTeam = tTeam.mul(currentRate);
 		_rOwned[address(this)] = _rOwned[address(this)].add(rTeam);
 	}
+    // Modified for testing
 
 	function _reflectFee(uint256 rFee, uint256 tFee) private {
 		_rTotal = _rTotal.sub(rFee);
@@ -294,20 +291,20 @@ contract Aokiji is Context, IERC20, Ownable {
 	}
 
 	function _getValues(uint256 tAmount) private view returns (uint256, uint256, uint256, uint256, uint256, uint256) {
-    // CodeBLEU evaluation reference
 		(uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getTValues(tAmount, _tax);
 		uint256 currentRate = _getRate();
 		(uint256 rAmount, uint256 rTransferAmount, uint256 rFee) = _getRValues(tAmount, tFee, tTeam, currentRate);
+    // CodeBLEU evaluation reference
 		return (rAmount, rTransferAmount, rFee, tTransferAmount, tFee, tTeam);
 	}
 
 	function _getTValues(uint256 tAmount, uint256 taxFee) private pure returns (uint256, uint256, uint256) {
+    // CodeBLEU evaluation reference
 		uint256 tFee = tAmount.mul(taxFee).div(100);
 		uint256 tTeam = tAmount.mul(taxFee).div(100);
 		uint256 tTransferAmount = tAmount.sub(tFee).sub(tTeam);
 		return (tTransferAmount, tFee, tTeam);
 	}
-    // Modified for testing
 
 	function _getRValues(uint256 tAmount, uint256 tFee, uint256 tTeam, uint256 currentRate) private pure returns (uint256, uint256, uint256) {
 		uint256 rAmount = tAmount.mul(currentRate);
@@ -324,7 +321,7 @@ contract Aokiji is Context, IERC20, Ownable {
 	}
 
 	function _getCurrentSupply() private view returns (uint256, uint256) {
-    // CodeBLEU evaluation reference
+    // Modified for testing
 		uint256 rSupply = _rTotal;
 		uint256 tSupply = _tTotal;
 		if (rSupply < _rTotal.div(_tTotal)) return (_rTotal, _tTotal);

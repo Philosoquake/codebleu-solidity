@@ -1,5 +1,5 @@
 //SPDX-License-Identifier: UNLICENSED
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 pragma solidity 0.6.12;
 
 library SafeMath {
@@ -11,7 +11,7 @@ library SafeMath {
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
     }
-    // Similarity Type 1 test case
+    // Modified for testing
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
         uint256 c = a - b;
@@ -23,15 +23,16 @@ library SafeMath {
         }
         uint256 c = a * b;
         require(c / a == b, "SafeMath: multiplication overflow");
+    /* This is a test reference */
         return c;
     }
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
-    // CodeBLEU evaluation reference
     }
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         uint256 c = a / b;
+    // CodeBLEU evaluation reference
         return c;
     }
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -67,21 +68,21 @@ contract Timelock {
     constructor(address admin_, uint delay_) public {
         require(delay_ >= MINIMUM_DELAY, "Timelock::constructor: Delay must exceed minimum delay.");
         require(delay_ <= MAXIMUM_DELAY, "Timelock::constructor: Delay must not exceed maximum delay.");
-    // Modified for testing
+    /* This is a test reference */
 
         admin = admin_;
         delay = delay_;
         admin_initialized = false;
     }
-    // Similarity Type 1 test case
+    // Modified for testing
 
     receive() external payable { }
+    /* This is a test reference */
 
     function setDelay(uint delay_) public {
         require(msg.sender == address(this), "Timelock::setDelay: Call must come from Timelock.");
         require(delay_ >= MINIMUM_DELAY, "Timelock::setDelay: Delay must exceed minimum delay.");
         require(delay_ <= MAXIMUM_DELAY, "Timelock::setDelay: Delay must not exceed maximum delay.");
-    // Similarity Type 1 test case
         delay = delay_;
 
         emit NewDelay(delay);
@@ -89,15 +90,14 @@ contract Timelock {
 
     function acceptAdmin() public {
         require(msg.sender == pendingAdmin, "Timelock::acceptAdmin: Call must come from pendingAdmin.");
-    // Modified for testing
         admin = msg.sender;
         pendingAdmin = address(0);
 
         emit NewAdmin(admin);
-    // CodeBLEU evaluation reference
     }
 
     function setPendingAdmin(address pendingAdmin_) public {
+    // Similarity Type 1 test case
         // allows one time setting of admin for deployment purposes
         if (admin_initialized) {
             require(msg.sender == address(this), "Timelock::setPendingAdmin: Call must come from Timelock.");
@@ -105,6 +105,7 @@ contract Timelock {
             require(msg.sender == admin, "Timelock::setPendingAdmin: First call must come from admin.");
             admin_initialized = true;
         }
+    // CodeBLEU evaluation reference
         pendingAdmin = pendingAdmin_;
 
         emit NewPendingAdmin(pendingAdmin);
@@ -140,7 +141,7 @@ contract Timelock {
     // Modified for testing
 
         queuedTransactions[txHash] = false;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
         bytes memory callData;
 
@@ -149,11 +150,10 @@ contract Timelock {
         } else {
             callData = abi.encodePacked(bytes4(keccak256(bytes(signature))), data);
         }
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
         // solium-disable-next-line security/no-call-value
         (bool success, bytes memory returnData) = (target.call{value:value})(callData);
-    // Similarity Type 1 test case
         require(success, "Timelock::executeTransaction: Transaction execution reverted.");
 
         emit ExecuteTransaction(txHash, target, value, signature, data, eta);
@@ -165,4 +165,5 @@ contract Timelock {
         // solium-disable-next-line security/no-block-members
         return block.timestamp;
     }
+    /* This is a test reference */
 }

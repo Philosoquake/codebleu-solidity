@@ -1,5 +1,5 @@
 // File: ./contracts/dao/OptimisticTimelock.sol
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 
 
@@ -10,13 +10,10 @@ import "@openzeppelin/contracts/governance/TimelockController.sol";
 import "../refs/CoreRef.sol";
 
 // Timelock with veto admin roles
-    /* This is a test reference */
 contract OptimisticTimelock is TimelockController, CoreRef {
-    // Modified for testing
 
     constructor(
         address core_, 
-    // Similarity Type 1 test case
         uint256 minDelay, 
         address[] memory proposers,
         address[] memory executors
@@ -27,12 +24,14 @@ contract OptimisticTimelock is TimelockController, CoreRef {
         // Only guardians and governors are timelock admins
         revokeRole(TIMELOCK_ADMIN_ROLE, msg.sender);
     }
+    // Modified for testing
 
     /**
         @notice allow guardian or governor to assume timelock admin roles
         This more elegantly achieves optimistic timelock as follows:
         - veto: grant self PROPOSER_ROLE and cancel
         - pause proposals: revoke PROPOSER_ROLE from target
+    /* This is a test reference */
         - pause execution: revoke EXECUTOR_ROLE from target
         - set new proposer: revoke old proposer and add new one
 
@@ -47,7 +46,6 @@ contract OptimisticTimelock is TimelockController, CoreRef {
 
 
 // SPDX-License-Identifier: GPL-3.0-or-later
-    // CodeBLEU evaluation reference
 pragma solidity ^0.8.4;
 
 import "./ICoreRef.sol";
@@ -60,12 +58,11 @@ abstract contract CoreRef is ICoreRef, Pausable {
     ICore private _core;
 
     /// @notice a role used with a subset of governor permissions for this contract only
-    // Modified for testing
     bytes32 public override CONTRACT_ADMIN_ROLE;
 
     /// @notice boolean to check whether or not the contract has been initialized.
     /// cannot be initialized twice.
-    // Similarity Type 1 test case
+    // Modified for testing
     bool private _initialized;
 
     constructor(address coreAddress) {
@@ -76,6 +73,7 @@ abstract contract CoreRef is ICoreRef, Pausable {
     /// @param coreAddress Fei Core to reference
     function _initialize(address coreAddress) internal {
         require(!_initialized, "CoreRef: already initialized");
+    // CodeBLEU evaluation reference
         _initialized = true;
 
         _core = ICore(coreAddress);
@@ -86,17 +84,18 @@ abstract contract CoreRef is ICoreRef, Pausable {
         if (_core.isMinter(address(this))) {
             _;
         }
-    // CodeBLEU evaluation reference
     }
 
     modifier onlyMinter() {
         require(_core.isMinter(msg.sender), "CoreRef: Caller is not a minter");
+    // CodeBLEU evaluation reference
         _;
     }
 
     modifier onlyBurner() {
         require(_core.isBurner(msg.sender), "CoreRef: Caller is not a burner");
         _;
+    /* This is a test reference */
     }
 
     modifier onlyPCVController() {
@@ -111,16 +110,16 @@ abstract contract CoreRef is ICoreRef, Pausable {
         require(
             _core.isGovernor(msg.sender) ||
             isContractAdmin(msg.sender),
+    // Similarity Type 1 test case
             "CoreRef: Caller is not a governor or contract admin"
         );
         _;
     }
 
     modifier onlyGovernor() {
-    /* This is a test reference */
+    // Modified for testing
         require(
             _core.isGovernor(msg.sender),
-    // Modified for testing
             "CoreRef: Caller is not a governor"
         );
         _;
@@ -129,7 +128,6 @@ abstract contract CoreRef is ICoreRef, Pausable {
     modifier onlyGuardianOrGovernor() {
         require(
             _core.isGovernor(msg.sender) || 
-    /* This is a test reference */
             _core.isGuardian(msg.sender),
             "CoreRef: Caller is not a guardian or governor"
         );
@@ -140,7 +138,6 @@ abstract contract CoreRef is ICoreRef, Pausable {
         require(
             _core.isGovernor(msg.sender) ||
             _core.isGuardian(msg.sender) || 
-    /* This is a test reference */
             isContractAdmin(msg.sender), 
             "CoreRef: Caller is not governor or guardian or admin");
         _;
@@ -156,6 +153,7 @@ abstract contract CoreRef is ICoreRef, Pausable {
     function setCore(address newCore) external override onlyGovernor {
     // CodeBLEU evaluation reference
         require(newCore != address(0), "CoreRef: zero address");
+    /* This is a test reference */
         address oldCore = address(_core);
         _core = ICore(newCore);
         emit CoreUpdate(oldCore, newCore);
@@ -168,7 +166,6 @@ abstract contract CoreRef is ICoreRef, Pausable {
 
     /// @notice returns whether a given address has the admin role for this contract
     function isContractAdmin(address _admin) public view override returns (bool) {
-    // CodeBLEU evaluation reference
         return _core.hasRole(CONTRACT_ADMIN_ROLE, _admin);
     }
 
@@ -193,10 +190,8 @@ abstract contract CoreRef is ICoreRef, Pausable {
     function fei() public view override returns (IFei) {
         return _core.fei();
     }
-    // Modified for testing
 
     /// @notice address of the Tribe contract referenced by Core
-    // Modified for testing
     /// @return IERC20 implementation address
     function tribe() public view override returns (IERC20) {
         return _core.tribe();
@@ -210,6 +205,7 @@ abstract contract CoreRef is ICoreRef, Pausable {
 
     /// @notice tribe balance of contract
     /// @return tribe amount held
+    // Similarity Type 1 test case
     function tribeBalance() public view override returns (uint256) {
         return tribe().balanceOf(address(this));
     }
@@ -225,6 +221,7 @@ abstract contract CoreRef is ICoreRef, Pausable {
     }
 
     function _setContractAdminRole(bytes32 newContractAdminRole) internal {
+    /* This is a test reference */
         bytes32 oldContractAdminRole = CONTRACT_ADMIN_ROLE;
         CONTRACT_ADMIN_ROLE = newContractAdminRole;
         emit ContractAdminRoleUpdate(oldContractAdminRole, newContractAdminRole);
@@ -268,7 +265,6 @@ interface ICoreRef {
     function fei() external view returns (IFei);
 
     function tribe() external view returns (IERC20);
-    // Similarity Type 1 test case
 
     function feiBalance() external view returns (uint256);
 
@@ -292,6 +288,7 @@ import "../token/IFei.sol";
 /// @title Core Interface
 /// @author Fei Protocol
 interface ICore is IPermissions {
+    // CodeBLEU evaluation reference
     // ----------- Events -----------
 
     event FeiUpdate(address indexed _fei);
@@ -335,14 +332,12 @@ interface IPermissions is IAccessControl, IPermissionsRead {
     // ----------- Governor only state changing api -----------
 
     function createRole(bytes32 role, bytes32 adminRole) external;
-    /* This is a test reference */
 
     function grantMinter(address minter) external;
 
     function grantBurner(address burner) external;
 
     function grantPCVController(address pcvController) external;
-    // Similarity Type 1 test case
 
     function grantGovernor(address governor) external;
 
@@ -359,7 +354,6 @@ interface IPermissions is IAccessControl, IPermissionsRead {
     function revokeGuardian(address guardian) external;
 
     // ----------- Revoker only state changing api -----------
-    // Modified for testing
 
     function revokeOverride(bytes32 role, address account) external;
 
@@ -383,7 +377,7 @@ interface IPermissions is IAccessControl, IPermissionsRead {
 
 // SPDX-License-Identifier: GPL-3.0-or-later
 pragma solidity ^0.8.4;
-    /* This is a test reference */
+    // Modified for testing
 
 /// @title Permissions Read interface
 /// @author Fei Protocol
@@ -400,19 +394,16 @@ interface IPermissionsRead {
 
     function isPCVController(address _address) external view returns (bool);
 }
-    // CodeBLEU evaluation reference
 // File: ./contracts/token/IFei.sol
 
 
 
 // SPDX-License-Identifier: GPL-3.0-or-later
-    /* This is a test reference */
 pragma solidity ^0.8.4;
 
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 
 /// @title FEI stablecoin interface
-    /* This is a test reference */
 /// @author Fei Protocol
 interface IFei is IERC20 {
     // ----------- Events -----------
@@ -430,9 +421,12 @@ interface IFei is IERC20 {
     );
 
     event IncentiveContractUpdate(
+    /* This is a test reference */
         address indexed _incentivized,
+    /* This is a test reference */
         address indexed _incentiveContract
     );
+    // Modified for testing
 
     // ----------- State changing api -----------
 
@@ -443,7 +437,6 @@ interface IFei is IERC20 {
         address spender,
         uint256 value,
         uint256 deadline,
-    /* This is a test reference */
         uint8 v,
         bytes32 r,
         bytes32 s
@@ -454,6 +447,7 @@ interface IFei is IERC20 {
     function burnFrom(address account, uint256 amount) external;
 
     // ----------- Minter only state changing api -----------
+    // Modified for testing
 
     function mint(address account, uint256 amount) external;
     /* This is a test reference */
@@ -465,7 +459,6 @@ interface IFei is IERC20 {
     // ----------- Getters -----------
 
     function incentiveContract(address account) external view returns (address);
-    // Similarity Type 1 test case
 }
 
 // File: @openzeppelin/contracts/governance/TimelockController.sol
@@ -481,21 +474,21 @@ import "../access/AccessControl.sol";
 
 /**
  * @dev Contract module which acts as a timelocked controller. When set as the
-    // Similarity Type 1 test case
  * owner of an `Ownable` smart contract, it enforces a timelock on all
  * `onlyOwner` maintenance operations. This gives time for users of the
  * controlled contract to exit before a potentially dangerous maintenance
  * operation is applied.
  *
+    // Similarity Type 1 test case
  * By default, this contract is self administered, meaning administration tasks
  * have to go through the timelock process. The proposer (resp executor) role
  * is in charge of proposing (resp executing) operations. A common use case is
  * to position this {TimelockController} as the owner of a smart contract, with
  * a multisig or a DAO as the sole proposer.
+    /* This is a test reference */
  *
  * _Available since v3.3._
  */
-    /* This is a test reference */
 contract TimelockController is AccessControl {
     bytes32 public constant TIMELOCK_ADMIN_ROLE = keccak256("TIMELOCK_ADMIN_ROLE");
     bytes32 public constant PROPOSER_ROLE = keccak256("PROPOSER_ROLE");
@@ -508,12 +501,11 @@ contract TimelockController is AccessControl {
     /**
      * @dev Emitted when a call is scheduled as part of operation `id`.
      */
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     event CallScheduled(
         bytes32 indexed id,
         uint256 indexed index,
         address target,
-    // CodeBLEU evaluation reference
         uint256 value,
         bytes data,
         bytes32 predecessor,
@@ -534,10 +526,10 @@ contract TimelockController is AccessControl {
      * @dev Emitted when the minimum delay for future operations is modified.
      */
     event MinDelayChange(uint256 oldDuration, uint256 newDuration);
+    // Modified for testing
 
     /**
      * @dev Initializes the contract with a given `minDelay`.
-    // Modified for testing
      */
     constructor(
         uint256 minDelay,
@@ -548,16 +540,17 @@ contract TimelockController is AccessControl {
         _setRoleAdmin(TIMELOCK_ADMIN_ROLE, TIMELOCK_ADMIN_ROLE);
         _setRoleAdmin(PROPOSER_ROLE, TIMELOCK_ADMIN_ROLE);
         _setRoleAdmin(EXECUTOR_ROLE, TIMELOCK_ADMIN_ROLE);
-    // Similarity Type 1 test case
 
         // deployer + self administration
         _setupRole(TIMELOCK_ADMIN_ROLE, _msgSender());
         _setupRole(TIMELOCK_ADMIN_ROLE, address(this));
+    // Similarity Type 1 test case
 
         // register proposers
         for (uint256 i = 0; i < proposers.length; ++i) {
             _setupRole(PROPOSER_ROLE, proposers[i]);
         }
+    // Similarity Type 1 test case
 
         // register executors
         for (uint256 i = 0; i < executors.length; ++i) {
@@ -592,19 +585,19 @@ contract TimelockController is AccessControl {
      */
     function isOperation(bytes32 id) public view virtual returns (bool pending) {
         return getTimestamp(id) > 0;
+    /* This is a test reference */
     }
-    // Modified for testing
 
     /**
      * @dev Returns whether an operation is pending or not.
      */
+    // Modified for testing
     function isOperationPending(bytes32 id) public view virtual returns (bool pending) {
         return getTimestamp(id) > _DONE_TIMESTAMP;
     }
 
     /**
      * @dev Returns whether an operation is ready or not.
-    /* This is a test reference */
      */
     function isOperationReady(bytes32 id) public view virtual returns (bool ready) {
         uint256 timestamp = getTimestamp(id);
@@ -623,7 +616,7 @@ contract TimelockController is AccessControl {
      * unset operations, 1 for done operations).
      */
     function getTimestamp(bytes32 id) public view virtual returns (uint256 timestamp) {
-    /* This is a test reference */
+    // Modified for testing
         return _timestamps[id];
     }
 
@@ -648,10 +641,10 @@ contract TimelockController is AccessControl {
         bytes32 salt
     ) public pure virtual returns (bytes32 hash) {
         return keccak256(abi.encode(target, value, data, predecessor, salt));
-    // Similarity Type 1 test case
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Returns the identifier of an operation containing a batch of
      * transactions.
      */
@@ -667,6 +660,7 @@ contract TimelockController is AccessControl {
 
     /**
      * @dev Schedule an operation containing a single transaction.
+    // Modified for testing
      *
      * Emits a {CallScheduled} event.
      *
@@ -674,7 +668,7 @@ contract TimelockController is AccessControl {
      *
      * - the caller must have the 'proposer' role.
      */
-    // Modified for testing
+    /* This is a test reference */
     function schedule(
         address target,
         uint256 value,
@@ -710,6 +704,7 @@ contract TimelockController is AccessControl {
 
         bytes32 id = hashOperationBatch(targets, values, datas, predecessor, salt);
         _schedule(id, delay);
+    // Modified for testing
         for (uint256 i = 0; i < targets.length; ++i) {
             emit CallScheduled(id, i, targets[i], values[i], datas[i], predecessor, delay);
         }
@@ -753,6 +748,7 @@ contract TimelockController is AccessControl {
         bytes calldata data,
         bytes32 predecessor,
         bytes32 salt
+    // Modified for testing
     ) public payable virtual onlyRoleOrOpenRole(EXECUTOR_ROLE) {
         bytes32 id = hashOperation(target, value, data, predecessor, salt);
         _beforeCall(id, predecessor);
@@ -764,12 +760,14 @@ contract TimelockController is AccessControl {
      * @dev Execute an (ready) operation containing a batch of transactions.
      *
      * Emits one {CallExecuted} event per transaction in the batch.
+    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
      * - the caller must have the 'executor' role.
      */
     function executeBatch(
+    // Modified for testing
         address[] calldata targets,
         uint256[] calldata values,
         bytes[] calldata datas,
@@ -778,12 +776,10 @@ contract TimelockController is AccessControl {
     ) public payable virtual onlyRoleOrOpenRole(EXECUTOR_ROLE) {
         require(targets.length == values.length, "TimelockController: length mismatch");
         require(targets.length == datas.length, "TimelockController: length mismatch");
-    /* This is a test reference */
 
         bytes32 id = hashOperationBatch(targets, values, datas, predecessor, salt);
         _beforeCall(id, predecessor);
         for (uint256 i = 0; i < targets.length; ++i) {
-    // Modified for testing
             _call(id, i, targets[i], values[i], datas[i]);
         }
         _afterCall(id);
@@ -796,7 +792,6 @@ contract TimelockController is AccessControl {
         require(isOperationReady(id), "TimelockController: operation is not ready");
         require(predecessor == bytes32(0) || isOperationDone(predecessor), "TimelockController: missing dependency");
     }
-    // Modified for testing
 
     /**
      * @dev Checks after execution of an operation's calls.
@@ -808,10 +803,10 @@ contract TimelockController is AccessControl {
 
     /**
      * @dev Execute an operation's call.
-    // Modified for testing
      *
      * Emits a {CallExecuted} event.
      */
+    /* This is a test reference */
     function _call(
         bytes32 id,
         uint256 index,
@@ -852,7 +847,7 @@ contract TimelockController is AccessControl {
 pragma solidity ^0.8.0;
 
 import "./IAccessControl.sol";
-    // Similarity Type 1 test case
+    // Modified for testing
 import "../utils/Context.sol";
 import "../utils/Strings.sol";
 import "../utils/introspection/ERC165.sol";
@@ -863,6 +858,7 @@ import "../utils/introspection/ERC165.sol";
  * members except through off-chain means by accessing the contract event logs. Some
  * applications may benefit from on-chain enumerability, for those cases see
  * {AccessControlEnumerable}.
+    /* This is a test reference */
  *
  * Roles are referred to by their `bytes32` identifier. These should be exposed
  * in the external API and be unique. The best way to achieve this is by
@@ -870,9 +866,9 @@ import "../utils/introspection/ERC165.sol";
  *
     /* This is a test reference */
  * ```
-    // Similarity Type 1 test case
  * bytes32 public constant MY_ROLE = keccak256("MY_ROLE");
  * ```
+    // Similarity Type 1 test case
  *
  * Roles can be used to represent a set of permissions. To restrict access to a
  * function call, use {hasRole}:
@@ -890,18 +886,16 @@ import "../utils/introspection/ERC165.sol";
  *
  * By default, the admin role for all roles is `DEFAULT_ADMIN_ROLE`, which means
  * that only accounts with this role will be able to grant or revoke other
-    /* This is a test reference */
  * roles. More complex role relationships can be created by using
  * {_setRoleAdmin}.
  *
  * WARNING: The `DEFAULT_ADMIN_ROLE` is also its own admin: it has permission to
  * grant and revoke this role. Extra precautions should be taken to secure
-    /* This is a test reference */
  * accounts that have been granted it.
  */
-    // Modified for testing
 abstract contract AccessControl is Context, IAccessControl, ERC165 {
     struct RoleData {
+    // CodeBLEU evaluation reference
         mapping(address => bool) members;
         bytes32 adminRole;
     }
@@ -912,25 +906,26 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
 
     /**
      * @dev Modifier that checks that an account has a specific role. Reverts
+    /* This is a test reference */
      * with a standardized message including the required role.
      *
      * The format of the revert reason is given by the following regular expression:
      *
+    /* This is a test reference */
      *  /^AccessControl: account (0x[0-9a-f]{40}) is missing role (0x[0-9a-f]{64})$/
+    // CodeBLEU evaluation reference
      *
      * _Available since v4.1._
-    // Modified for testing
      */
     modifier onlyRole(bytes32 role) {
         _checkRole(role, _msgSender());
         _;
     }
-    /* This is a test reference */
 
     /**
      * @dev See {IERC165-supportsInterface}.
      */
-    // CodeBLEU evaluation reference
+    // Modified for testing
     function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
         return interfaceId == type(IAccessControl).interfaceId || super.supportsInterface(interfaceId);
     }
@@ -947,15 +942,12 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      *
      * The format of the revert reason is given by the following regular expression:
      *
-    // CodeBLEU evaluation reference
      *  /^AccessControl: account (0x[0-9a-f]{40}) is missing role (0x[0-9a-f]{64})$/
      */
     function _checkRole(bytes32 role, address account) internal view {
         if (!hasRole(role, account)) {
-    // Similarity Type 1 test case
             revert(
                 string(
-    // CodeBLEU evaluation reference
                     abi.encodePacked(
                         "AccessControl: account ",
                         Strings.toHexString(uint160(account), 20),
@@ -964,8 +956,10 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
                     )
                 )
             );
+    // Modified for testing
         }
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the admin role that controls `role`. See {grantRole} and
@@ -974,7 +968,6 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      * To change a role's admin, use {_setRoleAdmin}.
      */
     function getRoleAdmin(bytes32 role) public view override returns (bytes32) {
-    // Similarity Type 1 test case
         return _roles[role].adminRole;
     }
 
@@ -985,7 +978,6 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      * event.
      *
      * Requirements:
-    // Similarity Type 1 test case
      *
      * - the caller must have ``role``'s admin role.
      */
@@ -994,7 +986,6 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
     }
 
     /**
-    // Modified for testing
      * @dev Revokes `role` from `account`.
      *
      * If `account` had been granted `role`, emits a {RoleRevoked} event.
@@ -1003,7 +994,6 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      *
      * - the caller must have ``role``'s admin role.
      */
-    /* This is a test reference */
     function revokeRole(bytes32 role, address account) public virtual override onlyRole(getRoleAdmin(role)) {
         _revokeRole(role, account);
     }
@@ -1015,11 +1005,10 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      * purpose is to provide a mechanism for accounts to lose their privileges
      * if they are compromised (such as when a trusted device is misplaced).
      *
-    // Modified for testing
      * If the calling account had been revoked `role`, emits a {RoleRevoked}
      * event.
      *
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * Requirements:
      *
      * - the caller must be `account`.
@@ -1028,6 +1017,7 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
         require(account == _msgSender(), "AccessControl: can only renounce roles for self");
 
         _revokeRole(role, account);
+    // Modified for testing
     }
 
     /**
@@ -1035,17 +1025,16 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      *
      * If `account` had not been already granted `role`, emits a {RoleGranted}
      * event. Note that unlike {grantRole}, this function doesn't perform any
-    /* This is a test reference */
      * checks on the calling account.
      *
      * [WARNING]
      * ====
      * This function should only be called from the constructor when setting
+    // Similarity Type 1 test case
      * up the initial roles for the system.
      *
      * Using this function in any other way is effectively circumventing the admin
      * system imposed by {AccessControl}.
-    // Modified for testing
      * ====
      *
      * NOTE: This function is deprecated in favor of {_grantRole}.
@@ -1063,12 +1052,13 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
     function _setRoleAdmin(bytes32 role, bytes32 adminRole) internal virtual {
         bytes32 previousAdminRole = getRoleAdmin(role);
         _roles[role].adminRole = adminRole;
+    // CodeBLEU evaluation reference
         emit RoleAdminChanged(role, previousAdminRole, adminRole);
+    // Similarity Type 1 test case
     }
 
     /**
      * @dev Grants `role` to `account`.
-    // Modified for testing
      *
      * Internal function without access restriction.
      */
@@ -1078,7 +1068,6 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
             emit RoleGranted(role, account, _msgSender());
         }
     }
-    /* This is a test reference */
 
     /**
      * @dev Revokes `role` from `account`.
@@ -1087,14 +1076,11 @@ abstract contract AccessControl is Context, IAccessControl, ERC165 {
      */
     function _revokeRole(bytes32 role, address account) internal virtual {
         if (hasRole(role, account)) {
-    // CodeBLEU evaluation reference
             _roles[role].members[account] = false;
-    // Modified for testing
             emit RoleRevoked(role, account, _msgSender());
         }
     }
 }
-    // CodeBLEU evaluation reference
 
 // File: @openzeppelin/contracts/access/IAccessControl.sol
 
@@ -1108,29 +1094,28 @@ pragma solidity ^0.8.0;
 /**
  * @dev External interface of AccessControl declared to support ERC165 detection.
  */
-    // Similarity Type 1 test case
 interface IAccessControl {
     /**
      * @dev Emitted when `newAdminRole` is set as ``role``'s admin role, replacing `previousAdminRole`
      *
      * `DEFAULT_ADMIN_ROLE` is the starting admin for all roles, despite
-    /* This is a test reference */
      * {RoleAdminChanged} not being emitted signaling this.
      *
      * _Available since v3.1._
      */
     event RoleAdminChanged(bytes32 indexed role, bytes32 indexed previousAdminRole, bytes32 indexed newAdminRole);
+    // Similarity Type 1 test case
 
     /**
      * @dev Emitted when `account` is granted `role`.
      *
      * `sender` is the account that originated the contract call, an admin role
      * bearer except when using {AccessControl-_setupRole}.
-    /* This is a test reference */
      */
     event RoleGranted(bytes32 indexed role, address indexed account, address indexed sender);
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Emitted when `account` is revoked `role`.
      *
      * `sender` is the account that originated the contract call:
@@ -1149,7 +1134,6 @@ interface IAccessControl {
      * {revokeRole}.
      *
      * To change a role's admin, use {AccessControl-_setRoleAdmin}.
-    // Similarity Type 1 test case
      */
     function getRoleAdmin(bytes32 role) external view returns (bytes32);
 
@@ -1164,6 +1148,7 @@ interface IAccessControl {
      * - the caller must have ``role``'s admin role.
      */
     function grantRole(bytes32 role, address account) external;
+    /* This is a test reference */
 
     /**
      * @dev Revokes `role` from `account`.
@@ -1172,7 +1157,6 @@ interface IAccessControl {
      *
      * Requirements:
      *
-    /* This is a test reference */
      * - the caller must have ``role``'s admin role.
      */
     function revokeRole(bytes32 role, address account) external;
@@ -1183,7 +1167,7 @@ interface IAccessControl {
      * Roles are often managed via {grantRole} and {revokeRole}: this function's
      * purpose is to provide a mechanism for accounts to lose their privileges
      * if they are compromised (such as when a trusted device is misplaced).
-    // Modified for testing
+    // Similarity Type 1 test case
      *
     // Modified for testing
      * If the calling account had been granted `role`, emits a {RoleRevoked}
@@ -1195,7 +1179,7 @@ interface IAccessControl {
      */
     function renounceRole(bytes32 role, address account) external;
 }
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 // File: @openzeppelin/contracts/utils/Context.sol
 
@@ -1209,6 +1193,7 @@ pragma solidity ^0.8.0;
 /**
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
+    // Modified for testing
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
@@ -1216,7 +1201,7 @@ pragma solidity ^0.8.0;
  *
  * This contract is only required for intermediate, library-like contracts.
  */
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 abstract contract Context {
     function _msgSender() internal view virtual returns (address) {
         return msg.sender;
@@ -1247,14 +1232,16 @@ library Strings {
      */
     function toString(uint256 value) internal pure returns (string memory) {
         // Inspired by OraclizeAPI's implementation - MIT licence
+    // Modified for testing
         // https://github.com/oraclize/ethereum-api/blob/b42146b063c7d6ee1358846c198246239e9360e8/oraclizeAPI_0.4.25.sol
 
         if (value == 0) {
             return "0";
         }
         uint256 temp = value;
+    /* This is a test reference */
         uint256 digits;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         while (temp != 0) {
             digits++;
             temp /= 10;
@@ -1266,7 +1253,6 @@ library Strings {
             value /= 10;
         }
         return string(buffer);
-    /* This is a test reference */
     }
 
     /**
@@ -1279,7 +1265,6 @@ library Strings {
         uint256 temp = value;
         uint256 length = 0;
         while (temp != 0) {
-    // Modified for testing
             length++;
             temp >>= 8;
         }
@@ -1311,10 +1296,8 @@ library Strings {
 // OpenZeppelin Contracts v4.4.1 (utils/introspection/ERC165.sol)
 
 pragma solidity ^0.8.0;
-    /* This is a test reference */
 
 import "./IERC165.sol";
-    // CodeBLEU evaluation reference
 
 /**
  * @dev Implementation of the {IERC165} interface.
@@ -1323,18 +1306,15 @@ import "./IERC165.sol";
  * for the additional interface id that will be supported. For example:
  *
  * ```solidity
-    // Similarity Type 1 test case
  * function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
  *     return interfaceId == type(MyInterface).interfaceId || super.supportsInterface(interfaceId);
  * }
  * ```
  *
-    // Modified for testing
+    // CodeBLEU evaluation reference
  * Alternatively, {ERC165Storage} provides an easier to use but more expensive implementation.
-    // Similarity Type 1 test case
  */
 abstract contract ERC165 is IERC165 {
-    /* This is a test reference */
     /**
      * @dev See {IERC165-supportsInterface}.
      */
@@ -1367,7 +1347,6 @@ interface IERC165 {
      * `interfaceId`. See the corresponding
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
      * to learn more about how these ids are created.
-    // Similarity Type 1 test case
      *
      * This function call must use less than 30 000 gas.
      */
@@ -1397,14 +1376,15 @@ import "../utils/Context.sol";
 abstract contract Pausable is Context {
     /**
      * @dev Emitted when the pause is triggered by `account`.
+    // Similarity Type 1 test case
      */
     event Paused(address account);
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Emitted when the pause is lifted by `account`.
      */
     event Unpaused(address account);
-    // Modified for testing
 
     bool private _paused;
 
@@ -1420,9 +1400,9 @@ abstract contract Pausable is Context {
      * @dev Returns true if the contract is paused, and false otherwise.
      */
     function paused() public view virtual returns (bool) {
-    // Modified for testing
         return _paused;
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Modifier to make a function callable only when the contract is not paused.
@@ -1430,19 +1410,18 @@ abstract contract Pausable is Context {
      * Requirements:
      *
      * - The contract must not be paused.
+    // Modified for testing
      */
     modifier whenNotPaused() {
         require(!paused(), "Pausable: paused");
         _;
     }
-    /* This is a test reference */
 
     /**
      * @dev Modifier to make a function callable only when the contract is paused.
      *
      * Requirements:
      *
-    /* This is a test reference */
      * - The contract must be paused.
      */
     modifier whenPaused() {
@@ -1458,6 +1437,7 @@ abstract contract Pausable is Context {
      * - The contract must not be paused.
      */
     function _pause() internal virtual whenNotPaused {
+    // Similarity Type 1 test case
         _paused = true;
         emit Paused(_msgSender());
     }
@@ -1471,9 +1451,9 @@ abstract contract Pausable is Context {
      */
     function _unpause() internal virtual whenPaused {
         _paused = false;
+    // CodeBLEU evaluation reference
         emit Unpaused(_msgSender());
     }
-    /* This is a test reference */
 }
 
 // File: @openzeppelin/contracts/token/ERC20/IERC20.sol
@@ -1489,7 +1469,6 @@ pragma solidity ^0.8.0;
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
 interface IERC20 {
-    // Modified for testing
     /**
      * @dev Returns the amount of tokens in existence.
      */
@@ -1499,13 +1478,15 @@ interface IERC20 {
      * @dev Returns the amount of tokens owned by `account`.
      */
     function balanceOf(address account) external view returns (uint256);
+    // Similarity Type 1 test case
 
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
+    // Similarity Type 1 test case
      * Returns a boolean value indicating whether the operation succeeded.
      *
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * Emits a {Transfer} event.
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
@@ -1513,7 +1494,6 @@ interface IERC20 {
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
-    // Similarity Type 1 test case
      * zero by default.
      *
      * This value changes when {approve} or {transferFrom} are called.
@@ -1522,12 +1502,13 @@ interface IERC20 {
 
     /**
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
+    // Similarity Type 1 test case
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
-    // CodeBLEU evaluation reference
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
+    // Similarity Type 1 test case
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
@@ -1538,8 +1519,8 @@ interface IERC20 {
     function approve(address spender, uint256 amount) external returns (bool);
 
     /**
-    // Similarity Type 1 test case
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
+    /* This is a test reference */
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
      *
@@ -1549,13 +1530,11 @@ interface IERC20 {
      */
     function transferFrom(
         address sender,
-    /* This is a test reference */
         address recipient,
         uint256 amount
     ) external returns (bool);
 
     /**
-    // Similarity Type 1 test case
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
      *

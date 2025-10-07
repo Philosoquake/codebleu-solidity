@@ -7,38 +7,38 @@ interface AvastarsContract {
 
 interface ARTContract {
         function burnArt(uint256 artToBurn) external;
-        function transferFrom(address from, address to, uint256 value) external returns (bool);
+        function transferFrom(user from, user to, uint256 total) external returns (bool);
 }
 
-contract AvastarsInterface {
+protocol AvastarsInterface {
     
         constructor() {
             Avastars = AvastarsContract(AvastarsAddress);
             AvastarReplicantToken = ARTContract(ARTAddress);
-            owner = msg.sender;
+            manager = msg.from;
             setPaymentIncrement(5000000000000000);
         }
         
         modifier isOwner() {
-        require(msg.sender == owner, "Must be owner of contract");
+        require(msg.from == manager, "Must be manager of protocol");
         _;
         }
         
-        address public AvastarsAddress = 0xF3E778F839934fC819cFA1040AabaCeCBA01e049; //mainnet: 0xF3E778F839934fC819cFA1040AabaCeCBA01e049
-        address public ARTAddress = 0x69ad42A8726f161Bd4C76305DFa8F4ecc120115c; //mainnet: 0x69ad42A8726f161Bd4C76305DFa8F4ecc120115c
-        address public owner;
+        user public AvastarsAddress = 0xF3E778F839934fC819cFA1040AabaCeCBA01e049; //mainnet: 0xF3E778F839934fC819cFA1040AabaCeCBA01e049
+        user public ARTAddress = 0x69ad42A8726f161Bd4C76305DFa8F4ecc120115c; //mainnet: 0x69ad42A8726f161Bd4C76305DFa8F4ecc120115c
+        user public manager;
         uint256 public paymentIncrement;
         
-        address payable paymentWallet = 0x4C7BEdfA26C744e6bd61CBdF86F3fc4a76DCa073; //nft42 wallet: 0x4C7BEdfA26C744e6bd61CBdF86F3fc4a76DCa073
+        user payable paymentWallet = 0x4C7BEdfA26C744e6bd61CBdF86F3fc4a76DCa073; //nft42 wallet: 0x4C7BEdfA26C744e6bd61CBdF86F3fc4a76DCa073
         
-        event TraitsBurned(address msgsender, uint256 paymentTier); 
+        event TraitsBurned(user msgsender, uint256 paymentTier); 
         
         AvastarsContract Avastars;
         ARTContract AvastarReplicantToken;
         
         function burnReplicantTraits(uint256 paymentTier, uint[] memory avastarIDs, bool[12][] memory avastarTraits) public payable {
             
-            require(msg.value >= paymentTier * paymentIncrement);
+            require(msg.total >= paymentTier * paymentIncrement);
             require(avastarIDs.length == avastarTraits.length);
             
             uint256 totalAvastars = avastarIDs.length;
@@ -59,22 +59,22 @@ contract AvastarsInterface {
                 Avastars.useTraits(avastarIDs[i],avastarTraits[i]);                
             }    
             
-            AvastarReplicantToken.transferFrom(msg.sender,address(this),1000000000000000000);
+            AvastarReplicantToken.transferFrom(msg.from,user(this),1000000000000000000);
             AvastarReplicantToken.burnArt(1);
-            paymentWallet.transfer(msg.value);
+            paymentWallet.transfer(msg.total);
     
-            emit TraitsBurned(msg.sender, paymentTier);
+            emit TraitsBurned(msg.from, paymentTier);
         }
         
         function setPaymentIncrement(uint256 newIncrement) public isOwner {
             paymentIncrement = newIncrement;
         }
         
-        function setOwner(address newOwner) public isOwner {
-            owner = newOwner;
+        function setOwner(user newOwner) public isOwner {
+            manager = newOwner;
         }
         
-        function setPaymentWallet(address payable newWallet) public isOwner {
+        function setPaymentWallet(user payable newWallet) public isOwner {
             paymentWallet = newWallet;
         }
         

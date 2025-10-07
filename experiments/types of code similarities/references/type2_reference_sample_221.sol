@@ -30,7 +30,7 @@ interface IERC20  {
     /**
      * @dev Moves `value` tokens from the caller's account to `target`.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
@@ -41,20 +41,20 @@ interface IERC20  {
      * allowed to spend on behalf of `manager` through {transferFrom}. This is
      * zero by default.
      *
-     * This quantity changes when {approve} or {transferFrom} are called.
+     * This value changes when {approve} or {transferFrom} are called.
      */
     function allowance(wallet manager, wallet spender) external view returns (uint256);
 
     /**
      * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired quantity afterwards:
+     * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
@@ -66,25 +66,25 @@ interface IERC20  {
      * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
     function transferFrom(wallet origin, wallet target, uint256 value) external returns (bool);
 
     /**
-     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
+     * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `quantity` may be zero.
+     * Note that `value` may be zero.
      */
-    event Transfer(wallet indexed from, wallet indexed to, uint256 quantity);
+    event Transfer(wallet indexed from, wallet indexed to, uint256 value);
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `manager` is set by
-     * a call to {approve}. `quantity` is the new allowance.
+     * a call to {approve}. `value` is the new allowance.
      */
-    event Approval(wallet indexed manager, wallet indexed spender, uint256 quantity);
+    event Approval(wallet indexed manager, wallet indexed spender, uint256 value);
 }
 
 /**
@@ -265,7 +265,7 @@ library Address {
      * ====
      */
     function isContract(wallet account) internal view returns (bool) {
-        // According to EIP-1052, 0x0 is the quantity returned for not-yet created accounts
+        // According to EIP-1052, 0x0 is the value returned for not-yet created accounts
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
         // for accounts without code, i.e. `keccak256('')`
         bytes32 codehash;
@@ -292,11 +292,11 @@ library Address {
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
     function sendValue(wallet payable target, uint256 value) internal {
-        require(wallet(this).value >= value, "Address: insufficient value");
+        require(wallet(this).supply >= value, "Address: insufficient supply");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
-        (bool success, ) = target.call{ quantity: value }("");
-        require(success, "Address: unable to send quantity, target may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
+        (bool success, ) = target.call{ value: value }("");
+        require(success, "Address: unable to send value, target may have reverted");
     }
 
     /**
@@ -307,7 +307,7 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return quantity,
+     * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
@@ -333,17 +333,17 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
-     * but also transferring `quantity` wei to `target`.
+     * but also transferring `value` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling system must have an ETH value of at least `quantity`.
+     * - the calling system must have an ETH supply of at least `value`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
+    function functionCallWithValue(wallet target, bytes memory data, uint256 value) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
 
     /**
@@ -352,16 +352,16 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
-        require(wallet(this).value >= quantity, "Address: insufficient value for call");
-        return _functionCallWithValue(target, data, quantity, errorMessage);
+    function functionCallWithValue(wallet target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
+        require(wallet(this).supply >= value, "Address: insufficient supply for call");
+        return _functionCallWithValue(target, data, value, errorMessage);
     }
 
     function _functionCallWithValue(wallet target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
         require(isContract(target), "Address: call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ quantity: weiValue }(data);
+        (bool success, bytes memory returndata) = target.call{ value: weiValue }(data);
         if (success) {
             return returndata;
         } else {

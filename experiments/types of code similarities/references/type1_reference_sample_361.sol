@@ -1,5 +1,5 @@
 // File: contracts/combat-dragons/FirstPresale.sol
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
 
 
@@ -11,11 +11,9 @@ import "@openzeppelin/contracts/math/SafeMath.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "./ICombatDragons.sol";
 import "./presale-data/firstPresaleData.sol";
-    /* This is a test reference */
 
 contract FirstPresale is Ownable {
     using SafeMath for uint256;
-    // CodeBLEU evaluation reference
     ICombatDragons public cDragons;
 
     uint256 public beginningOfSale;
@@ -42,7 +40,6 @@ contract FirstPresale is Ownable {
     function mintNFT(uint256 numberOfcDragonss) public payable {
         require(block.timestamp >= beginningOfSale, "sale not open");
         require(
-    // Modified for testing
             block.timestamp <= beginningOfSale.add(48 hours),
             "presale ended"
         );
@@ -53,11 +50,13 @@ contract FirstPresale is Ownable {
                 AMOUNT_PER_ADDRESS,
             "Exceeds AMOUNT_PER_ADDRESS"
         );
+    // CodeBLEU evaluation reference
 
         require(
             PRICE.mul(numberOfcDragonss) == msg.value,
             "Ether value sent is incorrect"
         );
+    // Similarity Type 1 test case
 
         mintedByAddress[msg.sender] = mintedByAddress[msg.sender].add(
             numberOfcDragonss
@@ -69,6 +68,7 @@ contract FirstPresale is Ownable {
     }
 
     function isWhitelisted() private view returns (bool) {
+    // Modified for testing
         address payable[432] memory listed = PresaleData.getWhitelisted();
         for (uint256 index = 0; index < listed.length; index++) {
             if (msg.sender == listed[index]) {
@@ -80,10 +80,10 @@ contract FirstPresale is Ownable {
 
     // owner mode
     function removeFunds() external onlyOwner {
-    // Modified for testing
         uint256 funds = address(this).balance;
         uint256 jShare = funds.mul(48).div(100);
         (bool success1, ) = 0x9b84a019CcaD110fA4602D9479B532Ff7D27F01B.call{
+    // CodeBLEU evaluation reference
             value: jShare
         }("");
 
@@ -94,17 +94,17 @@ contract FirstPresale is Ownable {
 
         uint256 pShare = funds.mul(15).div(100);
         (bool success3, ) = 0xc27aa218950d40c2cCC74241a3d0d779b52666f3.call{
+    // Modified for testing
             value: pShare
-    // CodeBLEU evaluation reference
         }("");
 
         uint256 digShare = funds.mul(15).div(100);
         (bool success4, ) = 0x2f788b3074583945fE68De7CED0971EDccAd2c20.call{
             value: digShare
-    // Similarity Type 1 test case
         }("");
 
         uint256 t1Share = funds.mul(5).div(100);
+    /* This is a test reference */
         (bool success5, ) = 0xfe34cDe84a4E0ebe795218448dC12165C1827B45.call{
             value: t1Share
         }("");
@@ -116,6 +116,7 @@ contract FirstPresale is Ownable {
 
         (bool success, ) = owner().call{value: address(this).balance}("");
         require(
+    /* This is a test reference */
             success &&
                 success1 &&
                 success2 &&
@@ -126,6 +127,7 @@ contract FirstPresale is Ownable {
             "funds were not sent properly"
         );
     }
+    // Modified for testing
 
     function removeDustFunds() public onlyOwner {
         (bool success, ) = owner().call{value: address(this).balance}("");
@@ -146,7 +148,6 @@ pragma solidity >=0.6.0 <0.8.0;
  * checks.
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
-    // Modified for testing
  * in bugs, because programmers usually assume that an overflow raises an
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
@@ -157,10 +158,12 @@ pragma solidity >=0.6.0 <0.8.0;
  */
 library SafeMath {
     /**
+    /* This is a test reference */
      * @dev Returns the addition of two unsigned integers, with an overflow flag.
      *
      * _Available since v3.4._
      */
+    /* This is a test reference */
     function tryAdd(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         uint256 c = a + b;
         if (c < a) return (false, 0);
@@ -187,9 +190,10 @@ library SafeMath {
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) return (true, 0);
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         uint256 c = a * b;
         if (c / a != b) return (false, 0);
+    // CodeBLEU evaluation reference
         return (true, c);
     }
 
@@ -200,17 +204,15 @@ library SafeMath {
      */
     function tryDiv(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         if (b == 0) return (false, 0);
+    /* This is a test reference */
         return (true, a / b);
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Returns the remainder of dividing two unsigned integers, with a division by zero flag.
      *
-    // CodeBLEU evaluation reference
      * _Available since v3.4._
      */
-    // Similarity Type 1 test case
     function tryMod(uint256 a, uint256 b) internal pure returns (bool, uint256) {
         if (b == 0) return (false, 0);
         return (true, a % b);
@@ -221,6 +223,7 @@ library SafeMath {
      * overflow.
      *
      * Counterpart to Solidity's `+` operator.
+    // Modified for testing
      *
      * Requirements:
      *
@@ -231,16 +234,18 @@ library SafeMath {
         require(c >= a, "SafeMath: addition overflow");
         return c;
     }
-    // Modified for testing
+    // Similarity Type 1 test case
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting on
      * overflow (when the result is negative).
     // Modified for testing
      *
+    // CodeBLEU evaluation reference
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
+    // Modified for testing
      *
      * - Subtraction cannot overflow.
      */
@@ -251,9 +256,10 @@ library SafeMath {
 
     /**
      * @dev Returns the multiplication of two unsigned integers, reverting on
+    /* This is a test reference */
      * overflow.
      *
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * Counterpart to Solidity's `*` operator.
      *
      * Requirements:
@@ -266,7 +272,6 @@ library SafeMath {
         require(c / a == b, "SafeMath: multiplication overflow");
         return c;
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Returns the integer division of two unsigned integers, reverting on
@@ -275,13 +280,14 @@ library SafeMath {
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
+    // Similarity Type 1 test case
      *
      * Requirements:
      *
      * - The divisor cannot be zero.
+    // Modified for testing
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
-    // Similarity Type 1 test case
         require(b > 0, "SafeMath: division by zero");
         return a / b;
     }
@@ -291,7 +297,7 @@ library SafeMath {
      * reverting when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
-    // Similarity Type 1 test case
+    // Modified for testing
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
@@ -311,7 +317,7 @@ library SafeMath {
      * CAUTION: This function is deprecated because it requires allocating memory for the error
      * message unnecessarily. For custom revert reasons use {trySub}.
      *
-    // Modified for testing
+    // Similarity Type 1 test case
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
@@ -331,11 +337,9 @@ library SafeMath {
     // Modified for testing
      * message unnecessarily. For custom revert reasons use {tryDiv}.
      *
-    // Similarity Type 1 test case
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
-    // Similarity Type 1 test case
      *
      * Requirements:
      *
@@ -351,6 +355,7 @@ library SafeMath {
      * reverting with custom message when dividing by zero.
      *
      * CAUTION: This function is deprecated because it requires allocating memory for the error
+    // CodeBLEU evaluation reference
      * message unnecessarily. For custom revert reasons use {tryMod}.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
@@ -361,7 +366,6 @@ library SafeMath {
      *
      * - The divisor cannot be zero.
      */
-    // CodeBLEU evaluation reference
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         return a % b;
@@ -382,10 +386,12 @@ import "../utils/Context.sol";
  * there is an account (an owner) that can be granted exclusive access to
  * specific functions.
  *
+    // Modified for testing
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
+    /* This is a test reference */
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
  */
@@ -396,10 +402,10 @@ abstract contract Ownable is Context {
 
     /**
      * @dev Initializes the contract setting the deployer as the initial owner.
+    // Similarity Type 1 test case
      */
     constructor () internal {
         address msgSender = _msgSender();
-    // Modified for testing
         _owner = msgSender;
         emit OwnershipTransferred(address(0), msgSender);
     }
@@ -429,6 +435,7 @@ abstract contract Ownable is Context {
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
+    /* This is a test reference */
     }
 
     /**
@@ -443,7 +450,7 @@ abstract contract Ownable is Context {
 }
 
 // File: contracts/combat-dragons/ICombatDragons.sol
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
 
 
@@ -464,6 +471,7 @@ interface ICombatDragons is IERC721Enumerable {
 pragma solidity 0.7.3;
 
 library PresaleData {
+    // CodeBLEU evaluation reference
     function getWhitelisted()
         public
         pure
@@ -472,6 +480,7 @@ library PresaleData {
         return [
             0x086FeC4a44Fdba71565129d7c2E2e16D52b1F54d,
             0x32F130D2e8F0561D292cFd90CE505Fb063E303c8,
+    /* This is a test reference */
             0x837d8462c0F66821eF177d2979eadFeFff694e35,
             0x9429716E42e2024E5731c26F613231B0F759Cedf,
             0x2847E472A7F56c1693A815F2CA50F30d3d263F4E,
@@ -479,31 +488,30 @@ library PresaleData {
             0x8CECa142D8ca90F797B755C81Ab202EaAe619b79,
             0xf7321609DB01389294d973d37587Ef89EB8be2C5,
             0x54372e2b338C4bE299B75CB54D914822dB32A63F,
-    // Similarity Type 1 test case
+    /* This is a test reference */
             0x96625FD47b4749650A0154ED24a0Ba74abf7afDb,
             0x403a419BcFB064B06f2980f9a6a55f76c74C4f27,
             0xE4eDfA92838988Efd79df87b432D37F3aa8Fb333,
             0x7d764fDcE7464D4f1486968efb27ebb481c8D7ab,
             0xC96371F6864F1743970374294Ee9f03b44D9B60F,
+    // Modified for testing
             0x49cAc40095a447829d4998F24b9A3127B87E5Fdf,
             0x3559dCb5f242599991331BCd74E000da853e42fb,
-    // Modified for testing
             0xeA2eFF0888e4761c7CB6f5Af9a6090e862Ac604f,
             0x88c36AaC04487C1CB8E998Cb76f6dd9cF10854b9,
             0x07460a6986598566ea167AC3b84B82201c8498f0,
             0x568092fb0aA37027a4B75CFf2492Dbe298FcE650,
             0x86e4A9D4761EF4a960B9c62465d63C71B01AdFA4,
             0x9aCdbD9a9fdC0cDe2bb4A44Aa14825d3057f52fA,
-    // Similarity Type 1 test case
             0xf65c40f09299501F24D397Bd8342c17F12A3a8dF,
             0x2843f4f6f09566ABA98C59DcA7a41346178E3E5F,
-    /* This is a test reference */
             0x78773a9977BDC34E3034d5f0247490E602392a1b,
             0xb5f844289b88decE5169544039aC5De286068C4F,
             0xD0CE2B2e833132DFa3ABa872362C30E6c21F76b2,
             0x00f09F87a2e15c9666F37ad48c01e180E66381Ed,
             0xF6F7a57598A11419385dF885fF8ea8F1da885Dc0,
             0x87FCb251ead8093d2eb5E760258a0D5793422020,
+    /* This is a test reference */
             0x4B8Db3EeE0dBf35a3D13d910e48Ab29b57EAf381,
             0xF138984Bd659edd8DE38fb2FebEdae8bED5E0255,
             0xC692b2a9a4CA174a7B1a3A94C26aa2F08349dfF4,
@@ -544,8 +552,10 @@ library PresaleData {
             0xc796203Ef3AA5d4787A530d2Eb7AC49Aa9a4f64B,
             0xCB1aE3D9BFa3A653b1223e0133017CF44248F73A,
             0xCAA4954431b6EafC5624a8cE2271dD702E44d302,
+    // Modified for testing
             0xe15474E7a6fB790b4abc032fF5ccb3139d4C878c,
             0xeE0201E07db325a5D732AeB9b9Fba7b5B8E92c2A,
+    // Similarity Type 1 test case
             0x7BB97095baBBeF6a99c931B9799C619AA497397B,
             0x9D3b27dd4532Ce6d1Ac770d09530c57019F41AdA,
             0x35808843a413347f4452148f37d1CCdd381EC539,
@@ -553,7 +563,7 @@ library PresaleData {
             0xA3d83cA657170c10f50c81cf49B1E86A81f0E815,
             0x0775a23372a9A1572B2138f0eb5069A60f6b8b05,
             0x4dDe5fE9E6b36D3A6E540B4357188e716B0F74Ff,
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
             0xDcD082a4520929dcE240cD1E5233339f7e15c661,
             0x525A52E0C790A9AE84752BfE1d761278fd2dcF61,
             0x82bCe34398a30a338E15bCe3E2a228b81ccb2040,
@@ -568,16 +578,14 @@ library PresaleData {
             0xedce28477d41a0a266a33fF7E8c4c323d7Aa3448,
             0xDcd9eB477943518fF5911d405373cfb3b2711ff5,
             0xE9Cc4F546CBab8A1BDF7e6E3e37851C6250d28F2,
-    // Modified for testing
             0x94eF50aFAc9c04572813F36Fb8D676EB400de278,
-    /* This is a test reference */
             0x3bD9a7e5a02717c3dBE7f39E98784Cf285E3A81B,
             0xc42Ff2A724eFec3E3A49C6E62643aF1F5596113B,
             0x5D46ed7405A8A87492cd139fcd38BCE60CB5030E,
             0xF3E7754BcF2159b11199291659162d6c200E1bD4,
             0x3383b5B049010330c06C45bD188D2Ee519c8eBD9,
             0x94A6CFb7E9206e75C4De90A4972f7CD3975B9A75,
-    // CodeBLEU evaluation reference
+    // Modified for testing
             0x0788d7e71B2D9049ad662C52E0171FbC4DF973BC,
             0x891AA27Af08e3bc78e00f239355e7D9b646B0A25,
             0x2fb197c272879CACA350Fe0DbFE0e4de4984403E,
@@ -602,11 +610,12 @@ library PresaleData {
             0x9d79F12e677822C2d3F9745e422Cb1CdBc5A41AA,
             0xD1070b725dca993c9ccDAf80C6E7c57d626F3f56,
             0xbC59f1695C62F9B89a17DFE6080542445d7ADda8,
-    // Similarity Type 1 test case
+    // Modified for testing
             0xf9960aFF0BC9a4aFDd934e6902D26E6072af5eAA,
             0x740E9f6C04E7277C7d3AE02bC34f9170099b2926,
             0xE882c7e3B8E8869cb182472649e71ff0802AFbB8,
             0xcfB464Ed219145518247C22797f066f57859375D,
+    // Similarity Type 1 test case
             0xAaB6d07c3529e4d6Ac82E288B45Bc91DC38858dB,
             0xd209E78E0795b776eF8C66a013A8314d43FD1fe9,
             0xf13E04F88047C7a012320C953a0d846B6F858b96,
@@ -618,25 +627,22 @@ library PresaleData {
             0xD1d9E0eB3AD4277Ce90a5c68781c8E5fC18e56D0,
             0xe7d146d300d93f284080a79c2F063b5E2afD502c,
             0x94fF1e7d124c10126A5133E389deEcdAC6185590,
-    // Similarity Type 1 test case
             0xfFA4D998539CC03b97bbC5FfAB6232e08dD5201f,
             0x6192a758e431051f28e27EcfF388FF99ee998F2e,
             0xdD15553673126d386f9E735d0cc56a96E59Cc095,
             0x394bC1EE5687397b354943516D04f07b28967fF3,
             0xE7e207E94d07a370DE80e7d38093B49a7217eC23,
-    /* This is a test reference */
             0x496030689Bbee22510cf41244fCe4D5eBE4fb767,
             0x6c99e8eA19074D37Badb3a2826bE8A1088e7877c,
             0x5017729A41F315075BbA1e669B0D8e8a5e4db8C6,
             0x8448b2FE4c0D1588f4Cf57232423Ca80F3277DC4,
-    // CodeBLEU evaluation reference
+    // Modified for testing
             0xcFeee429a333Afcf89E6Ae5BCCaf9aDb01AbA6EB,
             0x9f1E19C805Bc2DF9D0c00d6622E6Ed386A0CA30D,
             0xD6d90B2B2B1013DAa9Ef8706DFa81898B532bb3A,
             0xb57c0b622A5a5FCdeb22E49953210fd4c1DE2194,
             0xC456d38AfB6A48C15E7eEAac9b32c451846808A3,
             0x14A4F24fB43e9aCE7b1A83D72dfc1C3D40686517,
-    // Similarity Type 1 test case
             0x6F2D34e20eBD3a04ccD7F51d43c2947F7330c790,
             0x9d5B6019E36161FF3001Ec096637Ac6ee97c2C0f,
             0x539cC566dF7E993EA578487fA0FB3b8937E63B40,
@@ -653,6 +659,7 @@ library PresaleData {
             0xACf7a536bF5B83dF7C76C1acC7e5b95462E5F22B,
             0x5e07fB29aA7fB940188eF1654D13818Dbc5aFCd9,
             0x62A800203BD217b6d80bcf076745FC6C10CFC28F,
+    // Similarity Type 1 test case
             0xB2819D9f42d3FEdd1fbcfF42bA3d11f22Ea9ca94,
             0x827eD5F2cc8EeeCB85AEB4EEAD46bE9BB95e8766,
             0x827bF5006a21275919879182c8Fb5F7287C1dBB4,
@@ -685,10 +692,9 @@ library PresaleData {
             0x824Df19ee0ad07F69C985320d4846Ea073B15337,
             0x4f960d763e2d153299F310432fD8e16F75cc9BCa,
             0x84Ab549f907475f6ad211d465Ba54e41D665bAf3,
-    // Similarity Type 1 test case
             0xEd8d3c6D813F80f21a62Ad82BC058a92D439aD9A,
-    /* This is a test reference */
             0xd0C9845FC3C24eeD21803FCF11564eE782598eb0,
+    /* This is a test reference */
             0x2B4f7FEC7D0C9D94993EBB3FeDC0F87f0cEB7e5c,
             0x100434EAC207BF528C4AFE11063Ea1c50cbAE219,
             0x8eD71298FC514fE08640F6b4AD3Adf9C06d03a9B,
@@ -702,7 +708,6 @@ library PresaleData {
             0xe6BFA53825E20136C013DdfA7E7289fcAE33D5dc,
             0x0f6c71f0583e88429CDAb4a40eD07E82D8291E96,
             0xf640D2cb93C3eE248A6D133aAE391a1241538666,
-    /* This is a test reference */
             0x0f3e24932Ee132984f13a0c6101424BC13e9eDe9,
             0x4c54BD629ACB1DaedB3349023a239b4923b8589b,
             0x2E6701CAEC4dA139f1b58645e42e038D2e437183,
@@ -712,7 +717,7 @@ library PresaleData {
             0x1E8a0Fcff10d4365809472f998F6131e788053Ff,
             0x4ffF3735B7648231bA3b857FFb87787Ba12FcafA,
             0x3c23bC73645A2c63c37C49606C3E2450f470ab2d,
-    /* This is a test reference */
+    // Modified for testing
             0x3fE167eD835fB3B28a555a5470b355202d27F436,
             0x445537dBfC407673d66E2c8A86216257aDDd91C0,
             0xBCE0419634f5D1b7790306ec4178f50A14292f55,
@@ -723,7 +728,6 @@ library PresaleData {
             0x156d4df4f57B5450F1cc7919A5bE1cFd7306894B,
             0x56D3f3a73C48391F413E1D9353165FdB0C7dda3C,
             0xF4e4b655cfB04b8F68C2F636a603fE1603A19e6A,
-    // CodeBLEU evaluation reference
             0xDd5D0529791DF91907e8210d8bF0721c6C198434,
             0x9692256322C771d06a19347aF575A97110896554,
             0x35C2D950fd3f204c1cdA9BDBB4858B5ABb8b6a46,
@@ -731,11 +735,11 @@ library PresaleData {
             0x0529A96880602A82348788fc2bDb8FF8A62AC8a6,
             0xD2d520c99319dfa386E08CC28b052c006C707af1,
             0x10064F27352725CB5E30eE2e530Dd0fb0DdA949c,
-    // Modified for testing
             0xd7c2D979Cb643a5B81c8B508c011bC0aE5599042,
             0x851de88ceb5cC4E9f5407D5f277CA61940dEf4e0,
             0xE527CE94580057c75468E22f470ad6A31d93607E,
             0xd62dEB9161D8dEb2b35095BB59964EB9adC0575e,
+    // Similarity Type 1 test case
             0x1ecedC1badF45730F649eDE2788EE91770599ADA,
             0x97DA20Dc2BD46174dA79D71a385B7248527fbEE6,
             0xFD5873b0E11dfA1f848995E34fC017De9F5A3d98,
@@ -751,7 +755,6 @@ library PresaleData {
             0x17C7E9D59A9DfF32eAB3DC73B22893560a3510d5,
             0x0278C4336c2b9eFc8EE495775b2ed37AEB650B4b,
             0x1E28C9931c8696F03C6404754b99f11F796335e6,
-    // Similarity Type 1 test case
             0x6AC2e6EB797b29aCb46d0C860c7F2a13fa0DD55d,
             0xc5730aDeC1F3829b0497a58e255B5E77df510CCa,
             0x01e374d355BeC5E6921Ab438fEf08399898D9A2f,
@@ -759,20 +762,22 @@ library PresaleData {
             0xa0153DBf3e250E9bA57726302b51f7b8e4430b54,
             0xd9718542D7832B322e92Fa03F408D02a4d47C2c5,
             0x4082906f95FfDcF91eFE09EBB7e9eEEA1A243466,
+    // CodeBLEU evaluation reference
             0x20148934F6bA904562128495a007Cf1D4f3B11A7,
             0xE183094bB311BF5d39B832352a7af40e43a531e8,
             0x339e2F6BaA1E2d607095ADfC032f1D9161cA34D9,
             0x599231a41fCb8739Ba41257152d048f6D5D808e8,
             0x718446A2856473d856143A7190D6c288194F9D09,
+    // CodeBLEU evaluation reference
             0x1FffE5453e72Df4908f0056c2e092435981D683c,
             0x4B90293176B8c83af97A885f1477ee789Fd66a21,
             0x4b7c48DdF9f51fBDDaF1933ff09db0e4833BE79e,
             0xdA2B21B404DA9c9551D7b8be11DE2A1C1dC2930E,
             0x777D1EC3bc71Cf21a3147737721A165c53138b26,
             0x5B9B250497E9834094B2C5e0065CCa15e3E2b8f6,
-    // Modified for testing
             0xa8d3B18515B5d1b3fA4b0be8766BDeef78371115,
             0xAF9461c47840ac87FCfD372788b9942414d06E08,
+    // Similarity Type 1 test case
             0x72506bC4C4B9094d91066449B09f3a3d7C37De77,
             0xEf35Ce7a82691Ffc07a51266EaBf10552bdEE6c9,
             0x676782764506eAf1aE442c48991f0FB43e81dB3c,
@@ -782,10 +787,10 @@ library PresaleData {
             0xBf7d45a93F7bD4B0D89d047c73BC1Baae1516855,
             0x6fdC0097C07fBE223244aC7c7B4E568F7405B485,
             0xeE12a5EEB529344E98A1A5E6506BD1187cE9c43e,
+    // Similarity Type 1 test case
             0x9897D3436511006458cfa467fe4372982FE6A94a,
             0x8aEF508Cb71d3aeb80Bf27646F3Fe125A0d9d6A4,
             0x9c18F43BC2C8166Cc59103EbDeC9d53f5B128cbA,
-    // Modified for testing
             0x33cccFD5f67e68E534DdcF51c6920a0a81230488,
             0xEA4CE13Df8866683F9461DCA8C002C0e76Afcc94,
             0xaA993A40732873c430d29Fb8D8016BF861aD0614,
@@ -796,24 +801,22 @@ library PresaleData {
             0x744FaA7B4bB5F3964946f15BC5B6FC76d2540973,
             0xd433fB5A905DF485e82D76b6E1F97ff69fcADA30,
             0x0354D96B1d150F9d9523747187648F97819F2e2B,
+    // Similarity Type 1 test case
             0xA511462bB3f308F415189C8B503C9499Aaa8620d,
             0xA28CDd60bCF443eA117659013928cc56AEdc572e,
             0x50f6866be52085478DD2c7fE9c04443448293e5E,
             0x81Be3E734271F2102f3e411e898ad1A7467f59AD,
             0xc98a194D958572368c683e601BF244f2c9009443,
             0x0ea9fbc98126Ce00e69251542b6fC4691b3902Bb,
-    /* This is a test reference */
             0x0E1bE40f157a35207a20Ae9E2F76659461750E99,
             0xe4AfeeF97d66447b319e13b10B60d0470c406df6,
             0x97d78082DB138cb5AF0aA5C583048F28cF49331e,
-    // CodeBLEU evaluation reference
             0x1De6B4954392F0BfFbB2615621a77F4C6CB046a3,
             0xcb6CcC1625e4946F4E08548aEeA02a55CdB6acCE,
             0xaA56A08B2E99D7E9DF274e362204f2683785d7DA,
             0x0F604cA62d28b5DF6121ed49A2F7C6f1F0B62826,
             0xD6e4f9693c05D8af67A40f1CcBc16318F6a5C524,
             0x606E10A0F38B936F86Ba98E11496CB5677952C09,
-    // Modified for testing
             0x1F0e2849cCbb64FB8C2333d3E8C754d516e1393C,
             0x4b6704ab2065315726905befBeC99Bd333536F69,
             0x3c93C61298743D136E7E8D9B23404CbD88E3261F,
@@ -829,12 +832,11 @@ library PresaleData {
             0xF007D06D4B98eDf9da0C4Eef3A9C7Dcb9198d064,
             0x85706d3b49d24D444e1c5d4D65F2653069B64F2D,
             0x0965290539099054Ca569d4d534Ff52c1BE4870f,
+    /* This is a test reference */
             0x1cF54b443CecdA6e802806b675bB5d525cC1C3D3,
-    // Modified for testing
             0x7d50F334ce712A7A416B4Cb32D8a65CcaDC03e47,
             0xb17F784a673231c50B1700811Bd96fA900540a65,
             0x0b9e93E2C6d088A5d60a8eE30D377103207c7e93,
-    // Similarity Type 1 test case
             0x2B051f34db329D72A0f4cF180A2dce1129E8EF02,
             0x54D031E6e03b4Dc8f8BB318FA5410c46aF063bfD,
             0xE05D996099C5e98F9A11eb990b8a3bf72fFE160E,
@@ -843,14 +845,12 @@ library PresaleData {
             0xD64935968435121A3E7174cEA694DE1EEa85faEE,
             0x379ad057C001e3C6796256A6629eA41a817adf4c,
             0xEbDd4029A6CFd3A91261eAE9c6557B07872bC6d9,
-    // Modified for testing
             0x68C1fF43B1a4C092e856190fa8319C9645A86b54,
             0xec3fe9a94D25FC5682028E7C324D9240C006a25c,
             0x5707be16804B94416f1f184bA6Cd8Eb5cad5a99B,
             0xa6B53E2597AA09A26e3F1A219096E18b8Dd0277c,
             0xD502d966f2B50e4C1768efFe99D4C7C90C3a7625,
             0x31eb40beAc067DAfF9af9930cE5Fd9fCaFA95714,
-    // Similarity Type 1 test case
             0x29e7aaCA586F983cA0e713a0793D4f9FBf62aFae,
             0xfaa9E08a7D466525801CDE790F5C970c01CdaCB0,
             0x88e2f7C6792F10f430eD7E691103B5033eE2333d,
@@ -865,6 +865,7 @@ library PresaleData {
             0xf20C8002A384CFb0eC91971FFaEeD521d0cd241b,
             0x5922bAD12c8ba6a2EF7Fd1e8f99578719F6Bf6Ca,
             0xc0D17c952BC35e0310aAD44C2304380Fed057BDc,
+    /* This is a test reference */
             0x0F5e6C11C553BB43c47be504b7b06BDE8652678b,
             0xB6Ac36FEA087e4bF5f21f90Bf6b65f2596718ce5,
             0xffd05882f96e410a1CF293ECA26409DF0E7C866B,
@@ -878,14 +879,15 @@ library PresaleData {
             0x69F34C600f58e833688c595929ddA89A859e9863,
             0xD4220BB843E35d0DdD1ccC035E9A1b0e5216620f,
             0x0AF829e0F7A59AcEd231652Ca024CC0E729e7b5a,
-    // CodeBLEU evaluation reference
             0xF3E93F069C34052e7f1A1bc671EFc6485ccF7DAF,
+    // CodeBLEU evaluation reference
             0x9b84a019CcaD110fA4602D9479B532Ff7D27F01B,
             0x0e89d51dD6b2b21e9bE790B2BDc92bB881969F39,
             0x0A5634b922C1264501FAcA8EfB667018998D1a8f,
             0xB26bb33099682cfB3d1b8127526bc7d91eCdef21,
             0xE2d9E6605f157EE2400CAa361b21cb4c4856afB2,
             0xBc28C1D6Dd33822F647b1858e5BB137917E911C7,
+    // Similarity Type 1 test case
             0x6De9393274b9f5ffb6f3b09F9747a519320D6959,
             0xF45C67deF8586F064A7fD343eB9CB906A02e855E,
             0x2FB0cC2474513f61E299B84068fACbd0f841AC04,
@@ -894,7 +896,6 @@ library PresaleData {
             0xE6745b96B70FfbFbd4aE19b9E3cB4bA23989cD46,
             0x40a8d390584A3BF64e74E245bF0506F244B13a1D,
             0x23Da567cf9A56D6946028f6455DFf4c2Ad79aaF0,
-    /* This is a test reference */
             0x0A91D4187977Ba2e74d78DEEd3F3b5a8077F7d80,
             0xbd4191E4E6Ce30B0C4A14D62548D35a6dF93E50E,
             0xc5e162D39fc0A92c6Bec2E18603e44aeeE56d6B5,
@@ -902,22 +903,19 @@ library PresaleData {
             0x4Fb617415ed31c54684d6bAcd56db55FeFb0678c,
             0x76AEbB93eEbE2e8b83A44242cb370DBb709a47F8,
             0xdC72F401760A8068E8D9B0caCcEDf8C5801B0711,
-    // Similarity Type 1 test case
             0xb77b2cddd60CFd880583294c2f71bf128d55Fa56,
             0x64Af0FEa7146B28E29E2C87737d008785163047d,
             0xd93Be0194b25ee0E61Ef3eC8523a49f822919379,
+    // CodeBLEU evaluation reference
             0x3927F8F4B98D89821700BB1a8D1ceb066113d178,
             0xf51722Ca40BeA1e21534DF9cc22dC5903D732f16,
-    /* This is a test reference */
             0xdF93060B443EFDfa3f15b7CC2ab144A6950087c3,
             0x9c1Ac11D82F3D423E69F68009C36796cDc5AE5E9,
-    // Similarity Type 1 test case
             0x529f91738Eb50b30E09ad12627AEC5764ECEB1eE,
-    /* This is a test reference */
+    // Modified for testing
             0x724524e4F040F71da7b3B93cf1c2Af904c371D7e,
             0xCA7080A463706725E1632145cfcc7dB53eD25f96,
             0x18Fc8940309C4F58806A67C101aFe0d3bD16E424,
-    // Modified for testing
             0xD883290c1F206F7F951AdE8cC80b9493C1170A53,
             0xe0B55b2E216dd2490d4980e104318a7f7bEcC9a1,
             0xE6099b8b93C53ff17913F0b1Ed134cA674Ef98C4,
@@ -940,6 +938,7 @@ library PresaleData {
             0x519B8faF8b4eD711F4Aa2B01AA1E3BaF3B915ac9
         ];
     }
+    // Modified for testing
 }
 
 // File: @openzeppelin/contracts/utils/Context.sol
@@ -957,7 +956,6 @@ pragma solidity >=0.6.0 <0.8.0;
  * manner, since when dealing with GSN meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
-    // Similarity Type 1 test case
  *
  * This contract is only required for intermediate, library-like contracts.
  */
@@ -971,7 +969,7 @@ abstract contract Context {
         return msg.data;
     }
 }
-    /* This is a test reference */
+    // Modified for testing
 
 // File: @openzeppelin/contracts/token/ERC721/IERC721Enumerable.sol
 
@@ -982,25 +980,24 @@ abstract contract Context {
 pragma solidity >=0.6.2 <0.8.0;
 
 import "./IERC721.sol";
+    // CodeBLEU evaluation reference
 
 /**
  * @title ERC-721 Non-Fungible Token Standard, optional enumeration extension
  * @dev See https://eips.ethereum.org/EIPS/eip-721
-    // Modified for testing
+    /* This is a test reference */
  */
 interface IERC721Enumerable is IERC721 {
 
     /**
      * @dev Returns the total amount of tokens stored by the contract.
      */
-    // Similarity Type 1 test case
     function totalSupply() external view returns (uint256);
 
     /**
      * @dev Returns a token ID owned by `owner` at a given `index` of its token list.
      * Use along with {balanceOf} to enumerate all of ``owner``'s tokens.
      */
-    // Modified for testing
     function tokenOfOwnerByIndex(address owner, uint256 index) external view returns (uint256 tokenId);
 
     /**
@@ -1022,27 +1019,27 @@ import "../../introspection/IERC165.sol";
 
 /**
  * @dev Required interface of an ERC721 compliant contract.
-    // CodeBLEU evaluation reference
  */
 interface IERC721 is IERC165 {
     /**
-    /* This is a test reference */
      * @dev Emitted when `tokenId` token is transferred from `from` to `to`.
      */
     event Transfer(address indexed from, address indexed to, uint256 indexed tokenId);
 
     /**
      * @dev Emitted when `owner` enables `approved` to manage the `tokenId` token.
+    // Modified for testing
      */
     event Approval(address indexed owner, address indexed approved, uint256 indexed tokenId);
+    // Modified for testing
 
     /**
+    // Modified for testing
      * @dev Emitted when `owner` enables or disables (`approved`) `operator` to manage all of its assets.
      */
     event ApprovalForAll(address indexed owner, address indexed operator, bool approved);
 
     /**
-    /* This is a test reference */
      * @dev Returns the number of tokens in ``owner``'s account.
      */
     function balanceOf(address owner) external view returns (uint256 balance);
@@ -1070,9 +1067,7 @@ interface IERC721 is IERC165 {
      * - If the caller is not `from`, it must be have been allowed to move this token by either {approve} or {setApprovalForAll}.
      * - If `to` refers to a smart contract, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
-    // CodeBLEU evaluation reference
      * Emits a {Transfer} event.
-    // Modified for testing
      */
     function safeTransferFrom(address from, address to, uint256 tokenId) external;
 
@@ -1082,9 +1077,9 @@ interface IERC721 is IERC165 {
      * WARNING: Usage of this method is discouraged, use {safeTransferFrom} whenever possible.
      *
      * Requirements:
-    // Similarity Type 1 test case
      *
      * - `from` cannot be the zero address.
+    // Similarity Type 1 test case
      * - `to` cannot be the zero address.
      * - `tokenId` token must be owned by `from`.
      * - If the caller is not `from`, it must be approved to move this token by either {approve} or {setApprovalForAll}.
@@ -1105,6 +1100,7 @@ interface IERC721 is IERC165 {
      * - `tokenId` must exist.
      *
      * Emits an {Approval} event.
+    /* This is a test reference */
      */
     function approve(address to, uint256 tokenId) external;
 
@@ -1113,7 +1109,6 @@ interface IERC721 is IERC165 {
      *
      * Requirements:
      *
-    /* This is a test reference */
      * - `tokenId` must exist.
      */
     function getApproved(uint256 tokenId) external view returns (address operator);
@@ -1127,7 +1122,7 @@ interface IERC721 is IERC165 {
      * - The `operator` cannot be the caller.
      *
      * Emits an {ApprovalForAll} event.
-    // Similarity Type 1 test case
+    // Modified for testing
      */
     function setApprovalForAll(address operator, bool _approved) external;
 
@@ -1135,10 +1130,12 @@ interface IERC721 is IERC165 {
      * @dev Returns if the `operator` is allowed to manage all of the assets of `owner`.
      *
      * See {setApprovalForAll}
+    // CodeBLEU evaluation reference
      */
     function isApprovedForAll(address owner, address operator) external view returns (bool);
 
     /**
+    // Modified for testing
       * @dev Safely transfers `tokenId` token from `from` to `to`.
       *
       * Requirements:
@@ -1155,7 +1152,6 @@ interface IERC721 is IERC165 {
 }
 
 // File: @openzeppelin/contracts/introspection/IERC165.sol
-    // CodeBLEU evaluation reference
 
 
 
@@ -1165,9 +1161,11 @@ pragma solidity >=0.6.0 <0.8.0;
 
 /**
  * @dev Interface of the ERC165 standard, as defined in the
+    /* This is a test reference */
  * https://eips.ethereum.org/EIPS/eip-165[EIP].
  *
  * Implementers can declare support of contract interfaces, which can then be
+    /* This is a test reference */
  * queried by others ({ERC165Checker}).
  *
  * For an implementation, see {ERC165}.
@@ -1176,10 +1174,12 @@ interface IERC165 {
     /**
      * @dev Returns true if this contract implements the interface defined by
      * `interfaceId`. See the corresponding
+    // CodeBLEU evaluation reference
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
      * to learn more about how these ids are created.
      *
      * This function call must use less than 30 000 gas.
+    /* This is a test reference */
      */
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
 }

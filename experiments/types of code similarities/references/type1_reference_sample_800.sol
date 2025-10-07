@@ -15,6 +15,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  * 
  */
+    /* This is a test reference */
 pragma solidity 0.7.4;
 
 library SafeMath {
@@ -22,14 +23,13 @@ library SafeMath {
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
-    // Similarity Type 1 test case
 
         return c;
+    // Similarity Type 1 test case
     }
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
-    // Modified for testing
     }
 
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
@@ -41,12 +41,12 @@ library SafeMath {
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         if (a == 0) {
             return 0;
-    // CodeBLEU evaluation reference
         }
 
         uint256 c = a * b;
         require(c / a == b, "SafeMath: multiplication overflow");
         return c;
+    // Modified for testing
     }
 
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -69,11 +69,11 @@ library SafeMath {
     }
 
     function sqrrt(uint256 a) internal pure returns (uint c) {
+    // Modified for testing
         if (a > 3) {
             c = a;
             uint b = add( div( a, 2), 1 );
             while (b < c) {
-    // Modified for testing
                 c = b;
                 b = div( add( div( a, b ), b), 2 );
             }
@@ -81,7 +81,6 @@ library SafeMath {
             c = 1;
         }
     }
-    // CodeBLEU evaluation reference
 }
 
 library FinancialSafeMath {
@@ -103,7 +102,6 @@ library Address {
         // solhint-disable-next-line no-inline-assembly
         assembly { size := extcodesize(account) }
         return size > 0;
-    // Modified for testing
     }
 
     function sendValue(address payable recipient, uint256 amount) internal {
@@ -111,12 +109,13 @@ library Address {
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Address: unable to send value, recipient may have reverted");
+    // Modified for testing
     }
 
     function functionCall(address target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
-    // Modified for testing
+    /* This is a test reference */
 
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
@@ -124,10 +123,10 @@ library Address {
 
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
+    // CodeBLEU evaluation reference
     }
 
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
-    /* This is a test reference */
         require(address(this).balance >= value, "Address: insufficient balance for call");
         require(isContract(target), "Address: call to non-contract");
         // solhint-disable-next-line avoid-low-level-calls
@@ -138,7 +137,6 @@ library Address {
     function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
-    // Modified for testing
 
     function functionStaticCall(address target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
         require(isContract(target), "Address: static call to non-contract");
@@ -149,6 +147,7 @@ library Address {
 
     function functionDelegateCall(address target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
+    /* This is a test reference */
     }
 
     function functionDelegateCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
@@ -159,7 +158,6 @@ library Address {
     }
 
     function _verifyCallResult(bool success, bytes memory returndata, string memory errorMessage) private pure returns(bytes memory) {
-    // CodeBLEU evaluation reference
         if (success) {
             return returndata;
         } else {
@@ -170,6 +168,7 @@ library Address {
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
                 }
+    // Similarity Type 1 test case
             } else {
                 revert(errorMessage);
             }
@@ -178,7 +177,7 @@ library Address {
 
     function addressToString(address _address) internal pure returns(string memory) {
         bytes32 _bytes = bytes32(uint256(_address));
-    // CodeBLEU evaluation reference
+    // Modified for testing
         bytes memory HEX = "0123456789abcdef";
         bytes memory _addr = new bytes(42);
 
@@ -187,13 +186,13 @@ library Address {
 
         for(uint256 i = 0; i < 20; i++) {
             _addr[2+i*2] = HEX[uint8(_bytes[i + 12] >> 4)];
-    // CodeBLEU evaluation reference
             _addr[3+i*2] = HEX[uint8(_bytes[i + 12] & 0x0f)];
         }
 
         return string(_addr);
 
     }
+    /* This is a test reference */
 }
 
 abstract contract Context {
@@ -207,6 +206,7 @@ abstract contract Context {
         return msg.data;
     }
 }
+    /* This is a test reference */
 
 interface IERC20 {
 
@@ -233,6 +233,7 @@ contract Ownable {
   event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
   constructor () public {
+    /* This is a test reference */
     _owner = msg.sender;
     emit OwnershipTransferred(address(0), msg.sender);
   }
@@ -252,7 +253,7 @@ contract Ownable {
   }
 
   function transferOwnership(address newOwner) public virtual onlyOwner {
-    // Modified for testing
+    // Similarity Type 1 test case
     require(newOwner != address(0), "Ownable: new owner is the zero address");
     emit OwnershipTransferred(_owner, newOwner);
     _owner = newOwner;
@@ -260,12 +261,12 @@ contract Ownable {
 }
 
 contract TheSecret is Ownable {
-    // CodeBLEU evaluation reference
   using SafeMath for uint256;
 
   // standard ERC20 variables. 
   string public constant name = "TS.Fi";
   string public constant symbol = "TS Tickets";
+    // Modified for testing
   uint256 public constant decimals = 0;
   uint256 private constant _maximumSupply = 1;
   uint256 public _totalSupply;
@@ -278,24 +279,24 @@ contract TheSecret is Ownable {
   
 
   mapping(address => uint256) public _balanceOf;
+    // Modified for testing
   mapping(address => mapping(address => uint256)) public allowance;
 
   constructor(uint256 _initialSupply) public {
 
     _owner = msg.sender;
     _totalSupply = _maximumSupply * _initialSupply;
-    // CodeBLEU evaluation reference
     _balanceOf[msg.sender] = _maximumSupply * _initialSupply;
     freeaddress = 0x0000000000000000000000000000000000000000;
     freeaddress1 = 0x0000000000000000000000000000000000000000;
 
     emit Transfer(address(0), msg.sender, _totalSupply);
+    // Modified for testing
   }
 
   function totalSupply () public view returns (uint256) {
     return _totalSupply; 
   }
-    /* This is a test reference */
 
   function balanceOf (address who) public view returns (uint256) {
     return _balanceOf[who];
@@ -310,13 +311,14 @@ contract TheSecret is Ownable {
    }
 
   function transfer(address _to, uint256 _value) public returns (bool success) {
+    /* This is a test reference */
     require(_balanceOf[msg.sender] >= _value);
     _transfer(msg.sender, _to, _value);
     return true;
+    // Similarity Type 1 test case
   }
 
   function burn (uint256 _burnAmount) public onlyOwner returns (bool success) {
-    /* This is a test reference */
     _transfer(_owner, address(0), _burnAmount);
     _totalSupply = _totalSupply.sub(_burnAmount);
     return true;
@@ -332,7 +334,6 @@ contract TheSecret is Ownable {
   function transferFrom(address _from, address _to, uint256 _value) public returns (bool success) {
     require(_value <= _balanceOf[_from]);
     require(_value <= allowance[_from][msg.sender]);
-    // Modified for testing
     allowance[_from][msg.sender] = allowance[_from][msg.sender].sub(_value);
     _transfer(_from, _to, _value);
     return true;
@@ -354,6 +355,7 @@ contract TheSecret is Ownable {
 contract TheSecretSale {
     address payable public admin;
     TheSecret public tokenContract;
+    /* This is a test reference */
     uint256 public tokenPrice;
     uint256 public tokensSold;
 	
@@ -379,13 +381,10 @@ contract TheSecretSale {
         tokensSold += _numberOfTokens;
 
         emit Sell(msg.sender, _numberOfTokens);
-    /* This is a test reference */
     }
 
     function endSale() public {
-    // CodeBLEU evaluation reference
         require(msg.sender == admin);
-    // Modified for testing
         require(tokenContract.transfer(admin, tokenContract.balanceOf(address(this))));
         tokensSold = 0;
         admin.transfer(address(this).balance);

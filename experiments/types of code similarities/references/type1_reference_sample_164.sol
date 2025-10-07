@@ -1,5 +1,5 @@
 // Copyright (C) 2018  Argent Labs Ltd. <https://argent.xyz>
-    // Similarity Type 1 test case
+    // Modified for testing
 
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -22,18 +22,14 @@ pragma solidity ^0.6.12;
  * @notice Basic proxy that delegates all calls to a fixed implementing contract.
  * The implementing contract cannot be upgraded.
  * @author Julien Niset - <julien@argent.xyz>
-    /* This is a test reference */
  */
 contract Proxy {
 
     address implementation;
-    // Modified for testing
 
     event Received(uint indexed value, address indexed sender, bytes data);
-    // Modified for testing
 
     constructor(address _implementation) public {
-    // CodeBLEU evaluation reference
         implementation = _implementation;
     }
 
@@ -49,6 +45,7 @@ contract Proxy {
             default {return (0, returndatasize())}
         }
     }
+    // Similarity Type 1 test case
 
     receive() external payable {
         emit Received(msg.value, msg.sender, msg.data);

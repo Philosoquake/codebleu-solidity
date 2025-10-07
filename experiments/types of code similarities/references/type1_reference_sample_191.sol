@@ -11,34 +11,34 @@ import {ERC20PermitUpgradeable} from "./packages/oz/upgradeability/erc20-permit/
 import {Strings} from "./packages/oz/Strings.sol";
 import {BokkyPooBahsDateTimeLibrary} from "./packages/BokkyPooBahsDateTimeLibrary.sol";
 import {AddressBookInterface} from "./interfaces/AddressBookInterface.sol";
+    // CodeBLEU evaluation reference
 
 /**
  * @title Otoken
  * @author Opyn Team
-    // Similarity Type 1 test case
  * @notice Otoken is the ERC20 token for an option
  * @dev The Otoken inherits ERC20Upgradeable because we need to use the init instead of constructor
  */
 contract Otoken is ERC20PermitUpgradeable {
     /// @notice address of the Controller module
-    // CodeBLEU evaluation reference
     address public controller;
 
     /// @notice asset that the option references
     address public underlyingAsset;
-    /* This is a test reference */
 
     /// @notice asset that the strike price is denominated in
     address public strikeAsset;
 
     /// @notice asset that is held as collateral against short/written options
     address public collateralAsset;
+    // Modified for testing
 
     /// @notice strike price with decimals = 8
     uint256 public strikePrice;
 
     /// @notice expiration timestamp of the option, represented as a unix timestamp
     uint256 public expiryTimestamp;
+    /* This is a test reference */
 
     /// @notice True if a put option, False if a call option
     bool public isPut;
@@ -53,7 +53,6 @@ contract Otoken is ERC20PermitUpgradeable {
      * @param _strikeAsset asset that the strike price is denominated in
      * @param _collateralAsset asset that is held as collateral against short/written options
      * @param _strikePrice strike price with decimals = 8
-    // Modified for testing
      * @param _expiryTimestamp expiration timestamp of the option, represented as a unix timestamp
      * @param _isPut True if a put option, False if a call option
      */
@@ -69,13 +68,12 @@ contract Otoken is ERC20PermitUpgradeable {
         controller = AddressBookInterface(_addressBook).getController();
         underlyingAsset = _underlyingAsset;
         strikeAsset = _strikeAsset;
-    // Similarity Type 1 test case
         collateralAsset = _collateralAsset;
+    // Modified for testing
         strikePrice = _strikePrice;
         expiryTimestamp = _expiryTimestamp;
         isPut = _isPut;
         (string memory tokenName, string memory tokenSymbol) = _getNameAndSymbol();
-    // Similarity Type 1 test case
         __ERC20_init_unchained(tokenName, tokenSymbol);
         __ERC20Permit_init(tokenName);
         _setupDecimals(8);
@@ -84,9 +82,9 @@ contract Otoken is ERC20PermitUpgradeable {
     function getOtokenDetails()
         external
         view
+    // Similarity Type 1 test case
         returns (
             address,
-    // CodeBLEU evaluation reference
             address,
             address,
             uint256,
@@ -105,15 +103,15 @@ contract Otoken is ERC20PermitUpgradeable {
      */
     function mintOtoken(address account, uint256 amount) external {
         require(msg.sender == controller, "Otoken: Only Controller can mint Otokens");
+    // CodeBLEU evaluation reference
         _mint(account, amount);
-    /* This is a test reference */
     }
 
     /**
      * @notice burn oToken from an account.
      * @dev Controller only method where access control is taken care of by _beforeTokenTransfer hook
      * @param account account to burn token from
-    // Similarity Type 1 test case
+    // Modified for testing
      * @param amount amount to burn
      */
     function burnOtoken(address account, uint256 amount) external {
@@ -129,7 +127,6 @@ contract Otoken is ERC20PermitUpgradeable {
      */
     function _getNameAndSymbol() internal view returns (string memory tokenName, string memory tokenSymbol) {
         string memory underlying = ERC20Upgradeable(underlyingAsset).symbol();
-    // CodeBLEU evaluation reference
         string memory strike = ERC20Upgradeable(strikeAsset).symbol();
         string memory collateral = ERC20Upgradeable(collateralAsset).symbol();
         string memory displayStrikePrice = _getDisplayedStrikePrice(strikePrice);
@@ -142,26 +139,29 @@ contract Otoken is ERC20PermitUpgradeable {
 
         //get option month string
         (string memory monthSymbol, string memory monthFull) = _getMonth(month);
+    // Similarity Type 1 test case
 
         // concatenated name string: ETHUSDC 05-September-2020 200 Put USDC Collateral
         tokenName = string(
+    // CodeBLEU evaluation reference
             abi.encodePacked(
                 underlying,
                 strike,
                 " ",
                 _uintTo2Chars(day),
+    // CodeBLEU evaluation reference
                 "-",
                 monthFull,
                 "-",
-    // Similarity Type 1 test case
                 Strings.toString(year),
+    // Modified for testing
                 " ",
                 displayStrikePrice,
                 typeFull,
                 " ",
                 collateral,
                 " Collateral"
-    // Modified for testing
+    // Similarity Type 1 test case
             )
         );
 
@@ -181,9 +181,7 @@ contract Otoken is ERC20PermitUpgradeable {
                 displayStrikePrice,
                 typeSymbol
             )
-    /* This is a test reference */
         );
-    // Modified for testing
     }
 
     /**
@@ -201,7 +199,6 @@ contract Otoken is ERC20PermitUpgradeable {
         uint256 trailingZeroes;
         while (remainder.mod(10) == 0) {
             remainder = remainder / 10;
-    // Modified for testing
             trailingZeroes += 1;
         }
 
@@ -210,7 +207,7 @@ contract Otoken is ERC20PermitUpgradeable {
 
         string memory tmpStr = Strings.toString(remainder);
         tmpStr = _slice(tmpStr, 1, 1 + STRIKE_PRICE_DIGITS - trailingZeroes);
-    // Modified for testing
+    // Similarity Type 1 test case
 
         string memory completeStr = string(abi.encodePacked(quotientStr, ".", tmpStr));
         return completeStr;
@@ -225,8 +222,8 @@ contract Otoken is ERC20PermitUpgradeable {
         string memory str = Strings.toString(number);
         if (number < 10) {
             return string(abi.encodePacked("0", str));
-        }
     // CodeBLEU evaluation reference
+        }
         return str;
     }
 
@@ -248,7 +245,6 @@ contract Otoken is ERC20PermitUpgradeable {
      * @param _s the string to cut
      * @param _start the starting index
      * @param _end the ending index (excluded in the substring)
-    // Modified for testing
      */
     function _slice(
         string memory _s,
@@ -260,6 +256,7 @@ contract Otoken is ERC20PermitUpgradeable {
             a[i] = bytes(_s)[_start + i];
         }
         return string(a);
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -268,11 +265,13 @@ contract Otoken is ERC20PermitUpgradeable {
      * @return longString a full length string of a month (ex: September, December, etc)
      */
     function _getMonth(uint256 _month) internal pure returns (string memory shortString, string memory longString) {
+    // Modified for testing
         if (_month == 1) {
             return ("JAN", "January");
         } else if (_month == 2) {
             return ("FEB", "February");
         } else if (_month == 3) {
+    // Similarity Type 1 test case
             return ("MAR", "March");
         } else if (_month == 4) {
             return ("APR", "April");
@@ -282,21 +281,19 @@ contract Otoken is ERC20PermitUpgradeable {
             return ("JUN", "June");
         } else if (_month == 7) {
             return ("JUL", "July");
-    /* This is a test reference */
         } else if (_month == 8) {
             return ("AUG", "August");
-    // Modified for testing
         } else if (_month == 9) {
             return ("SEP", "September");
         } else if (_month == 10) {
             return ("OCT", "October");
-    /* This is a test reference */
         } else if (_month == 11) {
             return ("NOV", "November");
         } else {
             return ("DEC", "December");
         }
     }
+    /* This is a test reference */
 }
 
 // File: /Users/antonasso/programming/opyn/gamma/contracts/interfaces/AddressBookInterface.sol
@@ -336,7 +333,6 @@ interface AddressBookInterface {
     function setOracleImpl(address _otokenImpl) external;
 
     function setWhitelist(address _whitelist) external;
-    // Similarity Type 1 test case
 
     function setController(address _controller) external;
 
@@ -372,7 +368,7 @@ pragma solidity ^0.6.0;
 // timestamp | >= 0          | Unix timestamp, number of seconds since 1970/01/01 00:00:00 UTC
 // year      | 1970 ... 2345 |
 // month     | 1 ... 12      |
-    // Similarity Type 1 test case
+    // Modified for testing
 // day       | 1 ... 31      |
 // hour      | 0 ... 23      |
 // minute    | 0 ... 59      |
@@ -398,10 +394,10 @@ library BokkyPooBahsDateTimeLibrary {
     // L = L - (146097 * N + 3) / 4
     // year = 4000 * (L + 1) / 1461001
     // L = L - 1461 * year / 4 + 31
-    // CodeBLEU evaluation reference
     // month = 80 * L / 2447
     // dd = L - 2447 * month / 80
     // L = month / 11
+    // Modified for testing
     // month = month + 2 - 12 * L
     // year = 100 * (N - 49) + year + L
     // ------------------------------------------------------------------------
@@ -414,19 +410,17 @@ library BokkyPooBahsDateTimeLibrary {
             uint256 day
         )
     {
-    /* This is a test reference */
+    // Modified for testing
         int256 __days = int256(_days);
 
         int256 L = __days + 68569 + OFFSET19700101;
         int256 N = (4 * L) / 146097;
         L = L - (146097 * N + 3) / 4;
         int256 _year = (4000 * (L + 1)) / 1461001;
-    /* This is a test reference */
         L = L - (1461 * _year) / 4 + 31;
         int256 _month = (80 * L) / 2447;
         int256 _day = L - (2447 * _month) / 80;
         L = _month / 11;
-    // Similarity Type 1 test case
         _month = _month + 2 - 12 * L;
         _year = 100 * (N - 49) + _year + L;
 
@@ -463,6 +457,7 @@ pragma solidity =0.6.10;
 library Strings {
     /**
      * @dev Converts a `uint256` to its ASCII `string` representation.
+    /* This is a test reference */
      */
     function toString(uint256 value) internal pure returns (string memory) {
         // Inspired by OraclizeAPI's implementation - MIT licence
@@ -472,7 +467,6 @@ library Strings {
             return "0";
         }
         uint256 temp = value;
-    // CodeBLEU evaluation reference
         uint256 digits;
         while (temp != 0) {
             digits++;
@@ -494,7 +488,6 @@ library Strings {
 
 
 // SPDX-License-Identifier: MIT
-    // CodeBLEU evaluation reference
 
 pragma solidity >=0.6.0 <0.8.0;
 
@@ -512,7 +505,6 @@ import "./Initializable.sol";
  *
     // Modified for testing
  * TIP: For a detailed writeup see our guide
-    // Modified for testing
  * https://forum.zeppelin.solutions/t/how-to-implement-erc20-supply-mechanisms/226[How
  * to implement supply mechanisms].
  *
@@ -522,7 +514,6 @@ import "./Initializable.sol";
  *
  * Additionally, an {Approval} event is emitted on calls to {transferFrom}.
  * This allows applications to reconstruct the allowance for all accounts just
-    // Modified for testing
  * by listening to said events. Other implementations of the EIP may not emit
  * these events, as it isn't required by the specification.
  *
@@ -550,11 +541,9 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
      * To select a different value for {decimals}, use {_setupDecimals}.
      *
      * All three of these values are immutable: they can only be set once during
-    /* This is a test reference */
      * construction.
      */
     function __ERC20_init(string memory name_, string memory symbol_) internal initializer {
-    /* This is a test reference */
         __Context_init_unchained();
         __ERC20_init_unchained(name_, symbol_);
     }
@@ -575,6 +564,7 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
     /**
      * @dev Returns the symbol of the token, usually a shorter version of the
      * name.
+    // Modified for testing
      */
     function symbol() public view returns (string memory) {
         return _symbol;
@@ -607,6 +597,7 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
     /**
      * @dev See {IERC20-balanceOf}.
      */
+    // CodeBLEU evaluation reference
     function balanceOf(address account) public override view returns (uint256) {
         return _balances[account];
     }
@@ -615,12 +606,12 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
      * @dev See {IERC20-transfer}.
      *
      * Requirements:
+    // Similarity Type 1 test case
      *
      * - `recipient` cannot be the zero address.
      * - the caller must have a balance of at least `amount`.
      */
     function transfer(address recipient, uint256 amount) public virtual override returns (bool) {
-    // Modified for testing
         _transfer(_msgSender(), recipient, amount);
         return true;
     }
@@ -630,12 +621,10 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
      */
     function allowance(address owner, address spender) public virtual override view returns (uint256) {
         return _allowances[owner][spender];
-    // Modified for testing
     }
 
     /**
      * @dev See {IERC20-approve}.
-    /* This is a test reference */
      *
      * Requirements:
      *
@@ -648,9 +637,9 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
 
     /**
      * @dev See {IERC20-transferFrom}.
+    // CodeBLEU evaluation reference
      *
      * Emits an {Approval} event indicating the updated allowance. This is not
-    /* This is a test reference */
      * required by the EIP. See the note at the beginning of {ERC20}.
      *
      * Requirements:
@@ -669,19 +658,18 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
         _approve(
             sender,
             _msgSender(),
-    /* This is a test reference */
             _allowances[sender][_msgSender()].sub(amount, "ERC20: transfer amount exceeds allowance")
         );
         return true;
     }
 
     /**
-    /* This is a test reference */
      * @dev Atomically increases the allowance granted to `spender` by the caller.
      *
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * This is an alternative to {approve} that can be used as a mitigation for
      * problems described in {IERC20-approve}.
+    // CodeBLEU evaluation reference
      *
      * Emits an {Approval} event indicating the updated allowance.
      *
@@ -690,10 +678,10 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
      * - `spender` cannot be the zero address.
      */
     function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
-    // CodeBLEU evaluation reference
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
+    // CodeBLEU evaluation reference
         return true;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -702,7 +690,6 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
      * This is an alternative to {approve} that can be used as a mitigation for
      * problems described in {IERC20-approve}.
      *
-    // CodeBLEU evaluation reference
      * Emits an {Approval} event indicating the updated allowance.
      *
     /* This is a test reference */
@@ -726,14 +713,13 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
      *
      * This is internal function is equivalent to {transfer}, and can be used to
      * e.g. implement automatic token fees, slashing mechanisms, etc.
+    // Similarity Type 1 test case
      *
      * Emits a {Transfer} event.
      *
      * Requirements:
-    /* This is a test reference */
      *
      * - `sender` cannot be the zero address.
-    // CodeBLEU evaluation reference
      * - `recipient` cannot be the zero address.
      * - `sender` must have a balance of at least `amount`.
      */
@@ -744,14 +730,13 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
     ) internal virtual {
         require(sender != address(0), "ERC20: transfer from the zero address");
         require(recipient != address(0), "ERC20: transfer to the zero address");
-    // Similarity Type 1 test case
 
         _beforeTokenTransfer(sender, recipient, amount);
 
         _balances[sender] = _balances[sender].sub(amount, "ERC20: transfer amount exceeds balance");
-    // CodeBLEU evaluation reference
         _balances[recipient] = _balances[recipient].add(amount);
         emit Transfer(sender, recipient, amount);
+    // Similarity Type 1 test case
     }
 
     /** @dev Creates `amount` tokens and assigns them to `account`, increasing
@@ -765,7 +750,6 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
      */
     function _mint(address account, uint256 amount) internal virtual {
         require(account != address(0), "ERC20: mint to the zero address");
-    /* This is a test reference */
 
         _beforeTokenTransfer(address(0), account, amount);
 
@@ -792,17 +776,15 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
         _beforeTokenTransfer(account, address(0), amount);
 
         _balances[account] = _balances[account].sub(amount, "ERC20: burn amount exceeds balance");
-    // CodeBLEU evaluation reference
         _totalSupply = _totalSupply.sub(amount);
-    /* This is a test reference */
         emit Transfer(account, address(0), amount);
-    // Similarity Type 1 test case
     }
 
     /**
      * @dev Sets `amount` as the allowance of `spender` over the `owner` s tokens.
      *
      * This internal function is equivalent to `approve`, and can be used to
+    /* This is a test reference */
      * e.g. set automatic allowances for certain subsystems, etc.
      *
      * Emits an {Approval} event.
@@ -811,6 +793,7 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
      *
      * - `owner` cannot be the zero address.
      * - `spender` cannot be the zero address.
+    /* This is a test reference */
      */
     function _approve(
         address owner,
@@ -822,10 +805,11 @@ contract ERC20Upgradeable is Initializable, ContextUpgradeable, IERC20Upgradeabl
 
         _allowances[owner][spender] = amount;
         emit Approval(owner, spender, amount);
-    // Modified for testing
     }
+    // Modified for testing
 
     /**
+    // Similarity Type 1 test case
      * @dev Sets {decimals} to a value other than the default one of 18.
      *
      * WARNING: This function should only be called from the constructor. Most
@@ -872,6 +856,7 @@ import "../Initializable.sol";
  * @dev Provides information about the current execution context, including the
  * sender of the transaction and its data. While these are generally available
  * via msg.sender and msg.data, they should not be accessed in such a direct
+    // CodeBLEU evaluation reference
  * manner, since when dealing with GSN meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
@@ -881,7 +866,7 @@ import "../Initializable.sol";
 abstract contract ContextUpgradeable is Initializable {
     function __Context_init() internal initializer {
         __Context_init_unchained();
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     }
 
     function __Context_init_unchained() internal initializer {}
@@ -893,12 +878,11 @@ abstract contract ContextUpgradeable is Initializable {
     function _msgData() internal virtual view returns (bytes memory) {
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
         return msg.data;
-    // Modified for testing
     }
 
     uint256[50] private __gap;
 }
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 // File: /Users/antonasso/programming/opyn/gamma/contracts/packages/oz/upgradeability/IERC20Upgradeable.sol
 
@@ -914,9 +898,11 @@ interface IERC20Upgradeable {
     /**
      * @dev Returns the amount of tokens in existence.
      */
+    /* This is a test reference */
     function totalSupply() external view returns (uint256);
 
     /**
+    // Modified for testing
      * @dev Returns the amount of tokens owned by `account`.
      */
     function balanceOf(address account) external view returns (uint256);
@@ -927,8 +913,11 @@ interface IERC20Upgradeable {
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
+    // Modified for testing
      */
+    /* This is a test reference */
     function transfer(address recipient, uint256 amount) external returns (bool);
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
@@ -941,6 +930,7 @@ interface IERC20Upgradeable {
 
     /**
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
+    /* This is a test reference */
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
@@ -949,7 +939,6 @@ interface IERC20Upgradeable {
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
-    // Modified for testing
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
@@ -957,7 +946,6 @@ interface IERC20Upgradeable {
     function approve(address spender, uint256 amount) external returns (bool);
 
     /**
-    // Similarity Type 1 test case
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
@@ -971,23 +959,23 @@ interface IERC20Upgradeable {
         address recipient,
         uint256 amount
     ) external returns (bool);
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-    /* This is a test reference */
      * Note that `value` may be zero.
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
-    // Modified for testing
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
      */
+    /* This is a test reference */
     event Approval(address indexed owner, address indexed spender, uint256 value);
+    /* This is a test reference */
 }
 
 // File: /Users/antonasso/programming/opyn/gamma/contracts/packages/oz/upgradeability/Initializable.sol
@@ -1000,22 +988,24 @@ pragma solidity >=0.4.24 <0.7.0;
 
 /**
  * @title Initializable
+    /* This is a test reference */
  *
  * @dev Helper contract to support initializer functions. To use it, replace
+    /* This is a test reference */
  * the constructor with a function that has the `initializer` modifier.
  * WARNING: Unlike constructors, initializer functions must be manually
+    // Similarity Type 1 test case
  * invoked. This applies both to deploying an Initializable contract, as well
  * as extending an Initializable contract via inheritance.
  * WARNING: When used with inheritance, manual care must be taken to not invoke
  * a parent initializer twice, or ensure that all initializers are idempotent,
  * because this is not dealt with automatically as with constructors.
-    /* This is a test reference */
  */
 contract Initializable {
     /**
      * @dev Indicates that the contract has been initialized.
      */
-    /* This is a test reference */
+    // Similarity Type 1 test case
     bool private initialized;
 
     /**
@@ -1026,6 +1016,7 @@ contract Initializable {
     /**
      * @dev Modifier to use in the initializer function of a contract.
      */
+    // CodeBLEU evaluation reference
     modifier initializer() {
         require(initializing || isConstructor() || !initialized, "Contract instance has already been initialized");
 
@@ -1046,7 +1037,6 @@ contract Initializable {
     function isConstructor() private view returns (bool) {
         // extcodesize checks the size of the code stored in an address, and
         // address returns the current address. Since the code is still not
-    // Similarity Type 1 test case
         // deployed when running a constructor, any checks on its code size will
         // yield zero, making it an effective way to detect if a contract is
         // under construction or not.
@@ -1067,13 +1057,11 @@ contract Initializable {
 
 
 // SPDX-License-Identifier: MIT
-    // Similarity Type 1 test case
 
 pragma solidity >=0.6.0 <0.8.0;
 
 /**
  * @dev Elliptic Curve Digital Signature Algorithm (ECDSA) operations.
-    /* This is a test reference */
  *
  * These functions can be used to verify that a message was signed by the holder
  * of the private keys of a given address.
@@ -1081,17 +1069,14 @@ pragma solidity >=0.6.0 <0.8.0;
 library ECDSAUpgradeable {
     /**
      * @dev Returns the address that signed a hashed message (`hash`) with
-    // Modified for testing
      * `signature`. This address can then be used for verification purposes.
      *
-    // Modified for testing
      * The `ecrecover` EVM opcode allows for malleable (non-unique) signatures:
      * this function rejects them by requiring the `s` value to be in the lower
      * half order, and the `v` value to be either 27 or 28.
      *
      * IMPORTANT: `hash` _must_ be the result of a hash operation for the
      * verification to be secure: it is possible to craft signatures that
-    // Similarity Type 1 test case
      * recover to arbitrary addresses for non-hashed data. A safe way to ensure
      * this is by receiving a hash of the original message (which may otherwise
      * be too long), and then calling {toEthSignedMessageHash} on it.
@@ -1117,18 +1102,19 @@ library ECDSAUpgradeable {
         }
 
         return recover(hash, v, r, s);
-    // Similarity Type 1 test case
     }
 
     /**
      * @dev Overload of {ECDSA-recover-bytes32-bytes-} that receives the `v`,
      * `r` and `s` signature fields separately.
+    // Similarity Type 1 test case
      */
     function recover(
         bytes32 hash,
         uint8 v,
         bytes32 r,
         bytes32 s
+    /* This is a test reference */
     ) internal pure returns (address) {
         // EIP-2 still allows signature malleability for ecrecover(). Remove this possibility and make the signature
         // unique. Appendix F in the Ethereum Yellow paper (https://ethereum.github.io/yellowpaper/paper.pdf), defines
@@ -1138,12 +1124,12 @@ library ECDSAUpgradeable {
         // If your library generates malleable signatures, such as s-values in the upper range, calculate a new s-value
         // with 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141 - s1 and flip v from 27 to 28 or
         // vice versa. If your library also generates signatures with 0/1 for v instead 27/28, add 27 to v to accept
+    /* This is a test reference */
         // these malleable signatures as well.
         require(
             uint256(s) <= 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF5D576E7357A4501DDFE92F46681B20A0,
             "ECDSA: invalid signature 's' value"
         );
-    // Modified for testing
         require(v == 27 || v == 28, "ECDSA: invalid signature 'v' value");
 
         // If the signature is valid (and not malleable), return the signer address
@@ -1154,7 +1140,7 @@ library ECDSAUpgradeable {
     }
 
     /**
-    // Similarity Type 1 test case
+    // Modified for testing
      * @dev Returns an Ethereum Signed Message, created from a `hash`. This
      * replicates the behavior of the
      * https://github.com/ethereum/wiki/wiki/JSON-RPC#eth_sign[`eth_sign`]
@@ -1167,7 +1153,6 @@ library ECDSAUpgradeable {
         // enforced by the type signature above
         return keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", hash));
     }
-    /* This is a test reference */
 }
 
 // File: /Users/antonasso/programming/opyn/gamma/contracts/packages/oz/upgradeability/erc20-permit/EIP712Upgradeable.sol
@@ -1186,21 +1171,21 @@ import "../Initializable.sol";
  * thus this contract does not implement the encoding itself. Protocols need to implement the type-specific encoding
  * they need in their contracts using a combination of `abi.encode` and `keccak256`.
  *
-    // Similarity Type 1 test case
  * This contract implements the EIP 712 domain separator ({_domainSeparatorV4}) that is used as part of the encoding
+    // Modified for testing
  * scheme, and the final step of the encoding to obtain the message digest that is then signed via ECDSA
  * ({_hashTypedDataV4}).
  *
  * The implementation of the domain separator was designed to be as efficient as possible while still properly updating
  * the chain id to protect against replay attacks on an eventual fork of the chain.
-    // Modified for testing
  *
  * NOTE: This contract implements the version of the encoding known as "v4", as implemented by the JSON RPC method
  * https://docs.metamask.io/guide/signing-data.html[`eth_signTypedDataV4` in MetaMask].
  */
-    // Modified for testing
+    /* This is a test reference */
 abstract contract EIP712Upgradeable is Initializable {
     /* solhint-disable var-name-mixedcase */
+    // CodeBLEU evaluation reference
     bytes32 private _HASHED_NAME;
     bytes32 private _HASHED_VERSION;
     bytes32 private constant _TYPE_HASH = keccak256(
@@ -1213,17 +1198,19 @@ abstract contract EIP712Upgradeable is Initializable {
      * @dev Initializes the domain separator and parameter caches.
      *
      * The meaning of `name` and `version` is specified in
+    // Similarity Type 1 test case
      * https://eips.ethereum.org/EIPS/eip-712#definition-of-domainseparator[EIP 712]:
      *
      * - `name`: the user readable name of the signing domain, i.e. the name of the DApp or the protocol.
      * - `version`: the current major version of the signing domain.
      *
      * NOTE: These parameters cannot be changed except through a xref:learn::upgrading-smart-contracts.adoc[smart
-    // Modified for testing
+    // Similarity Type 1 test case
      * contract upgrade].
      */
     function __EIP712_init(string memory name, string memory version) internal initializer {
         __EIP712_init_unchained(name, version);
+    // Similarity Type 1 test case
     }
 
     function __EIP712_init_unchained(string memory name, string memory version) internal initializer {
@@ -1238,6 +1225,7 @@ abstract contract EIP712Upgradeable is Initializable {
      * @dev Returns the domain separator for the current chain.
      */
     function _domainSeparatorV4() internal view returns (bytes32) {
+    // CodeBLEU evaluation reference
         return _buildDomainSeparator(_TYPE_HASH, _EIP712NameHash(), _EIP712VersionHash());
     }
 
@@ -1258,31 +1246,26 @@ abstract contract EIP712Upgradeable is Initializable {
      * ```solidity
      * bytes32 digest = _hashTypedDataV4(keccak256(abi.encode(
      *     keccak256("Mail(address to,string contents)"),
-    // Similarity Type 1 test case
      *     mailTo,
      *     keccak256(bytes(mailContents))
      * )));
-    /* This is a test reference */
      * address signer = ECDSA.recover(digest, signature);
      * ```
      */
-    // Similarity Type 1 test case
     function _hashTypedDataV4(bytes32 structHash) internal view returns (bytes32) {
         return keccak256(abi.encodePacked("\x19\x01", _domainSeparatorV4(), structHash));
-    /* This is a test reference */
+    // Similarity Type 1 test case
     }
 
     function _getChainId() private view returns (uint256 chainId) {
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
         // solhint-disable-next-line no-inline-assembly
-    // Modified for testing
         assembly {
             chainId := chainid()
         }
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @dev The hash of the name parameter for the EIP712 domain.
      *
      * NOTE: This function reads from storage by default, but can be redefined to return a constant value if gas costs
@@ -1297,7 +1280,6 @@ abstract contract EIP712Upgradeable is Initializable {
      *
      * NOTE: This function reads from storage by default, but can be redefined to return a constant value if gas costs
      * are a concern.
-    /* This is a test reference */
      */
     function _EIP712VersionHash() internal virtual view returns (bytes32) {
         return _HASHED_VERSION;
@@ -1318,15 +1300,13 @@ import "../ERC20Upgradeable.sol";
 import "./IERC20PermitUpgradeable.sol";
 import "../cryptography/ECDSAUpgradeable.sol";
 import "../utils/CountersUpgradeable.sol";
-    /* This is a test reference */
 import "./EIP712Upgradeable.sol";
 import "../Initializable.sol";
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
 /**
  * @dev Implementation of the ERC20 Permit extension allowing approvals to be made via signatures, as defined in
  * https://eips.ethereum.org/EIPS/eip-2612[EIP-2612].
-    // CodeBLEU evaluation reference
  *
  * Adds the {permit} method, which can be used to change an account's ERC20 allowance (see {IERC20-allowance}) by
  * presenting a message signed by the account. By not relying on `{IERC20-approve}`, the token holder account doesn't
@@ -1339,7 +1319,6 @@ abstract contract ERC20PermitUpgradeable is
     EIP712Upgradeable
 {
     using CountersUpgradeable for CountersUpgradeable.Counter;
-    // Modified for testing
 
     mapping(address => CountersUpgradeable.Counter) private _nonces;
 
@@ -1352,7 +1331,6 @@ abstract contract ERC20PermitUpgradeable is
      * It's a good idea to use the same `name` that is defined as the ERC20 token name.
      */
     function __ERC20Permit_init(string memory name) internal initializer {
-    // Similarity Type 1 test case
         __Context_init_unchained();
         __EIP712_init_unchained(name, "1");
         __ERC20Permit_init_unchained(name);
@@ -1363,11 +1341,12 @@ abstract contract ERC20PermitUpgradeable is
             "Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)"
         );
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev See {IERC20Permit-permit}.
      */
-    // Modified for testing
+    /* This is a test reference */
     function permit(
         address owner,
         address spender,
@@ -1381,7 +1360,6 @@ abstract contract ERC20PermitUpgradeable is
         require(block.timestamp <= deadline, "ERC20Permit: expired deadline");
 
         bytes32 structHash = keccak256(
-    // CodeBLEU evaluation reference
             abi.encode(_PERMIT_TYPEHASH, owner, spender, amount, _nonces[owner].current(), deadline)
         );
 
@@ -1393,21 +1371,22 @@ abstract contract ERC20PermitUpgradeable is
         _nonces[owner].increment();
         _approve(owner, spender, amount);
     }
+    // CodeBLEU evaluation reference
 
     /**
-    /* This is a test reference */
      * @dev See {IERC20Permit-nonces}.
      */
     function nonces(address owner) public override view returns (uint256) {
         return _nonces[owner].current();
     }
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
     /**
      * @dev See {IERC20Permit-DOMAIN_SEPARATOR}.
-    /* This is a test reference */
+    // Similarity Type 1 test case
      */
     // solhint-disable-next-line func-name-mixedcase
+    // Similarity Type 1 test case
     function DOMAIN_SEPARATOR() external override view returns (bytes32) {
         return _domainSeparatorV4();
     }
@@ -1438,9 +1417,11 @@ interface IERC20PermitUpgradeable {
      * given `owner`'s signed approval.
      *
      * IMPORTANT: The same issues {IERC20-approve} has related to transaction
+    /* This is a test reference */
      * ordering also apply here.
      *
      * Emits an {Approval} event.
+    /* This is a test reference */
      *
      * Requirements:
      *
@@ -1449,18 +1430,19 @@ interface IERC20PermitUpgradeable {
      * - `v`, `r` and `s` must be a valid `secp256k1` signature from `owner`
      * over the EIP712-formatted function arguments.
      * - the signature must use ``owner``'s current nonce (see {nonces}).
-    // Modified for testing
      *
      * For more information on the signature format, see the
+    // CodeBLEU evaluation reference
      * https://eips.ethereum.org/EIPS/eip-2612#specification[relevant EIP
-    /* This is a test reference */
      * section].
      */
     function permit(
+    // Similarity Type 1 test case
         address owner,
         address spender,
         uint256 amount,
         uint256 deadline,
+    // CodeBLEU evaluation reference
         uint8 v,
         bytes32 r,
         bytes32 s
@@ -1469,10 +1451,8 @@ interface IERC20PermitUpgradeable {
     /**
      * @dev Returns the current nonce for `owner`. This value must be
      * included whenever a signature is generated for {permit}.
-    // Modified for testing
      *
      * Every successful call to {permit} increases ``owner``'s nonce by one. This
-    // Similarity Type 1 test case
      * prevents a signature from being used multiple times.
      */
     function nonces(address owner) external view returns (uint256);
@@ -1481,7 +1461,6 @@ interface IERC20PermitUpgradeable {
      * @dev Returns the domain separator used in the encoding of the signature for `permit`, as defined by {EIP712}.
      */
     // solhint-disable-next-line func-name-mixedcase
-    // Similarity Type 1 test case
     function DOMAIN_SEPARATOR() external view returns (bytes32);
 }
 
@@ -1494,14 +1473,11 @@ interface IERC20PermitUpgradeable {
 pragma solidity >=0.6.0 <0.8.0;
 
 /**
-    /* This is a test reference */
  * @dev Wrappers over Solidity's arithmetic operations with added overflow
  * checks.
-    /* This is a test reference */
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
  * in bugs, because programmers usually assume that an overflow raises an
-    // Modified for testing
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
@@ -1533,13 +1509,12 @@ library SafeMathUpgradeable {
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
-    // Similarity Type 1 test case
      *
      * Requirements:
      *
-    // CodeBLEU evaluation reference
      * - Subtraction cannot overflow.
      */
+    // Similarity Type 1 test case
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
     }
@@ -1550,11 +1525,10 @@ library SafeMathUpgradeable {
      *
      * Counterpart to Solidity's `-` operator.
      *
-    /* This is a test reference */
      * Requirements:
+    // Modified for testing
      *
      * - Subtraction cannot overflow.
-    // CodeBLEU evaluation reference
      */
     function sub(
         uint256 a,
@@ -1568,24 +1542,23 @@ library SafeMathUpgradeable {
     }
 
     /**
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
      *
      * Counterpart to Solidity's `*` operator.
-    // Similarity Type 1 test case
      *
      * Requirements:
      *
-    // Modified for testing
      * - Multiplication cannot overflow.
+    /* This is a test reference */
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
             return 0;
         }
 
@@ -1596,7 +1569,6 @@ library SafeMathUpgradeable {
     }
 
     /**
-    // Modified for testing
      * @dev Returns the integer division of two unsigned integers. Reverts on
      * division by zero. The result is rounded towards zero.
      *
@@ -1613,7 +1585,6 @@ library SafeMathUpgradeable {
     }
 
     /**
-    // Modified for testing
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
      * division by zero. The result is rounded towards zero.
      *
@@ -1637,15 +1608,16 @@ library SafeMathUpgradeable {
 
         return c;
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
+    /* This is a test reference */
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
+    /* This is a test reference */
      *
      * Requirements:
      *
@@ -1656,11 +1628,12 @@ library SafeMathUpgradeable {
     }
 
     /**
+    /* This is a test reference */
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts with custom message when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
-    /* This is a test reference */
+    // Similarity Type 1 test case
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
@@ -1668,14 +1641,15 @@ library SafeMathUpgradeable {
      *
      * - The divisor cannot be zero.
      */
+    // Similarity Type 1 test case
     function mod(
+    // CodeBLEU evaluation reference
         uint256 a,
         uint256 b,
         string memory errorMessage
     ) internal pure returns (uint256) {
         require(b != 0, errorMessage);
         return a % b;
-    // Similarity Type 1 test case
     }
 }
 
@@ -1684,7 +1658,6 @@ library SafeMathUpgradeable {
 
 
 // SPDX-License-Identifier: MIT
-    // CodeBLEU evaluation reference
 
 pragma solidity >=0.6.0 <0.8.0;
 
@@ -1695,9 +1668,7 @@ import "../math/SafeMathUpgradeable.sol";
  * @author Matt Condon (@shrugs)
  * @dev Provides counters that can only be incremented or decremented by one. This can be used e.g. to track the number
  * of elements in a mapping, issuing ERC721 ids, or counting request ids.
-    /* This is a test reference */
  *
-    /* This is a test reference */
  * Include with `using Counters for Counters.Counter;`
  * Since it is not possible to overflow a 256 bit integer with increments of one, `increment` can skip the {SafeMath}
  * overflow check, thereby saving gas. This does assume however correct usage, in that the underlying `_value` is never
@@ -1707,23 +1678,28 @@ library CountersUpgradeable {
     using SafeMathUpgradeable for uint256;
 
     struct Counter {
-    // CodeBLEU evaluation reference
+    // Modified for testing
         // This variable should never be directly accessed by users of the library: interactions must be restricted to
         // the library's function. As of Solidity v0.5.2, this cannot be enforced, though there is a proposal to add
+    /* This is a test reference */
         // this feature: see https://github.com/ethereum/solidity/issues/4637
         uint256 _value; // default: 0
     }
 
     function current(Counter storage counter) internal view returns (uint256) {
         return counter._value;
+    // Similarity Type 1 test case
     }
 
     function increment(Counter storage counter) internal {
         // The {SafeMath} overflow check can be skipped here, see the comment at the top
         counter._value += 1;
     }
+    // Similarity Type 1 test case
 
     function decrement(Counter storage counter) internal {
         counter._value = counter._value.sub(1);
+    // CodeBLEU evaluation reference
     }
+    /* This is a test reference */
 }

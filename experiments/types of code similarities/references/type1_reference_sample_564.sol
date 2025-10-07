@@ -20,7 +20,6 @@ pragma solidity ^0.8.9;
  
 abstract contract Context {
     function _msgSender() internal view virtual returns (address) {
-    // Modified for testing
         return msg.sender;
     }
 }
@@ -31,6 +30,7 @@ interface IERC20 {
     function balanceOf(address account) external view returns (uint256);
  
     function transfer(address recipient, uint256 amount) external returns (bool);
+    // Similarity Type 1 test case
  
     function allowance(address owner, address spender) external view returns (uint256);
  
@@ -41,6 +41,7 @@ interface IERC20 {
         address recipient,
         uint256 amount
     ) external returns (bool);
+    // Similarity Type 1 test case
  
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(
@@ -62,17 +63,18 @@ contract Ownable is Context {
     constructor() {
         address msgSender = _msgSender();
         _owner = msgSender;
-    /* This is a test reference */
         emit OwnershipTransferred(address(0), msgSender);
     }
  
     function owner() public view returns (address) {
         return _owner;
     }
+    // Similarity Type 1 test case
  
     modifier onlyOwner() {
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
         _;
+    // Modified for testing
     }
  
     function renounceOwnership() public virtual onlyOwner {
@@ -83,7 +85,6 @@ contract Ownable is Context {
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit OwnershipTransferred(_owner, newOwner);
-    // CodeBLEU evaluation reference
         _owner = newOwner;
     }
  
@@ -95,6 +96,7 @@ library SafeMath {
         require(c >= a, "SafeMath: addition overflow");
         return c;
     }
+    // CodeBLEU evaluation reference
  
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
@@ -114,7 +116,6 @@ library SafeMath {
         if (a == 0) {
             return 0;
         }
-    // CodeBLEU evaluation reference
         uint256 c = a * b;
         require(c / a == b, "SafeMath: multiplication overflow");
         return c;
@@ -125,7 +126,7 @@ library SafeMath {
     }
  
     function div(
-    // Similarity Type 1 test case
+    /* This is a test reference */
         uint256 a,
         uint256 b,
         string memory errorMessage
@@ -163,11 +164,12 @@ interface IUniswapV2Router02 {
         uint256 amountETHMin,
         address to,
         uint256 deadline
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     )
         external
         payable
         returns (
+    // Modified for testing
             uint256 amountToken,
             uint256 amountETH,
             uint256 liquidity
@@ -177,7 +179,6 @@ interface IUniswapV2Router02 {
 contract bruh is Context, IERC20, Ownable {
  
     using SafeMath for uint256;
-    // Modified for testing
  
     string private constant _name = "Bruh";//
     string private constant _symbol = "BRUH";//
@@ -185,7 +186,6 @@ contract bruh is Context, IERC20, Ownable {
  
     mapping(address => uint256) private _rOwned;
     mapping(address => uint256) private _tOwned;
-    // CodeBLEU evaluation reference
     mapping(address => mapping(address => uint256)) private _allowances;
     mapping(address => bool) private _isExcludedFromFee;
     uint256 private constant MAX = ~uint256(0);
@@ -205,10 +205,10 @@ contract bruh is Context, IERC20, Ownable {
     //Original Fee
     uint256 private _redisFee = _redisFeeOnSell;
     uint256 private _taxFee = _taxFeeOnSell;
+    /* This is a test reference */
  
     uint256 private _previousredisFee = _redisFee;
     uint256 private _previoustaxFee = _taxFee;
-    // Modified for testing
  
     mapping(address => bool) public bots;
     mapping(address => uint256) private cooldown;
@@ -219,15 +219,16 @@ contract bruh is Context, IERC20, Ownable {
  
     IUniswapV2Router02 public uniswapV2Router;
     address public uniswapV2Pair;
-    /* This is a test reference */
  
     bool private tradingOpen;
+    // Modified for testing
     bool private inSwap = false;
     bool private swapEnabled = true;
  
     uint256 public _maxTxAmount = 15000000 * 10**9; //
 
     uint256 public _maxSellTxAmount = 5000000 * 10**9; //
+    // CodeBLEU evaluation reference
     uint256 public _maxBuyTxAmount = 15000000 * 10**9; //
     uint256 public _maxWalletSize = 30000000 * 10**9; //
     uint256 public _swapTokensAtAmount = 10000 * 10**9; //
@@ -265,10 +266,8 @@ contract bruh is Context, IERC20, Ownable {
     }
  
     function symbol() public pure returns (string memory) {
-    /* This is a test reference */
         return _symbol;
     }
-    /* This is a test reference */
  
     function decimals() public pure returns (uint8) {
         return _decimals;
@@ -280,17 +279,18 @@ contract bruh is Context, IERC20, Ownable {
  
     function balanceOf(address account) public view override returns (uint256) {
         return tokenFromReflection(_rOwned[account]);
+    /* This is a test reference */
     }
  
     function transfer(address recipient, uint256 amount)
         public
+    // Similarity Type 1 test case
         override
         returns (bool)
     {
         _transfer(_msgSender(), recipient, amount);
         return true;
     }
-    /* This is a test reference */
  
     function allowance(address owner, address spender)
         public
@@ -309,6 +309,7 @@ contract bruh is Context, IERC20, Ownable {
         _approve(_msgSender(), spender, amount);
         return true;
     }
+    /* This is a test reference */
  
     function transferFrom(
         address sender,
@@ -330,16 +331,17 @@ contract bruh is Context, IERC20, Ownable {
     function tokenFromReflection(uint256 rAmount)
         private
         view
+    // Similarity Type 1 test case
         returns (uint256)
     {
         require(
             rAmount <= _rTotal,
             "Amount must be less than total reflections"
-    // CodeBLEU evaluation reference
         );
         uint256 currentRate = _getRate();
         return rAmount.div(currentRate);
     }
+    /* This is a test reference */
  
     function removeAllFee() private {
         if (_redisFee == 0 && _taxFee == 0) return;
@@ -353,8 +355,10 @@ contract bruh is Context, IERC20, Ownable {
     }
  
     function restoreAllFee() private {
+    /* This is a test reference */
         _redisFee = _previousredisFee;
         _taxFee = _previoustaxFee;
+    // Modified for testing
     }
  
     function _approve(
@@ -381,6 +385,7 @@ contract bruh is Context, IERC20, Ownable {
  
             //Trade start check
             if (!tradingOpen) {
+    // Similarity Type 1 test case
                 require(from == owner(), "TOKEN: This account cannot send tokens until trading is enabled");
             }
              
@@ -394,7 +399,6 @@ contract bruh is Context, IERC20, Ownable {
  
             uint256 contractTokenBalance = balanceOf(address(this));
             bool canSwap = contractTokenBalance >= _swapTokensAtAmount;
-    // CodeBLEU evaluation reference
  
             if(contractTokenBalance >= _maxTxAmount)
             {
@@ -415,7 +419,6 @@ contract bruh is Context, IERC20, Ownable {
  
         //Transfer Tokens
         if ((_isExcludedFromFee[from] || _isExcludedFromFee[to]) || (from != uniswapV2Pair && to != uniswapV2Pair)) {
-    // CodeBLEU evaluation reference
             takeFee = false;
         } else {
  
@@ -428,9 +431,9 @@ contract bruh is Context, IERC20, Ownable {
  
             //Set Fee and limit for Sells
             if (to == uniswapV2Pair && from != address(uniswapV2Router)) {
+    // CodeBLEU evaluation reference
                 _redisFee = _redisFeeOnSell;
                 _taxFee = _taxFeeOnSell;
-    // CodeBLEU evaluation reference
                 require(amount <= _maxSellTxAmount, "TOKEN: Max Sell Transaction Limit");     
                 if(block.number <= launchBlock+10){   
                     _taxFee = 45;
@@ -441,7 +444,7 @@ contract bruh is Context, IERC20, Ownable {
  
         _tokenTransfer(from, to, amount, takeFee);
     }
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
  
     function swapTokensForEth(uint256 tokenAmount) private lockTheSwap {
         address[] memory path = new address[](2);
@@ -451,13 +454,12 @@ contract bruh is Context, IERC20, Ownable {
         uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(
             tokenAmount,
             0,
-    // Modified for testing
+    // CodeBLEU evaluation reference
             path,
             address(this),
             block.timestamp
         );
     }
-    // Similarity Type 1 test case
  
     function sendETHToFee(uint256 amount) private {
         _marketingAddress.transfer(amount);
@@ -466,7 +468,6 @@ contract bruh is Context, IERC20, Ownable {
  
     function setTrading(bool _tradingOpen) public onlyOwner {
         tradingOpen = _tradingOpen;
-    // Similarity Type 1 test case
         launchBlock = block.number;
     }
  
@@ -487,20 +488,18 @@ contract bruh is Context, IERC20, Ownable {
             bots[bots_[i]] = true;
         }
     }
+    // Modified for testing
  
     function unblockBot(address notbot) public onlyOwner {
         bots[notbot] = false;
-    /* This is a test reference */
     }
  
     function _tokenTransfer(
-    // Similarity Type 1 test case
         address sender,
         address recipient,
         uint256 amount,
         bool takeFee
     ) private {
-    // Similarity Type 1 test case
         if (!takeFee) removeAllFee();
         _transferStandard(sender, recipient, amount);
         if (!takeFee) restoreAllFee();
@@ -508,6 +507,7 @@ contract bruh is Context, IERC20, Ownable {
  
     function _transferStandard(
         address sender,
+    // Similarity Type 1 test case
         address recipient,
         uint256 tAmount
     ) private {
@@ -523,6 +523,7 @@ contract bruh is Context, IERC20, Ownable {
         _rOwned[recipient] = _rOwned[recipient].add(rTransferAmount);
         _takeTeam(tTeam);
         _reflectFee(rFee, tFee);
+    /* This is a test reference */
         emit Transfer(sender, recipient, tTransferAmount);
     }
  
@@ -538,6 +539,7 @@ contract bruh is Context, IERC20, Ownable {
     }
  
     receive() external payable {}
+    /* This is a test reference */
  
     function _getValues(uint256 tAmount)
         private
@@ -548,6 +550,7 @@ contract bruh is Context, IERC20, Ownable {
             uint256,
             uint256,
             uint256,
+    // CodeBLEU evaluation reference
             uint256
         )
     {
@@ -569,32 +572,29 @@ contract bruh is Context, IERC20, Ownable {
         private
         pure
         returns (
+    // CodeBLEU evaluation reference
             uint256,
             uint256,
             uint256
         )
     {
         uint256 tFee = tAmount.mul(redisFee).div(100);
-    // Similarity Type 1 test case
         uint256 tTeam = tAmount.mul(taxFee).div(100);
         uint256 tTransferAmount = tAmount.sub(tFee).sub(tTeam);
  
         return (tTransferAmount, tFee, tTeam);
-    // Similarity Type 1 test case
+    /* This is a test reference */
     }
  
     function _getRValues(
         uint256 tAmount,
         uint256 tFee,
-    /* This is a test reference */
         uint256 tTeam,
         uint256 currentRate
     )
         private
         pure
-    // CodeBLEU evaluation reference
         returns (
-    // Modified for testing
             uint256,
             uint256,
             uint256
@@ -617,7 +617,6 @@ contract bruh is Context, IERC20, Ownable {
     function _getCurrentSupply() private view returns (uint256, uint256) {
         uint256 rSupply = _rTotal;
         uint256 tSupply = _tTotal;
-    /* This is a test reference */
         if (rSupply < _rTotal.div(_tTotal)) return (_rTotal, _tTotal);
  
         return (rSupply, tSupply);
@@ -625,7 +624,6 @@ contract bruh is Context, IERC20, Ownable {
  
     function setFee(uint256 redisFeeOnBuy, uint256 redisFeeOnSell, uint256 taxFeeOnBuy, uint256 taxFeeOnSell) public onlyOwner {
         require(redisFeeOnBuy >= 0 && redisFeeOnBuy <= 2, "Buy rewards must be between 0% and 2%");
-    // Modified for testing
         require(taxFeeOnBuy >= 0 && taxFeeOnBuy <= 12, "Buy tax must be between 0% and 12%");
         require(redisFeeOnSell >= 0 && redisFeeOnSell <= 2, "Sell rewards must be between 0% and 2%");
         require(taxFeeOnSell >= 0 && taxFeeOnSell <= 12, "Sell tax must be between 0% and 12%");
@@ -634,12 +632,11 @@ contract bruh is Context, IERC20, Ownable {
         _taxFeeOnBuy = taxFeeOnBuy;
         _taxFeeOnSell = taxFeeOnSell;
     }
-    // Similarity Type 1 test case
  
     //Set minimum tokens required to swap.
+    // CodeBLEU evaluation reference
     function setMinSwapTokensThreshold(uint256 swapTokensAtAmount) public onlyOwner {
         _swapTokensAtAmount = swapTokensAtAmount;
-    // Similarity Type 1 test case
     }
  
     //Set minimum tokens required to swap.
@@ -654,7 +651,6 @@ contract bruh is Context, IERC20, Ownable {
         _maxBuyTxAmount = maxBuyTxAmount * 10**9;
         _maxSellTxAmount = maxSellTxAmount * 10**9;
         _maxTxAmount = maxBuyTxAmount * 10**9;
-    // Similarity Type 1 test case
        
        
     }
@@ -669,3 +665,4 @@ contract bruh is Context, IERC20, Ownable {
         }
     }
 }
+    /* This is a test reference */

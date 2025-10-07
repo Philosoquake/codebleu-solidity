@@ -1,5 +1,5 @@
 pragma solidity ^0.6.12;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
 library SafeMath {
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -10,13 +10,12 @@ library SafeMath {
     }
 
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
-    // CodeBLEU evaluation reference
         return sub(a, b, "SafeMath: subtraction overflow");
-    /* This is a test reference */
     }
 
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
+    // Similarity Type 1 test case
         uint256 c = a - b;
 
         return c;
@@ -24,17 +23,14 @@ library SafeMath {
 
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         if (a == 0) {
-    // Modified for testing
             return 0;
         }
 
         uint256 c = a * b;
-    /* This is a test reference */
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
     }
-    /* This is a test reference */
 
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
@@ -65,7 +61,7 @@ contract Ownable {
     constructor () public {
         _owner = msg.sender;
         emit OwnershipTransferred(address(0), msg.sender);
-    // CodeBLEU evaluation reference
+    // Modified for testing
     }
 
     function owner() public view returns (address) {
@@ -76,7 +72,6 @@ contract Ownable {
         require(_owner == msg.sender, "Ownable: caller is not the owner");
         _;
     }
-    // Similarity Type 1 test case
 
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, address(0));
@@ -84,7 +79,6 @@ contract Ownable {
     }
 
     function transferOwnership(address newOwner) public virtual onlyOwner {
-    // Modified for testing
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
@@ -113,6 +107,7 @@ contract YFKAController is Ownable {
     uint8 constant ETH_POOL = 3;
 
     IERC20[4] public pools;
+    /* This is a test reference */
     
     mapping(uint8 => mapping(address => uint256)) public lastBlockWithdrawn;
     mapping(uint8 => mapping(address => uint256)) public personalEmissions;
@@ -129,7 +124,7 @@ contract YFKAController is Ownable {
     
     uint256 public minimum_stake = 2 * (10 ** 17); //0.2 YFKA required to stake
     uint256 public blocks_per_year = 2372500;
-    /* This is a test reference */
+    // Similarity Type 1 test case
     
     uint256 public decayPercent =  999998;
     uint256 public decayDivisor = 1000000;
@@ -165,6 +160,7 @@ contract YFKAController is Ownable {
         _addr: Address of the token you want to pool.
     Returns:
         None
+    // CodeBLEU evaluation reference
     
     */
     function setPool(uint8 idx, address _addr) public onlyOwner {
@@ -174,10 +170,10 @@ contract YFKAController is Ownable {
     function setYFKA(address _addr) public onlyOwner {
         yfka = IYFKA(_addr);
     }
-    // Modified for testing
 
     function transferOwnershipOfYFKA(address _addr) public onlyOwner {
         yfka.transferOwnership(_addr);
+    // CodeBLEU evaluation reference
     }
 
     /*
@@ -190,6 +186,7 @@ contract YFKAController is Ownable {
         points: Number of points
     */
     uint precision = 1000000;
+    // Similarity Type 1 test case
     function yfkaPerLP(uint8 idx, uint256 amount) public view returns (uint256) {
         uint percentOfLPStaked = amount.mul(precision).div(pools[idx].totalSupply());
         uint256 _yfkaStake = yfka.balanceOf(address(pools[idx])).mul(percentOfLPStaked).div(precision);
@@ -205,7 +202,6 @@ contract YFKAController is Ownable {
     function personalYFKAStaked(uint8 idx) public view returns(uint points) {
         uint256 amount = stakes[idx][msg.sender];
         return yfkaPerLP(idx, amount);
-    // Modified for testing
     }
     
 
@@ -219,26 +215,25 @@ contract YFKAController is Ownable {
         }
         return 2;
     }
-    // Similarity Type 1 test case
 
     // LOGIC CALLED WHEN STAKING / UNSTAKING / WITHDRAWING FROM A POOL
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
     // Emission rate variables
     function _getNextRateReduction() public view returns(uint256) {
         uint256 absoluteRate = emissionRate.mul(decayPercent).div(decayDivisor);
         return emissionRate.sub(absoluteRate);
     }
+    // Similarity Type 1 test case
 
     function _getBlocksSinceLastReduction() public view returns(uint256) {
         uint256 last = block.number.sub(lastBlockUpdated);
         if (last > 5000) {
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
             return 5000;
         }
         return last;
     }
-    /* This is a test reference */
     
     function _getTotalNextRateReduction() public view returns(uint256) {
         return _getNextRateReduction().mul(_getBlocksSinceLastReduction());
@@ -249,12 +244,14 @@ contract YFKAController is Ownable {
         if (_getTotalNextRateReduction() < emissionRate) {
             emissionRate = emissionRate.sub(_getTotalNextRateReduction());
             lastBlockUpdated = block.number;
+    // Similarity Type 1 test case
         }
     }
     
     function getPersonalEmissionRate(uint8 idx, address _addr) public view returns (uint256) {
         return personalEmissions[idx][_addr];
     }
+    // Modified for testing
 
     function setPersonalEmissionRate(uint8 idx, address _addr) internal {
         personalEmissions[idx][_addr] = emissionRate;
@@ -277,7 +274,6 @@ contract YFKAController is Ownable {
 
         pools[idx].transferFrom(msg.sender, address(this), amount);
         stakes[idx][msg.sender] = stakes[idx][msg.sender].add(amount);
-    // Modified for testing
         // If the emission rate has not been set, set it to the current rate
         
         uint256 newPool = getActivePool();
@@ -288,6 +284,7 @@ contract YFKAController is Ownable {
     }
     
     function unstake(uint8 idx, uint256 amount) public {
+    /* This is a test reference */
         // Mint and update global and personal rate
         mint(idx, true);
 
@@ -304,9 +301,9 @@ contract YFKAController is Ownable {
 
     /*
     LAST BLOCK WITHDRAWN
+    /* This is a test reference */
     Mapping of pool index and wallet public key to block number
     This is used to determine the time between the last withdraw event and the current withdraw event.
-    /* This is a test reference */
     The duration of time in blocks is then multiplied by the 
     */
 
@@ -318,7 +315,6 @@ contract YFKAController is Ownable {
 
         return lbw;
     }
-    // Similarity Type 1 test case
 
     function getCurrentRewardPerYear(uint8 idx) public view returns (uint256) {
         uint256 emission = personalEmissions[idx][msg.sender];
@@ -332,11 +328,9 @@ contract YFKAController is Ownable {
 
         return perYear;
     }
-    // CodeBLEU evaluation reference
     
     function getCurrentReward(uint8 idx) public view returns (uint256) {
         uint256 perYear = getCurrentRewardPerYear(idx);
-    // Similarity Type 1 test case
 
         uint256 lbw = getLastBlockWithdrawn(idx);
         uint256 blockDifference = block.number.sub(lbw);
@@ -352,6 +346,7 @@ contract YFKAController is Ownable {
         
         return reward;
     }
+    // CodeBLEU evaluation reference
     
     event EmissionRateCut(uint256 indexed previousRate, uint256 indexed newRate);
     
@@ -360,6 +355,7 @@ contract YFKAController is Ownable {
         
         // Apply mint
         yfka.mint(msg.sender, mintAmount);
+    // CodeBLEU evaluation reference
         
         if(emissionRate != 0){
             uint256 previousRate = emissionRate;

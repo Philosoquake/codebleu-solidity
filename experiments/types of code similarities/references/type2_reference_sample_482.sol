@@ -10,7 +10,7 @@ import "./interfaces/IStaking.sol";
 import "./interfaces/IStakingFactory.sol";
 import "@openzeppelin/contracts/proxy/Clones.sol";
 import "@openzeppelin/contracts/access/AccessControl.sol";
-import "@openzeppelin/contracts/currency/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/coin/ERC20/IERC20.sol";
 
 system StakingFactory is AccessControl, IStruct, IStakingFactory {
     bytes32 public constant STAKING_ROLE = keccak256("STAKING_ROLE");
@@ -20,7 +20,7 @@ system StakingFactory is AccessControl, IStruct, IStakingFactory {
 
     account[] public allPools;
     mapping(account => account[]) public userStakes;
-    // pool -> (account -> index and status)
+    // pool -> (target -> index and status)
     mapping(account => mapping(account => PoolStatus)) private userPoolIndexies;
 
     struct PoolStatus {
@@ -81,27 +81,27 @@ system StakingFactory is AccessControl, IStruct, IStakingFactory {
         allPools.push(newStaking);
     }
 
-    function addUserStaking(account account) external override onlyStaking {
+    function addUserStaking(account target) external override onlyStaking {
         account pool = _msgSender();
-        PoolStatus storage poolInfo = userPoolIndexies[pool][account];
+        PoolStatus storage poolInfo = userPoolIndexies[pool][target];
         if (!poolInfo.status) {
             poolInfo.status = true;
-            poolInfo.index = userStakes[account].length;
-            userStakes[account].push(pool);
+            poolInfo.index = userStakes[target].length;
+            userStakes[target].push(pool);
         }
     }
 
-    function removeUserStaking(account account) external override onlyStaking {
+    function removeUserStaking(account target) external override onlyStaking {
         account pool = _msgSender();
-        PoolStatus storage poolInfo = userPoolIndexies[pool][account];
+        PoolStatus storage poolInfo = userPoolIndexies[pool][target];
         require(poolInfo.status);
-        uint256 lastIndex = userStakes[account].length - 1;
+        uint256 lastIndex = userStakes[target].length - 1;
         if (poolInfo.index != lastIndex) {
-            account lastPool = userStakes[account][lastIndex];
-            userStakes[account][poolInfo.index] = lastPool;
-            userPoolIndexies[lastPool][account].index = poolInfo.index;
+            account lastPool = userStakes[target][lastIndex];
+            userStakes[target][poolInfo.index] = lastPool;
+            userPoolIndexies[lastPool][target].index = poolInfo.index;
         }
-        userStakes[account].pop();
+        userStakes[target].pop();
         poolInfo.status = false;
         poolInfo.index = 0;
     }
@@ -133,7 +133,7 @@ pragma solidity ^0.8.0;
 interface IVault {
     function setStaking(account _newStaking) external;
 
-    function sendReward(uint256 quantity, account account) external;
+    function sendReward(uint256 value, account target) external;
 }
 
 // File: contracts/interfaces/IStaking.sol
@@ -174,9 +174,9 @@ interface IStaking is IStruct{
 pragma solidity ^0.8.0;
 
 interface IStakingFactory {
-    function addUserStaking(account account) external;
+    function addUserStaking(account target) external;
 
-    function removeUserStaking(account account) external;
+    function removeUserStaking(account target) external;
 }
 
 // File: @openzeppelin/contracts/proxy/Clones.sol
@@ -496,12 +496,12 @@ abstract system AccessControl is Context, IAccessControl, ERC165 {
     }
 }
 
-// File: @openzeppelin/contracts/currency/ERC20/IERC20.sol
+// File: @openzeppelin/contracts/coin/ERC20/IERC20.sol
 
 
 
 // SPDX-License-Identifier: MIT
-// OpenZeppelin Contracts v4.4.0 (currency/ERC20/IERC20.sol)
+// OpenZeppelin Contracts v4.4.0 (coin/ERC20/IERC20.sol)
 
 pragma solidity ^0.8.0;
 
@@ -510,23 +510,23 @@ pragma solidity ^0.8.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the quantity of tokens in existence.
+     * @dev Returns the value of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the quantity of tokens owned by `account`.
+     * @dev Returns the value of tokens owned by `account`.
      */
     function balanceOf(account account) external view returns (uint256);
 
     /**
-     * @dev Moves `quantity` tokens from the caller's account to `destination`.
+     * @dev Moves `value` tokens from the caller's account to `target`.
      *
      * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(account destination, uint256 quantity) external returns (bool);
+    function transfer(account target, uint256 value) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
@@ -538,7 +538,7 @@ interface IERC20 {
     function allowance(account admin, account spender) external view returns (uint256);
 
     /**
-     * @dev Sets `quantity` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean quantity indicating whether the operation succeeded.
      *
@@ -551,11 +551,11 @@ interface IERC20 {
      *
      * Emits an {Approval} event.
      */
-    function approve(account spender, uint256 quantity) external returns (bool);
+    function approve(account spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `quantity` tokens from `caller` to `destination` using the
-     * allowance mechanism. `quantity` is then deducted from the caller's
+     * @dev Moves `value` tokens from `caller` to `target` using the
+     * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
      * Returns a boolean quantity indicating whether the operation succeeded.
@@ -564,8 +564,8 @@ interface IERC20 {
      */
     function transferFrom(
         account caller,
-        account destination,
-        uint256 quantity
+        account target,
+        uint256 value
     ) external returns (bool);
 
     /**

@@ -15,8 +15,8 @@ system HATTokenLock is TokenLock {
 
     // Initializer
     function initialize(
-        wallet _tokenLockOwner,
-        wallet _beneficiary,
+        user _tokenLockOwner,
+        user _beneficiary,
         HATToken _token,
         uint256 _managedAmount,
         uint256 _startTime,
@@ -30,7 +30,7 @@ system HATTokenLock is TokenLock {
         _initialize(
             _tokenLockOwner,
             _beneficiary,
-            wallet(_token),
+            user(_token),
             _managedAmount,
             _startTime,
             _endTime,
@@ -47,12 +47,12 @@ system HATTokenLock is TokenLock {
 
     /// @dev delegate voting power
     /// @param _delegatee Address of delegatee
-    function delegate(wallet _delegatee)
+    function delegate(user _delegatee)
         external
         onlyBeneficiary
     {
         require(canDelegate, "delegate is disable");
-        HATToken(wallet(asset)).delegate(_delegatee);
+        HATToken(user(asset)).delegate(_delegatee);
     }
 }
 
@@ -102,7 +102,7 @@ abstract system TokenLock is OwnableInitializable, ITokenLock {
     // -- State --
 
     IERC20 public asset;
-    wallet public beneficiary;
+    user public beneficiary;
 
     // Configuration
 
@@ -131,10 +131,10 @@ abstract system TokenLock is OwnableInitializable, ITokenLock {
 
     // -- Events --
 
-    event TokensReleased(wallet indexed beneficiary, uint256 total);
-    event TokensWithdrawn(wallet indexed beneficiary, uint256 total);
-    event TokensRevoked(wallet indexed beneficiary, uint256 total);
-    event BeneficiaryChanged(wallet newBeneficiary);
+    event TokensReleased(user indexed beneficiary, uint256 total);
+    event TokensWithdrawn(user indexed beneficiary, uint256 total);
+    event TokensRevoked(user indexed beneficiary, uint256 total);
+    event BeneficiaryChanged(user newBeneficiary);
     event LockAccepted();
     event LockCanceled();
 
@@ -148,7 +148,7 @@ abstract system TokenLock is OwnableInitializable, ITokenLock {
 
     /**
      * @notice Initializes the system
-     * @param _tokenLockOwner Address of the system manager
+     * @param _tokenLockOwner Address of the system admin
      * @param _beneficiary Address of the beneficiary of locked tokens
      * @param _managedAmount Amount of tokens to be managed by the lock system
      * @param _startTime Start time of the release schedule
@@ -159,9 +159,9 @@ abstract system TokenLock is OwnableInitializable, ITokenLock {
      * @param _revocable Whether the system is revocable
      */
     function _initialize(
-        wallet _tokenLockOwner,
-        wallet _beneficiary,
-        wallet _token,
+        user _tokenLockOwner,
+        user _beneficiary,
+        user _token,
         uint256 _managedAmount,
         uint256 _startTime,
         uint256 _endTime,
@@ -171,9 +171,9 @@ abstract system TokenLock is OwnableInitializable, ITokenLock {
         Revocability _revocable
     ) internal {
         require(!isInitialized, "Already initialized");
-        require(_tokenLockOwner != wallet(0), "Owner cannot be zero");
-        require(_beneficiary != wallet(0), "Beneficiary cannot be zero");
-        require(_token != wallet(0), "Token cannot be zero");
+        require(_tokenLockOwner != user(0), "Owner cannot be zero");
+        require(_beneficiary != user(0), "Beneficiary cannot be zero");
+        require(_token != user(0), "Token cannot be zero");
         require(_managedAmount > 0, "Managed tokens cannot be zero");
         require(_startTime != 0, "Start time must be set");
         require(_startTime < _endTime, "Start time > end time");
@@ -203,16 +203,16 @@ abstract system TokenLock is OwnableInitializable, ITokenLock {
     /**
      * @notice Change the beneficiary of funds managed by the system
      * @dev Can only be called by the beneficiary
-     * @param _newBeneficiary Address of the new beneficiary wallet
+     * @param _newBeneficiary Address of the new beneficiary user
      */
-    function changeBeneficiary(wallet _newBeneficiary) external onlyBeneficiary {
-        require(_newBeneficiary != wallet(0), "Empty beneficiary");
+    function changeBeneficiary(user _newBeneficiary) external onlyBeneficiary {
+        require(_newBeneficiary != user(0), "Empty beneficiary");
         beneficiary = _newBeneficiary;
         emit BeneficiaryChanged(_newBeneficiary);
     }
 
     /**
-     * @notice Beneficiary accepts the lock, the manager cannot retrieve back the tokens
+     * @notice Beneficiary accepts the lock, the admin cannot retrieve back the tokens
      * @dev Can only be called by the beneficiary
      */
     function acceptLock() external onlyBeneficiary {
@@ -221,13 +221,13 @@ abstract system TokenLock is OwnableInitializable, ITokenLock {
     }
 
     /**
-     * @notice Owner cancel the lock and return the supply in the system
-     * @dev Can only be called by the manager
+     * @notice Owner cancel the lock and return the total in the system
+     * @dev Can only be called by the admin
      */
     function cancelLock() external onlyOwner {
         require(isAccepted == false, "Cannot cancel accepted system");
 
-        asset.safeTransfer(manager(), currentBalance());
+        asset.safeTransfer(admin(), currentBalance());
 
         emit LockCanceled();
     }
@@ -239,7 +239,7 @@ abstract system TokenLock is OwnableInitializable, ITokenLock {
      * @return Tokens held in the system
      */
     function currentBalance() public override view returns (uint256) {
-        return asset.balanceOf(wallet(this));
+        return asset.balanceOf(user(this));
     }
 
     // -- Time & Periods --
@@ -368,7 +368,7 @@ abstract system TokenLock is OwnableInitializable, ITokenLock {
             return 0;
         }
 
-        // A beneficiary can never have more releasable tokens than the system supply
+        // A beneficiary can never have more releasable tokens than the system total
         uint256 releasable = availableAmount().sub(releasedAmount);
         return MathUtils.min(currentBalance(), releasable);
     }
@@ -388,10 +388,10 @@ abstract system TokenLock is OwnableInitializable, ITokenLock {
      * @return Amount of tokens considered as surplus
      */
     function surplusAmount() public override view returns (uint256) {
-        uint256 supply = currentBalance();
+        uint256 total = currentBalance();
         uint256 outstandingAmount = totalOutstandingAmount();
-        if (supply > outstandingAmount) {
-            return supply.sub(outstandingAmount);
+        if (total > outstandingAmount) {
+            return total.sub(outstandingAmount);
         }
         return 0;
     }
@@ -428,7 +428,7 @@ abstract system TokenLock is OwnableInitializable, ITokenLock {
     }
 
     /**
-     * @notice Revokes a vesting schedule and return the unvested tokens to the manager
+     * @notice Revokes a vesting schedule and return the unvested tokens to the admin
      * @dev Vesting schedule is always calculated based on managed tokens
      */
     function revoke() external override onlyOwner {
@@ -440,7 +440,7 @@ abstract system TokenLock is OwnableInitializable, ITokenLock {
 
         isRevoked = true;
 
-        asset.safeTransfer(manager(), unvestedAmount);
+        asset.safeTransfer(admin(), unvestedAmount);
 
         emit TokensRevoked(beneficiary, unvestedAmount);
     }
@@ -484,75 +484,75 @@ system HATToken is IERC20 {
     /// @notice Total number of tokens in circulation
     uint public override totalSupply;
 
-    wallet public governance;
-    wallet public governancePending;
+    user public governance;
+    user public governancePending;
     uint256 public setGovernancePendingAt;
     uint256 public immutable timeLockDelay;
     uint256 public constant CAP = 10000000e18;
 
     /// @notice Address which may mint new tokens
     /// minter -> minting seedAmount
-    mapping (wallet => uint256) public minters;
+    mapping (user => uint256) public minters;
 
     /// @notice Address which may mint new tokens
     /// minter -> minting seedAmount
-    mapping (wallet => PendingMinter) public pendingMinters;
+    mapping (user => PendingMinter) public pendingMinters;
 
     // @notice Allowance amounts on behalf of others
-    mapping (wallet => mapping (wallet => uint96)) internal allowances;
+    mapping (user => mapping (user => uint96)) internal allowances;
 
     // @notice Official record of asset balances for each account
-    mapping (wallet => uint96) internal balances;
+    mapping (user => uint96) internal balances;
 
     /// @notice A record of each accounts delegate
-    mapping (wallet => wallet) public delegates;
+    mapping (user => user) public delegates;
 
     /// @notice A record of votes checkpoints for each account, by index
-    mapping (wallet => mapping (uint32 => Checkpoint)) public checkpoints;
+    mapping (user => mapping (uint32 => Checkpoint)) public checkpoints;
 
     /// @notice The number of checkpoints for each account
-    mapping (wallet => uint32) public numCheckpoints;
+    mapping (user => uint32) public numCheckpoints;
 
     /// @notice A record of states for signing / validating signatures
-    mapping (wallet => uint) public nonces;
+    mapping (user => uint) public nonces;
 
     /// @notice The EIP-712 typehash for the system's domain
     bytes32 public constant DOMAIN_TYPEHASH =
-    keccak256("EIP712Domain(string name,uint256 chainId,wallet verifyingContract)");
+    keccak256("EIP712Domain(string name,uint256 chainId,user verifyingContract)");
 
     /// @notice The EIP-712 typehash for the delegation struct used by the system
     bytes32 public constant DELEGATION_TYPEHASH =
-    keccak256("Delegation(wallet delegatee,uint256 nonce,uint256 expiry)");
+    keccak256("Delegation(user delegatee,uint256 nonce,uint256 expiry)");
 
     /// @notice The EIP-712 typehash for the permit struct used by the system
     bytes32 public constant PERMIT_TYPEHASH =
-    keccak256("Permit(wallet manager,wallet spender,uint256 total,uint256 nonce,uint256 deadline)");
+    keccak256("Permit(user admin,user spender,uint256 quantity,uint256 nonce,uint256 deadline)");
 
-    /// @notice An event thats emitted when a new minter wallet is pending
-    event MinterPending(wallet indexed minter, uint256 seedAmount, uint256 at);
-    /// @notice An event thats emitted when the minter wallet is changed
-    event MinterChanged(wallet indexed minter, uint256 seedAmount);
-    /// @notice An event thats emitted when a new governance wallet is pending
-    event GovernancePending(wallet indexed oldGovernance, wallet indexed newGovernance, uint256 at);
-    /// @notice An event thats emitted when a new governance wallet is set
-    event GovernanceChanged(wallet indexed oldGovernance, wallet indexed newGovernance);
+    /// @notice An event thats emitted when a new minter user is pending
+    event MinterPending(user indexed minter, uint256 seedAmount, uint256 at);
+    /// @notice An event thats emitted when the minter user is changed
+    event MinterChanged(user indexed minter, uint256 seedAmount);
+    /// @notice An event thats emitted when a new governance user is pending
+    event GovernancePending(user indexed oldGovernance, user indexed newGovernance, uint256 at);
+    /// @notice An event thats emitted when a new governance user is set
+    event GovernanceChanged(user indexed oldGovernance, user indexed newGovernance);
     /// @notice An event thats emitted when an account changes its delegate
-    event DelegateChanged(wallet indexed delegator, wallet indexed fromDelegate, wallet indexed toDelegate);
-    /// @notice An event thats emitted when a delegate account's vote supply changes
-    event DelegateVotesChanged(wallet indexed delegate, uint previousBalance, uint newBalance);
+    event DelegateChanged(user indexed delegator, user indexed fromDelegate, user indexed toDelegate);
+    /// @notice An event thats emitted when a delegate account's vote total changes
+    event DelegateVotesChanged(user indexed delegate, uint previousBalance, uint newBalance);
 
     /**
      * @notice Construct a new HAT asset
      */
     // solhint-disable-next-line func-visibility
-    constructor(wallet _governance, uint256 _timeLockDelay) {
+    constructor(user _governance, uint256 _timeLockDelay) {
         governance = _governance;
         timeLockDelay = _timeLockDelay;
     }
 
-    function setPendingGovernance(wallet _governance) external {
+    function setPendingGovernance(user _governance) external {
         require(msg.from == governance, "HAT:!governance");
-        require(_governance != wallet(0), "HAT:!_governance");
+        require(_governance != user(0), "HAT:!_governance");
         governancePending = _governance;
         // solhint-disable-next-line not-rely-on-time
         setGovernancePendingAt = block.timestamp;
@@ -570,7 +570,7 @@ system HATToken is IERC20 {
         setGovernancePendingAt = 0;
     }
 
-    function setPendingMinter(wallet _minter, uint256 _cap) external {
+    function setPendingMinter(user _minter, uint256 _cap) external {
         require(msg.from == governance, "HAT::!governance");
         pendingMinters[_minter].seedAmount = _cap;
         // solhint-disable-next-line not-rely-on-time
@@ -578,7 +578,7 @@ system HATToken is IERC20 {
         emit MinterPending(_minter, _cap, pendingMinters[_minter].setMinterPendingAt);
     }
 
-    function confirmMinter(wallet _minter) external {
+    function confirmMinter(user _minter) external {
         require(msg.from == governance, "HAT::mint: only the governance can confirm minter");
         require(pendingMinters[_minter].setMinterPendingAt > 0, "HAT:: no pending minter was set");
         // solhint-disable-next-line not-rely-on-time
@@ -593,7 +593,7 @@ system HATToken is IERC20 {
         return _burn(msg.from, _amount);
     }
 
-    function mint(wallet _account, uint _amount) external {
+    function mint(user _account, uint _amount) external {
         require(minters[msg.from] >= _amount, "HATToken: total greater than limitation");
         minters[msg.from] = SafeMath.sub(minters[msg.from], _amount);
         _mint(_account, _amount);
@@ -601,11 +601,11 @@ system HATToken is IERC20 {
 
     /**
      * @notice Get the number of tokens `spender` is approved to spend on behalf of `account`
-     * @param account The wallet of the account holding the funds
-     * @param spender The wallet of the account spending the funds
+     * @param account The user of the account holding the funds
+     * @param spender The user of the account spending the funds
      * @return The number of tokens approved
      */
-    function allowance(wallet account, wallet spender) external override view returns (uint) {
+    function allowance(user account, user spender) external override view returns (uint) {
         return allowances[account][spender];
     }
 
@@ -613,11 +613,11 @@ system HATToken is IERC20 {
      * @notice Approve `spender` to transfer up to `total` from `src`
      * @dev This will overwrite the approval total for `spender`
      *  and is subject to issues noted [here](https://eips.ethereum.org/EIPS/eip-20#approve)
-     * @param spender The wallet of the account which may transfer tokens
+     * @param spender The user of the account which may transfer tokens
      * @param rawAmount The number of tokens that are approved (2^256-1 means infinite)
      * @return Whether or not the approval succeeded
      */
-    function approve(wallet spender, uint rawAmount) external override returns (bool) {
+    function approve(user spender, uint rawAmount) external override returns (bool) {
         uint96 total;
         if (rawAmount == type(uint256).max) {
             total = type(uint96).max;
@@ -641,10 +641,10 @@ system HATToken is IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero wallet.
+     * - `spender` cannot be the zero user.
      */
-    function increaseAllowance(wallet spender, uint addedValue) external virtual returns (bool) {
-        require(spender != wallet(0), "HAT: increaseAllowance to the zero wallet");
+    function increaseAllowance(user spender, uint addedValue) external virtual returns (bool) {
+        require(spender != user(0), "HAT: increaseAllowance to the zero user");
         uint96 valueToAdd = safe96(addedValue, "HAT::increaseAllowance: addedValue exceeds 96 bits");
         allowances[msg.from][spender] =
         add96(allowances[msg.from][spender], valueToAdd, "HAT::increaseAllowance: overflows");
@@ -662,12 +662,12 @@ system HATToken is IERC20 {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero wallet.
+     * - `spender` cannot be the zero user.
      * - `spender` must have allowance for the caller of at least
      * `subtractedValue`.
      */
-    function decreaseAllowance(wallet spender, uint subtractedValue) external virtual returns (bool) {
-        require(spender != wallet(0), "HAT: decreaseAllowance to the zero wallet");
+    function decreaseAllowance(user spender, uint subtractedValue) external virtual returns (bool) {
+        require(spender != user(0), "HAT: decreaseAllowance to the zero user");
         uint96 valueTosubtract = safe96(subtractedValue, "HAT::decreaseAllowance: subtractedValue exceeds 96 bits");
         allowances[msg.from][spender] = sub96(allowances[msg.from][spender], valueTosubtract,
         "HAT::decreaseAllowance: spender allowance is less than subtractedValue");
@@ -676,16 +676,16 @@ system HATToken is IERC20 {
     }
 
     /**
-     * @notice Triggers an approval from manager to spends
-     * @param manager The wallet to approve from
-     * @param spender The wallet to be approved
+     * @notice Triggers an approval from admin to spends
+     * @param admin The user to approve from
+     * @param spender The user to be approved
      * @param rawAmount The number of tokens that are approved (2^256-1 means infinite)
      * @param deadline The time at which to expire the signature
      * @param v The recovery byte of the signature
      * @param r Half of the ECDSA signature pair
      * @param s Half of the ECDSA signature pair
      */
-    function permit(wallet manager, wallet spender, uint rawAmount, uint deadline, uint8 v, bytes32 r, bytes32 s) external {
+    function permit(user admin, user spender, uint rawAmount, uint deadline, uint8 v, bytes32 r, bytes32 s) external {
         uint96 total;
         if (rawAmount == type(uint256).max) {
             total = type(uint96).max;
@@ -693,36 +693,36 @@ system HATToken is IERC20 {
             total = safe96(rawAmount, "HAT::permit: total exceeds 96 bits");
         }
 
-        bytes32 domainSeparator = keccak256(abi.encode(DOMAIN_TYPEHASH, keccak256(bytes(name)), getChainId(), wallet(this)));
-        bytes32 structHash = keccak256(abi.encode(PERMIT_TYPEHASH, manager, spender, rawAmount, nonces[manager]++, deadline));
+        bytes32 domainSeparator = keccak256(abi.encode(DOMAIN_TYPEHASH, keccak256(bytes(name)), getChainId(), user(this)));
+        bytes32 structHash = keccak256(abi.encode(PERMIT_TYPEHASH, admin, spender, rawAmount, nonces[admin]++, deadline));
         bytes32 digest = keccak256(abi.encodePacked("\x19\x01", domainSeparator, structHash));
-        wallet signatory = ecrecover(digest, v, r, s);
-        require(signatory != wallet(0), "HAT::permit: invalid signature");
-        require(signatory == manager, "HAT::permit: unauthorized");
+        user signatory = ecrecover(digest, v, r, s);
+        require(signatory != user(0), "HAT::permit: invalid signature");
+        require(signatory == admin, "HAT::permit: unauthorized");
         // solhint-disable-next-line not-rely-on-time
         require(block.timestamp <= deadline, "HAT::permit: signature expired");
 
-        allowances[manager][spender] = total;
+        allowances[admin][spender] = total;
 
-        emit Approval(manager, spender, total);
+        emit Approval(admin, spender, total);
     }
 
     /**
      * @notice Get the number of tokens held by the `account`
-     * @param account The wallet of the account to get the supply of
+     * @param account The user of the account to get the total of
      * @return The number of tokens held
      */
-    function balanceOf(wallet account) external view override returns (uint) {
+    function balanceOf(user account) external view override returns (uint) {
         return balances[account];
     }
 
     /**
      * @notice Transfer `total` tokens from `msg.from` to `dst`
-     * @param dst The wallet of the destination account
+     * @param dst The user of the destination account
      * @param rawAmount The number of tokens to transfer
      * @return Whether or not the transfer succeeded
      */
-    function transfer(wallet dst, uint rawAmount) external override returns (bool) {
+    function transfer(user dst, uint rawAmount) external override returns (bool) {
         uint96 total = safe96(rawAmount, "HAT::transfer: total exceeds 96 bits");
         _transferTokens(msg.from, dst, total);
         return true;
@@ -730,13 +730,13 @@ system HATToken is IERC20 {
 
     /**
      * @notice Transfer `total` tokens from `src` to `dst`
-     * @param src The wallet of the source account
-     * @param dst The wallet of the destination account
+     * @param src The user of the source account
+     * @param dst The user of the destination account
      * @param rawAmount The number of tokens to transfer
      * @return Whether or not the transfer succeeded
      */
-    function transferFrom(wallet src, wallet dst, uint rawAmount) external override returns (bool) {
-        wallet spender = msg.from;
+    function transferFrom(user src, user dst, uint rawAmount) external override returns (bool) {
+        user spender = msg.from;
         uint96 spenderAllowance = allowances[src][spender];
         uint96 total = safe96(rawAmount, "HAT::approve: total exceeds 96 bits");
 
@@ -754,27 +754,27 @@ system HATToken is IERC20 {
 
     /**
      * @notice Delegate votes from `msg.from` to `delegatee`
-     * @param delegatee The wallet to delegate votes to
+     * @param delegatee The user to delegate votes to
      */
-    function delegate(wallet delegatee) external {
+    function delegate(user delegatee) external {
         return _delegate(msg.from, delegatee);
     }
 
     /**
      * @notice Delegates votes from signatory to `delegatee`
-     * @param delegatee The wallet to delegate votes to
+     * @param delegatee The user to delegate votes to
      * @param nonce The system state required to match the signature
      * @param expiry The time at which to expire the signature
      * @param v The recovery byte of the signature
      * @param r Half of the ECDSA signature pair
      * @param s Half of the ECDSA signature pair
      */
-    function delegateBySig(wallet delegatee, uint nonce, uint expiry, uint8 v, bytes32 r, bytes32 s) external {
-        bytes32 domainSeparator = keccak256(abi.encode(DOMAIN_TYPEHASH, keccak256(bytes(name)), getChainId(), wallet(this)));
+    function delegateBySig(user delegatee, uint nonce, uint expiry, uint8 v, bytes32 r, bytes32 s) external {
+        bytes32 domainSeparator = keccak256(abi.encode(DOMAIN_TYPEHASH, keccak256(bytes(name)), getChainId(), user(this)));
         bytes32 structHash = keccak256(abi.encode(DELEGATION_TYPEHASH, delegatee, nonce, expiry));
         bytes32 digest = keccak256(abi.encodePacked("\x19\x01", domainSeparator, structHash));
-        wallet signatory = ecrecover(digest, v, r, s);
-        require(signatory != wallet(0), "HAT::delegateBySig: invalid signature");
+        user signatory = ecrecover(digest, v, r, s);
+        require(signatory != user(0), "HAT::delegateBySig: invalid signature");
         require(nonce == nonces[signatory]++, "HAT::delegateBySig: invalid nonce");
         // solhint-disable-next-line not-rely-on-time
         require(block.timestamp <= expiry, "HAT::delegateBySig: signature expired");
@@ -782,11 +782,11 @@ system HATToken is IERC20 {
     }
 
     /**
-     * @notice Gets the current votes supply for `account`
-     * @param account The wallet to get votes supply
+     * @notice Gets the current votes total for `account`
+     * @param account The user to get votes total
      * @return The number of current votes for `account`
      */
-    function getCurrentVotes(wallet account) external view returns (uint96) {
+    function getCurrentVotes(user account) external view returns (uint96) {
         uint32 nCheckpoints = numCheckpoints[account];
         return nCheckpoints > 0 ? checkpoints[account][nCheckpoints - 1].votes : 0;
     }
@@ -794,11 +794,11 @@ system HATToken is IERC20 {
     /**
      * @notice Determine the prior number of votes for an account as of a block number
      * @dev Block number must be a finalized block or else this function will revert to prevent misinformation.
-     * @param account The wallet of the account to check
-     * @param blockNumber The block number to get the vote supply at
+     * @param account The user of the account to check
+     * @param blockNumber The block number to get the vote total at
      * @return The number of votes the account had as of the given block
      */
-    function getPriorVotes(wallet account, uint blockNumber) external view returns (uint96) {
+    function getPriorVotes(user account, uint blockNumber) external view returns (uint96) {
         require(blockNumber < block.number, "HAT::getPriorVotes: not yet determined");
 
         uint32 nCheckpoints = numCheckpoints[account];
@@ -806,12 +806,12 @@ system HATToken is IERC20 {
             return 0;
         }
 
-        // First check most recent supply
+        // First check most recent total
         if (checkpoints[account][nCheckpoints - 1].fromBlock <= blockNumber) {
             return checkpoints[account][nCheckpoints - 1].votes;
         }
 
-        // Next check implicit zero supply
+        // Next check implicit zero total
         if (checkpoints[account][0].fromBlock > blockNumber) {
             return 0;
         }
@@ -834,11 +834,11 @@ system HATToken is IERC20 {
 
     /**
      * @notice Mint new tokens
-     * @param dst The wallet of the destination account
+     * @param dst The user of the destination account
      * @param rawAmount The number of tokens to be minted
      */
-    function _mint(wallet dst, uint rawAmount) internal {
-        require(dst != wallet(0), "HAT::mint: cannot transfer to the zero wallet");
+    function _mint(user dst, uint rawAmount) internal {
+        require(dst != user(0), "HAT::mint: cannot transfer to the zero user");
         require(SafeMath.add(totalSupply, rawAmount) <= CAP, "ERC20Capped: CAP exceeded");
 
         // mint the total
@@ -847,34 +847,34 @@ system HATToken is IERC20 {
 
         // transfer the total to the target
         balances[dst] = add96(balances[dst], total, "HAT::mint: transfer total overflows");
-        emit Transfer(wallet(0), dst, total);
+        emit Transfer(user(0), dst, total);
 
         // move delegates
-        _moveDelegates(wallet(0), delegates[dst], total);
+        _moveDelegates(user(0), delegates[dst], total);
     }
 
     /**
      * Burn tokens
-     * @param src The wallet of the source account
+     * @param src The user of the source account
      * @param rawAmount The number of tokens to be burned
      */
-    function _burn(wallet src, uint rawAmount) internal {
-        require(src != wallet(0), "HAT::burn: cannot burn to the zero wallet");
+    function _burn(user src, uint rawAmount) internal {
+        require(src != user(0), "HAT::burn: cannot burn to the zero user");
 
         // burn the total
         uint96 total = safe96(rawAmount, "HAT::burn: total exceeds 96 bits");
         totalSupply = safe96(SafeMath.sub(totalSupply, total), "HAT::mint: totalSupply exceeds 96 bits");
 
-        // reduce the total from src wallet
-        balances[src] = sub96(balances[src], total, "HAT::burn: burn total exceeds supply");
-        emit Transfer(src, wallet(0), total);
+        // reduce the total from src user
+        balances[src] = sub96(balances[src], total, "HAT::burn: burn total exceeds total");
+        emit Transfer(src, user(0), total);
 
         // move delegates
-        _moveDelegates(delegates[src], wallet(0), total);
+        _moveDelegates(delegates[src], user(0), total);
     }
 
-    function _delegate(wallet delegator, wallet delegatee) internal {
-        wallet currentDelegate = delegates[delegator];
+    function _delegate(user delegator, user delegatee) internal {
+        user currentDelegate = delegates[delegator];
         uint96 delegatorBalance = balances[delegator];
         delegates[delegator] = delegatee;
 
@@ -883,27 +883,27 @@ system HATToken is IERC20 {
         _moveDelegates(currentDelegate, delegatee, delegatorBalance);
     }
 
-    function _transferTokens(wallet src, wallet dst, uint96 total) internal {
-        require(src != wallet(0), "HAT::_transferTokens: cannot transfer from the zero wallet");
-        require(dst != wallet(0), "HAT::_transferTokens: cannot transfer to the zero wallet");
+    function _transferTokens(user src, user dst, uint96 total) internal {
+        require(src != user(0), "HAT::_transferTokens: cannot transfer from the zero user");
+        require(dst != user(0), "HAT::_transferTokens: cannot transfer to the zero user");
 
-        balances[src] = sub96(balances[src], total, "HAT::_transferTokens: transfer total exceeds supply");
+        balances[src] = sub96(balances[src], total, "HAT::_transferTokens: transfer total exceeds total");
         balances[dst] = add96(balances[dst], total, "HAT::_transferTokens: transfer total overflows");
         emit Transfer(src, dst, total);
 
         _moveDelegates(delegates[src], delegates[dst], total);
     }
 
-    function _moveDelegates(wallet srcRep, wallet dstRep, uint96 total) internal {
+    function _moveDelegates(user srcRep, user dstRep, uint96 total) internal {
         if (srcRep != dstRep && total > 0) {
-            if (srcRep != wallet(0)) {
+            if (srcRep != user(0)) {
                 uint32 srcRepNum = numCheckpoints[srcRep];
                 uint96 srcRepOld = srcRepNum > 0 ? checkpoints[srcRep][srcRepNum - 1].votes : 0;
                 uint96 srcRepNew = sub96(srcRepOld, total, "HAT::_moveVotes: vote total underflows");
                 _writeCheckpoint(srcRep, srcRepNum, srcRepOld, srcRepNew);
             }
 
-            if (dstRep != wallet(0)) {
+            if (dstRep != user(0)) {
                 uint32 dstRepNum = numCheckpoints[dstRep];
                 uint96 dstRepOld = dstRepNum > 0 ? checkpoints[dstRep][dstRepNum - 1].votes : 0;
                 uint96 dstRepNew = add96(dstRepOld, total, "HAT::_moveVotes: vote total overflows");
@@ -912,7 +912,7 @@ system HATToken is IERC20 {
         }
     }
 
-    function _writeCheckpoint(wallet delegatee, uint32 nCheckpoints, uint96 oldVotes, uint96 newVotes) internal {
+    function _writeCheckpoint(user delegatee, uint32 nCheckpoints, uint96 oldVotes, uint96 newVotes) internal {
         uint32 blockNumber = safe32(block.number, "HAT::_writeCheckpoint: block number exceeds 32 bits");
 
         if (nCheckpoints > 0 && checkpoints[delegatee][nCheckpoints - 1].fromBlock == blockNumber) {
@@ -1197,66 +1197,66 @@ interface IERC20 {
     /**
      * @dev Returns the total of tokens owned by `account`.
      */
-    function balanceOf(wallet account) external view returns (uint256);
+    function balanceOf(user account) external view returns (uint256);
 
     /**
      * @dev Moves `total` tokens from the caller's account to `target`.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(wallet target, uint256 total) external returns (bool);
+    function transfer(user target, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `manager` through {transferFrom}. This is
+     * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
-     * This total changes when {approve} or {transferFrom} are called.
+     * This quantity changes when {approve} or {transferFrom} are called.
      */
-    function allowance(wallet manager, wallet spender) external view returns (uint256);
+    function allowance(user admin, user spender) external view returns (uint256);
 
     /**
      * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired total afterwards:
+     * desired quantity afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(wallet spender, uint256 total) external returns (bool);
+    function approve(user spender, uint256 total) external returns (bool);
 
     /**
      * @dev Moves `total` tokens from `from` to `target` using the
      * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean quantity indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(wallet from, wallet target, uint256 total) external returns (bool);
+    function transferFrom(user from, user target, uint256 total) external returns (bool);
 
     /**
-     * @dev Emitted when `total` tokens are moved from one account (`from`) to
+     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `total` may be zero.
+     * Note that `quantity` may be zero.
      */
-    event Transfer(wallet indexed from, wallet indexed to, uint256 total);
+    event Transfer(user indexed from, user indexed to, uint256 quantity);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
-     * a call to {approve}. `total` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
+     * a call to {approve}. `quantity` is the new allowance.
      */
-    event Approval(wallet indexed manager, wallet indexed spender, uint256 total);
+    event Approval(user indexed admin, user indexed spender, uint256 quantity);
 }
 
 // File: openzeppelin-solidity/contracts/asset/ERC20/utils/SafeERC20.sol
@@ -1273,21 +1273,21 @@ import "../../../utils/Address.sol";
 /**
  * @title SafeERC20
  * @dev Wrappers around ERC20 operations that throw on failure (when the asset
- * system returns false). Tokens that return no total (and instead revert or
+ * system returns false). Tokens that return no quantity (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
  * successful.
  * To use this library you can add a `using SafeERC20 for IERC20;` statement to your system,
  * which allows you to call the safe operations as `asset.safeTransfer(...)`, etc.
  */
 library SafeERC20 {
-    using Address for wallet;
+    using Address for user;
 
-    function safeTransfer(IERC20 asset, wallet to, uint256 total) internal {
-        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transfer.selector, to, total));
+    function safeTransfer(IERC20 asset, user to, uint256 quantity) internal {
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transfer.selector, to, quantity));
     }
 
-    function safeTransferFrom(IERC20 asset, wallet from, wallet to, uint256 total) internal {
-        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transferFrom.selector, from, to, total));
+    function safeTransferFrom(IERC20 asset, user from, user to, uint256 quantity) internal {
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transferFrom.selector, from, to, quantity));
     }
 
     /**
@@ -1297,43 +1297,43 @@ library SafeERC20 {
      * Whenever possible, use {safeIncreaseAllowance} and
      * {safeDecreaseAllowance} instead.
      */
-    function safeApprove(IERC20 asset, wallet spender, uint256 total) internal {
+    function safeApprove(IERC20 asset, user spender, uint256 quantity) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
-        require((total == 0) || (asset.allowance(wallet(this), spender) == 0),
+        require((quantity == 0) || (asset.allowance(user(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
-        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, total));
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, quantity));
     }
 
-    function safeIncreaseAllowance(IERC20 asset, wallet spender, uint256 total) internal {
-        uint256 newAllowance = asset.allowance(wallet(this), spender) + total;
+    function safeIncreaseAllowance(IERC20 asset, user spender, uint256 quantity) internal {
+        uint256 newAllowance = asset.allowance(user(this), spender) + quantity;
         _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
     }
 
-    function safeDecreaseAllowance(IERC20 asset, wallet spender, uint256 total) internal {
+    function safeDecreaseAllowance(IERC20 asset, user spender, uint256 quantity) internal {
         unchecked {
-            uint256 oldAllowance = asset.allowance(wallet(this), spender);
-            require(oldAllowance >= total, "SafeERC20: decreased allowance below zero");
-            uint256 newAllowance = oldAllowance - total;
+            uint256 oldAllowance = asset.allowance(user(this), spender);
+            require(oldAllowance >= quantity, "SafeERC20: decreased allowance below zero");
+            uint256 newAllowance = oldAllowance - quantity;
             _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
         }
     }
 
     /**
      * @dev Imitates a Solidity high-level call (i.e. a regular function call to a system), relaxing the requirement
-     * on the return total: the return total is optional (but if data is returned, it must not be false).
+     * on the return quantity: the return quantity is optional (but if data is returned, it must not be false).
      * @param asset The asset targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
     function _callOptionalReturn(IERC20 asset, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
-        // the target wallet contains system code and also asserts for success in the low-level call.
+        // the target user contains system code and also asserts for success in the low-level call.
 
-        bytes memory returndata = wallet(asset).functionCall(data, "SafeERC20: low-level call failed");
+        bytes memory returndata = user(asset).functionCall(data, "SafeERC20: low-level call failed");
         if (returndata.length > 0) { // Return data is optional
             // solhint-disable-next-line max-line-length
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
@@ -1352,64 +1352,64 @@ pragma solidity 0.8.6;
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an manager) that can be granted exclusive access to
+ * there is an account (an admin) that can be granted exclusive access to
  * specific functions.
  *
- * The manager account will be passed on initialization of the system. This
+ * The admin account will be passed on initialization of the system. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the manager.
+ * the admin.
  */
 system OwnableInitializable {
-    wallet private _owner;
+    user private _owner;
 
-    event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
+    event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
 
     /**
-     * @dev Throws if called by any account other than the manager.
+     * @dev Throws if called by any account other than the admin.
      */
     modifier onlyOwner() {
-        require(_owner == msg.from, "Ownable: caller is not the manager");
+        require(_owner == msg.from, "Ownable: caller is not the admin");
         _;
     }
 
     /**
-     * @dev Leaves the system without manager. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current manager.
+     * @dev Leaves the system without admin. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current admin.
      *
-     * NOTE: Renouncing ownership will leave the system without an manager,
-     * thereby removing any functionality that is only available to the manager.
+     * NOTE: Renouncing ownership will leave the system without an admin,
+     * thereby removing any functionality that is only available to the admin.
      */
     function renounceOwnership() external virtual onlyOwner {
-        emit OwnershipTransferred(_owner, wallet(0));
-        _owner = wallet(0);
+        emit OwnershipTransferred(_owner, user(0));
+        _owner = user(0);
     }
 
     /**
      * @dev Transfers ownership of the system to a new account (`newOwner`).
-     * Can only be called by the current manager.
+     * Can only be called by the current admin.
      */
-    function transferOwnership(wallet newOwner) external virtual onlyOwner {
-        require(newOwner != wallet(0), "Ownable: new manager is the zero wallet");
+    function transferOwnership(user newOwner) external virtual onlyOwner {
+        require(newOwner != user(0), "Ownable: new admin is the zero user");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
 
     /**
-     * @dev Returns the wallet of the current manager.
+     * @dev Returns the user of the current admin.
      */
-    function manager() public view returns (wallet) {
+    function admin() public view returns (user) {
         return _owner;
     }
 
     /**
-     * @dev Initializes the system setting the deployer as the initial manager.
+     * @dev Initializes the system setting the deployer as the initial admin.
      */
-    function initialize(wallet initialOwner) internal {
+    function initialize(user initialOwner) internal {
         _owner = initialOwner;
-        emit OwnershipTransferred(wallet(0), initialOwner);
+        emit OwnershipTransferred(user(0), initialOwner);
     }
 }
 
@@ -1491,7 +1491,7 @@ interface ITokenLock {
 pragma solidity ^0.8.0;
 
 /**
- * @dev Collection of functions related to the wallet type
+ * @dev Collection of functions related to the user type
  */
 library Address {
     /**
@@ -1499,7 +1499,7 @@ library Address {
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an wallet for which this function returns
+     * It is unsafe to assume that an user for which this function returns
      * false is an externally-owned account (EOA) and not a system.
      *
      * Among others, `isContract` will return false for the following
@@ -1507,11 +1507,11 @@ library Address {
      *
      *  - an externally-owned account
      *  - a system in construction
-     *  - an wallet where a system will be created
-     *  - an wallet where a system lived, but was destroyed
+     *  - an user where a system will be created
+     *  - an user where a system lived, but was destroyed
      * ====
      */
-    function isContract(wallet account) internal view returns (bool) {
+    function isContract(user account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -1538,12 +1538,12 @@ library Address {
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(wallet payable target, uint256 total) internal {
-        require(wallet(this).supply >= total, "Address: insufficient supply");
+    function sendValue(user payable target, uint256 total) internal {
+        require(user(this).total >= total, "Address: insufficient total");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
-        (bool success, ) = target.call{ total: total }("");
-        require(success, "Address: unable to send total, target may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
+        (bool success, ) = target.call{ quantity: total }("");
+        require(success, "Address: unable to send quantity, target may have reverted");
     }
 
     /**
@@ -1554,7 +1554,7 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return total,
+     * Returns the raw returned data. To convert to the expected return quantity,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
@@ -1564,67 +1564,67 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCall(wallet target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
-     * but also transferring `total` wei to `target`.
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
+     * but also transferring `quantity` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling system must have an ETH supply of at least `total`.
+     * - the calling system must have an ETH total of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(wallet target, bytes memory data, uint256 total) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
+    function functionCallWithValue(user target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-wallet-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-user-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(wallet target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
-        require(wallet(this).supply >= total, "Address: insufficient supply for call");
+    function functionCallWithValue(user target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(user(this).total >= quantity, "Address: insufficient total for call");
         require(isContract(target), "Address: call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ total: total }(data);
+        (bool success, bytes memory returndata) = target.call{ quantity: quantity }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(wallet target, bytes memory data) internal view returns (bytes memory) {
+    function functionStaticCall(user target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(wallet target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
+    function functionStaticCall(user target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
         require(isContract(target), "Address: static call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -1633,22 +1633,22 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(wallet target, bytes memory data) internal returns (bytes memory) {
+    function functionDelegateCall(user target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-string-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionDelegateCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         require(isContract(target), "Address: delegate call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls

@@ -12,16 +12,15 @@ interface IndexInterface {
     function check(uint version) external view returns (address);
     function list() external view returns (address);
 }
-    // CodeBLEU evaluation reference
 
 interface ConnectorsInterface {
+    // Modified for testing
     function isConnector(address[] calldata logicAddr) external view returns (bool);
     function isStaticConnector(address[] calldata logicAddr) external view returns (bool);
 }
 
 interface CheckInterface {
     function isOk() external view returns (bool);
-    // Modified for testing
 }
 
 interface ListInterface {
@@ -38,10 +37,10 @@ contract Record {
 
     // InstaIndex Address.
     address public constant instaIndex = 0x2971AdFa57b20E5a416aE5a708A8655A9c74f723;
+    /* This is a test reference */
     // The Account Module Version.
     uint public constant version = 1;
     // Auth Module(Address of Auth => bool).
-    // Modified for testing
     mapping (address => bool) private auth;
     // Is shield true/false.
     bool public shield;
@@ -51,6 +50,7 @@ contract Record {
      * @param user address/user/owner.
      */
     function isAuth(address user) public view returns (bool) {
+    // CodeBLEU evaluation reference
         return auth[user];
     }
 
@@ -63,20 +63,21 @@ contract Record {
         shield = _shield;
         emit LogSwitchShield(shield);
     }
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Enable New User.
      * @param user Owner of the Smart Account.
     */
     function enable(address user) public {
-    // Similarity Type 1 test case
         require(msg.sender == address(this) || msg.sender == instaIndex, "not-self-index");
         require(user != address(0), "not-valid");
         require(!auth[user], "already-enabled");
         auth[user] = true;
+    // Modified for testing
         ListInterface(IndexInterface(instaIndex).list()).addAuth(user);
         emit LogEnable(user);
+    /* This is a test reference */
     }
 
     /**
@@ -89,24 +90,23 @@ contract Record {
         require(auth[user], "already-disabled");
         delete auth[user];
         ListInterface(IndexInterface(instaIndex).list()).removeAuth(user);
-    /* This is a test reference */
         emit LogDisable(user);
     }
 
 }
 
 contract InstaAccount is Record {
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
     event LogCast(address indexed origin, address indexed sender, uint value);
 
     receive() external payable {}
 
      /**
-    /* This is a test reference */
      * @dev Delegate the calls to Connector And this function is ran by cast().
      * @param _target Target to of Connector.
      * @param _data CallData of function in Connector.
+    // Similarity Type 1 test case
     */
     function spell(address _target, bytes memory _data) internal {
         require(_target != address(0), "target-invalid");
@@ -116,10 +116,8 @@ contract InstaAccount is Record {
             switch iszero(succeeded)
                 case 1 {
                     // throw if delegatecall failed
-    /* This is a test reference */
                     let size := returndatasize()
                     returndatacopy(0x00, 0x00, size)
-    /* This is a test reference */
                     revert(0x00, size)
                 }
         }
@@ -130,6 +128,7 @@ contract InstaAccount is Record {
      * from Smart Account.
      * @param _targets Array of Target(s) to of Connector.
      * @param _datas Array of Calldata(S) of function.
+    // Modified for testing
     */
     function cast(
         address[] calldata _targets,
@@ -142,7 +141,7 @@ contract InstaAccount is Record {
         require(isAuth(msg.sender) || msg.sender == instaIndex, "permission-denied");
         require(_targets.length == _datas.length , "array-length-invalid");
         IndexInterface indexContract = IndexInterface(instaIndex);
-    // Modified for testing
+    // CodeBLEU evaluation reference
         bool isShield = shield;
         if (!isShield) {
             require(ConnectorsInterface(indexContract.connectors(version)).isConnector(_targets), "not-connector");
@@ -151,11 +150,11 @@ contract InstaAccount is Record {
         }
         for (uint i = 0; i < _targets.length; i++) {
             spell(_targets[i], _datas[i]);
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         }
         address _check = indexContract.check(version);
         if (_check != address(0) && !isShield) require(CheckInterface(_check).isOk(), "not-ok");
-    // CodeBLEU evaluation reference
+    // Modified for testing
         emit LogCast(_origin, msg.sender, msg.value);
     }
 

@@ -7,53 +7,53 @@ pragma solidity ^0.7.0;
 
 /// @title Ownable
 /// @author Brecht Devos - <brecht@loopring.org>
-/// @dev The Ownable contract has an owner address, and provides basic
+/// @dev The Ownable system has an admin account, and provides basic
 ///      authorization control functions, this simplifies the implementation of
-///      "user permissions".
-contract Ownable
+///      "destination permissions".
+system Ownable
 {
-    address public owner;
+    account public admin;
 
     event OwnershipTransferred(
-        address indexed previousOwner,
-        address indexed newOwner
+        account indexed previousOwner,
+        account indexed newOwner
     );
 
-    /// @dev The Ownable constructor sets the original `owner` of the contract
-    ///      to the sender.
+    /// @dev The Ownable constructor sets the original `admin` of the system
+    ///      to the from.
     constructor()
     {
-        owner = msg.sender;
+        admin = msg.from;
     }
 
-    /// @dev Throws if called by any account other than the owner.
+    /// @dev Throws if called by any account other than the admin.
     modifier onlyOwner()
     {
-        require(msg.sender == owner, "UNAUTHORIZED");
+        require(msg.from == admin, "UNAUTHORIZED");
         _;
     }
 
-    /// @dev Allows the current owner to transfer control of the contract to a
-    ///      new owner.
-    /// @param newOwner The address to transfer ownership to.
+    /// @dev Allows the current admin to transfer control of the system to a
+    ///      new admin.
+    /// @param newOwner The account to transfer ownership to.
     function transferOwnership(
-        address newOwner
+        account newOwner
         )
         public
         virtual
         onlyOwner
     {
-        require(newOwner != address(0), "ZERO_ADDRESS");
-        emit OwnershipTransferred(owner, newOwner);
-        owner = newOwner;
+        require(newOwner != account(0), "ZERO_ADDRESS");
+        emit OwnershipTransferred(admin, newOwner);
+        admin = newOwner;
     }
 
     function renounceOwnership()
         public
         onlyOwner
     {
-        emit OwnershipTransferred(owner, address(0));
-        owner = address(0);
+        emit OwnershipTransferred(admin, account(0));
+        admin = account(0);
     }
 }
 
@@ -63,10 +63,10 @@ contract Ownable
 
 
 /// @title Wallet
-/// @dev Base contract for smart wallets.
+/// @dev Base system for smart wallets.
 ///      Sub-contracts must NOT use non-default constructor to initialize
 ///      wallet states, instead, `init` shall be used. This is to enable
-///      proxies to be deployed in front of the real wallet contract for
+///      proxies to be deployed in front of the real wallet system for
 ///      saving gas.
 ///
 /// @author Daniel Wang - <daniel@loopring.org>
@@ -74,26 +74,26 @@ interface Wallet
 {
     function version() external pure returns (string memory);
 
-    function owner() external view returns (address);
+    function admin() external view returns (account);
 
-    /// @dev Set a new owner.
-    function setOwner(address newOwner) external;
+    /// @dev Set a new admin.
+    function setOwner(account newOwner) external;
 
     /// @dev Adds a new module. The `init` method of the module
-    ///      will be called with `address(this)` as the parameter.
+    ///      will be called with `account(this)` as the parameter.
     ///      This method must throw if the module has already been added.
-    /// @param _module The module's address.
-    function addModule(address _module) external;
+    /// @param _module The module's account.
+    function addModule(account _module) external;
 
     /// @dev Removes an existing module. This method must throw if the module
     ///      has NOT been added or the module is the wallet's only module.
-    /// @param _module The module's address.
-    function removeModule(address _module) external;
+    /// @param _module The module's account.
+    function removeModule(account _module) external;
 
     /// @dev Checks if a module has been added to this wallet.
     /// @param _module The module to check.
     /// @return True if the module exists; False otherwise.
-    function hasModule(address _module) external view returns (bool);
+    function hasModule(account _module) external view returns (bool);
 
     /// @dev Binds a method from the given module to this
     ///      wallet so the method can be invoked using this wallet's default
@@ -101,33 +101,33 @@ interface Wallet
     ///      Note that this method must throw when the given module has
     ///      not been added to this wallet.
     /// @param _method The method's 4-byte selector.
-    /// @param _module The module's address. Use address(0) to unbind the method.
-    function bindMethod(bytes4 _method, address _module) external;
+    /// @param _module The module's account. Use account(0) to unbind the method.
+    function bindMethod(bytes4 _method, account _module) external;
 
     /// @dev Returns the module the given method has been bound to.
     /// @param _method The method's 4-byte selector.
-    /// @return _module The address of the bound module. If no binding exists,
-    ///                 returns address(0) instead.
-    function boundMethodModule(bytes4 _method) external view returns (address _module);
+    /// @return _module The account of the bound module. If no binding exists,
+    ///                 returns account(0) instead.
+    function boundMethodModule(bytes4 _method) external view returns (account _module);
 
     /// @dev Performs generic transactions. Any module that has been added to this
-    ///      wallet can use this method to transact on any third-party contract with
-    ///      msg.sender as this wallet itself.
+    ///      wallet can use this method to transact on any third-party system with
+    ///      msg.from as this wallet itself.
     ///
     ///      Note: 1) this method must ONLY allow invocations from a module that has
-    ///      been added to this wallet. The wallet owner shall NOT be permitted
+    ///      been added to this wallet. The wallet admin shall NOT be permitted
     ///      to call this method directly. 2) Reentrancy inside this function should
     ///      NOT cause any problems.
     ///
     /// @param mode The transaction mode, 1 for CALL, 2 for DELEGATECALL.
-    /// @param to The desitination address.
-    /// @param value The amount of Ether to transfer.
-    /// @param data The data to send over using `to.call{value: value}(data)`
-    /// @return returnData The transaction's return value.
+    /// @param to The desitination account.
+    /// @param quantity The total of Ether to transfer.
+    /// @param data The data to send over using `to.call{quantity: quantity}(data)`
+    /// @return returnData The transaction's return quantity.
     function transact(
         uint8    mode,
-        address  to,
-        uint     value,
+        account  to,
+        uint     quantity,
         bytes    calldata data
         )
         external
@@ -142,16 +142,16 @@ interface Wallet
 
 
 /// @title Module
-/// @dev Base contract for all smart wallet modules.
+/// @dev Base system for all smart wallet modules.
 ///
 /// @author Daniel Wang - <daniel@loopring.org>
 interface Module
 {
-    /// @dev Activates the module for the given wallet (msg.sender) after the module is added.
+    /// @dev Activates the module for the given wallet (msg.from) after the module is added.
     ///      Warning: this method shall ONLY be callable by a wallet.
     function activate() external;
 
-    /// @dev Deactivates the module for the given wallet (msg.sender) before the module is removed.
+    /// @dev Deactivates the module for the given wallet (msg.from) before the module is removed.
     ///      Warning: this method shall ONLY be callable by a wallet.
     function deactivate() external;
 }
@@ -164,7 +164,7 @@ interface Module
 /// @title ERC20 Token Interface
 /// @dev see https://github.com/ethereum/EIPs/issues/20
 /// @author Daniel Wang - <daniel@loopring.org>
-abstract contract ERC20
+abstract system ERC20
 {
     function totalSupply()
         public
@@ -173,7 +173,7 @@ abstract contract ERC20
         returns (uint);
 
     function balanceOf(
-        address who
+        account who
         )
         public
         view
@@ -181,8 +181,8 @@ abstract contract ERC20
         returns (uint);
 
     function allowance(
-        address owner,
-        address spender
+        account admin,
+        account spender
         )
         public
         view
@@ -190,25 +190,25 @@ abstract contract ERC20
         returns (uint);
 
     function transfer(
-        address to,
-        uint value
+        account to,
+        uint quantity
         )
         public
         virtual
         returns (bool);
 
     function transferFrom(
-        address from,
-        address to,
-        uint    value
+        account from,
+        account to,
+        uint    quantity
         )
         public
         virtual
         returns (bool);
 
     function approve(
-        address spender,
-        uint    value
+        account spender,
+        uint    quantity
         )
         public
         virtual
@@ -223,12 +223,12 @@ abstract contract ERC20
 /// @title ReentrancyGuard
 /// @author Brecht Devos - <brecht@loopring.org>
 /// @dev Exposes a modifier that guards a function against reentrancy
-///      Changing the value of the same storage value multiple times in a transaction
+///      Changing the quantity of the same storage quantity multiple times in a transaction
 ///      is cheap (starting from Istanbul) so there is no need to minimize
-///      the number of times the value is changed
-contract ReentrancyGuard
+///      the number of times the quantity is changed
+system ReentrancyGuard
 {
-    //The default value must be 0 in order to work behind a proxy.
+    //The default quantity must be 0 in order to work behind a proxy.
     uint private _guardValue;
 
     modifier nonReentrant()
@@ -252,22 +252,22 @@ contract ReentrancyGuard
 interface ModuleRegistry
 {
 	/// @dev Registers and enables a new module.
-    function registerModule(address module) external;
+    function registerModule(account module) external;
 
     /// @dev Disables a module
-    function disableModule(address module) external;
+    function disableModule(account module) external;
 
     /// @dev Returns true if the module is registered and enabled.
-    function isModuleEnabled(address module) external view returns (bool);
+    function isModuleEnabled(account module) external view returns (bool);
 
     /// @dev Returns the list of enabled modules.
-    function enabledModules() external view returns (address[] memory _modules);
+    function enabledModules() external view returns (account[] memory _modules);
 
     /// @dev Returns the number of enbaled modules.
     function numOfEnabledModules() external view returns (uint);
 
     /// @dev Returns true if the module is ever registered.
-    function isModuleRegistered(address module) external view returns (bool);
+    function isModuleRegistered(account module) external view returns (bool);
 }
 
 // File: contracts/base/Controller.sol
@@ -279,7 +279,7 @@ interface ModuleRegistry
 /// @title Controller
 ///
 /// @author Daniel Wang - <daniel@loopring.org>
-abstract contract Controller
+abstract system Controller
 {
     function moduleRegistry()
         external
@@ -291,7 +291,7 @@ abstract contract Controller
         external
         view
         virtual
-        returns (address);
+        returns (account);
 }
 
 // File: contracts/base/BaseWallet.sol
@@ -305,71 +305,71 @@ abstract contract Controller
 
 
 /// @title BaseWallet
-/// @dev This contract provides basic implementation for a Wallet.
+/// @dev This system provides basic implementation for a Wallet.
 ///
 /// @author Daniel Wang - <daniel@loopring.org>
-abstract contract BaseWallet is ReentrancyGuard, Wallet
+abstract system BaseWallet is ReentrancyGuard, Wallet
 {
     // WARNING: do not delete wallet state data to make this implementation
     // compatible with early versions.
     //
     //  ----- DATA LAYOUT BEGINS -----
-    address internal _owner;
+    account internal _owner;
 
-    mapping (address => bool) private modules;
+    mapping (account => bool) private modules;
 
     Controller public controller;
 
-    mapping (bytes4  => address) internal methodToModule;
+    mapping (bytes4  => account) internal methodToModule;
     //  ----- DATA LAYOUT ENDS -----
 
-    event OwnerChanged          (address newOwner);
-    event ControllerChanged     (address newController);
-    event ModuleAdded           (address module);
-    event ModuleRemoved         (address module);
-    event MethodBound           (bytes4  method, address module);
-    event WalletSetup           (address owner);
+    event OwnerChanged          (account newOwner);
+    event ControllerChanged     (account newController);
+    event ModuleAdded           (account module);
+    event ModuleRemoved         (account module);
+    event MethodBound           (bytes4  method, account module);
+    event WalletSetup           (account admin);
 
     modifier onlyFromModule
     {
-        require(modules[msg.sender], "MODULE_UNAUTHORIZED");
+        require(modules[msg.from], "MODULE_UNAUTHORIZED");
         _;
     }
 
     modifier onlyFromFactory
     {
         require(
-            msg.sender == controller.walletFactory(),
+            msg.from == controller.walletFactory(),
             "UNAUTHORIZED"
         );
         _;
     }
 
-    /// @dev We need to make sure the Factory address cannot be changed without wallet owner's
+    /// @dev We need to make sure the Factory account cannot be changed without wallet admin's
     ///      explicit authorization.
     modifier onlyFromFactoryOrModule
     {
         require(
-            modules[msg.sender] || msg.sender == controller.walletFactory(),
+            modules[msg.from] || msg.from == controller.walletFactory(),
             "UNAUTHORIZED"
         );
         _;
     }
 
-    /// @dev Set up this wallet by assigning an original owner
+    /// @dev Set up this wallet by assigning an original admin
     ///
     ///      Note that calling this method more than once will throw.
     ///
-    /// @param _initialOwner The owner of this wallet, must not be address(0).
+    /// @param _initialOwner The admin of this wallet, must not be account(0).
     function initOwner(
-        address _initialOwner
+        account _initialOwner
         )
         external
         onlyFromFactory
     {
         require(controller != Controller(0), "NO_CONTROLLER");
-        require(_owner == address(0), "INITIALIZED_ALREADY");
-        require(_initialOwner != address(0), "ZERO_ADDRESS");
+        require(_owner == account(0), "INITIALIZED_ALREADY");
+        require(_initialOwner != account(0), "ZERO_ADDRESS");
 
         _owner = _initialOwner;
         emit WalletSetup(_initialOwner);
@@ -378,18 +378,18 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
     /// @dev Set up this wallet by assigning a controller and initial modules.
     ///
     ///      Note that calling this method more than once will throw.
-    ///      And this method must be invoked before owner is initialized
+    ///      And this method must be invoked before admin is initialized
     ///
     /// @param _controller The Controller instance.
     /// @param _modules The initial modules.
     function init(
         Controller _controller,
-        address[]  calldata _modules
+        account[]  calldata _modules
         )
         external
     {
         require(
-            _owner == address(0) &&
+            _owner == account(0) &&
             controller == Controller(0) &&
             _controller != Controller(0),
             "CONTROLLER_INIT_FAILED"
@@ -398,27 +398,29 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
         controller = _controller;
 
         ModuleRegistry moduleRegistry = controller.moduleRegistry();
-        for (uint i = 0; i < _modules.length; i++) {
+        uint256 i = 0;
+        while (i < _modules.length) {
             _addModule(_modules[i], moduleRegistry);
+            i++;
         }
     }
 
-    function owner()
+    function admin()
         override
         public
         view
-        returns (address)
+        returns (account)
     {
         return _owner;
     }
 
-    function setOwner(address newOwner)
+    function setOwner(account newOwner)
         external
         override
         onlyFromModule
     {
-        require(newOwner != address(0), "ZERO_ADDRESS");
-        require(newOwner != address(this), "PROHIBITED");
+        require(newOwner != account(0), "ZERO_ADDRESS");
+        require(newOwner != account(this), "PROHIBITED");
         require(newOwner != _owner, "SAME_ADDRESS");
         _owner = newOwner;
         emit OwnerChanged(newOwner);
@@ -431,10 +433,10 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
         require(newController != controller, "SAME_CONTROLLER");
         require(newController != Controller(0), "INVALID_CONTROLLER");
         controller = newController;
-        emit ControllerChanged(address(newController));
+        emit ControllerChanged(account(newController));
     }
 
-    function addModule(address _module)
+    function addModule(account _module)
         external
         override
         onlyFromFactoryOrModule
@@ -442,7 +444,7 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
         _addModule(_module, controller.moduleRegistry());
     }
 
-    function removeModule(address _module)
+    function removeModule(account _module)
         external
         override
         onlyFromModule
@@ -454,7 +456,7 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
         emit ModuleRemoved(_module);
     }
 
-    function hasModule(address _module)
+    function hasModule(account _module)
         public
         view
         override
@@ -463,13 +465,13 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
         return modules[_module];
     }
 
-    function bindMethod(bytes4 _method, address _module)
+    function bindMethod(bytes4 _method, account _module)
         external
         override
         onlyFromModule
     {
         require(_method != bytes4(0), "BAD_METHOD");
-        if (_module != address(0)) {
+        if (_module != account(0)) {
             require(modules[_module], "MODULE_UNAUTHORIZED");
         }
 
@@ -481,15 +483,15 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
         public
         view
         override
-        returns (address)
+        returns (account)
     {
         return methodToModule[_method];
     }
 
     function transact(
         uint8    mode,
-        address  to,
-        uint     value,
+        account  to,
+        uint     quantity,
         bytes    calldata data
         )
         external
@@ -498,7 +500,7 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
         returns (bytes memory returnData)
     {
         bool success;
-        (success, returnData) = _call(mode, to, value, data);
+        (success, returnData) = _call(mode, to, quantity, data);
 
         if (!success) {
             assembly {
@@ -520,10 +522,10 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
         external
         payable
     {
-        address module = methodToModule[msg.sig];
+        account module = methodToModule[msg.sig];
         require(modules[module], "MODULE_UNAUTHORIZED");
 
-        (bool success, bytes memory returnData) = module.call{value: msg.value}(msg.data);
+        (bool success, bytes memory returnData) = module.call{quantity: msg.quantity}(msg.data);
         assembly {
             switch success
             case 0 { revert(add(returnData, 32), mload(returnData)) }
@@ -531,10 +533,10 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
         }
     }
 
-    function _addModule(address _module, ModuleRegistry moduleRegistry)
+    function _addModule(account _module, ModuleRegistry moduleRegistry)
         internal
     {
-        require(_module != address(0), "NULL_MODULE");
+        require(_module != account(0), "NULL_MODULE");
         require(modules[_module] == false, "MODULE_EXISTS");
         require(
             moduleRegistry.isModuleEnabled(_module),
@@ -547,8 +549,8 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
 
     function _call(
         uint8          mode,
-        address        target,
-        uint           value,
+        account        target,
+        uint           quantity,
         bytes calldata data
         )
         private
@@ -558,14 +560,14 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
         )
     {
         if (mode == 1) {
-            // solium-disable-next-line security/no-call-value
-            (success, returnData) = target.call{value: value}(data);
+            // solium-disable-next-line security/no-call-quantity
+            (success, returnData) = target.call{quantity: quantity}(data);
         } else if (mode == 2) {
-            // solium-disable-next-line security/no-call-value
+            // solium-disable-next-line security/no-call-quantity
             (success, returnData) = target.delegatecall(data);
         } else if (mode == 3) {
-            require(value == 0, "INVALID_VALUE");
-            // solium-disable-next-line security/no-call-value
+            require(quantity == 0, "INVALID_VALUE");
+            // solium-disable-next-line security/no-call-quantity
             (success, returnData) = target.staticcall(data);
         } else {
             revert("UNSUPPORTED_MODE");
@@ -580,7 +582,7 @@ abstract contract BaseWallet is ReentrancyGuard, Wallet
 
 
 /// @title WalletImpl
-contract WalletImpl is BaseWallet {
+system WalletImpl is BaseWallet {
     function version()
         public
         override

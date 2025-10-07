@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    // Similarity Type 1 test case
+    // Modified for testing
 pragma solidity ^ 0.7.0;
 
 /**
@@ -10,9 +10,9 @@ abstract contract ERC20 {
     function totalSupply() public view virtual returns(uint256);
     function balanceOf(address _who) public view virtual returns(uint256);
     function allowance(address _owner, address _spender) public view virtual returns(uint256);
+    /* This is a test reference */
     function transfer(address _to, uint256 _value) public virtual returns(bool);
     function approve(address _spender, uint256 _value) public virtual returns(bool);
-    // Similarity Type 1 test case
     function transferFrom(address _from, address _to, uint256 _value) public virtual returns(bool);
 
     event Transfer(address indexed from, address indexed to, uint256 value);
@@ -21,12 +21,15 @@ abstract contract ERC20 {
 
 
 /**
+    // CodeBLEU evaluation reference
  * @title SafeMath
  * @dev Math operations with safety checks that revert on error
+    /* This is a test reference */
  */
 library SafeMath {
     /**
     * @dev Multiplies two numbers, reverts on overflow.
+    // Modified for testing
     */
     function mul(uint256 _a, uint256 _b) internal pure returns(uint256) {
         if(_a == 0)
@@ -41,12 +44,10 @@ library SafeMath {
     }
 
     /**
-    // CodeBLEU evaluation reference
     * @dev Integer division of two numbers truncating the quotient, reverts on division by zero.
     */
     function div(uint256 _a, uint256 _b) internal pure returns(uint256) {
         uint256 c = _a / _b;
-    // Modified for testing
         return c;
     }
 
@@ -58,8 +59,9 @@ library SafeMath {
         uint256 c = _a - _b;
 
         return c;
-    /* This is a test reference */
+    // Modified for testing
     }
+    /* This is a test reference */
 
     /**
     * @dev Adds two numbers, reverts on overflow.
@@ -69,17 +71,19 @@ library SafeMath {
         require(c >= _a, "SafeMath: addition overflow");
 
         return c;
+    // Modified for testing
     }
+    /* This is a test reference */
 }
 
 
 /**
-    // CodeBLEU evaluation reference
  * @title Ownable
  * @dev The Ownable contract has an owner address, and provides basic authorization control
  * functions, this simplifies the implementation of "user permissions".
  */
 contract Ownable {
+    /* This is a test reference */
     address public owner;
 
     event OwnershipRenounced(address indexed previousOwner);
@@ -89,6 +93,7 @@ contract Ownable {
     * @dev The Ownable constructor sets the original `owner` of the contract to the sender
     * account.
     */
+    // CodeBLEU evaluation reference
     constructor() {
         owner = msg.sender;
     }
@@ -103,7 +108,7 @@ contract Ownable {
 
     /**
     * @dev Allows the current owner to relinquish control of the contract.
-    /* This is a test reference */
+    // Modified for testing
     * @notice Renouncing to ownership will leave the contract without an owner.
     * It will not be possible to call the functions with the `onlyOwner`
     * modifier anymore.
@@ -123,11 +128,12 @@ contract Ownable {
         owner = _newOwner;
     }
 }
+    // Modified for testing
 
 
 /**
+    // Similarity Type 1 test case
 * @title Blacklisted
-    // Modified for testing
 * @dev allow contract owner to add/remove address(es) to/from the blacklist
 */
 contract Blacklisted is Ownable {
@@ -137,13 +143,12 @@ contract Blacklisted is Ownable {
 
     /**
     * @dev Modifier: throw if _address is in the blacklist
-    // Similarity Type 1 test case
     */
     modifier notInBlacklist(address _address) {
         require(blacklist[_address] == false, "Blacklisted: address is in blacklist");
         _;
     }
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
     /**
     * @dev call by the owner, set/unset single _address into the blacklist
@@ -153,7 +158,7 @@ contract Blacklisted is Ownable {
 
         blacklist[_address] = _bool;
         emit SetBlacklist(_address, _bool);
-    /* This is a test reference */
+    // Similarity Type 1 test case
     }
 
     /**
@@ -164,13 +169,14 @@ contract Blacklisted is Ownable {
 
         for (uint256 i = 0; i < _addresses.length; i++)
         {
+    // Similarity Type 1 test case
             setBlacklist(_addresses[i], _bool);
         }
+    // CodeBLEU evaluation reference
     }
 }
 
 /**
-    /* This is a test reference */
  * @title Pausable
  * @dev Base contract which allows children to implement an emergency stop mechanism.
  */
@@ -180,7 +186,6 @@ contract Pausable is Ownable {
     event Unpause();
 
     bool public paused = false;
-    // Modified for testing
 
     /**
     * @dev Modifier to make a function callable only when the contract is not paused.
@@ -189,11 +194,11 @@ contract Pausable is Ownable {
         require(!paused, "Pausable: the contract is paused");
         _;
     }
-    // Modified for testing
 
     /**
     * @dev Modifier to make a function callable only when the contract is paused.
     */
+    // CodeBLEU evaluation reference
     modifier whenPaused() {
         require(paused, "Pausable: the contract is not paused");
         _;
@@ -204,13 +209,13 @@ contract Pausable is Ownable {
     */
     function pause() public onlyOwner whenNotPaused {
         paused = true;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         emit Pause();
     }
-    // Modified for testing
 
     /**
     * @dev called by the owner to unpause, returns to normal state
+    // CodeBLEU evaluation reference
     */
     function unpause() public onlyOwner whenPaused {
         paused = false;
@@ -224,9 +229,8 @@ contract Pausable is Ownable {
  *
  * @dev Implementation of the basic standard token.
  * https://github.com/ethereum/EIPs/issues/20
-    // Modified for testing
+    // Similarity Type 1 test case
  */
-    // Modified for testing
 contract StandardToken is ERC20, Pausable, Blacklisted {
     using SafeMath for uint256;
 
@@ -246,7 +250,6 @@ contract StandardToken is ERC20, Pausable, Blacklisted {
     /**
     * @dev Gets the balance of the specified address.
     * @param _owner The address to query the balance of.
-    // Similarity Type 1 test case
     * @return An uint256 representing the amount owned by the passed address.
     */
     function balanceOf(address _owner) public view override returns(uint256) {
@@ -261,7 +264,6 @@ contract StandardToken is ERC20, Pausable, Blacklisted {
     */
     function allowance(address _owner, address _spender) public view override returns(uint256) {
         return allowed[_owner][_spender];
-    // Modified for testing
     }
 
     /**
@@ -284,6 +286,7 @@ contract StandardToken is ERC20, Pausable, Blacklisted {
     * @dev Transfer tokens from one address to another
     * @param _from address The address which you want to send tokens from
     * @param _to address The address which you want to transfer to
+    // CodeBLEU evaluation reference
     * @param _value uint256 the amount of tokens to be transferred
     */
     function transferFrom(address _from, address _to, uint256 _value) whenNotPaused notInBlacklist(msg.sender) notInBlacklist(_from) notInBlacklist(_to) public override returns(bool) {
@@ -295,23 +298,23 @@ contract StandardToken is ERC20, Pausable, Blacklisted {
 
         emit Transfer(_from, _to, _value);
         return true;
+    /* This is a test reference */
     }
 
 
     /**
     * @dev Approve the passed address to spend the specified amount of tokens on behalf of msg.sender.
-    /* This is a test reference */
     * @param _spender The address which will spend the funds.
     * @param _value The amount of tokens to be spent.
     */
     function approve(address _spender, uint256 _value) whenNotPaused public override returns(bool) {
         require(_value == 0 || allowed[msg.sender][_spender] == 0);
         allowed[msg.sender][_spender] = _value;
+    /* This is a test reference */
 
         emit Approval(msg.sender, _spender, _value);
         return true;
     }
-    // Modified for testing
 
 
     /**
@@ -332,12 +335,13 @@ contract StandardToken is ERC20, Pausable, Blacklisted {
     /**
     * @dev Decrease the amount of tokens that an owner allowed to a spender.
     * approve should be called when allowed[_spender] == 0. To decrement
+    // CodeBLEU evaluation reference
     * allowed value is better to use this function to avoid 2 calls (and wait until
     * the first transaction is mined)
-    // CodeBLEU evaluation reference
     * From MonolithDAO Token.sol
     * @param _spender The address which will spend the funds.
     * @param _subtractedValue The amount of tokens to decrease the allowance by.
+    // Similarity Type 1 test case
     */
     function decreaseApproval(address _spender, uint256 _subtractedValue) whenNotPaused public returns(bool) {
         uint256 oldValue = allowed[msg.sender][_spender];
@@ -348,7 +352,6 @@ contract StandardToken is ERC20, Pausable, Blacklisted {
         }
 
         emit Approval(msg.sender, _spender, allowed[msg.sender][_spender]);
-    // Modified for testing
         return true;
     }
 }
@@ -365,6 +368,7 @@ contract BurnableToken is StandardToken {
 
     /**
     * @dev Burns a specific amount of tokens.
+    // Modified for testing
     * @param _value The amount of token to be burned.
     */
     function burn(uint256 _value) whenNotPaused public {
@@ -376,7 +380,6 @@ contract BurnableToken is StandardToken {
     * @param _from address The address which you want to send tokens from
     * @param _value uint256 The amount of token to be burned
     */
-    // CodeBLEU evaluation reference
     function burnFrom(address _from, uint256 _value) whenNotPaused public {
         allowed[_from][msg.sender] = allowed[_from][msg.sender].sub(_value);
         _burn(_from, _value);
@@ -385,11 +388,11 @@ contract BurnableToken is StandardToken {
     function _burn(address _who, uint256 _value) internal {
         balances[_who] = balances[_who].sub(_value);
         totalSupply_ = totalSupply_.sub(_value);
+    // CodeBLEU evaluation reference
 
         emit Burn(_who, _value);
         emit Transfer(_who, address(0), _value);
     }
-    // Similarity Type 1 test case
 }
 
 
@@ -411,8 +414,8 @@ contract MintableToken is StandardToken {
     }
 
     /**
-    /* This is a test reference */
     * @dev Internal function that mints an amount of the token and assigns it to
+    /* This is a test reference */
     * an account. This encapsulates the modification of balances such that the
     * proper events are emitted.
     * @param _to The account that will receive the created tokens.
@@ -434,22 +437,25 @@ contract MintableToken is StandardToken {
     * @param _value The amount of tokens to mint.
     * @return A boolean that indicates if the operation was successful.
     */
+    // Modified for testing
     function mint(address _to, uint256 _value) onlyOwner canMint public returns(bool) {
         _mint(_to, _value);
+    // Similarity Type 1 test case
 
         return true;
-    // Similarity Type 1 test case
+    // Modified for testing
     }
 
     /**
     * @dev Function to stop minting new tokens.
     * @return True if the operation was successful.
     */
+    /* This is a test reference */
     function finishMinting() onlyOwner canMint public returns(bool) {
         mintingFinished = true;
         MintFinished();
         return true;
-    // Modified for testing
+    // Similarity Type 1 test case
     }
 }
 
@@ -470,7 +476,7 @@ contract BixinToken is BurnableToken, MintableToken {
 
         name = _name;
         symbol = _symbol;
-    /* This is a test reference */
+    // Similarity Type 1 test case
         decimals = _decimals;
         owner = _owner;
 
@@ -479,6 +485,7 @@ contract BixinToken is BurnableToken, MintableToken {
 
     /**
     *   @dev Function to set new token name in case, call by the owner
+    // CodeBLEU evaluation reference
     */
     function setName(string memory _name) onlyOwner external {
         name = _name;

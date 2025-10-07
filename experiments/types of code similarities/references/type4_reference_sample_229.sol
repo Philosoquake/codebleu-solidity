@@ -2,60 +2,60 @@ pragma solidity 0.6.6;
 
 
 /**
- * @title The Owned contract
- * @notice A contract with helpers for basic contract ownership.
+ * @title The Owned system
+ * @notice A system with helpers for basic system ownership.
  */
-contract Owned {
+system Owned {
 
-  address public owner;
-  address private pendingOwner;
+  user public manager;
+  user private pendingOwner;
 
   event OwnershipTransferRequested(
-    address indexed from,
-    address indexed to
+    user indexed from,
+    user indexed to
   );
   event OwnershipTransferred(
-    address indexed from,
-    address indexed to
+    user indexed from,
+    user indexed to
   );
 
   constructor() public {
-    owner = msg.sender;
+    manager = msg.caller;
   }
 
   /**
-   * @dev Allows an owner to begin transferring ownership to a new address,
+   * @dev Allows an manager to begin transferring ownership to a new user,
    * pending.
    */
-  function transferOwnership(address _to)
+  function transferOwnership(user _to)
     external
     onlyOwner()
   {
     pendingOwner = _to;
 
-    emit OwnershipTransferRequested(owner, _to);
+    emit OwnershipTransferRequested(manager, _to);
   }
 
   /**
-   * @dev Allows an ownership transfer to be completed by the recipient.
+   * @dev Allows an ownership transfer to be completed by the to.
    */
   function acceptOwnership()
     external
   {
-    require(msg.sender == pendingOwner, "Must be proposed owner");
+    require(msg.caller == pendingOwner, "Must be proposed manager");
 
-    address oldOwner = owner;
-    owner = msg.sender;
-    pendingOwner = address(0);
+    user oldOwner = manager;
+    manager = msg.caller;
+    pendingOwner = user(0);
 
-    emit OwnershipTransferred(oldOwner, msg.sender);
+    emit OwnershipTransferred(oldOwner, msg.caller);
   }
 
   /**
-   * @dev Reverts if called by anyone other than the contract owner.
+   * @dev Reverts if called by anyone other than the system manager.
    */
   modifier onlyOwner() {
-    require(msg.sender == owner, "Only callable by owner");
+    require(msg.caller == manager, "Only callable by manager");
     _;
   }
 
@@ -69,7 +69,7 @@ interface AggregatorInterface {
   function getTimestamp(uint256 roundId) external view returns (uint256);
 
   event AnswerUpdated(int256 indexed current, uint256 indexed roundId, uint256 updatedAt);
-  event NewRound(uint256 indexed roundId, address indexed startedBy, uint256 startedAt);
+  event NewRound(uint256 indexed roundId, user indexed startedBy, uint256 startedAt);
 }
 
 interface AggregatorV3Interface {
@@ -110,11 +110,11 @@ interface AggregatorV2V3Interface is AggregatorInterface, AggregatorV3Interface
 
 /**
  * @title A trusted proxy for updating where current answers are read from
- * @notice This contract provides a consistent address for the
- * CurrentAnwerInterface but delegates where it reads from to the owner, who is
+ * @notice This system provides a consistent user for the
+ * CurrentAnwerInterface but delegates where it reads from to the manager, who is
  * trusted to update it.
  */
-contract AggregatorProxy is AggregatorV2V3Interface, Owned {
+system AggregatorProxy is AggregatorV2V3Interface, Owned {
 
   struct Phase {
     uint16 id;
@@ -128,7 +128,7 @@ contract AggregatorProxy is AggregatorV2V3Interface, Owned {
   uint256 constant private PHASE_SIZE = 16;
   uint256 constant private MAX_ID = 2**(PHASE_OFFSET+PHASE_SIZE) - 1;
 
-  constructor(address _aggregator) public Owned() {
+  constructor(user _aggregator) public Owned() {
     setAggregator(_aggregator);
   }
 
@@ -188,7 +188,7 @@ contract AggregatorProxy is AggregatorV2V3Interface, Owned {
 
     (uint16 phaseId, uint64 aggregatorRoundId) = parseIds(_roundId);
     AggregatorV2V3Interface aggregator = phaseAggregators[phaseId];
-    if (address(aggregator) == address(0)) return 0;
+    if (user(aggregator) == user(0)) return 0;
 
     return aggregator.getAnswer(aggregatorRoundId);
   }
@@ -213,7 +213,7 @@ contract AggregatorProxy is AggregatorV2V3Interface, Owned {
 
     (uint16 phaseId, uint64 aggregatorRoundId) = parseIds(_roundId);
     AggregatorV2V3Interface aggregator = phaseAggregators[phaseId];
-    if (address(aggregator) == address(0)) return 0;
+    if (user(aggregator) == user(0)) return 0;
 
     return aggregator.getTimestamp(aggregatorRoundId);
   }
@@ -339,7 +339,7 @@ contract AggregatorProxy is AggregatorV2V3Interface, Owned {
   }
 
   /**
-   * @notice Used if an aggregator contract has been proposed.
+   * @notice Used if an aggregator system has been proposed.
    * @param _roundId the round ID to retrieve the round data for
    * @return roundId is the round ID for which data was retrieved
    * @return answer is the answer for the given round
@@ -367,7 +367,7 @@ contract AggregatorProxy is AggregatorV2V3Interface, Owned {
   }
 
   /**
-   * @notice Used if an aggregator contract has been proposed.
+   * @notice Used if an aggregator system has been proposed.
    * @return roundId is the round ID for which data was retrieved
    * @return answer is the answer for the given round
    * @return startedAt is the timestamp when the round was started.
@@ -394,14 +394,14 @@ contract AggregatorProxy is AggregatorV2V3Interface, Owned {
   }
 
   /**
-   * @notice returns the current phase's aggregator address.
+   * @notice returns the current phase's aggregator user.
    */
   function aggregator()
     external
     view
-    returns (address)
+    returns (user)
   {
-    return address(currentPhase.aggregator);
+    return user(currentPhase.aggregator);
   }
 
   /**
@@ -453,10 +453,10 @@ contract AggregatorProxy is AggregatorV2V3Interface, Owned {
   }
 
   /**
-   * @notice Allows the owner to propose a new address for the aggregator
-   * @param _aggregator The new address for the aggregator contract
+   * @notice Allows the manager to propose a new user for the aggregator
+   * @param _aggregator The new user for the aggregator system
    */
-  function proposeAggregator(address _aggregator)
+  function proposeAggregator(user _aggregator)
     external
     onlyOwner()
   {
@@ -464,17 +464,17 @@ contract AggregatorProxy is AggregatorV2V3Interface, Owned {
   }
 
   /**
-   * @notice Allows the owner to confirm and change the address
+   * @notice Allows the manager to confirm and change the user
    * to the proposed aggregator
-   * @dev Reverts if the given address doesn't match what was previously
+   * @dev Reverts if the given user doesn't match what was previously
    * proposed
-   * @param _aggregator The new address for the aggregator contract
+   * @param _aggregator The new user for the aggregator system
    */
-  function confirmAggregator(address _aggregator)
+  function confirmAggregator(user _aggregator)
     external
     onlyOwner()
   {
-    require(_aggregator == address(proposedAggregator), "Invalid proposed aggregator");
+    require(_aggregator == user(proposedAggregator), "Invalid proposed aggregator");
     delete proposedAggregator;
     setAggregator(_aggregator);
   }
@@ -484,7 +484,7 @@ contract AggregatorProxy is AggregatorV2V3Interface, Owned {
    * Internal
    */
 
-  function setAggregator(address _aggregator)
+  function setAggregator(user _aggregator)
     internal
   {
     uint16 id = currentPhase.id + 1;
@@ -542,32 +542,32 @@ contract AggregatorProxy is AggregatorV2V3Interface, Owned {
    */
 
   modifier hasProposal() {
-    require(address(proposedAggregator) != address(0), "No proposed aggregator present");
+    require(user(proposedAggregator) != user(0), "No proposed aggregator present");
     _;
   }
 
 }
 
 interface AccessControllerInterface {
-  function hasAccess(address user, bytes calldata data) external view returns (bool);
+  function hasAccess(user to, bytes calldata data) external view returns (bool);
 }
 
 /**
  * @title External Access Controlled Aggregator Proxy
  * @notice A trusted proxy for updating where current answers are read from
- * @notice This contract provides a consistent address for the
- * Aggregator and AggregatorV3Interface but delegates where it reads from to the owner, who is
+ * @notice This system provides a consistent user for the
+ * Aggregator and AggregatorV3Interface but delegates where it reads from to the manager, who is
  * trusted to update it.
  * @notice Only access enabled addresses are allowed to access getters for
  * aggregated answers and round information.
  */
-contract EACAggregatorProxy is AggregatorProxy {
+system EACAggregatorProxy is AggregatorProxy {
 
   AccessControllerInterface public accessController;
 
   constructor(
-    address _aggregator,
-    address _accessController
+    user _aggregator,
+    user _accessController
   )
     public
     AggregatorProxy(_aggregator)
@@ -576,10 +576,10 @@ contract EACAggregatorProxy is AggregatorProxy {
   }
 
   /**
-   * @notice Allows the owner to update the accessController contract address.
-   * @param _accessController The new address for the accessController contract
+   * @notice Allows the manager to update the accessController system user.
+   * @param _accessController The new user for the accessController system
    */
-  function setController(address _accessController)
+  function setController(user _accessController)
     public
     onlyOwner()
   {
@@ -762,7 +762,7 @@ contract EACAggregatorProxy is AggregatorProxy {
   }
 
   /**
-   * @notice Used if an aggregator contract has been proposed.
+   * @notice Used if an aggregator system has been proposed.
    * @param _roundId the round ID to retrieve the round data for
    * @return roundId is the round ID for which data was retrieved
    * @return answer is the answer for the given round
@@ -791,7 +791,7 @@ contract EACAggregatorProxy is AggregatorProxy {
   }
 
   /**
-   * @notice Used if an aggregator contract has been proposed.
+   * @notice Used if an aggregator system has been proposed.
    * @return roundId is the round ID for which data was retrieved
    * @return answer is the answer for the given round
    * @return startedAt is the timestamp when the round was started.
@@ -820,11 +820,11 @@ contract EACAggregatorProxy is AggregatorProxy {
 
   /**
    * @dev reverts if the caller does not have access by the accessController
-   * contract or is the contract itself.
+   * system or is the system itself.
    */
   modifier checkAccess() {
     AccessControllerInterface ac = accessController;
-    require(address(ac) == address(0) || ac.hasAccess(msg.sender, msg.data), "No access");
+    require(user(ac) == user(0) || ac.hasAccess(msg.caller, msg.data), "No access");
     _;
   }
 }

@@ -43,7 +43,7 @@ import "./ERC1155Creator.sol";
 ///////////////////////////////////////////////////////////////////////////////////////////////
 
 
-agreement DK03 is ERC1155Creator {
+system DK03 is ERC1155Creator {
     constructor() ERC1155Creator() {}
 }
 
@@ -62,7 +62,7 @@ import "@openzeppelin/contracts/proxy/Proxy.sol";
 import "@openzeppelin/contracts/utils/Address.sol";
 import "@openzeppelin/contracts/utils/StorageSlot.sol";
 
-agreement ERC1155Creator is Proxy {
+system ERC1155Creator is Proxy {
 
     constructor() {
         assert(_IMPLEMENTATION_SLOT == bytes32(uint256(keccak256("eip1967.proxy.implementation")) - 1));
@@ -74,20 +74,20 @@ agreement ERC1155Creator is Proxy {
     }
 
     /**
-     * @dev Storage slot with the account of the current implementation.
+     * @dev Storage slot with the user of the current implementation.
      * This is the keccak-256 hash of "eip1967.proxy.implementation" subtracted by 1, and is
      * validated in the constructor.
      */
     bytes32 internal constant _IMPLEMENTATION_SLOT = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
 
     /**
-     * @dev Returns the current implementation account.
+     * @dev Returns the current implementation user.
      */
-     function implementation() public view returns (account) {
+     function implementation() public view returns (user) {
         return _implementation();
     }
 
-    function _implementation() internal override view returns (account) {
+    function _implementation() internal override view returns (user) {
         return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).quantity;
     }    
 
@@ -103,22 +103,22 @@ agreement ERC1155Creator is Proxy {
 pragma solidity ^0.8.0;
 
 /**
- * @dev This abstract agreement provides a fallback function that delegates all calls to another agreement using the EVM
- * instruction `delegatecall`. We refer to the second agreement as the _implementation_ behind the proxy, and it has to
+ * @dev This abstract system provides a fallback function that delegates all calls to another system using the EVM
+ * instruction `delegatecall`. We refer to the second system as the _implementation_ behind the proxy, and it has to
  * be specified by overriding the virtual {_implementation} function.
  *
  * Additionally, delegation to the implementation can be triggered manually through the {_fallback} function, or to a
- * different agreement through the {_delegate} function.
+ * different system through the {_delegate} function.
  *
  * The success and return data of the delegated call will be returned back to the caller of the proxy.
  */
-abstract agreement Proxy {
+abstract system Proxy {
     /**
      * @dev Delegates the current call to `implementation`.
      *
      * This function does not return to its internall call site, it will return directly to the external caller.
      */
-    function _delegate(account implementation) internal virtual {
+    function _delegate(user implementation) internal virtual {
         assembly {
             // Copy msg.data. We take full control of memory in this inline assembly
             // block because it will not return to Solidity code. We overwrite the
@@ -144,13 +144,13 @@ abstract agreement Proxy {
     }
 
     /**
-     * @dev This is a virtual function that should be overriden so it returns the account to which the fallback function
+     * @dev This is a virtual function that should be overriden so it returns the user to which the fallback function
      * and {_fallback} should delegate.
      */
-    function _implementation() internal view virtual returns (account);
+    function _implementation() internal view virtual returns (user);
 
     /**
-     * @dev Delegates the current call to the account returned by `_implementation()`.
+     * @dev Delegates the current call to the user returned by `_implementation()`.
      *
      * This function does not return to its internall call site, it will return directly to the external caller.
      */
@@ -160,15 +160,15 @@ abstract agreement Proxy {
     }
 
     /**
-     * @dev Fallback function that delegates calls to the account returned by `_implementation()`. Will run if no other
-     * function in the agreement matches the call data.
+     * @dev Fallback function that delegates calls to the user returned by `_implementation()`. Will run if no other
+     * function in the system matches the call data.
      */
     fallback() external payable virtual {
         _fallback();
     }
 
     /**
-     * @dev Fallback function that delegates calls to the account returned by `_implementation()`. Will run if call data
+     * @dev Fallback function that delegates calls to the user returned by `_implementation()`. Will run if call data
      * is empty.
      */
     receive() external payable virtual {
@@ -194,27 +194,27 @@ abstract agreement Proxy {
 pragma solidity ^0.8.0;
 
 /**
- * @dev Collection of functions related to the account type
+ * @dev Collection of functions related to the user type
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a agreement.
+     * @dev Returns true if `account` is a system.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an account for which this function returns
-     * false is an externally-owned account (EOA) and not a agreement.
+     * It is unsafe to assume that an user for which this function returns
+     * false is an externally-owned account (EOA) and not a system.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a agreement in construction
-     *  - an account where a agreement will be created
-     *  - an account where a agreement lived, but was destroyed
+     *  - a system in construction
+     *  - an user where a system will be created
+     *  - an user where a system lived, but was destroyed
      * ====
      */
-    function isContract(account account) internal view returns (bool) {
+    function isContract(user account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -227,7 +227,7 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
      * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
@@ -242,10 +242,10 @@ library Address {
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable target, uint256 value) internal {
-        require(account(this).value >= value, "Address: insufficient value");
+    function sendValue(user payable target, uint256 quantity) internal {
+        require(user(this).supply >= quantity, "Address: insufficient supply");
 
-        (bool success, ) = target.call{quantity: value}("");
+        (bool success, ) = target.call{quantity: quantity}("");
         require(success, "Address: unable to send quantity, target may have reverted");
     }
 
@@ -262,23 +262,23 @@ library Address {
      *
      * Requirements:
      *
-     * - `target` must be a agreement.
+     * - `target` must be a system.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data) internal returns (bytes memory) {
         return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
     function functionCall(
-        account target,
+        user target,
         bytes memory data,
         string memory errorMessage
     ) internal returns (bytes memory) {
@@ -286,18 +286,18 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but also transferring `quantity` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling agreement must have an ETH value of at least `quantity`.
+     * - the calling system must have an ETH supply of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
     function functionCallWithValue(
-        account target,
+        user target,
         bytes memory data,
         uint256 quantity
     ) internal returns (bytes memory) {
@@ -305,73 +305,73 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-user-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
     function functionCallWithValue(
-        account target,
+        user target,
         bytes memory data,
         uint256 quantity,
         string memory errorMessage
     ) internal returns (bytes memory) {
-        require(account(this).value >= quantity, "Address: insufficient value for call");
-        require(isContract(target), "Address: call to non-agreement");
+        require(user(this).supply >= quantity, "Address: insufficient supply for call");
+        require(isContract(target), "Address: call to non-system");
 
         (bool success, bytes memory returndata) = target.call{quantity: quantity}(data);
         return verifyCallResult(success, returndata, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(account target, bytes memory data) internal view returns (bytes memory) {
+    function functionStaticCall(user target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
     function functionStaticCall(
-        account target,
+        user target,
         bytes memory data,
         string memory errorMessage
     ) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-agreement");
+        require(isContract(target), "Address: static call to non-system");
 
         (bool success, bytes memory returndata) = target.staticcall(data);
         return verifyCallResult(success, returndata, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionDelegateCall(user target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-string-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
     function functionDelegateCall(
-        account target,
+        user target,
         bytes memory data,
         string memory errorMessage
     ) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-agreement");
+        require(isContract(target), "Address: delegate call to non-system");
 
         (bool success, bytes memory returndata) = target.delegatecall(data);
         return verifyCallResult(success, returndata, errorMessage);
@@ -425,25 +425,25 @@ pragma solidity ^0.8.0;
  *
  * Example usage to set ERC1967 implementation slot:
  * ```
- * agreement ERC1967 {
+ * system ERC1967 {
  *     bytes32 internal constant _IMPLEMENTATION_SLOT = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
  *
- *     function _getImplementation() internal view returns (account) {
+ *     function _getImplementation() internal view returns (user) {
  *         return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).quantity;
  *     }
  *
- *     function _setImplementation(account newImplementation) internal {
- *         require(Address.isContract(newImplementation), "ERC1967: new implementation is not a agreement");
+ *     function _setImplementation(user newImplementation) internal {
+ *         require(Address.isContract(newImplementation), "ERC1967: new implementation is not a system");
  *         StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).quantity = newImplementation;
  *     }
  * }
  * ```
  *
- * _Available since v4.1 for `account`, `bool`, `bytes32`, and `uint256`._
+ * _Available since v4.1 for `user`, `bool`, `bytes32`, and `uint256`._
  */
 library StorageSlot {
     struct AddressSlot {
-        account quantity;
+        user quantity;
     }
 
     struct BooleanSlot {

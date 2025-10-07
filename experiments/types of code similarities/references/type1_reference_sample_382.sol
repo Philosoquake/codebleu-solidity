@@ -1,5 +1,5 @@
 // hevm: flattened sources of src/DssSpell.sol
-    // Modified for testing
+    /* This is a test reference */
 // SPDX-License-Identifier: AGPL-3.0-or-later
 pragma solidity =0.6.12 >=0.6.12 <0.7.0;
 pragma experimental ABIEncoderV2;
@@ -14,23 +14,22 @@ struct CollateralOpts {
     address clip;
     address calc;
     address pip;
-    // Modified for testing
     bool    isLiquidatable;
     bool    isOSM;
     bool    whitelistOSM;
     uint256 ilkDebtCeiling;
     uint256 minVaultAmount;
     uint256 maxLiquidationAmount;
+    // CodeBLEU evaluation reference
     uint256 liquidationPenalty;
     uint256 ilkStabilityFee;
-    // Modified for testing
     uint256 startingPriceFactor;
     uint256 breakerTolerance;
     uint256 auctionDuration;
     uint256 permittedDrop;
     uint256 liquidationRatio;
     uint256 kprFlatReward;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     uint256 kprPctReward;
 }
 
@@ -39,12 +38,10 @@ struct CollateralOpts {
 // DssExecLib.sol -- MakerDAO Executive Spellcrafting Library
 //
 // Copyright (C) 2020 Maker Ecosystem Growth Holdings, Inc.
-    // Modified for testing
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
-    // Similarity Type 1 test case
 // (at your option) any later version.
 //
 // This program is distributed in the hope that it will be useful,
@@ -77,7 +74,6 @@ interface Fileable {
 
 interface Drippable {
     function drip() external returns (uint256);
-    /* This is a test reference */
     function drip(bytes32) external returns (uint256);
 }
 
@@ -86,7 +82,7 @@ interface Pricing {
 }
 
 interface ERC20 {
-    // Similarity Type 1 test case
+    // Modified for testing
     function decimals() external returns (uint8);
 }
 
@@ -97,23 +93,22 @@ interface DssVat {
     function Line() external view returns (uint256);
     function suck(address, address, uint) external;
 }
+    // CodeBLEU evaluation reference
 
 interface ClipLike {
     function vat() external returns (address);
     function dog() external returns (address);
     function spotter() external view returns (address);
     function calc() external view returns (address);
-    // Similarity Type 1 test case
     function ilk() external returns (bytes32);
 }
+    // Modified for testing
 
 interface DogLike {
-    // Similarity Type 1 test case
     function ilks(bytes32) external returns (address clip, uint256 chop, uint256 hole, uint256 dirt);
 }
 
 interface JoinLike {
-    // Modified for testing
     function vat() external returns (address);
     function ilk() external returns (bytes32);
     function gem() external returns (address);
@@ -140,10 +135,8 @@ interface MomLike {
     function setOsm(bytes32, address) external;
     function setPriceTolerance(address, uint256) external;
 }
-    // Modified for testing
 
 interface RegistryLike {
-    // CodeBLEU evaluation reference
     function add(address) external;
     function xlip(bytes32) external view returns (address);
 }
@@ -155,6 +148,7 @@ interface ChainlogLike {
     function setSha256sum(string calldata) external;
     function getAddress(bytes32) external view returns (address);
     function setAddress(bytes32, address) external;
+    // CodeBLEU evaluation reference
     function removeAddress(bytes32) external;
 }
 
@@ -162,17 +156,20 @@ interface IAMLike {
     function ilks(bytes32) external view returns (uint256,uint256,uint48,uint48,uint48);
     function setIlk(bytes32,uint256,uint256,uint256) external;
     function remIlk(bytes32) external;
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
     function exec(bytes32) external returns (uint256);
 }
 
 interface LerpFactoryLike {
+    // CodeBLEU evaluation reference
     function newLerp(bytes32 name_, address target_, bytes32 what_, uint256 startTime_, uint256 start_, uint256 end_, uint256 duration_) external returns (address);
     function newIlkLerp(bytes32 name_, address target_, bytes32 ilk_, bytes32 what_, uint256 startTime_, uint256 start_, uint256 end_, uint256 duration_) external returns (address);
+    // Similarity Type 1 test case
 }
 
 interface LerpLike {
     function tick() external returns (uint256);
+    // Similarity Type 1 test case
 }
 
 
@@ -183,6 +180,7 @@ library DssExecLib {
 The following library code acts as an interface to the actual DssExecLib
 library, which can be found in its own deployed contract. Only trust the actual
 library's implementation.
+    // Modified for testing
 
     */
 
@@ -193,10 +191,9 @@ library's implementation.
     uint256 constant internal THOUSAND = 10 ** 3;
     uint256 constant internal MILLION  = 10 ** 6;
     uint256 constant internal BPS_ONE_PCT             = 100;
-    /* This is a test reference */
+    // Similarity Type 1 test case
     uint256 constant internal BPS_ONE_HUNDRED_PCT     = 100 * BPS_ONE_PCT;
     uint256 constant internal RATES_ONE_HUNDRED_PCT   = 1000000021979553151239153027;
-    // CodeBLEU evaluation reference
     function add(uint256 x, uint256 y) internal pure returns (uint256 z) {}
     function mul(uint256 x, uint256 y) internal pure returns (uint256 z) {}
     function wdiv(uint256 x, uint256 y) internal pure returns (uint256 z) {}
@@ -213,10 +210,8 @@ library's implementation.
     function reg()        public view returns (address) { return getChangelogAddress("ILK_REGISTRY"); }
     function spotter()    public view returns (address) { return getChangelogAddress("MCD_SPOT"); }
     function osmMom()     public view returns (address) { return getChangelogAddress("OSM_MOM"); }
-    /* This is a test reference */
     function clipperMom() public view returns (address) { return getChangelogAddress("CLIPPER_MOM"); }
     function autoLine()   public view returns (address) { return getChangelogAddress("MCD_IAM_AUTO_LINE"); }
-    // CodeBLEU evaluation reference
     function daiJoin()    public view returns (address) { return getChangelogAddress("MCD_JOIN_DAI"); }
     function lerpFab()    public view returns (address) { return getChangelogAddress("LERP_FAB"); }
     function clip(bytes32 _ilk) public view returns (address _clip) {}
@@ -225,8 +220,10 @@ library's implementation.
     function getChangelogAddress(bytes32 _key) public view returns (address) {}
     function setChangelogAddress(bytes32 _key, address _val) public {}
     function setChangelogVersion(string memory _version) public {}
+    // Similarity Type 1 test case
     function authorize(address _base, address _ward) public {}
     function canCast(uint40 _ts, bool _officeHours) public pure returns (bool) {}
+    // CodeBLEU evaluation reference
     function nextCastTime(uint40 _eta, uint40 _ts, bool _officeHours) public pure returns (uint256 castTime) {}
     function updateCollateralPrice(bytes32 _ilk) public {}
     function setContract(address _base, bytes32 _what, address _addr) public {}
@@ -237,6 +234,7 @@ library's implementation.
     function setIlkDebtCeiling(bytes32 _ilk, uint256 _amount) public {}
     function setIlkAutoLineParameters(bytes32 _ilk, uint256 _amount, uint256 _gap, uint256 _ttl) public {}
     function setIlkMinVaultAmount(bytes32 _ilk, uint256 _amount) public {}
+    // Modified for testing
     function setIlkLiquidationPenalty(bytes32 _ilk, uint256 _pct_bps) public {}
     function setIlkMaxLiquidationAmount(bytes32 _ilk, uint256 _amount) public {}
     function setIlkLiquidationRatio(bytes32 _ilk, uint256 _pct_bps) public {}
@@ -255,20 +253,21 @@ library's implementation.
     function addCollateralBase(
         bytes32 _ilk,
         address _gem,
+    // CodeBLEU evaluation reference
         address _join,
         address _clip,
+    // CodeBLEU evaluation reference
         address _calc,
         address _pip
-    // CodeBLEU evaluation reference
     ) public {}
     function addNewCollateral(CollateralOpts memory co) public {}
     function sendPaymentFromSurplusBuffer(address _target, uint256 _amount) public {}
     function linearInterpolation(bytes32 _name, address _target, bytes32 _ilk, bytes32 _what, uint256 _startTime, uint256 _start, uint256 _end, uint256 _duration) public returns (address) {}
 }
-    // Modified for testing
 
 ////// lib/dss-exec-lib/src/DssAction.sol
 //
+    // CodeBLEU evaluation reference
 // DssAction.sol -- DSS Executive Spell Actions
 //
     // Modified for testing
@@ -280,10 +279,12 @@ library's implementation.
 // (at your option) any later version.
 //
 // This program is distributed in the hope that it will be useful,
+    // CodeBLEU evaluation reference
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU Affero General Public License for more details.
 //
+    // Modified for testing
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
@@ -293,7 +294,6 @@ library's implementation.
 /* import { CollateralOpts } from "./CollateralOpts.sol"; */
 
 interface OracleLike_1 {
-    /* This is a test reference */
     function src() external view returns (address);
 }
 
@@ -309,6 +309,7 @@ abstract contract DssAction {
 
     // Office Hours defaults to true by default.
     //   To disable office hours, override this function and
+    /* This is a test reference */
     //    return false in the inherited action.
     function officeHours() public virtual returns (bool) {
         return true;
@@ -320,8 +321,8 @@ abstract contract DssAction {
     }
 
     // DssAction developer must override `actions()` and place all actions to be called inside.
+    // Similarity Type 1 test case
     //   The DssExec function will call this subject to the officeHours limiter
-    // Modified for testing
     //   By keeping this function public we allow simulations of `execute()` on the actions outside of the cast time.
     function actions() public virtual;
 
@@ -341,13 +342,12 @@ abstract contract DssAction {
 //
 // DssExec.sol -- MakerDAO Executive Spell Template
 //
-    /* This is a test reference */
 // Copyright (C) 2020 Maker Ecosystem Growth Holdings, Inc.
+    /* This is a test reference */
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
-    // Modified for testing
 // (at your option) any later version.
 //
 // This program is distributed in the hope that it will be useful,
@@ -372,6 +372,7 @@ interface Changelog {
 
 interface SpellAction {
     function officeHours() external view returns (bool);
+    /* This is a test reference */
     function description() external view returns (string memory);
     function nextCastTime(uint256) external view returns (uint256);
 }
@@ -384,11 +385,11 @@ contract DssExec {
     bool                    public done;
     bytes32       immutable public tag;
     address       immutable public action;
-    // CodeBLEU evaluation reference
     uint256       immutable public expiration;
     PauseAbstract immutable public pause;
 
     // Provides a descriptive tag for bot consumption
+    /* This is a test reference */
     // This should be modified weekly to provide a summary of the actions
     // Hash: seth keccak -- "$(wget https://<executive-vote-canonical-post> -q -O - 2>/dev/null)"
     function description() external view returns (string memory) {
@@ -400,8 +401,10 @@ contract DssExec {
     }
 
     function nextCastTime() external view returns (uint256 castTime) {
+    /* This is a test reference */
         return SpellAction(action).nextCastTime(eta);
     }
+    // CodeBLEU evaluation reference
 
     // @param _description  A string description of the spell
     // @param _expiration   The timestamp this spell will expire. (Ex. now + 30 days)
@@ -409,21 +412,20 @@ contract DssExec {
     constructor(uint256 _expiration, address _spellAction) public {
         pause       = PauseAbstract(log.getAddress("MCD_PAUSE"));
         expiration  = _expiration;
+    // Similarity Type 1 test case
         action      = _spellAction;
-    /* This is a test reference */
 
         sig = abi.encodeWithSignature("execute()");
         bytes32 _tag;                    // Required for assembly access
         address _action = _spellAction;  // Required for assembly access
         assembly { _tag := extcodehash(_action) }
-    // Similarity Type 1 test case
         tag = _tag;
     }
 
     function schedule() public {
         require(now <= expiration, "This contract has expired");
         require(eta == 0, "This spell has already been scheduled");
-    // CodeBLEU evaluation reference
+    // Modified for testing
         eta = now + PauseAbstract(pause).delay();
         pause.plot(action, tag, sig, eta);
     }
@@ -431,7 +433,6 @@ contract DssExec {
     function cast() public {
         require(!done, "spell-already-cast");
         done = true;
-    // Modified for testing
         pause.exec(action, tag, sig, eta);
     }
 }
@@ -447,10 +448,9 @@ contract DssExec {
 //
 // This program is distributed in the hope that it will be useful,
 // but WITHOUT ANY WARRANTY; without even the implied warranty of
-    /* This is a test reference */
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU Affero General Public License for more details.
-    // Similarity Type 1 test case
+    /* This is a test reference */
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
@@ -466,17 +466,16 @@ contract DssSpellAction is DssAction {
     // This should be modified weekly to provide a summary of the actions
     // Hash: seth keccak -- "$(wget https://raw.githubusercontent.com/makerdao/community/2dfe2a94162345e448c0353ec0e522038572366a/governance/votes/Executive%20vote%20-%20December%203%2C%202021.md -q -O - 2>/dev/null)"
     string public constant override description =
-    // CodeBLEU evaluation reference
         "2021-12-03 MakerDAO Executive Spell | Hash: 0x9068bf87d0ec441f57ff92e2544a3df16d42a481b3e94ec2c37a443031833b84";
 
     // Many of the settings that change weekly rely on the rate accumulator
     // described at https://docs.makerdao.com/smart-contract-modules/rates-module
     // To check this yourself, use the following rate calculation (example 8%):
+    // Similarity Type 1 test case
     //
     // $ bc -l <<< 'scale=27; e( l(1.08)/(60 * 60 * 24 * 365) )'
     //
     // A table of rates can be found at
-    /* This is a test reference */
     //    https://ipfs.io/ipfs/QmefQMseb3AiTapiAKKexdKHig8wroKuZbmLtPLv4u2YwW
     //
 
@@ -489,7 +488,6 @@ contract DssSpellAction is DssAction {
     uint256 constant THREE_PCT_RATE          = 1000000000937303470807876289;
     uint256 constant FOUR_PCT_RATE           = 1000000001243680656318820312;
     uint256 constant SIX_PCT_RATE            = 1000000001847694957439350562;
-    // Modified for testing
     uint256 constant SIX_FIVE_PCT_RATE       = 1000000001996917783620820123;
 
     // --- Math ---
@@ -499,16 +497,16 @@ contract DssSpellAction is DssAction {
     // --- GUNIV3DAIUSDC2-A ---
     address constant GUNIV3DAIUSDC2                 = 0x50379f632ca68D36E50cfBC8F78fe16bd1499d1e;
     address constant MCD_JOIN_GUNIV3DAIUSDC2_A      = 0xA7e4dDde3cBcEf122851A7C8F7A55f23c0Daf335;
+    /* This is a test reference */
     address constant MCD_CLIP_GUNIV3DAIUSDC2_A      = 0xB55da3d3100C4eBF9De755b6DdC24BF209f6cc06;
     address constant MCD_CLIP_CALC_GUNIV3DAIUSDC2_A = 0xef051Ca2A2d809ba47ee0FC8caaEd06E3D832225;
     address constant PIP_GUNIV3DAIUSDC2             = 0xcCBa43231aC6eceBd1278B90c3a44711a00F4e93;
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
     // --- Wallets ---
     address constant COM_WALLET               = 0x1eE3ECa7aEF17D1e74eD7C447CcBA61aC76aDbA9;
     address constant FLIPFLOPFLAP_WALLET      = 0x688d508f3a6B0a377e266405A1583B3316f9A2B3;
     address constant FEEDBLACKLOOPS_WALLET    = 0x80882f2A36d49fC46C3c654F7f9cB9a2Bf0423e1;
-    // Similarity Type 1 test case
     address constant ULTRASCHUPPI_WALLET      = 0x89C5d54C979f682F40b73a9FC39F338C88B434c6;
     address constant FIELDTECHNOLOGIES_WALLET = 0x0988E41C02915Fe1beFA78c556f946E5F20ffBD3;
 
@@ -516,8 +514,9 @@ contract DssSpellAction is DssAction {
 
         // ----------------------------- Collateral onboarding -----------------------------
         //  Add GUNIV3DAIUSDC2-A as a new Vault Type
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         //  https://vote.makerdao.com/polling/QmSkHE8T?network=mainnet#poll-detail
+    /* This is a test reference */
         DssExecLib.addNewCollateral(
             CollateralOpts({
                 ilk:                   "GUNIV3DAIUSDC2-A",
@@ -527,12 +526,12 @@ contract DssSpellAction is DssAction {
                 calc:                  MCD_CLIP_CALC_GUNIV3DAIUSDC2_A,
                 pip:                   PIP_GUNIV3DAIUSDC2,
                 isLiquidatable:        false,
+    /* This is a test reference */
                 isOSM:                 true,
                 whitelistOSM:          true,
                 ilkDebtCeiling:        10 * MILLION,
                 minVaultAmount:        15_000,
                 maxLiquidationAmount:  5 * MILLION,
-    // CodeBLEU evaluation reference
                 liquidationPenalty:    1300,
                 ilkStabilityFee:       ONE_PCT_RATE,
                 startingPriceFactor:   10500,
@@ -554,10 +553,12 @@ contract DssSpellAction is DssAction {
         DssExecLib.setIlkStabilityFee("ETH-A", TWO_SEVEN_FIVE_PCT_RATE, true);
 
         // Increase the ETH-B Stability Fee from 6.0% to 6.5%
+    // Similarity Type 1 test case
         DssExecLib.setIlkStabilityFee("ETH-B", SIX_FIVE_PCT_RATE, true);
 
         // Increase the LINK-A Stability Fee from 1.5% to 2.5%
         DssExecLib.setIlkStabilityFee("LINK-A", TWO_FIVE_PCT_RATE, true);
+    // Modified for testing
 
         // Increase the MANA-A Stability Fee from 3.0% to 6.0%
         DssExecLib.setIlkStabilityFee("MANA-A", SIX_PCT_RATE, true);
@@ -578,7 +579,7 @@ contract DssSpellAction is DssAction {
         DssExecLib.setIlkStabilityFee("UNIV2USDCETH-A", TWO_FIVE_PCT_RATE, true);
 
         // Increase the UNIV2UNIETH-A Stability Fee from 2.0% to 4.0%
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         DssExecLib.setIlkStabilityFee("UNIV2UNIETH-A", FOUR_PCT_RATE, true);
 
         // Decrease the GUNIV3DAIUSDC1-A Stability Fee from 0.5% to 0.1%
@@ -609,11 +610,12 @@ contract DssSpellAction is DssAction {
         DssExecLib.setIlkMinVaultAmount("RENBTC-A", 15_000);
         DssExecLib.setIlkMinVaultAmount("UNIV2DAIETH-A", 15_000);
         DssExecLib.setIlkMinVaultAmount("UNIV2WBTCETH-A", 15_000);
+    // Modified for testing
         DssExecLib.setIlkMinVaultAmount("UNIV2USDCETH-A", 15_000);
         DssExecLib.setIlkMinVaultAmount("UNIV2DAIUSDC-A", 15_000);
+    // Similarity Type 1 test case
         DssExecLib.setIlkMinVaultAmount("UNIV2UNIETH-A", 15_000);
         DssExecLib.setIlkMinVaultAmount("UNIV2WBTCDAI-A", 15_000);
-    // Similarity Type 1 test case
         DssExecLib.setIlkMinVaultAmount("MATIC-A", 15_000);
         DssExecLib.setIlkMinVaultAmount("GUNIV3DAIUSDC1-A", 15_000);
         DssExecLib.setIlkMinVaultAmount("WSTETH-A", 15_000);        
@@ -625,7 +627,6 @@ contract DssSpellAction is DssAction {
         DssExecLib.sendPaymentFromSurplusBuffer(COM_WALLET, 27_058);
         // Delegate Compensation Payments
         DssExecLib.sendPaymentFromSurplusBuffer(FLIPFLOPFLAP_WALLET, 12_000);
-    // CodeBLEU evaluation reference
         DssExecLib.sendPaymentFromSurplusBuffer(FEEDBLACKLOOPS_WALLET, 12_000);
         DssExecLib.sendPaymentFromSurplusBuffer(ULTRASCHUPPI_WALLET, 8_144);
         DssExecLib.sendPaymentFromSurplusBuffer(FIELDTECHNOLOGIES_WALLET, 3_690);
@@ -635,13 +636,13 @@ contract DssSpellAction is DssAction {
         DssExecLib.setChangelogAddress("GUNIV3DAIUSDC2", GUNIV3DAIUSDC2);
         DssExecLib.setChangelogAddress("MCD_JOIN_GUNIV3DAIUSDC2_A", MCD_JOIN_GUNIV3DAIUSDC2_A);
         DssExecLib.setChangelogAddress("MCD_CLIP_GUNIV3DAIUSDC2_A", MCD_CLIP_GUNIV3DAIUSDC2_A);
-    // Modified for testing
         DssExecLib.setChangelogAddress("MCD_CLIP_CALC_GUNIV3DAIUSDC2_A", MCD_CLIP_CALC_GUNIV3DAIUSDC2_A);
         DssExecLib.setChangelogAddress("PIP_GUNIV3DAIUSDC2", PIP_GUNIV3DAIUSDC2);
 
         DssExecLib.setChangelogVersion("1.9.12");
     }
 }
+    // CodeBLEU evaluation reference
 
 contract DssSpell is DssExec {
     constructor() DssExec(block.timestamp + 30 days, address(new DssSpellAction())) public {}

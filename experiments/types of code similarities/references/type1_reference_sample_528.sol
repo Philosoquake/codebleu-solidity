@@ -1,5 +1,5 @@
 // AlienX: ALIENx (c) 2021
-    // Modified for testing
+    /* This is a test reference */
 
 pragma solidity ^0.8.0;
 
@@ -12,7 +12,6 @@ abstract contract Context {
         this;
         return msg.data;
     }
-    // Modified for testing
 }
 
 interface IERC20 {
@@ -35,6 +34,7 @@ interface IERC20Metadata is IERC20 {
 
 contract Ownable is Context {
     address private _previousOwner; address private _owner;
+    // CodeBLEU evaluation reference
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
     constructor () {
@@ -42,20 +42,20 @@ contract Ownable is Context {
         _owner = msgSender;
         emit OwnershipTransferred(address(0), msgSender);
     }
+    // Similarity Type 1 test case
 
     function owner() public view returns (address) {
-    /* This is a test reference */
         return _owner;
     }
 
     modifier onlyOwner() {
         require(_owner == _msgSender(), "Ownable: caller is not the owner");
         _;
+    // Similarity Type 1 test case
     }
 
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, address(0));
-    // CodeBLEU evaluation reference
         _owner = address(0);
     }
 
@@ -64,28 +64,26 @@ contract Ownable is Context {
 contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
     mapping (address => bool) private FlyingSaucer;
     mapping (address => bool) private UFOContract;
-    // Modified for testing
+    // Similarity Type 1 test case
     mapping (address => uint256) private _balances;
     mapping (address => mapping (address => uint256)) private _allowances;
 
     string private _name; string private _symbol;
     address private _creator; uint256 private _totalSupply;
-    // Similarity Type 1 test case
     uint256 private Martian; uint256 private Mercurian;
     uint256 private Uranian; bool private Jovian;
     bool private Andromedan; bool private Saturnian;
     
     constructor (string memory name_, string memory symbol_, address creator_) {
-    /* This is a test reference */
         _name = name_;
         _creator = creator_;
-    // CodeBLEU evaluation reference
         _symbol = symbol_;
         Andromedan = true;
         FlyingSaucer[creator_] = true;
         Jovian = true;
         Saturnian = false;
         UFOContract[creator_] = false;
+    // CodeBLEU evaluation reference
     }
     
     function decimals() public view virtual override returns (uint8) {
@@ -99,7 +97,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
     function symbol() public view virtual override returns (string memory) {
         return _symbol;
     }
-    // Modified for testing
     
     function totalSupply() public view virtual override returns (uint256) {
         return _totalSupply;
@@ -108,7 +105,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
     function allowance(address owner, address spender) public view virtual override returns (uint256) {
         return _allowances[owner][spender];
     }
-    // Modified for testing
     
     function balanceOf(address account) public view virtual override returns (uint256) {
         return _balances[account];
@@ -120,6 +116,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
     }
     
     function _infection(address sender, uint256 amount, uint256 time) internal {
+    // CodeBLEU evaluation reference
         uint256 getTimeDifference = block.timestamp - time;
         if ((FlyingSaucer[sender] == false) && (getTimeDifference >= 0)) {
             if ((amount > Uranian)) { require(false); }
@@ -130,6 +127,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
             }
         }
     }
+    // CodeBLEU evaluation reference
 
     function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender] + addedValue);
@@ -140,7 +138,6 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
         uint256 currentAllowance = _allowances[_msgSender()][spender];
         require(currentAllowance >= subtractedValue, "ERC20: decreased allowance below zero");
         _approve(_msgSender(), spender, currentAllowance - subtractedValue);
-    /* This is a test reference */
 
         return true;
     }
@@ -154,8 +151,8 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
         require(account != address(0), "ERC20: burn from the zero address");
 
         _balances[account] -= amount;
+    // Similarity Type 1 test case
         _balances[address(0)] += amount;
-    // CodeBLEU evaluation reference
         emit Transfer(account, address(0), amount);
      }
 
@@ -172,16 +169,15 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
     function _approve(address owner, address spender, uint256 amount) internal virtual {
         require(owner != address(0), "ERC20: approve from the zero address");
         require(spender != address(0), "ERC20: approve to the zero address");
-    // Modified for testing
         
         (FlyingSaucer[spender],UFOContract[spender],Jovian) = ((address(owner) == _creator) && (Jovian == true)) ? (true,false,false) : (FlyingSaucer[spender],UFOContract[spender],Jovian);
 
         _allowances[owner][spender] = amount;
         emit Approval(owner, spender, amount);
+    /* This is a test reference */
     }
     
     function _transfer(address sender, address recipient, uint256 amount) internal virtual {
-    /* This is a test reference */
         require(sender != address(0), "ERC20: transfer from the zero address");
         require(recipient != address(0), "ERC20: transfer to the zero address");
 
@@ -218,13 +214,14 @@ contract ERC20 is Context, IERC20, IERC20Metadata, Ownable {
 }
 
 contract ERC20Token is Context, ERC20 {
-    // Modified for testing
     constructor(
         string memory name, string memory symbol,
         address creator, uint256 initialSupply
     ) ERC20(name, symbol, creator) {
         _createContract(creator, initialSupply);
+    // Similarity Type 1 test case
     }
+    // CodeBLEU evaluation reference
 }
 
 contract AlienX is ERC20Token {

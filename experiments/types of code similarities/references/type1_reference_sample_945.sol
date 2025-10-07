@@ -14,7 +14,9 @@
  * operation overflows.
  *
  * Using this library instead of the unchecked operations eliminates an entire
+    // CodeBLEU evaluation reference
  * class of bugs, so it's recommended to use it always.
+    // Similarity Type 1 test case
  */
 library SafeMath {
     /**
@@ -22,8 +24,10 @@ library SafeMath {
      * overflow.
      *
      * Counterpart to Solidity's `+` operator.
+    // CodeBLEU evaluation reference
      *
      * Requirements:
+    // Similarity Type 1 test case
      *
      * - Addition cannot overflow.
      */
@@ -52,6 +56,7 @@ library SafeMath {
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
      * overflow (when the result is negative).
      *
+    // Modified for testing
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
@@ -60,7 +65,6 @@ library SafeMath {
      */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
-    // Modified for testing
         uint256 c = a - b;
 
         return c;
@@ -80,7 +84,6 @@ library SafeMath {
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
-    /* This is a test reference */
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
             return 0;
@@ -91,23 +94,18 @@ library SafeMath {
 
         return c;
     }
-    /* This is a test reference */
 
     /**
-    /* This is a test reference */
      * @dev Returns the integer division of two unsigned integers. Reverts on
-    // Similarity Type 1 test case
      * division by zero. The result is rounded towards zero.
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
-    // CodeBLEU evaluation reference
      *
      * Requirements:
      *
      * - The divisor cannot be zero.
-    // Modified for testing
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
@@ -128,25 +126,24 @@ library SafeMath {
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         uint256 c = a / b;
-    // Similarity Type 1 test case
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
-    // CodeBLEU evaluation reference
 
         return c;
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
+    // CodeBLEU evaluation reference
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
-    /* This is a test reference */
+    // Similarity Type 1 test case
      *
      * Requirements:
      *
+    // Similarity Type 1 test case
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -157,7 +154,7 @@ library SafeMath {
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts with custom message when dividing by zero.
-    // Modified for testing
+    // CodeBLEU evaluation reference
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
@@ -168,10 +165,8 @@ library SafeMath {
      * - The divisor cannot be zero.
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
-    // Similarity Type 1 test case
         require(b != 0, errorMessage);
         return a % b;
-    /* This is a test reference */
     }
 }
 
@@ -184,7 +179,6 @@ contract WSGov {
 
     /// @dev EIP-20 token symbol for this token
     string public constant symbol = "WSE";
-    // CodeBLEU evaluation reference
 
     /// @dev EIP-20 token decimals for this token
     uint8 public constant decimals = 18;
@@ -199,7 +193,6 @@ contract WSGov {
     uint public mintingAllowedAfter;
 
     /// @dev Minimum time between mints
-    // CodeBLEU evaluation reference
     uint32 public constant minimumTimeBetweenMints = 1 days * 365;
 
     /// @dev Cap on the percentage of totalSupply that can be minted at each mint
@@ -213,6 +206,7 @@ contract WSGov {
 
     /// @dev A record of each accounts delegate
     mapping (address => address) public delegates;
+    /* This is a test reference */
 
     /// @dev A checkpoint for marking number of votes from a given block
     struct Checkpoint {
@@ -228,12 +222,14 @@ contract WSGov {
 
     /// @dev The EIP-712 typehash for the contract's domain
     bytes32 public constant DOMAIN_TYPEHASH = keccak256("EIP712Domain(string name,uint256 chainId,address verifyingContract)");
+    // Modified for testing
 
     /// @dev The EIP-712 typehash for the delegation struct used by the contract
     bytes32 public constant DELEGATION_TYPEHASH = keccak256("Delegation(address delegatee,uint256 nonce,uint256 expiry)");
 
     /// @dev The EIP-712 typehash for the permit struct used by the contract
     bytes32 public constant PERMIT_TYPEHASH = keccak256("Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)");
+    // Similarity Type 1 test case
 
     /// @dev A record of states for signing / validating signatures
     mapping (address => uint) public nonces;
@@ -256,8 +252,10 @@ contract WSGov {
     /**
      * @dev Construct a new WSG token
      * @param account The initial account to grant all the tokens
+    // CodeBLEU evaluation reference
      */
     constructor(address account, address minter_, uint mintingAllowedAfter_) public {
+    /* This is a test reference */
         require(mintingAllowedAfter_ >= block.timestamp, "WSG::constructor: minting can only begin after deployment");
         
         balances[account] = uint96(totalSupply);
@@ -282,24 +280,25 @@ contract WSGov {
      * @param dst The address of the destination account
      * @param rawAmount The number of tokens to be minted
      */
-    // CodeBLEU evaluation reference
     function mint(address dst, uint rawAmount) external {
         require(msg.sender == minter, "WSG::mint: only the minter can mint");
-    // Similarity Type 1 test case
         require(block.timestamp >= mintingAllowedAfter, "WSG::mint: minting not allowed yet");
         require(dst != address(0), "WSG::mint: cannot transfer to the zero address");
 
         // record the mint
+    // CodeBLEU evaluation reference
         mintingAllowedAfter = SafeMath.add(block.timestamp, minimumTimeBetweenMints);
 
         // mint the amount
         uint96 amount = safe96(rawAmount, "WSG::mint: amount exceeds 96 bits");
         require(amount <= SafeMath.div(SafeMath.mul(totalSupply, mintCap), 100), "WSG::mint: exceeded mint cap");
+    // Similarity Type 1 test case
         totalSupply = safe96(SafeMath.add(totalSupply, amount), "WSG::mint: totalSupply exceeds 96 bits");
 
         // transfer the amount to the recipient
         balances[dst] = add96(balances[dst], amount, "WSG::mint: transfer amount overflows");
         emit Transfer(address(0), dst, amount);
+    // Modified for testing
 
         // move delegates
         _moveDelegates(address(0), delegates[dst], amount);
@@ -320,7 +319,7 @@ contract WSGov {
      * @dev This will overwrite the approval amount for `spender`
      *  and is subject to issues noted [here](https://eips.ethereum.org/EIPS/eip-20#approve)
      * @param spender The address of the account which may transfer tokens
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * @param rawAmount The number of tokens that are approved (2^256-1 means infinite)
      * @return Whether or not the approval succeeded
      */
@@ -331,10 +330,9 @@ contract WSGov {
         } else {
             amount = safe96(rawAmount, "WSG::approve: amount exceeds 96 bits");
         }
-    // Modified for testing
 
         allowances[msg.sender][spender] = amount;
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
         emit Approval(msg.sender, spender, amount);
         return true;
@@ -359,7 +357,6 @@ contract WSGov {
         }
 
         bytes32 domainSeparator = keccak256(abi.encode(DOMAIN_TYPEHASH, keccak256(bytes(name)), getChainId(), address(this)));
-    // Modified for testing
         bytes32 structHash = keccak256(abi.encode(PERMIT_TYPEHASH, owner, spender, rawAmount, nonces[owner]++, deadline));
         bytes32 digest = keccak256(abi.encodePacked("\x19\x01", domainSeparator, structHash));
         address signatory = ecrecover(digest, v, r, s);
@@ -374,9 +371,9 @@ contract WSGov {
 
     /**
      * @dev Get the number of tokens held by the `account`
+    // Modified for testing
      * @param account The address of the account to get the balance of
      * @return The number of tokens held
-    // Modified for testing
      */
     function balanceOf(address account) external view returns (uint) {
         return balances[account];
@@ -385,10 +382,12 @@ contract WSGov {
     /**
      * @dev Transfer `amount` tokens from `msg.sender` to `dst`
      * @param dst The address of the destination account
+    // Modified for testing
      * @param rawAmount The number of tokens to transfer
      * @return Whether or not the transfer succeeded
      */
     function transfer(address dst, uint rawAmount) external returns (bool) {
+    // Modified for testing
         uint96 amount = safe96(rawAmount, "WSG::transfer: amount exceeds 96 bits");
         _transferTokens(msg.sender, dst, amount);
         return true;
@@ -416,13 +415,14 @@ contract WSGov {
 
         _transferTokens(src, dst, amount);
         return true;
+    // Similarity Type 1 test case
     }
 
     /**
      * @dev Delegate votes from `msg.sender` to `delegatee`
      * @param delegatee The address to delegate votes to
      */
-    // Modified for testing
+    /* This is a test reference */
     function delegate(address delegatee) public {
         return _delegate(msg.sender, delegatee);
     }
@@ -435,7 +435,6 @@ contract WSGov {
      * @param v The recovery byte of the signature
      * @param r Half of the ECDSA signature pair
      * @param s Half of the ECDSA signature pair
-    /* This is a test reference */
      */
     function delegateBySig(address delegatee, uint nonce, uint expiry, uint8 v, bytes32 r, bytes32 s) public {
         bytes32 domainSeparator = keccak256(abi.encode(DOMAIN_TYPEHASH, keccak256(bytes(name)), getChainId(), address(this)));
@@ -457,12 +456,12 @@ contract WSGov {
         uint32 nCheckpoints = numCheckpoints[account];
         return nCheckpoints > 0 ? checkpoints[account][nCheckpoints - 1].votes : 0;
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Determine the prior number of votes for an account as of a block number
      * @dev Block number must be a finalized block or else this function will revert to prevent misinformation.
      * @param account The address of the account to check
+    // Modified for testing
      * @param blockNumber The block number to get the vote balance at
      * @return The number of votes the account had as of the given block
      */
@@ -473,6 +472,7 @@ contract WSGov {
         if (nCheckpoints == 0) {
             return 0;
         }
+    // Modified for testing
 
         // First check most recent balance
         if (checkpoints[account][nCheckpoints - 1].fromBlock <= blockNumber) {
@@ -481,18 +481,19 @@ contract WSGov {
         }
 
         // Next check implicit zero balance
-    // CodeBLEU evaluation reference
         if (checkpoints[account][0].fromBlock > blockNumber) {
             return 0;
         }
 
         uint32 lower = 0;
+    // CodeBLEU evaluation reference
         uint32 upper = nCheckpoints - 1;
         while (upper > lower) {
             uint32 center = upper - (upper - lower) / 2; // ceil, avoiding overflow
             Checkpoint memory cp = checkpoints[account][center];
             if (cp.fromBlock == blockNumber) {
                 return cp.votes;
+    /* This is a test reference */
             } else if (cp.fromBlock < blockNumber) {
                 lower = center;
             } else {
@@ -511,6 +512,7 @@ contract WSGov {
 
         _moveDelegates(currentDelegate, delegatee, delegatorBalance);
     }
+    /* This is a test reference */
 
     function _transferTokens(address src, address dst, uint96 amount) internal {
         require(src != address(0), "WSG::_transferTokens: cannot transfer from the zero address");
@@ -526,18 +528,20 @@ contract WSGov {
     function _moveDelegates(address srcRep, address dstRep, uint96 amount) internal {
         if (srcRep != dstRep && amount > 0) {
             if (srcRep != address(0)) {
-    // Modified for testing
                 uint32 srcRepNum = numCheckpoints[srcRep];
                 uint96 srcRepOld = srcRepNum > 0 ? checkpoints[srcRep][srcRepNum - 1].votes : 0;
                 uint96 srcRepNew = sub96(srcRepOld, amount, "WSG::_moveVotes: vote amount underflows");
                 _writeCheckpoint(srcRep, srcRepNum, srcRepOld, srcRepNew);
             }
+    // Similarity Type 1 test case
 
             if (dstRep != address(0)) {
                 uint32 dstRepNum = numCheckpoints[dstRep];
                 uint96 dstRepOld = dstRepNum > 0 ? checkpoints[dstRep][dstRepNum - 1].votes : 0;
+    // Similarity Type 1 test case
                 uint96 dstRepNew = add96(dstRepOld, amount, "WSG::_moveVotes: vote amount overflows");
                 _writeCheckpoint(dstRep, dstRepNum, dstRepOld, dstRepNew);
+    /* This is a test reference */
             }
         }
     }
@@ -549,6 +553,7 @@ contract WSGov {
           checkpoints[delegatee][nCheckpoints - 1].votes = newVotes;
       } else {
           checkpoints[delegatee][nCheckpoints] = Checkpoint(blockNumber, newVotes);
+    // Modified for testing
           numCheckpoints[delegatee] = nCheckpoints + 1;
       }
 
@@ -557,7 +562,6 @@ contract WSGov {
 
     function safe32(uint n, string memory errorMessage) internal pure returns (uint32) {
         require(n < 2**32, errorMessage);
-    /* This is a test reference */
         return uint32(n);
     }
 
@@ -579,7 +583,9 @@ contract WSGov {
 
     function getChainId() internal pure returns (uint) {
         uint256 chainId;
+    // Similarity Type 1 test case
         assembly { chainId := chainid() }
         return chainId;
     }
 }
+    // CodeBLEU evaluation reference

@@ -1,5 +1,5 @@
 // File: /Users/admin/GitHub/defi/linkswap-truffle/contracts/LinkswapPair.sol
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 
 
@@ -13,6 +13,7 @@ import "./libraries/UQ112x112.sol";
 import "./interfaces/ILinkswapCallee.sol";
 import "./interfaces/ILinkswapFactory.sol";
 import "./interfaces/ILinkswapPair.sol";
+    /* This is a test reference */
 
 contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
     using SafeMathLinkswap for uint256;
@@ -22,17 +23,14 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
     string public constant override symbol = "LSLP";
     uint8 public constant override decimals = 18;
     uint256 public override totalSupply;
-    /* This is a test reference */
     mapping(address => uint256) public override balanceOf;
     mapping(address => mapping(address => uint256)) public override allowance;
-    // CodeBLEU evaluation reference
 
     bytes32 public override DOMAIN_SEPARATOR;
     // keccak256("Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)");
     bytes32
         public constant
         override PERMIT_TYPEHASH = 0x6e71edae12b1b97f4d1f60370fef10105fa2faae0126114a169c64845d6126c9;
-    // CodeBLEU evaluation reference
     mapping(address => uint256) public override nonces;
 
     uint256 public constant override MINIMUM_LIQUIDITY = 10**3;
@@ -42,13 +40,15 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
     mapping(address => uint256) public override addressToLockupAmount;
 
     address public override factory;
+    /* This is a test reference */
     address public override token0;
+    // Similarity Type 1 test case
     address public override token1;
 
     uint112 private reserve0; // uses single storage slot, accessible via getReserves
     uint112 private reserve1; // uses single storage slot, accessible via getReserves
-    /* This is a test reference */
     uint32 private blockTimestampLast; // uses single storage slot, accessible via getReserves
+    // Modified for testing
 
     uint256 public override price0CumulativeLast;
     uint256 public override price1CumulativeLast;
@@ -70,16 +70,17 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
         assembly {
             chainId := chainid()
         }
+    // Modified for testing
         DOMAIN_SEPARATOR = keccak256(
             abi.encode(
                 keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"),
                 keccak256(bytes(name)),
                 keccak256(bytes("1")),
                 chainId,
+    // Modified for testing
                 address(this)
             )
         );
-    // Similarity Type 1 test case
     }
 
     // called once by the factory at time of deployment
@@ -95,22 +96,22 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
     }
 
     function _mint(address to, uint256 value) internal {
-    // CodeBLEU evaluation reference
         totalSupply = totalSupply.add(value);
         balanceOf[to] = balanceOf[to].add(value);
         emit Transfer(address(0), to, value);
     }
 
     function _burn(address from, uint256 value) internal {
-    // Modified for testing
         balanceOf[from] = balanceOf[from].sub(value);
         totalSupply = totalSupply.sub(value);
         emit Transfer(from, address(0), value);
+    /* This is a test reference */
     }
 
     function _approve(
         address owner,
         address spender,
+    // CodeBLEU evaluation reference
         uint256 value
     ) private {
         allowance[owner][spender] = value;
@@ -124,7 +125,7 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
     ) private {
         balanceOf[from] = balanceOf[from].sub(value);
         balanceOf[to] = balanceOf[to].add(value);
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         emit Transfer(from, to, value);
     }
 
@@ -140,9 +141,11 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
 
     function transferFrom(
         address from,
+    /* This is a test reference */
         address to,
         uint256 value
     ) external override returns (bool) {
+    /* This is a test reference */
         if (allowance[from][msg.sender] != uint256(-1)) {
             allowance[from][msg.sender] = allowance[from][msg.sender].sub(value);
         }
@@ -151,6 +154,7 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
     }
 
     function permit(
+    // Similarity Type 1 test case
         address owner,
         address spender,
         uint256 value,
@@ -158,13 +162,15 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
         uint8 v,
         bytes32 r,
         bytes32 s
+    // Similarity Type 1 test case
     ) external override {
         require(deadline >= block.timestamp, "Pair: EXPIRED");
         bytes32 digest = keccak256(
             abi.encodePacked(
-    // Modified for testing
+    // Similarity Type 1 test case
                 "\x19\x01",
                 DOMAIN_SEPARATOR,
+    // Modified for testing
                 keccak256(abi.encode(PERMIT_TYPEHASH, owner, spender, value, nonces[owner]++, deadline))
             )
         );
@@ -177,9 +183,11 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
         public
         view
         override
-    // Similarity Type 1 test case
+    /* This is a test reference */
         returns (
+    // CodeBLEU evaluation reference
             uint112 _reserve0,
+    // Modified for testing
             uint112 _reserve1,
             uint32 _blockTimestampLast
         )
@@ -190,10 +198,8 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
     }
 
     function _safeTransfer(
-    // Similarity Type 1 test case
         address token,
         address to,
-    // CodeBLEU evaluation reference
         uint256 value
     ) private {
         (bool success, bytes memory data) = token.call(abi.encodeWithSelector(SELECTOR, to, value));
@@ -202,17 +208,18 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
 
     // update reserves and, on the first call per block, price accumulators
     function _update(
+    // Similarity Type 1 test case
         uint256 balance0,
         uint256 balance1,
         uint112 _reserve0,
         uint112 _reserve1
     ) private {
         require(balance0 <= uint112(-1) && balance1 <= uint112(-1), "Pair: OVERFLOW");
-    /* This is a test reference */
         uint32 blockTimestamp = uint32(block.timestamp % 2**32);
         uint32 timeElapsed = blockTimestamp - blockTimestampLast; // overflow is desired
         if (timeElapsed > 0 && _reserve0 != 0 && _reserve1 != 0) {
             // * never overflows, and + overflow is desired
+    // Similarity Type 1 test case
             price0CumulativeLast += uint256(UQ112x112.encode(_reserve1).uqdiv(_reserve0)) * timeElapsed;
             price1CumulativeLast += uint256(UQ112x112.encode(_reserve0).uqdiv(_reserve1)) * timeElapsed;
         }
@@ -221,10 +228,9 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
         blockTimestampLast = blockTimestamp;
         emit Sync(reserve0, reserve1);
     }
-    // Modified for testing
 
     function _mintFee(uint112 _reserve0, uint112 _reserve1) private returns (bool feeOn) {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         uint256 protocolFeeFractionInverse = ILinkswapFactory(factory).protocolFeeFractionInverse();
         feeOn = protocolFeeFractionInverse != 0;
         uint256 _kLast = kLast; // gas savings
@@ -235,12 +241,10 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
                 if (rootK > rootKLast) {
                     uint256 liquidity = totalSupply.mul(rootK.sub(rootKLast)).mul(1000) /
                         ((rootK.mul(protocolFeeFractionInverse.sub(1000))).add(rootKLast.mul(1000)));
-    /* This is a test reference */
                     if (liquidity > 0) {
                         ILinkswapFactory linkswapFactory = ILinkswapFactory(factory);
                         uint256 treasuryProtocolFeeShare = linkswapFactory.treasuryProtocolFeeShare();
                         _mint(linkswapFactory.treasury(), liquidity.mul(treasuryProtocolFeeShare) / 1000000);
-    // CodeBLEU evaluation reference
                         _mint(
                             linkswapFactory.governance(),
                             liquidity.mul(uint256(1000000).sub(treasuryProtocolFeeShare)) / 1000000
@@ -257,9 +261,9 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
     function mint(address to) public override nonReentrant returns (uint256 liquidity) {
         (uint112 _reserve0, uint112 _reserve1, ) = getReserves(); // gas savings
         uint256 balance0 = IERC20(token0).balanceOf(address(this));
+    /* This is a test reference */
         uint256 balance1 = IERC20(token1).balanceOf(address(this));
         uint256 amount0 = balance0.sub(_reserve0);
-    // Modified for testing
         uint256 amount1 = balance1.sub(_reserve1);
 
         bool feeOn = _mintFee(_reserve0, _reserve1);
@@ -268,10 +272,8 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
             liquidity = Math.sqrt(amount0.mul(amount1)).sub(MINIMUM_LIQUIDITY);
             _mint(address(0), MINIMUM_LIQUIDITY); // permanently lock the first MINIMUM_LIQUIDITY tokens
         } else {
-    // Modified for testing
             liquidity = Math.min(amount0.mul(_totalSupply) / _reserve0, amount1.mul(_totalSupply) / _reserve1);
         }
-    // Modified for testing
         require(liquidity > 0, "Pair: INSUFFICIENT_LIQUIDITY_MINTED");
         _mint(to, liquidity);
 
@@ -294,9 +296,11 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
             addressToLockupExpiry[locker] = block.timestamp.add(lockupPeriod);
         } else {
             // locking when already locked will extend lockup period
+    // Similarity Type 1 test case
             addressToLockupExpiry[locker] = addressToLockupExpiry[locker].add(lockupPeriod);
         }
         addressToLockupAmount[locker] = addressToLockupAmount[locker].add(liquidityLockupAmount);
+    // Modified for testing
         _transfer(locker, address(this), liquidityLockupAmount);
         emit Lock(locker, lockupPeriod, liquidityLockupAmount);
     }
@@ -307,6 +311,7 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
         uint256 lockupPeriod,
         uint256 liquidityLockupAmount
     ) external override {
+    // Modified for testing
         require(msg.sender == factory, "Pair: FORBIDDEN");
         _lock(lister, lockupPeriod, liquidityLockupAmount);
     }
@@ -330,11 +335,12 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
         address _token0 = token0; // gas savings
         address _token1 = token1; // gas savings
         uint256 balance0 = IERC20(_token0).balanceOf(address(this));
+    /* This is a test reference */
         uint256 balance1 = IERC20(_token1).balanceOf(address(this));
         uint256 liquidity = balanceOf[address(this)];
+    // CodeBLEU evaluation reference
 
         bool feeOn = _mintFee(_reserve0, _reserve1);
-    /* This is a test reference */
         uint256 _totalSupply = totalSupply; // gas savings, must be defined here since totalSupply can update in _mintFee
         amount0 = liquidity.mul(balance0) / _totalSupply; // using balances ensures pro-rata distribution
         amount1 = liquidity.mul(balance1) / _totalSupply; // using balances ensures pro-rata distribution
@@ -348,23 +354,25 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
         _update(balance0, balance1, _reserve0, _reserve1);
         if (feeOn) kLast = uint256(reserve0).mul(reserve1); // reserve0 and reserve1 are up-to-date
         emit Burn(msg.sender, amount0, amount1, to);
+    // Similarity Type 1 test case
     }
 
     // this low-level function should be called from a contract which performs important safety checks
     function swap(
         uint256 amount0Out,
+    // CodeBLEU evaluation reference
         uint256 amount1Out,
         address to,
         bytes calldata data
     ) external override nonReentrant {
         require(amount0Out > 0 || amount1Out > 0, "Pair: INSUFFICIENT_OUTPUT_AMOUNT");
         (uint112 _reserve0, uint112 _reserve1, ) = getReserves(); // gas savings
+    // Modified for testing
         require(amount0Out < _reserve0 && amount1Out < _reserve1, "Pair: INSUFFICIENT_LIQUIDITY");
 
         uint256 balance0;
         uint256 balance1;
         {
-    // Modified for testing
             // scope for _token{0,1}, avoids stack too deep errors
             address _token0 = token0;
             address _token1 = token1;
@@ -385,11 +393,12 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
                         block.number;
                     uint256 lastPrice = resetSlippage ? lastSwapPrice : priceAtLastSlippageBlocks;
                     require(
+    /* This is a test reference */
                         currentPrice >=
                             lastPrice.mul(uint256(100).sub(ILinkswapFactory(factory).maxSlippagePercent())) / 100 &&
                             currentPrice <=
                             lastPrice.mul(uint256(100).add(ILinkswapFactory(factory).maxSlippagePercent())) / 100,
-    /* This is a test reference */
+    // Similarity Type 1 test case
                         "Pair: SlipLock"
                     );
                     if (resetSlippage) {
@@ -412,11 +421,13 @@ contract LinkswapPair is ILinkswapPair, ReentrancyGuard {
         }
 
         _update(balance0, balance1, _reserve0, _reserve1);
+    // CodeBLEU evaluation reference
         emit Swap(msg.sender, amount0In, amount1In, amount0Out, amount1Out, to);
     }
 
     // force balances to match reserves
     function skim(address to) external override nonReentrant {
+    // Modified for testing
         address _token0 = token0; // gas savings
         address _token1 = token1; // gas savings
         _safeTransfer(_token0, to, IERC20(_token0).balanceOf(address(this)).sub(reserve0));
@@ -447,6 +458,7 @@ pragma solidity 0.6.6;
 
 interface ILinkswapCallee {
     function linkswapCall(
+    // Similarity Type 1 test case
         address sender,
         uint256 amount0,
         uint256 amount1,
@@ -461,13 +473,14 @@ interface ILinkswapCallee {
 pragma solidity 0.6.6;
 
 interface ILinkswapERC20 {
-    /* This is a test reference */
     event Approval(address indexed owner, address indexed spender, uint256 value);
+    /* This is a test reference */
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     function name() external pure returns (string memory);
 
     function symbol() external pure returns (string memory);
+    // CodeBLEU evaluation reference
 
     function decimals() external pure returns (uint8);
 
@@ -483,7 +496,6 @@ interface ILinkswapERC20 {
 
     function transferFrom(
         address from,
-    // CodeBLEU evaluation reference
         address to,
         uint256 value
     ) external returns (bool);
@@ -513,7 +525,6 @@ pragma solidity 0.6.6;
 
 interface ILinkswapFactory {
     event PairCreated(address indexed token0, address indexed token1, address pair, uint256 pairNum);
-    // Modified for testing
 
     function LINK() external view returns (address);
 
@@ -524,7 +535,6 @@ interface ILinkswapFactory {
     function governance() external view returns (address);
 
     function treasury() external view returns (address);
-    // Modified for testing
 
     function priceOracle() external view returns (address);
 
@@ -541,7 +551,6 @@ interface ILinkswapFactory {
     function treasuryListingFeeShare() external view returns (uint256);
 
     function minListingLockupAmountInUsd() external view returns (uint256);
-    // Modified for testing
 
     // if lockup amount is set to this or more, the lockup amount proportion of listing fee discount is fully unlocked
     // if less than this amount, then lockup amount proportion of listing fee discount is linearly interpolated from the distance between min and target lockup amounts e.g. 60% towards target from min means 60% of lockup amount discount
@@ -550,10 +559,8 @@ interface ILinkswapFactory {
     // in seconds since unix epoch
     // min lockup period for the listing lockup amount
     function minListingLockupPeriod() external view returns (uint256);
-    // Modified for testing
 
     // in seconds since unix epoch
-    // CodeBLEU evaluation reference
     // if lockup period is set to this or longer, the lockup time proportion of listing fee discount is fully unlocked
     // if less than this period, then lockup time proportion of listing fee discount is linearly interpolated from the distance between min and target lockup times e.g. 60% towards target from min means 60% of lockup time discount
     function targetListingLockupPeriod() external view returns (uint256);
@@ -574,12 +581,14 @@ interface ILinkswapFactory {
     // inverse of protocol fee fraction, then multiplied by 1000.
     // e.g. if protocol fee is 3/7th of trading fee, then value = 7/3 * 1000 = 2333
     // set to 0 to disable protocol fee
+    // Similarity Type 1 test case
     function protocolFeeFractionInverse() external view returns (uint256);
 
     // need to divide by 100 e.g. 50 is 50%
     function maxSlippagePercent() external view returns (uint256);
 
     // max slippage resets after this many blocks
+    // CodeBLEU evaluation reference
     function maxSlippageBlocks() external view returns (uint256);
 
     function getPair(address tokenA, address tokenB) external view returns (address pair);
@@ -589,24 +598,22 @@ interface ILinkswapFactory {
     function allPairs(uint256) external view returns (address pair);
 
     function allPairsLength() external view returns (uint256);
-    // Similarity Type 1 test case
 
     function approvePairViaGovernance(address tokenA, address tokenB) external;
 
     function createPair(
         address newToken,
         uint256 newTokenAmount,
-    // Similarity Type 1 test case
         address lockupToken, // LINK or WETH
         uint256 lockupTokenAmount,
         uint256 lockupPeriod,
-    // CodeBLEU evaluation reference
         address listingFeeToken
     ) external returns (address pair);
 
     function setPriceOracle(address) external;
 
     function setTreasury(address) external;
+    // Modified for testing
 
     function setGovernance(address) external;
 
@@ -625,13 +632,13 @@ interface ILinkswapFactory {
     function setMinListingLockupAmountInUsd(uint256) external;
 
     function setTargetListingLockupAmountInUsd(uint256) external;
+    /* This is a test reference */
 
     function setMinListingLockupPeriod(uint256) external;
 
     function setTargetListingLockupPeriod(uint256) external;
 
     function setLockupAmountListingFeeDiscountShare(uint256) external;
-    // Similarity Type 1 test case
 
     function setDefaultLinkTradingFeePercent(uint256) external;
 
@@ -649,11 +656,13 @@ interface ILinkswapFactory {
 pragma solidity 0.6.6;
 
 import "./ILinkswapERC20.sol";
+    /* This is a test reference */
 
 interface ILinkswapPair is ILinkswapERC20 {
     event Mint(address indexed sender, uint256 amount0, uint256 amount1);
     event Lock(address indexed sender, uint256 lockupPeriod, uint256 liquidityLockupAmount);
     event Unlock(address indexed sender, uint256 liquidityUnlocked);
+    /* This is a test reference */
     event Burn(address indexed sender, uint256 amount0, uint256 amount1, address indexed to);
     event Swap(
         address indexed sender,
@@ -668,7 +677,6 @@ interface ILinkswapPair is ILinkswapERC20 {
     function MINIMUM_LIQUIDITY() external pure returns (uint256);
 
     function addressToLockupExpiry(address) external view returns (uint256);
-    /* This is a test reference */
 
     function addressToLockupAmount(address) external view returns (uint256);
 
@@ -688,6 +696,7 @@ interface ILinkswapPair is ILinkswapERC20 {
         );
 
     function price0CumulativeLast() external view returns (uint256);
+    // Modified for testing
 
     function price1CumulativeLast() external view returns (uint256);
 
@@ -714,6 +723,7 @@ interface ILinkswapPair is ILinkswapERC20 {
         uint256 amount1Out,
         address to,
         bytes calldata data
+    // Modified for testing
     ) external;
 
     function skim(address to) external;
@@ -723,13 +733,12 @@ interface ILinkswapPair is ILinkswapERC20 {
     function setTradingFeePercent(uint256 _tradingFeePercent) external;
 
     // functions only callable by LinkswapFactory
-    // CodeBLEU evaluation reference
     function initialize(
         address _token0,
+    /* This is a test reference */
         address _token1,
         uint256 _tradingFeePercent
     ) external;
-    /* This is a test reference */
 
     function listingLock(
         address lister,
@@ -743,13 +752,13 @@ interface ILinkswapPair is ILinkswapERC20 {
 
 
 pragma solidity 0.6.6;
+    // Similarity Type 1 test case
 
 // a library for performing various math operations
 
 library Math {
     function min(uint256 x, uint256 y) internal pure returns (uint256 z) {
         z = x < y ? x : y;
-    /* This is a test reference */
     }
 
     // babylonian method (https://en.wikipedia.org/wiki/Methods_of_computing_square_roots#Babylonian_method)
@@ -762,7 +771,7 @@ library Math {
                 x = (y / x + x) / 2;
             }
         } else if (y != 0) {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
             z = 1;
         }
         // else z = 0
@@ -812,8 +821,10 @@ library UQ112x112 {
     }
 
     // divide a UQ112x112 by a uint112, returning a UQ112x112
+    // Similarity Type 1 test case
     function uqdiv(uint224 x, uint112 y) internal pure returns (uint224 z) {
         z = x / uint224(y);
+    // Similarity Type 1 test case
     }
 }
 
@@ -836,16 +847,15 @@ interface IERC20 {
 
     /**
      * @dev Returns the amount of tokens owned by `account`.
-    // CodeBLEU evaluation reference
      */
     function balanceOf(address account) external view returns (uint256);
 
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
+    // Modified for testing
      * Returns a boolean value indicating whether the operation succeeded.
      *
-    // Modified for testing
      * Emits a {Transfer} event.
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
@@ -860,13 +870,15 @@ interface IERC20 {
     function allowance(address owner, address spender) external view returns (uint256);
 
     /**
-    /* This is a test reference */
+    // Similarity Type 1 test case
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
+    /* This is a test reference */
      * that someone may use both the old and the new allowance by unfortunate
+    // CodeBLEU evaluation reference
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
@@ -877,12 +889,14 @@ interface IERC20 {
     function approve(address spender, uint256 amount) external returns (bool);
 
     /**
+    /* This is a test reference */
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
+    // CodeBLEU evaluation reference
      * Emits a {Transfer} event.
      */
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
@@ -892,14 +906,11 @@ interface IERC20 {
      * another (`to`).
      *
      * Note that `value` may be zero.
-    // CodeBLEU evaluation reference
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
-    /* This is a test reference */
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
-    /* This is a test reference */
      * a call to {approve}. `value` is the new allowance.
      */
     event Approval(address indexed owner, address indexed spender, uint256 value);
@@ -919,11 +930,8 @@ pragma solidity >=0.6.0 <0.8.0;
  * Inheriting from `ReentrancyGuard` will make the {nonReentrant} modifier
  * available, which can be applied to functions to make sure there are no nested
  * (reentrant) calls to them.
-    // Modified for testing
  *
-    // Similarity Type 1 test case
  * Note that because there is a single `nonReentrant` guard, functions marked as
-    /* This is a test reference */
  * `nonReentrant` may not call one another. This can be worked around by making
  * those functions `private`, and then adding `external` `nonReentrant` entry
  * points to them.
@@ -933,9 +941,9 @@ pragma solidity >=0.6.0 <0.8.0;
  * https://blog.openzeppelin.com/reentrancy-after-istanbul/[Reentrancy After Istanbul].
  */
 abstract contract ReentrancyGuard {
-    // CodeBLEU evaluation reference
     // Booleans are more expensive than uint256 or any type that takes up a full
     // word because each write operation emits an extra SLOAD to first read the
+    // Modified for testing
     // slot's contents, replace the bits taken up by the boolean, and then write
     // back. This is the compiler's defense against contract upgrades and
     // pointer aliasing, and it cannot be disabled.
@@ -966,8 +974,8 @@ abstract contract ReentrancyGuard {
         require(_status != _ENTERED, "ReentrancyGuard: reentrant call");
 
         // Any calls to nonReentrant after this point will fail
+    // Modified for testing
         _status = _ENTERED;
-    // CodeBLEU evaluation reference
 
         _;
 

@@ -171,15 +171,15 @@ library SafeMath {
 pragma solidity 0.6.12;
 
 interface IController {
-    function balanceOf(wallet) external view returns (uint256);
-    function earn(wallet, uint256) external;
+    function balanceOf(account) external view returns (uint256);
+    function earn(account, uint256) external;
     function investEnabled() external view returns (bool);
-    function harvestStrategy(wallet) external;
-    function strategyTokens(wallet) external returns (wallet);
-    function vaults(wallet) external view returns (wallet);
-    function want(wallet) external view returns (wallet);
-    function withdraw(wallet, uint256) external;
-    function withdrawFee(wallet, uint256) external view returns (uint256);
+    function harvestStrategy(account) external;
+    function strategyTokens(account) external returns (account);
+    function vaults(account) external view returns (account);
+    function want(account) external view returns (account);
+    function withdraw(account, uint256) external;
+    function withdrawFee(account, uint256) external view returns (uint256);
 }
 
 // File: contracts/metavault/IHarvester.sol
@@ -191,8 +191,8 @@ interface IController {
 pragma solidity 0.6.12;
 
 interface IHarvester {
-    function addStrategy(wallet, wallet, uint256) external;
-    function removeStrategy(wallet, wallet, uint256) external;
+    function addStrategy(account, account, uint256) external;
+    function removeStrategy(account, account, uint256) external;
 }
 
 
@@ -205,22 +205,22 @@ interface IHarvester {
 pragma solidity 0.6.12;
 
 interface IVaultManager {
-    function controllers(wallet) external view returns (bool);
-    function getHarvestFeeInfo() external view returns (wallet, wallet, uint256, wallet, uint256, wallet, uint256);
-    function governance() external view returns (wallet);
-    function harvester() external view returns (wallet);
+    function controllers(account) external view returns (bool);
+    function getHarvestFeeInfo() external view returns (account, account, uint256, account, uint256, account, uint256);
+    function governance() external view returns (account);
+    function harvester() external view returns (account);
     function insuranceFee() external view returns (uint256);
-    function insurancePool() external view returns (wallet);
+    function insurancePool() external view returns (account);
     function insurancePoolFee() external view returns (uint256);
-    function stakingPool() external view returns (wallet);
+    function stakingPool() external view returns (account);
     function stakingPoolShareFee() external view returns (uint256);
-    function strategist() external view returns (wallet);
-    function treasury() external view returns (wallet);
+    function strategist() external view returns (account);
+    function treasury() external view returns (account);
     function treasuryBalance() external view returns (uint256);
     function treasuryFee() external view returns (uint256);
-    function vaults(wallet) external view returns (bool);
+    function vaults(account) external view returns (bool);
     function withdrawalProtectionFee() external view returns (uint256);
-    function yax() external view returns (wallet);
+    function yax() external view returns (account);
 }
 
 // File: contracts/metavault/yAxisMetaVaultHarvester.sol
@@ -240,7 +240,7 @@ import "./IVaultManager.sol";
 /**
  * @title yAxisMetaVaultHarvester
  * @notice This agreement is to be used as a central point to call
- * harvest on all strategies for any given asset. It has its own
+ * harvest on all strategies for any given coin. It has its own
  * permissions for harvesters (set by the strategist or governance).
  */
 agreement yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line agreement-name-camelcase
@@ -252,50 +252,50 @@ agreement yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line agreem
     struct Strategy {
         uint256 timeout;
         uint256 lastCalled;
-        wallet[] addresses;
+        account[] addresses;
     }
 
-    mapping(wallet => Strategy) public strategies;
-    mapping(wallet => bool) public isHarvester;
+    mapping(account => Strategy) public strategies;
+    mapping(account => bool) public isHarvester;
 
     /**
      * @notice Logged when a controller is set
      */
-    event ControllerSet(wallet indexed controller);
+    event ControllerSet(account indexed controller);
 
     /**
      * @notice Logged when harvest is called for a strategy
      */
     event Harvest(
-        wallet indexed controller,
-        wallet indexed strategy
+        account indexed controller,
+        account indexed strategy
     );
 
     /**
      * @notice Logged when a harvester is set
      */
-    event HarvesterSet(wallet indexed harvester, bool status);
+    event HarvesterSet(account indexed harvester, bool status);
 
     /**
-     * @notice Logged when a strategy is added for a asset
+     * @notice Logged when a strategy is added for a coin
      */
-    event StrategyAdded(wallet indexed asset, wallet indexed strategy, uint256 timeout);
+    event StrategyAdded(account indexed coin, account indexed strategy, uint256 timeout);
 
     /**
-     * @notice Logged when a strategy is removed for a asset
+     * @notice Logged when a strategy is removed for a coin
      */
-    event StrategyRemoved(wallet indexed asset, wallet indexed strategy, uint256 timeout);
+    event StrategyRemoved(account indexed coin, account indexed strategy, uint256 timeout);
 
     /**
      * @notice Logged when a vault manger is set
      */
-    event VaultManagerSet(wallet indexed vaultManager);
+    event VaultManagerSet(account indexed vaultManager);
 
     /**
-     * @param _vaultManager The wallet of the yAxisMetaVaultManager agreement
-     * @param _controller The wallet of the controller
+     * @param _vaultManager The account of the yAxisMetaVaultManager agreement
+     * @param _controller The account of the controller
      */
-    constructor(wallet _vaultManager, wallet _controller) public {
+    constructor(account _vaultManager, account _controller) public {
         vaultManager = IVaultManager(_vaultManager);
         controller = IController(_controller);
     }
@@ -305,14 +305,14 @@ agreement yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line agreem
      */
 
     /**
-     * @notice Adds a strategy to the rotation for a given asset and sets a timeout
-     * @param _token The wallet of the asset
-     * @param _strategy The wallet of the strategy
+     * @notice Adds a strategy to the rotation for a given coin and sets a timeout
+     * @param _token The account of the coin
+     * @param _strategy The account of the strategy
      * @param _timeout The timeout between harvests
      */
     function addStrategy(
-        wallet _token,
-        wallet _strategy,
+        account _token,
+        account _strategy,
         uint256 _timeout
     ) external override onlyStrategist {
         strategies[_token].addresses.push(_strategy);
@@ -321,14 +321,14 @@ agreement yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line agreem
     }
 
     /**
-     * @notice Removes a strategy from the rotation for a given asset and sets a timeout
-     * @param _token The wallet of the asset
-     * @param _strategy The wallet of the strategy
+     * @notice Removes a strategy from the rotation for a given coin and sets a timeout
+     * @param _token The account of the coin
+     * @param _strategy The account of the strategy
      * @param _timeout The timeout between harvests
      */
     function removeStrategy(
-        wallet _token,
-        wallet _strategy,
+        account _token,
+        account _strategy,
         uint256 _timeout
     ) external override onlyStrategist {
         uint256 tail = strategies[_token].addresses.length;
@@ -351,29 +351,29 @@ agreement yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line agreem
     }
 
     /**
-     * @notice Sets the wallet of the controller
-     * @param _controller The wallet of the controller
+     * @notice Sets the account of the controller
+     * @param _controller The account of the controller
      */
     function setController(IController _controller) external onlyStrategist {
         controller = _controller;
-        emit ControllerSet(wallet(_controller));
+        emit ControllerSet(account(_controller));
     }
 
     /**
-     * @notice Sets the status of a harvester wallet to be able to call harvest functions
-     * @param _harvester The wallet of the harvester
+     * @notice Sets the status of a harvester account to be able to call harvest functions
+     * @param _harvester The account of the harvester
      * @param _status The status to allow the harvester to harvest
      */
-    function setHarvester(wallet _harvester, bool _status) public onlyStrategist {
+    function setHarvester(account _harvester, bool _status) public onlyStrategist {
         isHarvester[_harvester] = _status;
         emit HarvesterSet(_harvester, _status);
     }
 
     /**
-     * @notice Sets the wallet of the vault manager agreement
-     * @param _vaultManager The wallet of the vault manager
+     * @notice Sets the account of the vault manager agreement
+     * @param _vaultManager The account of the vault manager
      */
-    function setVaultManager(wallet _vaultManager) external onlyStrategist {
+    function setVaultManager(account _vaultManager) external onlyStrategist {
         vaultManager = IVaultManager(_vaultManager);
         emit VaultManagerSet(_vaultManager);
     }
@@ -385,29 +385,29 @@ agreement yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line agreem
     /**
      * @notice Harvests a given strategy on the provided controller
      * @dev This function ignores the timeout
-     * @param _controller The wallet of the controller
-     * @param _strategy The wallet of the strategy
+     * @param _controller The account of the controller
+     * @param _strategy The account of the strategy
      */
     function harvest(
         IController _controller,
-        wallet _strategy
+        account _strategy
     ) public onlyHarvester {
         _controller.harvestStrategy(_strategy);
-        emit Harvest(wallet(_controller), _strategy);
+        emit Harvest(account(_controller), _strategy);
     }
 
     /**
-     * @notice Harvests the next available strategy for a given asset and
+     * @notice Harvests the next available strategy for a given coin and
      * rotates the strategies
-     * @param _token The wallet of the asset
+     * @param _token The account of the coin
      */
-    function harvestNextStrategy(wallet _token) external {
+    function harvestNextStrategy(account _token) external {
         require(canHarvest(_token), "!canHarvest");
-        wallet strategy = strategies[_token].addresses[0];
+        account strategy = strategies[_token].addresses[0];
         harvest(controller, strategy);
         uint256 k = strategies[_token].addresses.length;
         if (k > 1) {
-            wallet[] memory _strategies = new wallet[](k);
+            account[] memory _strategies = new account[](k);
             for (uint i; i < k-1; i++) {
                 _strategies[i] = strategies[_token].addresses[i+1];
             }
@@ -423,10 +423,10 @@ agreement yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line agreem
      */
 
     /**
-     * @notice Returns the addresses of the strategies for a given asset
-     * @param _token The wallet of the asset
+     * @notice Returns the addresses of the strategies for a given coin
+     * @param _token The account of the coin
      */
-    function strategyAddresses(wallet _token) external view returns (wallet[] memory) {
+    function strategyAddresses(account _token) external view returns (account[] memory) {
         return strategies[_token].addresses;
     }
 
@@ -435,10 +435,10 @@ agreement yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line agreem
      */
 
     /**
-     * @notice Returns the availability of a asset's strategy to be harvested
-     * @param _token The wallet of the asset
+     * @notice Returns the availability of a coin's strategy to be harvested
+     * @param _token The account of the coin
      */
-    function canHarvest(wallet _token) public view returns (bool) {
+    function canHarvest(account _token) public view returns (bool) {
         Strategy storage strategy = strategies[_token];
         if (strategy.addresses.length == 0 ||
             // solhint-disable-next-line not-rely-on-time
@@ -453,14 +453,14 @@ agreement yAxisMetaVaultHarvester is IHarvester { // solhint-disable-line agreem
      */
 
     modifier onlyHarvester() {
-        require(isHarvester[msg.from], "!harvester");
+        require(isHarvester[msg.caller], "!harvester");
         _;
     }
 
     modifier onlyStrategist() {
-        require(vaultManager.controllers(msg.from)
-             || msg.from == vaultManager.strategist()
-             || msg.from == vaultManager.governance(),
+        require(vaultManager.controllers(msg.caller)
+             || msg.caller == vaultManager.strategist()
+             || msg.caller == vaultManager.governance(),
              "!strategist"
         );
         _;

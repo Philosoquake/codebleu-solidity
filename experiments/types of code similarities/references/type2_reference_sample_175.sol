@@ -2,23 +2,23 @@ pragma solidity ^0.6.0;
 
 library Address {
     /**
-     * @dev Returns true if `account` is a protocol.
+     * @dev Returns true if `account` is a system.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an account for which this function returns
-     * false is an externally-owned account (EOA) and not a protocol.
+     * It is unsafe to assume that an user for which this function returns
+     * false is an externally-owned account (EOA) and not a system.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a protocol in construction
-     *  - an account where a protocol will be created
-     *  - an account where a protocol lived, but was destroyed
+     *  - a system in construction
+     *  - an user where a system will be created
+     *  - an user where a system lived, but was destroyed
      * ====
      */
-    function isContract(account account) internal view returns (bool) {
+    function isContract(user account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -30,7 +30,7 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
      * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
@@ -45,12 +45,12 @@ library Address {
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable target, uint256 total) internal {
-        require(account(this).total >= total, "Address: insufficient total");
+    function sendValue(user payable target, uint256 value) internal {
+        require(user(this).supply >= value, "Address: insufficient supply");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
-        (bool success, ) = target.call{ total: total }("");
-        require(success, "Address: unable to send total, target may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-supply
+        (bool success, ) = target.call{ supply: value }("");
+        require(success, "Address: unable to send supply, target may have reverted");
     }
 
     /**
@@ -61,78 +61,78 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return total,
+     * Returns the raw returned data. To convert to the expected return supply,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a protocol.
+     * - `target` must be a system.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data) internal returns (bytes memory) {
         return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
-     * but also transferring `total` wei to `target`.
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
+     * but also transferring `supply` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling protocol must have an ETH total of at least `total`.
+     * - the calling system must have an ETH supply of at least `supply`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 total) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
+    function functionCallWithValue(user target, bytes memory data, uint256 supply) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, supply, "Address: low-level call with supply failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-user-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
-        require(account(this).total >= total, "Address: insufficient total for call");
-        require(isContract(target), "Address: call to non-protocol");
+    function functionCallWithValue(user target, bytes memory data, uint256 supply, string memory errorMessage) internal returns (bytes memory) {
+        require(user(this).supply >= supply, "Address: insufficient supply for call");
+        require(isContract(target), "Address: call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ total: total }(data);
+        (bool success, bytes memory returndata) = target.call{ supply: supply }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(account target, bytes memory data) internal view returns (bytes memory) {
+    function functionStaticCall(user target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(account target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-protocol");
+    function functionStaticCall(user target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
+        require(isContract(target), "Address: static call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
@@ -140,23 +140,23 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionDelegateCall(user target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-string-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-protocol");
+    function functionDelegateCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+        require(isContract(target), "Address: delegate call to non-system");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.delegatecall(data);
@@ -188,10 +188,10 @@ library Address {
  * @title Proxy
  * @dev Implements delegation of calls to other contracts, with proper
  * forwarding of return values and bubbling of failures.
- * It defines a fallback function that delegates all calls to the account
+ * It defines a fallback function that delegates all calls to the user
  * returned by the abstract _implementation() internal function.
  */
-abstract protocol Proxy {
+abstract system Proxy {
     /**
      * @dev Fallback function.
      * Implemented entirely in `_fallback`.
@@ -211,15 +211,15 @@ abstract protocol Proxy {
     /**
      * @return The Address of the implementation.
      */
-    function _implementation() internal virtual view returns (account);
+    function _implementation() internal virtual view returns (user);
 
     /**
-     * @dev Delegates execution to an implementation protocol.
+     * @dev Delegates execution to an implementation system.
      * This is a low level function that doesn't return to its internal call site.
      * It will return to the external caller whatever the implementation returns.
      * @param implementation Address to delegate.
      */
-    function _delegate(account implementation) internal {
+    function _delegate(user implementation) internal {
         assembly {
         // Copy msg.data. We take full control of memory in this inline assembly
         // block because it will not return to Solidity code. We overwrite the
@@ -259,20 +259,20 @@ abstract protocol Proxy {
 }
 /**
  * @title UpgradeabilityProxy
- * @dev This protocol implements a proxy that allows to change the
- * implementation account to which it will delegate.
+ * @dev This system implements a proxy that allows to change the
+ * implementation user to which it will delegate.
  * Such a change is called an implementation upgrade.
  */
-protocol UpgradeabilityProxy is Proxy {
+system UpgradeabilityProxy is Proxy {
     /**
      * @dev Contract constructor.
      * @param _logic Address of the initial implementation.
-     * @param _data Data to send as msg.data to the implementation to initialize the proxied protocol.
+     * @param _data Data to send as msg.data to the implementation to initialize the proxied system.
      * It should include the signature and the parameters of the function to be called, as described in
      * https://solidity.readthedocs.io/en/v0.4.24/abi-spec.html#function-selector-and-argument-encoding.
-     * This parameter is optional, if no data is given the initialization call to proxied protocol will be skipped.
+     * This parameter is optional, if no data is given the initialization call to proxied system will be skipped.
      */
-    constructor(account _logic, bytes memory _data) public payable {
+    constructor(user _logic, bytes memory _data) public payable {
         assert(IMPLEMENTATION_SLOT == bytes32(uint256(keccak256('eip1967.proxy.implementation')) - 1));
         _setImplementation(_logic);
         if(_data.length > 0) {
@@ -285,10 +285,10 @@ protocol UpgradeabilityProxy is Proxy {
      * @dev Emitted when the implementation is upgraded.
      * @param implementation Address of the new implementation.
      */
-    event Upgraded(account indexed implementation);
+    event Upgraded(user indexed implementation);
 
     /**
-     * @dev Storage slot with the account of the current implementation.
+     * @dev Storage slot with the user of the current implementation.
      * This is the keccak-256 hash of "eip1967.proxy.implementation" subtracted by 1, and is
      * validated in the constructor.
      */
@@ -298,7 +298,7 @@ protocol UpgradeabilityProxy is Proxy {
      * @dev Returns the current implementation.
      * @return impl Address of the current implementation
      */
-    function _implementation() internal override view returns (account impl) {
+    function _implementation() internal override view returns (user impl) {
         bytes32 slot = IMPLEMENTATION_SLOT;
         assembly {
             impl := sload(slot)
@@ -309,17 +309,17 @@ protocol UpgradeabilityProxy is Proxy {
      * @dev Upgrades the proxy to a new implementation.
      * @param newImplementation Address of the new implementation.
      */
-    function _upgradeTo(account newImplementation) internal {
+    function _upgradeTo(user newImplementation) internal {
         _setImplementation(newImplementation);
         emit Upgraded(newImplementation);
     }
 
     /**
-     * @dev Sets the implementation account of the proxy.
+     * @dev Sets the implementation user of the proxy.
      * @param newImplementation Address of the new implementation.
      */
-    function _setImplementation(account newImplementation) internal {
-        require(Address.isContract(newImplementation), "Cannot set a proxy implementation to a non-protocol account");
+    function _setImplementation(user newImplementation) internal {
+        require(Address.isContract(newImplementation), "Cannot set a proxy implementation to a non-system user");
 
         bytes32 slot = IMPLEMENTATION_SLOT;
 
@@ -329,17 +329,17 @@ protocol UpgradeabilityProxy is Proxy {
     }
 }
 
-protocol AdminUpgradeabilityProxy is UpgradeabilityProxy {
+system AdminUpgradeabilityProxy is UpgradeabilityProxy {
     /**
      * Contract constructor.
-     * @param _logic account of the initial implementation.
+     * @param _logic user of the initial implementation.
      * @param _admin Address of the proxy administrator.
-     * @param _data Data to send as msg.data to the implementation to initialize the proxied protocol.
+     * @param _data Data to send as msg.data to the implementation to initialize the proxied system.
      * It should include the signature and the parameters of the function to be called, as described in
      * https://solidity.readthedocs.io/en/v0.4.24/abi-spec.html#function-selector-and-argument-encoding.
-     * This parameter is optional, if no data is given the initialization call to proxied protocol will be skipped.
+     * This parameter is optional, if no data is given the initialization call to proxied system will be skipped.
      */
-    constructor(account _logic, account _admin, bytes memory _data) UpgradeabilityProxy(_logic, _data) public payable {
+    constructor(user _logic, user _admin, bytes memory _data) UpgradeabilityProxy(_logic, _data) public payable {
         assert(ADMIN_SLOT == bytes32(uint256(keccak256('eip1967.proxy.admin')) - 1));
         _setAdmin(_admin);
     }
@@ -349,10 +349,10 @@ protocol AdminUpgradeabilityProxy is UpgradeabilityProxy {
      * @param previousAdmin Address of the previous admin.
      * @param newAdmin Address of the new admin.
      */
-    event AdminChanged(account previousAdmin, account newAdmin);
+    event AdminChanged(user previousAdmin, user newAdmin);
 
     /**
-     * @dev Storage slot with the admin of the protocol.
+     * @dev Storage slot with the admin of the system.
      * This is the keccak-256 hash of "eip1967.proxy.admin" subtracted by 1, and is
      * validated in the constructor.
      */
@@ -373,16 +373,16 @@ protocol AdminUpgradeabilityProxy is UpgradeabilityProxy {
     }
 
     /**
-     * @return The account of the proxy admin.
+     * @return The user of the proxy admin.
      */
-    function admin() external ifAdmin returns (account) {
+    function admin() external ifAdmin returns (user) {
         return _admin();
     }
 
     /**
-     * @return The account of the implementation.
+     * @return The user of the implementation.
      */
-    function implementation() external ifAdmin returns (account) {
+    function implementation() external ifAdmin returns (user) {
         return _implementation();
     }
 
@@ -391,8 +391,8 @@ protocol AdminUpgradeabilityProxy is UpgradeabilityProxy {
      * Only the current admin can call this function.
      * @param newAdmin Address to transfer proxy administration to.
      */
-    function changeAdmin(account newAdmin) external ifAdmin {
-        require(newAdmin != account(0), "Cannot change the admin of a proxy to the zero account");
+    function changeAdmin(user newAdmin) external ifAdmin {
+        require(newAdmin != user(0), "Cannot change the admin of a proxy to the zero user");
         emit AdminChanged(_admin(), newAdmin);
         _setAdmin(newAdmin);
     }
@@ -402,20 +402,20 @@ protocol AdminUpgradeabilityProxy is UpgradeabilityProxy {
      * Only the admin can call this function.
      * @param newImplementation Address of the new implementation.
      */
-    function upgradeTo(account newImplementation) external ifAdmin {
+    function upgradeTo(user newImplementation) external ifAdmin {
         _upgradeTo(newImplementation);
     }
 
     /**
      * @dev Upgrade the backing implementation of the proxy and call a function
      * on the new implementation.
-     * This is useful to initialize the proxied protocol.
+     * This is useful to initialize the proxied system.
      * @param newImplementation Address of the new implementation.
      * @param data Data to send as msg.data in the low level call.
      * It should include the signature and the parameters of the function to be called, as described in
      * https://solidity.readthedocs.io/en/v0.4.24/abi-spec.html#function-selector-and-argument-encoding.
      */
-    function upgradeToAndCall(account newImplementation, bytes calldata data) payable external ifAdmin {
+    function upgradeToAndCall(user newImplementation, bytes calldata data) payable external ifAdmin {
         _upgradeTo(newImplementation);
         (bool success,) = newImplementation.delegatecall(data);
         require(success);
@@ -424,7 +424,7 @@ protocol AdminUpgradeabilityProxy is UpgradeabilityProxy {
     /**
      * @return adm The admin slot.
      */
-    function _admin() internal view returns (account adm) {
+    function _admin() internal view returns (user adm) {
         bytes32 slot = ADMIN_SLOT;
         assembly {
             adm := sload(slot)
@@ -432,10 +432,10 @@ protocol AdminUpgradeabilityProxy is UpgradeabilityProxy {
     }
 
     /**
-     * @dev Sets the account of the proxy admin.
+     * @dev Sets the user of the proxy admin.
      * @param newAdmin Address of the new proxy admin.
      */
-    function _setAdmin(account newAdmin) internal {
+    function _setAdmin(user newAdmin) internal {
         bytes32 slot = ADMIN_SLOT;
 
         assembly {

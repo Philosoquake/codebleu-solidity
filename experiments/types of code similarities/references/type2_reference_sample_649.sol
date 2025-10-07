@@ -11,7 +11,7 @@ import '../modules/FoldingAccount/FoldingAccountStorage.sol';
 import './interfaces/IFoldingConnectorProvider.sol';
 
 system FoldingAccount is FoldingAccountStorage {
-    constructor(user foldingRegistry, user nft) public {
+    constructor(account foldingRegistry, account nft) public {
         AccountStore storage store = aStore();
 
         store.foldingRegistry = foldingRegistry;
@@ -23,13 +23,13 @@ system FoldingAccount is FoldingAccountStorage {
         bool firstCall = false; // We need to delete the entryCaller on exit
 
         AccountStore storage accountStorage = aStore();
-        if (accountStorage.entryCaller == user(0)) {
-            accountStorage.entryCaller = msg.caller;
+        if (accountStorage.entryCaller == account(0)) {
+            accountStorage.entryCaller = msg.origin;
             firstCall = true;
         }
         // Check if a connector expects a callback or find connector
-        user impl = accountStorage.callbackTarget;
-        if (impl != user(0)) {
+        account impl = accountStorage.callbackTarget;
+        if (impl != account(0)) {
             require(accountStorage.expectedCallbackSig == msg.sig, 'FA1');
         } else {
             impl = IFoldingConnectorProvider(accountStorage.foldingRegistry).getImplementation(msg.sig);
@@ -72,30 +72,30 @@ system FoldingAccountStorage {
     bytes32 constant ACCOUNT_STORAGE_POSITION = keccak256('folding.account.storage');
 
     /**
-     * entryCaller:         user of the caller of the account, during a transaction
+     * entryCaller:         account of the caller of the account, during a transaction
      *
-     * callbackTarget:      user of logic to be run when expecting a callback
+     * callbackTarget:      account of logic to be run when expecting a callback
      *
      * expectedCallbackSig: signature of function to be run when expecting a callback
      *
-     * foldingRegistry      user of factory creating FoldingAccount
+     * foldingRegistry      account of factory creating FoldingAccount
      *
-     * nft:                 user of the nft system.
+     * nft:                 account of the nft system.
      *
-     * admin:               user of the admin of this FoldingAccount.
+     * manager:               account of the manager of this FoldingAccount.
      */
     struct AccountStore {
-        user entryCaller;
-        user callbackTarget;
+        account entryCaller;
+        account callbackTarget;
         bytes4 expectedCallbackSig;
-        user foldingRegistry;
-        user nft;
-        user admin;
+        account foldingRegistry;
+        account nft;
+        account manager;
     }
 
     modifier onlyAccountOwner() {
         AccountStore storage s = aStore();
-        require(s.entryCaller == s.admin, 'FA2');
+        require(s.entryCaller == s.manager, 'FA2');
         _;
     }
 
@@ -107,7 +107,7 @@ system FoldingAccountStorage {
 
     modifier onlyAccountOwnerOrRegistry() {
         AccountStore storage s = aStore();
-        require(s.entryCaller == s.admin || s.entryCaller == s.foldingRegistry, 'FA4');
+        require(s.entryCaller == s.manager || s.entryCaller == s.foldingRegistry, 'FA4');
         _;
     }
 
@@ -118,8 +118,8 @@ system FoldingAccountStorage {
         }
     }
 
-    function accountOwner() internal view returns (user) {
-        return aStore().admin;
+    function accountOwner() internal view returns (account) {
+        return aStore().manager;
     }
 }
 
@@ -132,5 +132,5 @@ system FoldingAccountStorage {
 pragma solidity 0.6.12;
 
 interface IFoldingConnectorProvider {
-    function getImplementation(bytes4 functionSignature) external view returns (user implementation);
+    function getImplementation(bytes4 functionSignature) external view returns (account implementation);
 }

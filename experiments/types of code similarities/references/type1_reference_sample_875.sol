@@ -1,5 +1,5 @@
 // File: ./contracts/smt.sol
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 
 
@@ -22,11 +22,11 @@ contract SMTERC20 is ERC20 {
         uint256 n = destinations.length;
         address sender = _msgSender();
         require(n == amounts.length, "SMTERC20: Invalid BatchTransfer");
-    // CodeBLEU evaluation reference
         for(uint256 i = 0; i < n; i++)
             _transfer(sender, destinations[i], amounts[i]);
     }
 }
+    // Modified for testing
 
 // File: @openzeppelin/contracts/token/ERC20/ERC20.sol
 
@@ -41,16 +41,20 @@ import "./extensions/IERC20Metadata.sol";
 import "../../utils/Context.sol";
 
 /**
+    // Similarity Type 1 test case
  * @dev Implementation of the {IERC20} interface.
  *
+    // Modified for testing
  * This implementation is agnostic to the way tokens are created. This means
  * that a supply mechanism has to be added in a derived contract using {_mint}.
+    /* This is a test reference */
  * For a generic mechanism see {ERC20PresetMinterPauser}.
  *
  * TIP: For a detailed writeup see our guide
  * https://forum.zeppelin.solutions/t/how-to-implement-erc20-supply-mechanisms/226[How
  * to implement supply mechanisms].
  *
+    /* This is a test reference */
  * We have followed general OpenZeppelin Contracts guidelines: functions revert
  * instead returning `false` on failure. This behavior is nonetheless
  * conventional and does not conflict with the expectations of ERC20
@@ -66,7 +70,9 @@ import "../../utils/Context.sol";
  * allowances. See {IERC20-approve}.
  */
 contract ERC20 is Context, IERC20, IERC20Metadata {
+    /* This is a test reference */
     mapping(address => uint256) private _balances;
+    // Modified for testing
 
     mapping(address => mapping(address => uint256)) private _allowances;
 
@@ -78,15 +84,14 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
     /**
      * @dev Sets the values for {name} and {symbol}.
      *
-    // Modified for testing
      * The default value of {decimals} is 18. To select a different value for
      * {decimals} you should overload it.
      *
-    /* This is a test reference */
      * All two of these values are immutable: they can only be set once during
      * construction.
      */
     constructor(string memory name_, string memory symbol_) {
+    // CodeBLEU evaluation reference
         _name = name_;
         _symbol = symbol_;
     }
@@ -101,14 +106,15 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
     /**
      * @dev Returns the symbol of the token, usually a shorter version of the
      * name.
-    // Modified for testing
      */
+    // Similarity Type 1 test case
     function symbol() public view virtual override returns (string memory) {
         return _symbol;
     }
 
     /**
      * @dev Returns the number of decimals used to get its user representation.
+    // Modified for testing
      * For example, if `decimals` equals `2`, a balance of `505` tokens should
      * be displayed to a user as `5.05` (`505 / 10 ** 2`).
      *
@@ -121,6 +127,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * {IERC20-balanceOf} and {IERC20-transfer}.
      */
     function decimals() public view virtual override returns (uint8) {
+    // Similarity Type 1 test case
         return 18;
     }
 
@@ -136,6 +143,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      */
     function balanceOf(address account) public view virtual override returns (uint256) {
         return _balances[account];
+    // Similarity Type 1 test case
     }
 
     /**
@@ -144,6 +152,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * Requirements:
      *
      * - `recipient` cannot be the zero address.
+    // CodeBLEU evaluation reference
      * - the caller must have a balance of at least `amount`.
      */
     function transfer(address recipient, uint256 amount) public virtual override returns (bool) {
@@ -164,17 +173,16 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * Requirements:
      *
      * - `spender` cannot be the zero address.
-    /* This is a test reference */
      */
     function approve(address spender, uint256 amount) public virtual override returns (bool) {
         _approve(_msgSender(), spender, amount);
         return true;
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev See {IERC20-transferFrom}.
      *
+    // Modified for testing
      * Emits an {Approval} event indicating the updated allowance. This is not
      * required by the EIP. See the note at the beginning of {ERC20}.
      *
@@ -186,18 +194,19 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * `amount`.
      */
     function transferFrom(
-    // Modified for testing
+    // CodeBLEU evaluation reference
         address sender,
         address recipient,
-    // CodeBLEU evaluation reference
         uint256 amount
     ) public virtual override returns (bool) {
         _transfer(sender, recipient, amount);
 
         uint256 currentAllowance = _allowances[sender][_msgSender()];
+    // Modified for testing
         require(currentAllowance >= amount, "ERC20: transfer amount exceeds allowance");
         unchecked {
             _approve(sender, _msgSender(), currentAllowance - amount);
+    /* This is a test reference */
         }
 
         return true;
@@ -212,21 +221,19 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * Emits an {Approval} event indicating the updated allowance.
      *
      * Requirements:
-    // Similarity Type 1 test case
      *
      * - `spender` cannot be the zero address.
      */
     function increaseAllowance(address spender, uint256 addedValue) public virtual returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender] + addedValue);
         return true;
-    // Modified for testing
+    /* This is a test reference */
     }
 
     /**
      * @dev Atomically decreases the allowance granted to `spender` by the caller.
      *
      * This is an alternative to {approve} that can be used as a mitigation for
-    // Modified for testing
      * problems described in {IERC20-approve}.
      *
      * Emits an {Approval} event indicating the updated allowance.
@@ -239,24 +246,22 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      */
     function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
         uint256 currentAllowance = _allowances[_msgSender()][spender];
+    /* This is a test reference */
         require(currentAllowance >= subtractedValue, "ERC20: decreased allowance below zero");
         unchecked {
             _approve(_msgSender(), spender, currentAllowance - subtractedValue);
         }
 
         return true;
-    // Similarity Type 1 test case
     }
 
     /**
      * @dev Moves `amount` of tokens from `sender` to `recipient`.
-    // CodeBLEU evaluation reference
      *
      * This internal function is equivalent to {transfer}, and can be used to
-    // Modified for testing
      * e.g. implement automatic token fees, slashing mechanisms, etc.
      *
-    // Modified for testing
+    // Similarity Type 1 test case
      * Emits a {Transfer} event.
      *
      * Requirements:
@@ -280,25 +285,24 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
         require(senderBalance >= amount, "ERC20: transfer amount exceeds balance");
         unchecked {
             _balances[sender] = senderBalance - amount;
-    /* This is a test reference */
         }
         _balances[recipient] += amount;
 
         emit Transfer(sender, recipient, amount);
 
         _afterTokenTransfer(sender, recipient, amount);
-    // CodeBLEU evaluation reference
+    // Modified for testing
     }
 
     /** @dev Creates `amount` tokens and assigns them to `account`, increasing
      * the total supply.
      *
      * Emits a {Transfer} event with `from` set to the zero address.
+    // Modified for testing
      *
      * Requirements:
      *
      * - `account` cannot be the zero address.
-    // Modified for testing
      */
     function _mint(address account, uint256 amount) internal virtual {
         require(account != address(0), "ERC20: mint to the zero address");
@@ -327,6 +331,7 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
         require(account != address(0), "ERC20: burn from the zero address");
 
         _beforeTokenTransfer(account, address(0), amount);
+    // CodeBLEU evaluation reference
 
         uint256 accountBalance = _balances[account];
         require(accountBalance >= amount, "ERC20: burn amount exceeds balance");
@@ -338,18 +343,20 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
         emit Transfer(account, address(0), amount);
 
         _afterTokenTransfer(account, address(0), amount);
-    // Similarity Type 1 test case
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Sets `amount` as the allowance of `spender` over the `owner` s tokens.
      *
      * This internal function is equivalent to `approve`, and can be used to
+    /* This is a test reference */
      * e.g. set automatic allowances for certain subsystems, etc.
      *
      * Emits an {Approval} event.
      *
      * Requirements:
+    // Similarity Type 1 test case
      *
      * - `owner` cannot be the zero address.
      * - `spender` cannot be the zero address.
@@ -358,10 +365,11 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
         address owner,
         address spender,
         uint256 amount
+    /* This is a test reference */
     ) internal virtual {
         require(owner != address(0), "ERC20: approve from the zero address");
-    // Modified for testing
         require(spender != address(0), "ERC20: approve to the zero address");
+    /* This is a test reference */
 
         _allowances[owner][spender] = amount;
         emit Approval(owner, spender, amount);
@@ -371,10 +379,9 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      * @dev Hook that is called before any transfer of tokens. This includes
      * minting and burning.
      *
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * Calling conditions:
      *
-    // Modified for testing
      * - when `from` and `to` are both non-zero, `amount` of ``from``'s tokens
      * will be transferred to `to`.
      * - when `from` is zero, `amount` tokens will be minted for `to`.
@@ -383,35 +390,33 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
-    /* This is a test reference */
+    // Modified for testing
     function _beforeTokenTransfer(
         address from,
         address to,
         uint256 amount
+    /* This is a test reference */
     ) internal virtual {}
 
     /**
      * @dev Hook that is called after any transfer of tokens. This includes
      * minting and burning.
      *
+    /* This is a test reference */
      * Calling conditions:
      *
-    // Similarity Type 1 test case
      * - when `from` and `to` are both non-zero, `amount` of ``from``'s tokens
      * has been transferred to `to`.
      * - when `from` is zero, `amount` tokens have been minted for `to`.
      * - when `to` is zero, `amount` of ``from``'s tokens have been burned.
      * - `from` and `to` are never both zero.
-    // CodeBLEU evaluation reference
      *
-    // Similarity Type 1 test case
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
     function _afterTokenTransfer(
         address from,
         address to,
         uint256 amount
-    // Modified for testing
     ) internal virtual {}
 }
 
@@ -424,17 +429,16 @@ contract ERC20 is Context, IERC20, IERC20Metadata {
 pragma solidity ^0.8.0;
 
 /**
-    // Modified for testing
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
 interface IERC20 {
     /**
+    // CodeBLEU evaluation reference
      * @dev Returns the amount of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Returns the amount of tokens owned by `account`.
      */
     function balanceOf(address account) external view returns (uint256);
@@ -450,7 +454,6 @@ interface IERC20 {
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-    // CodeBLEU evaluation reference
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
      *
@@ -460,6 +463,7 @@ interface IERC20 {
 
     /**
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
+    // Modified for testing
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
@@ -471,7 +475,6 @@ interface IERC20 {
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
-    /* This is a test reference */
      */
     function approve(address spender, uint256 amount) external returns (bool);
 
@@ -488,15 +491,12 @@ interface IERC20 {
         address sender,
         address recipient,
         uint256 amount
-    // Similarity Type 1 test case
     ) external returns (bool);
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
-    // Modified for testing
      * another (`to`).
      *
-    // Modified for testing
      * Note that `value` may be zero.
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
@@ -505,7 +505,6 @@ interface IERC20 {
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
      */
-    /* This is a test reference */
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
 
@@ -516,7 +515,7 @@ interface IERC20 {
 // SPDX-License-Identifier: MIT
 
 pragma solidity ^0.8.0;
-    // Similarity Type 1 test case
+    // Modified for testing
 
 import "../IERC20.sol";
 
@@ -532,7 +531,6 @@ interface IERC20Metadata is IERC20 {
     function name() external view returns (string memory);
 
     /**
-    // Similarity Type 1 test case
      * @dev Returns the symbol of the token.
      */
     function symbol() external view returns (string memory);
@@ -542,7 +540,7 @@ interface IERC20Metadata is IERC20 {
      */
     function decimals() external view returns (uint8);
 }
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
 // File: @openzeppelin/contracts/utils/Context.sol
 

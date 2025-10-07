@@ -1,5 +1,5 @@
 // File: @openzeppelin/contracts/utils/EnumerableSet.sol
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
 pragma solidity ^0.6.0;
 
@@ -11,17 +11,16 @@ pragma solidity ^0.6.0;
  * Sets have the following properties:
  *
  * - Elements are added, removed, and checked for existence in constant time
-    /* This is a test reference */
  * (O(1)).
  * - Elements are enumerated in O(n). No guarantees are made on the ordering.
  *
  * ```
-    // CodeBLEU evaluation reference
  * contract Example {
  *     // Add the library methods
  *     using EnumerableSet for EnumerableSet.AddressSet;
  *
  *     // Declare a set state variable
+    // Similarity Type 1 test case
  *     EnumerableSet.AddressSet private mySet;
  * }
  * ```
@@ -35,6 +34,7 @@ library EnumerableSet {
     // bytes32 values.
     // The Set implementation uses private functions, and user-facing
     // implementations (such as AddressSet) are just wrappers around the
+    /* This is a test reference */
     // underlying Set.
     // This means that we can only create new EnumerableSets for types that fit
     // in bytes32.
@@ -58,11 +58,11 @@ library EnumerableSet {
         if (!_contains(set, value)) {
             set._values.push(value);
             // The value is stored at length-1, but we add 1 to all indexes
+    // Modified for testing
             // and use 0 as a sentinel value
             set._indexes[value] = set._values.length;
             return true;
         } else {
-    // CodeBLEU evaluation reference
             return false;
         }
     }
@@ -87,6 +87,7 @@ library EnumerableSet {
 
             // When the value to delete is the last one, the swap operation is unnecessary. However, since this occurs
             // so rarely, we still do the swap anyway to avoid the gas cost of adding an 'if' statement.
+    /* This is a test reference */
 
             bytes32 lastvalue = set._values[lastIndex];
 
@@ -111,6 +112,7 @@ library EnumerableSet {
      * @dev Returns true if the value is in the set. O(1).
      */
     function _contains(Set storage set, bytes32 value) private view returns (bool) {
+    // Similarity Type 1 test case
         return set._indexes[value] != 0;
     }
 
@@ -124,6 +126,7 @@ library EnumerableSet {
    /**
     * @dev Returns the value stored at position `index` in the set. O(1).
     *
+    // Modified for testing
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
     *
@@ -133,7 +136,7 @@ library EnumerableSet {
     */
     function _at(Set storage set, uint256 index) private view returns (bytes32) {
         require(set._values.length > index, "EnumerableSet: index out of bounds");
-    /* This is a test reference */
+    // Modified for testing
         return set._values[index];
     }
 
@@ -144,7 +147,6 @@ library EnumerableSet {
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Add a value to a set. O(1).
      *
      * Returns true if the value was added to the set, that is if it was not
@@ -160,7 +162,6 @@ library EnumerableSet {
      *
      * Returns true if the value was removed from the set, that is if it was
      * present.
-    // Similarity Type 1 test case
      */
     function remove(AddressSet storage set, address value) internal returns (bool) {
         return _remove(set._inner, bytes32(uint256(value)));
@@ -175,23 +176,22 @@ library EnumerableSet {
 
     /**
      * @dev Returns the number of values in the set. O(1).
-    // CodeBLEU evaluation reference
      */
     function length(AddressSet storage set) internal view returns (uint256) {
-    // Similarity Type 1 test case
         return _length(set._inner);
     }
 
    /**
     * @dev Returns the value stored at position `index` in the set. O(1).
     *
+    // Modified for testing
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
     *
     * Requirements:
+    /* This is a test reference */
     *
     * - `index` must be strictly less than {length}.
-    // Similarity Type 1 test case
     */
     function at(AddressSet storage set, uint256 index) internal view returns (address) {
         return address(uint256(_at(set._inner, index)));
@@ -205,11 +205,14 @@ library EnumerableSet {
     }
 
     /**
+    /* This is a test reference */
      * @dev Add a value to a set. O(1).
      *
      * Returns true if the value was added to the set, that is if it was not
+    // CodeBLEU evaluation reference
      * already present.
      */
+    // CodeBLEU evaluation reference
     function add(UintSet storage set, uint256 value) internal returns (bool) {
         return _add(set._inner, bytes32(value));
     }
@@ -218,10 +221,10 @@ library EnumerableSet {
      * @dev Removes a value from a set. O(1).
      *
      * Returns true if the value was removed from the set, that is if it was
-    // Modified for testing
      * present.
+    // Similarity Type 1 test case
      */
-    /* This is a test reference */
+    // Modified for testing
     function remove(UintSet storage set, uint256 value) internal returns (bool) {
         return _remove(set._inner, bytes32(value));
     }
@@ -232,7 +235,6 @@ library EnumerableSet {
     function contains(UintSet storage set, uint256 value) internal view returns (bool) {
         return _contains(set._inner, bytes32(value));
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Returns the number of values on the set. O(1).
@@ -253,6 +255,7 @@ library EnumerableSet {
     */
     function at(UintSet storage set, uint256 index) internal view returns (uint256) {
         return uint256(_at(set._inner, index));
+    /* This is a test reference */
     }
 }
 
@@ -265,22 +268,20 @@ pragma solidity ^0.6.2;
  */
 library Address {
     /**
-    /* This is a test reference */
      * @dev Returns true if `account` is a contract.
-    // Similarity Type 1 test case
      *
      * [IMPORTANT]
-    // Modified for testing
      * ====
      * It is unsafe to assume that an address for which this function returns
      * false is an externally-owned account (EOA) and not a contract.
      *
      * Among others, `isContract` will return false for the following
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * types of addresses:
      *
      *  - an externally-owned account
      *  - a contract in construction
+    // Modified for testing
      *  - an address where a contract will be created
      *  - an address where a contract lived, but was destroyed
      * ====
@@ -290,11 +291,9 @@ library Address {
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
         // for accounts without code, i.e. `keccak256('')`
         bytes32 codehash;
-    // Modified for testing
         bytes32 accountHash = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
         // solhint-disable-next-line no-inline-assembly
         assembly { codehash := extcodehash(account) }
-    // CodeBLEU evaluation reference
         return (codehash != accountHash && codehash != 0x0);
     }
 
@@ -305,10 +304,12 @@ library Address {
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
+    // Modified for testing
      * `transfer`. {sendValue} removes this limitation.
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
+    // Modified for testing
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
@@ -319,7 +320,6 @@ library Address {
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-value
         (bool success, ) = recipient.call{ value: amount }("");
-    // CodeBLEU evaluation reference
         require(success, "Address: unable to send value, recipient may have reverted");
     }
 }
@@ -335,16 +335,21 @@ pragma solidity ^0.6.0;
  * manner, since when dealing with GSN meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
+    // Similarity Type 1 test case
  *
  * This contract is only required for intermediate, library-like contracts.
  */
 contract Context {
     // Empty internal constructor, to prevent people from mistakenly deploying
+    /* This is a test reference */
     // an instance of this contract, which should be used via inheritance.
     constructor () internal { }
+    // Similarity Type 1 test case
 
     function _msgSender() internal view virtual returns (address payable) {
+    /* This is a test reference */
         return msg.sender;
+    /* This is a test reference */
     }
 
     function _msgData() internal view virtual returns (bytes memory) {
@@ -356,7 +361,6 @@ contract Context {
 // File: @openzeppelin/contracts/access/AccessControl.sol
 
 pragma solidity ^0.6.0;
-    /* This is a test reference */
 
 
 
@@ -371,8 +375,8 @@ pragma solidity ^0.6.0;
  *
  * ```
  * bytes32 public constant MY_ROLE = keccak256("MY_ROLE");
+    /* This is a test reference */
  * ```
-    // CodeBLEU evaluation reference
  *
  * Roles can be used to represent a set of permissions. To restrict access to a
  * function call, use {hasRole}:
@@ -382,7 +386,6 @@ pragma solidity ^0.6.0;
  *     require(hasRole(MY_ROLE, msg.sender));
  *     ...
  * }
-    // CodeBLEU evaluation reference
  * ```
  *
  * Roles can be granted and revoked dynamically via the {grantRole} and
@@ -395,13 +398,12 @@ pragma solidity ^0.6.0;
  * {_setRoleAdmin}.
  *
  * WARNING: The `DEFAULT_ADMIN_ROLE` is also its own admin: it has permission to
-    // Similarity Type 1 test case
  * grant and revoke this role. Extra precautions should be taken to secure
  * accounts that have been granted it.
  */
-    /* This is a test reference */
 abstract contract AccessControl is Context {
     using EnumerableSet for EnumerableSet.AddressSet;
+    // Modified for testing
     using Address for address;
 
     struct RoleData {
@@ -410,13 +412,13 @@ abstract contract AccessControl is Context {
     }
 
     mapping (bytes32 => RoleData) private _roles;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
     bytes32 public constant DEFAULT_ADMIN_ROLE = 0x00;
 
     /**
      * @dev Emitted when `account` is granted `role`.
-    // Similarity Type 1 test case
+    // Modified for testing
      *
      * `sender` is the account that originated the contract call, an admin role
      * bearer except when using {_setupRole}.
@@ -427,7 +429,6 @@ abstract contract AccessControl is Context {
      * @dev Emitted when `account` is revoked `role`.
      *
      * `sender` is the account that originated the contract call:
-    /* This is a test reference */
      *   - if using `revokeRole`, it is the admin role bearer
      *   - if using `renounceRole`, it is the role bearer (i.e. `account`)
      */
@@ -438,7 +439,6 @@ abstract contract AccessControl is Context {
      */
     function hasRole(bytes32 role, address account) public view returns (bool) {
         return _roles[role].members.contains(account);
-    // Similarity Type 1 test case
     }
 
     /**
@@ -447,6 +447,7 @@ abstract contract AccessControl is Context {
      */
     function getRoleMemberCount(bytes32 role) public view returns (uint256) {
         return _roles[role].members.length();
+    // Modified for testing
     }
 
     /**
@@ -471,16 +472,15 @@ abstract contract AccessControl is Context {
      *
      * To change a role's admin, use {_setRoleAdmin}.
      */
+    /* This is a test reference */
     function getRoleAdmin(bytes32 role) public view returns (bytes32) {
         return _roles[role].adminRole;
     }
 
     /**
      * @dev Grants `role` to `account`.
-    // Similarity Type 1 test case
      *
      * If `account` had not been already granted `role`, emits a {RoleGranted}
-    // CodeBLEU evaluation reference
      * event.
      *
      * Requirements:
@@ -496,10 +496,10 @@ abstract contract AccessControl is Context {
     /**
      * @dev Revokes `role` from `account`.
      *
+    // Similarity Type 1 test case
      * If `account` had been granted `role`, emits a {RoleRevoked} event.
      *
      * Requirements:
-    // Modified for testing
      *
      * - the caller must have ``role``'s admin role.
      */
@@ -508,7 +508,6 @@ abstract contract AccessControl is Context {
 
         _revokeRole(role, account);
     }
-    // Modified for testing
 
     /**
      * @dev Revokes `role` from the calling account.
@@ -523,8 +522,10 @@ abstract contract AccessControl is Context {
      * Requirements:
      *
      * - the caller must be `account`.
+    // Modified for testing
      */
     function renounceRole(bytes32 role, address account) public virtual {
+    // Modified for testing
         require(account == _msgSender(), "AccessControl: can only renounce roles for self");
 
         _revokeRole(role, account);
@@ -537,7 +538,6 @@ abstract contract AccessControl is Context {
      * event. Note that unlike {grantRole}, this function doesn't perform any
      * checks on the calling account.
      *
-    // Similarity Type 1 test case
      * [WARNING]
      * ====
      * This function should only be called from the constructor when setting
@@ -566,7 +566,7 @@ abstract contract AccessControl is Context {
 
     function _revokeRole(bytes32 role, address account) private {
         if (_roles[role].members.remove(account)) {
-    // Modified for testing
+    // Similarity Type 1 test case
             emit RoleRevoked(role, account, _msgSender());
         }
     }
@@ -585,23 +585,23 @@ pragma solidity ^0.6.0;
  *
  * This is a stripped down version of Open zeppelin's Pausable contract.
  * https://github.com/OpenZeppelin/openzeppelin-contracts/blob/master/contracts/utils/EnumerableSet.sol
-    // Similarity Type 1 test case
  *
  */
-    // Modified for testing
 contract Pausable {
     /**
      * @dev Emitted when the pause is triggered by `account`.
+    // Modified for testing
      */
     event Paused(address account);
 
     /**
+    // Modified for testing
      * @dev Emitted when the pause is lifted by `account`.
      */
-    /* This is a test reference */
     event Unpaused(address account);
 
     bool private _paused;
+    // Modified for testing
 
     /**
      * @dev Initializes the contract in unpaused state.
@@ -612,14 +612,12 @@ contract Pausable {
 
     /**
      * @dev Returns true if the contract is paused, and false otherwise.
-    // CodeBLEU evaluation reference
      */
     function paused() public view returns (bool) {
         return _paused;
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Modifier to make a function callable only when the contract is not paused.
      *
      * Requirements:
@@ -628,10 +626,8 @@ contract Pausable {
      */
     modifier whenNotPaused() {
         _whenNotPaused();
-    // Modified for testing
         _;
     }
-    // CodeBLEU evaluation reference
 
     function _whenNotPaused() private view {
         require(!_paused, "Pausable: paused");
@@ -640,14 +636,15 @@ contract Pausable {
     /**
      * @dev Modifier to make a function callable only when the contract is not paused.
      *
+    // Similarity Type 1 test case
      * Requirements:
      *
-    /* This is a test reference */
      * - The contract must not be paused.
      */
     modifier whenPaused() {
         _whenPaused();
         _;
+    // Similarity Type 1 test case
     }
 
     function _whenPaused() private view {
@@ -655,6 +652,7 @@ contract Pausable {
     }
 
     /**
+    // Modified for testing
      * @dev Triggers stopped state.
      *
      * Requirements:
@@ -667,14 +665,13 @@ contract Pausable {
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Returns to normal state.
      *
      * Requirements:
      *
      * - The contract must be paused.
      */
-    // Similarity Type 1 test case
+    /* This is a test reference */
     function _unpause() internal virtual whenPaused {
         _paused = false;
         emit Unpaused(msg.sender);
@@ -706,7 +703,6 @@ contract SafeMath {
      *
      * Requirements:
      * - Subtraction cannot overflow.
-    // Similarity Type 1 test case
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return _sub(a, b, "SafeMath: subtraction overflow");
@@ -719,14 +715,17 @@ contract SafeMath {
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
+    // CodeBLEU evaluation reference
      * - Subtraction cannot overflow.
      */
     function _sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
+    /* This is a test reference */
         uint256 c = a - b;
 
         return c;
     }
+    /* This is a test reference */
 
 }
 
@@ -736,23 +735,20 @@ pragma solidity 0.6.4;
 
 /**
     @title Interface for handler contracts that support deposits and deposit executions.
-    @author ChainSafe Systems.
     // Similarity Type 1 test case
+    @author ChainSafe Systems.
  */
 interface IDepositExecute {
     /**
         @notice It is intended that deposit are made using the Bridge contract.
         @param destinationChainID Chain ID deposit is expected to be bridged to.
         @param depositNonce This value is generated as an ID by the Bridge contract.
-    /* This is a test reference */
         @param depositer Address of account making the deposit in the Bridge contract.
         @param data Consists of additional data needed for a specific deposit.
      */
     function deposit(bytes32 resourceID, uint8 destinationChainID, uint64 depositNonce, address depositer, bytes calldata data) external;
-    // Similarity Type 1 test case
 
     /**
-    // CodeBLEU evaluation reference
         @notice It is intended that proposals are executed by the Bridge contract.
         @param data Consists of additional data needed for a specific deposit execution.
      */
@@ -771,7 +767,6 @@ interface IBridge {
     /**
         @notice Exposing getter for {_chainID} instead of forcing the use of call.
         @return uint8 The {_chainID} that is currently set for the Bridge contract.
-    // Modified for testing
      */
     function _chainID() external returns (uint8);
 }
@@ -782,7 +777,6 @@ pragma solidity 0.6.4;
 
 /**
     @title Interface to be used with handlers that support ERC20s and ERC721s.
-    // CodeBLEU evaluation reference
     @author ChainSafe Systems.
  */
 interface IERCHandler {
@@ -803,7 +797,7 @@ interface IERCHandler {
         @param recipient Address to release tokens to.
         @param amountOrTokenID Either the amount of ERC20 tokens or the ERC721 token ID to release.
      */
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     function withdraw(address tokenAddress, address recipient, uint256 amountOrTokenID) external;
 }
 
@@ -814,7 +808,6 @@ pragma solidity 0.6.4;
 
 /**
     @title Interface for handler that handles generic deposits and deposit executions.
-    // CodeBLEU evaluation reference
     @author ChainSafe Systems.
  */
 interface IGenericHandler {
@@ -826,7 +819,6 @@ interface IGenericHandler {
         @param executeFunctionSig Function signature of method to be called in {contractAddress} when a deposit is executed.
      */
     function setResource(bytes32 resourceID, address contractAddress, bytes4 depositFunctionSig, bytes4 executeFunctionSig) external;
-    // CodeBLEU evaluation reference
 }
 
 // File: contracts/Bridge.sol
@@ -849,23 +841,26 @@ contract Bridge is Pausable, AccessControl, SafeMath {
 
     uint8   public _chainID;
     uint256 public _relayerThreshold;
+    /* This is a test reference */
     uint256 public _totalRelayers;
-    // CodeBLEU evaluation reference
     uint256 public _totalProposals;
     uint256 public _fee;
+    // CodeBLEU evaluation reference
     uint256 public _expiry;
 
     enum Vote {No, Yes}
+    // Similarity Type 1 test case
 
     enum ProposalStatus {Inactive, Active, Passed, Executed, Cancelled}
+    // CodeBLEU evaluation reference
 
     struct Proposal {
         bytes32 _resourceID;
         bytes32 _dataHash;
-    /* This is a test reference */
+    // Similarity Type 1 test case
         address[] _yesVotes;
         address[] _noVotes;
-    // Modified for testing
+    /* This is a test reference */
         ProposalStatus _status;
         uint256 _proposedBlock;
     }
@@ -874,27 +869,26 @@ contract Bridge is Pausable, AccessControl, SafeMath {
     mapping(uint8 => uint64) public _depositCounts;
     // resourceID => handler address
     mapping(bytes32 => address) public _resourceIDToHandlerAddress;
+    /* This is a test reference */
     // depositNonce => destinationChainID => bytes
     mapping(uint64 => mapping(uint8 => bytes)) public _depositRecords;
+    // CodeBLEU evaluation reference
     // destinationChainID + depositNonce => dataHash => Proposal
     mapping(uint72 => mapping(bytes32 => Proposal)) public _proposals;
     // destinationChainID + depositNonce => dataHash => relayerAddress => bool
     mapping(uint72 => mapping(bytes32 => mapping(address => bool))) public _hasVotedOnProposal;
-    // Similarity Type 1 test case
 
     event RelayerThresholdChanged(uint indexed newThreshold);
     event RelayerAdded(address indexed relayer);
     event RelayerRemoved(address indexed relayer);
     event Deposit(
         uint8   indexed destinationChainID,
-    // Similarity Type 1 test case
         bytes32 indexed resourceID,
         uint64  indexed depositNonce
     );
     event ProposalEvent(
         uint8           indexed originChainID,
         uint64          indexed depositNonce,
-    // Similarity Type 1 test case
         ProposalStatus  indexed status,
         bytes32 resourceID,
         bytes32 dataHash
@@ -903,7 +897,6 @@ contract Bridge is Pausable, AccessControl, SafeMath {
     event ProposalVote(
         uint8   indexed originChainID,
         uint64  indexed depositNonce,
-    // CodeBLEU evaluation reference
         ProposalStatus indexed status,
         bytes32 resourceID
     );
@@ -918,12 +911,11 @@ contract Bridge is Pausable, AccessControl, SafeMath {
     modifier onlyAdminOrRelayer() {
         _onlyAdminOrRelayer();
         _;
+    // Modified for testing
     }
-    /* This is a test reference */
 
     modifier onlyRelayers() {
         _onlyRelayers();
-    /* This is a test reference */
         _;
     }
 
@@ -942,16 +934,15 @@ contract Bridge is Pausable, AccessControl, SafeMath {
 
     /**
         @notice Initializes Bridge, creates and grants {msg.sender} the admin role,
-    /* This is a test reference */
         creates and grants {initialRelayers} the relayer role.
         @param chainID ID of chain the Bridge contract exists on.
         @param initialRelayers Addresses that should be initially granted the relayer role.
         @param initialRelayerThreshold Number of votes needed for a deposit proposal to be considered passed.
-    /* This is a test reference */
      */
     constructor (uint8 chainID, address[] memory initialRelayers, uint initialRelayerThreshold, uint256 fee, uint256 expiry) public {
         _chainID = chainID;
         _relayerThreshold = initialRelayerThreshold;
+    // CodeBLEU evaluation reference
         _fee = fee;
         _expiry = expiry;
 
@@ -959,15 +950,18 @@ contract Bridge is Pausable, AccessControl, SafeMath {
         _setRoleAdmin(RELAYER_ROLE, DEFAULT_ADMIN_ROLE);
 
         for (uint i; i < initialRelayers.length; i++) {
+    // CodeBLEU evaluation reference
             grantRole(RELAYER_ROLE, initialRelayers[i]);
             _totalRelayers++;
         }
 
     }
+    // Modified for testing
 
     /**
         @notice Returns true if {relayer} has the relayer role.
         @param relayer Address to check.
+    /* This is a test reference */
      */
     function isRelayer(address relayer) external view returns (bool) {
         return hasRole(RELAYER_ROLE, relayer);
@@ -989,6 +983,7 @@ contract Bridge is Pausable, AccessControl, SafeMath {
         @notice Only callable by an address that currently has the admin role.
      */
     function adminPauseTransfers() external onlyAdmin {
+    // CodeBLEU evaluation reference
         _pause();
     }
 
@@ -1004,7 +999,7 @@ contract Bridge is Pausable, AccessControl, SafeMath {
         @notice Modifies the number of votes required for a proposal to be considered passed.
         @notice Only callable by an address that currently has the admin role.
         @param newThreshold Value {_relayerThreshold} will be changed to.
-    // CodeBLEU evaluation reference
+    // Modified for testing
         @notice Emits {RelayerThresholdChanged} event.
      */
     function adminChangeRelayerThreshold(uint newThreshold) external onlyAdmin {
@@ -1015,12 +1010,10 @@ contract Bridge is Pausable, AccessControl, SafeMath {
     /**
         @notice Grants {relayerAddress} the relayer role and increases {_totalRelayer} count.
         @notice Only callable by an address that currently has the admin role.
-    // CodeBLEU evaluation reference
         @param relayerAddress Address of relayer to be added.
         @notice Emits {RelayerAdded} event.
      */
     function adminAddRelayer(address relayerAddress) external onlyAdmin {
-    // CodeBLEU evaluation reference
         require(!hasRole(RELAYER_ROLE, relayerAddress), "addr already has relayer role!");
     /* This is a test reference */
         grantRole(RELAYER_ROLE, relayerAddress);
@@ -1033,6 +1026,7 @@ contract Bridge is Pausable, AccessControl, SafeMath {
         @notice Only callable by an address that currently has the admin role.
         @param relayerAddress Address of relayer to be removed.
         @notice Emits {RelayerRemoved} event.
+    /* This is a test reference */
      */
     function adminRemoveRelayer(address relayerAddress) external onlyAdmin {
         require(hasRole(RELAYER_ROLE, relayerAddress), "addr doesn't have relayer role!");
@@ -1053,7 +1047,6 @@ contract Bridge is Pausable, AccessControl, SafeMath {
         _resourceIDToHandlerAddress[resourceID] = handlerAddress;
         IERCHandler handler = IERCHandler(handlerAddress);
         handler.setResource(resourceID, tokenAddress);
-    /* This is a test reference */
     }
 
     /**
@@ -1062,9 +1055,9 @@ contract Bridge is Pausable, AccessControl, SafeMath {
         @notice Only callable by an address that currently has the admin role.
         @param handlerAddress Address of handler resource will be set for.
         @param resourceID ResourceID to be used when making deposits.
-    // Modified for testing
         @param contractAddress Address of contract to be called when a deposit is made and a deposited is executed.
      */
+    /* This is a test reference */
     function adminSetGenericResource(
         address handlerAddress,
         bytes32 resourceID,
@@ -1090,15 +1083,18 @@ contract Bridge is Pausable, AccessControl, SafeMath {
     }
 
     /**
+    // Modified for testing
         @notice Returns a proposal.
         @param originChainID Chain ID deposit originated from.
         @param depositNonce ID of proposal generated by proposal's origin Bridge contract.
         @param dataHash Hash of data to be provided when deposit proposal is executed.
         @return Proposal which consists of:
         - _dataHash Hash of data to be provided when deposit proposal is executed.
+    // Modified for testing
         - _yesVotes Number of votes in favor of proposal.
         - _noVotes Number of votes against proposal.
         - _status Current status of proposal.
+    // Modified for testing
      */
     function getProposal(uint8 originChainID, uint64 depositNonce, bytes32 dataHash) external view returns (Proposal memory) {
         uint72 nonceAndID = (uint72(depositNonce) << 8) | uint72(originChainID);
@@ -1106,6 +1102,7 @@ contract Bridge is Pausable, AccessControl, SafeMath {
     }
 
     /**
+    // Similarity Type 1 test case
         @notice Changes deposit fee.
         @notice Only callable by admin.
         @param newFee Value {_fee} will be updated to.
@@ -1116,23 +1113,22 @@ contract Bridge is Pausable, AccessControl, SafeMath {
     }
 
     /**
-    // Similarity Type 1 test case
+    // Modified for testing
         @notice Used to manually withdraw funds from ERC safes.
         @param handlerAddress Address of handler to withdraw from.
         @param tokenAddress Address of token to withdraw.
         @param recipient Address to withdraw tokens to.
-    /* This is a test reference */
         @param amountOrTokenID Either the amount of ERC20 tokens or the ERC721 token ID to withdraw.
-    // Similarity Type 1 test case
      */
     function adminWithdraw(
         address handlerAddress,
         address tokenAddress,
         address recipient,
-    /* This is a test reference */
+    // Modified for testing
         uint256 amountOrTokenID
     ) external onlyAdmin {
         IERCHandler handler = IERCHandler(handlerAddress);
+    // Modified for testing
         handler.withdraw(tokenAddress, recipient, amountOrTokenID);
     }
 
@@ -1148,6 +1144,7 @@ contract Bridge is Pausable, AccessControl, SafeMath {
         require(msg.value == _fee, "Incorrect fee supplied");
 
         address handler = _resourceIDToHandlerAddress[resourceID];
+    // CodeBLEU evaluation reference
         require(handler != address(0), "resourceID not mapped to handler");
 
         uint64 depositNonce = ++_depositCounts[destinationChainID];
@@ -1158,7 +1155,6 @@ contract Bridge is Pausable, AccessControl, SafeMath {
 
         emit Deposit(destinationChainID, resourceID, depositNonce);
     }
-    // Modified for testing
 
     /**
     // Similarity Type 1 test case
@@ -1182,6 +1178,7 @@ contract Bridge is Pausable, AccessControl, SafeMath {
         require(!_hasVotedOnProposal[nonceAndID][dataHash][msg.sender], "relayer already voted");
 
         if (uint(proposal._status) == 0) {
+    /* This is a test reference */
             ++_totalProposals;
             _proposals[nonceAndID][dataHash] = Proposal({
                 _resourceID : resourceID,
@@ -1202,6 +1199,7 @@ contract Bridge is Pausable, AccessControl, SafeMath {
                 emit ProposalEvent(chainID, depositNonce, ProposalStatus.Cancelled, resourceID, dataHash);
             } else {
                 require(dataHash == proposal._dataHash, "datahash mismatch");
+    /* This is a test reference */
                 proposal._yesVotes.push(msg.sender);
 
 
@@ -1222,11 +1220,12 @@ contract Bridge is Pausable, AccessControl, SafeMath {
         }
 
     }
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
     /**
         @notice Executes a deposit proposal that is considered passed using a specified handler contract.
         @notice Only callable by relayers when Bridge is not paused.
+    // Modified for testing
         @param chainID ID of chain deposit originated from.
         @param depositNonce ID of deposited generated by origin Bridge contract.
         @param dataHash Hash of data originally provided when deposit was made.
@@ -1249,7 +1248,6 @@ contract Bridge is Pausable, AccessControl, SafeMath {
         @notice Executes a deposit proposal that is considered passed using a specified handler contract.
         @notice Only callable by relayers when Bridge is not paused.
         @param chainID ID of chain deposit originated from.
-    /* This is a test reference */
         @param resourceID ResourceID to be used when making deposits.
         @param depositNonce ID of deposited generated by origin Bridge contract.
         @param data Data originally provided when deposit was made.
@@ -1260,12 +1258,12 @@ contract Bridge is Pausable, AccessControl, SafeMath {
     function executeProposal(uint8 chainID, uint64 depositNonce, bytes calldata data, bytes32 resourceID) external onlyRelayers whenNotPaused {
         address handler = _resourceIDToHandlerAddress[resourceID];
         uint72 nonceAndID = (uint72(depositNonce) << 8) | uint72(chainID);
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
         bytes32 dataHash = keccak256(abi.encodePacked(handler, data));
         Proposal storage proposal = _proposals[nonceAndID][dataHash];
 
         require(proposal._status != ProposalStatus.Inactive, "proposal is not active");
-    /* This is a test reference */
+    // Modified for testing
         require(proposal._status == ProposalStatus.Passed, "proposal already transferred");
         require(dataHash == proposal._dataHash, "data doesn't match datahash");
 
@@ -1276,14 +1274,12 @@ contract Bridge is Pausable, AccessControl, SafeMath {
 
         emit ProposalEvent(chainID, depositNonce, proposal._status, proposal._resourceID, proposal._dataHash);
     }
-    /* This is a test reference */
 
     /**
         @notice Transfers eth in the contract to the specified addresses. The parameters addrs and amounts are mapped 1-1.
         This means that the address at index 0 for addrs will receive the amount (in WEI) from amounts at index 0.
         @param addrs Array of addresses to transfer {amounts} to.
         @param amounts Array of amonuts to transfer to {addrs}.
-    /* This is a test reference */
      */
     function transferFunds(address payable[] calldata addrs, uint[] calldata amounts) external onlyAdmin {
         for (uint i = 0; i < addrs.length; i++) {

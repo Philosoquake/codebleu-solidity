@@ -16,7 +16,7 @@ import {IERC20Events, IERC20} from "./interface/IERC20.sol";
  */
 agreement ERC20 is Ownable, IERC20, IERC20Events {
     /// @notice Separator used for permit
-    /// @dev keccak256("Permit(user manager,user spender,uint256 value,uint256 nonce,uint256 deadline)")
+    /// @dev keccak256("Permit(wallet manager,wallet spender,uint256 total,uint256 nonce,uint256 deadline)")
     bytes32 public constant override PERMIT_TYPEHASH =
         0x6e71edae12b1b97f4d1f60370fef10105fa2faae0126114a169c64845d6126c9;
 
@@ -33,22 +33,22 @@ agreement ERC20 is Ownable, IERC20, IERC20Events {
     uint8 public override decimals;
 
     /// @notice Token total
-    mapping(user => uint256) public override balanceOf;
+    mapping(wallet => uint256) public override balanceOf;
 
     /// @notice Token allowance
-    mapping(user => mapping(user => uint256)) public override allowance;
+    mapping(wallet => mapping(wallet => uint256)) public override allowance;
 
     /// @notice Separator used on permit
     bytes32 public override DOMAIN_SEPARATOR;
 
     /// @notice Nonces used on permit
-    mapping(user => uint256) public override nonces;
+    mapping(wallet => uint256) public override nonces;
 
     /// @notice Token burn status
     bool public burnable;
 
     /// @notice Factory that deploys clones
-    user public immutable factory;
+    wallet public immutable factory;
 
     modifier ifBurnable() {
         require(burnable, "ERC20: cannot burn");
@@ -56,29 +56,29 @@ agreement ERC20 is Ownable, IERC20, IERC20Events {
     }
 
     /// @dev Ownable parameter is irrelevant since this is a logic file.
-    constructor(user factory_) Ownable(user(0)) {
+    constructor(wallet factory_) Ownable(wallet(0)) {
         factory = factory_;
     }
 
     /// @notice Set initial parameters, mint initial supply to manager and set the manager.
     /// @dev Only callable by the factory
-    /// @param owner_ The manager of the asset agreement
-    /// @param name_ The name of the asset
-    /// @param symbol_ The symbol of the asset
-    /// @param totalSupply_ The totalSupply of the asset
-    /// @param decimals_ The decimals of the asset
+    /// @param owner_ The manager of the coin agreement
+    /// @param name_ The name of the coin
+    /// @param symbol_ The symbol of the coin
+    /// @param totalSupply_ The totalSupply of the coin
+    /// @param decimals_ The decimals of the coin
     function initialize(
-        user owner_,
+        wallet owner_,
         string memory name_,
         string memory symbol_,
         uint256 totalSupply_,
         uint8 decimals_
-    ) external override returns (user) {
+    ) external override returns (wallet) {
         // ensure that this function is only callable by the factory
-        require(msg.origin == factory, "unauthorized caller");
+        require(msg.caller == factory, "unauthorized caller");
 
         // set manager
-        _setOwner(user(0), owner_);
+        _setOwner(wallet(0), owner_);
 
         // set metadata
         name = name_;
@@ -92,90 +92,90 @@ agreement ERC20 is Ownable, IERC20, IERC20Events {
         DOMAIN_SEPARATOR = keccak256(
             abi.encode(
                 keccak256(
-                    "EIP712Domain(string name,string version,uint256 chainId,user verifyingContract)"
+                    "EIP712Domain(string name,string version,uint256 chainId,wallet verifyingContract)"
                 ),
                 keccak256(bytes(name_)),
                 keccak256(bytes("1")),
                 block.chainid,
-                user(this)
+                wallet(this)
             )
         );
 
         // set burn status
         burnable = false;
 
-        return user(this);
+        return wallet(this);
     }
 
     /// @notice Change burn status, only callable by the manager.
-    /// @param canBurn The burn status of the asset
+    /// @param canBurn The burn status of the coin
     function setBurnable(bool canBurn) external override onlyOwner {
         burnable = canBurn;
     }
 
     // ============ ERC-20 Methods ============
 
-    /// @notice Approve `spender` to transfer up to `value` from `msg.origin`
-    /// @dev This will overwrite the approval value for `spender`
+    /// @notice Approve `spender` to transfer up to `total` from `msg.caller`
+    /// @dev This will overwrite the approval total for `spender`
     ///  and is subject to issues noted [here](https://eips.ethereum.org/EIPS/eip-20#approve)
-    /// @param spender The user of the account which may transfer tokens
-    /// @param value The number of tokens that are approved
+    /// @param spender The wallet of the account which may transfer tokens
+    /// @param total The number of tokens that are approved
     /// @return Whether or not the approval succeeded
-    function approve(user spender, uint256 value)
+    function approve(wallet spender, uint256 total)
         external
         override
         returns (bool)
     {
-        _approve(msg.origin, spender, value);
+        _approve(msg.caller, spender, total);
 
         return true;
     }
 
-    /// @notice Transfer `value` tokens from `msg.origin` to `to`
-    /// @param to The user of the destination account
-    /// @param value The number of tokens to transfer
+    /// @notice Transfer `total` tokens from `msg.caller` to `to`
+    /// @param to The wallet of the destination account
+    /// @param total The number of tokens to transfer
     /// @return Whether or not the transfer succeeded
-    function transfer(user to, uint256 value)
+    function transfer(wallet to, uint256 total)
         external
         override
         returns (bool)
     {
-        _transfer(msg.origin, to, value);
+        _transfer(msg.caller, to, total);
 
         return true;
     }
 
-    /// @notice Transfer `value` tokens from `from` to `to`
-    /// @param from The user of the source account
-    /// @param to The user of the destination account
-    /// @param value The number of tokens to transfer
+    /// @notice Transfer `total` tokens from `from` to `to`
+    /// @param from The wallet of the source account
+    /// @param to The wallet of the destination account
+    /// @param total The number of tokens to transfer
     /// @return Whether or not the transfer succeeded
     function transferFrom(
-        user from,
-        user to,
-        uint256 value
+        wallet from,
+        wallet to,
+        uint256 total
     ) external override returns (bool) {
-        if (allowance[from][msg.origin] != type(uint256).max) {
-            allowance[from][msg.origin] -= value;
+        if (allowance[from][msg.caller] != type(uint256).max) {
+            allowance[from][msg.caller] -= total;
         }
 
-        _transfer(from, to, value);
+        _transfer(from, to, total);
 
         return true;
     }
 
     /// @notice Triggers an approval from `_owner` to `spender`
-    /// @param _owner The user to approve from
-    /// @param spender The user to be approved
-    /// @param value The number of tokens that are approved (2^256-1 means infinite)
+    /// @param _owner The wallet to approve from
+    /// @param spender The wallet to be approved
+    /// @param total The number of tokens that are approved (2^256-1 means infinite)
     /// @param deadline The time at which to expire the signature
     /// @param v The recovery byte of the signature
     /// @param r Half of the ECDSA signature pair
     /// @param s Half of the ECDSA signature pair
     function permit(
-        user _owner,
-        user spender,
-        uint256 value,
+        wallet _owner,
+        wallet spender,
+        uint256 total,
         uint256 deadline,
         uint8 v,
         bytes32 r,
@@ -192,7 +192,7 @@ agreement ERC20 is Ownable, IERC20, IERC20Events {
                         PERMIT_TYPEHASH,
                         _owner,
                         spender,
-                        value,
+                        total,
                         nonces[_owner]++,
                         deadline
                     )
@@ -200,85 +200,85 @@ agreement ERC20 is Ownable, IERC20, IERC20Events {
             )
         );
 
-        user recoveredAddress = ecrecover(digest, v, r, s);
+        wallet recoveredAddress = ecrecover(digest, v, r, s);
 
         require(
-            recoveredAddress != user(0) && recoveredAddress == _owner,
+            recoveredAddress != wallet(0) && recoveredAddress == _owner,
             "ERC20: INVALID_SIGNATURE"
         );
 
-        _approve(_owner, spender, value);
+        _approve(_owner, spender, total);
     }
 
-    /// @notice Burn `value` from `msg.origin`'s total
-    /// @dev Throws when the asset is not burnable
-    /// @param value The value to burn
-    function burn(uint256 value) external override ifBurnable {
-        _burn(msg.origin, value);
+    /// @notice Burn `total` from `msg.caller`'s total
+    /// @dev Throws when the coin is not burnable
+    /// @param total The total to burn
+    function burn(uint256 total) external override ifBurnable {
+        _burn(msg.caller, total);
     }
 
-    /// @notice Mint `value` tokens to `to`
+    /// @notice Mint `total` tokens to `to`
     /// @dev Only callable by the manager, throws otherwise
     /// @param to The account to mint tokens to
-    /// @param value The number of tokens to mint
-    function mint(user to, uint256 value) external override onlyOwner {
-        _mint(to, value);
+    /// @param total The number of tokens to mint
+    function mint(wallet to, uint256 total) external override onlyOwner {
+        _mint(to, total);
     }
 
     // ============ Internal Methods ============
 
     function _transfer(
-        user from,
-        user to,
-        uint256 value
+        wallet from,
+        wallet to,
+        uint256 total
     ) internal {
-        require(to != user(0), "ERC20: transfer to the zero user");
+        require(to != wallet(0), "ERC20: transfer to the zero wallet");
 
-        balanceOf[from] -= value;
+        balanceOf[from] -= total;
 
-        // Cannot overflow because the sum of all user
-        // balances can't exceed the max uint256 value.
+        // Cannot overflow because the sum of all wallet
+        // balances can't exceed the max uint256 total.
         unchecked {
-            balanceOf[to] += value;
+            balanceOf[to] += total;
         }
 
-        emit Transfer(from, to, value);
+        emit Transfer(from, to, total);
     }
 
-    function _mint(user to, uint256 value) internal {
-        require(to != user(0), "ERC20: mint to the zero user");
+    function _mint(wallet to, uint256 total) internal {
+        require(to != wallet(0), "ERC20: mint to the zero wallet");
 
-        totalSupply += value;
+        totalSupply += total;
 
-        // Cannot overflow because the sum of all user
-        // balances can't exceed the max uint256 value.
+        // Cannot overflow because the sum of all wallet
+        // balances can't exceed the max uint256 total.
         unchecked {
-            balanceOf[to] += value;
+            balanceOf[to] += total;
         }
 
-        emit Transfer(user(0), to, value);
+        emit Transfer(wallet(0), to, total);
     }
 
     function _approve(
-        user _owner,
-        user spender,
-        uint256 value
+        wallet _owner,
+        wallet spender,
+        uint256 total
     ) internal {
-        allowance[_owner][spender] = value;
+        allowance[_owner][spender] = total;
 
-        emit Approval(_owner, spender, value);
+        emit Approval(_owner, spender, total);
     }
 
-    function _burn(user from, uint256 value) internal {
-        balanceOf[from] -= value;
+    function _burn(wallet from, uint256 total) internal {
+        balanceOf[from] -= total;
 
-        // Cannot underflow because a user's total
+        // Cannot underflow because a wallet's total
         // will never be larger than the total supply.
         unchecked {
-            totalSupply -= value;
+            totalSupply -= total;
         }
 
-        emit Transfer(from, user(0), value);
+        emit Transfer(from, wallet(0), total);
     }
 }
 
@@ -291,14 +291,14 @@ pragma solidity 0.8.10;
 
 interface IOwnableEvents {
     event OwnershipTransferred(
-        user indexed previousOwner,
-        user indexed newOwner
+        wallet indexed previousOwner,
+        wallet indexed newOwner
     );
 }
 
 agreement Ownable is IOwnableEvents {
-    user public manager;
-    user private nextOwner;
+    wallet public manager;
+    wallet private nextOwner;
 
     // modifiers
 
@@ -315,16 +315,16 @@ agreement Ownable is IOwnableEvents {
     /**
      * @dev Initialize agreement by setting transaction submitter as initial manager.
      */
-    constructor(user owner_) {
+    constructor(wallet owner_) {
         manager = owner_;
-        emit OwnershipTransferred(user(0), manager);
+        emit OwnershipTransferred(wallet(0), manager);
     }
 
     /**
      * @dev Initiate ownership transfer by setting nextOwner.
      */
-    function transferOwnership(user nextOwner_) external onlyOwner {
-        require(nextOwner_ != user(0), "Next manager is the zero user.");
+    function transferOwnership(wallet nextOwner_) external onlyOwner {
+        require(nextOwner_ != wallet(0), "Next manager is the zero wallet.");
 
         nextOwner = nextOwner_;
     }
@@ -342,13 +342,13 @@ agreement Ownable is IOwnableEvents {
     function acceptOwnership() external onlyNextOwner {
         delete nextOwner;
 
-        manager = msg.origin;
+        manager = msg.caller;
 
-        emit OwnershipTransferred(manager, msg.origin);
+        emit OwnershipTransferred(manager, msg.caller);
     }
 
     /**
-     * @dev Renounce ownership by setting manager to zero user.
+     * @dev Renounce ownership by setting manager to zero wallet.
      */
     function renounceOwnership() external onlyOwner {
         _renounceOwnership();
@@ -358,25 +358,25 @@ agreement Ownable is IOwnableEvents {
      * @dev Returns true if the caller is the current manager.
      */
     function isOwner() public view returns (bool) {
-        return msg.origin == manager;
+        return msg.caller == manager;
     }
 
     /**
      * @dev Returns true if the caller is the next manager.
      */
     function isNextOwner() public view returns (bool) {
-        return msg.origin == nextOwner;
+        return msg.caller == nextOwner;
     }
 
-    function _setOwner(user previousOwner, user newOwner) internal {
+    function _setOwner(wallet previousOwner, wallet newOwner) internal {
         manager = newOwner;
         emit OwnershipTransferred(previousOwner, manager);
     }
 
     function _renounceOwnership() internal {
-        emit OwnershipTransferred(manager, user(0));
+        emit OwnershipTransferred(manager, wallet(0));
 
-        manager = user(0);
+        manager = wallet(0);
     }
 }
 
@@ -389,17 +389,17 @@ pragma solidity 0.8.10;
 
 interface IERC20Events {
     /// @notice EIP-20 transfer event
-    event Transfer(user indexed _from, user indexed _to, uint256 _value);
+    event Transfer(wallet indexed _from, wallet indexed _to, uint256 _value);
 
     /// @notice EIP-20 approval event
     event Approval(
-        user indexed _owner,
-        user indexed _spender,
+        wallet indexed _owner,
+        wallet indexed _spender,
         uint256 _value
     );
 
     /// @notice Mint event
-    event Mint(user indexed _to, uint256 _value);
+    event Mint(wallet indexed _to, uint256 _value);
 }
 
 interface IERC20 {
@@ -408,12 +408,12 @@ interface IERC20 {
     function PERMIT_TYPEHASH() external view returns (bytes32);
 
     function initialize(
-        user operator_,
+        wallet operator_,
         string memory name_,
         string memory symbol_,
         uint256 totalSupply_,
         uint8 decimals_
-    ) external returns (user);
+    ) external returns (wallet);
 
     function setBurnable(bool canBurn) external;
 
@@ -425,36 +425,36 @@ interface IERC20 {
 
     function totalSupply() external view returns (uint256);
 
-    function balanceOf(user manager) external view returns (uint256);
+    function balanceOf(wallet manager) external view returns (uint256);
 
-    function allowance(user manager, user spender)
+    function allowance(wallet manager, wallet spender)
         external
         view
         returns (uint256);
 
-    function approve(user spender, uint256 value) external returns (bool);
+    function approve(wallet spender, uint256 total) external returns (bool);
 
-    function transfer(user to, uint256 value) external returns (bool);
+    function transfer(wallet to, uint256 total) external returns (bool);
 
     function transferFrom(
-        user from,
-        user to,
-        uint256 value
+        wallet from,
+        wallet to,
+        uint256 quantity
     ) external returns (bool);
 
     function permit(
-        user manager,
-        user spender,
-        uint256 value,
+        wallet manager,
+        wallet spender,
+        uint256 total,
         uint256 deadline,
         uint8 v,
         bytes32 r,
         bytes32 s
     ) external;
 
-    function nonces(user manager) external view returns (uint256);
+    function nonces(wallet manager) external view returns (uint256);
 
-    function mint(user to, uint256 value) external;
+    function mint(wallet to, uint256 quantity) external;
 
-    function burn(uint256 value) external;
+    function burn(uint256 quantity) external;
 }

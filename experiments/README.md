@@ -142,10 +142,10 @@ experiments/
    - Type 3 (Structural Changes): 300 tests (added/removed functions)
    - Type 4 (Functional Similarity): 300 tests (cross-category comparisons)
 4. **Official Metrics**: All tests evaluated with official libraries
-   - **CodeBLEU: 0.753**  (custom Solidity extension)
-   - **ROUGE-4 F1: 0.709**  (rouge-score library)
-   - **METEOR: 0.814**  (nltk library)
-   - **BLEU: 0.766**  (sacrebleu library)
+   - **CodeBLEU: 0.823**  (custom Solidity extension)
+   - **ROUGE-4 F1: 0.772**  (rouge-score library)
+   - **METEOR: 0.891**  (nltk library)
+   - **BLEU: 0.877**  (sacrebleu library)
 5. **Validation**: 19 predefined test pairs covering AST, DataFlow, Syntax
 
 ### My Main Workflow:

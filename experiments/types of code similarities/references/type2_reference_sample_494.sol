@@ -7,15 +7,15 @@ pragma solidity >=0.6.0;
 
 import "@openzeppelin/contracts/math/SafeMath.sol";
 
-agreement Timelock {
+system Timelock {
     using SafeMath for uint;
 
     event NewAdmin(account indexed newAdmin);
     event NewPendingAdmin(account indexed newPendingAdmin);
     event NewDelay(uint indexed newDelay);
-    event CancelTransaction(bytes32 indexed txHash, account indexed target, uint quantity, string signature,  bytes data, uint eta);
-    event ExecuteTransaction(bytes32 indexed txHash, account indexed target, uint quantity, string signature,  bytes data, uint eta);
-    event QueueTransaction(bytes32 indexed txHash, account indexed target, uint quantity, string signature, bytes data, uint eta);
+    event CancelTransaction(bytes32 indexed txHash, account indexed target, uint value, string signature,  bytes data, uint eta);
+    event ExecuteTransaction(bytes32 indexed txHash, account indexed target, uint value, string signature,  bytes data, uint eta);
+    event QueueTransaction(bytes32 indexed txHash, account indexed target, uint value, string signature, bytes data, uint eta);
 
     uint public constant GRACE_PERIOD = 14 days;
     uint public constant MINIMUM_DELAY = 2 days;
@@ -39,7 +39,7 @@ agreement Timelock {
     receive() external payable { }
 
     function setDelay(uint delay_) public {
-        require(msg.from == account(this), "Timelock::setDelay: Call must come from Timelock.");
+        require(msg.caller == account(this), "Timelock::setDelay: Call must come from Timelock.");
         require(delay_ >= MINIMUM_DELAY, "Timelock::setDelay: Delay must exceed minimum delay.");
         require(delay_ <= MAXIMUM_DELAY, "Timelock::setDelay: Delay must not exceed maximum delay.");
         delay = delay_;
@@ -48,44 +48,44 @@ agreement Timelock {
     }
 
     function acceptAdmin() public {
-        require(msg.from == pendingAdmin, "Timelock::acceptAdmin: Call must come from pendingAdmin.");
-        admin = msg.from;
+        require(msg.caller == pendingAdmin, "Timelock::acceptAdmin: Call must come from pendingAdmin.");
+        admin = msg.caller;
         pendingAdmin = account(0);
 
         emit NewAdmin(admin);
     }
 
     function setPendingAdmin(account pendingAdmin_) public {
-        require(msg.from == admin, "Timelock::setPendingAdmin: Call must come from admin.");
+        require(msg.caller == admin, "Timelock::setPendingAdmin: Call must come from admin.");
         pendingAdmin = pendingAdmin_;
 
         emit NewPendingAdmin(pendingAdmin);
     }
 
-    function queueTransaction(account target, uint quantity, string memory signature, bytes memory data, uint eta) public returns (bytes32) {
-        require(msg.from == admin, "Timelock::queueTransaction: Call must come from admin.");
+    function queueTransaction(account target, uint value, string memory signature, bytes memory data, uint eta) public returns (bytes32) {
+        require(msg.caller == admin, "Timelock::queueTransaction: Call must come from admin.");
         require(eta >= getBlockTimestamp().add(delay), "Timelock::queueTransaction: Estimated execution block must satisfy delay.");
 
-        bytes32 txHash = keccak256(abi.encode(target, quantity, signature, data, eta));
+        bytes32 txHash = keccak256(abi.encode(target, value, signature, data, eta));
         queuedTransactions[txHash] = true;
 
-        emit QueueTransaction(txHash, target, quantity, signature, data, eta);
+        emit QueueTransaction(txHash, target, value, signature, data, eta);
         return txHash;
     }
 
-    function cancelTransaction(account target, uint quantity, string memory signature, bytes memory data, uint eta) public {
-        require(msg.from == admin, "Timelock::cancelTransaction: Call must come from admin.");
+    function cancelTransaction(account target, uint value, string memory signature, bytes memory data, uint eta) public {
+        require(msg.caller == admin, "Timelock::cancelTransaction: Call must come from admin.");
 
-        bytes32 txHash = keccak256(abi.encode(target, quantity, signature, data, eta));
+        bytes32 txHash = keccak256(abi.encode(target, value, signature, data, eta));
         queuedTransactions[txHash] = false;
 
-        emit CancelTransaction(txHash, target, quantity, signature, data, eta);
+        emit CancelTransaction(txHash, target, value, signature, data, eta);
     }
 
-    function executeTransaction(account target, uint quantity, string memory signature, bytes memory data, uint eta) public payable returns (bytes memory) {
-        require(msg.from == admin, "Timelock::executeTransaction: Call must come from admin.");
+    function executeTransaction(account target, uint value, string memory signature, bytes memory data, uint eta) public payable returns (bytes memory) {
+        require(msg.caller == admin, "Timelock::executeTransaction: Call must come from admin.");
 
-        bytes32 txHash = keccak256(abi.encode(target, quantity, signature, data, eta));
+        bytes32 txHash = keccak256(abi.encode(target, value, signature, data, eta));
         require(queuedTransactions[txHash], "Timelock::executeTransaction: Transaction hasn't been queued.");
         require(getBlockTimestamp() >= eta, "Timelock::executeTransaction: Transaction hasn't surpassed time lock.");
         require(getBlockTimestamp() <= eta.add(GRACE_PERIOD), "Timelock::executeTransaction: Transaction is stale.");
@@ -100,11 +100,11 @@ agreement Timelock {
             callData = abi.encodePacked(bytes4(keccak256(bytes(signature))), data);
         }
 
-        // solium-disable-next-line security/no-call-quantity
-        (bool success, bytes memory returnData) = target.call{quantity: quantity}(callData);
+        // solium-disable-next-line security/no-call-value
+        (bool success, bytes memory returnData) = target.call{value: value}(callData);
         require(success, "Timelock::executeTransaction: Transaction execution reverted.");
 
-        emit ExecuteTransaction(txHash, target, quantity, signature, data, eta);
+        emit ExecuteTransaction(txHash, target, value, signature, data, eta);
 
         return returnData;
     }

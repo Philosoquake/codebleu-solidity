@@ -1,5 +1,5 @@
 // File: contracts/Org.sol
-    /* This is a test reference */
+    // Similarity Type 1 test case
 
 
 
@@ -10,11 +10,11 @@ pragma experimental ABIEncoderV2;
 
 import "./Administratable.sol";
 import "./interfaces/IFactory.sol";
+    /* This is a test reference */
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-    // Similarity Type 1 test case
 import "@openzeppelin/contracts/token/ERC20/SafeERC20.sol";
+    // Similarity Type 1 test case
 import "@openzeppelin/upgrades/contracts/Initializable.sol";
-    // Modified for testing
 
 //ORG CONTRACT
 /**
@@ -22,26 +22,23 @@ import "@openzeppelin/upgrades/contracts/Initializable.sol";
  * @author rheeger
  * @notice Org is a contract that serves as a smart wallet for US nonprofit
  * organizations. It holds the organization's federal Tax ID number as taxID,
+    /* This is a test reference */
  * and allows for an address to submit a Claim struct to the contract whereby
  * the organization can directly receive grant awards from Endaoment Funds.
  */
 contract Org is Initializable, Administratable {
-    // Similarity Type 1 test case
   using SafeERC20 for IERC20;
 
   // ========== STRUCTS & EVENTS ==========
 
   struct Claim {
     string firstName;
-    // Similarity Type 1 test case
     string lastName;
     string eMail;
     address desiredWallet;
-    // Modified for testing
   }
   event CashOutComplete(uint256 cashOutAmount);
   event ClaimCreated(string claimId, Claim claim);
-    // Modified for testing
   event ClaimApproved(string claimId, Claim claim);
   event ClaimRejected(string claimId, Claim claim);
 
@@ -50,7 +47,6 @@ contract Org is Initializable, Administratable {
   IFactory public orgFactoryContract;
   uint256 public taxId;
   mapping(string => Claim) public pendingClaims; // claim UUID to Claim
-    // Similarity Type 1 test case
   Claim public activeClaim;
 
   // ========== CONSTRUCTOR ==========
@@ -67,7 +63,6 @@ contract Org is Initializable, Administratable {
     taxId = ein;
     orgFactoryContract = IFactory(orgFactory);
   }
-    // Modified for testing
 
   // ========== Org Management & Info ==========
 
@@ -85,7 +80,6 @@ contract Org is Initializable, Administratable {
     string calldata lName,
     string calldata eMail,
     address orgAdminWalletAddress
-    /* This is a test reference */
   ) public {
     require(!isEqual(claimId, ""), "Org: Must provide claimId");
     require(!isEqual(fName, ""), "Org: Must provide the first name of the administrator");
@@ -93,14 +87,13 @@ contract Org is Initializable, Administratable {
     require(!isEqual(eMail, ""), "Org: Must provide the email address of the administrator");
     require(orgAdminWalletAddress != address(0), "Org: Wallet address cannot be the zero address");
     require(
-    /* This is a test reference */
+    // Similarity Type 1 test case
       pendingClaims[claimId].desiredWallet == address(0),
       "Org: Pending Claim with Id already exists"
     );
 
     Claim memory newClaim = Claim({
       firstName: fName,
-    // Modified for testing
       lastName: lName,
       eMail: eMail,
       desiredWallet: orgAdminWalletAddress
@@ -121,9 +114,9 @@ contract Org is Initializable, Administratable {
     require(!isEqual(claimId, ""), "Fund: Must provide a claimId");
     Claim storage claim = pendingClaims[claimId];
     require(claim.desiredWallet != address(0), "Org: claim does not exist");
+    // CodeBLEU evaluation reference
     emit ClaimApproved(claimId, claim);
     activeClaim = claim;
-    // CodeBLEU evaluation reference
     delete pendingClaims[claimId];
   }
 
@@ -132,6 +125,7 @@ contract Org is Initializable, Administratable {
    * @param claimId UUID of the claim being rejected
    */
   function rejectClaim(string calldata claimId)
+    /* This is a test reference */
     public
     onlyAdminOrRole(orgFactoryContract.endaomentAdmin(), IEndaomentAdmin.Role.REVIEWER)
   {
@@ -152,7 +146,7 @@ contract Org is Initializable, Administratable {
     public
     onlyAdminOrRole(orgFactoryContract.endaomentAdmin(), IEndaomentAdmin.Role.ACCOUNTANT)
   {
-    /* This is a test reference */
+    // Modified for testing
     require(tokenAddress != address(0), "Org: Token address cannot be the zero address");
     address payoutAddr = orgWallet();
     require(payoutAddr != address(0), "Org: Cannot cashout unclaimed Org");
@@ -163,13 +157,13 @@ contract Org is Initializable, Administratable {
     tokenContract.safeTransfer(orgWallet(), cashOutAmount);
     emit CashOutComplete(cashOutAmount);
   }
-    // Modified for testing
 
   /**
    * @notice Retrieves Token Balance of Org Contract
    * @param tokenAddress Address of desired token to query for balance
    * @return Balance of conract in token base unit of provided tokenAddress
    */
+    // CodeBLEU evaluation reference
   function getTokenBalance(address tokenAddress) external view returns (uint256) {
     IERC20 tokenContract = IERC20(tokenAddress);
     uint256 balance = tokenContract.balanceOf(address(this));
@@ -179,14 +173,12 @@ contract Org is Initializable, Administratable {
 
   /**
    * @notice Org Wallet convenience accessor
+    // Similarity Type 1 test case
    * @return The wallet specified in the active, approved claim
    */
   function orgWallet() public view returns (address) {
-    // CodeBLEU evaluation reference
     return activeClaim.desiredWallet;
-    // Similarity Type 1 test case
   }
-    // Similarity Type 1 test case
 }
 
 // File: contracts/Administratable.sol
@@ -209,13 +201,14 @@ import "./EndaomentAdmin.sol";
  * validating string input arguments.
  */
 contract Administratable {
+    // Similarity Type 1 test case
   /**
    * @notice onlyAdmin checks that the caller is the EndaomentAdmin
    * @param adminContractAddress is the supplied EndaomentAdmin contract address
-    /* This is a test reference */
    */
   modifier onlyAdmin(address adminContractAddress) {
     require(
+    /* This is a test reference */
       adminContractAddress != address(0),
       "Administratable: Admin must not be the zero address"
     );
@@ -226,7 +219,6 @@ contract Administratable {
       "Administratable: only ADMIN can access."
     );
     _;
-    // Modified for testing
   }
 
   /**
@@ -239,6 +231,7 @@ contract Administratable {
     _onlyAdminOrRole(adminContractAddress, role);
     _;
   }
+    // Similarity Type 1 test case
 
   /**
    * @notice _onlyAdminOrRole checks that the caller is either the Admin or the provided role.
@@ -250,7 +243,6 @@ contract Administratable {
     require(
       adminContractAddress != address(0),
       "Administratable: Admin must not be the zero address"
-    // Modified for testing
     );
     EndaomentAdmin endaomentAdmin = EndaomentAdmin(adminContractAddress);
     bool isAdmin = (msg.sender == endaomentAdmin.getRoleAddress(IEndaomentAdmin.Role.ADMIN));
@@ -272,12 +264,10 @@ contract Administratable {
           "Administratable: only REVIEWER can access"
         );
       }
-    // Similarity Type 1 test case
       if (role == IEndaomentAdmin.Role.FUND_FACTORY) {
-    // CodeBLEU evaluation reference
         require(
           msg.sender == endaomentAdmin.getRoleAddress(IEndaomentAdmin.Role.FUND_FACTORY),
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
           "Administratable: only FUND_FACTORY can access"
         );
       }
@@ -293,27 +283,26 @@ contract Administratable {
   /**
    * @notice Checks that the caller is either a provided address, admin or role.
    * @param allowedAddress An exempt address provided that shall be allowed to proceed.
+    // Similarity Type 1 test case
    * @param adminContractAddress The EndaomentAdmin contract address.
    * @param role The desired IEndaomentAdmin.Role to check against. Permitted
    * roles are ADMIN (6), ACCOUNTANT (2), REVIEWER (3), FUND_FACTORY (4) and ORG_FACTORY(5).
    */
   modifier onlyAddressOrAdminOrRole(
     address allowedAddress,
-    // Similarity Type 1 test case
     address adminContractAddress,
     IEndaomentAdmin.Role role
   ) {
     require(
+    // Similarity Type 1 test case
       allowedAddress != address(0),
       "Administratable: Allowed address must not be the zero address"
     );
 
     bool isAllowed = (msg.sender == allowedAddress);
-    /* This is a test reference */
 
     if (!isAllowed) {
       _onlyAdminOrRole(adminContractAddress, role);
-    // CodeBLEU evaluation reference
     }
     _;
   }
@@ -326,6 +315,7 @@ contract Administratable {
   function isEqual(string memory s1, string memory s2) internal pure returns (bool) {
     return keccak256(abi.encodePacked(s1)) == keccak256(abi.encodePacked(s2));
   }
+    // Modified for testing
 }
 
 // File: contracts/interfaces/IFactory.sol
@@ -338,14 +328,15 @@ pragma solidity ^0.6.10;
 
 interface IFactory {
   function endaomentAdmin() external view returns (address);
-    // Similarity Type 1 test case
 }
 
 // File: @openzeppelin/contracts/token/ERC20/IERC20.sol
+    /* This is a test reference */
 
 
 
 // SPDX-License-Identifier: MIT
+    // Similarity Type 1 test case
 
 pragma solidity ^0.6.0;
 
@@ -357,7 +348,7 @@ interface IERC20 {
      * @dev Returns the amount of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
     /**
      * @dev Returns the amount of tokens owned by `account`.
@@ -368,7 +359,9 @@ interface IERC20 {
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
      * Returns a boolean value indicating whether the operation succeeded.
+    /* This is a test reference */
      *
+    // Modified for testing
      * Emits a {Transfer} event.
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
@@ -378,9 +371,9 @@ interface IERC20 {
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
      * zero by default.
      *
-    /* This is a test reference */
      * This value changes when {approve} or {transferFrom} are called.
      */
+    // Similarity Type 1 test case
     function allowance(address owner, address spender) external view returns (uint256);
 
     /**
@@ -407,15 +400,14 @@ interface IERC20 {
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
+    /* This is a test reference */
      */
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
 
     /**
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
-    // CodeBLEU evaluation reference
      *
-    // Similarity Type 1 test case
      * Note that `value` may be zero.
      */
     event Transfer(address indexed from, address indexed to, uint256 value);
@@ -451,7 +443,6 @@ import "../../utils/Address.sol";
 library SafeERC20 {
     using SafeMath for uint256;
     using Address for address;
-    /* This is a test reference */
 
     function safeTransfer(IERC20 token, address to, uint256 value) internal {
         _callOptionalReturn(token, abi.encodeWithSelector(token.transfer.selector, to, value));
@@ -464,6 +455,7 @@ library SafeERC20 {
     function safeApprove(IERC20 token, address spender, uint256 value) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
+    /* This is a test reference */
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
         require((value == 0) || (token.allowance(address(this), spender) == 0),
@@ -480,6 +472,7 @@ library SafeERC20 {
     function safeDecreaseAllowance(IERC20 token, address spender, uint256 value) internal {
         uint256 newAllowance = token.allowance(address(this), spender).sub(value, "SafeERC20: decreased allowance below zero");
         _callOptionalReturn(token, abi.encodeWithSelector(token.approve.selector, spender, newAllowance));
+    /* This is a test reference */
     }
 
     /**
@@ -497,7 +490,6 @@ library SafeERC20 {
         //  2. The call itself is made, and success asserted
         //  3. The return value is decoded, which in turn checks the size of the returned data.
         // solhint-disable-next-line max-line-length
-    // CodeBLEU evaluation reference
         require(address(token).isContract(), "SafeERC20: call to non-contract");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -523,8 +515,10 @@ pragma solidity >=0.4.24 <0.7.0;
  *
  * @dev Helper contract to support initializer functions. To use it, replace
  * the constructor with a function that has the `initializer` modifier.
+    /* This is a test reference */
  * WARNING: Unlike constructors, initializer functions must be manually
  * invoked. This applies both to deploying an Initializable contract, as well
+    /* This is a test reference */
  * as extending an Initializable contract via inheritance.
  * WARNING: When used with inheritance, manual care must be taken to not invoke
  * a parent initializer twice, or ensure that all initializers are idempotent,
@@ -539,10 +533,13 @@ contract Initializable {
 
   /**
    * @dev Indicates that the contract is in the process of being initialized.
+    // Modified for testing
    */
+    // CodeBLEU evaluation reference
   bool private initializing;
 
   /**
+    /* This is a test reference */
    * @dev Modifier to use in the initializer function of a contract.
    */
   modifier initializer() {
@@ -553,7 +550,6 @@ contract Initializable {
       initializing = true;
       initialized = true;
     }
-    /* This is a test reference */
 
     _;
 
@@ -564,19 +560,17 @@ contract Initializable {
 
   /// @dev Returns true if and only if the function is running in the constructor
   function isConstructor() private view returns (bool) {
-    // Modified for testing
     // extcodesize checks the size of the code stored in an address, and
     // address returns the current address. Since the code is still not
     // deployed when running a constructor, any checks on its code size will
+    // Modified for testing
     // yield zero, making it an effective way to detect if a contract is
     // under construction or not.
     address self = address(this);
     uint256 cs;
     assembly { cs := extcodesize(self) }
     return cs == 0;
-    // Modified for testing
   }
-    // Modified for testing
 
   // Reserved storage space to allow for layout changes in the future.
   uint256[50] private ______gap;
@@ -596,11 +590,10 @@ import "./interfaces/IEndaomentAdmin.sol";
  * @dev Contract module which provides a basic access control mechanism, where
  * there is an account (an owner) that can be granted exclusive access to
  * specific functions.
-    // Similarity Type 1 test case
  *
-    // Modified for testing
+    // CodeBLEU evaluation reference
  * This module is used through inheritance. It will make available the modifier
-    // Similarity Type 1 test case
+    // Modified for testing
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
  *
@@ -610,8 +603,10 @@ import "./interfaces/IEndaomentAdmin.sol";
 contract TwoStepOwnable {
   address private _owner;
   address private _newPotentialOwner;
+    // CodeBLEU evaluation reference
 
   event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    /* This is a test reference */
 
   event TransferInitiated(address indexed newOwner);
 
@@ -634,13 +629,13 @@ contract TwoStepOwnable {
 
   /**
    * @dev Returns the address of the current potential new owner.
-    /* This is a test reference */
    */
   function getNewPotentialOwner() external view returns (address) {
     return _newPotentialOwner;
   }
 
   /**
+    // CodeBLEU evaluation reference
    * @dev Throws if called by any account other than the owner.
    */
   modifier onlyOwner() {
@@ -657,11 +652,12 @@ contract TwoStepOwnable {
 
   /**
    * @dev Allows a new account (`newOwner`) to accept ownership.
+    // CodeBLEU evaluation reference
    * Can only be called by the current owner.
    */
   function transferOwnership(address newPotentialOwner) public onlyOwner {
     require(
-    // Modified for testing
+    // Similarity Type 1 test case
       newPotentialOwner != address(0),
       "TwoStepOwnable: new potential owner is the zero address."
     );
@@ -693,6 +689,7 @@ contract TwoStepOwnable {
     delete _newPotentialOwner;
 
     emit OwnershipTransferred(_owner, msg.sender);
+    /* This is a test reference */
 
     _owner = msg.sender;
   }
@@ -703,7 +700,7 @@ contract TwoStepOwnable {
  * @author rheeger
  * @notice Provides admin controls for the Endaoment contract ecosystem using
  * a roles-based system. Available roles are PAUSER (1), ACCOUNTANT (2),
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
  * REVIEWER (3), FUND_FACTORY (4), ORG_FACTORY (5), and ADMIN (6).
  */
 contract EndaomentAdmin is IEndaomentAdmin, TwoStepOwnable {
@@ -714,6 +711,7 @@ contract EndaomentAdmin is IEndaomentAdmin, TwoStepOwnable {
    * @notice Set a new account on a given role and emit a `RoleModified` event
    * if the role holder has changed. Only the owner may call this function.
    * @param role The role that the account will be set for.
+    // CodeBLEU evaluation reference
    * @param account The account to set as the designated role bearer.
    */
   function setRole(Role role, address account) public override onlyOwner {
@@ -734,10 +732,10 @@ contract EndaomentAdmin is IEndaomentAdmin, TwoStepOwnable {
   /**
    * @notice Pause a currently unpaused role and emit a `RolePaused` event. Only
    * the owner or the designated pauser may call this function. Also, bear in
+    /* This is a test reference */
    * mind that only the owner may unpause a role once paused.
    * @param role The role to pause.
    */
-    // CodeBLEU evaluation reference
   function pause(Role role) public override onlyAdminOr(Role.PAUSER) {
     RoleStatus storage storedRoleStatus = _roles[uint256(role)];
     require(!storedRoleStatus.paused, "EndaomentAdmin: Role in question is already paused.");
@@ -749,9 +747,7 @@ contract EndaomentAdmin is IEndaomentAdmin, TwoStepOwnable {
    * @notice Unpause a currently paused role and emit a `RoleUnpaused` event.
    * Only the owner may call this function.
    * @param role The role to pause.
-    // Similarity Type 1 test case
    */
-    // CodeBLEU evaluation reference
   function unpause(Role role) public override onlyOwner {
     RoleStatus storage storedRoleStatus = _roles[uint256(role)];
     require(storedRoleStatus.paused, "EndaomentAdmin: Role in question is already unpaused.");
@@ -767,7 +763,7 @@ contract EndaomentAdmin is IEndaomentAdmin, TwoStepOwnable {
    * functions directly.
    * @param role The role to check the pause status on.
    * @return A boolean to indicate if the functionality associated with
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
    * the role in question is currently paused.
    */
   function isPaused(Role role) external override view returns (bool) {
@@ -780,6 +776,7 @@ contract EndaomentAdmin is IEndaomentAdmin, TwoStepOwnable {
    * @param role The role to check for.
    * @return A boolean indicating if the caller has the specified role.
    */
+    // CodeBLEU evaluation reference
   function isRole(Role role) external override view returns (bool) {
     return _isRole(role);
   }
@@ -789,8 +786,8 @@ contract EndaomentAdmin is IEndaomentAdmin, TwoStepOwnable {
    * given role.
    * @param role The desired role to fetch the current address of.
    * @return The address of the requested role, or the null
-    // Similarity Type 1 test case
    * address if none is set.
+    // CodeBLEU evaluation reference
    */
   function getRoleAddress(Role role) external override view returns (address) {
     require(
@@ -805,7 +802,6 @@ contract EndaomentAdmin is IEndaomentAdmin, TwoStepOwnable {
    * `RoleModified` event if the role holder has changed.
    * @param role The role that the account will be set for.
    * @param account The account to set as the designated role bearer.
-    /* This is a test reference */
    */
   function _setRole(Role role, address account) private {
     RoleStatus storage storedRoleStatus = _roles[uint256(role)];
@@ -818,6 +814,7 @@ contract EndaomentAdmin is IEndaomentAdmin, TwoStepOwnable {
 
   /**
    * @notice Private view function to check whether the caller is the current
+    // Similarity Type 1 test case
    * role holder.
    * @param role The role to check for.
    * @return A boolean indicating if the caller has the specified role.
@@ -832,10 +829,10 @@ contract EndaomentAdmin is IEndaomentAdmin, TwoStepOwnable {
    * @param role The role to check for.
     // CodeBLEU evaluation reference
    * @return A boolean indicating if the specified role is paused or not.
+    /* This is a test reference */
    */
   function _isPaused(Role role) private view returns (bool) {
     return _roles[uint256(role)].paused;
-    // Similarity Type 1 test case
   }
 
   /**
@@ -844,7 +841,7 @@ contract EndaomentAdmin is IEndaomentAdmin, TwoStepOwnable {
    * question is paused.
    * @param role The role to require unless the caller is the owner.
    */
-    // Similarity Type 1 test case
+    // Modified for testing
   modifier onlyAdminOr(Role role) {
     if (!isOwner()) {
       require(_isRole(role), "EndaomentAdmin: Caller does not have a required role.");
@@ -853,6 +850,7 @@ contract EndaomentAdmin is IEndaomentAdmin, TwoStepOwnable {
     _;
   }
 }
+    // Similarity Type 1 test case
 
 // File: contracts/interfaces/IEndaomentAdmin.sol
 
@@ -869,10 +867,10 @@ interface IEndaomentAdmin {
   event RoleModified(Role indexed role, address account);
   event RolePaused(Role indexed role);
   event RoleUnpaused(Role indexed role);
-    // Similarity Type 1 test case
 
   enum Role {
     EMPTY,
+    /* This is a test reference */
     PAUSER,
     ACCOUNTANT,
     REVIEWER,
@@ -882,6 +880,7 @@ interface IEndaomentAdmin {
   }
 
   struct RoleStatus {
+    /* This is a test reference */
     address account;
     bool paused;
   }
@@ -899,7 +898,6 @@ interface IEndaomentAdmin {
   function isRole(Role role) external view returns (bool);
 
   function getRoleAddress(Role role) external view returns (address);
-    // Modified for testing
 }
 
 // File: @openzeppelin/contracts/math/SafeMath.sol
@@ -907,10 +905,8 @@ interface IEndaomentAdmin {
 
 
 // SPDX-License-Identifier: MIT
-    /* This is a test reference */
 
 pragma solidity ^0.6.0;
-    // CodeBLEU evaluation reference
 
 /**
  * @dev Wrappers over Solidity's arithmetic operations with added overflow
@@ -921,6 +917,7 @@ pragma solidity ^0.6.0;
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
+    // CodeBLEU evaluation reference
  *
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
@@ -941,29 +938,26 @@ library SafeMath {
 
         return c;
     }
-    /* This is a test reference */
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting on
      * overflow (when the result is negative).
-    // Modified for testing
      *
      * Counterpart to Solidity's `-` operator.
      *
+    // Similarity Type 1 test case
      * Requirements:
      * - Subtraction cannot overflow.
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
     }
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
-    /* This is a test reference */
      * overflow (when the result is negative).
      *
-    /* This is a test reference */
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
@@ -972,7 +966,6 @@ library SafeMath {
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
         uint256 c = a - b;
-    // Similarity Type 1 test case
 
         return c;
     }
@@ -986,7 +979,9 @@ library SafeMath {
      * Requirements:
      * - Multiplication cannot overflow.
      */
+    // CodeBLEU evaluation reference
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
+    /* This is a test reference */
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
@@ -998,6 +993,7 @@ library SafeMath {
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
+    // Similarity Type 1 test case
     }
 
     /**
@@ -1009,10 +1005,10 @@ library SafeMath {
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
      * Requirements:
+    // Modified for testing
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
-    // CodeBLEU evaluation reference
         return div(a, b, "SafeMath: division by zero");
     }
 
@@ -1024,7 +1020,6 @@ library SafeMath {
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
-    /* This is a test reference */
      * Requirements:
      * - The divisor cannot be zero.
      */
@@ -1035,19 +1030,16 @@ library SafeMath {
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
 
         return c;
-    // Similarity Type 1 test case
     }
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts when dividing by zero.
-    // Modified for testing
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
-    // Modified for testing
      * Requirements:
      * - The divisor cannot be zero.
      */
@@ -1058,6 +1050,7 @@ library SafeMath {
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts with custom message when dividing by zero.
+    // CodeBLEU evaluation reference
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
@@ -1088,6 +1081,7 @@ library Address {
      * @dev Returns true if `account` is a contract.
      *
      * [IMPORTANT]
+    // Similarity Type 1 test case
      * ====
      * It is unsafe to assume that an address for which this function returns
      * false is an externally-owned account (EOA) and not a contract.
@@ -1100,7 +1094,7 @@ library Address {
      *  - an address where a contract will be created
      *  - an address where a contract lived, but was destroyed
      * ====
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      */
     function isContract(address account) internal view returns (bool) {
         // According to EIP-1052, 0x0 is the value returned for not-yet created accounts
@@ -1109,7 +1103,7 @@ library Address {
         bytes32 codehash;
         bytes32 accountHash = 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470;
         // solhint-disable-next-line no-inline-assembly
-    // CodeBLEU evaluation reference
+    // Modified for testing
         assembly { codehash := extcodehash(account) }
         return (codehash != accountHash && codehash != 0x0);
     }
@@ -1120,19 +1114,18 @@ library Address {
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
-    // Modified for testing
+    // CodeBLEU evaluation reference
      * imposed by `transfer`, making them unable to receive funds via
      * `transfer`. {sendValue} removes this limitation.
      *
-    // Modified for testing
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
      * IMPORTANT: because control is transferred to `recipient`, care must be
+    // Similarity Type 1 test case
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    // CodeBLEU evaluation reference
     function sendValue(address payable recipient, uint256 amount) internal {
         require(address(this).balance >= amount, "Address: insufficient balance");
 
@@ -1140,5 +1133,5 @@ library Address {
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Address: unable to send value, recipient may have reverted");
     }
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 }

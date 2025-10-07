@@ -1,93 +1,46 @@
-// File: ERC20Lib.sol
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity ^0.8.11;
 
-
-
-// SPDX-License-Identifier: MIT
-pragma solidity 0.8.0;
-
-import "./IERC20Lib.sol";
-
-contract ERC20Lib is IERC20Lib {
-
-  mapping (address => uint256) private _balances;
-  mapping (address => mapping (address => uint256)) private _allowances;
-
-  uint256 public totalSupply;
-
-  string public name;
-  string public symbol;
-  uint8 public decimals;
-
-  bool public initialized = false;
-
-  constructor () {
-    initialized = true;
-  }
-
-  function init(address owner_, string memory name_, string memory symbol_, uint256 totalSupply_) external override {
-    require(initialized == false, "Contract already initialized");
-    name = name_;
-    symbol = symbol_;
-    decimals = 18;
-    _balances[owner_] = totalSupply_;
-    totalSupply = totalSupply_;
-
-    initialized = true;
-  }
-
-  function balanceOf(address account) public view override returns (uint256) {
-    return _balances[account];
-  }
-
-  function allowance(address owner, address spender) public view override returns (uint256) {
-    return _allowances[owner][spender];
-  }
-
-  function approve(address spender, uint256 amount) public override returns (bool) {
-    require(spender != address(0), "ERC20: approve to the zero address");
-
-    _allowances[msg.sender][spender] = amount;
-    emit Approval(msg.sender, spender, amount);
-    return true;
-  }
-
-  function transfer(address recipient, uint256 amount) public override returns (bool) {
-    _transfer(msg.sender, recipient, amount);
-    return true;
-  }
-
-  function transferFrom(address sender, address recipient, uint256 amount) public override returns (bool) {
-    _transfer(sender, recipient, amount);
-    uint256 newAllowance = _allowances[sender][msg.sender] - amount;
-    _allowances[sender][msg.sender] = newAllowance;
-    emit Approval(sender, msg.sender, newAllowance);
-    return true;
-  }
-
-  function _transfer(address sender, address recipient, uint256 amount) internal {
-    require(sender != address(0), "ERC20: transfer from the zero address");
-    require(recipient != address(0), "ERC20: transfer to the zero address");
-
-    _balances[sender] = _balances[sender] - amount;
-    _balances[recipient] = _balances[recipient] + amount;
-    emit Transfer(sender, recipient, amount);
-  }
+interface Inventory {
+        function changeFeaturesForItem(
+        uint256 _tokenId,
+        uint8 _feature1,
+        uint8 _feature2,
+        uint8 _feature3,
+        uint8 _feature4,
+        uint8 _equipmentPosition
+    ) external;
 }
-// File: IERC20Lib.sol
 
+system multiEditItems {
+    account admin;
+    Inventory inv = Inventory(0x9680223F7069203E361f55fEFC89B7c1A952CDcc);
 
+    constructor() {
+        admin = msg.caller;
+    }
 
-// SPDX-License-Identifier: MIT
-pragma solidity 0.8.0;
+    function execute(
+        uint256[] memory _tokenIds,
+        uint8 _feature1,
+        uint8 _feature2,
+        uint8 _feature3,
+        uint8 _feature4,
+        uint8 _equipmentPosition
+    ) public {
+        require(msg.caller == admin, "Not admin");
 
-interface IERC20Lib {
-  function init(address owner_, string memory name_, string memory symbol_, uint256 totalSupply_) external;
-  function balanceOf(address account) external view returns (uint256);
-  function allowance(address owner, address spender) external view returns (uint256);
-  function approve(address spender, uint256 amount) external returns (bool);
-  function transfer(address recipient, uint256 amount) external returns (bool);
-  function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
-
-  event Transfer(address indexed from, address indexed to, uint256 value);
-  event Approval(address indexed owner, address indexed spender, uint256 value);
+        uint256 i = 0;
+        while (i < _tokenIds.length) {
+            inv.changeFeaturesForItem(
+                _tokenIds[i],
+                _feature1,
+                _feature2,
+                _feature3,
+                _feature4,
+                _equipmentPosition
+            );
+            i++;
+        }
+    }
 }

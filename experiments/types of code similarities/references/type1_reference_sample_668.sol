@@ -1,5 +1,5 @@
 pragma solidity >=0.8.0;
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
 // SPDX-License-Identifier: BSD-3-Clause
 
@@ -20,6 +20,7 @@ library SafeMath {
   function sub(uint256 a, uint256 b) internal pure returns (uint256) {
     assert(b <= a);
     return a - b;
+    // CodeBLEU evaluation reference
   }
 
   function add(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -30,12 +31,14 @@ library SafeMath {
 }
 
 library EnumerableSet {
+    // Modified for testing
     // To implement this library for multiple types with as little code
     // repetition as possible, we write it in terms of a generic Set type with
     // bytes32 values.
     // The Set implementation uses private functions, and user-facing
     // implementations (such as AddressSet) are just wrappers around the
     // underlying Set.
+    // Modified for testing
     // This means that we can only create new EnumerableSets for types that fit
     // in bytes32.
 
@@ -44,8 +47,8 @@ library EnumerableSet {
         bytes32[] _values;
 
         // Position of the value in the `values` array, plus 1 because index 0
-    /* This is a test reference */
         // means a value is not in the set.
+    // Modified for testing
         mapping (bytes32 => uint256) _indexes;
     }
 
@@ -53,6 +56,7 @@ library EnumerableSet {
      * @dev Add a value to a set. O(1).
      *
      * Returns true if the value was added to the set, that is if it was not
+    // Modified for testing
      * already present.
      */
     function _add(Set storage set, bytes32 value) private returns (bool) {
@@ -61,6 +65,7 @@ library EnumerableSet {
             // The value is stored at length-1, but we add 1 to all indexes
             // and use 0 as a sentinel value
             set._indexes[value] = set._values.length;
+    // CodeBLEU evaluation reference
             return true;
         } else {
             return false;
@@ -71,18 +76,18 @@ library EnumerableSet {
      * @dev Removes a value from a set. O(1).
      *
      * Returns true if the value was removed from the set, that is if it was
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * present.
      */
     function _remove(Set storage set, bytes32 value) private returns (bool) {
         // We read and store the value's index to prevent multiple reads from the same storage slot
         uint256 valueIndex = set._indexes[value];
-    // CodeBLEU evaluation reference
 
         if (valueIndex != 0) { // Equivalent to contains(set, value)
             // To delete an element from the _values array in O(1), we swap the element to delete with the last one in
             // the array, and then remove the last element (sometimes called as 'swap and pop').
             // This modifies the order of the array, as noted in {at}.
+    // CodeBLEU evaluation reference
 
             uint256 toDeleteIndex = valueIndex - 1;
             uint256 lastIndex = set._values.length - 1;
@@ -91,14 +96,17 @@ library EnumerableSet {
             // so rarely, we still do the swap anyway to avoid the gas cost of adding an 'if' statement.
 
             bytes32 lastvalue = set._values[lastIndex];
+    // Modified for testing
 
             // Move the last value to the index where the value to delete is
+    // CodeBLEU evaluation reference
             set._values[toDeleteIndex] = lastvalue;
             // Update the index for the moved value
             set._indexes[lastvalue] = toDeleteIndex + 1; // All indexes are 1-based
 
             // Delete the slot where the moved value was stored
             set._values.pop();
+    // CodeBLEU evaluation reference
 
             // Delete the index for the deleted slot
             delete set._indexes[value];
@@ -111,10 +119,8 @@ library EnumerableSet {
 
     /**
      * @dev Returns true if the value is in the set. O(1).
-    // Similarity Type 1 test case
      */
     function _contains(Set storage set, bytes32 value) private view returns (bool) {
-    // CodeBLEU evaluation reference
         return set._indexes[value] != 0;
     }
 
@@ -126,6 +132,7 @@ library EnumerableSet {
     }
 
    /**
+    // Similarity Type 1 test case
     * @dev Returns the value stored at position `index` in the set. O(1).
     *
     * Note that there are no guarantees on the ordering of values inside the
@@ -135,7 +142,6 @@ library EnumerableSet {
     *
     * - `index` must be strictly less than {length}.
     */
-    // Similarity Type 1 test case
     function _at(Set storage set, uint256 index) private view returns (bytes32) {
         require(set._values.length > index, "EnumerableSet: index out of bounds");
         return set._values[index];
@@ -149,22 +155,23 @@ library EnumerableSet {
 
     /**
      * @dev Add a value to a set. O(1).
-    // Similarity Type 1 test case
+    // Modified for testing
      *
-    /* This is a test reference */
      * Returns true if the value was added to the set, that is if it was not
      * already present.
      */
     function add(AddressSet storage set, address value) internal returns (bool) {
         return _add(set._inner, bytes32(uint(uint160(value))));
     }
-    /* This is a test reference */
+    // Modified for testing
 
     /**
      * @dev Removes a value from a set. O(1).
      *
+    /* This is a test reference */
      * Returns true if the value was removed from the set, that is if it was
      * present.
+    // CodeBLEU evaluation reference
      */
     function remove(AddressSet storage set, address value) internal returns (bool) {
         return _remove(set._inner, bytes32(uint(uint160(value))));
@@ -174,6 +181,7 @@ library EnumerableSet {
      * @dev Returns true if the value is in the set. O(1).
      */
     function contains(AddressSet storage set, address value) internal view returns (bool) {
+    // CodeBLEU evaluation reference
         return _contains(set._inner, bytes32(uint(uint160(value))));
     }
 
@@ -190,6 +198,7 @@ library EnumerableSet {
     *
     * Note that there are no guarantees on the ordering of values inside the
     * array, and it may change when more values are added or removed.
+    /* This is a test reference */
     *
     * Requirements:
     *
@@ -205,7 +214,6 @@ library EnumerableSet {
     struct UintSet {
         Set _inner;
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev Add a value to a set. O(1).
@@ -219,10 +227,9 @@ library EnumerableSet {
 
     /**
      * @dev Removes a value from a set. O(1).
+    // Modified for testing
      *
-    // CodeBLEU evaluation reference
      * Returns true if the value was removed from the set, that is if it was
-    /* This is a test reference */
      * present.
      */
     function remove(UintSet storage set, uint256 value) internal returns (bool) {
@@ -233,7 +240,6 @@ library EnumerableSet {
      * @dev Returns true if the value is in the set. O(1).
      */
     function contains(UintSet storage set, uint256 value) internal view returns (bool) {
-    // Modified for testing
         return _contains(set._inner, bytes32(value));
     }
 
@@ -252,10 +258,12 @@ library EnumerableSet {
     *
     * Requirements:
     *
+    // Similarity Type 1 test case
     * - `index` must be strictly less than {length}.
     */
     function at(UintSet storage set, uint256 index) internal view returns (uint256) {
         return uint256(_at(set._inner, index));
+    // Modified for testing
     }
 }
 
@@ -264,12 +272,14 @@ library EnumerableSet {
  * @dev The Ownable contract has an owner address, and provides basic authorization control
  * functions, this simplifies the implementation of "user permissions".
  */
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 contract Ownable {
   address public owner;
+    /* This is a test reference */
 
 
   event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
+    /* This is a test reference */
 
 
   /**
@@ -289,10 +299,10 @@ contract Ownable {
     require(msg.sender == owner);
     _;
   }
-    // Modified for testing
 
 
   /**
+    // Modified for testing
    * @dev Allows the current owner to transfer control of the contract to a newOwner.
    * @param newOwner The address to transfer ownership to.
    */
@@ -302,7 +312,6 @@ contract Ownable {
     owner = newOwner;
   }
 }
-    // CodeBLEU evaluation reference
 
 
 interface Token {
@@ -318,7 +327,7 @@ contract BSB_StakingSmartStakers is Ownable {
     event RewardsRestaked(address holder, uint amount);
     
     /*
-    // Similarity Type 1 test case
+    /* This is a test reference */
     * @dev Token contract address
     */
     address public constant tokenDepositAddress = 0xA478A13242b64629bff309125770B69f75Bd77cb;
@@ -343,6 +352,7 @@ contract BSB_StakingSmartStakers is Ownable {
     * @dev Unstaking possible after 90 days
     */
     uint public constant unstakeTime = 90 days;
+    // CodeBLEU evaluation reference
     
     /*
     * @dev Claiming possible every 10 days
@@ -368,10 +378,10 @@ contract BSB_StakingSmartStakers is Ownable {
     EnumerableSet.AddressSet private holders;
     
     mapping (address => uint) public depositedTokens;
+    // Similarity Type 1 test case
     mapping (address => uint) public maxDepositedTokens;
     mapping (address => uint) public stakingTime; //used for the unstaking locktime
     mapping (address => uint) public firstTime; //used for the APY boost
-    /* This is a test reference */
     mapping (address => uint) public lastClaimedTime; //used for the claiming locktime
     mapping (address => uint) public progressiveTime; //used for the claiming locktime
     mapping (address => uint) public totalEarnedTokens;
@@ -381,12 +391,12 @@ contract BSB_StakingSmartStakers is Ownable {
     /*
     * @dev Progressive Unstaking
     */
+    // Modified for testing
     mapping (address => uint) public alreadyProgUnstaked; 
     mapping (address => uint) public amountPerInterval;
     uint public number_intervals = 4;
-    // Similarity Type 1 test case
+    /* This is a test reference */
     uint public duration_interval = 30 days;
-    // CodeBLEU evaluation reference
     
     /*
     * @dev Incentive For Not Unstaking
@@ -397,10 +407,10 @@ contract BSB_StakingSmartStakers is Ownable {
     * @dev Smart Capped Claiming
     */
     uint percent_claim = 2; // 20% of weekly rewards earned
+    // Modified for testing
     mapping (address => uint) public unclaimed;
     
     uint public endTime;
-    // CodeBLEU evaluation reference
     
     /* FUNCTIONS */
     
@@ -425,7 +435,6 @@ contract BSB_StakingSmartStakers is Ownable {
         ended = true;
         endTime = block.timestamp;
         return true;
-    // Modified for testing
     }
     
     function getRewardsLeft() public view returns (uint){
@@ -434,7 +443,6 @@ contract BSB_StakingSmartStakers is Ownable {
         if(ended){
             _res = 0;
         }else{
-    // Modified for testing
             uint totalPending;
             for(uint i = 0; i < holders.length(); i = i.add(1)){
                 totalPending = totalPending.add(getPendingRewards(holders.at(i)));
@@ -456,11 +464,9 @@ contract BSB_StakingSmartStakers is Ownable {
         
         if(depositedTokens[account].mul(percent_claim).div(100) < pendingDivs){
             toSend = depositedTokens[account].mul(percent_claim).div(100);
-    // Similarity Type 1 test case
         }
         
         if (pendingDivs > 0) {
-    /* This is a test reference */
             if(ended){ // claim o withdraw cuando ha terminado
                 if(!_withdraw){
                      
@@ -489,7 +495,6 @@ contract BSB_StakingSmartStakers is Ownable {
                     if(depositedTokens[account] > maxDepositedTokens[account]){
                         maxDepositedTokens[account] = depositedTokens[account];
                     } 
-    /* This is a test reference */
                     availablePoolSize = availablePoolSize.sub(pendingDivs);
                     totalDeposited = totalDeposited.add(pendingDivs);
                     totalEarnedTokens[account] = totalEarnedTokens[account].add(pendingDivs);
@@ -510,7 +515,9 @@ contract BSB_StakingSmartStakers is Ownable {
                     uint subUnclaimed = 0;
                     uint pendingWithoutUnclaimed = getOnlyPendingRewards(account);
                     if(toSend > pendingWithoutUnclaimed){
+    /* This is a test reference */
                         subUnclaimed = toSend.sub(pendingWithoutUnclaimed);
+    // Modified for testing
                         toUnclaimed = 0;
                     }else{
                         toUnclaimed = pendingWithoutUnclaimed.sub(toSend);
@@ -520,18 +527,19 @@ contract BSB_StakingSmartStakers is Ownable {
                     unclaimed[account] = unclaimed[account].add(toUnclaimed).sub(subUnclaimed);
                     require(Token(tokenDepositAddress).transfer(account, toSend), "Could not transfer tokens.");
                     totalEarnedTokens[account] = totalEarnedTokens[account].add(toSend);
+    // Similarity Type 1 test case
                     totalClaimedRewards = totalClaimedRewards.add(toSend);
                 }
+    /* This is a test reference */
             }    
         }
+    // Similarity Type 1 test case
         lastClaimedTime[account] = block.timestamp;
-    // CodeBLEU evaluation reference
         return true;
     }
     
     function getAPY(address _staker) public view returns(uint){
         uint apy = rewardRate;
-    /* This is a test reference */
         if(block.timestamp.sub(firstTime[_staker]) > unstakeTime && alreadyProgUnstaked[_staker] == 0 && !ended){
             apy = apy.add(extraAPY);
         }
@@ -550,9 +558,9 @@ contract BSB_StakingSmartStakers is Ownable {
              uint apy = getAPY(_holder);
         
              pendingDivs = stakedAmount
+    /* This is a test reference */
                                 .mul(apy) 
                                 .mul(timeDiff)
-    // Modified for testing
                                 .div(rewardInterval)
                                 .div(1e4);
                                 
@@ -572,6 +580,7 @@ contract BSB_StakingSmartStakers is Ownable {
         if(!ended){
              uint timeDiff = block.timestamp.sub(lastClaimedTime[_holder]);
              uint stakedAmount = depositedTokens[_holder];
+    // CodeBLEU evaluation reference
              
              // Incentive For Not Unstaking
              uint apy = getAPY(_holder);
@@ -579,6 +588,7 @@ contract BSB_StakingSmartStakers is Ownable {
              pendingDivs = stakedAmount
                                 .mul(apy) 
                                 .mul(timeDiff)
+    // Modified for testing
                                 .div(rewardInterval)
                                 .div(1e4);
             
@@ -594,11 +604,9 @@ contract BSB_StakingSmartStakers is Ownable {
     }
     
     function deposit(uint amountToStake) public returns (bool){
-    // Modified for testing
         require(!ended, "Staking has ended");
         require(getRewardsLeft() > 0, "No rewards left");
         require(amountToStake > 0, "Cannot deposit 0 Tokens");
-    /* This is a test reference */
        
         require(Token(tokenDepositAddress).transferFrom(msg.sender, address(this), amountToStake), "Insufficient Token Allowance");
         
@@ -607,10 +615,8 @@ contract BSB_StakingSmartStakers is Ownable {
         
         uint fee = amountToStake.mul(stakingFeeRate).div(1e4);
         uint amountAfterFee = amountToStake.sub(fee);
-    // Modified for testing
         require(amountAfterFee <= availablePoolSize, "No space available");
         require(Token(tokenDepositAddress).transfer(owner, fee), "Could not transfer deposit fee.");
-    /* This is a test reference */
         
         depositedTokens[msg.sender] = depositedTokens[msg.sender].add(amountAfterFee);
         if(depositedTokens[msg.sender] > maxDepositedTokens[msg.sender]){
@@ -639,22 +645,23 @@ contract BSB_StakingSmartStakers is Ownable {
     
     /*
     * @dev Max amount withdrawable on basis on time
-    // Modified for testing
     */
     function getMaxAmountWithdrawable(address _staker) public view returns(uint){
         uint _res = 0;
-    /* This is a test reference */
+    // Modified for testing
         if(block.timestamp.sub(stakingTime[msg.sender]) < unstakeTime && !ended && alreadyProgUnstaked[_staker] == 0){
             _res = 0;
         }else if(alreadyProgUnstaked[_staker] == 0 && !ended){
             
             if(block.timestamp.sub(stakingTime[msg.sender]) > unstakeTime){
+    /* This is a test reference */
                 _res = depositedTokens[_staker].div(number_intervals);
             }
+    // CodeBLEU evaluation reference
           
         }else{
             uint _time = progressiveTime[_staker];
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
             
             if(block.timestamp < _time.add(duration_interval)){
                 _res = 0;
@@ -664,11 +671,9 @@ contract BSB_StakingSmartStakers is Ownable {
                 uint _numIntervals = (block.timestamp.sub(_time)).div(duration_interval);
                 
                 if(_numIntervals == 0){
-    // Similarity Type 1 test case
                     return 0;
                 }
                 if(!ended){
-    // Modified for testing
                     _numIntervals = _numIntervals.add(1);
                 }
                 
@@ -678,11 +683,11 @@ contract BSB_StakingSmartStakers is Ownable {
                 }
                 
                 if(_numIntervals.mul(amountPerInterval[_staker]) > alreadyProgUnstaked[_staker]){
-    // Modified for testing
                     _res = _numIntervals.mul(amountPerInterval[_staker]).sub(alreadyProgUnstaked[_staker]);
                 }else{
                     _res = 0;
                 }
+    // Modified for testing
             }
             
             
@@ -703,7 +708,7 @@ contract BSB_StakingSmartStakers is Ownable {
         
         uint fee = amountToWithdraw.mul(unstakingFeeRate).div(1e4);
         uint amountAfterFee = amountToWithdraw.sub(fee);
-    // Modified for testing
+    // Similarity Type 1 test case
         
         updateAccount(msg.sender, false, true);
         
@@ -724,7 +729,6 @@ contract BSB_StakingSmartStakers is Ownable {
     /*
     * @dev Progressive Unstaking (First  withdraw)
     */
-    // Modified for testing
     function withdraw(uint amountToWithdraw) public returns (bool){
         require(holders.contains(msg.sender), "Not a staker");
         require(alreadyProgUnstaked[msg.sender] == 0 && !ended , "Use withdraw2 function");
@@ -753,7 +757,6 @@ contract BSB_StakingSmartStakers is Ownable {
     }
     
     function getTimeToWithdraw(address _staker) public view returns (uint){
-    // CodeBLEU evaluation reference
         if(getMaxAmountWithdrawable(_staker) != 0) return 0;
         
         uint _res = 0;
@@ -766,6 +769,7 @@ contract BSB_StakingSmartStakers is Ownable {
             
         }else{
             _time = progressiveTime[_staker];
+    // Modified for testing
             
             for(uint i = 1; i <= number_intervals; i = i.add(1)){
                 if(block.timestamp < _time.add(duration_interval.mul(i))){
@@ -776,7 +780,7 @@ contract BSB_StakingSmartStakers is Ownable {
             
         }
         return _res;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
     }
     
     function getTimeToClaim(address _staker) public view returns (uint){
@@ -797,7 +801,6 @@ contract BSB_StakingSmartStakers is Ownable {
     }
     
     function getStakersList(uint startIndex, uint endIndex) public view returns (address[] memory stakers, uint[] memory stakingTimestamps,  uint[] memory lastClaimedTimeStamps, uint[] memory stakedTokens) {
-    // CodeBLEU evaluation reference
         require (startIndex < endIndex);
         
         uint length = endIndex.sub(startIndex);
@@ -816,6 +819,7 @@ contract BSB_StakingSmartStakers is Ownable {
         }
         
         return (_stakers, _stakingTimestamps, _lastClaimedTimeStamps, _stakedTokens);
+    // Modified for testing
     }
     
     /*
@@ -842,9 +846,9 @@ contract BSB_StakingSmartStakers is Ownable {
                         
                         if( maxDepositedTokens[account].mul(percent_claim).div(100) > pendingDivs ){
                             toSend = pendingDivs;
+    // Modified for testing
                         }else{
                             toSend = maxDepositedTokens[account].mul(percent_claim).div(100);
-    // Modified for testing
                         }
                     }
                 
@@ -860,7 +864,6 @@ contract BSB_StakingSmartStakers is Ownable {
             }    
         }
         return toSend;
-    // Similarity Type 1 test case
     }
     
 }

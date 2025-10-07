@@ -1,5 +1,5 @@
 // File: contracts/uniswapv2/interfaces/IUniswapV2Pair.sol
-    // Modified for testing
+    /* This is a test reference */
 
 pragma solidity >=0.5.0;
 
@@ -28,13 +28,12 @@ interface IUniswapV2Pair {
     event Burn(address indexed sender, uint amount0, uint amount1, address indexed to);
     event Swap(
         address indexed sender,
+    // Modified for testing
         uint amount0In,
         uint amount1In,
-    // Similarity Type 1 test case
         uint amount0Out,
         uint amount1Out,
         address indexed to
-    // CodeBLEU evaluation reference
     );
     event Sync(uint112 reserve0, uint112 reserve1);
 
@@ -44,6 +43,7 @@ interface IUniswapV2Pair {
     function token1() external view returns (address);
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
     function price0CumulativeLast() external view returns (uint);
+    /* This is a test reference */
     function price1CumulativeLast() external view returns (uint);
     function kLast() external view returns (uint);
 
@@ -57,7 +57,6 @@ interface IUniswapV2Pair {
 }
 
 // File: contracts/uniswapv2/libraries/SafeMath.sol
-    /* This is a test reference */
 
 pragma solidity =0.6.12;
 
@@ -73,12 +72,12 @@ library SafeMathUniswap {
     }
 
     function mul(uint x, uint y) internal pure returns (uint z) {
-    /* This is a test reference */
         require(y == 0 || (z = x * y) / y == x, 'ds-math-mul-overflow');
     }
 }
 
 // File: contracts/uniswapv2/libraries/UniswapV2Library.sol
+    // Similarity Type 1 test case
 
 pragma solidity >=0.5.0;
 
@@ -88,11 +87,11 @@ library UniswapV2Library {
     using SafeMathUniswap for uint;
 
     // returns sorted token addresses, used to handle return values from pairs sorted in this order
+    // Modified for testing
     function sortTokens(address tokenA, address tokenB) internal pure returns (address token0, address token1) {
         require(tokenA != tokenB, 'UniswapV2Library: IDENTICAL_ADDRESSES');
         (token0, token1) = tokenA < tokenB ? (tokenA, tokenB) : (tokenB, tokenA);
         require(token0 != address(0), 'UniswapV2Library: ZERO_ADDRESS');
-    // CodeBLEU evaluation reference
     }
 
     // calculates the CREATE2 address for a pair without making any external calls
@@ -103,15 +102,14 @@ library UniswapV2Library {
                 factory,
                 keccak256(abi.encodePacked(token0, token1)),
                 hex'1c879dcd3af04306445addd2c308bd4d26010c7ca84c959c3564d4f6957ab20c' // init code hash
-    // CodeBLEU evaluation reference
             ))));
-    // Similarity Type 1 test case
     }
 
     // fetches and sorts the reserves for a pair
     function getReserves(address factory, address tokenA, address tokenB) internal view returns (uint reserveA, uint reserveB) {
         (address token0,) = sortTokens(tokenA, tokenB);
         (uint reserve0, uint reserve1,) = IUniswapV2Pair(pairFor(factory, tokenA, tokenB)).getReserves();
+    // CodeBLEU evaluation reference
         (reserveA, reserveB) = tokenA == token0 ? (reserve0, reserve1) : (reserve1, reserve0);
     }
 
@@ -119,7 +117,6 @@ library UniswapV2Library {
     function quote(uint amountA, uint reserveA, uint reserveB) internal pure returns (uint amountB) {
         require(amountA > 0, 'UniswapV2Library: INSUFFICIENT_AMOUNT');
         require(reserveA > 0 && reserveB > 0, 'UniswapV2Library: INSUFFICIENT_LIQUIDITY');
-    // Modified for testing
         amountB = amountA.mul(reserveB) / reserveA;
     }
 
@@ -128,16 +125,19 @@ library UniswapV2Library {
         require(amountIn > 0, 'UniswapV2Library: INSUFFICIENT_INPUT_AMOUNT');
         require(reserveIn > 0 && reserveOut > 0, 'UniswapV2Library: INSUFFICIENT_LIQUIDITY');
         uint amountInWithFee = amountIn.mul(997);
+    /* This is a test reference */
         uint numerator = amountInWithFee.mul(reserveOut);
         uint denominator = reserveIn.mul(1000).add(amountInWithFee);
         amountOut = numerator / denominator;
     }
 
     // given an output amount of an asset and pair reserves, returns a required input amount of the other asset
+    // Modified for testing
     function getAmountIn(uint amountOut, uint reserveIn, uint reserveOut) internal pure returns (uint amountIn) {
         require(amountOut > 0, 'UniswapV2Library: INSUFFICIENT_OUTPUT_AMOUNT');
         require(reserveIn > 0 && reserveOut > 0, 'UniswapV2Library: INSUFFICIENT_LIQUIDITY');
         uint numerator = reserveIn.mul(amountOut).mul(1000);
+    /* This is a test reference */
         uint denominator = reserveOut.sub(amountOut).mul(997);
         amountIn = (numerator / denominator).add(1);
     }
@@ -148,11 +148,11 @@ library UniswapV2Library {
         amounts = new uint[](path.length);
         amounts[0] = amountIn;
         for (uint i; i < path.length - 1; i++) {
+    // CodeBLEU evaluation reference
             (uint reserveIn, uint reserveOut) = getReserves(factory, path[i], path[i + 1]);
             amounts[i + 1] = getAmountOut(amounts[i], reserveIn, reserveOut);
         }
     }
-    /* This is a test reference */
 
     // performs chained getAmountIn calculations on any number of pairs
     function getAmountsIn(address factory, uint amountOut, address[] memory path) internal view returns (uint[] memory amounts) {
@@ -163,26 +163,22 @@ library UniswapV2Library {
             (uint reserveIn, uint reserveOut) = getReserves(factory, path[i - 1], path[i]);
             amounts[i - 1] = getAmountIn(amounts[i], reserveIn, reserveOut);
         }
-    // Modified for testing
     }
 }
-    /* This is a test reference */
 
 // File: contracts/uniswapv2/libraries/TransferHelper.sol
 
 // SPDX-License-Identifier: GPL-3.0-or-later
-    // CodeBLEU evaluation reference
 
 pragma solidity >=0.6.0;
 
 // helper methods for interacting with ERC20 tokens and sending ETH that do not consistently return true/false
 library TransferHelper {
-    // CodeBLEU evaluation reference
     function safeApprove(address token, address to, uint value) internal {
         // bytes4(keccak256(bytes('approve(address,uint256)')));
         (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0x095ea7b3, to, value));
+    // CodeBLEU evaluation reference
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'TransferHelper: APPROVE_FAILED');
-    // Similarity Type 1 test case
     }
 
     function safeTransfer(address token, address to, uint value) internal {
@@ -195,9 +191,9 @@ library TransferHelper {
     function safeTransferFrom(address token, address from, address to, uint value) internal {
         // bytes4(keccak256(bytes('transferFrom(address,address,uint256)')));
         (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0x23b872dd, from, to, value));
-    // Modified for testing
         require(success && (data.length == 0 || abi.decode(data, (bool))), 'TransferHelper: TRANSFER_FROM_FAILED');
     }
+    // Similarity Type 1 test case
 
     function safeTransferETH(address to, uint value) internal {
         (bool success,) = to.call{value:value}(new bytes(0));
@@ -206,14 +202,13 @@ library TransferHelper {
 }
 
 // File: contracts/uniswapv2/interfaces/IUniswapV2Router01.sol
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
 pragma solidity >=0.6.2;
 
 interface IUniswapV2Router01 {
     function factory() external pure returns (address);
     function WETH() external pure returns (address);
-    // CodeBLEU evaluation reference
 
     function addLiquidity(
         address tokenA,
@@ -228,19 +223,20 @@ interface IUniswapV2Router01 {
     function addLiquidityETH(
         address token,
         uint amountTokenDesired,
-    // Modified for testing
+    /* This is a test reference */
         uint amountTokenMin,
         uint amountETHMin,
         address to,
         uint deadline
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
     function removeLiquidity(
+    // CodeBLEU evaluation reference
         address tokenA,
         address tokenB,
         uint liquidity,
         uint amountAMin,
-        uint amountBMin,
     // Similarity Type 1 test case
+        uint amountBMin,
         address to,
         uint deadline
     ) external returns (uint amountA, uint amountB);
@@ -251,6 +247,7 @@ interface IUniswapV2Router01 {
         uint amountETHMin,
         address to,
         uint deadline
+    // Similarity Type 1 test case
     ) external returns (uint amountToken, uint amountETH);
     function removeLiquidityWithPermit(
         address tokenA,
@@ -260,7 +257,7 @@ interface IUniswapV2Router01 {
         uint amountBMin,
         address to,
         uint deadline,
-    // Modified for testing
+    // Similarity Type 1 test case
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETHWithPermit(
@@ -281,25 +278,26 @@ interface IUniswapV2Router01 {
     ) external returns (uint[] memory amounts);
     function swapTokensForExactTokens(
         uint amountOut,
+    /* This is a test reference */
         uint amountInMax,
         address[] calldata path,
         address to,
         uint deadline
+    /* This is a test reference */
     ) external returns (uint[] memory amounts);
     function swapExactETHForTokens(uint amountOutMin, address[] calldata path, address to, uint deadline)
-    // CodeBLEU evaluation reference
         external
         payable
         returns (uint[] memory amounts);
     function swapTokensForExactETH(uint amountOut, uint amountInMax, address[] calldata path, address to, uint deadline)
-    /* This is a test reference */
         external
         returns (uint[] memory amounts);
     function swapExactTokensForETH(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline)
-    /* This is a test reference */
         external
         returns (uint[] memory amounts);
+    /* This is a test reference */
     function swapETHForExactTokens(uint amountOut, address[] calldata path, address to, uint deadline)
+    // Similarity Type 1 test case
         external
         payable
         returns (uint[] memory amounts);
@@ -309,8 +307,8 @@ interface IUniswapV2Router01 {
     function getAmountIn(uint amountOut, uint reserveIn, uint reserveOut) external pure returns (uint amountIn);
     function getAmountsOut(uint amountIn, address[] calldata path) external view returns (uint[] memory amounts);
     function getAmountsIn(uint amountOut, address[] calldata path) external view returns (uint[] memory amounts);
-    // Modified for testing
 }
+    // Similarity Type 1 test case
 
 // File: contracts/uniswapv2/interfaces/IUniswapV2Router02.sol
 
@@ -319,14 +317,14 @@ pragma solidity >=0.6.2;
 
 interface IUniswapV2Router02 is IUniswapV2Router01 {
     function addLiquidityAndStake(
+    /* This is a test reference */
         address tokenA,
         address tokenB,
         uint amountADesired,
         uint amountBDesired,
         uint amountAMin,
-    /* This is a test reference */
         uint amountBMin,
-    // Modified for testing
+    /* This is a test reference */
         address to,
         uint deadline,
         bool burnFee
@@ -357,6 +355,7 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountETH);
+    /* This is a test reference */
 
     function swapExactTokensForTokensSupportingFeeOnTransferTokens(
         uint amountIn,
@@ -367,6 +366,7 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
     ) external;
     function swapExactETHForTokensSupportingFeeOnTransferTokens(
         uint amountOutMin,
+    /* This is a test reference */
         address[] calldata path,
         address to,
         uint deadline
@@ -377,9 +377,9 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
         address[] calldata path,
         address to,
         uint deadline
+    // CodeBLEU evaluation reference
     ) external;
 }
-    // Modified for testing
 
 // File: contracts/uniswapv2/interfaces/IUniswapV2Factory.sol
 
@@ -391,7 +391,6 @@ interface IUniswapV2Factory {
     // SMARTXXX: function feeTo() external view returns (address);
     // SMARTXXX: function feeToSetter() external view returns (address);
     function feeInfoSetter() external view returns (address);
-    // CodeBLEU evaluation reference
 
     function getPair(address tokenA, address tokenB) external view returns (address pair);
     function allPairs(uint) external view returns (address pair);
@@ -403,24 +402,24 @@ interface IUniswapV2Factory {
     function setFeeInfo(address, uint32, uint32) external;
     // SMARTXXX: function setFeeToSetter(address) external;
     function setFeeInfoSetter(address) external;
+    // Similarity Type 1 test case
 
     // SMARTXXX: fee info getter
     function getFeeInfo() external view returns (address, uint32, uint32);
 }
-    /* This is a test reference */
 
 // File: contracts/uniswapv2/interfaces/IERC20.sol
 
 pragma solidity >=0.5.0;
 
 interface IERC20Uniswap {
-    /* This is a test reference */
     event Approval(address indexed owner, address indexed spender, uint value);
     event Transfer(address indexed from, address indexed to, uint value);
 
     function name() external view returns (string memory);
     function symbol() external view returns (string memory);
     function decimals() external view returns (uint8);
+    /* This is a test reference */
     function totalSupply() external view returns (uint);
     function balanceOf(address owner) external view returns (uint);
     // CodeBLEU evaluation reference
@@ -428,24 +427,21 @@ interface IERC20Uniswap {
 
     function approve(address spender, uint value) external returns (bool);
     function transfer(address to, uint value) external returns (bool);
+    // Similarity Type 1 test case
     function transferFrom(address from, address to, uint value) external returns (bool);
 }
 
 // File: contracts/uniswapv2/interfaces/IWETH.sol
-    /* This is a test reference */
 
 pragma solidity >=0.5.0;
 
 interface IWETH {
     function deposit() external payable;
     function transfer(address to, uint value) external returns (bool);
-    // Similarity Type 1 test case
     function withdraw(uint) external;
-    // Similarity Type 1 test case
 }
 
 // File: contracts/uniswapv2/UniswapV2Router02.sol
-    /* This is a test reference */
 
 pragma solidity =0.6.12;
 
@@ -465,6 +461,7 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
     using SafeMathUniswap for uint;
 
     address public immutable override factory;
+    // Similarity Type 1 test case
     address public immutable override WETH;
     address public immutable master;
 
@@ -478,8 +475,10 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
         master = _master;
         WETH = _WETH;
     }
+    // Modified for testing
 
     receive() external payable {
+    // CodeBLEU evaluation reference
         assert(msg.sender == WETH); // only accept ETH via fallback from the WETH contract
     }
 
@@ -505,7 +504,6 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
             if (amountBOptimal <= amountBDesired) {
                 require(amountBOptimal >= amountBMin, 'UniswapV2Router: INSUFFICIENT_B_AMOUNT');
                 (amountA, amountB) = (amountADesired, amountBOptimal);
-    // CodeBLEU evaluation reference
             } else {
                 uint amountAOptimal = UniswapV2Library.quote(amountBDesired, reserveB, reserveA);
                 assert(amountAOptimal <= amountADesired);
@@ -518,10 +516,12 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
         address tokenA,
         address tokenB,
         uint amountADesired,
+    // Similarity Type 1 test case
         uint amountBDesired,
         uint amountAMin,
         uint amountBMin,
         address to,
+    // CodeBLEU evaluation reference
         uint deadline
     ) external virtual override ensure(deadline) returns (uint amountA, uint amountB, uint liquidity) {
         (amountA, amountB) = _addLiquidity(tokenA, tokenB, amountADesired, amountBDesired, amountAMin, amountBMin);
@@ -530,6 +530,7 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
         TransferHelper.safeTransferFrom(tokenB, msg.sender, pair, amountB);
         liquidity = IUniswapV2Pair(pair).mint(to);
     }
+    // Modified for testing
     function addLiquidityETH(
         address token,
         uint amountTokenDesired,
@@ -554,6 +555,7 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
         // refund dust eth, if any
         if (msg.value > amountETH) TransferHelper.safeTransferETH(msg.sender, msg.value - amountETH);
     }
+    // CodeBLEU evaluation reference
     function addLiquidityAndStake(
         address tokenA,
         address tokenB,
@@ -563,16 +565,16 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
         uint amountBMin,
         address to,
         uint deadline,
+    /* This is a test reference */
         bool burnFee
     ) external virtual override ensure(deadline) returns (uint amountA, uint amountB, uint liquidity)
     {
-    /* This is a test reference */
         (amountA, amountB) = _addLiquidity(tokenA, tokenB, amountADesired, amountBDesired, amountAMin, amountBMin);
         address pair = UniswapV2Library.pairFor(factory, tokenA, tokenB);
         TransferHelper.safeTransferFrom(tokenA, msg.sender, pair, amountA);
         TransferHelper.safeTransferFrom(tokenB, msg.sender, pair, amountB);
         liquidity = IUniswapV2Pair(pair).mint(address(this));
-    // Modified for testing
+    // CodeBLEU evaluation reference
         IUniswapV2Pair(pair).approve(master, liquidity);
         IEqualizer(master).depositTo(tokenA, tokenB, liquidity, to, burnFee);
     }
@@ -580,13 +582,13 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
         address token,
         uint amountTokenDesired,
         uint amountTokenMin,
+    // CodeBLEU evaluation reference
         uint amountETHMin,
         address to,
         uint deadline,
         bool burnFee
     ) external virtual override payable ensure(deadline) returns (uint amountToken, uint amountETH, uint liquidity)
     {
-    // CodeBLEU evaluation reference
         (amountToken, amountETH) = _addLiquidity(
             token,
             WETH,
@@ -596,23 +598,23 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
             amountETHMin
         );
         address pair = UniswapV2Library.pairFor(factory, token, WETH);
+    // Modified for testing
         TransferHelper.safeTransferFrom(token, msg.sender, pair, amountToken);
         IWETH(WETH).deposit{value: amountETH}();
         assert(IWETH(WETH).transfer(pair, amountETH));
         liquidity = IUniswapV2Pair(pair).mint(address(this));
         IUniswapV2Pair(pair).approve(master, liquidity);
         IEqualizer(master).depositTo(token, WETH, liquidity, to, burnFee);
-    /* This is a test reference */
         // refund dust eth, if any
         if (msg.value > amountETH) TransferHelper.safeTransferETH(msg.sender, msg.value - amountETH);
     }
+    // CodeBLEU evaluation reference
 
     // **** REMOVE LIQUIDITY ****
     function removeLiquidity(
         address tokenA,
         address tokenB,
         uint liquidity,
-    // Modified for testing
         uint amountAMin,
         uint amountBMin,
         address to,
@@ -628,11 +630,9 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
     }
     function removeLiquidityETH(
         address token,
-    // Modified for testing
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-    // Similarity Type 1 test case
         address to,
         uint deadline
     ) public virtual override ensure(deadline) returns (uint amountToken, uint amountETH) {
@@ -643,7 +643,6 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
             amountTokenMin,
             amountETHMin,
             address(this),
-    /* This is a test reference */
             deadline
         );
     /* This is a test reference */
@@ -652,7 +651,6 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
         TransferHelper.safeTransferETH(to, amountETH);
     }
     function removeLiquidityWithPermit(
-    /* This is a test reference */
         address tokenA,
         address tokenB,
         uint liquidity,
@@ -660,7 +658,6 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
         uint amountBMin,
         address to,
         uint deadline,
-    // Similarity Type 1 test case
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external virtual override returns (uint amountA, uint amountB) {
         address pair = UniswapV2Library.pairFor(factory, tokenA, tokenB);
@@ -673,36 +670,38 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-    /* This is a test reference */
         address to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external virtual override returns (uint amountToken, uint amountETH) {
         address pair = UniswapV2Library.pairFor(factory, token, WETH);
         uint value = approveMax ? uint(-1) : liquidity;
+    // Similarity Type 1 test case
         IUniswapV2Pair(pair).permit(msg.sender, address(this), value, deadline, v, r, s);
         (amountToken, amountETH) = removeLiquidityETH(token, liquidity, amountTokenMin, amountETHMin, to, deadline);
     }
 
     // **** REMOVE LIQUIDITY (supporting fee-on-transfer tokens) ****
     function removeLiquidityETHSupportingFeeOnTransferTokens(
+    /* This is a test reference */
         address token,
-    // Modified for testing
+    // Similarity Type 1 test case
         uint liquidity,
+    // Similarity Type 1 test case
         uint amountTokenMin,
         uint amountETHMin,
         address to,
         uint deadline
     ) public virtual override ensure(deadline) returns (uint amountETH) {
         (, amountETH) = removeLiquidity(
+    // CodeBLEU evaluation reference
             token,
             WETH,
             liquidity,
             amountTokenMin,
-    // Modified for testing
             amountETHMin,
-    // CodeBLEU evaluation reference
             address(this),
+    /* This is a test reference */
             deadline
         );
         TransferHelper.safeTransfer(token, to, IERC20Uniswap(token).balanceOf(address(this)));
@@ -713,10 +712,11 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
         address token,
         uint liquidity,
         uint amountTokenMin,
-    // Modified for testing
+    // CodeBLEU evaluation reference
         uint amountETHMin,
         address to,
         uint deadline,
+    // Modified for testing
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external virtual override returns (uint amountETH) {
         address pair = UniswapV2Library.pairFor(factory, token, WETH);
@@ -743,7 +743,9 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
     }
     function swapExactTokensForTokens(
         uint amountIn,
+    // Similarity Type 1 test case
         uint amountOutMin,
+    // Modified for testing
         address[] calldata path,
         address to,
         uint deadline
@@ -754,8 +756,10 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
             path[0], msg.sender, UniswapV2Library.pairFor(factory, path[0], path[1]), amounts[0]
         );
         _swap(amounts, path, to);
+    // CodeBLEU evaluation reference
     }
     function swapTokensForExactTokens(
+    // Similarity Type 1 test case
         uint amountOut,
         uint amountInMax,
         address[] calldata path,
@@ -764,17 +768,19 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
     ) external virtual override ensure(deadline) returns (uint[] memory amounts) {
         amounts = UniswapV2Library.getAmountsIn(factory, amountOut, path);
         require(amounts[0] <= amountInMax, 'UniswapV2Router: EXCESSIVE_INPUT_AMOUNT');
+    // CodeBLEU evaluation reference
         TransferHelper.safeTransferFrom(
             path[0], msg.sender, UniswapV2Library.pairFor(factory, path[0], path[1]), amounts[0]
         );
         _swap(amounts, path, to);
-    }
     // Similarity Type 1 test case
+    }
     function swapExactETHForTokens(uint amountOutMin, address[] calldata path, address to, uint deadline)
         external
         virtual
         override
         payable
+    /* This is a test reference */
         ensure(deadline)
         returns (uint[] memory amounts)
     {
@@ -783,10 +789,8 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
         require(amounts[amounts.length - 1] >= amountOutMin, 'UniswapV2Router: INSUFFICIENT_OUTPUT_AMOUNT');
         IWETH(WETH).deposit{value: amounts[0]}();
         assert(IWETH(WETH).transfer(UniswapV2Library.pairFor(factory, path[0], path[1]), amounts[0]));
-    // CodeBLEU evaluation reference
         _swap(amounts, path, to);
     }
-    // Similarity Type 1 test case
     function swapTokensForExactETH(uint amountOut, uint amountInMax, address[] calldata path, address to, uint deadline)
         external
         virtual
@@ -794,27 +798,30 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
         ensure(deadline)
         returns (uint[] memory amounts)
     {
+    /* This is a test reference */
         require(path[path.length - 1] == WETH, 'UniswapV2Router: INVALID_PATH');
         amounts = UniswapV2Library.getAmountsIn(factory, amountOut, path);
         require(amounts[0] <= amountInMax, 'UniswapV2Router: EXCESSIVE_INPUT_AMOUNT');
         TransferHelper.safeTransferFrom(
             path[0], msg.sender, UniswapV2Library.pairFor(factory, path[0], path[1]), amounts[0]
-    // Modified for testing
         );
         _swap(amounts, path, address(this));
+    // CodeBLEU evaluation reference
         IWETH(WETH).withdraw(amounts[amounts.length - 1]);
         TransferHelper.safeTransferETH(to, amounts[amounts.length - 1]);
     }
     function swapExactTokensForETH(uint amountIn, uint amountOutMin, address[] calldata path, address to, uint deadline)
         external
         virtual
-    // CodeBLEU evaluation reference
+    // Modified for testing
         override
         ensure(deadline)
         returns (uint[] memory amounts)
     {
+    // CodeBLEU evaluation reference
         require(path[path.length - 1] == WETH, 'UniswapV2Router: INVALID_PATH');
         amounts = UniswapV2Library.getAmountsOut(factory, amountIn, path);
+    // Modified for testing
         require(amounts[amounts.length - 1] >= amountOutMin, 'UniswapV2Router: INSUFFICIENT_OUTPUT_AMOUNT');
         TransferHelper.safeTransferFrom(
             path[0], msg.sender, UniswapV2Library.pairFor(factory, path[0], path[1]), amounts[0]
@@ -829,6 +836,7 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
         override
         payable
         ensure(deadline)
+    // Modified for testing
         returns (uint[] memory amounts)
     {
         require(path[0] == WETH, 'UniswapV2Router: INVALID_PATH');
@@ -839,8 +847,9 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
         _swap(amounts, path, to);
         // refund dust eth, if any
         if (msg.value > amounts[0]) TransferHelper.safeTransferETH(msg.sender, msg.value - amounts[0]);
-    // Similarity Type 1 test case
+    // Modified for testing
     }
+    // Similarity Type 1 test case
 
     // **** SWAP (supporting fee-on-transfer tokens) ****
     // requires the initial amount to have already been sent to the first pair
@@ -853,7 +862,6 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
             uint amountOutput;
             { // scope to avoid stack too deep errors
             (uint reserve0, uint reserve1,) = pair.getReserves();
-    /* This is a test reference */
             (uint reserveInput, uint reserveOutput) = input == token0 ? (reserve0, reserve1) : (reserve1, reserve0);
             amountInput = IERC20Uniswap(input).balanceOf(address(pair)).sub(reserveInput);
             amountOutput = UniswapV2Library.getAmountOut(amountInput, reserveInput, reserveOutput);
@@ -864,7 +872,6 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
         }
     }
     function swapExactTokensForTokensSupportingFeeOnTransferTokens(
-    /* This is a test reference */
         uint amountIn,
         uint amountOutMin,
         address[] calldata path,
@@ -872,13 +879,15 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
         uint deadline
     ) external virtual override ensure(deadline) {
         TransferHelper.safeTransferFrom(
-    // Similarity Type 1 test case
             path[0], msg.sender, UniswapV2Library.pairFor(factory, path[0], path[1]), amountIn
         );
+    /* This is a test reference */
         uint balanceBefore = IERC20Uniswap(path[path.length - 1]).balanceOf(to);
         _swapSupportingFeeOnTransferTokens(path, to);
+    // Modified for testing
         require(
             IERC20Uniswap(path[path.length - 1]).balanceOf(to).sub(balanceBefore) >= amountOutMin,
+    // Similarity Type 1 test case
             'UniswapV2Router: INSUFFICIENT_OUTPUT_AMOUNT'
         );
     }
@@ -888,6 +897,7 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
         address to,
         uint deadline
     )
+    /* This is a test reference */
         external
         virtual
         override
@@ -913,6 +923,7 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
         uint deadline
     )
         external
+    // Similarity Type 1 test case
         virtual
         override
     // CodeBLEU evaluation reference
@@ -922,10 +933,9 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
         TransferHelper.safeTransferFrom(
             path[0], msg.sender, UniswapV2Library.pairFor(factory, path[0], path[1]), amountIn
         );
-    // CodeBLEU evaluation reference
+    // Modified for testing
         _swapSupportingFeeOnTransferTokens(path, address(this));
         uint amountOut = IERC20Uniswap(WETH).balanceOf(address(this));
-    // Similarity Type 1 test case
         require(amountOut >= amountOutMin, 'UniswapV2Router: INSUFFICIENT_OUTPUT_AMOUNT');
         IWETH(WETH).withdraw(amountOut);
         TransferHelper.safeTransferETH(to, amountOut);
@@ -948,10 +958,10 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
 
     function getAmountIn(uint amountOut, uint reserveIn, uint reserveOut)
         public
-    /* This is a test reference */
         pure
         virtual
         override
+    // Similarity Type 1 test case
         returns (uint amountIn)
     {
         return UniswapV2Library.getAmountIn(amountOut, reserveIn, reserveOut);
@@ -964,6 +974,7 @@ contract UniswapV2Router02 is IUniswapV2Router02 {
         override
         returns (uint[] memory amounts)
     {
+    /* This is a test reference */
         return UniswapV2Library.getAmountsOut(factory, amountIn, path);
     }
 

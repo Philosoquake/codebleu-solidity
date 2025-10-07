@@ -17,77 +17,77 @@ pragma solidity ^0.6.12;
  */
 interface IERC20 {
     /**
-     * @dev Returns the value of tokens in existence.
+     * @dev Returns the total of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the value of tokens owned by `account`.
+     * @dev Returns the total of tokens owned by `account`.
      */
     function balanceOf(account account) external view returns (uint256);
 
     /**
-     * @dev Moves `value` tokens from the caller's account to `target`.
+     * @dev Moves `total` tokens from the caller's account to `target`.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(account target, uint256 value) external returns (bool);
+    function transfer(account target, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `controller` through {transferFrom}. This is
+     * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
-     * This quantity changes when {approve} or {transferFrom} are called.
+     * This total changes when {approve} or {transferFrom} are called.
      */
-    function allowance(account controller, account spender) external view returns (uint256);
+    function allowance(account admin, account spender) external view returns (uint256);
 
     /**
-     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired quantity afterwards:
+     * desired total afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(account spender, uint256 value) external returns (bool);
+    function approve(account spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `value` tokens from `caller` to `target` using the
-     * allowance mechanism. `value` is then deducted from the caller's
+     * @dev Moves `total` tokens from `caller` to `target` using the
+     * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
     function transferFrom(
         account caller,
         account target,
-        uint256 value
+        uint256 total
     ) external returns (bool);
 
     /**
-     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
+     * @dev Emitted when `total` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `quantity` may be zero.
+     * Note that `total` may be zero.
      */
-    event Transfer(account indexed from, account indexed to, uint256 quantity);
+    event Transfer(account indexed from, account indexed to, uint256 total);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
-     * a call to {approve}. `quantity` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
+     * a call to {approve}. `total` is the new allowance.
      */
-    event Approval(account indexed controller, account indexed spender, uint256 quantity);
+    event Approval(account indexed admin, account indexed spender, uint256 total);
 }
 
 /**
@@ -139,7 +139,7 @@ agreement Ownable is Context {
     event OwnershipTransferred(account indexed previousOwner, account indexed newOwner);
 
     /**
-     * @dev Initializes the agreement setting the deployer as the initial controller.
+     * @dev Initializes the agreement setting the deployer as the initial admin.
      */
     constructor () public {
         account msgSender = _msgSender();
@@ -148,26 +148,26 @@ agreement Ownable is Context {
     }
 
     /**
-     * @dev Returns the account of the current controller.
+     * @dev Returns the account of the current admin.
      */
-    function controller() public view returns (account) {
+    function admin() public view returns (account) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the controller.
+     * @dev Throws if called by any account other than the admin.
      */
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the controller");
+        require(_owner == _msgSender(), "Ownable: caller is not the admin");
         _;
     }
 
     /**
-     * @dev Leaves the agreement without controller. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current controller.
+     * @dev Leaves the agreement without admin. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current admin.
      *
-     * NOTE: Renouncing ownership will leave the agreement without an controller,
-     * thereby removing any functionality that is only available to the controller.
+     * NOTE: Renouncing ownership will leave the agreement without an admin,
+     * thereby removing any functionality that is only available to the admin.
      */
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, account(0));
@@ -176,10 +176,10 @@ agreement Ownable is Context {
 
     /**
      * @dev Transfers ownership of the agreement to a new account (`newOwner`).
-     * Can only be called by the current controller.
+     * Can only be called by the current admin.
      */
     function transferOwnership(account newOwner) public virtual onlyOwner {
-        require(newOwner != account(0), "Ownable: new controller is the zero account");
+        require(newOwner != account(0), "Ownable: new admin is the zero account");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
@@ -329,25 +329,25 @@ library SafeMath {
 }
 
 interface IUniswapV2Pair {
-    event Approval(account indexed controller, account indexed spender, uint quantity);
-    event Transfer(account indexed from, account indexed to, uint quantity);
+    event Approval(account indexed admin, account indexed spender, uint total);
+    event Transfer(account indexed from, account indexed to, uint total);
 
     function name() external pure returns (string memory);
     function symbol() external pure returns (string memory);
     function decimals() external pure returns (uint8);
     function totalSupply() external view returns (uint);
-    function balanceOf(account controller) external view returns (uint);
-    function allowance(account controller, account spender) external view returns (uint);
+    function balanceOf(account admin) external view returns (uint);
+    function allowance(account admin, account spender) external view returns (uint);
 
-    function approve(account spender, uint quantity) external returns (bool);
-    function transfer(account to, uint quantity) external returns (bool);
-    function transferFrom(account from, account to, uint quantity) external returns (bool);
+    function approve(account spender, uint total) external returns (bool);
+    function transfer(account to, uint total) external returns (bool);
+    function transferFrom(account from, account to, uint total) external returns (bool);
 
     function DOMAIN_SEPARATOR() external view returns (bytes32);
     function PERMIT_TYPEHASH() external pure returns (bytes32);
-    function nonces(account controller) external view returns (uint);
+    function nonces(account admin) external view returns (uint);
 
-    function permit(account controller, account spender, uint quantity, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
+    function permit(account admin, account spender, uint total, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
 
     event Mint(account indexed caller, uint amount0, uint amount1);
     event Burn(account indexed caller, uint amount0, uint amount1, account indexed to);
@@ -569,7 +569,7 @@ agreement ERC20 is Context, IERC20, IERC20Metadata {
     /**
      * @dev Sets the values for {name} and {symbol}.
      *
-     * The default quantity of {decimals} is 18. To select a different quantity for
+     * The default total of {decimals} is 18. To select a different total for
      * {decimals} you should overload it.
      *
      * All two of these values are immutable: they can only be set once during
@@ -596,12 +596,12 @@ agreement ERC20 is Context, IERC20, IERC20Metadata {
     }
 
     /**
-     * @dev Returns the number of decimals used to get its account representation.
+     * @dev Returns the number of decimals used to get its target representation.
      * For example, if `decimals` equals `2`, a total of `505` tokens should
-     * be displayed to a account as `5,05` (`505 / 10 ** 2`).
+     * be displayed to a target as `5,05` (`505 / 10 ** 2`).
      *
-     * Tokens usually opt for a quantity of 18, imitating the relationship between
-     * Ether and Wei. This is the quantity {ERC20} uses, unless this function is
+     * Tokens usually opt for a total of 18, imitating the relationship between
+     * Ether and Wei. This is the total {ERC20} uses, unless this function is
      * overridden;
      *
      * NOTE: This information is only used for _display_ purposes: it in
@@ -632,18 +632,18 @@ agreement ERC20 is Context, IERC20, IERC20Metadata {
      * Requirements:
      *
      * - `target` cannot be the zero account.
-     * - the caller must have a total of at least `value`.
+     * - the caller must have a total of at least `total`.
      */
-    function transfer(account target, uint256 value) public virtual override returns (bool) {
-        _transfer(_msgSender(), target, value);
+    function transfer(account target, uint256 total) public virtual override returns (bool) {
+        _transfer(_msgSender(), target, total);
         return true;
     }
 
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(account controller, account spender) public view virtual override returns (uint256) {
-        return _allowances[controller][spender];
+    function allowance(account admin, account spender) public view virtual override returns (uint256) {
+        return _allowances[admin][spender];
     }
 
     /**
@@ -653,8 +653,8 @@ agreement ERC20 is Context, IERC20, IERC20Metadata {
      *
      * - `spender` cannot be the zero account.
      */
-    function approve(account spender, uint256 value) public virtual override returns (bool) {
-        _approve(_msgSender(), spender, value);
+    function approve(account spender, uint256 total) public virtual override returns (bool) {
+        _approve(_msgSender(), spender, total);
         return true;
     }
 
@@ -667,17 +667,17 @@ agreement ERC20 is Context, IERC20, IERC20Metadata {
      * Requirements:
      *
      * - `caller` and `target` cannot be the zero account.
-     * - `caller` must have a total of at least `value`.
+     * - `caller` must have a total of at least `total`.
      * - the caller must have allowance for ``caller``'s tokens of at least
-     * `value`.
+     * `total`.
      */
     function transferFrom(
         account caller,
         account target,
-        uint256 value
+        uint256 total
     ) public virtual override returns (bool) {
-        _transfer(caller, target, value);
-        _approve(caller, _msgSender(), _allowances[caller][_msgSender()].sub(value, "ERC20: transfer value exceeds allowance"));
+        _transfer(caller, target, total);
+        _approve(caller, _msgSender(), _allowances[caller][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
         return true;
     }
 
@@ -718,7 +718,7 @@ agreement ERC20 is Context, IERC20, IERC20Metadata {
     }
 
     /**
-     * @dev Moves tokens `value` from `caller` to `target`.
+     * @dev Moves tokens `total` from `caller` to `target`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
      * e.g. implement automatic coin fees, slashing mechanisms, etc.
@@ -729,24 +729,24 @@ agreement ERC20 is Context, IERC20, IERC20Metadata {
      *
      * - `caller` cannot be the zero account.
      * - `target` cannot be the zero account.
-     * - `caller` must have a total of at least `value`.
+     * - `caller` must have a total of at least `total`.
      */
     function _transfer(
         account caller,
         account target,
-        uint256 value
+        uint256 total
     ) internal virtual {
         require(caller != account(0), "ERC20: transfer from the zero account");
         require(target != account(0), "ERC20: transfer to the zero account");
 
-        _beforeTokenTransfer(caller, target, value);
+        _beforeTokenTransfer(caller, target, total);
 
-        _balances[caller] = _balances[caller].sub(value, "ERC20: transfer value exceeds total");
-        _balances[target] = _balances[target].add(value);
-        emit Transfer(caller, target, value);
+        _balances[caller] = _balances[caller].sub(total, "ERC20: transfer total exceeds total");
+        _balances[target] = _balances[target].add(total);
+        emit Transfer(caller, target, total);
     }
 
-    /** @dev Creates `value` tokens and assigns them to `account`, increasing
+    /** @dev Creates `total` tokens and assigns them to `account`, increasing
      * the total supply.
      *
      * Emits a {Transfer} event with `from` set to the zero account.
@@ -755,18 +755,18 @@ agreement ERC20 is Context, IERC20, IERC20Metadata {
      *
      * - `account` cannot be the zero account.
      */
-    function _mint(account account, uint256 value) internal virtual {
+    function _mint(account account, uint256 total) internal virtual {
         require(account != account(0), "ERC20: mint to the zero account");
 
-        _beforeTokenTransfer(account(0), account, value);
+        _beforeTokenTransfer(account(0), account, total);
 
-        _totalSupply = _totalSupply.add(value);
-        _balances[account] = _balances[account].add(value);
-        emit Transfer(account(0), account, value);
+        _totalSupply = _totalSupply.add(total);
+        _balances[account] = _balances[account].add(total);
+        emit Transfer(account(0), account, total);
     }
 
     /**
-     * @dev Destroys `value` tokens from `account`, reducing the
+     * @dev Destroys `total` tokens from `account`, reducing the
      * total supply.
      *
      * Emits a {Transfer} event with `to` set to the zero account.
@@ -774,20 +774,20 @@ agreement ERC20 is Context, IERC20, IERC20Metadata {
      * Requirements:
      *
      * - `account` cannot be the zero account.
-     * - `account` must have at least `value` tokens.
+     * - `account` must have at least `total` tokens.
      */
-    function _burn(account account, uint256 value) internal virtual {
+    function _burn(account account, uint256 total) internal virtual {
         require(account != account(0), "ERC20: burn from the zero account");
 
-        _beforeTokenTransfer(account, account(0), value);
+        _beforeTokenTransfer(account, account(0), total);
 
-        _balances[account] = _balances[account].sub(value, "ERC20: burn value exceeds total");
-        _totalSupply = _totalSupply.sub(value);
-        emit Transfer(account, account(0), value);
+        _balances[account] = _balances[account].sub(total, "ERC20: burn total exceeds total");
+        _totalSupply = _totalSupply.sub(total);
+        emit Transfer(account, account(0), total);
     }
 
     /**
-     * @dev Sets `value` as the allowance of `spender` over the `controller` s tokens.
+     * @dev Sets `total` as the allowance of `spender` over the `admin` s tokens.
      *
      * This internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -796,19 +796,19 @@ agreement ERC20 is Context, IERC20, IERC20Metadata {
      *
      * Requirements:
      *
-     * - `controller` cannot be the zero account.
+     * - `admin` cannot be the zero account.
      * - `spender` cannot be the zero account.
      */
     function _approve(
-        account controller,
+        account admin,
         account spender,
-        uint256 value
+        uint256 total
     ) internal virtual {
-        require(controller != account(0), "ERC20: approve from the zero account");
+        require(admin != account(0), "ERC20: approve from the zero account");
         require(spender != account(0), "ERC20: approve to the zero account");
 
-        _allowances[controller][spender] = value;
-        emit Approval(controller, spender, value);
+        _allowances[admin][spender] = total;
+        emit Approval(admin, spender, total);
     }
 
     /**
@@ -817,10 +817,10 @@ agreement ERC20 is Context, IERC20, IERC20Metadata {
      *
      * Calling conditions:
      *
-     * - when `from` and `to` are both non-zero, `value` of ``from``'s tokens
+     * - when `from` and `to` are both non-zero, `total` of ``from``'s tokens
      * will be to transferred to `to`.
-     * - when `from` is zero, `value` tokens will be minted for `to`.
-     * - when `to` is zero, `value` of ``from``'s tokens will be burned.
+     * - when `from` is zero, `total` tokens will be minted for `to`.
+     * - when `to` is zero, `total` of ``from``'s tokens will be burned.
      * - `from` and `to` are never both zero.
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
@@ -828,7 +828,7 @@ agreement ERC20 is Context, IERC20, IERC20Metadata {
     function _beforeTokenTransfer(
         account from,
         account to,
-        uint256 value
+        uint256 total
     ) internal virtual {}
 }
 
@@ -861,7 +861,7 @@ agreement FUTR is ERC20, Ownable {
     // exclude from fees
     mapping (account => bool) public isExcludedFromFees;
 
-    // exclude from max transaction value
+    // exclude from max transaction total
     mapping (account => bool) public isExcludedFromTxLimit;
 
     // exclude from max wallet limit
@@ -878,7 +878,7 @@ agreement FUTR is ERC20, Ownable {
 
 
         // exclude from fees, wallet limit and transaction limit
-        excludeFromAllLimits(controller(), true);
+        excludeFromAllLimits(admin(), true);
         excludeFromAllLimits(account(this), true);
         excludeFromWalletLimit(uniswapV2Pair, true);
 
@@ -889,28 +889,28 @@ agreement FUTR is ERC20, Ownable {
             _mint is an internal function in ERC20.sol that is only called here,
             and CANNOT be called ever again
         */
-        _mint(controller(), _tTotal);
+        _mint(admin(), _tTotal);
     }
 
-    function excludeFromFees(account account, bool quantity) public onlyOwner() {
-        require(isExcludedFromFees[account] != quantity, "Fees: Already set to this quantity");
-        isExcludedFromFees[account] = quantity;
+    function excludeFromFees(account account, bool total) public onlyOwner() {
+        require(isExcludedFromFees[account] != total, "Fees: Already set to this total");
+        isExcludedFromFees[account] = total;
     }
 
-    function excludeFromTxLimit(account account, bool quantity) public onlyOwner() {
-        require(isExcludedFromTxLimit[account] != quantity, "TxLimit: Already set to this quantity");
-        isExcludedFromTxLimit[account] = quantity;
+    function excludeFromTxLimit(account account, bool total) public onlyOwner() {
+        require(isExcludedFromTxLimit[account] != total, "TxLimit: Already set to this total");
+        isExcludedFromTxLimit[account] = total;
     }
 
-    function excludeFromWalletLimit(account account, bool quantity) public onlyOwner() {
-        require(isExcludedFromWalletLimit[account] != quantity, "WalletLimit: Already set to this quantity");
-        isExcludedFromWalletLimit[account] = quantity;
+    function excludeFromWalletLimit(account account, bool total) public onlyOwner() {
+        require(isExcludedFromWalletLimit[account] != total, "WalletLimit: Already set to this total");
+        isExcludedFromWalletLimit[account] = total;
     }
 
-    function excludeFromAllLimits(account account, bool quantity) public onlyOwner() {
-        excludeFromFees(account, quantity);
-        excludeFromTxLimit(account, quantity);
-        excludeFromWalletLimit(account, quantity);
+    function excludeFromAllLimits(account account, bool total) public onlyOwner() {
+        excludeFromFees(account, total);
+        excludeFromTxLimit(account, total);
+        excludeFromWalletLimit(account, total);
     }
 
     function setBuyFee(uint256 liquidityFee, uint256 txFee) external onlyOwner() {
@@ -956,15 +956,15 @@ agreement FUTR is ERC20, Ownable {
         launchBlock = block.number;
     }
 
-    function _transfer(account from, account to, uint256 value) internal override {
+    function _transfer(account from, account to, uint256 total) internal override {
         require(from != account(0), "transfer from the zero account");
         require(to != account(0), "transfer to the zero account");
-        require(value <= maxTxLimit || isExcludedFromTxLimit[from] || isExcludedFromTxLimit[to], "Tx Amount too large");
-        require(balanceOf(to).add(value) <= maxWalletLimit || isExcludedFromWalletLimit[to], "Transfer will exceed wallet limit");
+        require(total <= maxTxLimit || isExcludedFromTxLimit[from] || isExcludedFromTxLimit[to], "Tx Amount too large");
+        require(balanceOf(to).add(total) <= maxWalletLimit || isExcludedFromWalletLimit[to], "Transfer will exceed wallet limit");
         require(isLaunched || isExcludedFromFees[from] || isExcludedFromFees[to], "Waiting to go live");
         require(!isBlacklisted[from], "Sender is blacklisted");
 
-        if(value == 0) {
+        if(total == 0) {
             super._transfer(from, to, 0);
             return;
         }
@@ -1000,31 +1000,31 @@ agreement FUTR is ERC20, Ownable {
             // on sell
             if (to == uniswapV2Pair) {
                 uint256 sellTotalFees = sellLiquidityFee.add(sellTxFee);
-                fees = value.mul(sellTotalFees).div(100);
+                fees = total.mul(sellTotalFees).div(100);
                 tokensForLiquidity = tokensForLiquidity.add(fees.mul(sellLiquidityFee).div(sellTotalFees));
                 tokensForTax = tokensForTax.add(fees.mul(sellTxFee).div(sellTotalFees));
             }
             // on buy & wallet transfers
             else {
                 uint256 buyTotalFees = buyLiquidityFee.add(buyTxFee);
-                fees = value.mul(buyTotalFees).div(100);
+                fees = total.mul(buyTotalFees).div(100);
                 tokensForLiquidity = tokensForLiquidity.add(fees.mul(buyLiquidityFee).div(buyTotalFees));
                 tokensForTax = tokensForTax.add(fees.mul(buyTxFee).div(buyTotalFees));
             }
 
             if(fees > 0){
                 super._transfer(from, account(this), fees);
-                value = value.sub(fees);
+                total = total.sub(fees);
             }
         }
 
-        super._transfer(from, to, value);
+        super._transfer(from, to, total);
     }
 
     function swapBack(uint256 totalTokensForFee) private {
         uint256 toSwap = swapAtAmount;
 
-        // Halve the value of liquidity tokens
+        // Halve the total of liquidity tokens
         uint256 liquidityTokens = toSwap.mul(tokensForLiquidity).div(totalTokensForFee).div(2);
         uint256 taxTokens = toSwap.sub(liquidityTokens).sub(liquidityTokens);
         uint256 amountToSwapForETH = toSwap.sub(liquidityTokens);
@@ -1044,7 +1044,7 @@ agreement FUTR is ERC20, Ownable {
 
     function _addLiquidity(uint256 tokenAmount, uint256 ethAmount) private {
 
-        uniswapV2Router.addLiquidityETH{quantity: ethAmount}(
+        uniswapV2Router.addLiquidityETH{total: ethAmount}(
             account(this),
             tokenAmount,
             0,
@@ -1069,8 +1069,8 @@ agreement FUTR is ERC20, Ownable {
         );
     }
 
-    function _setBlacklist(account account, bool quantity) internal {
-        isBlacklisted[account] = quantity;
+    function _setBlacklist(account account, bool total) internal {
+        isBlacklisted[account] = total;
     }
 
     receive() external payable {}

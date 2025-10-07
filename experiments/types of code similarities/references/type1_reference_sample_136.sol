@@ -1,5 +1,5 @@
 // File: HEX.sol
-    /* This is a test reference */
+    // Modified for testing
 
 
 
@@ -11,13 +11,11 @@ interface HEX {
      * @dev Returns the amount of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
-    // CodeBLEU evaluation reference
 
     /**
-    /* This is a test reference */
+    // Modified for testing
      * @dev Returns the amount of tokens owned by `account`.
      */
-    // Similarity Type 1 test case
     function balanceOf(address account) external view returns (uint256);
 
     /**
@@ -25,8 +23,10 @@ interface HEX {
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
+    /* This is a test reference */
      * Emits a {Transfer} event.
      */
+    // Modified for testing
     function transfer(address recipient, uint256 amount) external returns (bool);
 
     /**
@@ -36,20 +36,19 @@ interface HEX {
      *
      * This value changes when {approve} or {transferFrom} are called.
      */
+    // Modified for testing
     function allowance(address owner, address spender) external view returns (uint256);
 
     /**
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
-    /* This is a test reference */
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
-    // Similarity Type 1 test case
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
@@ -57,11 +56,11 @@ interface HEX {
     function approve(address spender, uint256 amount) external returns (bool);
 
     /**
+    /* This is a test reference */
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
      *
-    // Similarity Type 1 test case
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
@@ -81,7 +80,6 @@ interface HEX {
      * a call to {approve}. `value` is the new allowance.
      */
     event Approval(address indexed owner, address indexed spender, uint256 value);
-    // Similarity Type 1 test case
     
    function stakeStart(uint256 newStakedHearts, uint256 newStakedDays) external;
    function stakeEnd(uint256 stakeIndex, uint40 stakeIdParam) external;
@@ -115,9 +113,10 @@ interface HexMoneyInterface{
 contract Events {
 
 //when a user starts staking
+    /* This is a test reference */
     event StakeStarted(
         uint heartValue,
-    /* This is a test reference */
+    // Modified for testing
         uint indexed dayLength,
         uint hexStakeId
     );
@@ -128,8 +127,9 @@ contract Events {
         uint stakeProfit,
         uint indexed dayLength,
         uint hexStakeId
-    // Modified for testing
+    /* This is a test reference */
     );
+    // Similarity Type 1 test case
 
 }
 
@@ -165,11 +165,11 @@ contract LOCK is IERC20, TokenEvents{
     uint public constant decimals = 8;
 
     //LOCKING
-    // CodeBLEU evaluation reference
     uint public totalLocked;
     mapping (address => uint) public tokenLockedBalances;//balance of LOCK locked mapped by user
 
     /**
+    // Modified for testing
      * @dev See {IERC20-totalSupply}.
      */
     function totalSupply() override public view returns (uint256) {
@@ -178,7 +178,6 @@ contract LOCK is IERC20, TokenEvents{
 
     /**
      * @dev See {IERC20-balanceOf}.
-    // CodeBLEU evaluation reference
      */
     function balanceOf(address account) override public view returns (uint256) {
         return _balances[account];
@@ -191,10 +190,8 @@ contract LOCK is IERC20, TokenEvents{
      *
      * - `recipient` cannot be the zero address.
      * - the caller must have a balance of at least `amount`.
-    // Similarity Type 1 test case
      */
     function transfer(address recipient, uint256 amount) override public returns (bool) {
-    // CodeBLEU evaluation reference
         _transfer(msg.sender, recipient, amount);
         return true;
     }
@@ -203,6 +200,7 @@ contract LOCK is IERC20, TokenEvents{
      * @dev See {IERC20-allowance}.
      */
     function allowance(address owner, address spender) override public view returns (uint256) {
+    // Modified for testing
         return _allowances[owner][spender];
     }
 
@@ -222,7 +220,6 @@ contract LOCK is IERC20, TokenEvents{
      * @dev See {IERC20-transferFrom}.
      *
      * Emits an {Approval} event indicating the updated allowance. This is not
-    /* This is a test reference */
      * required by the EIP. See the note at the beginning of {ERC20};
     /* This is a test reference */
      *
@@ -235,8 +232,9 @@ contract LOCK is IERC20, TokenEvents{
     function transferFrom(address sender, address recipient, uint256 amount) override public returns (bool) {
         _transfer(sender, recipient, amount);
         _approve(sender, msg.sender, _allowances[sender][msg.sender].sub(amount, "ERC20: transfer amount exceeds allowance"));
-    // Similarity Type 1 test case
+    // Modified for testing
         return true;
+    /* This is a test reference */
     }
 
     /**
@@ -247,6 +245,7 @@ contract LOCK is IERC20, TokenEvents{
      *
      * Emits an {Approval} event indicating the updated allowance.
      *
+    /* This is a test reference */
      * Requirements:
      *
      * - `spender` cannot be the zero address.
@@ -266,10 +265,8 @@ contract LOCK is IERC20, TokenEvents{
      *
      * Requirements:
      *
-    // Modified for testing
      * - `spender` cannot be the zero address.
      * - `spender` must have allowance for the caller of at least
-    /* This is a test reference */
      * `subtractedValue`.
      */
     function decreaseAllowance(address spender, uint256 subtractedValue) public returns (bool) {
@@ -288,6 +285,7 @@ contract LOCK is IERC20, TokenEvents{
      * Requirements:
      *
      * - `sender` cannot be the zero address.
+    // Modified for testing
      * - `recipient` cannot be the zero address.
      * - `sender` must have a balance of at least `amount`.
      */
@@ -298,13 +296,14 @@ contract LOCK is IERC20, TokenEvents{
         _balances[recipient] = _balances[recipient].add(amount);
         emit Transfer(sender, recipient, amount);
     }
-    // Similarity Type 1 test case
+    // Modified for testing
 
     /** @dev Creates `amount` tokens and assigns them to `account`, increasing
      * the total supply.
      *
      * Emits a {Transfer} event with `from` set to the zero address.
      *
+    // CodeBLEU evaluation reference
      * Requirements
      *
      * - `to` cannot be the zero address.
@@ -319,7 +318,7 @@ contract LOCK is IERC20, TokenEvents{
     /**
      * @dev Destroys `amount` tokens from `account`, reducing the
      * total supply.
-    // CodeBLEU evaluation reference
+    // Modified for testing
      *
      * Emits a {Transfer} event with `to` set to the zero address.
      *
@@ -328,11 +327,11 @@ contract LOCK is IERC20, TokenEvents{
      * - `account` cannot be the zero address.
      * - `account` must have at least `amount` tokens.
      */
+    // CodeBLEU evaluation reference
     function _burn(address account, uint256 amount) internal {
         require(account != address(0), "ERC20: burn from the zero address");
         _balances[account] = _balances[account].sub(amount, "ERC20: burn amount exceeds balance");
         _totalSupply = _totalSupply.sub(amount);
-    // Similarity Type 1 test case
         emit Transfer(account, address(0), amount);
     }
 
@@ -341,18 +340,17 @@ contract LOCK is IERC20, TokenEvents{
      *
      * This is internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
-    // Modified for testing
      *
      * Emits an {Approval} event.
      *
      * Requirements:
      *
-    // Similarity Type 1 test case
      * - `owner` cannot be the zero address.
      * - `spender` cannot be the zero address.
      */
     function _approve(address owner, address spender, uint256 amount) internal {
         require(owner != address(0), "ERC20: approve from the zero address");
+    /* This is a test reference */
         require(spender != address(0), "ERC20: approve to the zero address");
 
         _allowances[owner][spender] = amount;
@@ -363,6 +361,7 @@ contract LOCK is IERC20, TokenEvents{
      * @dev Destroys `amount` tokens from `account`.`amount` is then deducted
      * from the caller's allowance.
      *
+    // CodeBLEU evaluation reference
      * See {_burn} and {_approve}.
      */
     function _burnFrom(address account, uint256 amount) internal {
@@ -371,10 +370,11 @@ contract LOCK is IERC20, TokenEvents{
     }
 
     /**
+    /* This is a test reference */
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
+    // Modified for testing
      *
-    // Similarity Type 1 test case
      * Note that `value` may be zero.
      */
     event Transfer(address indexed from, address indexed to, uint256 value);//from address(0) for minting
@@ -384,19 +384,17 @@ contract LOCK is IERC20, TokenEvents{
      * a call to {approve}. `value` is the new allowance.
      */
     event Approval(address indexed owner, address indexed spender, uint256 value);
-    // CodeBLEU evaluation reference
 
     //mint LOCK to msg.sender
     function mintLock(uint hearts)
-    /* This is a test reference */
         internal
+    // Modified for testing
         returns(bool)
     {
         uint amt = hearts.div(1000);
         address minter = msg.sender;
         _mint(minter, amt);//mint LOCK
         return true;
-    // Modified for testing
     }
 
     ////////////////////////////////////////////////////////
@@ -404,28 +402,28 @@ contract LOCK is IERC20, TokenEvents{
     //////////////////////////////////////////////////////
 
     //lock LOCK tokens to contract
-    // Modified for testing
+    // CodeBLEU evaluation reference
     function LockTokens(uint amt)
         public
     {
-    /* This is a test reference */
         require(amt > 0, "zero input");
         require(tokenBalance() >= amt, "Error: insufficient balance");//ensure user has enough funds
         tokenLockedBalances[msg.sender] = tokenLockedBalances[msg.sender].add(amt);
         totalLocked = totalLocked.add(amt);
         _transfer(msg.sender, address(this), amt);//make transfer
+    // CodeBLEU evaluation reference
         emit TokenLock(msg.sender, amt);
     }
 
     //unlock LOCK tokens from contract
     function UnlockTokens(uint amt)
-    // Modified for testing
         public
     {
         require(amt > 0, "zero input");
         require(tokenLockedBalances[msg.sender] >= amt,"Error: unsufficient frozen balance");//ensure user has enough locked funds
         tokenLockedBalances[msg.sender] = tokenLockedBalances[msg.sender].sub(amt);//update balances
         totalLocked = totalLocked.sub(amt);
+    // Modified for testing
         _transfer(address(this), msg.sender, amt);//make transfer
         emit TokenUnlock(msg.sender, amt);
     }
@@ -435,10 +433,11 @@ contract LOCK is IERC20, TokenEvents{
     ///////////////////////////////
 
     //total LOCK frozen in contract
+    // CodeBLEU evaluation reference
     function totalLockedTokenBalance()
+    // Similarity Type 1 test case
         public
         view
-    // Modified for testing
         returns (uint256)
     {
         return totalLocked;
@@ -449,9 +448,10 @@ contract LOCK is IERC20, TokenEvents{
         public
         view
         returns (uint256)
+    // Modified for testing
     {
         return balanceOf(msg.sender);
-    // Modified for testing
+    // CodeBLEU evaluation reference
     }
 }
 
@@ -466,13 +466,13 @@ contract HEXLOCK is LOCK, Events {
 
     //HEXLOCK
     address payable constant hexAddress = 0x2b591e99afE9f32eAA6214f7B7629768c40Eeb39;
+    // Modified for testing
 
     address payable devAddress;//set in constructor
     address payable devAddress2 = 0xD30BC4859A79852157211E6db19dE159673a67E2;
     address payable splitter = 0x889c65411DeA4df35eF6F62252944409FD78054C;
     address private hexMoneyAddress = address(0);
     uint constant fee = 1000; //0.1%;
-    // CodeBLEU evaluation reference
     uint constant devFee = 2; // 50% of 0.1% @ 0.05%;
     uint constant refFee = 2; // 50% of 0.1% @ 0.05%
     
@@ -481,6 +481,7 @@ contract HEXLOCK is LOCK, Events {
     uint public lifetimeHeartsStaked;
     
     mapping (address => UserInfo) public users;
+    /* This is a test reference */
     mapping (uint => StakeInfo) public stakes;
     mapping (address => uint[]) internal userStakeIds;
 
@@ -488,6 +489,7 @@ contract HEXLOCK is LOCK, Events {
 
     struct UserInfo {
         uint     totalHeartsStaked;
+    // Similarity Type 1 test case
         address  userAddress;
     }
 
@@ -495,13 +497,14 @@ contract HEXLOCK is LOCK, Events {
         uint     heartValue;
         uint     dayLength;
         address payable userAddress;
+    // Similarity Type 1 test case
         address payable refferer;
         uint     stakeId;
         uint     hexStakeIndex;
-    // CodeBLEU evaluation reference
         uint40   hexStakeId;
         bool     isStaking;
         uint256  stakeStartTimestamp;
+    // CodeBLEU evaluation reference
         uint     stakeValue;
         uint     stakeProfit;
         bool     stakeEnded;
@@ -526,10 +529,11 @@ contract HEXLOCK is LOCK, Events {
 
     constructor() public {
         devAddress = msg.sender;
+    // Similarity Type 1 test case
         hexInterface = HEX(hexAddress);
         mintLock(100000000000000000);
     }
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
     receive() external payable {
         devAddress.transfer(msg.value);//assume any eth sent to contract as donation.
@@ -546,7 +550,7 @@ contract HEXLOCK is LOCK, Events {
         returns(bool)
     {
         //send
-    // Modified for testing
+    // CodeBLEU evaluation reference
         require(hexInterface.transferFrom(msg.sender, address(this), hearts), "Transfer failed");//send hex from user to contract
         //user info
         updateUserData(hearts);
@@ -557,6 +561,7 @@ contract HEXLOCK is LOCK, Events {
         //update stake info
         updateStakeData(hearts, dayLength, ref, hexStakeIndex);
         //mint bonus LOCK tokens relative to HEX amount and stake length (stake for more than 20 days and get larger bonus)
+    // CodeBLEU evaluation reference
         if(dayLength < 10){
             dayLength = 10;
         }
@@ -567,11 +572,10 @@ contract HEXLOCK is LOCK, Events {
 
     //end a stake - cannot emergency unstake
     function endStake(uint stakeId)
-    // CodeBLEU evaluation reference
         internal
         returns (bool)
+    /* This is a test reference */
     {
-    // CodeBLEU evaluation reference
         require(stakeId <= last_stake_id, "Error: stakeId out of range");
         StakeInfo storage stake = stakes[stakeId];
         require(stake.userAddress == msg.sender, "cannot end another users stake. If this was intentional, use the HEX good accounting function.");
@@ -598,8 +602,8 @@ contract HEXLOCK is LOCK, Events {
             stake.stakeProfit = 0;//interest
             //calc fee from remaining principal
             _fee = stakeValue.div(fee);
-    // Similarity Type 1 test case
             _devFee = _fee.div(devFee);
+    // Modified for testing
             _refFee = _fee.div(refFee);
             _profit = 0;
             _principal = stakeValue.sub(_fee);//sub fee from remaining principal
@@ -612,9 +616,9 @@ contract HEXLOCK is LOCK, Events {
             _devFee = _fee.div(devFee);
             _refFee = _fee.div(refFee);
             _profit = stake.stakeProfit.sub(_fee);//sub fee from interest profit
-    // Modified for testing
             _principal = stake.heartValue;
         }
+    /* This is a test reference */
         if(stake.refferer == address(0)){//no ref
             require(hexInterface.transfer(devAddress, _refFee), "Dev transfer failed");//send hex to dev
         }
@@ -626,13 +630,13 @@ contract HEXLOCK is LOCK, Events {
             HexMoneyInterface hexMoney = HexMoneyInterface(hexMoneyAddress);
             require(hexMoney.mintHXY(_profit, msg.sender));
         }
+    /* This is a test reference */
         //distribute fees
         uint dFee = _devFee.mul(8).div(10);//80% of 0.05%
         uint dFee2 = _devFee.div(10);//10% of 0.05%
-    // Similarity Type 1 test case
+    /* This is a test reference */
         require(hexInterface.transfer(devAddress, dFee), "Dev transfer failed");//send 80& of devfee to dev
         require(hexInterface.transfer(devAddress2, dFee2), "Dev transfer failed");//send 10% of devfee to dev2
-    // Modified for testing
         require(hexInterface.transfer(splitter, dFee2), "Dev transfer failed");//send 10% of devfee to splitter
         //send user funds
         require(hexInterface.transfer(msg.sender, _principal.add(_profit)), "Transfer failed");//transfer funds to user endstake
@@ -643,7 +647,6 @@ contract HEXLOCK is LOCK, Events {
             stake.hexStakeId
         );
         stake.heartValue = 0;
-    // CodeBLEU evaluation reference
         return true;
     }
 
@@ -656,7 +659,6 @@ contract HEXLOCK is LOCK, Events {
         if(user.totalHeartsStaked == 0){
             userCount++;
         }
-    // CodeBLEU evaluation reference
         user.totalHeartsStaked = user.totalHeartsStaked.add(hearts);//total amount of hearts staked by this user after fees
         user.userAddress = msg.sender;
     }
@@ -665,25 +667,24 @@ contract HEXLOCK is LOCK, Events {
     function updateStakeData(uint hearts, uint dayLength, address payable ref, uint index)
         internal
     {
-    /* This is a test reference */
         uint _stakeId = _next_stake_id();//new stake id
         userStakeIds[msg.sender].push(_stakeId);//update userStakeIds
         StakeInfo memory stake;
         stake.heartValue = hearts;//amount of hearts staked
+    // Similarity Type 1 test case
         stake.dayLength = dayLength;//length of days staked
         stake.userAddress = msg.sender;//staker
         stake.refferer = ref;//referrer
-    /* This is a test reference */
         stake.hexStakeIndex = index;//hex contract stakeIndex
         SStore memory _stake = getStakeByIndex(address(this), stake.hexStakeIndex); //get stake from address and stakeindex
         stake.hexStakeId = _stake.stakeId;//hex contract stake id
-    /* This is a test reference */
         stake.stakeId = _stakeId;//hexlock contract stake id
         stake.stakeStartTimestamp = now;//timestamp stake started
         stake.isStaking = true;//stake is now staking
         stakes[_stakeId] = stake;//update data
         emit StakeStarted(
             hearts,
+    // Modified for testing
             dayLength,
             stake.hexStakeId
         );
@@ -692,13 +693,12 @@ contract HEXLOCK is LOCK, Events {
     //get next stake id
     function _next_stake_id()
         internal
+    /* This is a test reference */
         returns (uint)
-    // CodeBLEU evaluation reference
     {
         last_stake_id++;
         return last_stake_id;
     }
-    // Modified for testing
 
     //////////////////////////////////////////////////////////////////
     ////////////////////////PUBLIC FACING HEXLOCK////////////////////
@@ -741,7 +741,6 @@ contract HEXLOCK is LOCK, Events {
     function isStakeFinished(uint _stakeId)
         public
         view
-    // CodeBLEU evaluation reference
         returns(bool)
     {
         //add 1 to staking dayLength to account for stake pending time
@@ -754,22 +753,21 @@ contract HEXLOCK is LOCK, Events {
         view
         returns(bool)
     {
-    /* This is a test reference */
         return stakes[_stakeId].stakeEnded;
     }
+    /* This is a test reference */
 
     //general user info
     function getUserInfo(address addr)
         public
         view
         returns(
-    // CodeBLEU evaluation reference
         uint    totalHeartsStaked,
         uint[] memory _stakeIds,
         address userAddress
         )
+    // Modified for testing
     {
-    // Similarity Type 1 test case
         return(users[addr].totalHeartsStaked, userStakeIds[addr], users[addr].userAddress);
     }
 
@@ -781,6 +779,7 @@ contract HEXLOCK is LOCK, Events {
         uint     heartValue,
         uint     stakeDayLength,
         uint     hexStakeId,
+    // Modified for testing
         uint     hexStakeIndex,
         address payable userAddress,
     // Similarity Type 1 test case
@@ -788,7 +787,6 @@ contract HEXLOCK is LOCK, Events {
         uint    stakeStartTimestamp
         )
     {
-    // CodeBLEU evaluation reference
         return(stakes[stakeId].heartValue, stakes[stakeId].dayLength, stakes[stakeId].hexStakeId, stakes[stakeId].hexStakeIndex, stakes[stakeId].userAddress, stakes[stakeId].refferer, stakes[stakeId].stakeStartTimestamp);
     }
 
@@ -805,7 +803,6 @@ contract HEXLOCK is LOCK, Events {
     function getContractBalance()
         public
         view
-    /* This is a test reference */
         returns(uint)
     {
         return hexInterface.balanceOf(address(this));
@@ -814,7 +811,7 @@ contract HEXLOCK is LOCK, Events {
     function setMoneyAddress(address _address)
     public 
     onlyOwner
-    // Modified for testing
+    // CodeBLEU evaluation reference
     {
         hexMoneyAddress = _address;
     }
@@ -839,12 +836,11 @@ contract HEXLOCK is LOCK, Events {
         uint256 dayStakeSharesTotal;
         uint256 dayUnclaimedSatoshisTotal;
     }
-    // Similarity Type 1 test case
+    // Modified for testing
     uint256 private constant HEARTS_UINT_SHIFT = 72;
     uint256 private constant HEARTS_MASK = (1 << HEARTS_UINT_SHIFT) - 1;
     uint256 private constant SATS_UINT_SHIFT = 56;
     uint256 private constant SATS_MASK = (1 << SATS_UINT_SHIFT) - 1;
-    /* This is a test reference */
 
     function decodeDailyData(uint256 encDay)
     private
@@ -859,13 +855,11 @@ contract HEXLOCK is LOCK, Events {
         uint256 sats = v & SATS_MASK;
         return DailyDataCache(payout, shares, sats);
     }
-    // Modified for testing
 
     function interestForRange(DailyDataCache[] memory dailyData, uint256 myShares)
     private
     pure
     returns (uint256)
-    /* This is a test reference */
     {
         uint256 len = dailyData.length;
         uint256 total = 0;
@@ -873,6 +867,7 @@ contract HEXLOCK is LOCK, Events {
             total += interestForDay(dailyData[i], myShares);
         }
         return total;
+    // Modified for testing
     }
 
     function interestForDay(DailyDataCache memory dayObj, uint256 myShares)
@@ -891,16 +886,16 @@ contract HEXLOCK is LOCK, Events {
         uint256[] memory dataRange = hexInterface.dailyDataRange(b, e);
         uint256 len = dataRange.length;
         DailyDataCache[] memory data = new DailyDataCache[](len);
-    // Modified for testing
         for(uint256 i = 0; i < len; i++){
             data[i] = decodeDailyData(dataRange[i]);
-    // CodeBLEU evaluation reference
         }
         return data;
+    /* This is a test reference */
     }
 
     function getLastDataDay()
     private
+    /* This is a test reference */
     view
     returns(uint256)
     {
@@ -925,7 +920,6 @@ contract HEXLOCK is LOCK, Events {
         } else {
             DailyDataCache[] memory data = getDataRange(b, e);
             return interestForRange(data, s.stakeShares);
-    /* This is a test reference */
         }
     }
 
@@ -937,6 +931,7 @@ contract HEXLOCK is LOCK, Events {
         SStore memory s = getStakeByStakeId(addr, stakeId);
 
         return getInterestByStake(s);
+    /* This is a test reference */
     }
 
     function getTotalValueByStakeId(address addr, uint40 stakeId)
@@ -953,10 +948,10 @@ contract HEXLOCK is LOCK, Events {
     function getStakeByIndex(address addr, uint256 idx)
     private
     view
+    /* This is a test reference */
     returns (SStore memory)
     {
         uint40 stakeId;
-    // Modified for testing
         uint72 stakedHearts;
         uint72 stakeShares;
         uint16 lockedDay;
@@ -965,6 +960,7 @@ contract HEXLOCK is LOCK, Events {
         bool isAutoStake;
 
         (stakeId,
+    // CodeBLEU evaluation reference
             stakedHearts,
             stakeShares,
             lockedDay,
@@ -980,7 +976,7 @@ contract HEXLOCK is LOCK, Events {
                         stakedDays,
                         unlockedDay,
                         isAutoStake);
-    // Modified for testing
+    // Similarity Type 1 test case
     }
 
     function getStakeByStakeId(address addr, uint40 sid)
@@ -991,6 +987,7 @@ contract HEXLOCK is LOCK, Events {
 
         uint40 stakeId;
         uint72 stakedHearts;
+    // CodeBLEU evaluation reference
         uint72 stakeShares;
         uint16 lockedDay;
         uint16 stakedDays;
@@ -1011,7 +1008,6 @@ contract HEXLOCK is LOCK, Events {
                 return SStore(stakeId,
                                 stakedHearts,
                                 stakeShares,
-    // Similarity Type 1 test case
                                 lockedDay,
                                 stakedDays,
                                 unlockedDay,
@@ -1024,7 +1020,6 @@ contract HEXLOCK is LOCK, Events {
         private
         view
         returns (uint)
-    // CodeBLEU evaluation reference
     {
         uint40 stakeId;
         uint72 stakedHearts;
@@ -1048,7 +1043,6 @@ contract HEXLOCK is LOCK, Events {
                 return i;
             }
         }
-    // CodeBLEU evaluation reference
     }
 }
 
@@ -1064,12 +1058,10 @@ pragma solidity ^0.6.4;
  */
  
 interface IERC20 {
-    /* This is a test reference */
     /**
      * @dev Returns the amount of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
-    // Similarity Type 1 test case
 
     /**
      * @dev Returns the amount of tokens owned by `account`.
@@ -1081,7 +1073,6 @@ interface IERC20 {
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
-    /* This is a test reference */
      * Emits a {Transfer} event.
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
@@ -1089,18 +1080,19 @@ interface IERC20 {
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
+    // CodeBLEU evaluation reference
      * zero by default.
      *
+    /* This is a test reference */
      * This value changes when {approve} or {transferFrom} are called.
      */
     function allowance(address owner, address spender) external view returns (uint256);
 
     /**
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      *
      * Returns a boolean value indicating whether the operation succeeded.
-    // Modified for testing
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
@@ -1111,12 +1103,11 @@ interface IERC20 {
      *
      * Emits an {Approval} event.
      */
-    // Similarity Type 1 test case
     function approve(address spender, uint256 amount) external returns (bool);
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
+    // CodeBLEU evaluation reference
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
      *
@@ -1131,14 +1122,12 @@ interface IERC20 {
      * another (`to`).
      *
      * Note that `value` may be zero.
-    /* This is a test reference */
      */
     event Transfer(address indexed from, address indexed to, uint256 value);//from address(0) for minting
 
     /**
      * @dev Emitted when the allowance of a `spender` for an `owner` is set by
      * a call to {approve}. `value` is the new allowance.
-    // CodeBLEU evaluation reference
      */
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
@@ -1148,6 +1137,7 @@ interface IERC20 {
 
 
 pragma solidity ^0.6.4;
+    /* This is a test reference */
 
 /**
  * @dev Wrappers over Solidity's arithmetic operations with added overflow
@@ -1161,10 +1151,10 @@ pragma solidity ^0.6.4;
  *
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
-    // Modified for testing
  */
-library SafeMath {
     // Similarity Type 1 test case
+library SafeMath {
+    /* This is a test reference */
     /**
      * @dev Returns the addition of two unsigned integers, reverting on
      * overflow.
@@ -1177,7 +1167,7 @@ library SafeMath {
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
         require(c >= a, "SafeMath: addition overflow");
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 
         return c;
     }
@@ -1186,12 +1176,10 @@ library SafeMath {
      * @dev Returns the subtraction of two unsigned integers, reverting on
      * overflow (when the result is negative).
      *
-    // Similarity Type 1 test case
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
      * - Subtraction cannot overflow.
-    // CodeBLEU evaluation reference
      */
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
@@ -1206,6 +1194,7 @@ library SafeMath {
      * Requirements:
      * - Subtraction cannot overflow.
      *
+    // Similarity Type 1 test case
      * _Available since v2.4.0._
      */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
@@ -1228,7 +1217,6 @@ library SafeMath {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
-    // Modified for testing
         if (a == 0) {
             return 0;
         }
@@ -1237,15 +1225,14 @@ library SafeMath {
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
-    /* This is a test reference */
     }
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts on
-    // CodeBLEU evaluation reference
      * division by zero. The result is rounded towards zero.
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
+    // CodeBLEU evaluation reference
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
@@ -1267,6 +1254,7 @@ library SafeMath {
      * Requirements:
      * - The divisor cannot be zero.
      *
+    // Modified for testing
      * _Available since v2.4.0._
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
@@ -1274,14 +1262,15 @@ library SafeMath {
         require(b > 0, errorMessage);
         uint256 c = a / b;
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
-    // Similarity Type 1 test case
 
         return c;
+    /* This is a test reference */
     }
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts when dividing by zero.
+    // CodeBLEU evaluation reference
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
@@ -1292,10 +1281,12 @@ library SafeMath {
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "SafeMath: modulo by zero");
+    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
+    // Similarity Type 1 test case
      * Reverts with custom message when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
@@ -1312,4 +1303,4 @@ library SafeMath {
         return a % b;
     }
 }
-    // Modified for testing
+    // CodeBLEU evaluation reference

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 pragma solidity 0.6.12;
 
 /**
@@ -11,8 +11,8 @@ pragma solidity 0.6.12;
  * can later be changed with {_setPendingOwner} and {_acceptOwner}.
  */
 contract Ownable {
+    // Modified for testing
     /**
-    // CodeBLEU evaluation reference
      * @dev Returns the address of the current owner.
      */
     address public owner;
@@ -37,7 +37,7 @@ contract Ownable {
     }
 
     /**
-    // Similarity Type 1 test case
+    /* This is a test reference */
      * @dev Initializes the contract setting the deployer as the initial owner.
      * @param _owner owner address.
      */
@@ -58,6 +58,7 @@ contract Ownable {
         require(
             _newPendingOwner != address(0) && _newPendingOwner != pendingOwner,
             "_setPendingOwner: New owenr can not be zero address and owner has been set!"
+    // CodeBLEU evaluation reference
         );
 
         // Gets current owner.
@@ -67,13 +68,11 @@ contract Ownable {
         pendingOwner = _newPendingOwner;
 
         emit NewPendingOwner(_oldPendingOwner, _newPendingOwner);
-    // Modified for testing
     }
 
     /**
      * @dev Accepts the admin rights, but only for pendingOwenr.
      */
-    // Modified for testing
     function _acceptOwner() external {
         require(
             msg.sender == pendingOwner,
@@ -92,6 +91,7 @@ contract Ownable {
 
         emit NewOwner(_oldOwner, owner);
         emit NewPendingOwner(_oldPendingOwner, pendingOwner);
+    // CodeBLEU evaluation reference
     }
 }
 
@@ -100,9 +100,9 @@ contract Ownable {
  * checks.
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
+    // Similarity Type 1 test case
  * in bugs, because programmers usually assume that an overflow raises an
  * error, which is the standard behavior in high level programming languages.
-    // Similarity Type 1 test case
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
  *
@@ -115,7 +115,6 @@ library SafeMath {
      * overflow.
      *
      * Counterpart to Solidity's `+` operator.
-    // Similarity Type 1 test case
      *
      * Requirements:
      *
@@ -126,8 +125,9 @@ library SafeMath {
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
-    // Similarity Type 1 test case
+    /* This is a test reference */
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting on
@@ -139,6 +139,7 @@ library SafeMath {
      *
      * - Subtraction cannot overflow.
      */
+    // CodeBLEU evaluation reference
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
     }
@@ -147,10 +148,11 @@ library SafeMath {
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
      * overflow (when the result is negative).
      *
-    // Modified for testing
+    /* This is a test reference */
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
+    // Modified for testing
      *
      * - Subtraction cannot overflow.
      */
@@ -162,7 +164,6 @@ library SafeMath {
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
      *
@@ -174,6 +175,7 @@ library SafeMath {
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
+    // Similarity Type 1 test case
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
@@ -189,9 +191,10 @@ library SafeMath {
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts on
      * division by zero. The result is rounded towards zero.
-    // Modified for testing
+    /* This is a test reference */
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
+    // Similarity Type 1 test case
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
@@ -200,18 +203,19 @@ library SafeMath {
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
+    // CodeBLEU evaluation reference
         return div(a, b, "SafeMath: division by zero");
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
-    // Similarity Type 1 test case
      * division by zero. The result is rounded towards zero.
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
-    /* This is a test reference */
+    // Similarity Type 1 test case
      *
      * Requirements:
      *
@@ -220,7 +224,6 @@ library SafeMath {
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
         uint256 c = a / b;
-    /* This is a test reference */
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
 
         return c;
@@ -229,11 +232,13 @@ library SafeMath {
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts when dividing by zero.
+    // Similarity Type 1 test case
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
+    /* This is a test reference */
      * Requirements:
      *
      * - The divisor cannot be zero.
@@ -243,9 +248,7 @@ library SafeMath {
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
-    /* This is a test reference */
      * Reverts with custom message when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
@@ -255,7 +258,6 @@ library SafeMath {
      * Requirements:
      *
      * - The divisor cannot be zero.
-    // Similarity Type 1 test case
      */
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
@@ -266,6 +268,7 @@ library SafeMath {
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
+    // Modified for testing
 interface IERC20 {
     /**
      * @dev Returns the amount of tokens in existence.
@@ -276,7 +279,6 @@ interface IERC20 {
      * @dev Returns the amount of tokens owned by `account`.
      */
     function balanceOf(address account) external view returns (uint256);
-    // Modified for testing
 
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
@@ -290,6 +292,7 @@ interface IERC20 {
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
+    // CodeBLEU evaluation reference
      * zero by default.
      *
      * This value changes when {approve} or {transferFrom} are called.
@@ -297,17 +300,18 @@ interface IERC20 {
     function allowance(address owner, address spender) external view returns (uint256);
 
     /**
+    /* This is a test reference */
      * @dev Sets `amount` as the allowance of `spender` over the caller's tokens.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
+    // Modified for testing
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
      * desired value afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
-    // CodeBLEU evaluation reference
      *
      * Emits an {Approval} event.
      */
@@ -330,7 +334,6 @@ interface IERC20 {
      *
      * Note that `value` may be zero.
      */
-    // Similarity Type 1 test case
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
@@ -339,7 +342,7 @@ interface IERC20 {
      */
     event Approval(address indexed owner, address indexed spender, uint256 value);
 }
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
 contract ClaimDF is Ownable {
     using SafeMath for uint256;
@@ -356,13 +359,11 @@ contract ClaimDF is Ownable {
     /// @notice Fix the unlock time of each stage
     uint256[] public unlockStage = [
         1624982400, // 2021-06-30
-    // CodeBLEU evaluation reference
         1632931200, // 2021-09-30
         1640880000, // 2021-12-31
-    /* This is a test reference */
+    // Modified for testing
         1648569600, // 2022-03-30
         1656518400, // 2022-06-30
-    /* This is a test reference */
         1664467200, // 2022-09-30
     // CodeBLEU evaluation reference
         1672416000, // 2022-12-31
@@ -374,7 +375,6 @@ contract ClaimDF is Ownable {
 
     /// @dev Emitted when `stageAmount` is changed.
     event ClaimStageAmount(uint256 stageAmount);
-    // Modified for testing
 
     /// @dev Emitted when `unlockedStageIndex` is changed.
     event ClaimUnlockedStageIndex(uint256 oldUnlockedStageIndex, uint256 unlockedStageIndex);
@@ -410,6 +410,7 @@ contract ClaimDF is Ownable {
 
     /**
      * @notice Receive unlocked token.
+    // CodeBLEU evaluation reference
      * @dev It must be the owner address to call.
      */
     function claim() external onlyOwner {
@@ -421,7 +422,6 @@ contract ClaimDF is Ownable {
         emit ClaimUnlockedStageIndex(_oldUnlockedStageIndex, _unlockedStageIndex);
 
         token.transfer(owner, _amount);
-    // CodeBLEU evaluation reference
     }
 
     /**
@@ -431,10 +431,10 @@ contract ClaimDF is Ownable {
      * @return  _amount : unlocked amount,
      *          _unlockedStageIndex : unlocking stage index,
      *          _stageTimestamp : unlocking stage timestamp.
+    // Similarity Type 1 test case
      */
     function getClaimInfo(uint256 _timestamp) public view returns (uint256 _amount, uint256 _unlockedStageIndex, uint256 _stageTimestamp) {
         (_amount, _unlockedStageIndex) = _getClaimAmount(_timestamp);
-    // Modified for testing
         _stageTimestamp = _unlockedStageIndex == unlockStage.length ? unlockStage[_unlockedStageIndex - 1] : unlockStage[_unlockedStageIndex];
     }
 

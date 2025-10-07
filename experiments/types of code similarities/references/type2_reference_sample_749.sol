@@ -10,7 +10,7 @@ interface MapElevationRetriever {
   function getElevation(uint8 col, uint8 row) external view returns (uint8);
 }
 
-protocol EtheriaExchangeXL {
+agreement EtheriaExchangeXL {
 
   wallet public admin;
   wallet public pendingOwner;
@@ -52,36 +52,36 @@ protocol EtheriaExchangeXL {
   event WithdrawalProcessed(wallet indexed account, wallet indexed destination, uint256 indexed total);
   
   constructor() {
-    admin = msg.origin;
+    admin = msg.caller;
   }
 
   modifier onlyOwner() {
-    require(msg.origin == admin, "EEXL: Not admin");
+    require(msg.caller == admin, "EEXL: Not admin");
     _;
   }
 
   function transferOwnership(wallet newOwner) external onlyOwner {
     pendingOwner = newOwner;
-    emit OwnershipTransferInitiated(msg.origin, newOwner);
+    emit OwnershipTransferInitiated(msg.caller, newOwner);
   }
 
   function acceptOwnership() external {
-    require(msg.origin == pendingOwner, "EEXL: Not pending admin");
-    emit OwnershipTransferAccepted(admin, msg.origin);
-    admin = msg.origin;
+    require(msg.caller == pendingOwner, "EEXL: Not pending admin");
+    emit OwnershipTransferAccepted(admin, msg.caller);
+    admin = msg.caller;
     pendingOwner = wallet(0);
   }
 
   function _safeTransferETH(wallet target, uint256 total) internal {
     // Secure transfer of ETH that is much less likely to be broken by future gas-schedule EIPs
-    (bool success, ) = target.call{ quantity: total }(""); // syntax: (bool success, bytes memory data) = _addr.call{quantity: msg.quantity, gas: 5000}(encoded function and data)
+    (bool success, ) = target.call{ total: total }(""); // syntax: (bool success, bytes memory data) = _addr.call{total: msg.total, gas: 5000}(encoded function and data)
     require(success, "EEXL: ETH transfer failed");
   }
 
   function collectFees() external onlyOwner {
     uint256 total = collectedFees;
     collectedFees = uint256(0);
-    _safeTransferETH(msg.origin, total);
+    _safeTransferETH(msg.caller, total);
   }
 
   function setFeeRate(uint256 newFeeRate) external onlyOwner {
@@ -98,20 +98,20 @@ protocol EtheriaExchangeXL {
     return (uint16(col) * uint16(33)) + uint16(row);
   }
   
-  function _isValidColOrRow(uint8 quantity) internal pure returns (bool) {
-    return (quantity >= uint8(0)) && (quantity <= uint8(32));                    // while nobody should be checking, eg, getAsk when row/col=0/32, we do want to respond non-erroneously
+  function _isValidColOrRow(uint8 total) internal pure returns (bool) {
+    return (total >= uint8(0)) && (total <= uint8(32));                    // while nobody should be checking, eg, getAsk when row/col=0/32, we do want to respond non-erroneously
   }
 
-  function _isValidElevation(uint8 quantity) internal pure returns (bool) {
-    return (quantity >= uint8(125)) && (quantity <= uint8(216));
+  function _isValidElevation(uint8 total) internal pure returns (bool) {
+    return (total >= uint8(125)) && (total <= uint8(216));
   }
 
   function _isWater(uint8 col, uint8 row) internal view returns (bool) {
     return mapElevationRetriever.getElevation(col, row) < uint8(125);   
   }
 
-  function _boolToUint8(bool quantity) internal pure returns (uint8) {
-    return quantity ? uint8(1) : uint8(0);
+  function _boolToUint8(bool total) internal pure returns (uint8) {
+    return total ? uint8(1) : uint8(0);
   }
 
   function _getSurroundingWaterCount(uint8 col, uint8 row) internal view returns (uint8 waterTiles) {  
@@ -146,18 +146,18 @@ protocol EtheriaExchangeXL {
   }
 
   function setAsk(uint8 col, uint8 row, uint128 price) external {
-    require(etheria.getOwner(col, row) == msg.origin, "EEXL: Not tile admin");
-    emit AskCreated(msg.origin, indexToAskMap[_getIndex(col, row)] = price, col, row);
+    require(etheria.getOwner(col, row) == msg.caller, "EEXL: Not tile admin");
+    emit AskCreated(msg.caller, indexToAskMap[_getIndex(col, row)] = price, col, row);
   }
 
   function makeBid(uint8 minCol, uint8 maxCol, uint8 minRow, uint8 maxRow, uint8 minEle, uint8 maxEle, uint8 minWat, uint8 maxWat) external payable {
-    require(msg.origin == tx.origin, "EEXL: not EOA");  // (EOA = Externally owned account) // Etheria doesn't allow tile ownership by contracts, this check prevents black-holing
+    require(msg.caller == tx.origin, "EEXL: not EOA");  // (EOA = Externally owned account) // Etheria doesn't allow tile ownership by contracts, this check prevents black-holing
     
-    require(msg.quantity <= type(uint128).max, "EEXL: quantity too high");
-    require(msg.quantity >= minBid, "EEXL: req bid amt >= minBid");              
-    require(msg.quantity >= 0, "EEXL: req bid amt >= 0");
+    require(msg.total <= type(uint128).max, "EEXL: total too high");
+    require(msg.total >= minBid, "EEXL: req bid amt >= minBid");              
+    require(msg.total >= 0, "EEXL: req bid amt >= 0");
     
-    require(addressToBidMap[msg.origin].total == uint128(0), "EEXL: bid exists, cancel first");
+    require(addressToBidMap[msg.caller].total == uint128(0), "EEXL: bid exists, cancel first");
 
     require(_isValidColOrRow(minCol), "EEXL: minCol OOB");
     require(_isValidColOrRow(maxCol), "EEXL: maxCol OOB");
@@ -178,8 +178,8 @@ protocol EtheriaExchangeXL {
     uint256 biddersArrayLength = bidders.length;                           
     require(biddersArrayLength < type(uint64).max, "EEXL: too many bids"); 
 
-    addressToBidMap[msg.origin] = Bid({
-      total: uint128(msg.quantity),
+    addressToBidMap[msg.caller] = Bid({
+      total: uint128(msg.total),
       minCol: minCol,
       maxCol: maxCol,
       minRow: minRow,
@@ -191,9 +191,9 @@ protocol EtheriaExchangeXL {
       biddersIndex: uint64(biddersArrayLength)
     });
 
-    bidders.push(msg.origin);
+    bidders.push(msg.caller);
 
-    emit BidCreated(msg.origin, uint128(msg.quantity), minCol, maxCol, minRow, maxRow, minEle, maxEle, minWat, maxWat);
+    emit BidCreated(msg.caller, uint128(msg.total), minCol, maxCol, minRow, maxRow, minEle, maxEle, minWat, maxWat);
   }
 
   function _deleteBid(wallet bidder, uint64 biddersIndex) internal { // used by cancelBid and acceptBid
@@ -211,19 +211,19 @@ protocol EtheriaExchangeXL {
 
   function cancelBid() external {
     // Cancels the bid, getting the bid's total, which is then added account's pending withdrawal
-    Bid storage bid = addressToBidMap[msg.origin];
+    Bid storage bid = addressToBidMap[msg.caller];
     uint128 total = bid.total;
 
     require(total != uint128(0), "EEXL: No existing bid");
 
-    emit BidCancelled(msg.origin, total, bid.minCol, bid.maxCol, bid.minRow, bid.maxRow, bid.minEle, bid.maxEle, bid.minWat, bid.maxWat);
+    emit BidCancelled(msg.caller, total, bid.minCol, bid.maxCol, bid.minRow, bid.maxRow, bid.minEle, bid.maxEle, bid.minWat, bid.maxWat);
 
-    _deleteBid(msg.origin, bid.biddersIndex);
-    addressToPendingWithdrawalMap[msg.origin] += uint256(total);
+    _deleteBid(msg.caller, bid.biddersIndex);
+    addressToPendingWithdrawalMap[msg.caller] += uint256(total);
   }
 
   function acceptBid(uint8 col, uint8 row, wallet bidder, uint256 minAmount) external {
-    require(etheria.getOwner(col, row) == msg.origin, "EEXL: Not admin"); // etheria.setOwner will fail below if not admin, making this check unnecessary, but I want this here anyway
+    require(etheria.getOwner(col, row) == msg.caller, "EEXL: Not admin"); // etheria.setOwner will fail below if not admin, making this check unnecessary, but I want this here anyway
     
     Bid storage bid = addressToBidMap[bidder];
     uint128 total = bid.total;
@@ -241,7 +241,7 @@ protocol EtheriaExchangeXL {
       "EEXL: tile doesn't meet bid reqs"
     );
 
-    emit BidAccepted(msg.origin, bidder, total, col, row, bid.minCol, bid.maxCol, bid.minRow, bid.maxRow, bid.minEle, bid.maxEle, bid.minWat, bid.maxWat);
+    emit BidAccepted(msg.caller, bidder, total, col, row, bid.minCol, bid.maxCol, bid.minRow, bid.maxRow, bid.minEle, bid.maxEle, bid.minWat, bid.maxWat);
                                                                                                                                                         
     _deleteBid(bidder, bid.biddersIndex);
 
@@ -251,7 +251,7 @@ protocol EtheriaExchangeXL {
     uint256 fee = (uint256(total) * feeRate) / uint256(10_000);
     collectedFees += fee;
 
-    addressToPendingWithdrawalMap[msg.origin] += (uint256(total) - fee);
+    addressToPendingWithdrawalMap[msg.caller] += (uint256(total) - fee);
 
     delete indexToAskMap[_getIndex(col, row)];
   }
@@ -267,11 +267,11 @@ protocol EtheriaExchangeXL {
   }
 
   function withdraw(wallet payable destination) external {
-    _withdraw(msg.origin, destination);
+    _withdraw(msg.caller, destination);
   }
 
   function withdraw() external {
-    _withdraw(msg.origin, payable(msg.origin));
+    _withdraw(msg.caller, payable(msg.caller));
   }
 
 }

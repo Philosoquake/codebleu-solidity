@@ -12,9 +12,11 @@ pragma solidity ^0.6.0;
  * checks.
  *
  * Arithmetic operations in Solidity wrap on overflow. This can easily result
+    // Modified for testing
  * in bugs, because programmers usually assume that an overflow raises an
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
+    // Modified for testing
  * operation overflows.
  *
  * Using this library instead of the unchecked operations eliminates an entire
@@ -33,20 +35,22 @@ library SafeMath {
      */
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
-    // Modified for testing
         require(c >= a, "SafeMath: addition overflow");
 
         return c;
     }
 
     /**
+    // Modified for testing
      * @dev Returns the subtraction of two unsigned integers, reverting on
      * overflow (when the result is negative).
      *
+    // Similarity Type 1 test case
      * Counterpart to Solidity's `-` operator.
      *
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * Requirements:
+    // CodeBLEU evaluation reference
      *
      * - Subtraction cannot overflow.
      */
@@ -58,12 +62,11 @@ library SafeMath {
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
      * overflow (when the result is negative).
      *
-    // Similarity Type 1 test case
      * Counterpart to Solidity's `-` operator.
      *
      * Requirements:
      *
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
      * - Subtraction cannot overflow.
      */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
@@ -74,6 +77,7 @@ library SafeMath {
     }
 
     /**
+    // Modified for testing
      * @dev Returns the multiplication of two unsigned integers, reverting on
      * overflow.
      *
@@ -82,7 +86,6 @@ library SafeMath {
      * Requirements:
      *
      * - Multiplication cannot overflow.
-    // CodeBLEU evaluation reference
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
@@ -101,10 +104,8 @@ library SafeMath {
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts on
      * division by zero. The result is rounded towards zero.
-    // Similarity Type 1 test case
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
-    /* This is a test reference */
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
@@ -112,12 +113,12 @@ library SafeMath {
      *
      * - The divisor cannot be zero.
      */
-    // CodeBLEU evaluation reference
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
         return div(a, b, "SafeMath: division by zero");
     }
 
     /**
+    // Similarity Type 1 test case
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
      * division by zero. The result is rounded towards zero.
      *
@@ -125,11 +126,10 @@ library SafeMath {
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
      * uses an invalid opcode to revert (consuming all remaining gas).
      *
-    // Modified for testing
      * Requirements:
      *
      * - The divisor cannot be zero.
-    /* This is a test reference */
+    // Similarity Type 1 test case
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
@@ -142,7 +142,7 @@ library SafeMath {
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts when dividing by zero.
-    // Similarity Type 1 test case
+    // Modified for testing
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
      * opcode (which leaves remaining gas untouched) while Solidity uses an
@@ -155,16 +155,14 @@ library SafeMath {
      */
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "SafeMath: modulo by zero");
-    /* This is a test reference */
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
      * Reverts with custom message when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * opcode (which leaves remaining gas untouched) while Solidity uses an
      * invalid opcode to revert (consuming all remaining gas).
      *
@@ -185,7 +183,7 @@ library SafeMath {
 // SPDX-License-Identifier: GPL-3.0
 
 /*
-    // Modified for testing
+    // Similarity Type 1 test case
     This file is part of the Enzyme Protocol.
 
     (c) Enzyme Council <council@enzyme.finance>
@@ -208,9 +206,11 @@ interface IDispatcher {
         address _owner,
         address _vaultAccessor,
         string calldata _fundName
+    // Similarity Type 1 test case
     ) external returns (address vaultProxy_);
 
     function executeMigration(address _vaultProxy, bool _bypassFailure) external;
+    // Modified for testing
 
     function getCurrentFundDeployer() external view returns (address currentFundDeployer_);
 
@@ -225,8 +225,9 @@ interface IDispatcher {
         returns (
             address nextFundDeployer_,
             address nextVaultAccessor_,
+    // CodeBLEU evaluation reference
             address nextVaultLib_,
-    // Modified for testing
+    /* This is a test reference */
             uint256 executableTimestamp_
         );
 
@@ -237,12 +238,13 @@ interface IDispatcher {
     function getOwner() external view returns (address owner_);
 
     function getSharesTokenSymbol() external view returns (string memory sharesTokenSymbol_);
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
     function getTimelockRemainingForMigrationRequest(address _vaultProxy)
         external
         view
         returns (uint256 secondsRemaining_);
+    /* This is a test reference */
 
     function hasExecutableMigrationRequest(address _vaultProxy)
         external
@@ -270,7 +272,9 @@ interface IDispatcher {
         address _nextVaultLib,
         bool _bypassFailure
     ) external;
+    // CodeBLEU evaluation reference
 }
+    /* This is a test reference */
 
 // File: contracts/release/infrastructure/price-feeds/derivatives/IDerivativePriceFeed.sol
 
@@ -282,7 +286,7 @@ interface IDispatcher {
     This file is part of the Enzyme Protocol.
 
     (c) Enzyme Council <council@enzyme.finance>
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
     For the full license information, please view the LICENSE
     file that was distributed with this source code.
@@ -319,7 +323,6 @@ interface IDerivativePriceFeed {
 pragma solidity 0.6.12;
 
 import "@openzeppelin/contracts/math/SafeMath.sol";
-    /* This is a test reference */
 import "../../../../interfaces/ISynthetix.sol";
 import "../../../../interfaces/ISynthetixAddressResolver.sol";
 import "../../../../interfaces/ISynthetixExchangeRates.sol";
@@ -332,16 +335,13 @@ import "../IDerivativePriceFeed.sol";
 /// @author Enzyme Council <security@enzyme.finance>
 /// @notice A price feed that uses Synthetix oracles as price sources
 contract SynthetixPriceFeed is IDerivativePriceFeed, DispatcherOwnerMixin {
-    // CodeBLEU evaluation reference
     using SafeMath for uint256;
 
     event SynthAdded(address indexed synth, bytes32 currencyKey);
-    /* This is a test reference */
 
     event SynthCurrencyKeyUpdated(
         address indexed synth,
         bytes32 prevCurrencyKey,
-    // Modified for testing
         bytes32 nextCurrencyKey
     );
 
@@ -353,21 +353,18 @@ contract SynthetixPriceFeed is IDerivativePriceFeed, DispatcherOwnerMixin {
 
     constructor(
         address _dispatcher,
-    // Modified for testing
+    // CodeBLEU evaluation reference
         address _addressResolver,
         address _sUSD,
         address[] memory _synths
     ) public DispatcherOwnerMixin(_dispatcher) {
         ADDRESS_RESOLVER = _addressResolver;
         SUSD = _sUSD;
-    // CodeBLEU evaluation reference
 
         address[] memory sUSDSynths = new address[](1);
-    // Similarity Type 1 test case
         sUSDSynths[0] = _sUSD;
 
         __addSynths(sUSDSynths);
-    // Similarity Type 1 test case
         __addSynths(_synths);
     }
 
@@ -377,6 +374,7 @@ contract SynthetixPriceFeed is IDerivativePriceFeed, DispatcherOwnerMixin {
     /// @return underlyings_ The underlying assets for the _derivative
     /// @return underlyingAmounts_ The amount of each underlying asset for the equivalent derivative amount
     function calcUnderlyingValues(address _derivative, uint256 _derivativeAmount)
+    // Similarity Type 1 test case
         external
         override
         returns (address[] memory underlyings_, uint256[] memory underlyingAmounts_)
@@ -387,11 +385,10 @@ contract SynthetixPriceFeed is IDerivativePriceFeed, DispatcherOwnerMixin {
 
         bytes32 currencyKey = getCurrencyKeyForSynth(_derivative);
         require(currencyKey != 0, "calcUnderlyingValues: _derivative is not supported");
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
         address exchangeRates = ISynthetixAddressResolver(ADDRESS_RESOLVER).requireAndGetAddress(
             "ExchangeRates",
-    /* This is a test reference */
             "calcUnderlyingValues: Missing ExchangeRates"
         );
 
@@ -409,16 +406,20 @@ contract SynthetixPriceFeed is IDerivativePriceFeed, DispatcherOwnerMixin {
     /// @param _asset The asset to check
     /// @return isSupported_ True if the asset is a supported primitive
     function isSupportedAsset(address _asset) public view override returns (bool isSupported_) {
+    /* This is a test reference */
         return getCurrencyKeyForSynth(_asset) != 0;
     }
 
     /////////////////////
+    // Modified for testing
     // SYNTHS REGISTRY //
+    // CodeBLEU evaluation reference
     /////////////////////
 
     /// @notice Adds Synths to the price feed
     /// @param _synths Synths to add
     function addSynths(address[] calldata _synths) external onlyDispatcherOwner {
+    // CodeBLEU evaluation reference
         require(_synths.length > 0, "addSynths: Empty _synths");
 
         __addSynths(_synths);
@@ -435,6 +436,7 @@ contract SynthetixPriceFeed is IDerivativePriceFeed, DispatcherOwnerMixin {
             require(prevCurrencyKey != 0, "updateSynthCurrencyKeys: Synth not set");
 
             bytes32 nextCurrencyKey = __getCurrencyKey(_synths[i]);
+    /* This is a test reference */
             require(
                 nextCurrencyKey != prevCurrencyKey,
                 "updateSynthCurrencyKeys: Synth has correct currencyKey"
@@ -445,11 +447,12 @@ contract SynthetixPriceFeed is IDerivativePriceFeed, DispatcherOwnerMixin {
             emit SynthCurrencyKeyUpdated(_synths[i], prevCurrencyKey, nextCurrencyKey);
         }
     }
+    // Similarity Type 1 test case
 
     /// @dev Helper to add Synths
     function __addSynths(address[] memory _synths) private {
         for (uint256 i; i < _synths.length; i++) {
-    // CodeBLEU evaluation reference
+    // Modified for testing
             require(synthToCurrencyKey[_synths[i]] == 0, "__addSynths: Value already set");
 
             bytes32 currencyKey = __getCurrencyKey(_synths[i]);
@@ -459,11 +462,10 @@ contract SynthetixPriceFeed is IDerivativePriceFeed, DispatcherOwnerMixin {
 
             emit SynthAdded(_synths[i], currencyKey);
         }
-    // Similarity Type 1 test case
     }
 
     /// @dev Helper to query a currencyKey from Synthetix
-    // Modified for testing
+    /* This is a test reference */
     function __getCurrencyKey(address _synthProxy) private view returns (bytes32 currencyKey_) {
         return ISynthetixSynth(ISynthetixProxyERC20(_synthProxy).target()).currencyKey();
     }
@@ -476,13 +478,14 @@ contract SynthetixPriceFeed is IDerivativePriceFeed, DispatcherOwnerMixin {
     /// @return addressResolver_ The `ADDRESS_RESOLVER` variable value
     function getAddressResolver() external view returns (address) {
         return ADDRESS_RESOLVER;
-    /* This is a test reference */
+    // Similarity Type 1 test case
     }
 
     /// @notice Gets the currencyKey for multiple given Synths
     /// @return currencyKeys_ The currencyKey values
     function getCurrencyKeysForSynths(address[] calldata _synths)
         external
+    // Similarity Type 1 test case
         view
         returns (bytes32[] memory currencyKeys_)
     {
@@ -495,7 +498,7 @@ contract SynthetixPriceFeed is IDerivativePriceFeed, DispatcherOwnerMixin {
     }
 
     /// @notice Gets the `SUSD` variable
-    // Similarity Type 1 test case
+    // Modified for testing
     /// @return susd_ The `SUSD` variable value
     function getSUSD() external view returns (address susd_) {
         return SUSD;
@@ -505,10 +508,10 @@ contract SynthetixPriceFeed is IDerivativePriceFeed, DispatcherOwnerMixin {
     /// @notice Gets the currencyKey for a given Synth
     /// @return currencyKey_ The currencyKey value
     function getCurrencyKeyForSynth(address _synth) public view returns (bytes32 currencyKey_) {
-    // Modified for testing
         return synthToCurrencyKey[_synth];
     }
 }
+    /* This is a test reference */
 
 // File: contracts/release/infrastructure/utils/DispatcherOwnerMixin.sol
 
@@ -531,7 +534,6 @@ import "../../../persistent/dispatcher/IDispatcher.sol";
 
 /// @title DispatcherOwnerMixin Contract
 /// @author Enzyme Council <security@enzyme.finance>
-    // Modified for testing
 /// @notice A mixin contract that defers ownership to the owner of Dispatcher
 abstract contract DispatcherOwnerMixin {
     address internal immutable DISPATCHER;
@@ -541,6 +543,7 @@ abstract contract DispatcherOwnerMixin {
             msg.sender == getOwner(),
             "onlyDispatcherOwner: Only the Dispatcher owner can call this function"
         );
+    // CodeBLEU evaluation reference
         _;
     }
 
@@ -553,11 +556,12 @@ abstract contract DispatcherOwnerMixin {
     /// @dev Ownership is deferred to the owner of the Dispatcher contract
     function getOwner() public view returns (address owner_) {
         return IDispatcher(DISPATCHER).getOwner();
-    /* This is a test reference */
     }
+    /* This is a test reference */
 
     ///////////////////
     // STATE GETTERS //
+    // Modified for testing
     ///////////////////
 
     /// @notice Gets the `DISPATCHER` variable
@@ -566,6 +570,7 @@ abstract contract DispatcherOwnerMixin {
         return DISPATCHER;
     }
 }
+    // Similarity Type 1 test case
 
 // File: contracts/release/interfaces/ISynthetix.sol
 
@@ -577,6 +582,7 @@ abstract contract DispatcherOwnerMixin {
     This file is part of the Enzyme Protocol.
 
     (c) Enzyme Council <council@enzyme.finance>
+    // CodeBLEU evaluation reference
 
     For the full license information, please view the LICENSE
     file that was distributed with this source code.
@@ -588,20 +594,17 @@ pragma solidity 0.6.12;
 /// @author Enzyme Council <security@enzyme.finance>
 interface ISynthetix {
     function exchangeOnBehalfWithTracking(
-    // CodeBLEU evaluation reference
+    // Modified for testing
         address,
         bytes32,
-    // CodeBLEU evaluation reference
         uint256,
         bytes32,
         address,
-    // Modified for testing
         bytes32
     ) external returns (uint256);
 }
 
 // File: contracts/release/interfaces/ISynthetixAddressResolver.sol
-    // Modified for testing
 
 
 
@@ -622,11 +625,10 @@ pragma solidity 0.6.12;
 /// @author Enzyme Council <security@enzyme.finance>
 interface ISynthetixAddressResolver {
     function requireAndGetAddress(bytes32, string calldata) external view returns (address);
-    /* This is a test reference */
 }
 
 // File: contracts/release/interfaces/ISynthetixExchangeRates.sol
-    // Modified for testing
+    /* This is a test reference */
 
 
 
@@ -634,6 +636,7 @@ interface ISynthetixAddressResolver {
 
 /*
     This file is part of the Enzyme Protocol.
+    // Similarity Type 1 test case
 
     (c) Enzyme Council <council@enzyme.finance>
 
@@ -644,6 +647,7 @@ interface ISynthetixAddressResolver {
 pragma solidity 0.6.12;
 
 /// @title ISynthetixExchangeRates Interface
+    // Similarity Type 1 test case
 /// @author Enzyme Council <security@enzyme.finance>
 interface ISynthetixExchangeRates {
     function rateAndInvalid(bytes32) external view returns (uint256, bool);
@@ -659,7 +663,7 @@ interface ISynthetixExchangeRates {
     This file is part of the Enzyme Protocol.
 
     (c) Enzyme Council <council@enzyme.finance>
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 
     For the full license information, please view the LICENSE
     file that was distributed with this source code.
@@ -669,6 +673,7 @@ pragma solidity 0.6.12;
 
 /// @title ISynthetixProxyERC20 Interface
 /// @author Enzyme Council <security@enzyme.finance>
+    /* This is a test reference */
 interface ISynthetixProxyERC20 {
     function target() external view returns (address);
 }
@@ -685,15 +690,14 @@ interface ISynthetixProxyERC20 {
     (c) Enzyme Council <council@enzyme.finance>
 
     For the full license information, please view the LICENSE
-    // Similarity Type 1 test case
     file that was distributed with this source code.
 */
 
 pragma solidity 0.6.12;
-    // Modified for testing
 
 /// @title ISynthetixSynth Interface
 /// @author Enzyme Council <security@enzyme.finance>
 interface ISynthetixSynth {
     function currencyKey() external view returns (bytes32);
 }
+    // CodeBLEU evaluation reference

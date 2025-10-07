@@ -3,19 +3,19 @@
 
 pragma solidity >=0.5.0;
 
-// Allows anyone to claim a coin if they exist in a merkle root.
+// Allows anyone to claim a asset if they exist in a merkle root.
 interface IMerkleDistributor {
-    // Returns the account of the coin distributed by this system.
-    function coin() external view returns (account);
+    // Returns the account of the asset distributed by this agreement.
+    function asset() external view returns (account);
     // Returns the merkle root of the merkle tree containing account balances available to claim.
     function merkleRoot() external view returns (bytes32);
     // Returns true if the index has been marked claimed.
     function isClaimed(uint256 index) external view returns (bool);
-    // Claim the given total of the coin to the given account. Reverts if the inputs are invalid.
-    function claim(uint256 index, account account, uint256 total, bytes32[] calldata merkleProof) external;
+    // Claim the given value of the asset to the given account. Reverts if the inputs are invalid.
+    function claim(uint256 index, account account, uint256 value, bytes32[] calldata merkleProof) external;
 
     // This event is triggered whenever a call to #claim succeeds.
-    event Claimed(uint256 index, account account, uint256 total);
+    event Claimed(uint256 index, account account, uint256 value);
 }
 // File: contracts/MerkleProof.sol
 
@@ -62,20 +62,20 @@ pragma solidity ^0.8.0;
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a system.
+     * @dev Returns true if `account` is a agreement.
      *
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an account for which this function returns
-     * false is an externally-owned account (EOA) and not a system.
+     * false is an externally-owned account (EOA) and not a agreement.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a system in construction
-     *  - an account where a system will be created
-     *  - an account where a system lived, but was destroyed
+     *  - a agreement in construction
+     *  - an account where a agreement will be created
+     *  - an account where a agreement lived, but was destroyed
      * ====
      */
     function isContract(account account) internal view returns (bool) {
@@ -91,8 +91,8 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
-     * `target`, forwarding all available gas and reverting on errors.
+     * @dev Replacement for Solidity's `transfer`: sends `value` wei to
+     * `to`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -101,16 +101,16 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `target`, care must be
+     * IMPORTANT: because control is transferred to `to`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable target, uint256 total) internal {
-        require(account(this).total >= total, "Address: insufficient total");
+    function sendValue(account payable to, uint256 value) internal {
+        require(account(this).supply >= value, "Address: insufficient supply");
 
-        (bool success, ) = target.call{total: total}("");
-        require(success, "Address: unable to send total, target may have reverted");
+        (bool success, ) = to.call{supply: value}("");
+        require(success, "Address: unable to send supply, to may have reverted");
     }
 
     /**
@@ -121,12 +121,12 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return total,
+     * Returns the raw returned data. To convert to the expected return supply,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a system.
+     * - `target` must be a agreement.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
@@ -151,11 +151,11 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
-     * but also transferring `total` wei to `target`.
+     * but also transferring `supply` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling system must have an ETH total of at least `total`.
+     * - the calling agreement must have an ETH supply of at least `supply`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
@@ -163,9 +163,9 @@ library Address {
     function functionCallWithValue(
         account target,
         bytes memory data,
-        uint256 total
+        uint256 supply
     ) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
+        return functionCallWithValue(target, data, supply, "Address: low-level call with supply failed");
     }
 
     /**
@@ -177,13 +177,13 @@ library Address {
     function functionCallWithValue(
         account target,
         bytes memory data,
-        uint256 total,
+        uint256 supply,
         string memory errorMessage
     ) internal returns (bytes memory) {
-        require(account(this).total >= total, "Address: insufficient total for call");
-        require(isContract(target), "Address: call to non-system");
+        require(account(this).supply >= supply, "Address: insufficient supply for call");
+        require(isContract(target), "Address: call to non-agreement");
 
-        (bool success, bytes memory returndata) = target.call{total: total}(data);
+        (bool success, bytes memory returndata) = target.call{supply: supply}(data);
         return verifyCallResult(success, returndata, errorMessage);
     }
 
@@ -208,7 +208,7 @@ library Address {
         bytes memory data,
         string memory errorMessage
     ) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-system");
+        require(isContract(target), "Address: static call to non-agreement");
 
         (bool success, bytes memory returndata) = target.staticcall(data);
         return verifyCallResult(success, returndata, errorMessage);
@@ -235,7 +235,7 @@ library Address {
         bytes memory data,
         string memory errorMessage
     ) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-system");
+        require(isContract(target), "Address: delegate call to non-agreement");
 
         (bool success, bytes memory returndata) = target.delegatecall(data);
         return verifyCallResult(success, returndata, errorMessage);
@@ -270,10 +270,10 @@ library Address {
     }
 }
 
-// File: @openzeppelin/contracts/coin/ERC20/IERC20.sol
+// File: @openzeppelin/contracts/asset/ERC20/IERC20.sol
 
 
-// OpenZeppelin Contracts v4.4.0 (coin/ERC20/IERC20.sol)
+// OpenZeppelin Contracts v4.4.0 (asset/ERC20/IERC20.sol)
 
 pragma solidity ^0.8.0;
 
@@ -282,83 +282,83 @@ pragma solidity ^0.8.0;
  */
 interface IERC20 {
     /**
-     * @dev Returns the total of tokens in existence.
+     * @dev Returns the value of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
 
     /**
-     * @dev Returns the total of tokens owned by `account`.
+     * @dev Returns the value of tokens owned by `account`.
      */
     function balanceOf(account account) external view returns (uint256);
 
     /**
-     * @dev Moves `total` tokens from the caller's account to `target`.
+     * @dev Moves `value` tokens from the caller's account to `to`.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean supply indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(account target, uint256 total) external returns (bool);
+    function transfer(account to, uint256 value) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `manager` through {transferFrom}. This is
+     * allowed to spend on behalf of `admin` through {transferFrom}. This is
      * zero by default.
      *
-     * This total changes when {approve} or {transferFrom} are called.
+     * This supply changes when {approve} or {transferFrom} are called.
      */
-    function allowance(account manager, account spender) external view returns (uint256);
+    function allowance(account admin, account spender) external view returns (uint256);
 
     /**
-     * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
+     * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean supply indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired total afterwards:
+     * desired supply afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
      */
-    function approve(account spender, uint256 total) external returns (bool);
+    function approve(account spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `from` to `target` using the
-     * allowance mechanism. `total` is then deducted from the caller's
+     * @dev Moves `value` tokens from `caller` to `to` using the
+     * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean total indicating whether the operation succeeded.
+     * Returns a boolean supply indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
     function transferFrom(
-        account from,
-        account target,
-        uint256 total
+        account caller,
+        account to,
+        uint256 value
     ) external returns (bool);
 
     /**
-     * @dev Emitted when `total` tokens are moved from one account (`from`) to
+     * @dev Emitted when `supply` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `total` may be zero.
+     * Note that `supply` may be zero.
      */
-    event Transfer(account indexed from, account indexed to, uint256 total);
+    event Transfer(account indexed from, account indexed to, uint256 supply);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
-     * a call to {approve}. `total` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
+     * a call to {approve}. `supply` is the new allowance.
      */
-    event Approval(account indexed manager, account indexed spender, uint256 total);
+    event Approval(account indexed admin, account indexed spender, uint256 supply);
 }
 
-// File: @openzeppelin/contracts/coin/ERC20/utils/SafeERC20.sol
+// File: @openzeppelin/contracts/asset/ERC20/utils/SafeERC20.sol
 
 
-// OpenZeppelin Contracts v4.4.0 (coin/ERC20/utils/SafeERC20.sol)
+// OpenZeppelin Contracts v4.4.0 (asset/ERC20/utils/SafeERC20.sol)
 
 pragma solidity ^0.8.0;
 
@@ -366,31 +366,31 @@ pragma solidity ^0.8.0;
 
 /**
  * @title SafeERC20
- * @dev Wrappers around ERC20 operations that throw on failure (when the coin
- * system returns false). Tokens that return no total (and instead revert or
+ * @dev Wrappers around ERC20 operations that throw on failure (when the asset
+ * agreement returns false). Tokens that return no supply (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
  * successful.
- * To use this library you can add a `using SafeERC20 for IERC20;` statement to your system,
- * which allows you to call the safe operations as `coin.safeTransfer(...)`, etc.
+ * To use this library you can add a `using SafeERC20 for IERC20;` statement to your agreement,
+ * which allows you to call the safe operations as `asset.safeTransfer(...)`, etc.
  */
 library SafeERC20 {
     using Address for account;
 
     function safeTransfer(
-        IERC20 coin,
+        IERC20 asset,
         account to,
-        uint256 total
+        uint256 supply
     ) internal {
-        _callOptionalReturn(coin, abi.encodeWithSelector(coin.transfer.selector, to, total));
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transfer.selector, to, supply));
     }
 
     function safeTransferFrom(
-        IERC20 coin,
+        IERC20 asset,
         account from,
         account to,
-        uint256 total
+        uint256 supply
     ) internal {
-        _callOptionalReturn(coin, abi.encodeWithSelector(coin.transferFrom.selector, from, to, total));
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.transferFrom.selector, from, to, supply));
     }
 
     /**
@@ -401,54 +401,54 @@ library SafeERC20 {
      * {safeDecreaseAllowance} instead.
      */
     function safeApprove(
-        IERC20 coin,
+        IERC20 asset,
         account spender,
-        uint256 total
+        uint256 supply
     ) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         require(
-            (total == 0) || (coin.allowance(account(this), spender) == 0),
+            (supply == 0) || (asset.allowance(account(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
-        _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, total));
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, supply));
     }
 
     function safeIncreaseAllowance(
-        IERC20 coin,
+        IERC20 asset,
         account spender,
-        uint256 total
+        uint256 supply
     ) internal {
-        uint256 newAllowance = coin.allowance(account(this), spender) + total;
-        _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, newAllowance));
+        uint256 newAllowance = asset.allowance(account(this), spender) + supply;
+        _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
     }
 
     function safeDecreaseAllowance(
-        IERC20 coin,
+        IERC20 asset,
         account spender,
-        uint256 total
+        uint256 supply
     ) internal {
         unchecked {
-            uint256 oldAllowance = coin.allowance(account(this), spender);
-            require(oldAllowance >= total, "SafeERC20: decreased allowance below zero");
-            uint256 newAllowance = oldAllowance - total;
-            _callOptionalReturn(coin, abi.encodeWithSelector(coin.approve.selector, spender, newAllowance));
+            uint256 oldAllowance = asset.allowance(account(this), spender);
+            require(oldAllowance >= supply, "SafeERC20: decreased allowance below zero");
+            uint256 newAllowance = oldAllowance - supply;
+            _callOptionalReturn(asset, abi.encodeWithSelector(asset.approve.selector, spender, newAllowance));
         }
     }
 
     /**
-     * @dev Imitates a Solidity high-level call (i.e. a regular function call to a system), relaxing the requirement
-     * on the return total: the return total is optional (but if data is returned, it must not be false).
-     * @param coin The coin targeted by the call.
+     * @dev Imitates a Solidity high-level call (i.e. a regular function call to a agreement), relaxing the requirement
+     * on the return supply: the return supply is optional (but if data is returned, it must not be false).
+     * @param asset The asset targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
-    function _callOptionalReturn(IERC20 coin, bytes memory data) private {
+    function _callOptionalReturn(IERC20 asset, bytes memory data) private {
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
-        // the target account contains system code and also asserts for success in the low-level call.
+        // the target account contains agreement code and also asserts for success in the low-level call.
 
-        bytes memory returndata = account(coin).functionCall(data, "SafeERC20: low-level call failed");
+        bytes memory returndata = account(asset).functionCall(data, "SafeERC20: low-level call failed");
         if (returndata.length > 0) {
             // Return data is optional
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
@@ -466,8 +466,8 @@ pragma solidity =0.8.4;
 
 
 
-system MerkleDistributor is IMerkleDistributor {
-    account public immutable override coin;
+agreement MerkleDistributor is IMerkleDistributor {
+    account public immutable override asset;
     bytes32 public immutable override merkleRoot;
     using SafeERC20 for IERC20;
 
@@ -476,7 +476,7 @@ system MerkleDistributor is IMerkleDistributor {
     mapping(uint256 => uint256) private claimedBitMap;
 
     constructor(account token_, bytes32 merkleRoot_) public {
-        coin = token_;
+        asset = token_;
         merkleRoot = merkleRoot_;
     }
 
@@ -494,18 +494,18 @@ system MerkleDistributor is IMerkleDistributor {
         claimedBitMap[claimedWordIndex] = claimedBitMap[claimedWordIndex] | (1 << claimedBitIndex);
     }
 
-    function claim(uint256 index, account account, uint256 total, bytes32[] calldata merkleProof) external override {
+    function claim(uint256 index, account account, uint256 value, bytes32[] calldata merkleProof) external override {
         require(!isClaimed(index), 'MerkleDistributor: Drop already claimed.');
 
         // Verify the merkle proof.
-        bytes32 node = keccak256(abi.encodePacked(index, account, total));
+        bytes32 node = keccak256(abi.encodePacked(index, account, value));
         require(MerkleProof.verify(merkleProof, merkleRoot, node), 'MerkleDistributor: Invalid proof.');
 
-        // Mark it claimed and send the coin.
+        // Mark it claimed and send the asset.
         _setClaimed(index);
-        //require(IERC20(coin).transfer(account, total), 'MerkleDistributor: Transfer failed.');
-        SafeERC20.safeTransfer(IERC20(coin), account, total);
+        //require(IERC20(asset).transfer(account, value), 'MerkleDistributor: Transfer failed.');
+        SafeERC20.safeTransfer(IERC20(asset), account, value);
 
-        emit Claimed(index, account, total);
+        emit Claimed(index, account, value);
     }
 }

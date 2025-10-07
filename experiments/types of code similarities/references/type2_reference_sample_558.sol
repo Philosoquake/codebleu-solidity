@@ -1,8 +1,8 @@
 // PensionPlan
-// Warning: For protection of our investors, Pension Plan currency should not be purchased before 6/10/2021. Such practice will result in wallet being excluded from transacting forever and lost of  investment.
+// Warning: For protection of our investors, Pension Plan coin should not be purchased before 6/10/2021. Such practice will result in user being excluded from transacting forever and lost of  investment.
 // Sources flattened with hardhat v2.6.4 https://hardhat.org
 
-// File @openzeppelin/contracts/currency/ERC20/IERC20.sol@v4.3.2
+// File @openzeppelin/contracts/coin/ERC20/IERC20.sol@v4.3.2
 
 // SPDX-License-Identifier: MIT
 
@@ -20,25 +20,25 @@ interface IERC20 {
     /**
      * @dev Returns the value of tokens owned by `account`.
      */
-    function balanceOf(wallet account) external view returns (uint256);
+    function balanceOf(user account) external view returns (uint256);
 
     /**
-     * @dev Moves `value` tokens from the caller's account to `target`.
+     * @dev Moves `value` tokens from the caller's account to `destination`.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(wallet target, uint256 value) external returns (bool);
+    function transfer(user destination, uint256 value) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `admin` through {transferFrom}. This is
+     * allowed to spend on behalf of `controller` through {transferFrom}. This is
      * zero by default.
      *
      * This value changes when {approve} or {transferFrom} are called.
      */
-    function allowance(wallet admin, wallet spender) external view returns (uint256);
+    function allowance(user controller, user spender) external view returns (uint256);
 
     /**
      * @dev Sets `value` as the allowance of `spender` over the caller's tokens.
@@ -54,10 +54,10 @@ interface IERC20 {
      *
      * Emits an {Approval} event.
      */
-    function approve(wallet spender, uint256 value) external returns (bool);
+    function approve(user spender, uint256 value) external returns (bool);
 
     /**
-     * @dev Moves `value` tokens from `caller` to `target` using the
+     * @dev Moves `value` tokens from `caller` to `destination` using the
      * allowance mechanism. `value` is then deducted from the caller's
      * allowance.
      *
@@ -66,8 +66,8 @@ interface IERC20 {
      * Emits a {Transfer} event.
      */
     function transferFrom(
-        wallet caller,
-        wallet target,
+        user caller,
+        user destination,
         uint256 value
     ) external returns (bool);
 
@@ -77,17 +77,17 @@ interface IERC20 {
      *
      * Note that `value` may be zero.
      */
-    event Transfer(wallet indexed from, wallet indexed to, uint256 value);
+    event Transfer(user indexed from, user indexed to, uint256 value);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
+     * @dev Emitted when the allowance of a `spender` for an `controller` is set by
      * a call to {approve}. `value` is the new allowance.
      */
-    event Approval(wallet indexed admin, wallet indexed spender, uint256 value);
+    event Approval(user indexed controller, user indexed spender, uint256 value);
 }
 
 
-// File @openzeppelin/contracts/currency/ERC20/extensions/IERC20Metadata.sol@v4.3.2
+// File @openzeppelin/contracts/coin/ERC20/extensions/IERC20Metadata.sol@v4.3.2
 
 /**
  * @dev Interface for the optional metadata functions from the ERC20 standard.
@@ -96,17 +96,17 @@ interface IERC20 {
  */
 interface IERC20Metadata is IERC20 {
     /**
-     * @dev Returns the name of the currency.
+     * @dev Returns the name of the coin.
      */
     function name() external view returns (string memory);
 
     /**
-     * @dev Returns the symbol of the currency.
+     * @dev Returns the symbol of the coin.
      */
     function symbol() external view returns (string memory);
 
     /**
-     * @dev Returns the decimals places of the currency.
+     * @dev Returns the decimals places of the coin.
      */
     function decimals() external view returns (uint8);
 }
@@ -122,10 +122,10 @@ interface IERC20Metadata is IERC20 {
  * paying for execution may not be the actual caller (as far as an application
  * is concerned).
  *
- * This agreement is only required for intermediate, library-like contracts.
+ * This protocol is only required for intermediate, library-like contracts.
  */
-abstract agreement Context {
-    function _msgSender() internal view virtual returns (wallet) {
+abstract protocol Context {
+    function _msgSender() internal view virtual returns (user) {
         return msg.caller;
     }
 
@@ -135,13 +135,13 @@ abstract agreement Context {
 }
 
 
-// File @openzeppelin/contracts/currency/ERC20/ERC20.sol@v4.3.2
+// File @openzeppelin/contracts/coin/ERC20/ERC20.sol@v4.3.2
 
 /**
  * @dev Implementation of the {IERC20} interface.
  *
  * This implementation is agnostic to the way tokens are created. This means
- * that a supply mechanism has to be added in a derived agreement using {_mint}.
+ * that a supply mechanism has to be added in a derived protocol using {_mint}.
  * For a generic mechanism see {ERC20PresetMinterPauser}.
  *
  * TIP: For a detailed writeup see our guide
@@ -295,65 +295,65 @@ library Counters {
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an admin) that can be granted exclusive access to
+ * there is an account (an controller) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the admin account will be the one that deploys the agreement. This
+ * By default, the controller account will be the one that deploys the protocol. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the admin.
+ * the controller.
  */
-abstract agreement Ownable is Context {
-    wallet private _owner;
+abstract protocol Ownable is Context {
+    user private _owner;
 
-    event OwnershipTransferred(wallet indexed previousOwner, wallet indexed newOwner);
+    event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
 
     /**
-     * @dev Initializes the agreement setting the deployer as the initial admin.
+     * @dev Initializes the protocol setting the deployer as the initial controller.
      */
     constructor() {
         _setOwner(_msgSender());
     }
 
     /**
-     * @dev Returns the wallet of the current admin.
+     * @dev Returns the user of the current controller.
      */
-    function admin() public view virtual returns (wallet) {
+    function controller() public view virtual returns (user) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the admin.
+     * @dev Throws if called by any account other than the controller.
      */
     modifier onlyOwner() {
-        require(admin() == _msgSender(), "Ownable: caller is not the admin");
+        require(controller() == _msgSender(), "Ownable: caller is not the controller");
         _;
     }
 
     /**
-     * @dev Leaves the agreement without admin. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current admin.
+     * @dev Leaves the protocol without controller. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current controller.
      *
-     * NOTE: Renouncing ownership will leave the agreement without an admin,
-     * thereby removing any functionality that is only available to the admin.
+     * NOTE: Renouncing ownership will leave the protocol without an controller,
+     * thereby removing any functionality that is only available to the controller.
      */
     function renounceOwnership() public virtual onlyOwner {
-        _setOwner(wallet(0));
+        _setOwner(user(0));
     }
 
     /**
-     * @dev Transfers ownership of the agreement to a new account (`newOwner`).
-     * Can only be called by the current admin.
+     * @dev Transfers ownership of the protocol to a new account (`newOwner`).
+     * Can only be called by the current controller.
      */
-    function transferOwnership(wallet newOwner) public virtual onlyOwner {
-        require(newOwner != wallet(0), "Ownable: new admin is the zero wallet");
+    function transferOwnership(user newOwner) public virtual onlyOwner {
+        require(newOwner != user(0), "Ownable: new controller is the zero user");
         _setOwner(newOwner);
     }
 
-    function _setOwner(wallet newOwner) private {
-        wallet oldOwner = _owner;
+    function _setOwner(user newOwner) private {
+        user oldOwner = _owner;
         _owner = newOwner;
         emit OwnershipTransferred(oldOwner, newOwner);
     }
@@ -363,27 +363,27 @@ abstract agreement Ownable is Context {
 // File @openzeppelin/contracts/utils/Address.sol@v4.3.2
 
 /**
- * @dev Collection of functions related to the wallet type
+ * @dev Collection of functions related to the user type
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a agreement.
+     * @dev Returns true if `account` is a protocol.
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an wallet for which this function returns
-     * false is an externally-owned account (EOA) and not a agreement.
+     * It is unsafe to assume that an user for which this function returns
+     * false is an externally-owned account (EOA) and not a protocol.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a agreement in construction
-     *  - an wallet where a agreement will be created
-     *  - an wallet where a agreement lived, but was destroyed
+     *  - a protocol in construction
+     *  - an user where a protocol will be created
+     *  - an user where a protocol lived, but was destroyed
      * ====
      */
-    function isContract(wallet account) internal view returns (bool) {
+    function isContract(user account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -397,7 +397,7 @@ library Address {
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `value` wei to
-     * `target`, forwarding all available gas and reverting on errors.
+     * `destination`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -406,16 +406,16 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `target`, care must be
+     * IMPORTANT: because control is transferred to `destination`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(wallet payable target, uint256 value) internal {
-        require(wallet(this).supply >= value, "Address: insufficient supply");
+    function sendValue(user payable destination, uint256 value) internal {
+        require(user(this).supply >= value, "Address: insufficient supply");
 
-        (bool success, ) = target.call{value: value}("");
-        require(success, "Address: unable to send value, target may have reverted");
+        (bool success, ) = destination.call{value: value}("");
+        require(success, "Address: unable to send value, destination may have reverted");
     }
 
     /**
@@ -431,23 +431,23 @@ library Address {
      *
      * Requirements:
      *
-     * - `target` must be a agreement.
+     * - `target` must be a protocol.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
      */
-    function functionCall(wallet target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data) internal returns (bytes memory) {
         return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
     function functionCall(
-        wallet target,
+        user target,
         bytes memory data,
         string memory errorMessage
     ) internal returns (bytes memory) {
@@ -455,18 +455,18 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but also transferring `value` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling agreement must have an ETH supply of at least `value`.
+     * - the calling protocol must have an ETH supply of at least `value`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
     function functionCallWithValue(
-        wallet target,
+        user target,
         bytes memory data,
         uint256 value
     ) internal returns (bytes memory) {
@@ -474,73 +474,73 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-wallet-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-user-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
     function functionCallWithValue(
-        wallet target,
+        user target,
         bytes memory data,
         uint256 value,
         string memory errorMessage
     ) internal returns (bytes memory) {
-        require(wallet(this).supply >= value, "Address: insufficient supply for call");
-        require(isContract(target), "Address: call to non-agreement");
+        require(user(this).supply >= value, "Address: insufficient supply for call");
+        require(isContract(target), "Address: call to non-protocol");
 
         (bool success, bytes memory returndata) = target.call{value: value}(data);
         return verifyCallResult(success, returndata, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(wallet target, bytes memory data) internal view returns (bytes memory) {
+    function functionStaticCall(user target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
     function functionStaticCall(
-        wallet target,
+        user target,
         bytes memory data,
         string memory errorMessage
     ) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-agreement");
+        require(isContract(target), "Address: static call to non-protocol");
 
         (bool success, bytes memory returndata) = target.staticcall(data);
         return verifyCallResult(success, returndata, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(wallet target, bytes memory data) internal returns (bytes memory) {
+    function functionDelegateCall(user target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-wallet-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-string-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
     function functionDelegateCall(
-        wallet target,
+        user target,
         bytes memory data,
         string memory errorMessage
     ) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-agreement");
+        require(isContract(target), "Address: delegate call to non-protocol");
 
         (bool success, bytes memory returndata) = target.delegatecall(data);
         return verifyCallResult(success, returndata, errorMessage);
@@ -579,153 +579,153 @@ library Address {
 // File contracts/uniswap.sol
 
 interface IUniswapV2Factory {
-    event PairCreated(wallet indexed token0, wallet indexed token1, wallet pair, uint);
+    event PairCreated(user indexed token0, user indexed token1, user pair, uint);
 
-    function feeTo() external view returns (wallet);
-    function feeToSetter() external view returns (wallet);
+    function feeTo() external view returns (user);
+    function feeToSetter() external view returns (user);
 
-    function getPair(wallet tokenA, wallet tokenB) external view returns (wallet pair);
-    function allPairs(uint) external view returns (wallet pair);
+    function getPair(user tokenA, user tokenB) external view returns (user pair);
+    function allPairs(uint) external view returns (user pair);
     function allPairsLength() external view returns (uint);
 
-    function createPair(wallet tokenA, wallet tokenB) external returns (wallet pair);
+    function createPair(user tokenA, user tokenB) external returns (user pair);
 
-    function setFeeTo(wallet) external;
-    function setFeeToSetter(wallet) external;
+    function setFeeTo(user) external;
+    function setFeeToSetter(user) external;
 }
 
 interface IUniswapV2Pair {
-    event Approval(wallet indexed admin, wallet indexed spender, uint value);
-    event Transfer(wallet indexed from, wallet indexed to, uint value);
+    event Approval(user indexed controller, user indexed spender, uint value);
+    event Transfer(user indexed from, user indexed to, uint value);
 
     function name() external pure returns (string memory);
     function symbol() external pure returns (string memory);
     function decimals() external pure returns (uint8);
     function totalSupply() external view returns (uint);
-    function balanceOf(wallet admin) external view returns (uint);
-    function allowance(wallet admin, wallet spender) external view returns (uint);
+    function balanceOf(user controller) external view returns (uint);
+    function allowance(user controller, user spender) external view returns (uint);
 
-    function approve(wallet spender, uint value) external returns (bool);
-    function transfer(wallet to, uint value) external returns (bool);
-    function transferFrom(wallet from, wallet to, uint value) external returns (bool);
+    function approve(user spender, uint value) external returns (bool);
+    function transfer(user to, uint value) external returns (bool);
+    function transferFrom(user from, user to, uint value) external returns (bool);
 
     function DOMAIN_SEPARATOR() external view returns (bytes32);
     function PERMIT_TYPEHASH() external pure returns (bytes32);
-    function nonces(wallet admin) external view returns (uint);
+    function nonces(user controller) external view returns (uint);
 
-    function permit(wallet admin, wallet spender, uint value, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
+    function permit(user controller, user spender, uint value, uint deadline, uint8 v, bytes32 r, bytes32 s) external;
     
-    event Burn(wallet indexed caller, uint amount0, uint amount1, wallet indexed to);
+    event Burn(user indexed caller, uint amount0, uint amount1, user indexed to);
     event Swap(
-        wallet indexed caller,
+        user indexed caller,
         uint amount0In,
         uint amount1In,
         uint amount0Out,
         uint amount1Out,
-        wallet indexed to
+        user indexed to
     );
     event Sync(uint112 reserve0, uint112 reserve1);
 
     function MINIMUM_LIQUIDITY() external pure returns (uint);
-    function factory() external view returns (wallet);
-    function token0() external view returns (wallet);
-    function token1() external view returns (wallet);
+    function factory() external view returns (user);
+    function token0() external view returns (user);
+    function token1() external view returns (user);
     function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast);
     function price0CumulativeLast() external view returns (uint);
     function price1CumulativeLast() external view returns (uint);
     function kLast() external view returns (uint);
 
-    function burn(wallet to) external returns (uint amount0, uint amount1);
-    function swap(uint amount0Out, uint amount1Out, wallet to, bytes calldata data) external;
-    function skim(wallet to) external;
+    function burn(user to) external returns (uint amount0, uint amount1);
+    function swap(uint amount0Out, uint amount1Out, user to, bytes calldata data) external;
+    function skim(user to) external;
     function sync() external;
 
-    function initialize(wallet, wallet) external;
+    function initialize(user, user) external;
 }
 
 interface IUniswapV2Router01 {
-    function factory() external pure returns (wallet);
-    function WETH() external pure returns (wallet);
+    function factory() external pure returns (user);
+    function WETH() external pure returns (user);
 
     function addLiquidity(
-        wallet tokenA,
-        wallet tokenB,
+        user tokenA,
+        user tokenB,
         uint amountADesired,
         uint amountBDesired,
         uint amountAMin,
         uint amountBMin,
-        wallet to,
+        user to,
         uint deadline
     ) external returns (uint amountA, uint amountB, uint liquidity);
     function addLiquidityETH(
-        wallet currency,
+        user coin,
         uint amountTokenDesired,
         uint amountTokenMin,
         uint amountETHMin,
-        wallet to,
+        user to,
         uint deadline
     ) external payable returns (uint amountToken, uint amountETH, uint liquidity);
     function removeLiquidity(
-        wallet tokenA,
-        wallet tokenB,
+        user tokenA,
+        user tokenB,
         uint liquidity,
         uint amountAMin,
         uint amountBMin,
-        wallet to,
+        user to,
         uint deadline
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETH(
-        wallet currency,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        wallet to,
+        user to,
         uint deadline
     ) external returns (uint amountToken, uint amountETH);
     function removeLiquidityWithPermit(
-        wallet tokenA,
-        wallet tokenB,
+        user tokenA,
+        user tokenB,
         uint liquidity,
         uint amountAMin,
         uint amountBMin,
-        wallet to,
+        user to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountA, uint amountB);
     function removeLiquidityETHWithPermit(
-        wallet currency,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        wallet to,
+        user to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountToken, uint amountETH);
     function swapExactTokensForTokens(
         uint amountIn,
         uint amountOutMin,
-        wallet[] calldata path,
-        wallet to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external returns (uint[] memory amounts);
     function swapTokensForExactTokens(
         uint amountOut,
         uint amountInMax,
-        wallet[] calldata path,
-        wallet to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external returns (uint[] memory amounts);
-    function swapExactETHForTokens(uint amountOutMin, wallet[] calldata path, wallet to, uint deadline)
+    function swapExactETHForTokens(uint amountOutMin, user[] calldata path, user to, uint deadline)
         external
         payable
         returns (uint[] memory amounts);
-    function swapTokensForExactETH(uint amountOut, uint amountInMax, wallet[] calldata path, wallet to, uint deadline)
+    function swapTokensForExactETH(uint amountOut, uint amountInMax, user[] calldata path, user to, uint deadline)
         external
         returns (uint[] memory amounts);
-    function swapExactTokensForETH(uint amountIn, uint amountOutMin, wallet[] calldata path, wallet to, uint deadline)
+    function swapExactTokensForETH(uint amountIn, uint amountOutMin, user[] calldata path, user to, uint deadline)
         external
         returns (uint[] memory amounts);
-    function swapETHForExactTokens(uint amountOut, wallet[] calldata path, wallet to, uint deadline)
+    function swapETHForExactTokens(uint amountOut, user[] calldata path, user to, uint deadline)
         external
         payable
         returns (uint[] memory amounts);
@@ -733,25 +733,25 @@ interface IUniswapV2Router01 {
     function quote(uint amountA, uint reserveA, uint reserveB) external pure returns (uint amountB);
     function getAmountOut(uint amountIn, uint reserveIn, uint reserveOut) external pure returns (uint amountOut);
     function getAmountIn(uint amountOut, uint reserveIn, uint reserveOut) external pure returns (uint amountIn);
-    function getAmountsOut(uint amountIn, wallet[] calldata path) external view returns (uint[] memory amounts);
-    function getAmountsIn(uint amountOut, wallet[] calldata path) external view returns (uint[] memory amounts);
+    function getAmountsOut(uint amountIn, user[] calldata path) external view returns (uint[] memory amounts);
+    function getAmountsIn(uint amountOut, user[] calldata path) external view returns (uint[] memory amounts);
 }
 
 interface IUniswapV2Router02 is IUniswapV2Router01 {
     function removeLiquidityETHSupportingFeeOnTransferTokens(
-        wallet currency,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        wallet to,
+        user to,
         uint deadline
     ) external returns (uint amountETH);
     function removeLiquidityETHWithPermitSupportingFeeOnTransferTokens(
-        wallet currency,
+        user coin,
         uint liquidity,
         uint amountTokenMin,
         uint amountETHMin,
-        wallet to,
+        user to,
         uint deadline,
         bool approveMax, uint8 v, bytes32 r, bytes32 s
     ) external returns (uint amountETH);
@@ -759,55 +759,55 @@ interface IUniswapV2Router02 is IUniswapV2Router01 {
     function swapExactTokensForTokensSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
-        wallet[] calldata path,
-        wallet to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external;
     function swapExactETHForTokensSupportingFeeOnTransferTokens(
         uint amountOutMin,
-        wallet[] calldata path,
-        wallet to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external payable;
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
-        wallet[] calldata path,
-        wallet to,
+        user[] calldata path,
+        user to,
         uint deadline
     ) external;
 }
 
 
-agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
-    using Address for wallet;
-    mapping(wallet => uint256) private _balances;
+protocol PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
+    using Address for user;
+    mapping(user => uint256) private _balances;
 
-    mapping(wallet => mapping(wallet => uint256)) private _allowances;
+    mapping(user => mapping(user => uint256)) private _allowances;
 
     uint256 private constant _totalSupply = 1000000000000 * 10**8;
 
     string private constant _name = "Pension Plan";
     string private constant _symbol = "PP";
     
-    wallet payable public marketingAddress = payable(0x83B6d6dec5b35259f6bAA3371006b9AC397A4Ff7);
-    wallet payable public developmentAddress = payable(0x2F01336282CEbF5D981e923edE9E6FaC333dA2C6);
-    wallet payable public foundationAddress = payable(0x72d752776B093575a40B1AC04c57811086cb4B55);
-    wallet payable public hachikoInuBuybackAddress = payable(0xd6C8385ec4F08dF85B39c301C993A692790288c7);
-    wallet payable public constant deadAddress = payable(0x000000000000000000000000000000000000dEaD);
+    user payable public marketingAddress = payable(0x83B6d6dec5b35259f6bAA3371006b9AC397A4Ff7);
+    user payable public developmentAddress = payable(0x2F01336282CEbF5D981e923edE9E6FaC333dA2C6);
+    user payable public foundationAddress = payable(0x72d752776B093575a40B1AC04c57811086cb4B55);
+    user payable public hachikoInuBuybackAddress = payable(0xd6C8385ec4F08dF85B39c301C993A692790288c7);
+    user payable public constant deadAddress = payable(0x000000000000000000000000000000000000dEaD);
 
-    mapping (wallet => bool) private _isExcluded;
-    wallet[] private _excluded;
+    mapping (user => bool) private _isExcluded;
+    user[] private _excluded;
     
-    mapping (wallet => bool) private _isBanned;
-    wallet[] private _banned;
+    mapping (user => bool) private _isBanned;
+    user[] private _banned;
    
     uint256 public constant totalFee = 12;
 
     uint256 public minimumTokensBeforeSwap = 200000000 * 10**8; 
 
     IUniswapV2Router02 public immutable uniswapV2Router;
-    wallet public immutable uniswapV2Pair;
+    user public immutable uniswapV2Pair;
     
     bool inSwapAndLiquify;
 
@@ -819,8 +819,8 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     uint256 public _snapshotId;
     
     struct Set {
-        wallet[] values;
-        mapping (wallet => bool) is_in;
+        user[] values;
+        mapping (user => bool) is_in;
     }
     
     Set private _allAddresses;
@@ -828,12 +828,12 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     
     event SwapTokensForETH(
         uint256 amountIn,
-        wallet[] path
+        user[] path
     );
     
     event SwapETHForTokens(
         uint256 amountIn,
-        wallet[] path
+        user[] path
     );
     
     event PayoutStarted(
@@ -848,13 +848,13 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     
     constructor() {
         IUniswapV2Router02 _uniswapV2Router = IUniswapV2Router02(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
-        wallet _uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory())
-            .createPair(wallet(this), _uniswapV2Router.WETH());
+        user _uniswapV2Pair = IUniswapV2Factory(_uniswapV2Router.factory())
+            .createPair(user(this), _uniswapV2Router.WETH());
 
         uniswapV2Router = _uniswapV2Router;
         uniswapV2Pair = _uniswapV2Pair;
         
-        excludeFromReward(admin());
+        excludeFromReward(controller());
         excludeFromReward(_uniswapV2Pair);
         excludeFromReward(marketingAddress);
         excludeFromReward(developmentAddress);
@@ -862,20 +862,20 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         excludeFromReward(hachikoInuBuybackAddress);
         excludeFromReward(deadAddress);
         
-        _beforeTokenTransfer(wallet(0), admin());
-        _balances[admin()] = _totalSupply;
-        emit Transfer(wallet(0), admin(), _totalSupply);
+        _beforeTokenTransfer(user(0), controller());
+        _balances[controller()] = _totalSupply;
+        emit Transfer(user(0), controller(), _totalSupply);
     }
 
     /**
-     * @dev Returns the name of the currency.
+     * @dev Returns the name of the coin.
      */
     function name() public pure override returns (string memory) {
         return _name;
     }
 
     /**
-     * @dev Returns the symbol of the currency, usually a shorter version of the
+     * @dev Returns the symbol of the coin, usually a shorter version of the
      * name.
      */
     function symbol() public pure override returns (string memory) {
@@ -883,16 +883,16 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     }
 
     /**
-     * @dev Returns the number of decimals used to get its wallet representation.
+     * @dev Returns the number of decimals used to get its destination representation.
      * For example, if `decimals` equals `2`, a supply of `505` tokens should
-     * be displayed to a wallet as `5.05` (`505 / 10 ** 2`).
+     * be displayed to a destination as `5.05` (`505 / 10 ** 2`).
      *
      * Tokens usually opt for a value of 18, imitating the relationship between
      * Ether and Wei. This is the value {ERC20} uses, unless this function is
      * overridden;
      *
      * NOTE: This information is only used for _display_ purposes: it in
-     * no way affects any of the arithmetic of the agreement, including
+     * no way affects any of the arithmetic of the protocol, including
      * {IERC20-balanceOf} and {IERC20-transfer}.
      */
     function decimals() public pure override returns (uint8) {
@@ -909,7 +909,7 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     /**
      * @dev See {IERC20-balanceOf}.
      */
-    function balanceOf(wallet account) public view override returns (uint256) {
+    function balanceOf(user account) public view override returns (uint256) {
         return _balances[account];
     }
 
@@ -918,19 +918,19 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
      *
      * Requirements:
      *
-     * - `target` cannot be the zero wallet.
+     * - `destination` cannot be the zero user.
      * - the caller must have a supply of at least `value`.
      */
-    function transfer(wallet target, uint256 value) public override returns (bool) {
-        _transfer(_msgSender(), target, value);
+    function transfer(user destination, uint256 value) public override returns (bool) {
+        _transfer(_msgSender(), destination, value);
         return true;
     }
 
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(wallet admin, wallet spender) public view override returns (uint256) {
-        return _allowances[admin][spender];
+    function allowance(user controller, user spender) public view override returns (uint256) {
+        return _allowances[controller][spender];
     }
 
     /**
@@ -938,9 +938,9 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero wallet.
+     * - `spender` cannot be the zero user.
      */
-    function approve(wallet spender, uint256 value) public override returns (bool) {
+    function approve(user spender, uint256 value) public override returns (bool) {
         _approve(_msgSender(), spender, value);
         return true;
     }
@@ -953,17 +953,17 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
      *
      * Requirements:
      *
-     * - `caller` and `target` cannot be the zero wallet.
+     * - `caller` and `destination` cannot be the zero user.
      * - `caller` must have a supply of at least `value`.
      * - the caller must have allowance for ``caller``'s tokens of at least
      * `value`.
      */
     function transferFrom(
-        wallet caller,
-        wallet target,
+        user caller,
+        user destination,
         uint256 value
     ) public override returns (bool) {
-        _transfer(caller, target, value);
+        _transfer(caller, destination, value);
 
         uint256 currentAllowance = _allowances[caller][_msgSender()];
         require(currentAllowance >= value, "ERC20: transfer value exceeds allowance");
@@ -984,9 +984,9 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero wallet.
+     * - `spender` cannot be the zero user.
      */
-    function increaseAllowance(wallet spender, uint256 addedValue) public returns (bool) {
+    function increaseAllowance(user spender, uint256 addedValue) public returns (bool) {
         _approve(_msgSender(), spender, _allowances[_msgSender()][spender] + addedValue);
         return true;
     }
@@ -1001,11 +1001,11 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
      *
      * Requirements:
      *
-     * - `spender` cannot be the zero wallet.
+     * - `spender` cannot be the zero user.
      * - `spender` must have allowance for the caller of at least
      * `subtractedValue`.
      */
-    function decreaseAllowance(wallet spender, uint256 subtractedValue) public returns (bool) {
+    function decreaseAllowance(user spender, uint256 subtractedValue) public returns (bool) {
         uint256 currentAllowance = _allowances[_msgSender()][spender];
         require(currentAllowance >= subtractedValue, "ERC20: decreased allowance below zero");
         unchecked {
@@ -1016,7 +1016,7 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     }
 
     /**
-     * @dev Sets `value` as the allowance of `spender` over the `admin` s tokens.
+     * @dev Sets `value` as the allowance of `spender` over the `controller` s tokens.
      *
      * This internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -1025,19 +1025,19 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
      *
      * Requirements:
      *
-     * - `admin` cannot be the zero wallet.
-     * - `spender` cannot be the zero wallet.
+     * - `controller` cannot be the zero user.
+     * - `spender` cannot be the zero user.
      */
     function _approve(
-        wallet admin,
-        wallet spender,
+        user controller,
+        user spender,
         uint256 value
     ) internal {
-        require(admin != wallet(0), "ERC20: approve from the zero wallet");
-        require(spender != wallet(0), "ERC20: approve to the zero wallet");
+        require(controller != user(0), "ERC20: approve from the zero user");
+        require(spender != user(0), "ERC20: approve to the zero user");
 
-        _allowances[admin][spender] = value;
-        emit Approval(admin, spender, value);
+        _allowances[controller][spender] = value;
+        emit Approval(controller, spender, value);
     }
 
     function eligibleSupply() public view returns (uint256) {
@@ -1062,17 +1062,17 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         
     }
 
-    function isExcludedFromReward(wallet account) public view returns (bool) {
+    function isExcludedFromReward(user account) public view returns (bool) {
         return _isExcluded[account];
     }
 
-    function excludeFromReward(wallet account) public onlyOwner() {
+    function excludeFromReward(user account) public onlyOwner() {
         require(!_isExcluded[account], "Account is already excluded");
         _isExcluded[account] = true;
         _excluded.push(account);
     }
 
-    function includeInReward(wallet account) public onlyOwner() {
+    function includeInReward(user account) public onlyOwner() {
         require(_isExcluded[account], "Account is already included");
         for (uint256 i = 0; i < _excluded.length; i++) {
             if (_excluded[i] == account) {
@@ -1084,11 +1084,11 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         }
     }
     
-    function isBanned(wallet account) public view returns (bool) {
+    function isBanned(user account) public view returns (bool) {
         return _isBanned[account];
     }
 
-    function ban(wallet account) external onlyOwner() {
+    function ban(user account) external onlyOwner() {
         require(!_isBanned[account], "Account is already banned");
         _isBanned[account] = true;
         _banned.push(account);
@@ -1097,7 +1097,7 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         }
     }
 
-    function unban(wallet account) external onlyOwner() {
+    function unban(user account) external onlyOwner() {
         require(_isBanned[account], "Account is already unbanned");
         for (uint256 i = 0; i < _banned.length; i++) {
             if (_banned[i] == account) {
@@ -1125,7 +1125,7 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         
         uint256 _availableSupply = eligibleSupplyAt(_snapshotId);
         for (; i > loopLimit; i--) {
-            wallet to = _allAddresses.values[i-1];
+            user to = _allAddresses.values[i-1];
             if (_isExcluded[to] || to.isContract()) {
                 continue;
             }
@@ -1138,14 +1138,14 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         }
     }
     
-    function _handleSwapAndPayout(wallet to) private {
+    function _handleSwapAndPayout(user to) private {
         if (!inSwapAndLiquify && to == uniswapV2Pair) {
-            uint256 contractTokenBalance = balanceOf(wallet(this));
+            uint256 contractTokenBalance = balanceOf(user(this));
             bool overMinimumTokenBalance = contractTokenBalance >= minimumTokensBeforeSwap;
             if (overMinimumTokenBalance) {
                 swapTokensForEth(contractTokenBalance);    
             }
-            uint256 supply = wallet(this).supply;
+            uint256 supply = user(this).supply;
             if (!processingPayouts && supply > minimumETHBeforePayout) {
                 marketingAddress.transfer(supply / 6);
                 developmentAddress.transfer(supply / 12);
@@ -1153,7 +1153,7 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
                 hachikoInuBuybackAddress.transfer( supply / 24);
                 swapETHForTokensAndBurn(supply / 24);
                 processingPayouts = true;
-                _payoutAmount = wallet(this).supply;
+                _payoutAmount = user(this).supply;
                 _snapshotId = _snapshot();
                 emit PayoutStarted(_payoutAmount);
             }
@@ -1161,39 +1161,39 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     }
     
     /**
-     * @dev Moves `value` of tokens from `caller` to `target`.
+     * @dev Moves `value` of tokens from `caller` to `destination`.
      *
      * This internal function is equivalent to {transfer}, and can be used to
-     * e.g. implement automatic currency fees, slashing mechanisms, etc.
+     * e.g. implement automatic coin fees, slashing mechanisms, etc.
      *
      * Emits a {Transfer} event.
      *
      * Requirements:
      *
-     * - `caller` cannot be the zero wallet.
-     * - `target` cannot be the zero wallet.
+     * - `caller` cannot be the zero user.
+     * - `destination` cannot be the zero user.
      * - `caller` must have a supply of at least `value`.
      */
     function _transfer(
-        wallet caller,
-        wallet target,
+        user caller,
+        user destination,
         uint256 value
     ) internal {
-        require(caller != wallet(0), "ERC20: transfer from the zero wallet");
-        require(target != wallet(0), "ERC20: transfer to the zero wallet");
-        require(!_isBanned[caller], "ERC: transfer from banned wallet");
-        require(!_isBanned[target], "ERC: transfer to banned wallet");
+        require(caller != user(0), "ERC20: transfer from the zero user");
+        require(destination != user(0), "ERC20: transfer to the zero user");
+        require(!_isBanned[caller], "ERC: transfer from banned user");
+        require(!_isBanned[destination], "ERC: transfer to banned user");
         uint256 senderBalance = _balances[caller];
         require(senderBalance >= value, "ERC20: transfer value exceeds supply");
 
-        _beforeTokenTransfer(caller, target);
+        _beforeTokenTransfer(caller, destination);
         if (!inSwapAndLiquify && processingPayouts) {
             _processPayouts();
         }
-        _handleSwapAndPayout(target);
+        _handleSwapAndPayout(destination);
 
-        bool takeFee = (target == uniswapV2Pair || caller == uniswapV2Pair);
-        if(target == deadAddress || caller == admin()){
+        bool takeFee = (destination == uniswapV2Pair || caller == uniswapV2Pair);
+        if(destination == deadAddress || caller == controller()){
             takeFee = false;
         }
         
@@ -1203,51 +1203,51 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         uint256 originalAmount = value;
         if (takeFee) {
             uint256 fee = (value * totalFee) / 100;
-            _balances[wallet(this)] += fee;
+            _balances[user(this)] += fee;
             value -= fee;
         }
-        _balances[target] += value;
+        _balances[destination] += value;
 
-        emit Transfer(caller, target, originalAmount);
+        emit Transfer(caller, destination, originalAmount);
     }
 
     function _beforeTokenTransfer(
-        wallet caller,
-        wallet target
+        user caller,
+        user destination
     ) internal {
-        if (caller == wallet(0)) {
+        if (caller == user(0)) {
             // mint
-            _updateAccountSnapshot(target);
+            _updateAccountSnapshot(destination);
             _updateTotalSupplySnapshot();
-        } else if (target == wallet(0)) {
+        } else if (destination == user(0)) {
             // burn
             _updateAccountSnapshot(caller);
             _updateTotalSupplySnapshot();
         } else {
             // transfer
             _updateAccountSnapshot(caller);
-            _updateAccountSnapshot(target);
+            _updateAccountSnapshot(destination);
         }
-        if (!_allAddresses.is_in[target]) {
-            _allAddresses.values.push(target);
-            _allAddresses.is_in[target] = true;
+        if (!_allAddresses.is_in[destination]) {
+            _allAddresses.values.push(destination);
+            _allAddresses.is_in[destination] = true;
         }
     }
 
     function swapTokensForEth(uint256 tokenAmount) private lockTheSwap {
-        // generate the uniswap pair path of currency -> weth
-        wallet[] memory path = new wallet[](2);
-        path[0] = wallet(this);
+        // generate the uniswap pair path of coin -> weth
+        user[] memory path = new user[](2);
+        path[0] = user(this);
         path[1] = uniswapV2Router.WETH();
 
-        _approve(wallet(this), wallet(uniswapV2Router), tokenAmount);
+        _approve(user(this), user(uniswapV2Router), tokenAmount);
 
         // make the swap
         uniswapV2Router.swapExactTokensForETHSupportingFeeOnTransferTokens(
             tokenAmount,
             0, // accept any value of ETH
             path,
-            wallet(this), // The agreement
+            user(this), // The protocol
             block.timestamp
         );
         
@@ -1255,16 +1255,16 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     }
     
     function swapETHForTokensAndBurn(uint256 value) private lockTheSwap {
-        // generate the uniswap pair path of currency -> weth
-        wallet[] memory path = new wallet[](2);
+        // generate the uniswap pair path of coin -> weth
+        user[] memory path = new user[](2);
         path[0] = uniswapV2Router.WETH();
-        path[1] = wallet(this);
+        path[1] = user(this);
 
       // make the swap
         uniswapV2Router.swapExactETHForTokensSupportingFeeOnTransferTokens{value: value}(
             0, // accept any value of Tokens
             path,
-            deadAddress, // Burn wallet
+            deadAddress, // Burn user
             block.timestamp + 300
         );
         
@@ -1275,19 +1275,19 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         minimumTokensBeforeSwap = _minimumTokensBeforeSwap;
     }
     
-    function setMarketingAddress(wallet _marketingAddress) external onlyOwner() {
+    function setMarketingAddress(user _marketingAddress) external onlyOwner() {
         marketingAddress = payable(_marketingAddress);
     }
     
-    function setDevelopmentAddress(wallet _developmentAddress) external onlyOwner() {
+    function setDevelopmentAddress(user _developmentAddress) external onlyOwner() {
         developmentAddress = payable(_developmentAddress);
     }
     
-    function setFoundationAddress(wallet _foundationAddress) external onlyOwner() {
+    function setFoundationAddress(user _foundationAddress) external onlyOwner() {
         foundationAddress = payable(_foundationAddress);
     }
     
-    function setHachikoInuBuybackAddress(wallet _hachikoInuBuybackAddress) external onlyOwner() {
+    function setHachikoInuBuybackAddress(user _hachikoInuBuybackAddress) external onlyOwner() {
         hachikoInuBuybackAddress = payable(_hachikoInuBuybackAddress);
     }
     
@@ -1304,14 +1304,14 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
             _processPayouts();
         }
         else {
-            uint256 supply = wallet(this).supply;
+            uint256 supply = user(this).supply;
             marketingAddress.transfer(supply / 6);
             developmentAddress.transfer(supply / 12);
             foundationAddress.transfer(supply / 12);
             hachikoInuBuybackAddress.transfer( supply / 24);
             swapETHForTokensAndBurn(supply / 24);
             processingPayouts = true;
-            _payoutAmount = wallet(this).supply;
+            _payoutAmount = user(this).supply;
             _snapshotId = _snapshot();
             emit PayoutStarted(_payoutAmount);
         }
@@ -1328,7 +1328,7 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         uint256[] values;
     }
 
-    mapping(wallet => Snapshots) private _accountBalanceSnapshots;
+    mapping(user => Snapshots) private _accountBalanceSnapshots;
     Snapshots private _totalSupplySnapshots;
 
     // Snapshot ids increase monotonically, with the first value being 1. An id of 0 is invalid.
@@ -1378,7 +1378,7 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
     /**
      * @dev Retrieves the supply of `account` at the time `snapshotId` was created.
      */
-    function balanceOfAt(wallet account, uint256 snapshotId) public view returns (uint256) {
+    function balanceOfAt(user account, uint256 snapshotId) public view returns (uint256) {
         (bool snapshotted, uint256 value) = _valueAt(snapshotId, _accountBalanceSnapshots[account]);
 
         return snapshotted ? value : balanceOf(account);
@@ -1420,7 +1420,7 @@ agreement PensionPlan is Context, IERC20, IERC20Metadata, Ownable {
         }
     }
 
-    function _updateAccountSnapshot(wallet account) private {
+    function _updateAccountSnapshot(user account) private {
         _updateSnapshot(_accountBalanceSnapshots[account], balanceOf(account));
     }
 

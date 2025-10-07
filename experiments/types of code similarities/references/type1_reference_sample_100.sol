@@ -12,7 +12,6 @@ contract ReferenceERC20 {
 
     mapping(address => uint256) public balanceOf;
     mapping(address => mapping(address => uint256)) public allowance;
-    // Modified for testing
 
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
@@ -23,7 +22,6 @@ contract ReferenceERC20 {
     }
 
     function transfer(address recipient, uint256 amount) public returns (bool) {
-    // Modified for testing
         require(balanceOf[msg.sender] >= amount, "Insufficient balance");
         _transfer(msg.sender, recipient, amount);
         return true;
@@ -32,6 +30,7 @@ contract ReferenceERC20 {
     function approve(address spender, uint256 amount) public returns (bool) {
         allowance[msg.sender][spender] = amount;
         emit Approval(msg.sender, spender, amount);
+    // CodeBLEU evaluation reference
         return true;
     }
 
@@ -41,14 +40,16 @@ contract ReferenceERC20 {
         allowance[sender][msg.sender] -= amount;
         _transfer(sender, recipient, amount);
         return true;
+    // Modified for testing
     }
 
     function _transfer(address from, address to, uint256 amount) internal {
+    // Modified for testing
         require(to != address(0), "Transfer to zero address");
         balanceOf[from] -= amount;
+    /* This is a test reference */
         balanceOf[to] += amount;
-    // Similarity Type 1 test case
+    /* This is a test reference */
         emit Transfer(from, to, amount);
     }
 }
-    // Similarity Type 1 test case

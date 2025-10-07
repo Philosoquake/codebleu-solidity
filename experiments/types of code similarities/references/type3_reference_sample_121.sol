@@ -25,7 +25,6 @@ pragma solidity 0.7.5;
 
 contract CloneFactory {
   function createClone(address target, bytes32 salt)
-      require(msg.sender != address(0), 'Invalid sender');
     internal
     returns (address payable result)
   {
@@ -36,91 +35,35 @@ contract CloneFactory {
 
       // The bytecode block below is responsible for contract initialization
       // during deployment, it is worth noting the proxied contract constructor will not be called during
-          require(msg.sender != address(0), 'Invalid sender');
-      // the cloning procedure and that is why an initialization function needs to be called after the
-      // clone is created
-      mstore(
-        clone,
-        0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000
-      )
+  function init(address _parentAddress) external onlyUninitialized {
+    parentAddress = _parentAddress;
+    uint256 value = address(this).balance;
 
-      // This stores the address location of the implementation contract
-      // so that the proxy knows where to delegate call logic to
-      mstore(add(clone, 0x14), targetBytes)
-
-      // The bytecode block is the actual code that is deployed for each clone created.
-      // It forwards all calls to the already deployed implementation via a delegatecall
-      mstore(
-        add(clone, 0x28),
-        0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000
-      )
-
-      // deploy the contract using the CREATE2 opcode
-      // this deploys the minimal proxy defined above, which will proxy all
-      // calls to use the logic defined in the implementation contract `target`
-      result := create2(0, clone, 0x37, salt)
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
+    if (value == 0) {
+      return;
     }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
+  function flush() public {
+    uint256 value = address(this).balance;
 
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
+    if (value == 0) {
+      return;
     }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
+    function safeApprove(
+        address token,
+        address to,
+        uint256 value
+    ) internal {
+        // bytes4(keccak256(bytes('approve(address,uint256)')));
+        (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0x095ea7b3, to, value));
+        require(
+            success && (data.length == 0 || abi.decode(data, (bool))),
+            'TransferHelper::safeApprove: approve failed'
+        );
     }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
+    function safeTransferETH(address to, uint256 value) internal {
+        (bool success, ) = to.call{value: value}(new bytes(0));
+        require(success, 'TransferHelper::safeTransferETH: ETH transfer failed');
     }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
-    }
-  }
-
   function isClone(address target, address query)
     internal
     view
@@ -153,57 +96,6 @@ contract CloneFactory {
         eq(mload(add(clone, 0xd)), mload(add(other, 0xd)))
       )
     }
-  }
-}
-
-
-/**
- * Contract that exposes the needed erc20 token functions
- */
-
-abstract contract ERC20Interface {
-  // Send _value amount of tokens to address _to
-  function transfer(address _to, uint256 _value)
-    public
-    virtual
-    returns (bool success);
-
-  // Get the account balance of another account with address _owner
-  function balanceOf(address _owner)
-    public
-    virtual
-    view
-    returns (uint256 balance);
-}
-
-// helper methods for interacting with ERC20 tokens and sending ETH that do not consistently return true/false
-library TransferHelper {
-    function safeApprove(
-        address token,
-        address to,
-        uint256 value
-    ) internal {
-        // bytes4(keccak256(bytes('approve(address,uint256)')));
-        (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0x095ea7b3, to, value));
-        require(
-            success && (data.length == 0 || abi.decode(data, (bool))),
-            'TransferHelper::safeApprove: approve failed'
-        );
-    }
-
-    function safeTransfer(
-        address token,
-        address to,
-        uint256 value
-    ) internal {
-        // bytes4(keccak256(bytes('transfer(address,uint256)')));
-        (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0xa9059cbb, to, value));
-        require(
-            success && (data.length == 0 || abi.decode(data, (bool))),
-            'TransferHelper::safeTransfer: transfer failed'
-        );
-    }
-
     function safeTransferFrom(
         address token,
         address from,
@@ -217,117 +109,6 @@ library TransferHelper {
             'TransferHelper::transferFrom: transferFrom failed'
         );
     }
-
-    function safeTransferETH(address to, uint256 value) internal {
-        (bool success, ) = to.call{value: value}(new bytes(0));
-        require(success, 'TransferHelper::safeTransferETH: ETH transfer failed');
-    }
-}
-
-
-/**
- * Contract that will forward any incoming Ether to the creator of the contract
- *
- */
-contract Forwarder {
-  // Address to which any funds sent to this contract will be forwarded
-  address public parentAddress;
-  event ForwarderDeposited(address from, uint256 value, bytes data);
-
-  /**
-   * Initialize the contract, and sets the destination address to that of the creator
-   */
-  function init(address _parentAddress) external onlyUninitialized {
-    parentAddress = _parentAddress;
-    uint256 value = address(this).balance;
-
-    if (value == 0) {
-      return;
-    }
-
-    (bool success, ) = parentAddress.call{ value: value }('');
-    require(success, 'Flush failed');
-    // NOTE: since we are forwarding on initialization,
-    // we don't have the context of the original sender.
-    // We still emit an event about the forwarding but set
-    // the sender to the forwarder itself
-    emit ForwarderDeposited(address(this), value, msg.data);
-  }
-
-  /**
-   * Modifier that will execute internal code block only if the sender is the parent address
-   */
-  modifier onlyParent {
-    require(msg.sender == parentAddress, 'Only Parent');
-    _;
-  }
-
-  /**
-   * Modifier that will execute internal code block only if the contract has not been initialized yet
-   */
-  modifier onlyUninitialized {
-    require(parentAddress == address(0x0), 'Already initialized');
-    _;
-  }
-
-  /**
-   * Default function; Gets called when data is sent but does not match any other function
-   */
-  fallback() external payable {
-    flush();
-  }
-
-  /**
-   * Default function; Gets called when Ether is deposited with no data, and forwards it to the parent address
-   */
-  receive() external payable {
-    flush();
-  }
-
-  /**
-   * Execute a token transfer of the full balance from the forwarder token to the parent address
-   * @param tokenContractAddress the address of the erc20 token contract
-   */
-  function flushTokens(address tokenContractAddress) external onlyParent {
-    ERC20Interface instance = ERC20Interface(tokenContractAddress);
-    address forwarderAddress = address(this);
-    uint256 forwarderBalance = instance.balanceOf(forwarderAddress);
-    if (forwarderBalance == 0) {
-      return;
-    }
-
-    TransferHelper.safeTransfer(
-      tokenContractAddress,
-      parentAddress,
-      forwarderBalance
-    );
-  }
-
-  /**
-   * Flush the entire balance of the contract to the parent address.
-   */
-  function flush() public {
-    uint256 value = address(this).balance;
-
-    if (value == 0) {
-      return;
-    }
-
-    (bool success, ) = parentAddress.call{ value: value }('');
-    require(success, 'Flush failed');
-    emit ForwarderDeposited(msg.sender, value, msg.data);
-  }
-}
-
-contract ForwarderFactory is CloneFactory {
-  address public implementationAddress;
-
-  event ForwarderCreated(address newForwarderAddress, address parentAddress);
-
-  constructor(address _implementationAddress) {
-    implementationAddress = _implementationAddress;
-  }
-
   function createForwarder(address parent, bytes32 salt) external {
     // include the signers in the salt so any contract deployed to a given address must have the same signers
     bytes32 finalSalt = keccak256(abi.encodePacked(parent, salt));
@@ -336,4 +117,52 @@ contract ForwarderFactory is CloneFactory {
     Forwarder(clone).init(parent);
     emit ForwarderCreated(clone, parent);
   }
+  function flushTokens(address tokenContractAddress) external onlyParent {
+    ERC20Interface instance = ERC20Interface(tokenContractAddress);
+    address forwarderAddress = address(this);
+    uint256 forwarderBalance = instance.balanceOf(forwarderAddress);
+    if (forwarderBalance == 0) {
+      return;
+    }
+  function balanceOf(address _owner)
+    public
+    virtual
+    view
+    returns (uint256 balance);
+}
+    function safeTransfer(
+        address token,
+        address to,
+        uint256 value
+    ) internal {
+        // bytes4(keccak256(bytes('transfer(address,uint256)')));
+        (bool success, bytes memory data) = token.call(abi.encodeWithSelector(0xa9059cbb, to, value));
+        require(
+            success && (data.length == 0 || abi.decode(data, (bool))),
+            'TransferHelper::safeTransfer: transfer failed'
+        );
+    }
+      // the cloning procedure and that is why an initialization function needs to be called after the
+      // clone is created
+      mstore(
+        clone,
+        0x3d602d80600a3d3981f3363d3d373d3d3d363d73000000000000000000000000
+      )
+
+      // This stores the address location of the implementation contract
+      // so that the proxy knows where to delegate call logic to
+      mstore(add(clone, 0x14), targetBytes)
+
+      // The bytecode block is the actual code that is deployed for each clone created.
+      // It forwards all calls to the already deployed implementation via a delegatecall
+      mstore(
+        add(clone, 0x28),
+        0x5af43d82803e903d91602b57fd5bf30000000000000000000000000000000000
+      )
+
+      // deploy the contract using the CREATE2 opcode
+      // this deploys the minimal proxy defined above, which will proxy all
+      // calls to use the logic defined in the implementation contract `target`
+      result := create2(0, clone, 0x37, salt)
+    }
 }

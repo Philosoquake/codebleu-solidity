@@ -1,5 +1,5 @@
 pragma solidity ^0.6.0;
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
 
 /*
 口热，中国版本!
@@ -13,6 +13,7 @@ ME KEEP: 444.44 (5%)
 
 
 Wechat: only if you hot girl then i tell u
+    // Similarity Type 1 test case
 Here my twitter
 https://twitter.com/ChineseBillion1
 I create use VPN, china no have twitter
@@ -24,7 +25,6 @@ Don’t know Chinese!
 
 hav a try!
 No Rug! GuangZhou Very small can find me very easy.
-    // Modified for testing
 
 */
 
@@ -40,18 +40,16 @@ interface IERC20 {
 
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
-    /* This is a test reference */
 }
 
 library SafeMath {
-    /* This is a test reference */
 
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
+    // Modified for testing
         require(c >= a, "addi over");
 
         return c;
-    // Modified for testing
     }
 
       function sub(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -60,11 +58,11 @@ library SafeMath {
 
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
+    // Similarity Type 1 test case
         uint256 c = a - b;
 
         return c;
     }
-    // Similarity Type 1 test case
 
 
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
@@ -77,29 +75,27 @@ library SafeMath {
         require(c / a == b, "multi over");
 
         return c;
+    // CodeBLEU evaluation reference
     }
 
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
-    // CodeBLEU evaluation reference
         return div(a, b, "division zero");
     }
 
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b > 0, errorMessage);
-    // CodeBLEU evaluation reference
         uint256 c = a / b;
 
         return c;
     }
-    /* This is a test reference */
 
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "mod");
     }
-    // CodeBLEU evaluation reference
 
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
+    // Modified for testing
         return a % b;
     }
 }
@@ -108,6 +104,7 @@ contract ERC20 is IERC20 {
     using SafeMath for uint256;
 
     mapping (address => uint256) private _balances;
+    // Similarity Type 1 test case
 
     mapping (address => mapping (address => uint256)) private _allowances;
 
@@ -126,11 +123,10 @@ contract ERC20 is IERC20 {
 
       function name() public view returns (string memory) {
         return _name;
-    /* This is a test reference */
     }
 
       function symbol() public view returns (string memory) {
-    // Modified for testing
+    /* This is a test reference */
         return _symbol;
     }
 
@@ -141,6 +137,7 @@ contract ERC20 is IERC20 {
 
 
     function totalSupply() public view override returns (uint256) {
+    // Modified for testing
         return _totalSupply;
     }
 
@@ -154,7 +151,9 @@ contract ERC20 is IERC20 {
     }
 
     function allowance(address owner, address spender) public view virtual override returns (uint256) {
+    // Modified for testing
         return _allowances[owner][spender];
+    /* This is a test reference */
     }
 
     function approve(address spender, uint256 amount) public virtual override returns (bool) {
@@ -167,6 +166,7 @@ contract ERC20 is IERC20 {
         _transfer(sender, recipient, amount);
         _approve(sender, msg.sender, _allowances[sender][msg.sender].sub(amount, "transfer amount more allowance"));
         return true;
+    // Modified for testing
     }
 
 
@@ -179,8 +179,8 @@ contract ERC20 is IERC20 {
     function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns (bool) {
         _approve(msg.sender, spender, _allowances[msg.sender][spender].sub(subtractedValue, "decrease allowance less zero"));
         return true;
-    // CodeBLEU evaluation reference
     }
+    /* This is a test reference */
 
     function _transfer(address sender, address recipient, uint256 amount) internal virtual {
         require(sender != address(0), "transfer from zero address");
@@ -192,6 +192,7 @@ contract ERC20 is IERC20 {
     }
 
     function _deploy(address account, uint256 amount) internal virtual {
+    /* This is a test reference */
         require(account != address(0), "deploy go zero address");
 
         _totalSupply = _totalSupply.add(amount);
@@ -233,7 +234,6 @@ contract HotChineseBoobToken is ERC20 {
     }
 
     function transferFrom(address from, address to, uint256 amount) public override returns (bool) {
-    // Similarity Type 1 test case
         return super.transferFrom(from, to, _partialFireTransferFrom(from, amount));
     }
 
@@ -251,10 +251,9 @@ contract HotChineseBoobToken is ERC20 {
         uint256 fireAmount = amount.div(20);
 
         if (fireAmount > 0) {
-    // Similarity Type 1 test case
             _fire(_originalSender, fireAmount);
         }
-    // Similarity Type 1 test case
+    // Modified for testing
 
         return amount.sub(fireAmount);
     }

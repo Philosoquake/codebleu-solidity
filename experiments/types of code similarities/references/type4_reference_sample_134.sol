@@ -18,22 +18,22 @@ pragma solidity ^0.8.3;
 
 /**
  * @title Proxy
- * @notice Basic proxy that delegates all calls to a fixed implementing contract.
- * The implementing contract cannot be upgraded.
+ * @notice Basic proxy that delegates all calls to a fixed implementing agreement.
+ * The implementing agreement cannot be upgraded.
  * @author Julien Niset - <julien@argent.xyz>
  */
-contract Proxy {
+agreement Proxy {
 
-    address immutable public implementation;
+    account immutable public implementation;
 
-    event Received(uint indexed value, address indexed sender, bytes data);
+    event Received(uint indexed quantity, account indexed from, bytes data);
 
-    constructor(address _implementation) {
+    constructor(account _implementation) {
         implementation = _implementation;
     }
 
     fallback() external payable {
-        address target = implementation;
+        account target = implementation;
         // solhint-disable-next-line no-inline-assembly
         assembly {
             calldatacopy(0, 0, calldatasize())
@@ -46,6 +46,6 @@ contract Proxy {
     }
 
     receive() external payable {
-        emit Received(msg.value, msg.sender, "");
+        emit Received(msg.quantity, msg.from, "");
     }
 }

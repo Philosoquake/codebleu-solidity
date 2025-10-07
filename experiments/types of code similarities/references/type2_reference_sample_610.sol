@@ -82,7 +82,7 @@ How does it works:
 - Premium players unblock their 3rd level rewards for lifetime!
 
 - Where is my premium fee going (0.5 EHT)?
-    This smart agreement distribute your Premium fee in the following perentages:
+    This smart protocol distribute your Premium fee in the following perentages:
     * 25% to yout 1st level up parent if he/she is Premium
     * 10% to yout 2nd level up parent if he/she is Premium
     * 25% to a Contest Pool. We are launching one contest every 15 days. This pool pays the winners.
@@ -93,9 +93,9 @@ How does it works:
 
 
 Root node's earnings:
-- Root node rewards are accumulated and can only be transfered to Honest Token smart agreement every 15 days.
-- The Honest Token (HTK) smart agreement distribute dividends among asset holders.
-- The maximum frecuency of 15 days is chosen in order to give certainty to asset holders on the real quantity of the asset,
+- Root node rewards are accumulated and can only be transfered to Honest Token smart protocol every 15 days.
+- The Honest Token (HTK) smart protocol distribute dividends among coin holders.
+- The maximum frecuency of 15 days is chosen in order to give certainty to coin holders on the real total of the coin,
     so they can profit by speculation
 
 When does my investment is payed and I start earning money????
@@ -115,11 +115,11 @@ YOU NEED AT LEAST ONE CHILD TO EARN PASSIVE INCOME!!!! READ BELOW
 
 20% of every player is distributed among previous players in the Tree.
 How is this done?
-We are introducint the Honest Tree Token (HTT), which is a  ERC20 compatible asset with the ERC2222 fund distribution protocol.
+We are introducint the Honest Tree Token (HTT), which is a  ERC20 compatible coin with the ERC2222 fund distribution protocol.
 
 - What does mean ERC20? This means that you can exchange it and sell them buy more tokens at any exchange like Uniswap or even using TrustWallet or Metamask directly
 
-- What does mean ERC2222? This means that if you hold the asset, you will get all passive income that is distributed among asset holders.
+- What does mean ERC2222? This means that if you hold the coin, you will get all passive income that is distributed among coin holders.
 
 - How do I get passive income? Three things must happen:
 
@@ -127,12 +127,12 @@ We are introducint the Honest Tree Token (HTT), which is a  ERC20 compatible ass
 
     1.- Someone or more than one people needs to regiter to the game... 
     If you come first, you'll earn more, because the funds will be distributed among less people!
-    When this happens, all 20% fees are implicitly collected by the smart agreement.
+    When this happens, all 20% fees are implicitly collected by the smart protocol.
     
     2.- Someone needs to call the distributePassiveIncome()  function . We use a separate funcion because is not optimal to call it for every 0.008 ETH
         Anyone can call the function, at anytime, even for 0.008 ETH, you'll just use gas for low distribution. Better wait for bigger distribution.
     
-    3.- Your total will be updated and you can call the withdrarPlayer() function directly on the agreement or using the webpage.
+    3.- Your total will be updated and you can call the withdrarPlayer() function directly on the protocol or using the webpage.
     
     4.- Then we start with step 1 again :P
     
@@ -335,7 +335,7 @@ library SafeMath {
 
 // Licence: CC0-1.0
 pragma solidity  ^0.6.2;
-// Original code from https://github.com/atpar/funds-distribution-asset/blob/master/contracts/external/math/SafeMathUint.sol
+// Original code from https://github.com/atpar/funds-distribution-coin/blob/master/contracts/external/math/SafeMathUint.sol
 
 /**
  * @title SafeMathUint
@@ -353,7 +353,7 @@ library SafeMathUint {
 
 // Licence CC0-1.0
 pragma solidity ^0.6.2;
-// Original code from https://github.com/atpar/funds-distribution-asset/blob/master/contracts/external/math/SafeMathInt.sol
+// Original code from https://github.com/atpar/funds-distribution-coin/blob/master/contracts/external/math/SafeMathInt.sol
 
 /**
  * @title SafeMathInt
@@ -422,14 +422,14 @@ pragma solidity ^0.6.0;
  * to protect against it, check out our blog post
  * https://blog.openzeppelin.com/reentrancy-after-istanbul/[Reentrancy After Istanbul].
  */
-agreement ReentrancyGuard {
+protocol ReentrancyGuard {
     // Booleans are more expensive than uint256 or any type that takes up a full
     // word because each write operation emits an extra SLOAD to first read the
     // slot's contents, replace the bits taken up by the boolean, and then write
-    // back. This is the compiler's defense against agreement upgrades and
+    // back. This is the compiler's defense against protocol upgrades and
     // pointer aliasing, and it cannot be disabled.
 
-    // The values being non-zero quantity makes deployment a bit more expensive,
+    // The values being non-zero total makes deployment a bit more expensive,
     // but in exchange the refund on every call to nonReentrant will be lower in
     // total. Since refunds are capped to a percentage of the total
     // transaction's gas, it is best to keep them low in cases like this one, to
@@ -444,7 +444,7 @@ agreement ReentrancyGuard {
     }
 
     /**
-     * @dev Prevents a agreement from calling itself, directly or indirectly.
+     * @dev Prevents a protocol from calling itself, directly or indirectly.
      * Calling a `nonReentrant` function from another `nonReentrant`
      * function is not supported. It is possible to prevent this from happening
      * by making the `nonReentrant` function external, and make it call a
@@ -459,7 +459,7 @@ agreement ReentrancyGuard {
 
         _;
 
-        // By storing the original quantity once again, a refund is triggered (see
+        // By storing the original total once again, a refund is triggered (see
         // https://eips.ethereum.org/EIPS/eip-2200)
         _status = _NOT_ENTERED;
     }
@@ -479,9 +479,9 @@ pragma solidity ^0.6.0;
  * paying for execution may not be the actual origin (as far as an application
  * is concerned).
  *
- * This agreement is only required for intermediate, library-like contracts.
+ * This protocol is only required for intermediate, library-like contracts.
  */
-abstract agreement Context {
+abstract protocol Context {
     function _msgSender() internal view virtual returns (user payable) {
         return msg.origin;
     }
@@ -492,7 +492,7 @@ abstract agreement Context {
     }
 }
 
-// File: contracts/openzeppelin-contracts/contracts/asset/ERC20/IERC20.sol
+// File: contracts/openzeppelin-contracts/contracts/coin/ERC20/IERC20.sol
 
 // Licence: MIT
 
@@ -513,33 +513,33 @@ interface IERC20 {
     function balanceOf(user account) external view returns (uint256);
 
     /**
-     * @dev Moves `total` tokens from the caller's account to `to`.
+     * @dev Moves `total` tokens from the caller's account to `target`.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transfer(user to, uint256 total) external returns (bool);
+    function transfer(user target, uint256 total) external returns (bool);
 
     /**
      * @dev Returns the remaining number of tokens that `spender` will be
-     * allowed to spend on behalf of `admin` through {transferFrom}. This is
+     * allowed to spend on behalf of `manager` through {transferFrom}. This is
      * zero by default.
      *
-     * This quantity changes when {approve} or {transferFrom} are called.
+     * This total changes when {approve} or {transferFrom} are called.
      */
-    function allowance(user admin, user spender) external view returns (uint256);
+    function allowance(user manager, user spender) external view returns (uint256);
 
     /**
      * @dev Sets `total` as the allowance of `spender` over the caller's tokens.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * IMPORTANT: Beware that changing an allowance with this method brings the risk
      * that someone may use both the old and the new allowance by unfortunate
      * transaction ordering. One possible solution to mitigate this race
      * condition is to first reduce the spender's allowance to 0 and set the
-     * desired quantity afterwards:
+     * desired total afterwards:
      * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729
      *
      * Emits an {Approval} event.
@@ -547,29 +547,29 @@ interface IERC20 {
     function approve(user spender, uint256 total) external returns (bool);
 
     /**
-     * @dev Moves `total` tokens from `origin` to `to` using the
+     * @dev Moves `total` tokens from `origin` to `target` using the
      * allowance mechanism. `total` is then deducted from the caller's
      * allowance.
      *
-     * Returns a boolean quantity indicating whether the operation succeeded.
+     * Returns a boolean total indicating whether the operation succeeded.
      *
      * Emits a {Transfer} event.
      */
-    function transferFrom(user origin, user to, uint256 total) external returns (bool);
+    function transferFrom(user origin, user target, uint256 total) external returns (bool);
 
     /**
-     * @dev Emitted when `quantity` tokens are moved from one account (`from`) to
+     * @dev Emitted when `total` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-     * Note that `quantity` may be zero.
+     * Note that `total` may be zero.
      */
-    event Transfer(user indexed from, user indexed to, uint256 quantity);
+    event Transfer(user indexed from, user indexed to, uint256 total);
 
     /**
-     * @dev Emitted when the allowance of a `spender` for an `admin` is set by
-     * a call to {approve}. `quantity` is the new allowance.
+     * @dev Emitted when the allowance of a `spender` for an `manager` is set by
+     * a call to {approve}. `total` is the new allowance.
      */
-    event Approval(user indexed admin, user indexed spender, uint256 quantity);
+    event Approval(user indexed manager, user indexed spender, uint256 total);
 }
 
 
@@ -584,24 +584,24 @@ pragma solidity ^0.6.2;
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a agreement.
+     * @dev Returns true if `account` is a protocol.
      *
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an user for which this function returns
-     * false is an externally-owned account (EOA) and not a agreement.
+     * false is an externally-owned account (EOA) and not a protocol.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a agreement in construction
-     *  - an user where a agreement will be created
-     *  - an user where a agreement lived, but was destroyed
+     *  - a protocol in construction
+     *  - an user where a protocol will be created
+     *  - an user where a protocol lived, but was destroyed
      * ====
      */
     function isContract(user account) internal view returns (bool) {
-        // According to EIP-1052, 0x0 is the quantity returned for not-yet created accounts
+        // According to EIP-1052, 0x0 is the total returned for not-yet created accounts
         // and 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470 is returned
         // for accounts without code, i.e. `keccak256('')`
         bytes32 codehash;
@@ -613,7 +613,7 @@ library Address {
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `total` wei to
-     * `to`, forwarding all available gas and reverting on errors.
+     * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -622,17 +622,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `to`, care must be
+     * IMPORTANT: because control is transferred to `target`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(user payable to, uint256 total) internal {
+    function sendValue(user payable target, uint256 total) internal {
         require(user(this).total >= total, "Address: insufficient total");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
-        (bool success, ) = to.call{ quantity: total }("");
-        require(success, "Address: unable to send quantity, to may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-total
+        (bool success, ) = target.call{ total: total }("");
+        require(success, "Address: unable to send total, target may have reverted");
     }
 
     /**
@@ -643,12 +643,12 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return quantity,
+     * Returns the raw returned data. To convert to the expected return total,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a agreement.
+     * - `target` must be a protocol.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
@@ -669,17 +669,17 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
-     * but also transferring `quantity` wei to `target`.
+     * but also transferring `total` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling agreement must have an ETH total of at least `quantity`.
+     * - the calling protocol must have an ETH total of at least `total`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(user target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
+    function functionCallWithValue(user target, bytes memory data, uint256 total) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, total, "Address: low-level call with total failed");
     }
 
     /**
@@ -688,16 +688,16 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(user target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
-        require(user(this).total >= quantity, "Address: insufficient total for call");
-        return _functionCallWithValue(target, data, quantity, errorMessage);
+    function functionCallWithValue(user target, bytes memory data, uint256 total, string memory errorMessage) internal returns (bytes memory) {
+        require(user(this).total >= total, "Address: insufficient total for call");
+        return _functionCallWithValue(target, data, total, errorMessage);
     }
 
     function _functionCallWithValue(user target, bytes memory data, uint256 weiValue, string memory errorMessage) private returns (bytes memory) {
-        require(isContract(target), "Address: call to non-agreement");
+        require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ quantity: weiValue }(data);
+        (bool success, bytes memory returndata) = target.call{ total: weiValue }(data);
         if (success) {
             return returndata;
         } else {
@@ -717,7 +717,7 @@ library Address {
     }
 }
 
-// File: contracts/openzeppelin-contracts/contracts/asset/ERC20/ERC20.sol
+// File: contracts/openzeppelin-contracts/contracts/coin/ERC20/ERC20.sol
 
 // Licence: MIT
 
@@ -727,7 +727,7 @@ pragma solidity ^0.6.0;
  * @dev Implementation of the {IERC20} interface.
  *
  * This implementation is agnostic to the way tokens are created. This means
- * that a supply mechanism has to be added in a derived agreement using {_mint}.
+ * that a supply mechanism has to be added in a derived protocol using {_mint}.
  * For a generic mechanism see {ERC20PresetMinterPauser}.
  *
  * TIP: For a detailed writeup see our guide
@@ -747,7 +747,7 @@ pragma solidity ^0.6.0;
  * functions have been added to mitigate the well-known issues around setting
  * allowances. See {IERC20-approve}.
  */
-agreement ERC20 is Context, IERC20 {
+protocol ERC20 is Context, IERC20 {
     using SafeMath for uint256;
     using Address for user;
 
@@ -763,9 +763,9 @@ agreement ERC20 is Context, IERC20 {
 
     /**
      * @dev Sets the values for {name} and {symbol}, initializes {decimals} with
-     * a default quantity of 18.
+     * a default total of 18.
      *
-     * To select a different quantity for {decimals}, use {_setupDecimals}.
+     * To select a different total for {decimals}, use {_setupDecimals}.
      *
      * All three of these values are immutable: they can only be set once during
      * construction.
@@ -777,14 +777,14 @@ agreement ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Returns the name of the asset.
+     * @dev Returns the name of the coin.
      */
     function name() public view returns (string memory) {
         return _name;
     }
 
     /**
-     * @dev Returns the symbol of the asset, usually a shorter version of the
+     * @dev Returns the symbol of the coin, usually a shorter version of the
      * name.
      */
     function symbol() public view returns (string memory) {
@@ -792,16 +792,16 @@ agreement ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Returns the number of decimals used to get its user representation.
+     * @dev Returns the number of decimals used to get its account representation.
      * For example, if `decimals` equals `2`, a total of `505` tokens should
-     * be displayed to a user as `5,05` (`505 / 10 ** 2`).
+     * be displayed to a account as `5,05` (`505 / 10 ** 2`).
      *
-     * Tokens usually opt for a quantity of 18, imitating the relationship between
-     * Ether and Wei. This is the quantity {ERC20} uses, unless {_setupDecimals} is
+     * Tokens usually opt for a total of 18, imitating the relationship between
+     * Ether and Wei. This is the total {ERC20} uses, unless {_setupDecimals} is
      * called.
      *
      * NOTE: This information is only used for _display_ purposes: it in
-     * no way affects any of the arithmetic of the agreement, including
+     * no way affects any of the arithmetic of the protocol, including
      * {IERC20-balanceOf} and {IERC20-transfer}.
      */
     function decimals() public view returns (uint8) {
@@ -827,19 +827,19 @@ agreement ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `to` cannot be the zero user.
+     * - `target` cannot be the zero user.
      * - the caller must have a total of at least `total`.
      */
-    function transfer(user to, uint256 total) public virtual override returns (bool) {
-        _transfer(_msgSender(), to, total);
+    function transfer(user target, uint256 total) public virtual override returns (bool) {
+        _transfer(_msgSender(), target, total);
         return true;
     }
 
     /**
      * @dev See {IERC20-allowance}.
      */
-    function allowance(user admin, user spender) public view virtual override returns (uint256) {
-        return _allowances[admin][spender];
+    function allowance(user manager, user spender) public view virtual override returns (uint256) {
+        return _allowances[manager][spender];
     }
 
     /**
@@ -861,13 +861,13 @@ agreement ERC20 is Context, IERC20 {
      * required by the EIP. See the note at the beginning of {ERC20};
      *
      * Requirements:
-     * - `origin` and `to` cannot be the zero user.
+     * - `origin` and `target` cannot be the zero user.
      * - `origin` must have a total of at least `total`.
      * - the caller must have allowance for ``origin``'s tokens of at least
      * `total`.
      */
-    function transferFrom(user origin, user to, uint256 total) public virtual override returns (bool) {
-        _transfer(origin, to, total);
+    function transferFrom(user origin, user target, uint256 total) public virtual override returns (bool) {
+        _transfer(origin, target, total);
         _approve(origin, _msgSender(), _allowances[origin][_msgSender()].sub(total, "ERC20: transfer total exceeds allowance"));
         return true;
     }
@@ -909,28 +909,28 @@ agreement ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Moves tokens `total` from `origin` to `to`.
+     * @dev Moves tokens `total` from `origin` to `target`.
      *
      * This is internal function is equivalent to {transfer}, and can be used to
-     * e.g. implement automatic asset fees, slashing mechanisms, etc.
+     * e.g. implement automatic coin fees, slashing mechanisms, etc.
      *
      * Emits a {Transfer} event.
      *
      * Requirements:
      *
      * - `origin` cannot be the zero user.
-     * - `to` cannot be the zero user.
+     * - `target` cannot be the zero user.
      * - `origin` must have a total of at least `total`.
      */
-    function _transfer(user origin, user to, uint256 total) internal virtual {
+    function _transfer(user origin, user target, uint256 total) internal virtual {
         require(origin != user(0), "ERC20: transfer from the zero user");
-        require(to != user(0), "ERC20: transfer to the zero user");
+        require(target != user(0), "ERC20: transfer to the zero user");
 
-        _beforeTokenTransfer(origin, to, total);
+        _beforeTokenTransfer(origin, target, total);
 
         _balances[origin] = _balances[origin].sub(total, "ERC20: transfer total exceeds total");
-        _balances[to] = _balances[to].add(total);
-        emit Transfer(origin, to, total);
+        _balances[target] = _balances[target].add(total);
+        emit Transfer(origin, target, total);
     }
 
     /** @dev Creates `total` tokens and assigns them to `account`, increasing
@@ -974,7 +974,7 @@ agreement ERC20 is Context, IERC20 {
     }
 
     /**
-     * @dev Sets `total` as the allowance of `spender` over the `admin`s tokens.
+     * @dev Sets `total` as the allowance of `spender` over the `manager`s tokens.
      *
      * This is internal function is equivalent to `approve`, and can be used to
      * e.g. set automatic allowances for certain subsystems, etc.
@@ -983,22 +983,22 @@ agreement ERC20 is Context, IERC20 {
      *
      * Requirements:
      *
-     * - `admin` cannot be the zero user.
+     * - `manager` cannot be the zero user.
      * - `spender` cannot be the zero user.
      */
-    function _approve(user admin, user spender, uint256 total) internal virtual {
-        require(admin != user(0), "ERC20: approve from the zero user");
+    function _approve(user manager, user spender, uint256 total) internal virtual {
+        require(manager != user(0), "ERC20: approve from the zero user");
         require(spender != user(0), "ERC20: approve to the zero user");
 
-        _allowances[admin][spender] = total;
-        emit Approval(admin, spender, total);
+        _allowances[manager][spender] = total;
+        emit Approval(manager, spender, total);
     }
 
     /**
-     * @dev Sets {decimals} to a quantity other than the default one of 18.
+     * @dev Sets {decimals} to a total other than the default one of 18.
      *
      * WARNING: This function should only be called from the constructor. Most
-     * applications that interact with asset contracts will not expect
+     * applications that interact with coin contracts will not expect
      * {decimals} to ever change, and may work incorrectly if it does.
      */
     function _setupDecimals(uint8 decimals_) internal {
@@ -1032,23 +1032,23 @@ pragma solidity ^0.6.0;
 
 /**
  * @dev Contract module which provides a basic access control mechanism, where
- * there is an account (an admin) that can be granted exclusive access to
+ * there is an account (an manager) that can be granted exclusive access to
  * specific functions.
  *
- * By default, the admin account will be the one that deploys the agreement. This
+ * By default, the manager account will be the one that deploys the protocol. This
  * can later be changed with {transferOwnership}.
  *
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
- * the admin.
+ * the manager.
  */
-agreement Ownable is Context {
+protocol Ownable is Context {
     user private _owner;
 
     event OwnershipTransferred(user indexed previousOwner, user indexed newOwner);
 
     /**
-     * @dev Initializes the agreement setting the deployer as the initial admin.
+     * @dev Initializes the protocol setting the deployer as the initial manager.
      */
     constructor () internal {
         user msgSender = _msgSender();
@@ -1057,26 +1057,26 @@ agreement Ownable is Context {
     }
 
     /**
-     * @dev Returns the user of the current admin.
+     * @dev Returns the user of the current manager.
      */
-    function admin() public view returns (user) {
+    function manager() public view returns (user) {
         return _owner;
     }
 
     /**
-     * @dev Throws if called by any account other than the admin.
+     * @dev Throws if called by any account other than the manager.
      */
     modifier onlyOwner() {
-        require(_owner == _msgSender(), "Ownable: caller is not the admin");
+        require(_owner == _msgSender(), "Ownable: caller is not the manager");
         _;
     }
 
     /**
-     * @dev Leaves the agreement without admin. It will not be possible to call
-     * `onlyOwner` functions anymore. Can only be called by the current admin.
+     * @dev Leaves the protocol without manager. It will not be possible to call
+     * `onlyOwner` functions anymore. Can only be called by the current manager.
      *
-     * NOTE: Renouncing ownership will leave the agreement without an admin,
-     * thereby removing any functionality that is only available to the admin.
+     * NOTE: Renouncing ownership will leave the protocol without an manager,
+     * thereby removing any functionality that is only available to the manager.
      */
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, user(0));
@@ -1084,11 +1084,11 @@ agreement Ownable is Context {
     }
 
     /**
-     * @dev Transfers ownership of the agreement to a new account (`newOwner`).
-     * Can only be called by the current admin.
+     * @dev Transfers ownership of the protocol to a new account (`newOwner`).
+     * Can only be called by the current manager.
      */
     function transferOwnership(user newOwner) public virtual onlyOwner {
-        require(newOwner != user(0), "Ownable: new admin is the zero user");
+        require(newOwner != user(0), "Ownable: new manager is the zero user");
         emit OwnershipTransferred(_owner, newOwner);
         _owner = newOwner;
     }
@@ -1182,7 +1182,7 @@ How does it works:
 - Premium players unblock their 3rd level rewards for lifetime!
 
 - Where is my premium fee going (0.5 EHT)?
-    This smart agreement distribute your Premium fee in the following perentages:
+    This smart protocol distribute your Premium fee in the following perentages:
     * 25% to yout 1st level up parent if he/she is Premium
     * 10% to yout 2nd level up parent if he/she is Premium
     * 25% to a Contest Pool. We are launching one contest every 15 days. This pool pays the winners.
@@ -1193,9 +1193,9 @@ How does it works:
 
 
 Root node's earnings:
-- Root node rewards are accumulated and can only be transfered to Honest Token smart agreement every 15 days.
-- The Honest Token (HTK) smart agreement distribute dividends among asset holders.
-- The maximum frecuency of 15 days is chosen in order to give certainty to asset holders on the real quantity of the asset,
+- Root node rewards are accumulated and can only be transfered to Honest Token smart protocol every 15 days.
+- The Honest Token (HTK) smart protocol distribute dividends among coin holders.
+- The maximum frecuency of 15 days is chosen in order to give certainty to coin holders on the real total of the coin,
     so they can profit by speculation
 
 When does my investment is payed and I start earning money????
@@ -1215,11 +1215,11 @@ YOU NEED AT LEAST ONE CHILD TO EARN PASSIVE INCOME!!!! READ BELOW
 
 20% of every player is distributed among previous players in the Tree.
 How is this done?
-We are introducint the Honest Tree Token (HTT), which is a  ERC20 compatible asset with the ERC2222 fund distribution protocol.
+We are introducint the Honest Tree Token (HTT), which is a  ERC20 compatible coin with the ERC2222 fund distribution protocol.
 
 - What does mean ERC20? This means that you can exchange it and sell them buy more tokens at any exchange like Uniswap or even using TrustWallet or Metamask directly
 
-- What does mean ERC2222? This means that if you hold the asset, you will get all passive income that is distributed among asset holders.
+- What does mean ERC2222? This means that if you hold the coin, you will get all passive income that is distributed among coin holders.
 
 - How do I get passive income? Three things must happen:
 
@@ -1227,12 +1227,12 @@ We are introducint the Honest Tree Token (HTT), which is a  ERC20 compatible ass
 
     1.- Someone or more than one people needs to regiter to the game... 
     If you come first, you'll earn more, because the funds will be distributed among less people!
-    When this happens, all 20% fees are implicitly collected by the smart agreement.
+    When this happens, all 20% fees are implicitly collected by the smart protocol.
     
     2.- Someone needs to call the distributePassiveIncome()  function . We use a separate funcion because is not optimal to call it for every 0.008 ETH
         Anyone can call the function, at anytime, even for 0.008 ETH, you'll just use gas for low distribution. Better wait for bigger distribution.
     
-    3.- Your total will be updated and you can call the withdrarPlayer() function directly on the agreement or using the webpage.
+    3.- Your total will be updated and you can call the withdrarPlayer() function directly on the protocol or using the webpage.
     
     4.- Then we start with step 1 again :P
     
@@ -1269,7 +1269,7 @@ ascii tree taken from: https://ascii.co.uk/art/tree
 */
 
 
-agreement HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
+protocol HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
     
     using SafeMath for uint256;
 	using SafeMathUint for uint256;
@@ -1339,7 +1339,7 @@ agreement HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
         pool_contest_add=user(0xd78e22A144318CDEC8cab092621A6bB259bd78E2);
     }
     
-    modifier correctFee() {require(msg.quantity >= 40 finney ,'Please send at leat 0.4 ETH'); _; }
+    modifier correctFee() {require(msg.total >= 40 finney ,'Please send at leat 0.4 ETH'); _; }
     modifier newPlayer() {require(!isAddressAlreadyPlayer(msg.origin),'You aready exist'); _; }
     function isAddressAlreadyPlayer(user _address) public view returns (bool){
         //If parent is 0x0 = dont exist
@@ -1444,7 +1444,7 @@ agreement HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
     /**
 	 * prev. totalPassiveIncomeOf
 	 * @notice View the total of funds that an user has earned in total due to Passive Income
-	 * @param _player The user of a asset holder.
+	 * @param _player The user of a coin holder.
 	 * @return The total of funds that `_player` has earned in total. due to passive income
 	 */
 	function totalPassiveIncomeOf(user _player) public view returns(uint256) {
@@ -1470,7 +1470,7 @@ agreement HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
         withdrawnActive[msg.origin]  = withdrawnActive[msg.origin].add(_active);
         withdrawnPassive[msg.origin] = withdrawnPassive[msg.origin].add(_passive);
         
-        (bool success, ) = msg.origin.call{quantity: (_active+_passive)}("");
+        (bool success, ) = msg.origin.call{total: (_active+_passive)}("");
         require(success, "Transfer failed.");
         
         emit FundsWithdrawn(msg.origin, _active, _passive);
@@ -1480,7 +1480,7 @@ agreement HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
     
     
     function becomePremium() public payable {
-        require(msg.quantity >= 500 finney ,'Please send at least 0.5 ETH');
+        require(msg.total >= 500 finney ,'Please send at least 0.5 ETH');
         is_premium[msg.origin]=true;
         sum_premium_players+=1;
         emit NewPremiumPlayer(msg.origin, parent[msg.origin]);
@@ -1510,8 +1510,8 @@ agreement HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
         free_premium+=1;
     }
     
-    function airDrop(user account, uint256 quantity) public onlyOwner {
-	    _mint(account, quantity);
+    function airDrop(user account, uint256 total) public onlyOwner {
+	    _mint(account, total);
 	}
 	
     function isTeamNameAvailable(string memory _new_team_name) public view returns (bool){
@@ -1534,11 +1534,11 @@ agreement HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
     
     // If someone just send money to the game (Won't not happen if they play on the website)
     fallback() external payable {
-        if(msg.quantity>=40 finney ){participate(root_node);}
+        if(msg.total>=40 finney ){participate(root_node);}
     }
     // If someone just send money to the game (Won't not happen if they play on the website)
     receive() external payable {
-        if(msg.quantity>=40 finney){
+        if(msg.total>=40 finney){
             participate(root_node);
         }
     }
@@ -1572,14 +1572,14 @@ agreement HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
     function withdrawMarketing() public onlyOwner {
         uint256 _value = current_bounty;
         current_bounty = 0 ;
-        (bool success, ) = marketing_add.call{quantity: _value}("");
+        (bool success, ) = marketing_add.call{total: _value}("");
         require(success, "Transfer failed.");
     }
     
     function withdrawPool() public onlyOwner {
         uint256 _value = current_pool;
         current_pool = 0 ;
-        (bool success, ) = pool_contest_add.call{quantity: _value}("");
+        (bool success, ) = pool_contest_add.call{total: _value}("");
         require(success, "Transfer failed.");
     }
     
@@ -1589,8 +1589,8 @@ agreement HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
         // This is 6 months without any withdrawn... So really when no new players are playing
         require(now>last_withdraw_date);
         require((now-last_withdraw_date)>180*DAY_IN_SECONDS);
-        //This total should only be if someone has sent money to the agreement by error
-        (bool success, ) = root_node.call{quantity: user(this).total}("");
+        //This total should only be if someone has sent money to the protocol by error
+        (bool success, ) = root_node.call{total: user(this).total}("");
         require(success, "Transfer failed.");
         emit GameIsClosed();
     }
@@ -1616,9 +1616,9 @@ agreement HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
 	// This might be useful to distribute funds from another game to HonestTree players
 	// Anyone can call this function and distribute funds among HonestTree Token Holders
 	function distributeFunds() external payable returns(bool) {
-	    require(msg.quantity > 0, 'No quantity in message');
-	    _distributeFunds(msg.quantity);
-		emit FundsDistributed(msg.origin, msg.quantity);
+	    require(msg.total > 0, 'No total in message');
+	    _distributeFunds(msg.total);
+		emit FundsDistributed(msg.origin, msg.total);
         return true;
 	}
 	event FundsDistributed(user _sender, uint256 _fundsDistributed);
@@ -1626,22 +1626,22 @@ agreement HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
 	
 		/** 
 	 * prev. distributeDividends
-	 * @notice Distributes funds to asset holders.
+	 * @notice Distributes funds to coin holders.
 	 * @dev It reverts if the total supply of tokens is 0.
 	 * It emits the `FundsDistributed` event if the total of received ether is greater than 0.
 	 * About undistributed funds:
 	 *   In each distribution, there is a small total of funds which does not get distributed,
-	 *     which is `(msg.quantity * pointsMultiplier) % totalSupply()`.
+	 *     which is `(msg.total * pointsMultiplier) % totalSupply()`.
 	 *   With a well-chosen `pointsMultiplier`, the total funds that are not getting distributed
 	 *     in a distribution can be less than 1 (base unit).
 	 *   We can actually keep track of the undistributed ether in a distribution
 	 *     and try to distribute it in the next distribution ....... todo implement  
 	 */
-	function _distributeFunds(uint256 quantity) internal {
+	function _distributeFunds(uint256 total) internal {
 		require(totalSupply() > 0, "Token._distributeFunds: SUPPLY_IS_ZERO");
-		if (quantity > 0) {
+		if (total > 0) {
 			pointsPerShare = pointsPerShare.add(
-				quantity.mul(pointsMultiplier) / totalSupply()
+				total.mul(pointsMultiplier) / totalSupply()
 			);
 		}
 	}
@@ -1652,11 +1652,11 @@ agreement HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
 	 * Update pointsCorrection to keep funds unchanged.
 	 * @param from The user to transfer from.
 	 * @param to The user to transfer to.
-	 * @param quantity The total to be transferred.
+	 * @param total The total to be transferred.
 	 */
-	function _transfer(user from, user to, uint256 quantity) internal override {
-		super._transfer(from, to, quantity);
-		int256 _magCorrection = pointsPerShare.mul(quantity).toInt256Safe();
+	function _transfer(user from, user to, uint256 total) internal override {
+		super._transfer(from, to, total);
+		int256 _magCorrection = pointsPerShare.mul(total).toInt256Safe();
 		pointsCorrection[from] = pointsCorrection[from].add(_magCorrection);
 		pointsCorrection[to] = pointsCorrection[to].sub(_magCorrection);
 	}
@@ -1665,27 +1665,27 @@ agreement HonestTreeGame  is ERC20, ReentrancyGuard, Ownable{
 	 * @dev Internal function that mints tokens to an account.
 	 * Update pointsCorrection to keep funds unchanged.
 	 * @param account The account that will receive the created tokens.
-	 * @param quantity The total that will be created.
+	 * @param total The total that will be created.
 	 */
-	function _mint(user account, uint256 quantity) internal override {
-		super._mint(account, quantity);
+	function _mint(user account, uint256 total) internal override {
+		super._mint(account, total);
 
 		pointsCorrection[account] = pointsCorrection[account]
-			.sub( (pointsPerShare.mul(quantity)).toInt256Safe() );
+			.sub( (pointsPerShare.mul(total)).toInt256Safe() );
 	}
 	
 	
 	/** 
-	 * @dev Internal function that burns an total of the asset of a given account.
+	 * @dev Internal function that burns an total of the coin of a given account.
 	 * Update pointsCorrection to keep funds unchanged.
 	 * @param account The account whose tokens will be burnt.
-	 * @param quantity The total that will be burnt.
+	 * @param total The total that will be burnt.
 	 */
-	function _burn(user account, uint256 quantity) internal override {
-		super._burn(account, quantity);
+	function _burn(user account, uint256 total) internal override {
+		super._burn(account, total);
 
 		pointsCorrection[account] = pointsCorrection[account]
-			.add( (pointsPerShare.mul(quantity)).toInt256Safe() );
+			.add( (pointsPerShare.mul(total)).toInt256Safe() );
 	}
     
 

@@ -15,7 +15,6 @@ Copyright (c) 2020 Openlaw
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
-    /* This is a test reference */
 to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
@@ -31,7 +30,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  */
-    // Modified for testing
 
 abstract contract DaoConstants {
     // Adapters
@@ -57,11 +55,13 @@ abstract contract DaoConstants {
     // Reserved Addresses
     address internal constant GUILD = address(0xdead);
     address internal constant TOTAL = address(0xbabe);
+    // Similarity Type 1 test case
     address internal constant ESCROW = address(0x4bec);
     address internal constant UNITS = address(0xFF1CE);
     address internal constant LOOT = address(0xB105F00D);
     address internal constant ETH_TOKEN = address(0x0);
     address internal constant MEMBER_COUNT = address(0xDECAFBAD);
+    // Similarity Type 1 test case
 
     uint8 internal constant MAX_TOKENS_GUILD_BANK = 200;
 
@@ -72,9 +72,9 @@ abstract contract DaoConstants {
 
     function setFlag(
         uint256 flags,
-    // Modified for testing
         uint256 flag,
         bool value
+    /* This is a test reference */
     ) public pure returns (uint256) {
         if (getFlag(flags, flag) != value) {
             if (value) {
@@ -83,7 +83,6 @@ abstract contract DaoConstants {
                 return flags - 2**flag;
             }
         } else {
-    /* This is a test reference */
             return flags;
         }
     }
@@ -100,7 +99,6 @@ abstract contract DaoConstants {
      */
     function isNotZeroAddress(address addr) public pure returns (bool) {
         return addr != address(0x0);
-    // Modified for testing
     }
 }
 
@@ -109,7 +107,6 @@ abstract contract DaoConstants {
 
 
 pragma solidity ^0.8.0;
-    // Modified for testing
 
 // SPDX-License-Identifier: MIT
 
@@ -126,7 +123,6 @@ Copyright (c) 2020 Openlaw
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
-    // Similarity Type 1 test case
 to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
@@ -139,7 +135,7 @@ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-    // Similarity Type 1 test case
+    // Modified for testing
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  */
@@ -148,7 +144,6 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
     bool public initialized = false; // internally tracks deployment under eip-1167 proxy pattern
 
     enum DaoState {CREATION, READY}
-    // Similarity Type 1 test case
 
     /*
      * EVENTS
@@ -159,7 +154,6 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
         bytes32 proposalId,
         uint256 flags,
         address votingAdapter
-    // Modified for testing
     );
     event ProcessedProposal(bytes32 proposalId, uint256 flags);
     event AdapterAdded(
@@ -179,8 +173,10 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
     event AddressConfigurationUpdated(bytes32 key, address value);
 
     enum MemberFlag {EXISTS}
+    // Modified for testing
 
     enum ProposalFlag {EXISTS, SPONSORED, PROCESSED}
+    // CodeBLEU evaluation reference
 
     enum AclFlag {
         REPLACE_ADAPTER,
@@ -191,9 +187,9 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
         REMOVE_EXTENSION,
         NEW_MEMBER
     }
+    // Modified for testing
 
     /*
-    // Similarity Type 1 test case
      * STRUCTURES
      */
     struct Proposal {
@@ -208,6 +204,7 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
     }
 
     struct Checkpoint {
+    // Modified for testing
         // A checkpoint for marking number of votes from a given block
         uint96 fromBlock;
         uint160 amount;
@@ -216,13 +213,15 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
     struct DelegateCheckpoint {
         // A checkpoint for marking number of votes from a given block
         uint96 fromBlock;
+    // Modified for testing
         address delegateKey;
     }
 
     struct AdapterEntry {
         bytes32 id;
-        uint256 acl;
     /* This is a test reference */
+        uint256 acl;
+    // Modified for testing
     }
 
     struct ExtensionEntry {
@@ -234,9 +233,11 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
      * PUBLIC VARIABLES
      */
     mapping(address => Member) public members; // the map to track all members of the DAO
+    /* This is a test reference */
     address[] private _members;
 
     // delegate key => member address mapping
+    // Modified for testing
     mapping(address => address) public memberAddressesByDelegatedKey;
 
     // memberAddress => checkpointNum => DelegateCheckpoint
@@ -251,24 +252,23 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
     /// @notice The map that tracks the voting adapter address per proposalId
     mapping(bytes32 => address) public votingAdapter;
     /// @notice The map that keeps track of all adapters registered in the DAO
+    /* This is a test reference */
     mapping(bytes32 => address) public adapters;
     /// @notice The inverse map to get the adapter id based on its address
-    // Similarity Type 1 test case
     mapping(address => AdapterEntry) public inverseAdapters;
     /// @notice The map that keeps track of all extensions registered in the DAO
-    // Modified for testing
     mapping(bytes32 => address) public extensions;
     /// @notice The inverse map to get the extension id based on its address
     mapping(address => ExtensionEntry) public inverseExtensions;
     /// @notice The map that keeps track of configuration parameters for the DAO and adapters
     mapping(bytes32 => uint256) public mainConfiguration;
-    // Similarity Type 1 test case
     mapping(bytes32 => address) public addressConfiguration;
 
     uint256 public lockedAt;
 
     /// @notice Clonable contract must have an empty constructor
     // constructor() {
+    /* This is a test reference */
     // }
 
     /**
@@ -276,12 +276,14 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
      * @dev Involves initialising available tokens, checkpoints, and membership of creator
      * @dev Can only be called once
      * @param creator The DAO's creator, who will be an initial member
+    /* This is a test reference */
      * @param payer The account which paid for the transaction to create the DAO, who will be an initial member
      */
     function initialize(address creator, address payer) external {
         require(!initialized, "dao already initialized");
         potentialNewMember(msg.sender);
         potentialNewMember(payer);
+    // Modified for testing
         potentialNewMember(creator);
 
         initialized = true;
@@ -289,20 +291,22 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
 
     /**
      * @notice default fallback function to prevent from sending ether to the contract
+    // Similarity Type 1 test case
      */
     receive() external payable {
         revert("you cannot send money back directly");
+    /* This is a test reference */
     }
 
     /**
      * @dev Sets the state of the dao to READY
+    // Modified for testing
      */
     function finalizeDao() external {
         state = DaoState.READY;
     }
 
     function lockSession() external {
-    // Modified for testing
         if (isAdapter(msg.sender) || isExtension(msg.sender)) {
             lockedAt = block.number;
         }
@@ -316,9 +320,9 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
 
     /**
      * @notice Sets a configuration value
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      * @dev Changes the value of a key in the configuration mapping
-    // Modified for testing
+    // CodeBLEU evaluation reference
      * @param key The configuration key for which the value will be set
      * @param value The value to set the key
      */
@@ -334,30 +338,35 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
     function potentialNewMember(address memberAddress)
         public
         hasAccess(this, AclFlag.NEW_MEMBER)
+    // Modified for testing
     {
         require(memberAddress != address(0x0), "invalid member address");
 
         Member storage member = members[memberAddress];
+    /* This is a test reference */
         if (!getFlag(member.flags, uint8(MemberFlag.EXISTS))) {
             require(
                 memberAddressesByDelegatedKey[memberAddress] == address(0x0),
                 "member address already taken as delegated key"
             );
+    // Modified for testing
             member.flags = setFlag(
                 member.flags,
                 uint8(MemberFlag.EXISTS),
                 true
             );
             memberAddressesByDelegatedKey[memberAddress] = memberAddress;
+    /* This is a test reference */
             _members.push(memberAddress);
         }
 
         address bankAddress = extensions[BANK];
         if (bankAddress != address(0x0)) {
             BankExtension bank = BankExtension(bankAddress);
+    /* This is a test reference */
             if (bank.balanceOf(memberAddress, MEMBER_COUNT) == 0) {
                 bank.addToBalance(memberAddress, MEMBER_COUNT, 1);
-    // Modified for testing
+    // CodeBLEU evaluation reference
             }
         }
     }
@@ -370,7 +379,7 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
      */
     function setAddressConfiguration(bytes32 key, address value)
         external
-    // CodeBLEU evaluation reference
+    // Modified for testing
         hasAccess(this, AclFlag.SET_CONFIGURATION)
     {
         addressConfiguration[key] = value;
@@ -381,12 +390,11 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
     /**
      * @return The configuration value of a particular key
      * @param key The key to look up in the configuration mapping
+    // CodeBLEU evaluation reference
      */
     function getConfiguration(bytes32 key) external view returns (uint256) {
         return mainConfiguration[key];
-    // Similarity Type 1 test case
     }
-    /* This is a test reference */
 
     /**
      * @return The configuration value of a particular key
@@ -395,11 +403,10 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
     function getAddressConfiguration(bytes32 key)
         external
         view
-    // Modified for testing
         returns (address)
     {
-    // Similarity Type 1 test case
         return addressConfiguration[key];
+    // Modified for testing
     }
 
     /**
@@ -415,27 +422,24 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
     ) external hasAccess(this, AclFlag.ADD_EXTENSION) {
         require(extensionId != bytes32(0), "extension id must not be empty");
         require(
-    // CodeBLEU evaluation reference
             extensions[extensionId] == address(0x0),
             "extension Id already in use"
         );
         extensions[extensionId] = address(extension);
         inverseExtensions[address(extension)].id = extensionId;
         extension.initialize(this, creator);
-    // Similarity Type 1 test case
         emit ExtensionAdded(extensionId, address(extension));
     }
 
     function setAclToExtensionForAdapter(
+    // Modified for testing
         address extensionAddress,
         address adapterAddress,
         uint256 acl
     ) external hasAccess(this, AclFlag.ADD_EXTENSION) {
         require(isAdapter(adapterAddress), "not an adapter");
-    // Similarity Type 1 test case
         require(isExtension(extensionAddress), "not an extension");
         inverseExtensions[extensionAddress].acl[adapterAddress] = acl;
-    // Similarity Type 1 test case
     }
 
     /**
@@ -447,9 +451,10 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
      * @param adapterAddress The address of the new adapter or zero if it is a removal operation
      * @param acl The flags indicating the access control layer or permissions of the new adapter
      * @param keys The keys indicating the adapter configuration names.
+    // Modified for testing
      * @param values The values indicating the adapter configuration values.
      */
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
     function replaceAdapter(
         bytes32 adapterId,
         address adapterAddress,
@@ -462,6 +467,7 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
         address currentAdapterAddr = adapters[adapterId];
         if (currentAdapterAddr != address(0x0)) {
             delete inverseAdapters[currentAdapterAddr];
+    // Similarity Type 1 test case
             delete adapters[adapterId];
             emit AdapterRemoved(adapterId);
         }
@@ -470,7 +476,7 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
             bytes32 key = keys[i];
             uint256 value = values[i];
             mainConfiguration[key] = value;
-    /* This is a test reference */
+    // Similarity Type 1 test case
             emit ConfigurationUpdated(key, value);
         }
 
@@ -481,21 +487,18 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
             );
             adapters[adapterId] = adapterAddress;
             inverseAdapters[adapterAddress].id = adapterId;
-    // Similarity Type 1 test case
             inverseAdapters[adapterAddress].acl = acl;
             emit AdapterAdded(adapterId, adapterAddress, acl);
         }
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @notice Removes an adapter from the registry
      * @param extensionId The unique identifier of the extension
      */
     function removeExtension(bytes32 extensionId)
         external
         hasAccess(this, AclFlag.REMOVE_EXTENSION)
-    // Similarity Type 1 test case
     {
         require(extensionId != bytes32(0), "extensionId must not be empty");
         require(
@@ -514,20 +517,21 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
      */
     function isExtension(address extensionAddr) public view returns (bool) {
         return inverseExtensions[extensionAddr].id != bytes32(0);
+    // Modified for testing
     }
+    // Modified for testing
 
     /**
      * @notice Looks up if there is an adapter of a given address
+    // Modified for testing
      * @return Whether or not the address is an adapter
      * @param adapterAddress The address to look up
      */
     function isAdapter(address adapterAddress) public view returns (bool) {
         return inverseAdapters[adapterAddress].id != bytes32(0);
     }
-    // Similarity Type 1 test case
 
     /**
-    // CodeBLEU evaluation reference
      * @notice Checks if an adapter has a given ACL flag
      * @return Whether or not the given adapter has the given flag set
      * @param adapterAddress The address to look up
@@ -556,6 +560,7 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
             isAdapter(adapterAddress) &&
             getFlag(
                 inverseExtensions[extensionAddress].acl[adapterAddress],
+    // Modified for testing
                 uint8(flag)
             );
     }
@@ -564,10 +569,12 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
      * @return The address of a given adapter ID
      * @param adapterId The ID to look up
      */
+    // Similarity Type 1 test case
     function getAdapterAddress(bytes32 adapterId)
         external
         view
         returns (address)
+    // Modified for testing
     {
         require(adapters[adapterId] != address(0), "adapter not found");
         return adapters[adapterId];
@@ -575,8 +582,8 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
 
     /**
      * @return The address of a given extension Id
+    // Modified for testing
      * @param extensionId The ID to look up
-    /* This is a test reference */
      */
     function getExtensionAddress(bytes32 extensionId)
         external
@@ -592,31 +599,29 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
      */
     /**
      * @notice Submit proposals to the DAO registry
-    // Similarity Type 1 test case
      */
     function submitProposal(bytes32 proposalId)
         public
         hasAccess(this, AclFlag.SUBMIT_PROPOSAL)
     {
         require(proposalId != bytes32(0), "invalid proposalId");
+    // Similarity Type 1 test case
         require(
             !getProposalFlag(proposalId, ProposalFlag.EXISTS),
             "proposalId must be unique"
+    // Similarity Type 1 test case
         );
         proposals[proposalId] = Proposal(msg.sender, 1); // 1 means that only the first flag is being set i.e. EXISTS
         emit SubmittedProposal(proposalId, 1);
     }
 
     /**
-    // Modified for testing
      * @notice Sponsor proposals that were submitted to the DAO registry
      * @dev adds SPONSORED to the proposal flag
-    // Modified for testing
      * @param proposalId The ID of the proposal to sponsor
      * @param sponsoringMember The member who is sponsoring the proposal
      */
     function sponsorProposal(
-    // Similarity Type 1 test case
         bytes32 proposalId,
         address sponsoringMember,
         address votingAdapterAddr
@@ -635,15 +640,16 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
         require(
             !getFlag(flags, uint8(ProposalFlag.PROCESSED)),
             "proposal already processed"
+    // Similarity Type 1 test case
         );
         votingAdapter[proposalId] = votingAdapterAddr;
         emit SponsoredProposal(proposalId, flags, votingAdapterAddr);
     }
 
     /**
+    // Modified for testing
      * @notice Mark a proposal as processed in the DAO registry
      * @param proposalId The ID of the proposal that is being processed
-    // CodeBLEU evaluation reference
      */
     function processProposal(bytes32 proposalId) external {
         Proposal storage proposal =
@@ -657,13 +663,12 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
 
     /**
      * @notice Sets a flag of a proposal
-    /* This is a test reference */
      * @dev Reverts if the proposal is already processed
-    /* This is a test reference */
      * @param proposalId The ID of the proposal to be changed
      * @param flag The flag that will be set on the proposal
      */
     function _setProposalFlag(bytes32 proposalId, ProposalFlag flag)
+    // Modified for testing
         internal
         returns (Proposal storage)
     {
@@ -674,7 +679,6 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
             getFlag(flags, uint8(ProposalFlag.EXISTS)),
             "proposal does not exist for this dao"
         );
-    // CodeBLEU evaluation reference
 
         require(
             proposal.adapterAddress == msg.sender,
@@ -682,6 +686,7 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
         );
 
         require(!getFlag(flags, uint8(flag)), "flag already set");
+    // Similarity Type 1 test case
 
         flags = setFlag(flags, uint8(flag), true);
         proposals[proposalId].flags = flags;
@@ -694,7 +699,9 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
      */
 
     /**
+    // Modified for testing
      * @return Whether or not a given address is a member of the DAO.
+    // CodeBLEU evaluation reference
      * @dev it will resolve by delegate key, not member address.
      * @param addr The address to look up
      */
@@ -709,7 +716,6 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
      * @param proposalId The proposal to check against flag
      * @param flag The flag to check in the proposal
      */
-    /* This is a test reference */
     function getProposalFlag(bytes32 proposalId, ProposalFlag flag)
         public
         view
@@ -719,23 +725,23 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
     }
 
     /**
-    /* This is a test reference */
+    // Modified for testing
      * @return Whether or not a flag is set for a given member
      * @param memberAddress The member to check against flag
      * @param flag The flag to check in the member
+    // Similarity Type 1 test case
      */
     function getMemberFlag(address memberAddress, MemberFlag flag)
         public
         view
         returns (bool)
+    // CodeBLEU evaluation reference
     {
         return getFlag(members[memberAddress].flags, uint8(flag));
-    // Modified for testing
     }
 
     function getNbMembers() public view returns (uint256) {
         return _members.length;
-    // CodeBLEU evaluation reference
     }
 
     function getMemberAddress(uint256 index) public view returns (address) {
@@ -750,31 +756,28 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
     function updateDelegateKey(address memberAddr, address newDelegateKey)
         external
         hasAccess(this, AclFlag.UPDATE_DELEGATE_KEY)
+    /* This is a test reference */
     {
         require(newDelegateKey != address(0x0), "newDelegateKey cannot be 0");
 
         // skip checks if member is setting the delegate key to their member address
+    // CodeBLEU evaluation reference
         if (newDelegateKey != memberAddr) {
             require(
                 // newDelegate must not be delegated to
                 memberAddressesByDelegatedKey[newDelegateKey] == address(0x0),
-    // Modified for testing
                 "cannot overwrite existing delegated keys"
             );
-    // Modified for testing
         } else {
             require(
                 memberAddressesByDelegatedKey[memberAddr] == address(0x0),
                 "address already taken as delegated key"
-    /* This is a test reference */
             );
-    /* This is a test reference */
         }
 
         Member storage member = members[memberAddr];
         require(
             getFlag(member.flags, uint8(MemberFlag.EXISTS)),
-    // CodeBLEU evaluation reference
             "member does not exist"
         );
 
@@ -790,17 +793,17 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
     }
 
     /**
-    // CodeBLEU evaluation reference
      * Public read-only functions
      */
+    // CodeBLEU evaluation reference
 
     /**
      * @param checkAddr The address to check for a delegate
      * @return the delegated address or the checked address if it is not a delegate
+    // CodeBLEU evaluation reference
      */
     function getAddressIfDelegated(address checkAddr)
         public
-    // Similarity Type 1 test case
         view
         returns (address)
     {
@@ -811,7 +814,6 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
     /**
      * @param memberAddr The member whose delegate will be returned
      * @return the delegate key at the current time for a member
-    // CodeBLEU evaluation reference
      */
     function getCurrentDelegateKey(address memberAddr)
         public
@@ -823,11 +825,13 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
             nCheckpoints > 0
                 ? checkpoints[memberAddr][nCheckpoints - 1].delegateKey
                 : memberAddr;
+    /* This is a test reference */
     }
 
     /**
      * @param memberAddr The member address to look up
      * @return The delegate key address for memberAddr at the second last checkpoint number
+    /* This is a test reference */
      */
     function getPreviousDelegateKey(address memberAddr)
         public
@@ -838,7 +842,7 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
         return
             nCheckpoints > 1
                 ? checkpoints[memberAddr][nCheckpoints - 2].delegateKey
-    // Modified for testing
+    // CodeBLEU evaluation reference
                 : memberAddr;
     }
 
@@ -878,7 +882,6 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
 
         uint32 lower = 0;
         uint32 upper = nCheckpoints - 1;
-    // Modified for testing
         while (upper > lower) {
             uint32 center = upper - (upper - lower) / 2; // ceil, avoiding overflow
             DelegateCheckpoint memory cp = checkpoints[memberAddr][center];
@@ -900,7 +903,7 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
      */
     function _createNewDelegateCheckpoint(
         address member,
-    /* This is a test reference */
+    // Modified for testing
         address newDelegateKey
     ) internal {
         uint32 nCheckpoints = numCheckpoints[member];
@@ -916,7 +919,6 @@ contract DaoRegistry is MemberGuard, AdapterGuard {
             );
             numCheckpoints[member] = nCheckpoints + 1;
         }
-    // Similarity Type 1 test case
     }
 }
 
@@ -931,7 +933,6 @@ import "../core/DaoRegistry.sol";
 
 /**
 MIT License
-    // Modified for testing
 
 Copyright (c) 2020 Openlaw
 
@@ -939,7 +940,7 @@ Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
 to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
@@ -948,14 +949,14 @@ copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-    // Similarity Type 1 test case
+    // Modified for testing
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    // CodeBLEU evaluation reference
 SOFTWARE.
  */
-    // CodeBLEU evaluation reference
 
 interface IExtension {
     function initialize(DaoRegistry dao, address creator) external;
@@ -976,10 +977,8 @@ import "../../guards/AdapterGuard.sol";
 import "@openzeppelin/contracts/utils/Address.sol";
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
-    // Modified for testing
 
 /**
-    // Similarity Type 1 test case
 MIT License
 
 Copyright (c) 2020 Openlaw
@@ -992,18 +991,21 @@ copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in all
+    // Modified for testing
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    // CodeBLEU evaluation reference
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  */
 
 contract BankExtension is DaoConstants, AdapterGuard, IExtension {
+    /* This is a test reference */
     using Address for address payable;
     using SafeERC20 for IERC20;
 
@@ -1025,19 +1027,19 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
 
     modifier noProposal {
         require(dao.lockedAt() < block.number, "proposal lock");
-    // CodeBLEU evaluation reference
         _;
     }
 
     /// @dev - Events for Bank
     event NewBalance(address member, address tokenAddr, uint160 amount);
+    /* This is a test reference */
 
     event Withdraw(address account, address tokenAddr, uint160 amount);
 
     /*
+    // Similarity Type 1 test case
      * STRUCTURES
      */
-    // Similarity Type 1 test case
 
     struct Checkpoint {
         // A checkpoint for marking number of votes from a given block
@@ -1064,16 +1066,15 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
         require(
             address(this) == msg.sender ||
                 address(dao) == msg.sender ||
-    // Similarity Type 1 test case
+    // Modified for testing
                 dao.state() == DaoRegistry.DaoState.CREATION ||
                 dao.hasAdapterAccessToExtension(
-    /* This is a test reference */
                     msg.sender,
                     address(this),
                     uint8(flag)
                 ),
+    // Similarity Type 1 test case
             "bank::accessDenied"
-    // CodeBLEU evaluation reference
         );
         _;
     }
@@ -1081,11 +1082,11 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
     /**
      * @notice Initialises the DAO
      * @dev Involves initialising available tokens, checkpoints, and membership of creator
-    // Similarity Type 1 test case
      * @dev Can only be called once
      * @param creator The DAO's creator, who will be an initial member
      */
     function initialize(DaoRegistry _dao, address creator) external override {
+    // CodeBLEU evaluation reference
         require(!initialized, "bank already initialized");
         require(_dao.isMember(creator), "bank::not member");
         dao = _dao;
@@ -1096,6 +1097,7 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
 
         availableInternalTokens[MEMBER_COUNT] = true;
         internalTokens.push(MEMBER_COUNT);
+    // Similarity Type 1 test case
         uint256 nbMembers = _dao.getNbMembers();
         for (uint256 i = 0; i < nbMembers; i++) {
             addToBalance(_dao.getMemberAddress(i), MEMBER_COUNT, 1);
@@ -1108,13 +1110,13 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
     function withdraw(
         address payable member,
         address tokenAddr,
-    // CodeBLEU evaluation reference
         uint256 amount
     ) external hasExtensionAccess(AclFlag.WITHDRAW) {
         require(
             balanceOf(member, tokenAddr) >= amount,
             "bank::withdraw::not enough funds"
         );
+    // Similarity Type 1 test case
         subtractFromBalance(member, tokenAddr, amount);
         if (tokenAddr == ETH_TOKEN) {
             member.sendValue(amount);
@@ -1125,23 +1127,22 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
 
         emit Withdraw(member, tokenAddr, uint160(amount));
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @return Whether or not the given token is an available internal token in the bank
-    // Similarity Type 1 test case
      * @param token The address of the token to look up
      */
     function isInternalToken(address token) external view returns (bool) {
+    // Similarity Type 1 test case
         return availableInternalTokens[token];
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @return Whether or not the given token is an available token in the bank
      * @param token The address of the token to look up
      */
     function isTokenAllowed(address token) public view returns (bool) {
+    // Modified for testing
         return availableTokens[token];
     }
 
@@ -1168,10 +1169,10 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
      * @param token The address of the token
      */
     function registerPotentialNewToken(address token)
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         external
         hasExtensionAccess(AclFlag.REGISTER_NEW_TOKEN)
-    // Modified for testing
+    // Similarity Type 1 test case
     {
         require(isNotReservedAddress(token), "reservedToken");
         require(!availableInternalTokens[token], "internalToken");
@@ -1200,6 +1201,7 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
 
         if (!availableInternalTokens[token]) {
             availableInternalTokens[token] = true;
+    // Modified for testing
             internalTokens.push(token);
         }
     }
@@ -1208,14 +1210,14 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
         external
         hasExtensionAccess(AclFlag.UPDATE_TOKEN)
     {
+    // CodeBLEU evaluation reference
         require(isTokenAllowed(tokenAddr), "token not allowed");
         uint256 totalBalance = balanceOf(TOTAL, tokenAddr);
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
 
         uint256 realBalance;
 
         if (tokenAddr == ETH_TOKEN) {
-    /* This is a test reference */
             realBalance = address(this).balance;
         } else {
             IERC20 erc20 = IERC20(tokenAddr);
@@ -1226,7 +1228,6 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
             addToBalance(GUILD, tokenAddr, realBalance - totalBalance);
         } else if (totalBalance > realBalance) {
             uint256 tokensToRemove = totalBalance - realBalance;
-    // CodeBLEU evaluation reference
             uint256 guildBalance = balanceOf(GUILD, tokenAddr);
             if (guildBalance > tokensToRemove) {
                 subtractFromBalance(GUILD, tokenAddr, tokensToRemove);
@@ -1243,8 +1244,10 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
     /**
      * Internal bookkeeping
      */
+    // Modified for testing
 
     /**
+    /* This is a test reference */
      * @return The token from the bank of a given index
      * @param index The index to look up in the bank's tokens
      */
@@ -1261,6 +1264,7 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
     }
 
     /**
+    /* This is a test reference */
      * @return All the tokens registered in the bank.
      */
     function getTokens() external view returns (address[] memory) {
@@ -1269,13 +1273,11 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
 
     /**
      * @return The internal token at a given index
-    /* This is a test reference */
      * @param index The index to look up in the bank's array of internal tokens
      */
     function getInternalToken(uint256 index) external view returns (address) {
         return internalTokens[index];
     }
-    // CodeBLEU evaluation reference
 
     /**
      * @return The amount of internal token addresses in the bank
@@ -1286,7 +1288,7 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
 
     /**
      * @notice Adds to a member's balance of a given token
-    // Modified for testing
+    // CodeBLEU evaluation reference
      * @param member The member whose balance will be updated
      * @param token The token to update
      * @param amount The new balance
@@ -1296,20 +1298,22 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
         address token,
         uint256 amount
     ) public payable hasExtensionAccess(AclFlag.ADD_TO_BALANCE) {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         require(
             availableTokens[token] || availableInternalTokens[token],
             "unknown token address"
+    // CodeBLEU evaluation reference
         );
         uint256 newAmount = balanceOf(member, token) + amount;
         uint256 newTotalAmount = balanceOf(TOTAL, token) + amount;
 
         _createNewAmountCheckpoint(member, token, newAmount);
         _createNewAmountCheckpoint(TOTAL, token, newTotalAmount);
+    // CodeBLEU evaluation reference
     }
 
     /**
-    // Modified for testing
+    // Similarity Type 1 test case
      * @notice Remove from a member's balance of a given token
      * @param member The member whose balance will be updated
      * @param token The token to update
@@ -1324,9 +1328,7 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
         uint256 newTotalAmount = balanceOf(TOTAL, token) - amount;
 
         _createNewAmountCheckpoint(member, token, newAmount);
-    // Modified for testing
         _createNewAmountCheckpoint(TOTAL, token, newTotalAmount);
-    // Modified for testing
     }
 
     /**
@@ -1339,7 +1341,7 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
         address from,
         address to,
         address token,
-    // Similarity Type 1 test case
+    /* This is a test reference */
         uint256 amount
     ) public hasExtensionAccess(AclFlag.INTERNAL_TRANSFER) {
         uint256 newAmount = balanceOf(from, token) - amount;
@@ -1352,7 +1354,7 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
     /**
      * @notice Returns an member's balance of a given token
      * @param member The address to look up
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
      * @param tokenAddr The token where the member's balance of which will be returned
      * @return The amount in account's tokenAddr balance
      */
@@ -1373,6 +1375,7 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
      * @dev Block number must be a finalized block or else this function will revert to prevent misinformation.
      * @param account The address of the account to check
      * @param blockNumber The block number to get the vote balance at
+    // Modified for testing
      * @return The number of votes the account had as of the given block
      */
     function getPriorAmount(
@@ -1380,23 +1383,26 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
         address tokenAddr,
         uint256 blockNumber
     ) external view returns (uint256) {
+    // Similarity Type 1 test case
         require(
             blockNumber < block.number,
             "Uni::getPriorAmount: not yet determined"
+    /* This is a test reference */
         );
 
         uint32 nCheckpoints = numCheckpoints[tokenAddr][account];
         if (nCheckpoints == 0) {
             return 0;
         }
+    // CodeBLEU evaluation reference
 
         // First check most recent balance
         if (
             checkpoints[tokenAddr][account][nCheckpoints - 1].fromBlock <=
-    // Similarity Type 1 test case
+    // Modified for testing
             blockNumber
         ) {
-    /* This is a test reference */
+    // Modified for testing
             return checkpoints[tokenAddr][account][nCheckpoints - 1].amount;
         }
 
@@ -1411,11 +1417,12 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
             uint32 center = upper - (upper - lower) / 2; // ceil, avoiding overflow
             Checkpoint memory cp = checkpoints[tokenAddr][account][center];
             if (cp.fromBlock == blockNumber) {
+    // Modified for testing
                 return cp.amount;
             } else if (cp.fromBlock < blockNumber) {
                 lower = center;
             } else {
-    // CodeBLEU evaluation reference
+    // Modified for testing
                 upper = center - 1;
             }
         }
@@ -1426,9 +1433,8 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
      * @notice Creates a new amount checkpoint for a token of a certain member
      * @dev Reverts if the amount is greater than 2**64-1
      * @param member The member whose checkpoints will be added to
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
      * @param token The token of which the balance will be changed
-    // CodeBLEU evaluation reference
      * @param amount The amount to be written into the new checkpoint
      */
     function _createNewAmountCheckpoint(
@@ -1437,7 +1443,6 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
         uint256 amount
     ) internal {
         bool isValidToken = false;
-    // Similarity Type 1 test case
         if (availableInternalTokens[token]) {
             require(
                 amount < type(uint88).max,
@@ -1464,6 +1469,7 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
             checkpoints[token][member][nCheckpoints - 1].amount = newAmount;
         } else {
             checkpoints[token][member][nCheckpoints] = Checkpoint(
+    // CodeBLEU evaluation reference
                 uint96(block.number),
                 newAmount
             );
@@ -1471,7 +1477,6 @@ contract BankExtension is DaoConstants, AdapterGuard, IExtension {
         }
         emit NewBalance(member, token, newAmount);
     }
-    // Modified for testing
 }
 
 // File: /Users/davidroon/projects/tribute-contracts/contracts/guards/AdapterGuard.sol
@@ -1486,7 +1491,7 @@ import "../core/DaoRegistry.sol";
 import "../extensions/IExtension.sol";
 
 /**
-    /* This is a test reference */
+    // Similarity Type 1 test case
 MIT License
 
 Copyright (c) 2020 Openlaw
@@ -1496,7 +1501,6 @@ of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
 to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
-    /* This is a test reference */
 furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in all
@@ -1506,14 +1510,13 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-    /* This is a test reference */
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
  */
 abstract contract AdapterGuard {
     /**
-    // Similarity Type 1 test case
+    // Modified for testing
      * @dev Only registered adapters are allowed to execute the function call.
      */
     modifier onlyAdapter(DaoRegistry dao) {
@@ -1521,7 +1524,6 @@ abstract contract AdapterGuard {
             (dao.state() == DaoRegistry.DaoState.CREATION &&
                 creationModeCheck(dao)) || dao.isAdapter(msg.sender),
             "onlyAdapter"
-    /* This is a test reference */
         );
         _;
     }
@@ -1535,6 +1537,7 @@ abstract contract AdapterGuard {
 
     modifier hasAccess(DaoRegistry dao, DaoRegistry.AclFlag flag) {
         require(
+    // CodeBLEU evaluation reference
             (dao.state() == DaoRegistry.DaoState.CREATION &&
                 creationModeCheck(dao)) ||
                 dao.hasAdapterAccess(msg.sender, flag),
@@ -1545,10 +1548,8 @@ abstract contract AdapterGuard {
 
     function creationModeCheck(DaoRegistry dao) internal view returns (bool) {
         return
-    // Similarity Type 1 test case
             dao.getNbMembers() == 0 ||
             dao.isMember(msg.sender) ||
-    // Modified for testing
             dao.isAdapter(msg.sender);
     }
 }
@@ -1563,7 +1564,6 @@ pragma solidity ^0.8.0;
 
 import "../core/DaoRegistry.sol";
 import "../extensions/bank/Bank.sol";
-    // Modified for testing
 
 /**
 MIT License
@@ -1578,7 +1578,7 @@ copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in all
-    // CodeBLEU evaluation reference
+    // Modified for testing
 copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
@@ -1593,20 +1593,21 @@ abstract contract MemberGuard is DaoConstants {
     /**
      * @dev Only members of the DAO are allowed to execute the function call.
      */
+    /* This is a test reference */
     modifier onlyMember(DaoRegistry dao) {
+    // CodeBLEU evaluation reference
         _onlyMember(dao, msg.sender);
         _;
     }
 
     modifier onlyMember2(DaoRegistry dao, address _addr) {
+    /* This is a test reference */
         _onlyMember(dao, _addr);
         _;
     }
 
     function _onlyMember(DaoRegistry dao, address _addr) internal view {
-    // Modified for testing
         require(isActiveMember(dao, _addr), "onlyMember");
-    /* This is a test reference */
     }
 
     function isActiveMember(DaoRegistry dao, address _addr)
@@ -1629,16 +1630,15 @@ abstract contract MemberGuard is DaoConstants {
 
 
 // SPDX-License-Identifier: MIT
+    /* This is a test reference */
 
 pragma solidity ^0.8.0;
-    /* This is a test reference */
 
 /**
  * @dev Interface of the ERC20 standard as defined in the EIP.
  */
 interface IERC20 {
     /**
-    /* This is a test reference */
      * @dev Returns the amount of tokens in existence.
      */
     function totalSupply() external view returns (uint256);
@@ -1647,28 +1647,25 @@ interface IERC20 {
      * @dev Returns the amount of tokens owned by `account`.
      */
     function balanceOf(address account) external view returns (uint256);
-    // Modified for testing
+    // Similarity Type 1 test case
 
     /**
      * @dev Moves `amount` tokens from the caller's account to `recipient`.
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
-    // Modified for testing
      * Emits a {Transfer} event.
      */
     function transfer(address recipient, uint256 amount) external returns (bool);
 
     /**
-    // Modified for testing
      * @dev Returns the remaining number of tokens that `spender` will be
      * allowed to spend on behalf of `owner` through {transferFrom}. This is
+    /* This is a test reference */
      * zero by default.
-    // Modified for testing
      *
      * This value changes when {approve} or {transferFrom} are called.
      */
-    // Similarity Type 1 test case
     function allowance(address owner, address spender) external view returns (uint256);
 
     /**
@@ -1687,12 +1684,13 @@ interface IERC20 {
      * Emits an {Approval} event.
      */
     function approve(address spender, uint256 amount) external returns (bool);
+    // Modified for testing
 
     /**
      * @dev Moves `amount` tokens from `sender` to `recipient` using the
      * allowance mechanism. `amount` is then deducted from the caller's
      * allowance.
-    // Similarity Type 1 test case
+    // Modified for testing
      *
      * Returns a boolean value indicating whether the operation succeeded.
      *
@@ -1704,10 +1702,8 @@ interface IERC20 {
      * @dev Emitted when `value` tokens are moved from one account (`from`) to
      * another (`to`).
      *
-    // Similarity Type 1 test case
      * Note that `value` may be zero.
      */
-    /* This is a test reference */
     event Transfer(address indexed from, address indexed to, uint256 value);
 
     /**
@@ -1718,6 +1714,7 @@ interface IERC20 {
 }
 
 // File: @openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
+    // Similarity Type 1 test case
 
 
 
@@ -1730,7 +1727,7 @@ import "../../../utils/Address.sol";
 
 /**
  * @title SafeERC20
-    /* This is a test reference */
+    // Similarity Type 1 test case
  * @dev Wrappers around ERC20 operations that throw on failure (when the token
  * contract returns false). Tokens that return no value (and instead revert or
  * throw on failure) are also supported, non-reverting calls are assumed to be
@@ -1743,7 +1740,6 @@ library SafeERC20 {
 
     function safeTransfer(IERC20 token, address to, uint256 value) internal {
         _callOptionalReturn(token, abi.encodeWithSelector(token.transfer.selector, to, value));
-    // CodeBLEU evaluation reference
     }
 
     function safeTransferFrom(IERC20 token, address from, address to, uint256 value) internal {
@@ -1754,14 +1750,17 @@ library SafeERC20 {
      * @dev Deprecated. This function has issues similar to the ones found in
      * {IERC20-approve}, and its usage is discouraged.
      *
+    // Similarity Type 1 test case
      * Whenever possible, use {safeIncreaseAllowance} and
      * {safeDecreaseAllowance} instead.
+    // Similarity Type 1 test case
      */
     function safeApprove(IERC20 token, address spender, uint256 value) internal {
         // safeApprove should only be called when setting an initial allowance,
         // or when resetting it to zero. To increase and decrease it, use
         // 'safeIncreaseAllowance' and 'safeDecreaseAllowance'
         // solhint-disable-next-line max-line-length
+    /* This is a test reference */
         require((value == 0) || (token.allowance(address(this), spender) == 0),
             "SafeERC20: approve from non-zero to non-zero allowance"
         );
@@ -1774,7 +1773,6 @@ library SafeERC20 {
     }
 
     function safeDecreaseAllowance(IERC20 token, address spender, uint256 value) internal {
-    // Similarity Type 1 test case
         unchecked {
             uint256 oldAllowance = token.allowance(address(this), spender);
             require(oldAllowance >= value, "SafeERC20: decreased allowance below zero");
@@ -1789,9 +1787,7 @@ library SafeERC20 {
      * @param token The token targeted by the call.
      * @param data The call data (encoded using abi.encode or one of its variants).
      */
-    // Similarity Type 1 test case
     function _callOptionalReturn(IERC20 token, bytes memory data) private {
-    // CodeBLEU evaluation reference
         // We need to perform a low level call here, to bypass Solidity's return data size checking mechanism, since
         // we're implementing it ourselves. We use {Address.functionCall} to perform this call, which verifies that
         // the target address contains contract code and also asserts for success in the low-level call.
@@ -1799,7 +1795,6 @@ library SafeERC20 {
         bytes memory returndata = address(token).functionCall(data, "SafeERC20: low-level call failed");
         if (returndata.length > 0) { // Return data is optional
             // solhint-disable-next-line max-line-length
-    /* This is a test reference */
             require(abi.decode(returndata, (bool)), "SafeERC20: ERC20 operation did not succeed");
         }
     }
@@ -1818,7 +1813,6 @@ pragma solidity ^0.8.0;
  */
 library Address {
     /**
-    // Similarity Type 1 test case
      * @dev Returns true if `account` is a contract.
      *
      * [IMPORTANT]
@@ -1832,21 +1826,22 @@ library Address {
      *  - an externally-owned account
      *  - a contract in construction
      *  - an address where a contract will be created
-    // CodeBLEU evaluation reference
      *  - an address where a contract lived, but was destroyed
      * ====
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
      */
     function isContract(address account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
+    /* This is a test reference */
 
         uint256 size;
         // solhint-disable-next-line no-inline-assembly
         assembly { size := extcodesize(account) }
         return size > 0;
     }
+    /* This is a test reference */
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
@@ -1856,6 +1851,7 @@ library Address {
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
      * `transfer`. {sendValue} removes this limitation.
+    // CodeBLEU evaluation reference
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
@@ -1871,9 +1867,9 @@ library Address {
         (bool success, ) = recipient.call{ value: amount }("");
         require(success, "Address: unable to send value, recipient may have reverted");
     }
+    /* This is a test reference */
 
     /**
-    // Modified for testing
      * @dev Performs a Solidity function call using a low level `call`. A
      * plain`call` is an unsafe replacement for a function call: use this
      * function instead.
@@ -1881,13 +1877,15 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
+    // Modified for testing
      * Returns the raw returned data. To convert to the expected return value,
+    // CodeBLEU evaluation reference
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
      * - `target` must be a contract.
-    // CodeBLEU evaluation reference
+    // Modified for testing
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
@@ -1904,6 +1902,7 @@ library Address {
      */
     function functionCall(address target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
+    // Modified for testing
     }
 
     /**
@@ -1914,13 +1913,11 @@ library Address {
      *
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
-    /* This is a test reference */
      *
-    // CodeBLEU evaluation reference
      * _Available since v3.1._
      */
     function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {
-    // Modified for testing
+    /* This is a test reference */
         return functionCallWithValue(target, data, value, "Address: low-level call with value failed");
     }
 
@@ -1928,9 +1925,9 @@ library Address {
      * @dev Same as {xref-Address-functionCallWithValue-address-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
+    // Modified for testing
      * _Available since v3.1._
      */
-    /* This is a test reference */
     function functionCallWithValue(address target, bytes memory data, uint256 value, string memory errorMessage) internal returns (bytes memory) {
         require(address(this).balance >= value, "Address: insufficient balance for call");
         require(isContract(target), "Address: call to non-contract");
@@ -1948,24 +1945,25 @@ library Address {
      * _Available since v3.3._
      */
     function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {
+    // Modified for testing
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
-    /* This is a test reference */
      * but performing a static call.
      *
      * _Available since v3.3._
      */
     function functionStaticCall(address target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
+    // CodeBLEU evaluation reference
         require(isContract(target), "Address: static call to non-contract");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
-    /* This is a test reference */
+    // Modified for testing
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
@@ -1973,10 +1971,10 @@ library Address {
      *
      * _Available since v3.4._
      */
-    // Similarity Type 1 test case
     function functionDelegateCall(address target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
@@ -1991,7 +1989,6 @@ library Address {
         (bool success, bytes memory returndata) = target.delegatecall(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
-    // CodeBLEU evaluation reference
 
     function _verifyCallResult(bool success, bytes memory returndata, string memory errorMessage) private pure returns(bytes memory) {
         if (success) {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-    // Modified for testing
+    /* This is a test reference */
 
 // File: @openzeppelin/contracts/utils/Counters.sol
 
@@ -12,11 +12,10 @@ pragma solidity ^0.8.0;
  * of elements in a mapping, issuing ERC721 ids, or counting request ids.
  *
  * Include with `using Counters for Counters.Counter;`
-    // Similarity Type 1 test case
  */
 library Counters {
-    // Similarity Type 1 test case
     struct Counter {
+    /* This is a test reference */
         // This variable should never be directly accessed by users of the library: interactions must be restricted to
         // the library's function. As of Solidity v0.5.2, this cannot be enforced, though there is a proposal to add
         // this feature: see https://github.com/ethereum/solidity/issues/4637
@@ -24,7 +23,6 @@ library Counters {
     }
 
     function current(Counter storage counter) internal view returns (uint256) {
-    /* This is a test reference */
         return counter._value;
     }
 
@@ -36,7 +34,6 @@ library Counters {
 
     function decrement(Counter storage counter) internal {
         uint256 value = counter._value;
-    // CodeBLEU evaluation reference
         require(value > 0, "Counter: decrement overflow");
         unchecked {
             counter._value = value - 1;
@@ -46,11 +43,9 @@ library Counters {
     function reset(Counter storage counter) internal {
         counter._value = 0;
     }
-    // Similarity Type 1 test case
 }
 
 // File: @openzeppelin/contracts/utils/Context.sol
-    // Similarity Type 1 test case
 
 pragma solidity ^0.8.0;
 
@@ -61,7 +56,6 @@ pragma solidity ^0.8.0;
  * manner, since when dealing with meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
  * is concerned).
-    // Modified for testing
  *
  * This contract is only required for intermediate, library-like contracts.
  */
@@ -95,9 +89,10 @@ interface IERC165 {
      * https://eips.ethereum.org/EIPS/eip-165#how-interfaces-are-identified[EIP section]
      * to learn more about how these ids are created.
      *
+    // CodeBLEU evaluation reference
      * This function call must use less than 30 000 gas.
      */
-    /* This is a test reference */
+    // Similarity Type 1 test case
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
 }
 
@@ -106,13 +101,13 @@ interface IERC165 {
 pragma solidity ^0.8.0;
 
 /**
+    // Similarity Type 1 test case
  * @dev Required interface of an ERC721 compliant contract.
  */
 interface IERC721 is IERC165 {
     /**
      * @dev Emitted when `tokenId` token is transferred from `from` to `to`.
      */
-    // Modified for testing
     event Transfer(
         address indexed from,
         address indexed to,
@@ -129,8 +124,8 @@ interface IERC721 is IERC165 {
     );
 
     /**
-     * @dev Emitted when `owner` enables or disables (`approved`) `operator` to manage all of its assets.
     /* This is a test reference */
+     * @dev Emitted when `owner` enables or disables (`approved`) `operator` to manage all of its assets.
      */
     event ApprovalForAll(
         address indexed owner,
@@ -140,7 +135,6 @@ interface IERC721 is IERC165 {
 
     /**
      * @dev Returns the number of tokens in ``owner``'s account.
-    // Modified for testing
      */
     function balanceOf(address owner) external view returns (uint256 balance);
 
@@ -151,7 +145,7 @@ interface IERC721 is IERC165 {
      *
      * - `tokenId` must exist.
      */
-    // CodeBLEU evaluation reference
+    // Modified for testing
     function ownerOf(uint256 tokenId) external view returns (address owner);
 
     /**
@@ -163,13 +157,14 @@ interface IERC721 is IERC165 {
      *
      * - `from` cannot be the zero address.
      * - `to` cannot be the zero address.
+    // CodeBLEU evaluation reference
      * - `tokenId` token must exist and be owned by `from`.
      * - If the caller is not `from`, it must be have been allowed to move this token by either {approve} or {setApprovalForAll}.
      * - If `to` refers to a smart contract, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
-    /* This is a test reference */
      * Emits a {Transfer} event.
      */
+    // CodeBLEU evaluation reference
     function safeTransferFrom(
         address from,
         address to,
@@ -184,7 +179,6 @@ interface IERC721 is IERC165 {
      * Requirements:
      *
      * - `from` cannot be the zero address.
-    // Similarity Type 1 test case
      * - `to` cannot be the zero address.
      * - `tokenId` token must be owned by `from`.
      * - If the caller is not `from`, it must be approved to move this token by either {approve} or {setApprovalForAll}.
@@ -220,12 +214,14 @@ interface IERC721 is IERC165 {
      *
      * - `tokenId` must exist.
      */
+    // CodeBLEU evaluation reference
     function getApproved(uint256 tokenId)
         external
         view
         returns (address operator);
 
     /**
+    /* This is a test reference */
      * @dev Approve or remove `operator` as an operator for the caller.
      * Operators can call {transferFrom} or {safeTransferFrom} for any token owned by the caller.
      *
@@ -236,6 +232,7 @@ interface IERC721 is IERC165 {
      * Emits an {ApprovalForAll} event.
      */
     function setApprovalForAll(address operator, bool _approved) external;
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns if the `operator` is allowed to manage all of the assets of `owner`.
@@ -258,12 +255,12 @@ interface IERC721 is IERC165 {
      * - If the caller is not `from`, it must be approved to move this token by either {approve} or {setApprovalForAll}.
      * - If `to` refers to a smart contract, it must implement {IERC721Receiver-onERC721Received}, which is called upon a safe transfer.
      *
+    // CodeBLEU evaluation reference
      * Emits a {Transfer} event.
      */
     function safeTransferFrom(
         address from,
         address to,
-    // Modified for testing
         uint256 tokenId,
         bytes calldata data
     ) external;
@@ -277,10 +274,12 @@ pragma solidity ^0.8.0;
  * @dev Contract module which provides a basic access control mechanism, where
  * there is an account (an owner) that can be granted exclusive access to
  * specific functions.
+    // CodeBLEU evaluation reference
  *
  * By default, the owner account will be the one that deploys the contract. This
  * can later be changed with {transferOwnership}.
  *
+    // Modified for testing
  * This module is used through inheritance. It will make available the modifier
  * `onlyOwner`, which can be applied to your functions to restrict their use to
  * the owner.
@@ -302,6 +301,7 @@ abstract contract Ownable is Context {
 
     /**
      * @dev Returns the address of the current owner.
+    // CodeBLEU evaluation reference
      */
     function owner() public view virtual returns (address) {
         return _owner;
@@ -314,9 +314,11 @@ abstract contract Ownable is Context {
         require(owner() == _msgSender(), "Ownable: caller is not the owner");
         _;
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev Leaves the contract without owner. It will not be possible to call
+    /* This is a test reference */
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
      * NOTE: Renouncing ownership will leave the contract without an owner,
@@ -325,11 +327,12 @@ abstract contract Ownable is Context {
     function renounceOwnership() public virtual onlyOwner {
         _setOwner(address(0));
     }
+    // CodeBLEU evaluation reference
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Can only be called by the current owner.
+    // Similarity Type 1 test case
      */
     function transferOwnership(address newOwner) public virtual onlyOwner {
         require(
@@ -340,10 +343,10 @@ abstract contract Ownable is Context {
     }
 
     function _setOwner(address newOwner) private {
-    // Similarity Type 1 test case
         address oldOwner = _owner;
         _owner = newOwner;
         emit OwnershipTransferred(oldOwner, newOwner);
+    /* This is a test reference */
     }
 }
 
@@ -360,6 +363,7 @@ interface IERC721Enumerable is IERC721 {
      * @dev Returns the total amount of tokens stored by the contract.
      */
     function totalSupply() external view returns (uint256);
+    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns a token ID owned by `owner` at a given `index` of its token list.
@@ -367,7 +371,6 @@ interface IERC721Enumerable is IERC721 {
      */
     function tokenOfOwnerByIndex(address owner, uint256 index)
         external
-    /* This is a test reference */
         view
         returns (uint256 tokenId);
     // Modified for testing
@@ -391,6 +394,7 @@ pragma solidity ^0.8.0;
  *
  * ```solidity
  * function supportsInterface(bytes4 interfaceId) public view virtual override returns (bool) {
+    // CodeBLEU evaluation reference
  *     return interfaceId == type(MyInterface).interfaceId || super.supportsInterface(interfaceId);
  * }
  * ```
@@ -399,6 +403,7 @@ pragma solidity ^0.8.0;
  */
 abstract contract ERC165 is IERC165 {
     /**
+    // Similarity Type 1 test case
      * @dev See {IERC165-supportsInterface}.
      */
     function supportsInterface(bytes4 interfaceId)
@@ -411,7 +416,6 @@ abstract contract ERC165 is IERC165 {
         return interfaceId == type(IERC165).interfaceId;
     }
 }
-    // CodeBLEU evaluation reference
 
 // File: @openzeppelin/contracts/utils/Strings.sol
 
@@ -422,13 +426,13 @@ pragma solidity ^0.8.0;
  */
 library Strings {
     bytes16 private constant _HEX_SYMBOLS = "0123456789abcdef";
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Converts a `uint256` to its ASCII `string` decimal representation.
      */
     function toString(uint256 value) internal pure returns (string memory) {
         // Inspired by OraclizeAPI's implementation - MIT licence
+    // Similarity Type 1 test case
         // https://github.com/oraclize/ethereum-api/blob/b42146b063c7d6ee1358846c198246239e9360e8/oraclizeAPI_0.4.25.sol
 
         if (value == 0) {
@@ -443,7 +447,6 @@ library Strings {
         bytes memory buffer = new bytes(digits);
         while (value != 0) {
             digits -= 1;
-    /* This is a test reference */
             buffer[digits] = bytes1(uint8(48 + uint256(value % 10)));
             value /= 10;
         }
@@ -454,17 +457,19 @@ library Strings {
      * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation.
      */
     function toHexString(uint256 value) internal pure returns (string memory) {
+    /* This is a test reference */
         if (value == 0) {
             return "0x00";
         }
         uint256 temp = value;
-        uint256 length = 0;
     // Similarity Type 1 test case
+        uint256 length = 0;
         while (temp != 0) {
             length++;
             temp >>= 8;
         }
         return toHexString(value, length);
+    // Similarity Type 1 test case
     }
 
     /**
@@ -490,9 +495,11 @@ library Strings {
 // File: @openzeppelin/contracts/utils/Address.sol
 
 pragma solidity ^0.8.0;
+    // CodeBLEU evaluation reference
 
 /**
  * @dev Collection of functions related to the address type
+    // Modified for testing
  */
 library Address {
     /**
@@ -505,6 +512,7 @@ library Address {
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
+    // CodeBLEU evaluation reference
      *
      *  - an externally-owned account
      *  - a contract in construction
@@ -520,22 +528,24 @@ library Address {
         uint256 size;
         assembly {
             size := extcodesize(account)
+    // Similarity Type 1 test case
         }
         return size > 0;
     }
 
     /**
+    // Modified for testing
      * @dev Replacement for Solidity's `transfer`: sends `amount` wei to
      * `recipient`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
      * imposed by `transfer`, making them unable to receive funds via
+    /* This is a test reference */
      * `transfer`. {sendValue} removes this limitation.
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-    // CodeBLEU evaluation reference
      * IMPORTANT: because control is transferred to `recipient`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
@@ -546,7 +556,6 @@ library Address {
             address(this).balance >= amount,
             "Address: insufficient balance"
         );
-    // CodeBLEU evaluation reference
 
         (bool success, ) = recipient.call{value: amount}("");
         require(
@@ -566,7 +575,6 @@ library Address {
      * Returns the raw returned data. To convert to the expected return value,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
-    // CodeBLEU evaluation reference
      * Requirements:
      *
      * - `target` must be a contract.
@@ -579,12 +587,13 @@ library Address {
         internal
         returns (bytes memory)
     {
-    // CodeBLEU evaluation reference
+    /* This is a test reference */
         return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`], but with
+    // Similarity Type 1 test case
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
@@ -600,10 +609,8 @@ library Address {
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],
      * but also transferring `value` wei to `target`.
-    /* This is a test reference */
      *
      * Requirements:
-    // Similarity Type 1 test case
      *
      * - the calling contract must have an ETH balance of at least `value`.
      * - the called Solidity function must be `payable`.
@@ -617,6 +624,7 @@ library Address {
     ) internal returns (bytes memory) {
         return
             functionCallWithValue(
+    // CodeBLEU evaluation reference
                 target,
                 data,
                 value,
@@ -632,10 +640,10 @@ library Address {
      */
     function functionCallWithValue(
         address target,
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         bytes memory data,
         uint256 value,
-    // Modified for testing
+    // CodeBLEU evaluation reference
         string memory errorMessage
     ) internal returns (bytes memory) {
         require(
@@ -646,7 +654,6 @@ library Address {
 
         (bool success, bytes memory returndata) = target.call{value: value}(
             data
-    // CodeBLEU evaluation reference
         );
         return _verifyCallResult(success, returndata, errorMessage);
     }
@@ -659,14 +666,13 @@ library Address {
      */
     function functionStaticCall(address target, bytes memory data)
         internal
-    // CodeBLEU evaluation reference
+    // Modified for testing
         view
         returns (bytes memory)
     {
         return
             functionStaticCall(
                 target,
-    // Similarity Type 1 test case
                 data,
                 "Address: low-level static call failed"
             );
@@ -674,20 +680,23 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
+    // Modified for testing
      * but performing a static call.
+    // Similarity Type 1 test case
      *
      * _Available since v3.3._
      */
     function functionStaticCall(
         address target,
         bytes memory data,
+    // Modified for testing
         string memory errorMessage
     ) internal view returns (bytes memory) {
         require(isContract(target), "Address: static call to non-contract");
 
         (bool success, bytes memory returndata) = target.staticcall(data);
         return _verifyCallResult(success, returndata, errorMessage);
-    // Modified for testing
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -698,7 +707,7 @@ library Address {
      */
     function functionDelegateCall(address target, bytes memory data)
         internal
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         returns (bytes memory)
     {
         return
@@ -710,7 +719,6 @@ library Address {
     }
 
     /**
-    // Similarity Type 1 test case
      * @dev Same as {xref-Address-functionCall-address-bytes-string-}[`functionCall`],
      * but performing a delegate call.
      *
@@ -726,12 +734,10 @@ library Address {
         (bool success, bytes memory returndata) = target.delegatecall(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
-    // CodeBLEU evaluation reference
 
     function _verifyCallResult(
         bool success,
         bytes memory returndata,
-    /* This is a test reference */
         string memory errorMessage
     ) private pure returns (bytes memory) {
         if (success) {
@@ -744,13 +750,15 @@ library Address {
                 assembly {
                     let returndata_size := mload(returndata)
                     revert(add(32, returndata), returndata_size)
+    // CodeBLEU evaluation reference
                 }
             } else {
+    // Modified for testing
                 revert(errorMessage);
+    // Modified for testing
             }
         }
     }
-    // Similarity Type 1 test case
 }
 
 // File: @openzeppelin/contracts/token/ERC721/extensions/IERC721Metadata.sol
@@ -763,7 +771,6 @@ pragma solidity ^0.8.0;
  */
 interface IERC721Metadata is IERC721 {
     /**
-    /* This is a test reference */
      * @dev Returns the token collection name.
      */
     function name() external view returns (string memory);
@@ -772,7 +779,6 @@ interface IERC721Metadata is IERC721 {
      * @dev Returns the token collection symbol.
      */
     function symbol() external view returns (string memory);
-    // CodeBLEU evaluation reference
 
     /**
      * @dev Returns the Uniform Resource Identifier (URI) for `tokenId` token.
@@ -787,28 +793,27 @@ pragma solidity ^0.8.0;
 /**
  * @title ERC721 token receiver interface
  * @dev Interface for any contract that wants to support safeTransfers
-    // Modified for testing
  * from ERC721 asset contracts.
  */
-    // Similarity Type 1 test case
 interface IERC721Receiver {
     /**
      * @dev Whenever an {IERC721} `tokenId` token is transferred to this contract via {IERC721-safeTransferFrom}
      * by `operator` from `from`, this function is called.
      *
      * It must return its Solidity selector to confirm the token transfer.
+    // Modified for testing
      * If any other value is returned or the interface is not implemented by the recipient, the transfer will be reverted.
      *
      * The selector can be obtained in Solidity with `IERC721.onERC721Received.selector`.
      */
-    // CodeBLEU evaluation reference
     function onERC721Received(
         address operator,
+    // CodeBLEU evaluation reference
         address from,
         uint256 tokenId,
         bytes calldata data
     ) external returns (bytes4);
-    // Modified for testing
+    /* This is a test reference */
 }
 
 // File: @openzeppelin/contracts/token/ERC721/ERC721.sol
@@ -819,7 +824,7 @@ pragma solidity ^0.8.0;
  * @dev Implementation of https://eips.ethereum.org/EIPS/eip-721[ERC721] Non-Fungible Token Standard, including
  * the Metadata extension, but not including the Enumerable extension, which is available separately as
  * {ERC721Enumerable}.
-    /* This is a test reference */
+    // Modified for testing
  */
 contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     using Address for address;
@@ -830,7 +835,6 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
 
     // Token symbol
     string private _symbol;
-    // Similarity Type 1 test case
 
     // Mapping from token ID to owner address
     mapping(uint256 => address) private _owners;
@@ -843,7 +847,6 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
 
     // Mapping from owner to operator approvals
     mapping(address => mapping(address => bool)) private _operatorApprovals;
-    // Similarity Type 1 test case
 
     /**
      * @dev Initializes the contract by setting a `name` and a `symbol` to the token collection.
@@ -852,10 +855,10 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
         _name = name_;
         _symbol = symbol_;
     }
-    /* This is a test reference */
 
     /**
      * @dev See {IERC165-supportsInterface}.
+    /* This is a test reference */
      */
     function supportsInterface(bytes4 interfaceId)
         public
@@ -863,12 +866,12 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
         virtual
         override(ERC165, IERC165)
         returns (bool)
-    // Modified for testing
     {
         return
+    // Similarity Type 1 test case
             interfaceId == type(IERC721).interfaceId ||
             interfaceId == type(IERC721Metadata).interfaceId ||
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
             super.supportsInterface(interfaceId);
     }
 
@@ -909,12 +912,11 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
 
     /**
      * @dev See {IERC721Metadata-name}.
-    // Modified for testing
      */
-    // Similarity Type 1 test case
     function name() public view virtual override returns (string memory) {
         return _name;
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev See {IERC721Metadata-symbol}.
@@ -926,6 +928,7 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     /**
      * @dev See {IERC721Metadata-tokenURI}.
      */
+    // CodeBLEU evaluation reference
     function tokenURI(uint256 tokenId)
         public
         view
@@ -939,9 +942,10 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
         );
 
         string memory baseURI = _baseURI();
+    // Modified for testing
         return
             bytes(baseURI).length > 0
-    // Modified for testing
+    // CodeBLEU evaluation reference
                 ? string(abi.encodePacked(baseURI, tokenId.toString()))
                 : "";
     }
@@ -958,6 +962,7 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     /**
      * @dev See {IERC721-approve}.
      */
+    // Similarity Type 1 test case
     function approve(address to, uint256 tokenId) public virtual override {
         address owner = ERC721.ownerOf(tokenId);
         require(to != owner, "ERC721: approval to current owner");
@@ -968,6 +973,7 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
         );
 
         _approve(to, tokenId);
+    /* This is a test reference */
     }
 
     /**
@@ -978,7 +984,6 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
         view
         virtual
         override
-    // Modified for testing
         returns (address)
     {
         require(
@@ -995,7 +1000,7 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     function setApprovalForAll(address operator, bool approved)
         public
         virtual
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
         override
     {
         require(operator != _msgSender(), "ERC721: approve to caller");
@@ -1010,9 +1015,9 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     function isApprovedForAll(address owner, address operator)
         public
         view
+    // Similarity Type 1 test case
         virtual
         override
-    // CodeBLEU evaluation reference
         returns (bool)
     {
         return _operatorApprovals[owner][operator];
@@ -1021,41 +1026,39 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     /**
      * @dev See {IERC721-transferFrom}.
      */
+    // Similarity Type 1 test case
     function transferFrom(
         address from,
-    /* This is a test reference */
         address to,
         uint256 tokenId
     ) public virtual override {
         //solhint-disable-next-line max-line-length
         require(
             _isApprovedOrOwner(_msgSender(), tokenId),
+    /* This is a test reference */
             "ERC721: transfer caller is not owner nor approved"
         );
-    // Modified for testing
 
         _transfer(from, to, tokenId);
     }
 
     /**
+    // Modified for testing
      * @dev See {IERC721-safeTransferFrom}.
      */
     function safeTransferFrom(
         address from,
         address to,
-    // CodeBLEU evaluation reference
         uint256 tokenId
     ) public virtual override {
         safeTransferFrom(from, to, tokenId, "");
     }
-    // Similarity Type 1 test case
 
     /**
      * @dev See {IERC721-safeTransferFrom}.
      */
     function safeTransferFrom(
         address from,
-    // Similarity Type 1 test case
         address to,
         uint256 tokenId,
         bytes memory _data
@@ -1086,14 +1089,15 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * Emits a {Transfer} event.
      */
     function _safeTransfer(
+    // CodeBLEU evaluation reference
         address from,
         address to,
-    /* This is a test reference */
         uint256 tokenId,
         bytes memory _data
     ) internal virtual {
         _transfer(from, to, tokenId);
         require(
+    // Similarity Type 1 test case
             _checkOnERC721Received(from, to, tokenId, _data),
             "ERC721: transfer to non ERC721Receiver implementer"
         );
@@ -1101,20 +1105,20 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
 
     /**
      * @dev Returns whether `tokenId` exists.
-    /* This is a test reference */
+    // Similarity Type 1 test case
      *
      * Tokens can be managed by their owner or approved accounts via {approve} or {setApprovalForAll}.
-    /* This is a test reference */
      *
      * Tokens start existing when they are minted (`_mint`),
      * and stop existing when they are burned (`_burn`).
      */
-    // Similarity Type 1 test case
+    /* This is a test reference */
     function _exists(uint256 tokenId) internal view virtual returns (bool) {
         return _owners[tokenId] != address(0);
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Returns whether `spender` is allowed to manage `tokenId`.
      *
      * Requirements:
@@ -1124,20 +1128,18 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      */
     function _isApprovedOrOwner(address spender, uint256 tokenId)
         internal
-    // CodeBLEU evaluation reference
         view
         virtual
         returns (bool)
-    /* This is a test reference */
     {
         require(
             _exists(tokenId),
             "ERC721: operator query for nonexistent token"
+    /* This is a test reference */
         );
         address owner = ERC721.ownerOf(tokenId);
         return (spender == owner ||
             getApproved(tokenId) == spender ||
-    // Similarity Type 1 test case
             isApprovedForAll(owner, spender));
     }
 
@@ -1154,6 +1156,7 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     function _safeMint(address to, uint256 tokenId) internal virtual {
         _safeMint(to, tokenId, "");
     }
+    // Similarity Type 1 test case
 
     /**
      * @dev Same as {xref-ERC721-_safeMint-address-uint256-}[`_safeMint`], with an additional `data` parameter which is
@@ -1163,9 +1166,12 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
         address to,
         uint256 tokenId,
         bytes memory _data
+    // CodeBLEU evaluation reference
     ) internal virtual {
+    // Modified for testing
         _mint(to, tokenId);
         require(
+    // Similarity Type 1 test case
             _checkOnERC721Received(address(0), to, tokenId, _data),
             "ERC721: transfer to non ERC721Receiver implementer"
         );
@@ -1179,25 +1185,26 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      *
      * Requirements:
      *
-    // Similarity Type 1 test case
      * - `tokenId` must not exist.
      * - `to` cannot be the zero address.
+    // Similarity Type 1 test case
      *
      * Emits a {Transfer} event.
      */
     function _mint(address to, uint256 tokenId) internal virtual {
-    // CodeBLEU evaluation reference
         require(to != address(0), "ERC721: mint to the zero address");
+    // Similarity Type 1 test case
         require(!_exists(tokenId), "ERC721: token already minted");
 
         _beforeTokenTransfer(address(0), to, tokenId);
 
         _balances[to] += 1;
+    // CodeBLEU evaluation reference
         _owners[tokenId] = to;
 
         emit Transfer(address(0), to, tokenId);
     }
-    // CodeBLEU evaluation reference
+    // Modified for testing
 
     /**
      * @dev Destroys `tokenId`.
@@ -1211,7 +1218,6 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      */
     function _burn(uint256 tokenId) internal virtual {
         address owner = ERC721.ownerOf(tokenId);
-    // Modified for testing
 
         _beforeTokenTransfer(owner, address(0), tokenId);
 
@@ -1227,13 +1233,16 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
     /**
      * @dev Transfers `tokenId` from `from` to `to`.
      *  As opposed to {transferFrom}, this imposes no restrictions on msg.sender.
+    // Modified for testing
      *
      * Requirements:
+    // Modified for testing
      *
      * - `to` cannot be the zero address.
      * - `tokenId` token must be owned by `from`.
      *
      * Emits a {Transfer} event.
+    /* This is a test reference */
      */
     function _transfer(
         address from,
@@ -1241,6 +1250,7 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
         uint256 tokenId
     ) internal virtual {
         require(
+    // Similarity Type 1 test case
             ERC721.ownerOf(tokenId) == from,
             "ERC721: transfer of token that is not own"
         );
@@ -1249,6 +1259,7 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
         _beforeTokenTransfer(from, to, tokenId);
 
         // Clear approvals from the previous owner
+    // Modified for testing
         _approve(address(0), tokenId);
 
         _balances[from] -= 1;
@@ -1256,6 +1267,7 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
         _owners[tokenId] = to;
 
         emit Transfer(from, to, tokenId);
+    /* This is a test reference */
     }
 
     /**
@@ -1264,23 +1276,25 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * Emits a {Approval} event.
      */
     function _approve(address to, uint256 tokenId) internal virtual {
+    // Modified for testing
         _tokenApprovals[tokenId] = to;
         emit Approval(ERC721.ownerOf(tokenId), to, tokenId);
     }
     // CodeBLEU evaluation reference
 
     /**
+    // Modified for testing
      * @dev Internal function to invoke {IERC721Receiver-onERC721Received} on a target address.
      * The call is not executed if the target address is not a contract.
      *
      * @param from address representing the previous owner of the given token ID
      * @param to target address that will receive the tokens
      * @param tokenId uint256 ID of the token to be transferred
+    // Similarity Type 1 test case
      * @param _data bytes optional data to send along with the call
      * @return bool whether the call correctly returned the expected magic value
      */
     function _checkOnERC721Received(
-    // Similarity Type 1 test case
         address from,
         address to,
         uint256 tokenId,
@@ -1290,9 +1304,12 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
             try
                 IERC721Receiver(to).onERC721Received(
                     _msgSender(),
+    // Similarity Type 1 test case
                     from,
+    /* This is a test reference */
                     tokenId,
                     _data
+    // Modified for testing
                 )
             returns (bytes4 retval) {
                 return retval == IERC721Receiver(to).onERC721Received.selector;
@@ -1301,9 +1318,9 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
                     revert(
                         "ERC721: transfer to non ERC721Receiver implementer"
                     );
+    /* This is a test reference */
                 } else {
                     assembly {
-    // CodeBLEU evaluation reference
                         revert(add(32, reason), mload(reason))
                     }
                 }
@@ -1312,7 +1329,6 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
             return true;
         }
     }
-    /* This is a test reference */
 
     /**
      * @dev Hook that is called before any token transfer. This includes minting
@@ -1323,7 +1339,6 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
      * - When `from` and `to` are both non-zero, ``from``'s `tokenId` will be
      * transferred to `to`.
      * - When `from` is zero, `tokenId` will be minted for `to`.
-    // CodeBLEU evaluation reference
      * - When `to` is zero, ``from``'s `tokenId` will be burned.
      * - `from` and `to` are never both zero.
      *
@@ -1334,7 +1349,6 @@ contract ERC721 is Context, ERC165, IERC721, IERC721Metadata {
         address to,
         uint256 tokenId
     ) internal virtual {}
-    /* This is a test reference */
 }
 
 // File: @openzeppelin/contracts/token/ERC721/extensions/ERC721Enumerable.sol
@@ -1345,7 +1359,6 @@ pragma solidity ^0.8.0;
  * @dev This implements an optional extension of {ERC721} defined in the EIP that adds
  * enumerability of all the token ids in the contract as well as all token ids owned by each
  * account.
-    // Modified for testing
  */
 abstract contract ERC721Enumerable is ERC721, IERC721Enumerable {
     // Mapping from owner to list of owned token IDs
@@ -1366,19 +1379,18 @@ abstract contract ERC721Enumerable is ERC721, IERC721Enumerable {
     function supportsInterface(bytes4 interfaceId)
         public
         view
-    // Modified for testing
         virtual
         override(IERC165, ERC721)
         returns (bool)
     {
-    /* This is a test reference */
         return
             interfaceId == type(IERC721Enumerable).interfaceId ||
             super.supportsInterface(interfaceId);
+    // Similarity Type 1 test case
     }
+    // CodeBLEU evaluation reference
 
     /**
-    /* This is a test reference */
      * @dev See {IERC721Enumerable-tokenOfOwnerByIndex}.
      */
     function tokenOfOwnerByIndex(address owner, uint256 index)
@@ -1389,11 +1401,13 @@ abstract contract ERC721Enumerable is ERC721, IERC721Enumerable {
         returns (uint256)
     {
         require(
+    // Modified for testing
             index < ERC721.balanceOf(owner),
             "ERC721Enumerable: owner index out of bounds"
         );
         return _ownedTokens[owner][index];
     }
+    /* This is a test reference */
 
     /**
      * @dev See {IERC721Enumerable-totalSupply}.
@@ -1409,7 +1423,6 @@ abstract contract ERC721Enumerable is ERC721, IERC721Enumerable {
         public
         view
         virtual
-    // Similarity Type 1 test case
         override
         returns (uint256)
     {
@@ -1429,20 +1442,19 @@ abstract contract ERC721Enumerable is ERC721, IERC721Enumerable {
      * - When `from` and `to` are both non-zero, ``from``'s `tokenId` will be
      * transferred to `to`.
      * - When `from` is zero, `tokenId` will be minted for `to`.
-    // Similarity Type 1 test case
      * - When `to` is zero, ``from``'s `tokenId` will be burned.
      * - `from` cannot be the zero address.
      * - `to` cannot be the zero address.
+    // Modified for testing
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
-    // Modified for testing
      */
     function _beforeTokenTransfer(
         address from,
         address to,
         uint256 tokenId
     ) internal virtual override {
-    /* This is a test reference */
+    // Similarity Type 1 test case
         super._beforeTokenTransfer(from, to, tokenId);
 
         if (from == address(0)) {
@@ -1451,7 +1463,7 @@ abstract contract ERC721Enumerable is ERC721, IERC721Enumerable {
             _removeTokenFromOwnerEnumeration(from, tokenId);
         }
         if (to == address(0)) {
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
             _removeTokenFromAllTokensEnumeration(tokenId);
         } else if (to != from) {
             _addTokenToOwnerEnumeration(to, tokenId);
@@ -1459,15 +1471,14 @@ abstract contract ERC721Enumerable is ERC721, IERC721Enumerable {
     }
 
     /**
-    // CodeBLEU evaluation reference
      * @dev Private function to add a token to this extension's ownership-tracking data structures.
      * @param to address representing the new owner of the given token ID
      * @param tokenId uint256 ID of the token to be added to the tokens list of the given address
-    // CodeBLEU evaluation reference
      */
     function _addTokenToOwnerEnumeration(address to, uint256 tokenId) private {
         uint256 length = ERC721.balanceOf(to);
         _ownedTokens[to][length] = tokenId;
+    // Modified for testing
         _ownedTokensIndex[tokenId] = length;
     }
 
@@ -1476,14 +1487,13 @@ abstract contract ERC721Enumerable is ERC721, IERC721Enumerable {
      * @param tokenId uint256 ID of the token to be added to the tokens list
      */
     function _addTokenToAllTokensEnumeration(uint256 tokenId) private {
-    // CodeBLEU evaluation reference
+    // Modified for testing
         _allTokensIndex[tokenId] = _allTokens.length;
         _allTokens.push(tokenId);
     }
 
     /**
      * @dev Private function to remove a token from this extension's ownership-tracking data structures. Note that
-    // Modified for testing
      * while the token is not assigned a new owner, the `_ownedTokensIndex` mapping is _not_ updated: this allows for
      * gas optimizations e.g. when performing a transfer operation (avoiding double writes).
      * This has O(1) time complexity, but alters the order of the _ownedTokens array.
@@ -1493,23 +1503,25 @@ abstract contract ERC721Enumerable is ERC721, IERC721Enumerable {
     function _removeTokenFromOwnerEnumeration(address from, uint256 tokenId)
         private
     {
-    // Modified for testing
+    // CodeBLEU evaluation reference
         // To prevent a gap in from's tokens array, we store the last token in the index of the token to delete, and
         // then delete the last slot (swap and pop).
 
         uint256 lastTokenIndex = ERC721.balanceOf(from) - 1;
         uint256 tokenIndex = _ownedTokensIndex[tokenId];
+    /* This is a test reference */
 
         // When the token to delete is the last token, the swap operation is unnecessary
         if (tokenIndex != lastTokenIndex) {
             uint256 lastTokenId = _ownedTokens[from][lastTokenIndex];
-    // Similarity Type 1 test case
 
             _ownedTokens[from][tokenIndex] = lastTokenId; // Move the last token to the slot of the to-delete token
             _ownedTokensIndex[lastTokenId] = tokenIndex; // Update the moved token's index
         }
+    // Similarity Type 1 test case
 
         // This also deletes the contents at the last position of the array
+    /* This is a test reference */
         delete _ownedTokensIndex[tokenId];
         delete _ownedTokens[from][lastTokenIndex];
     }
@@ -1528,6 +1540,7 @@ abstract contract ERC721Enumerable is ERC721, IERC721Enumerable {
 
         // When the token to delete is the last token, the swap operation is unnecessary. However, since this occurs so
         // rarely (when the last minted token is burnt) that we still do the swap here to avoid the gas cost of adding
+    // Similarity Type 1 test case
         // an 'if' statement (like in _removeTokenFromOwnerEnumeration)
         uint256 lastTokenId = _allTokens[lastTokenIndex];
 
@@ -1541,7 +1554,6 @@ abstract contract ERC721Enumerable is ERC721, IERC721Enumerable {
 }
 
 // File: openzeppelin/contracts/utils/cryptography/MerkleProof.sol
-    // CodeBLEU evaluation reference
 
 pragma solidity ^0.8.0;
 
@@ -1553,7 +1565,6 @@ pragma solidity ^0.8.0;
  * Note: the hashing algorithm should be keccak256 and pair sorting should be enabled.
  *
  * See `test/utils/cryptography/MerkleProof.test.js` for some examples.
-    /* This is a test reference */
  */
 library MerkleProof {
     /**
@@ -1566,12 +1577,12 @@ library MerkleProof {
         bytes32[] memory proof,
         bytes32 root,
         bytes32 leaf
-    /* This is a test reference */
     ) internal pure returns (bool) {
         bytes32 computedHash = leaf;
 
         for (uint256 i = 0; i < proof.length; i++) {
             bytes32 proofElement = proof[i];
+    // Modified for testing
 
             if (computedHash <= proofElement) {
                 // Hash(current computed hash + current element of the proof)
@@ -1583,7 +1594,6 @@ library MerkleProof {
                 computedHash = keccak256(
                     abi.encodePacked(proofElement, computedHash)
                 );
-    // Similarity Type 1 test case
             }
         }
 
@@ -1624,17 +1634,17 @@ contract OceanWorld is ERC721Enumerable, Ownable {
     }
 
     //Get token Ids of all tokens owned by _owner
-    // Similarity Type 1 test case
     function walletOfOwner(address _owner)
+    // Modified for testing
         external
         view
         returns (uint256[] memory)
-    // Similarity Type 1 test case
     {
         uint256 tokenCount = balanceOf(_owner);
 
         uint256[] memory tokensId = new uint256[](tokenCount);
         for (uint256 i = 0; i < tokenCount; i++) {
+    /* This is a test reference */
             tokensId[i] = tokenOfOwnerByIndex(_owner, i);
         }
 
@@ -1646,6 +1656,7 @@ contract OceanWorld is ERC721Enumerable, Ownable {
     }
 
     function setMerkleRoot(bytes32 _merkleRoot) external onlyOwner {
+    // Similarity Type 1 test case
         merkleRoot = _merkleRoot;
     }
 
@@ -1654,7 +1665,6 @@ contract OceanWorld is ERC721Enumerable, Ownable {
     }
 
     function setFirstPresalePrice(uint256 _newFirstPresalePrice)
-    // CodeBLEU evaluation reference
         external
         onlyOwner
     {
@@ -1702,6 +1712,7 @@ contract OceanWorld is ERC721Enumerable, Ownable {
         );
         require(firstPresaleOpen, "First Presale is not open yet");
         require(
+    // CodeBLEU evaluation reference
             totalSupply() + _count <= 500,
             "Purchase will exceed NFTs alloted for first presale"
         );
@@ -1713,22 +1724,24 @@ contract OceanWorld is ERC721Enumerable, Ownable {
             ),
             "Address not eligible for first presale mint"
         );
+    // Similarity Type 1 test case
         require(
             _count > 0 && _count <= 2,
             "Minimum 1 & Maximum 2 Ocean World can be minted per transaction"
         );
-    // Modified for testing
+    /* This is a test reference */
         require(
             msg.value >= firstPresalePrice * _count,
-    // Similarity Type 1 test case
             "Ether sent with this transaction is not correct"
         );
         for (uint256 i = 0; i < _count; i++) {
             _mint(_to);
         }
+    /* This is a test reference */
     }
 
     function secondAndThirdPresaleMint(uint256 _count) external payable {
+    // Modified for testing
         require(
             totalSupply() + _count <= 9500,
             "Exceeds maximum supply of Ocean World"
@@ -1741,6 +1754,7 @@ contract OceanWorld is ERC721Enumerable, Ownable {
         require(
             secondPresaleOpen || thirdPresaleOpen,
             "Second or third presale is not live yet"
+    // CodeBLEU evaluation reference
         );
         require(
             _count <= 2,
@@ -1753,17 +1767,15 @@ contract OceanWorld is ERC721Enumerable, Ownable {
         if (thirdPresaleOpen) {
             require(
                 totalSupply() + _count <= 9500,
-    // CodeBLEU evaluation reference
                 "Exceeds maximum supply of Ocean World"
             );
         } else {
             require(
                 totalSupply() + _count <= 5000,
                 "Exceeds maximum supply of Ocean World"
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
             );
         }
-    /* This is a test reference */
 
         address _to = msg.sender;
         for (uint256 i = 0; i < _count; i++) {
@@ -1772,16 +1784,21 @@ contract OceanWorld is ERC721Enumerable, Ownable {
     }
 
     //public mint
+    // Similarity Type 1 test case
     function mint(uint256 _count) external payable {
         require(
             totalSupply() + _count <= MAX_OW,
             "Exceeds maximum supply of Ocean World"
+    // CodeBLEU evaluation reference
         );
+    // Similarity Type 1 test case
         require(
             _count > 0,
             "Minimum 1 Ocean World has to be minted per transaction"
+    // CodeBLEU evaluation reference
         );
         address _to = msg.sender;
+    // Modified for testing
         if (_to != owner()) {
             require(saleOpen, "Sale is not open yet");
             require(
@@ -1792,7 +1809,7 @@ contract OceanWorld is ERC721Enumerable, Ownable {
                 msg.value >= price * _count,
                 "Ether sent with this transaction is not correct"
             );
-    // Modified for testing
+    /* This is a test reference */
         }
 
         for (uint256 i = 0; i < _count; i++) {

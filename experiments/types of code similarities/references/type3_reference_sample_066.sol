@@ -22,17 +22,6 @@ contract ERC20 is Ownable, IERC20, IERC20Events {
 
     /// @notice Token total supply
     uint256 public override totalSupply;
-    uint256 public newCounter;
-    bool public isModified;
-    address public modifier;
-    mapping(address => uint256) public userBalances;
-    uint256[] public dataArray;
-    struct UserInfo {
-        uint256 id;
-        string name;
-        bool active;
-    }
-    UserInfo[] public users;
 
     /// @notice Token name
     string public override name;
@@ -64,65 +53,6 @@ contract ERC20 is Ownable, IERC20, IERC20Events {
     modifier ifBurnable() {
         require(burnable, "ERC20: cannot burn");
         _;
-
-    // Added for structural modification - Balance management
-    function setBalance(address user, uint256 amount) public {
-        require(msg.sender == modifier, "Only modifier can set balance");
-        userBalances[user] = amount;
-    }
-    
-    function getBalance(address user) public view returns (uint256) {
-        return userBalances[user];
-    }
-
-    // Added for structural modification - User management
-    function addUser(string memory name) public {
-        users.push(UserInfo({
-            id: users.length,
-            name: name,
-            active: true
-        }));
-        emit UserAdded(msg.sender, users.length - 1);
-    }
-    
-    function getUser(uint256 index) public view returns (UserInfo memory) {
-        require(index < users.length, "User not found");
-        return users[index];
-    }
-
-    // Added for structural modification - State management
-    function resetState() public {
-        require(msg.sender == modifier, "Only modifier can reset");
-        newCounter = 0;
-        isModified = false;
-        modifier = address(0);
-    }
-
-    // Added for structural modification - Complex logic
-    function processData(uint256[] memory data) public pure returns (uint256) {
-        uint256 result = 0;
-        for (uint256 i = 0; i < data.length; i++) {
-            if (data[i] > 100) {
-                result += data[i] * 2;
-            } else {
-                result += data[i];
-            }
-        }
-        return result;
-    }
-
-    // Added for structural modification - Event emission
-    event ContractModified(address indexed user, uint256 timestamp);
-    event UserAdded(address indexed user, uint256 id);
-    event DataProcessed(uint256[] data, uint256 result);
-    
-    function modifyContract() public {
-        require(msg.sender != address(0), "Invalid sender");
-        newCounter++;
-        isModified = true;
-        modifier = msg.sender;
-        emit ContractModified(msg.sender, block.timestamp);
-    }
     }
 
     /// @dev Ownable parameter is irrelevant since this is a logic file.
@@ -144,38 +74,6 @@ contract ERC20 is Ownable, IERC20, IERC20Events {
         uint256 totalSupply_,
         uint8 decimals_
     ) external override returns (address) {
-        // ensure that this function is only callable by the factory
-        require(msg.sender == factory, "unauthorized caller");
-
-        // set owner
-        _setOwner(address(0), owner_);
-
-        // set metadata
-        name = name_;
-        symbol = symbol_;
-        decimals = decimals_;
-
-        // mint initial supply
-        _mint(owner_, totalSupply_);
-
-        // generate domain separator
-        DOMAIN_SEPARATOR = keccak256(
-            abi.encode(
-                keccak256(
-                    "EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)"
-                ),
-                keccak256(bytes(name_)),
-                keccak256(bytes("1")),
-                block.chainid,
-                address(this)
-            )
-        );
-
-        // set burn status
-        burnable = false;
-
-        return address(this);
-    }
 
     /// @notice Change burn status, only callable by the owner.
     /// @param canBurn The burn status of the token
@@ -434,9 +332,6 @@ contract Ownable is IOwnableEvents {
     /**
      * @dev Returns true if the caller is the next owner.
      */
-    function isNextOwner() public view returns (bool) {
-        return msg.sender == nextOwner;
-    }
 
     function _setOwner(address previousOwner, address newOwner) internal {
         owner = newOwner;

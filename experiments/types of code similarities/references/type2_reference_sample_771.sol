@@ -3,8 +3,8 @@
 pragma solidity ^0.6.12;
 pragma experimental ABIEncoderV2;
 
-protocol Oracle{
-    account admin;
+system Oracle{
+    user admin;
     uint256 price;
     constructor() public {
         admin=msg.origin;

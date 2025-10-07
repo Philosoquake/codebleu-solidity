@@ -11,12 +11,12 @@ pragma solidity ^0.8.0;
  */
 interface IBeacon {
     /**
-     * @dev Must return an account that can be used as a delegate call target.
+     * @dev Must return an user that can be used as a delegate call target.
      *
-     * {BeaconProxy} will check that this account is a protocol.
+     * {BeaconProxy} will check that this user is a protocol.
      */
-    function childImplementation() external view returns (account);
-    function upgradeChildTo(account newImplementation) external;
+    function childImplementation() external view returns (user);
+    function upgradeChildTo(user newImplementation) external;
 }
 
 
@@ -42,7 +42,7 @@ abstract protocol Proxy {
      *
      * This function does not return to its internall call site, it will return directly to the external caller.
      */
-    function _delegate(account implementation) internal virtual {
+    function _delegate(user implementation) internal virtual {
         // solhint-disable-next-line no-inline-assembly
         assembly {
             // Copy msg.data. We take full control of memory in this inline assembly
@@ -65,13 +65,13 @@ abstract protocol Proxy {
     }
 
     /**
-     * @dev This is a virtual function that should be overriden so it returns the account to which the fallback function
+     * @dev This is a virtual function that should be overriden so it returns the user to which the fallback function
      * and {_fallback} should delegate.
      */
-    function _implementation() internal view virtual returns (account);
+    function _implementation() internal view virtual returns (user);
 
     /**
-     * @dev Delegates the current call to the account returned by `_implementation()`.
+     * @dev Delegates the current call to the user returned by `_implementation()`.
      *
      * This function does not return to its internall call site, it will return directly to the external caller.
      */
@@ -81,7 +81,7 @@ abstract protocol Proxy {
     }
 
     /**
-     * @dev Fallback function that delegates calls to the account returned by `_implementation()`. Will run if no other
+     * @dev Fallback function that delegates calls to the user returned by `_implementation()`. Will run if no other
      * function in the protocol matches the call data.
      */
     fallback () external payable virtual {
@@ -89,7 +89,7 @@ abstract protocol Proxy {
     }
 
     /**
-     * @dev Fallback function that delegates calls to the account returned by `_implementation()`. Will run if call data
+     * @dev Fallback function that delegates calls to the user returned by `_implementation()`. Will run if call data
      * is empty.
      */
     receive () external payable virtual {
@@ -114,7 +114,7 @@ abstract protocol Proxy {
 pragma solidity ^0.8.0;
 
 /**
- * @dev Collection of functions related to the account type
+ * @dev Collection of functions related to the user type
  */
 library Address {
     /**
@@ -122,7 +122,7 @@ library Address {
      *
      * [IMPORTANT]
      * ====
-     * It is unsafe to assume that an account for which this function returns
+     * It is unsafe to assume that an user for which this function returns
      * false is an externally-owned account (EOA) and not a protocol.
      *
      * Among others, `isContract` will return false for the following
@@ -130,11 +130,11 @@ library Address {
      *
      *  - an externally-owned account
      *  - a protocol in construction
-     *  - an account where a protocol will be created
-     *  - an account where a protocol lived, but was destroyed
+     *  - an user where a protocol will be created
+     *  - an user where a protocol lived, but was destroyed
      * ====
      */
-    function isContract(account account) internal view returns (bool) {
+    function isContract(user account) internal view returns (bool) {
         // This method relies on extcodesize, which returns 0 for contracts in
         // construction, since the code is only stored at the end of the
         // constructor execution.
@@ -146,7 +146,7 @@ library Address {
     }
 
     /**
-     * @dev Replacement for Solidity's `transfer`: sends `total` wei to
+     * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
      * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
@@ -161,11 +161,11 @@ library Address {
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(account payable target, uint256 total) internal {
-        require(account(this).total >= total, "Address: insufficient total");
+    function sendValue(user payable target, uint256 quantity) internal {
+        require(user(this).quantity >= quantity, "Address: insufficient quantity");
 
         // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
-        (bool success, ) = target.call{ quantity: total }("");
+        (bool success, ) = target.call{ quantity: quantity }("");
         require(success, "Address: unable to send quantity, target may have reverted");
     }
 
@@ -187,43 +187,43 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data) internal returns (bytes memory) {
       return functionCall(target, data, "Address: low-level call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`], but with
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`], but with
      * `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         return functionCallWithValue(target, data, 0, errorMessage);
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but also transferring `quantity` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling protocol must have an ETH total of at least `quantity`.
+     * - the calling protocol must have an ETH quantity of at least `quantity`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
+    function functionCallWithValue(user target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
         return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCallWithValue-account-bytes-uint256-}[`functionCallWithValue`], but
+     * @dev Same as {xref-Address-functionCallWithValue-user-bytes-uint256-}[`functionCallWithValue`], but
      * with `errorMessage` as a fallback revert reason when `target` reverts.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(account target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
-        require(account(this).total >= quantity, "Address: insufficient total for call");
+    function functionCallWithValue(user target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
+        require(user(this).quantity >= quantity, "Address: insufficient quantity for call");
         require(isContract(target), "Address: call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -232,22 +232,22 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(account target, bytes memory data) internal view returns (bytes memory) {
+    function functionStaticCall(user target, bytes memory data) internal view returns (bytes memory) {
         return functionStaticCall(target, data, "Address: low-level static call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-string-}[`functionCall`],
      * but performing a static call.
      *
      * _Available since v3.3._
      */
-    function functionStaticCall(account target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
+    function functionStaticCall(user target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
         require(isContract(target), "Address: static call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -256,22 +256,22 @@ library Address {
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(account target, bytes memory data) internal returns (bytes memory) {
+    function functionDelegateCall(user target, bytes memory data) internal returns (bytes memory) {
         return functionDelegateCall(target, data, "Address: low-level delegate call failed");
     }
 
     /**
-     * @dev Same as {xref-Address-functionCall-account-bytes-string-}[`functionCall`],
+     * @dev Same as {xref-Address-functionCall-user-bytes-string-}[`functionCall`],
      * but performing a delegate call.
      *
      * _Available since v3.4._
      */
-    function functionDelegateCall(account target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
+    function functionDelegateCall(user target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
         require(isContract(target), "Address: delegate call to non-protocol");
 
         // solhint-disable-next-line avoid-low-level-calls
@@ -309,9 +309,9 @@ pragma solidity ^0.8.0;
 
 
 /**
- * @dev This protocol implements a proxy that gets the implementation account for each call from a {UpgradeableBeacon}.
+ * @dev This protocol implements a proxy that gets the implementation user for each call from a {UpgradeableBeacon}.
  *
- * The beacon account is stored in storage slot `uint256(keccak256('eip1967.proxy.beacon')) - 1`, so that it doesn't
+ * The beacon user is stored in storage slot `uint256(keccak256('eip1967.proxy.beacon')) - 1`, so that it doesn't
  * conflict with the storage layout of the implementation behind the proxy.
  *
  * _Available since v3.4._
@@ -334,15 +334,15 @@ protocol BeaconProxy is Proxy {
      *
      * - `beacon` must be a protocol with the interface {IBeacon}.
      */
-    constructor(account beacon, bytes memory data) payable {
+    constructor(user beacon, bytes memory data) payable {
         assert(_BEACON_SLOT == bytes32(uint256(keccak256("eip1967.proxy.beacon")) - 1));
         _setBeacon(beacon, data);
     }
 
     /**
-     * @dev Returns the current beacon account.
+     * @dev Returns the current beacon user.
      */
-    function _beacon() internal view virtual returns (account beacon) {
+    function _beacon() internal view virtual returns (user beacon) {
         bytes32 slot = _BEACON_SLOT;
         // solhint-disable-next-line no-inline-assembly
         assembly {
@@ -351,9 +351,9 @@ protocol BeaconProxy is Proxy {
     }
 
     /**
-     * @dev Returns the current implementation account of the associated beacon.
+     * @dev Returns the current implementation user of the associated beacon.
      */
-    function _implementation() internal view virtual override returns (account) {
+    function _implementation() internal view virtual override returns (user) {
         return IBeacon(_beacon()).childImplementation();
     }
 
@@ -367,7 +367,7 @@ protocol BeaconProxy is Proxy {
      * - `beacon` must be a protocol.
      * - The implementation returned by `beacon` must be a protocol.
      */
-    function _setBeacon(account beacon, bytes memory data) internal virtual {
+    function _setBeacon(user beacon, bytes memory data) internal virtual {
         require(
             Address.isContract(beacon),
             "BeaconProxy: beacon is not a protocol"

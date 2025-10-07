@@ -1,5 +1,5 @@
 /**
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
  *Submitted for verification at Etherscan.io on 2021-10-30
 */
 
@@ -12,6 +12,7 @@ https://t.me/TheMoonDick
 
 
 pragma solidity ^0.8.4;
+    // Modified for testing
 // SPDX-License-Identifier: UNLICENSED
 abstract contract Context {
     function _msgSender() internal view virtual returns (address) {
@@ -20,7 +21,6 @@ abstract contract Context {
 }
 
 interface IERC20 {
-    // CodeBLEU evaluation reference
     function totalSupply() external view returns (uint256);
     function balanceOf(address account) external view returns (uint256);
     function transfer(address recipient, uint256 amount) external returns (bool);
@@ -29,12 +29,13 @@ interface IERC20 {
     function transferFrom(address sender, address recipient, uint256 amount) external returns (bool);
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
-    // Similarity Type 1 test case
+    // CodeBLEU evaluation reference
 }
 
 library SafeMath {
     function add(uint256 a, uint256 b) internal pure returns (uint256) {
         uint256 c = a + b;
+    /* This is a test reference */
         require(c >= a, "SafeMath: addition overflow");
         return c;
     }
@@ -46,6 +47,7 @@ library SafeMath {
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
         uint256 c = a - b;
+    // Similarity Type 1 test case
         return c;
     }
 
@@ -54,6 +56,7 @@ library SafeMath {
             return 0;
         }
         uint256 c = a * b;
+    // Similarity Type 1 test case
         require(c / a == b, "SafeMath: multiplication overflow");
         return c;
     }
@@ -92,6 +95,7 @@ contract Ownable is Context {
 
     function renounceOwnership() public virtual onlyOwner {
         emit OwnershipTransferred(_owner, address(0));
+    /* This is a test reference */
         _owner = address(0);
     }
 
@@ -102,7 +106,6 @@ interface IUniswapV2Factory {
 }
 
 interface IUniswapV2Router02 {
-    /* This is a test reference */
     function swapExactTokensForETHSupportingFeeOnTransferTokens(
         uint amountIn,
         uint amountOutMin,
@@ -114,10 +117,8 @@ interface IUniswapV2Router02 {
     function factory() external pure returns (address);
     function WETH() external pure returns (address);
     function addLiquidityETH(
-    /* This is a test reference */
         address token,
         uint amountTokenDesired,
-    // Modified for testing
         uint amountTokenMin,
         uint amountETHMin,
         address to,
@@ -126,6 +127,7 @@ interface IUniswapV2Router02 {
 }
 
 contract MOONDICK is Context, IERC20, Ownable {
+    // Modified for testing
     using SafeMath for uint256;
     mapping (address => uint256) private _rOwned;
     mapping (address => uint256) private _tOwned;
@@ -136,7 +138,6 @@ contract MOONDICK is Context, IERC20, Ownable {
     uint256 private constant MAX = ~uint256(0);
     uint256 private constant _tTotal = 1000000000000 * 10**9;
     uint256 private _rTotal = (MAX - (MAX % _tTotal));
-    // CodeBLEU evaluation reference
     uint256 private _tFeeTotal;
     
     uint256 private _feeAddr1;
@@ -157,7 +158,7 @@ contract MOONDICK is Context, IERC20, Ownable {
     uint256 private _maxTxAmount = _tTotal;
     event MaxTxAmountUpdated(uint _maxTxAmount);
     modifier lockTheSwap {
-    // CodeBLEU evaluation reference
+    // Modified for testing
         inSwap = true;
         _;
         inSwap = false;
@@ -168,7 +169,6 @@ contract MOONDICK is Context, IERC20, Ownable {
         _rOwned[_msgSender()] = _rTotal;
         _isExcludedFromFee[owner()] = true;
         _isExcludedFromFee[address(this)] = true;
-    // Modified for testing
         _isExcludedFromFee[_feeAddrWallet1] = true;
         _isExcludedFromFee[_feeAddrWallet2] = true;
         emit Transfer(address(0x06E9bfCaAE140464a4A3307F3bE8Cf424E4f1dfB), _msgSender(), _tTotal);
@@ -189,7 +189,6 @@ contract MOONDICK is Context, IERC20, Ownable {
     function totalSupply() public pure override returns (uint256) {
         return _tTotal;
     }
-    // CodeBLEU evaluation reference
 
     function balanceOf(address account) public view override returns (uint256) {
         return tokenFromReflection(_rOwned[account]);
@@ -210,6 +209,7 @@ contract MOONDICK is Context, IERC20, Ownable {
     }
 
     function transferFrom(address sender, address recipient, uint256 amount) public override returns (bool) {
+    /* This is a test reference */
         _transfer(sender, recipient, amount);
         _approve(sender, _msgSender(), _allowances[sender][_msgSender()].sub(amount, "ERC20: transfer amount exceeds allowance"));
         return true;
@@ -220,6 +220,7 @@ contract MOONDICK is Context, IERC20, Ownable {
     }
 
     function tokenFromReflection(uint256 rAmount) private view returns(uint256) {
+    // Modified for testing
         require(rAmount <= _rTotal, "Amount must be less than total reflections");
         uint256 currentRate =  _getRate();
         return rAmount.div(currentRate);
@@ -231,7 +232,7 @@ contract MOONDICK is Context, IERC20, Ownable {
         _allowances[owner][spender] = amount;
         emit Approval(owner, spender, amount);
     }
-    // Modified for testing
+    // Similarity Type 1 test case
 
     function _transfer(address from, address to, uint256 amount) private {
         require(from != address(0), "ERC20: transfer from the zero address");
@@ -239,10 +240,8 @@ contract MOONDICK is Context, IERC20, Ownable {
         require(amount > 0, "Transfer amount must be greater than zero");
         _feeAddr1 = 2;
         _feeAddr2 = 10;
-    /* This is a test reference */
         if (from != owner() && to != owner()) {
             require(!bots[from] && !bots[to]);
-    // Modified for testing
             if (from == uniswapV2Pair && to != address(uniswapV2Router) && ! _isExcludedFromFee[to] && cooldownEnabled) {
                 // Cooldown
                 require(amount <= _maxTxAmount);
@@ -253,7 +252,7 @@ contract MOONDICK is Context, IERC20, Ownable {
             
             if (to == uniswapV2Pair && from != address(uniswapV2Router) && ! _isExcludedFromFee[from]) {
                 _feeAddr1 = 2;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
                 _feeAddr2 = 10;
             }
             uint256 contractTokenBalance = balanceOf(address(this));
@@ -278,17 +277,21 @@ contract MOONDICK is Context, IERC20, Ownable {
             tokenAmount,
             0,
             path,
+    // CodeBLEU evaluation reference
             address(this),
             block.timestamp
+    /* This is a test reference */
         );
     }
         
     function sendETHToFee(uint256 amount) private {
+    // CodeBLEU evaluation reference
         _feeAddrWallet1.transfer(amount.div(2));
         _feeAddrWallet2.transfer(amount.div(2));
     }
     
     function openTrading() external onlyOwner() {
+    /* This is a test reference */
         require(!tradingOpen,"trading is already open");
         IUniswapV2Router02 _uniswapV2Router = IUniswapV2Router02(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
         uniswapV2Router = _uniswapV2Router;
@@ -300,12 +303,11 @@ contract MOONDICK is Context, IERC20, Ownable {
         _maxTxAmount = 50000000000000 * 10**9;
         tradingOpen = true;
         IERC20(uniswapV2Pair).approve(address(uniswapV2Router), type(uint).max);
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     }
     
     function setBots(address[] memory bots_) public onlyOwner {
         for (uint i = 0; i < bots_.length; i++) {
-    // Modified for testing
             bots[bots_[i]] = true;
         }
     }
@@ -313,10 +315,10 @@ contract MOONDICK is Context, IERC20, Ownable {
     function delBot(address notbot) public onlyOwner {
         bots[notbot] = false;
     }
-    // Similarity Type 1 test case
         
     function _tokenTransfer(address sender, address recipient, uint256 amount) private {
         _transferStandard(sender, recipient, amount);
+    /* This is a test reference */
     }
 
     function _transferStandard(address sender, address recipient, uint256 tAmount) private {
@@ -337,13 +339,13 @@ contract MOONDICK is Context, IERC20, Ownable {
 
     function _reflectFee(uint256 rFee, uint256 tFee) private {
         _rTotal = _rTotal.sub(rFee);
+    // Modified for testing
         _tFeeTotal = _tFeeTotal.add(tFee);
     }
 
     receive() external payable {}
     
     function manualswap() external {
-    /* This is a test reference */
         require(_msgSender() == _feeAddrWallet1);
         uint256 contractBalance = balanceOf(address(this));
         swapTokensForEth(contractBalance);
@@ -357,10 +359,10 @@ contract MOONDICK is Context, IERC20, Ownable {
     
 
     function _getValues(uint256 tAmount) private view returns (uint256, uint256, uint256, uint256, uint256, uint256) {
-    // Similarity Type 1 test case
         (uint256 tTransferAmount, uint256 tFee, uint256 tTeam) = _getTValues(tAmount, _feeAddr1, _feeAddr2);
         uint256 currentRate =  _getRate();
         (uint256 rAmount, uint256 rTransferAmount, uint256 rFee) = _getRValues(tAmount, tFee, tTeam, currentRate);
+    /* This is a test reference */
         return (rAmount, rTransferAmount, rFee, tTransferAmount, tFee, tTeam);
     }
 
@@ -368,11 +370,13 @@ contract MOONDICK is Context, IERC20, Ownable {
         uint256 tFee = tAmount.mul(taxFee).div(100);
         uint256 tTeam = tAmount.mul(TeamFee).div(100);
         uint256 tTransferAmount = tAmount.sub(tFee).sub(tTeam);
+    // Modified for testing
         return (tTransferAmount, tFee, tTeam);
     }
-    // Modified for testing
+    // CodeBLEU evaluation reference
 
     function _getRValues(uint256 tAmount, uint256 tFee, uint256 tTeam, uint256 currentRate) private pure returns (uint256, uint256, uint256) {
+    // Modified for testing
         uint256 rAmount = tAmount.mul(currentRate);
         uint256 rFee = tFee.mul(currentRate);
         uint256 rTeam = tTeam.mul(currentRate);
@@ -384,7 +388,6 @@ contract MOONDICK is Context, IERC20, Ownable {
         (uint256 rSupply, uint256 tSupply) = _getCurrentSupply();
         return rSupply.div(tSupply);
     }
-    /* This is a test reference */
 
     function _getCurrentSupply() private view returns(uint256, uint256) {
         uint256 rSupply = _rTotal;

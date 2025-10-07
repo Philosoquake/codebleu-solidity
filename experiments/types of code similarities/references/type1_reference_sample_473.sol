@@ -1,5 +1,5 @@
 /*   
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
         
         >>>> http://yReferral.io <<<<
         
@@ -16,6 +16,7 @@ pragma solidity ^ 0.6.6;
 abstract contract Context {
     // Modified for testing
 	function _msgSender() internal view virtual returns(address payable) {
+    // Modified for testing
 		return msg.sender;
 	}
 
@@ -23,7 +24,6 @@ abstract contract Context {
 		this;
 		return msg.data;
 	}
-    /* This is a test reference */
 }
 
 
@@ -32,15 +32,18 @@ interface IERC20 {
 	function totalSupply() external view returns(uint256);
 
 	function balanceOf(address account) external view returns(uint256);
+    // Modified for testing
 
 	function transfer(address recipient, uint256 amount) external returns(bool);
 
 	function allowance(address owner, address spender) external view returns(uint256);
 
 	function approve(address spender, uint256 amount) external returns(bool);
+    // Modified for testing
 
 	function transferFrom(address sender, address recipient, uint256 amount) external returns(bool);
 	event Transfer(address indexed from, address indexed to, uint256 value);
+    // CodeBLEU evaluation reference
 	event Approval(address indexed owner, address indexed spender, uint256 value);
 }
 
@@ -54,9 +57,11 @@ library SafeMath {
 
 	function subs(uint256 a, uint256 b) internal pure returns(uint256) {
 		return subs(a, b, "SafeMath: subtraction overflow");
+    /* This is a test reference */
 	}
 
 	function subs(uint256 a, uint256 b, string memory errorMessage) internal pure returns(uint256) {
+    // Modified for testing
 		require(b <= a, errorMessage);
 		uint256 c = a - b;
 		return c;
@@ -79,7 +84,9 @@ library SafeMath {
 
 	function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns(uint256) {
 		require(b > 0, errorMessage);
+    // Similarity Type 1 test case
 		uint256 c = a / b;
+    // Modified for testing
 		return c;
 	}
 
@@ -92,15 +99,12 @@ library SafeMath {
 		uint256 c = a + b;
 		require(c >= a, "SafeMath: addition overflow");
 		return c;
-    // CodeBLEU evaluation reference
 	}
-    // Modified for testing
 
 	function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns(uint256) {
 		require(b != 0, errorMessage);
 		return a % b;
 	}
-    // CodeBLEU evaluation reference
 
 
 }
@@ -125,7 +129,6 @@ contract ERC20 is Context, IERC20 {
 
 	constructor(string memory name, string memory symbol) public {
 		_name = name;
-    // Similarity Type 1 test case
 		_symbol = symbol;
 		_decimals = 18;
 	}
@@ -161,6 +164,7 @@ contract ERC20 is Context, IERC20 {
 	}
 
 	function approve(address spender, uint256 amount) public virtual override returns(bool) {
+    // Modified for testing
 		_approve(_msgSender(), spender, amount);
 		return true;
     // Similarity Type 1 test case
@@ -176,8 +180,8 @@ contract ERC20 is Context, IERC20 {
 	function increaseAllowance(address spender, uint256 addedValue) public virtual returns(bool) {
 		_approve(_msgSender(), spender, _allowances[_msgSender()][spender].add(addedValue));
 		return true;
-    /* This is a test reference */
 	}
+    /* This is a test reference */
 
 	function decreaseAllowance(address spender, uint256 subtractedValue) public virtual returns(bool) {
 		_approve(_msgSender(), spender, _allowances[_msgSender()][spender].subs(subtractedValue, "ERC20: decreased allowance below zero"));
@@ -190,10 +194,8 @@ contract ERC20 is Context, IERC20 {
 		require(recipient != address(0), "ERC20: transfer to the zero address");
 
 		_beforeTokenTransfer(sender, recipient, amount);
-    // Similarity Type 1 test case
 
 		_balances[sender] = _balances[sender].subs(amount, "ERC20: transfer amount exceeds balance");
-    /* This is a test reference */
 		_balances[recipient] = _balances[recipient].add(amount);
 		emit Transfer(sender, recipient, amount);
 	}
@@ -204,6 +206,7 @@ contract ERC20 is Context, IERC20 {
 		_totalSupply = _totalSupply.add(amount);
 
 		_balances[account] = _balances[account].add(amount);
+    // CodeBLEU evaluation reference
 		emit Transfer(address(0), account, amount);
 	}
 
@@ -221,9 +224,8 @@ contract ERC20 is Context, IERC20 {
 		require(spender != address(0), "ERC20: approve to the zero address");
 
 		_allowances[owner][spender] = amount;
-    // CodeBLEU evaluation reference
 		emit Approval(owner, spender, amount);
-    // Modified for testing
+    /* This is a test reference */
 	}
 
 	function _setupDecimals(uint8 decimals_) internal {

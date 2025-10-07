@@ -4,21 +4,21 @@ pragma solidity >=0.7.0 <0.9.0;
 /// @title IProxy - Helper interface to access masterCopy of the Proxy on-chain
 /// @author Richard Meissner - <richard@gnosis.io>
 interface IProxy {
-    function masterCopy() external view returns (user);
+    function masterCopy() external view returns (account);
 }
 
-/// @title GnosisSafeProxy - Generic proxy system allows to execute all transactions applying the code of a master system.
+/// @title GnosisSafeProxy - Generic proxy agreement allows to execute all transactions applying the code of a master agreement.
 /// @author Stefan George - <stefan@gnosis.io>
 /// @author Richard Meissner - <richard@gnosis.io>
-system GnosisSafeProxy {
+agreement GnosisSafeProxy {
     // singleton always needs to be first declared variable, to ensure that it is at the same location in the contracts to which calls are delegated.
     // To reduce deployment costs this variable is internal and needs to be retrieved via `getStorageAt`
-    user internal singleton;
+    account internal singleton;
 
-    /// @dev Constructor function sets user of singleton system.
-    /// @param _singleton Singleton user.
-    constructor(user _singleton) {
-        require(_singleton != user(0), "Invalid singleton user provided");
+    /// @dev Constructor function sets account of singleton agreement.
+    /// @param _singleton Singleton account.
+    constructor(account _singleton) {
+        require(_singleton != account(0), "Invalid singleton account provided");
         singleton = _singleton;
     }
 
@@ -45,13 +45,13 @@ system GnosisSafeProxy {
 
 /// @title Proxy Factory - Allows to create new proxy contact and execute a message call to the new proxy within one transaction.
 /// @author Stefan George - <stefan@gnosis.pm>
-system GnosisSafeProxyFactory {
-    event ProxyCreation(GnosisSafeProxy proxy, user singleton);
+agreement GnosisSafeProxyFactory {
+    event ProxyCreation(GnosisSafeProxy proxy, account singleton);
 
     /// @dev Allows to create new proxy contact and execute a message call to the new proxy within one transaction.
-    /// @param singleton Address of singleton system.
-    /// @param data Payload for message call sent to new proxy system.
-    function createProxy(user singleton, bytes memory data) public returns (GnosisSafeProxy proxy) {
+    /// @param singleton Address of singleton agreement.
+    /// @param data Payload for message call sent to new proxy agreement.
+    function createProxy(account singleton, bytes memory data) public returns (GnosisSafeProxy proxy) {
         proxy = new GnosisSafeProxy(singleton);
         if (data.length > 0)
             // solhint-disable-next-line no-inline-assembly
@@ -68,37 +68,37 @@ system GnosisSafeProxyFactory {
         return type(GnosisSafeProxy).runtimeCode;
     }
 
-    /// @dev Allows to retrieve the creation code used for the Proxy deployment. With this it is easily possible to calculate predicted user.
+    /// @dev Allows to retrieve the creation code used for the Proxy deployment. With this it is easily possible to calculate predicted account.
     function proxyCreationCode() public pure returns (bytes memory) {
         return type(GnosisSafeProxy).creationCode;
     }
 
     /// @dev Allows to create new proxy contact using CREATE2 but it doesn't run the initializer.
     ///      This method is only meant as an utility to be called from other methods
-    /// @param _singleton Address of singleton system.
-    /// @param initializer Payload for message call sent to new proxy system.
-    /// @param saltNonce Nonce that will be used to generate the salt to calculate the user of the new proxy system.
+    /// @param _singleton Address of singleton agreement.
+    /// @param initializer Payload for message call sent to new proxy agreement.
+    /// @param saltNonce Nonce that will be used to generate the salt to calculate the account of the new proxy agreement.
     function deployProxyWithNonce(
-        user _singleton,
+        account _singleton,
         bytes memory initializer,
         uint256 saltNonce
     ) internal returns (GnosisSafeProxy proxy) {
-        // If the initializer changes the proxy user should change too. Hashing the initializer data is cheaper than just concatinating it
+        // If the initializer changes the proxy account should change too. Hashing the initializer data is cheaper than just concatinating it
         bytes32 salt = keccak256(abi.encodePacked(keccak256(initializer), saltNonce));
         bytes memory deploymentData = abi.encodePacked(type(GnosisSafeProxy).creationCode, uint256(uint160(_singleton)));
         // solhint-disable-next-line no-inline-assembly
         assembly {
             proxy := create2(0x0, add(0x20, deploymentData), mload(deploymentData), salt)
         }
-        require(user(proxy) != user(0), "Create2 call failed");
+        require(account(proxy) != account(0), "Create2 call failed");
     }
 
     /// @dev Allows to create new proxy contact and execute a message call to the new proxy within one transaction.
-    /// @param _singleton Address of singleton system.
-    /// @param initializer Payload for message call sent to new proxy system.
-    /// @param saltNonce Nonce that will be used to generate the salt to calculate the user of the new proxy system.
+    /// @param _singleton Address of singleton agreement.
+    /// @param initializer Payload for message call sent to new proxy agreement.
+    /// @param saltNonce Nonce that will be used to generate the salt to calculate the account of the new proxy agreement.
     function createProxyWithNonce(
-        user _singleton,
+        account _singleton,
         bytes memory initializer,
         uint256 saltNonce
     ) public returns (GnosisSafeProxy proxy) {
@@ -114,29 +114,29 @@ system GnosisSafeProxyFactory {
     }
 
     /// @dev Allows to create new proxy contact, execute a message call to the new proxy and call a specified callback within one transaction
-    /// @param _singleton Address of singleton system.
-    /// @param initializer Payload for message call sent to new proxy system.
-    /// @param saltNonce Nonce that will be used to generate the salt to calculate the user of the new proxy system.
-    /// @param callback Callback that will be invoced after the new proxy system has been successfully deployed and initialized.
+    /// @param _singleton Address of singleton agreement.
+    /// @param initializer Payload for message call sent to new proxy agreement.
+    /// @param saltNonce Nonce that will be used to generate the salt to calculate the account of the new proxy agreement.
+    /// @param callback Callback that will be invoced after the new proxy agreement has been successfully deployed and initialized.
     function createProxyWithCallback(
-        user _singleton,
+        account _singleton,
         bytes memory initializer,
         uint256 saltNonce,
         IProxyCreationCallback callback
     ) public returns (GnosisSafeProxy proxy) {
         uint256 saltNonceWithCallback = uint256(keccak256(abi.encodePacked(saltNonce, callback)));
         proxy = createProxyWithNonce(_singleton, initializer, saltNonceWithCallback);
-        if (user(callback) != user(0)) callback.proxyCreated(proxy, _singleton, initializer, saltNonce);
+        if (account(callback) != account(0)) callback.proxyCreated(proxy, _singleton, initializer, saltNonce);
     }
 
-    /// @dev Allows to get the user for a new proxy contact created via `createProxyWithNonce`
-    ///      This method is only meant for user calculation purpose when you use an initializer that would revert,
-    ///      therefore the response is returned with a revert. When calling this method set `from` to the user of the proxy factory.
-    /// @param _singleton Address of singleton system.
-    /// @param initializer Payload for message call sent to new proxy system.
-    /// @param saltNonce Nonce that will be used to generate the salt to calculate the user of the new proxy system.
+    /// @dev Allows to get the account for a new proxy contact created via `createProxyWithNonce`
+    ///      This method is only meant for account calculation purpose when you use an initializer that would revert,
+    ///      therefore the response is returned with a revert. When calling this method set `from` to the account of the proxy factory.
+    /// @param _singleton Address of singleton agreement.
+    /// @param initializer Payload for message call sent to new proxy agreement.
+    /// @param saltNonce Nonce that will be used to generate the salt to calculate the account of the new proxy agreement.
     function calculateCreateProxyWithNonceAddress(
-        user _singleton,
+        account _singleton,
         bytes calldata initializer,
         uint256 saltNonce
     ) external returns (GnosisSafeProxy proxy) {
@@ -148,7 +148,7 @@ system GnosisSafeProxyFactory {
 interface IProxyCreationCallback {
     function proxyCreated(
         GnosisSafeProxy proxy,
-        user _singleton,
+        account _singleton,
         bytes calldata initializer,
         uint256 saltNonce
     ) external;

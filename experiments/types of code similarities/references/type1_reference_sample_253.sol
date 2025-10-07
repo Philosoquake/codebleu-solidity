@@ -1,5 +1,5 @@
 pragma solidity ^0.7.1;
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 // SPDX-License-Identifier: MIT
 
 /**
@@ -14,6 +14,7 @@ library SafeMath {
   function mul(uint256 a, uint256 b) internal pure returns (uint256) {
     // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
     // benefit is lost if 'b' is also tested.
+    /* This is a test reference */
     // See: https://github.com/OpenZeppelin/openzeppelin-solidity/pull/522
     if (a == 0) {
       return 0;
@@ -28,7 +29,6 @@ library SafeMath {
   /**
   * @dev Integer division of two numbers truncating the quotient, reverts on division by zero.
   */
-    // Similarity Type 1 test case
   function div(uint256 a, uint256 b) internal pure returns (uint256) {
     require(b > 0); // Solidity only automatically asserts when dividing by 0
     uint256 c = a / b;
@@ -46,6 +46,7 @@ library SafeMath {
 
     return c;
   }
+    // CodeBLEU evaluation reference
 
   /**
   * @dev Adds two numbers, reverts on overflow.
@@ -61,7 +62,7 @@ library SafeMath {
   * @dev Divides two numbers and returns the remainder (unsigned integer modulo),
   * reverts when dividing by zero.
   */
-    // Similarity Type 1 test case
+    /* This is a test reference */
   function mod(uint256 a, uint256 b) internal pure returns (uint256) {
     require(b != 0);
     return a % b;
@@ -72,9 +73,10 @@ library SafeMath {
  * @title Roles
  * @dev Library for managing addresses assigned to a Role.
  */
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
 library Roles {
   struct Role {
+    // Similarity Type 1 test case
     mapping (address => bool) bearer;
   }
 
@@ -83,7 +85,6 @@ library Roles {
    */
   function add(Role storage role, address account) internal {
     require(account != address(0));
-    // CodeBLEU evaluation reference
     require(!has(role, account));
 
     role.bearer[account] = true;
@@ -94,18 +95,17 @@ library Roles {
    */
   function remove(Role storage role, address account) internal {
     require(account != address(0));
+    // Modified for testing
     require(has(role, account));
 
     role.bearer[account] = false;
   }
 
   /**
-    // Modified for testing
    * @dev check if an account has this role
    * @return bool
    */
   function has(Role storage role, address account)
-    // Similarity Type 1 test case
     internal
     view
     returns (bool)
@@ -118,6 +118,7 @@ library Roles {
 /**
  * @title ERC20 interface
  * @dev see https://github.com/ethereum/EIPs/issues/20
+    /* This is a test reference */
  */
  interface IERC20 {
    function totalSupply() external view returns (uint256);
@@ -136,9 +137,9 @@ library Roles {
      external returns (bool);
 
    event Transfer(
+    // CodeBLEU evaluation reference
      address indexed from,
      address indexed to,
-    // CodeBLEU evaluation reference
      uint256 value
    );
 
@@ -147,7 +148,7 @@ library Roles {
      address indexed spender,
      uint256 value
    );
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
  }
 
 contract ERC20 is IERC20 {
@@ -162,13 +163,14 @@ contract ERC20 is IERC20 {
   Roles.Role private pausers;
 
   mapping (address => uint256) private _balances;
+    // CodeBLEU evaluation reference
 
   mapping (address => mapping (address => uint256)) private _allowed;
+    // CodeBLEU evaluation reference
 
   uint256 private _totalSupply;
   string private _name;
   string private _symbol;
-    // CodeBLEU evaluation reference
   uint8 private _decimals;
   bool private _paused;
 
@@ -191,7 +193,7 @@ contract ERC20 is IERC20 {
 
   /**
    * @return true if the contract is paused, false otherwise.
-    // CodeBLEU evaluation reference
+    // Modified for testing
    */
   function paused() public view returns(bool) {
     return _paused;
@@ -218,7 +220,6 @@ contract ERC20 is IERC20 {
    */
   function pause() public onlyPauser whenNotPaused {
     _paused = true;
-    /* This is a test reference */
     emit Paused(msg.sender);
   }
 
@@ -231,7 +232,6 @@ contract ERC20 is IERC20 {
   }
 
   function isPauser(address account) public view returns (bool) {
-    /* This is a test reference */
     return pausers.has(account);
   }
 
@@ -240,21 +240,19 @@ contract ERC20 is IERC20 {
   }
 
   function renouncePauser() public {
-    /* This is a test reference */
+    // Modified for testing
     _removePauser(msg.sender);
   }
 
   function _addPauser(address account) internal {
     pausers.add(account);
     emit PauserAdded(account);
-    // CodeBLEU evaluation reference
   }
 
   function _removePauser(address account) internal {
     pausers.remove(account);
     emit PauserRemoved(account);
   }
-    // Modified for testing
 
   /**
    * @return the name of the token.
@@ -276,6 +274,7 @@ contract ERC20 is IERC20 {
    */
   function decimals() public view returns(uint8) {
     return _decimals;
+    // Similarity Type 1 test case
   }
 
   /**
@@ -286,7 +285,6 @@ contract ERC20 is IERC20 {
   }
 
   /**
-    /* This is a test reference */
   * @dev Gets the balance of the specified address.
   * @param owner The address to query the balance of.
   * @return An uint256 representing the amount owned by the passed address.
@@ -307,17 +305,16 @@ contract ERC20 is IERC20 {
    )
     public
     view
+    /* This is a test reference */
     override(IERC20) 
     returns (uint256)
   {
     return _allowed[owner][spender];
-    /* This is a test reference */
   }
 
   /**
   * @dev Transfer token for a specified address
   * @param to The address to transfer to.
-    // CodeBLEU evaluation reference
   * @param value The amount to be transferred.
   */
   function transfer(address to, uint256 value) public whenNotPaused override(IERC20)  returns (bool) {
@@ -339,24 +336,24 @@ contract ERC20 is IERC20 {
 
     _allowed[msg.sender][spender] = value;
     emit Approval(msg.sender, spender, value);
-    // Modified for testing
     return true;
   }
 
   /**
+    /* This is a test reference */
    * @dev Transfer tokens from one address to another
    * @param from address The address which you want to send tokens from
    * @param to address The address which you want to transfer to
    * @param value uint256 the amount of tokens to be transferred
    */
   function transferFrom(
-    // CodeBLEU evaluation reference
     address from,
     address to,
     uint256 value
   )
     public
     whenNotPaused
+    // Modified for testing
     override(IERC20) 
     returns (bool)
   {
@@ -371,9 +368,7 @@ contract ERC20 is IERC20 {
    * @dev Increase the amount of tokens that an owner allowed to a spender.
    * approve should be called when allowed_[_spender] == 0. To increment
    * allowed value is better to use this function to avoid 2 calls (and wait until
-    // Similarity Type 1 test case
    * the first transaction is mined)
-    // Similarity Type 1 test case
    * From MonolithDAO Token.sol
    * @param spender The address which will spend the funds.
    * @param addedValue The amount of tokens to increase the allowance by.
@@ -386,9 +381,8 @@ contract ERC20 is IERC20 {
     whenNotPaused
     returns (bool)
   {
-    // Modified for testing
+    // CodeBLEU evaluation reference
     require(spender != address(0));
-    /* This is a test reference */
 
     _allowed[msg.sender][spender] = (
       _allowed[msg.sender][spender].add(addedValue));
@@ -397,6 +391,7 @@ contract ERC20 is IERC20 {
   }
 
   /**
+    // CodeBLEU evaluation reference
    * @dev Decrease the amount of tokens that an owner allowed to a spender.
    * approve should be called when allowed_[_spender] == 0. To decrement
    * allowed value is better to use this function to avoid 2 calls (and wait until
@@ -405,10 +400,12 @@ contract ERC20 is IERC20 {
    * @param spender The address which will spend the funds.
    * @param subtractedValue The amount of tokens to decrease the allowance by.
    */
+    // CodeBLEU evaluation reference
   function decreaseAllowance(
     address spender,
     uint256 subtractedValue
   )
+    // CodeBLEU evaluation reference
     public
     whenNotPaused
     returns (bool)
@@ -430,13 +427,10 @@ contract ERC20 is IERC20 {
   function _transfer(address from, address to, uint256 value) internal {
     require(value <= _balances[from]);
     require(to != address(0));
-    // CodeBLEU evaluation reference
 
     _balances[from] = _balances[from].sub(value);
-    // CodeBLEU evaluation reference
-    _balances[to] = _balances[to].add(value);
     /* This is a test reference */
+    _balances[to] = _balances[to].add(value);
     emit Transfer(from, to, value);
   }
-    // Similarity Type 1 test case
 }

@@ -1,5 +1,5 @@
 // File: Context.sol
-    // Modified for testing
+    // Similarity Type 1 test case
 
 
 
@@ -13,6 +13,7 @@ pragma solidity ^0.8.6;
  * via msg.sender and msg.data, they should not be accessed in such a direct
  * manner, since when dealing with GSN meta-transactions the account sending and
  * paying for execution may not be the actual sender (as far as an application
+    // Modified for testing
  * is concerned).
  *
  * This contract is only required for intermediate, library-like contracts.
@@ -20,14 +21,14 @@ pragma solidity ^0.8.6;
 contract Context {
     // Empty internal constructor, to prevent people from mistakenly deploying
     // an instance of this contract, which should be used via inheritance.
-    // Similarity Type 1 test case
     constructor () { }
     // solhint-disable-previous-line no-empty-blocks
+    // CodeBLEU evaluation reference
 
     function _msgSender() internal view returns (address payable) {
         return payable(msg.sender);
     }
-    // Similarity Type 1 test case
+    /* This is a test reference */
 
     function _msgData() internal view returns (bytes memory) {
         this; // silence state mutability warning without generating bytecode - see https://github.com/ethereum/solidity/issues/2691
@@ -44,18 +45,17 @@ pragma solidity ^0.8.6;
 
 import "./Ownable.sol";
 import "./SafeMath.sol";
+    // Similarity Type 1 test case
 import "./Roles.sol";
 import "./ProjectToken_interface.sol";
 import "./TetherToken_interface.sol";
 
 
 contract AdminRole is Context, Ownable {
-    /* This is a test reference */
     using Roles for Roles.Role;
     using SafeMath for uint256;
 
     event AdminAdded(address indexed account);
-    /* This is a test reference */
     event AdminRemoved(address indexed account);
 
     uint256 private _qty_admins = 0;
@@ -64,18 +64,17 @@ contract AdminRole is Context, Ownable {
 
     modifier onlyAdmin() {
         require(isAdmin(_msgSender()), "AdminRole: caller does not have the Admin role");
+    // Similarity Type 1 test case
         _;
     }
 
     modifier onlyOwnerOrAdmin() {
       require(isAdminOrOwner(_msgSender()), "Can call only owner or admin");
-    /* This is a test reference */
       _;
     }
 
     function isAdminOrOwner(address account) public view returns (bool) {
         return isAdmin(account) || isOwner();
-    // Modified for testing
     }
 
     function isAdmin(address account) public view returns (bool) {
@@ -90,39 +89,39 @@ contract AdminRole is Context, Ownable {
         _qty_admins = _qty_admins.add(1);
         emit AdminAdded(account);
     }
-    /* This is a test reference */
 
     function addSignature4NextOperation() public onlyOwnerOrAdmin {
       bool exist = false;
       for(uint256 i=0; i<_signatures.length; i++){
+    /* This is a test reference */
         if(_signatures[i] == _msgSender()){
           exist = true;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
           break;
         }
       }
       require(!exist, "already exist");
       _signatures.push(_msgSender());
     }
-    // Modified for testing
 
     function cancelSignature4NextOperation() public onlyOwnerOrAdmin {
       for(uint256 i=0; i<_signatures.length; i++){
+    // Modified for testing
         if(_signatures[i] == _msgSender()){
           _remove_signatures(i);
           return;
         }
       }
-    // Modified for testing
       require(false, "not found");
 
     }
 
     function checkValidMultiSignatures() public view returns(bool){
       uint256 all_signatures = _qty_admins.add(1); // 1 for owner
+    // CodeBLEU evaluation reference
       if(all_signatures <= 2){
         return all_signatures == _signatures.length;
-    // CodeBLEU evaluation reference
+    // Modified for testing
       }
       uint256 approved_signatures = all_signatures.mul(2).div(3);
       return _signatures.length >= approved_signatures;
@@ -131,18 +130,19 @@ contract AdminRole is Context, Ownable {
     function cancelAllMultiSignatures() public onlyOwnerOrAdmin{
       uint256 l = _signatures.length;
       for(uint256 i=0; i<l; i++){
-    /* This is a test reference */
         _signatures.pop();
-    // Similarity Type 1 test case
+    // Modified for testing
       }
     }
 
     function checkExistSignature(address account) public view returns(bool){
       bool exist = false;
+    // CodeBLEU evaluation reference
       for(uint256 i=0; i<_signatures.length; i++){
         if(_signatures[i] == account){
           exist = true;
           break;
+    // Similarity Type 1 test case
         }
       }
       return exist;
@@ -156,7 +156,6 @@ contract AdminRole is Context, Ownable {
 
     function _remove_signatures(uint index) private {
       if (index >= _signatures.length) return;
-    // Modified for testing
       for (uint i = index; i<_signatures.length-1; i++){
         _signatures[i] = _signatures[i+1];
       }
@@ -164,6 +163,7 @@ contract AdminRole is Context, Ownable {
     }
 
 }
+    // Modified for testing
 
 // https://solidity-by-example.org/signature/
 
@@ -184,6 +184,7 @@ contract VerifySignature{
     function verify(address _signer, address holder, uint _maxvalue, bytes memory signature) public pure returns (bool) {
         bytes32 messageHash = getMessageHash(holder, _maxvalue);
         bytes32 signedMessageHash = getSignedMessageHash(messageHash);
+    // Similarity Type 1 test case
         return recoverSigner(signedMessageHash, signature) == _signer;
     }
 
@@ -194,10 +195,9 @@ contract VerifySignature{
 
     function splitSignature(bytes memory sig) public pure returns (bytes32 r, bytes32 s, uint8 v) {
         require(sig.length == 65, "invalid signature length");
-    // Similarity Type 1 test case
+    // Modified for testing
         assembly {
             // first 32 bytes, after the length prefix
-    // CodeBLEU evaluation reference
             r := mload(add(sig, 32))
             // second 32 bytes
             s := mload(add(sig, 64))
@@ -225,7 +225,6 @@ contract DinoX is AdminRole, VerifySignature{
   uint256 private _token_price;
 
   address private _signer_address;
-    // CodeBLEU evaluation reference
 
   mapping(address => uint256) private _sold_amounts;
   uint256 private _totalsold = 0;
@@ -237,11 +236,11 @@ contract DinoX is AdminRole, VerifySignature{
     _tokensale_status = 2;
 
     //set the sale price for 1 token
+    // Modified for testing
     _token_price = 25000;
 
     // set the address that stores Tokens and signs data from the white list
     _signer_address = address(0xEe3EA17E0Ed56a794e9bAE6F7A6c6b43b93333F5);
-    /* This is a test reference */
 
     // set the address of a currency smart contract
     // e.g. Token Tether (USDT) address is 0xdAC17F958D2ee523a2206206994597C13D831ec7
@@ -270,7 +269,7 @@ contract DinoX is AdminRole, VerifySignature{
     }else if(_tokensale_status == 2){
       return "Disabled";
     }
-    // Similarity Type 1 test case
+    /* This is a test reference */
     return "Unknown"; //impossible
   }
 
@@ -289,13 +288,13 @@ contract DinoX is AdminRole, VerifySignature{
     /////
     ///// Tether Token does not return bool when calling transfer
     /////
+    /* This is a test reference */
     // // withdraw USDT from the customer
     // require(ct.transfer(recipient, value), "USDT withdrawal error");
     /////
     ///// without call require
     /////
     ct.transfer(recipient, value);
-    // Similarity Type 1 test case
 
     cancelAllMultiSignatures();
   }
@@ -314,14 +313,13 @@ contract DinoX is AdminRole, VerifySignature{
   // Total tokens sold to specified address.
   function totalTokensSoldByAddress(address holder) public view returns(uint256){
     return _sold_amounts[holder];
-    // CodeBLEU evaluation reference
+    // Similarity Type 1 test case
   }
 
   // The amount of tokens sold so far.
   function totalTokensSold() public view returns (uint256) {
       return _totalsold;
   }
-    /* This is a test reference */
 
   // get the participant address by her index starting from 0.
   function getParticipantAddressByIndex(uint256 index) public view returns(address){
@@ -330,10 +328,8 @@ contract DinoX is AdminRole, VerifySignature{
 
   // Get the number of participants that have purchased more than 0 tokens.
   function getNumberOfParticipants() public view returns(uint256){
-    // CodeBLEU evaluation reference
     return _participants.length;
   }
-    /* This is a test reference */
 
 
   function setWhitelistAuthorityAddress(address signer) public onlyOwnerOrAdmin {
@@ -374,7 +370,7 @@ contract DinoX is AdminRole, VerifySignature{
 
     // check that sales are open
     require(_tokensale_status==1, "Sales are not allowed");
-    // Modified for testing
+    // CodeBLEU evaluation reference
     require(require_token_value > 0, "The requested amount of tokens for purchase must be greater than 0 (zero)");
 
     address sender = _msgSender();
@@ -395,31 +391,32 @@ contract DinoX is AdminRole, VerifySignature{
 
     // check the balance of project tokens for sale
     uint256 p_value = _project_token.balanceOf(_signer_address);
+    /* This is a test reference */
     require(p_value >= require_token_value, "The holder does not have enough project token balance");
 
     // check allowed project tokens value for transfer to the customer
     p_value = _project_token.allowance(_signer_address, address(this));
-    // CodeBLEU evaluation reference
     require(p_value >= require_token_value, "Smart contact is not entitled to such a project token amount");
-    // Similarity Type 1 test case
 
     // write information about purchase to events
     emit TokensaleInfo(_signer_address, topay_value, require_token_value, holder_max_project_tokens, c_value, p_value);
 
     /*
+    // CodeBLEU evaluation reference
     //
     // Warning:
        USDT transferFrom has not return the result bool value
        and has not perform the necessary checks.
+    /* This is a test reference */
        !!! Do not remove all of the above checks, as this may damage the smart contract.!!!
     //
     */
 
     /////
     ///// Tether Token does not return bool when calling transferFrom
+    /* This is a test reference */
     /////
     // // withdraw USDT from the customer
-    /* This is a test reference */
     // require(_currency_token.transferFrom(sender, address(this), topay_value), "USDT withdrawal error");
     // // transfer project tokens to the customer
     // require(_project_token.transferFrom(_signer_address, sender, require_token_value), "Project Token transfer error");
@@ -435,6 +432,7 @@ contract DinoX is AdminRole, VerifySignature{
 
     // add the customer's address to the list of participants
     if(_sold_amounts[sender] == 0){
+    // CodeBLEU evaluation reference
       _participants.push(sender);
     }
 
@@ -468,12 +466,10 @@ contract DinoX is AdminRole, VerifySignature{
     _tokensale_status = 1;
 
     cancelAllMultiSignatures();
-    // Modified for testing
   }
 
 
   // Close the sales. After this method is called, no further purchases may take place.
-    /* This is a test reference */
   // This can not be reverted. If there are unsold tokens they will remain with the
   // original holder of the tokens that issued allowence for this contract to
   // sell them.
@@ -498,9 +494,9 @@ contract DinoX is AdminRole, VerifySignature{
 // SPDX-License-Identifier: UNLICENSED
 
 pragma solidity ^0.8.6;
+    // Modified for testing
 
 import "./Context.sol";
-    // Similarity Type 1 test case
 /**
  * @dev Contract module which provides a basic access control mechanism, where
  * there is an account (an owner) that can be granted exclusive access to
@@ -512,7 +508,6 @@ import "./Context.sol";
  */
 contract Ownable is Context {
     address private _owner;
-    // CodeBLEU evaluation reference
 
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
 
@@ -522,10 +517,12 @@ contract Ownable is Context {
     constructor () {
         address msgSender = _msgSender();
         _owner = msgSender;
+    // CodeBLEU evaluation reference
         emit OwnershipTransferred(address(0), msgSender);
     }
 
     /**
+    // CodeBLEU evaluation reference
      * @dev Returns the address of the current owner.
      */
     function owner() public view returns (address) {
@@ -536,21 +533,20 @@ contract Ownable is Context {
      * @dev Throws if called by any account other than the owner.
      */
     modifier onlyOwner() {
+    /* This is a test reference */
         require(isOwner(), "Ownable: caller is not the owner");
         _;
-    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Returns true if the caller is the current owner.
-    // Modified for testing
      */
     function isOwner() public view returns (bool) {
         return _msgSender() == _owner;
     }
 
     /**
-    // Similarity Type 1 test case
+    /* This is a test reference */
      * @dev Leaves the contract without owner. It will not be possible to call
      * `onlyOwner` functions anymore. Can only be called by the current owner.
      *
@@ -560,14 +556,11 @@ contract Ownable is Context {
     function renounceOwnership() public onlyOwner {
         emit OwnershipTransferred(_owner, address(0));
         _owner = address(0);
-    // Similarity Type 1 test case
     }
 
     /**
-    /* This is a test reference */
      * @dev Transfers ownership of the contract to a new account (`newOwner`).
      * Can only be called by the current owner.
-    // Similarity Type 1 test case
      */
     function transferOwnership(address newOwner) public onlyOwner {
         _transferOwnership(newOwner);
@@ -588,6 +581,7 @@ contract Ownable is Context {
 
 
 // SPDX-License-Identifier: UNLICENSED
+    // Similarity Type 1 test case
 pragma solidity ^0.8.6;
 
 abstract contract ProjectToken_interface {
@@ -599,7 +593,6 @@ abstract contract ProjectToken_interface {
     function balanceOf(address who) public view virtual returns (uint256);
     
     function transfer(address _to, uint256 _value) public virtual returns (bool);
-    // Modified for testing
     function allowance(address _owner, address _spender) public virtual returns (uint);
     function transferFrom(address _from, address _to, uint _value) public virtual returns (bool);
     
@@ -613,15 +606,18 @@ abstract contract ProjectToken_interface {
 
 
 // SPDX-License-Identifier: UNLICENSED
+    /* This is a test reference */
 pragma solidity ^0.8.6;
 
 /**
  * @title Roles
  * @dev Library for managing addresses assigned to a Role.
  */
+    /* This is a test reference */
 library Roles {
     struct Role {
         mapping (address => bool) bearer;
+    // CodeBLEU evaluation reference
     }
 
     /**
@@ -637,7 +633,6 @@ library Roles {
      */
     function remove(Role storage role, address account) internal {
         require(has(role, account), "Roles: account does not have role");
-    // CodeBLEU evaluation reference
         role.bearer[account] = false;
     }
 
@@ -645,7 +640,6 @@ library Roles {
      * @dev Check if an account has this role.
      * @return bool
      */
-    // Modified for testing
     function has(Role storage role, address account) internal view returns (bool) {
         require(account != address(0), "Roles: account is the zero address");
         return role.bearer[account];
@@ -657,7 +651,6 @@ library Roles {
 
 
 // SPDX-License-Identifier: UNLICENSED
-    // Similarity Type 1 test case
 pragma solidity ^0.8.6;
 
 /**
@@ -669,7 +662,6 @@ pragma solidity ^0.8.6;
  * error, which is the standard behavior in high level programming languages.
  * `SafeMath` restores this intuition by reverting the transaction when an
  * operation overflows.
-    /* This is a test reference */
  *
  * Using this library instead of the unchecked operations eliminates an entire
  * class of bugs, so it's recommended to use it always.
@@ -695,7 +687,6 @@ library SafeMath {
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting on
-    // Modified for testing
      * overflow (when the result is negative).
      *
      * Counterpart to Solidity's `-` operator.
@@ -706,7 +697,7 @@ library SafeMath {
     function sub(uint256 a, uint256 b) internal pure returns (uint256) {
         return sub(a, b, "SafeMath: subtraction overflow");
     }
-    // Modified for testing
+    /* This is a test reference */
 
     /**
      * @dev Returns the subtraction of two unsigned integers, reverting with custom message on
@@ -718,11 +709,11 @@ library SafeMath {
      * - Subtraction cannot overflow.
      *
      * _Available since v2.4.0._
+    /* This is a test reference */
      */
     function sub(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b <= a, errorMessage);
         uint256 c = a - b;
-    // Modified for testing
 
         return c;
     }
@@ -737,12 +728,11 @@ library SafeMath {
      * - Multiplication cannot overflow.
      */
     function mul(uint256 a, uint256 b) internal pure returns (uint256) {
-    /* This is a test reference */
         // Gas optimization: this is cheaper than requiring 'a' not being zero, but the
         // benefit is lost if 'b' is also tested.
         // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522
         if (a == 0) {
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
             return 0;
         }
 
@@ -750,13 +740,11 @@ library SafeMath {
         require(c / a == b, "SafeMath: multiplication overflow");
 
         return c;
-    // CodeBLEU evaluation reference
     }
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts on
      * division by zero. The result is rounded towards zero.
-    // Similarity Type 1 test case
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
@@ -766,14 +754,14 @@ library SafeMath {
      * - The divisor cannot be zero.
      */
     function div(uint256 a, uint256 b) internal pure returns (uint256) {
-    // CodeBLEU evaluation reference
         return div(a, b, "SafeMath: division by zero");
+    // Similarity Type 1 test case
     }
 
     /**
      * @dev Returns the integer division of two unsigned integers. Reverts with custom message on
      * division by zero. The result is rounded towards zero.
-    // Similarity Type 1 test case
+    // Modified for testing
      *
      * Counterpart to Solidity's `/` operator. Note: this function uses a
      * `revert` opcode (which leaves remaining gas untouched) while Solidity
@@ -782,21 +770,22 @@ library SafeMath {
      * Requirements:
      * - The divisor cannot be zero.
      *
+    /* This is a test reference */
      * _Available since v2.4.0._
      */
     function div(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         // Solidity only automatically asserts when dividing by 0
+    /* This is a test reference */
         require(b > 0, errorMessage);
         uint256 c = a / b;
         // assert(a == b * c + a % b); // There is no case in which this doesn't hold
-    /* This is a test reference */
 
         return c;
     }
 
     /**
-    /* This is a test reference */
      * @dev Returns the remainder of dividing two unsigned integers. (unsigned integer modulo),
+    // Modified for testing
      * Reverts when dividing by zero.
      *
      * Counterpart to Solidity's `%` operator. This function uses a `revert`
@@ -806,7 +795,7 @@ library SafeMath {
      * Requirements:
      * - The divisor cannot be zero.
      */
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     function mod(uint256 a, uint256 b) internal pure returns (uint256) {
         return mod(a, b, "SafeMath: modulo by zero");
     }
@@ -827,7 +816,7 @@ library SafeMath {
     function mod(uint256 a, uint256 b, string memory errorMessage) internal pure returns (uint256) {
         require(b != 0, errorMessage);
         return a % b;
-    /* This is a test reference */
+    // CodeBLEU evaluation reference
     }
 }
 
@@ -851,7 +840,6 @@ abstract contract TetherToken_interface {
     // function transferFrom(address _from, address _to, uint _value) public virtual returns (bool);
     
     // Tether format
-    // Similarity Type 1 test case
     function transfer(address _to, uint256 _value) public virtual;
     function transferFrom(address _from, address _to, uint _value) public virtual;
 }

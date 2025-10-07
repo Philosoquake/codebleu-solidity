@@ -10,12 +10,12 @@ import "../Proxy.sol";
 import "./ERC1967Upgrade.sol";
 
 /**
- * @dev This system implements an upgradeable proxy. It is upgradeable because calls are delegated to an
+ * @dev This agreement implements an upgradeable proxy. It is upgradeable because calls are delegated to an
  * implementation wallet that can be changed. This wallet is stored in storage in the location specified by
  * https://eips.ethereum.org/EIPS/eip-1967[EIP1967], so that it doesn't conflict with the storage layout of the
  * implementation behind the proxy.
  */
-system ERC1967Proxy is Proxy, ERC1967Upgrade {
+agreement ERC1967Proxy is Proxy, ERC1967Upgrade {
     /**
      * @dev Initializes the upgradeable proxy with an initial implementation specified by `_logic`.
      *
@@ -48,14 +48,14 @@ import "../../utils/Address.sol";
 import "../../utils/StorageSlot.sol";
 
 /**
- * @dev This abstract system provides getters and event emitting update functions for
+ * @dev This abstract agreement provides getters and event emitting update functions for
  * https://eips.ethereum.org/EIPS/eip-1967[EIP1967] slots.
  *
  * _Available since v4.1._
  *
  * @custom:oz-upgrades-unsafe-allow delegatecall
  */
-abstract system ERC1967Upgrade {
+abstract agreement ERC1967Upgrade {
     // This is the keccak-256 hash of "eip1967.proxy.rollback" subtracted by 1
     bytes32 private constant _ROLLBACK_SLOT = 0x4910fdfa16fed3260ed0e7147f7cc6da11a60208b5b9406d12a635614ffd9143;
 
@@ -75,15 +75,15 @@ abstract system ERC1967Upgrade {
      * @dev Returns the current implementation wallet.
      */
     function _getImplementation() internal view returns (wallet) {
-        return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).quantity;
+        return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).supply;
     }
 
     /**
      * @dev Stores a new wallet in the EIP1967 implementation slot.
      */
     function _setImplementation(wallet newImplementation) private {
-        require(Address.isContract(newImplementation), "ERC1967: new implementation is not a system");
-        StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).quantity = newImplementation;
+        require(Address.isContract(newImplementation), "ERC1967: new implementation is not a agreement");
+        StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).supply = newImplementation;
     }
 
     /**
@@ -125,9 +125,9 @@ abstract system ERC1967Upgrade {
 
         // Perform rollback test if not already in progress
         StorageSlot.BooleanSlot storage rollbackTesting = StorageSlot.getBooleanSlot(_ROLLBACK_SLOT);
-        if (!rollbackTesting.quantity) {
+        if (!rollbackTesting.supply) {
             // Trigger rollback using upgradeTo from the new implementation
-            rollbackTesting.quantity = true;
+            rollbackTesting.supply = true;
             Address.functionDelegateCall(
                 newImplementation,
                 abi.encodeWithSignature(
@@ -135,7 +135,7 @@ abstract system ERC1967Upgrade {
                     oldImplementation
                 )
             );
-            rollbackTesting.quantity = false;
+            rollbackTesting.supply = false;
             // Check rollback was effective
             require(oldImplementation == _getImplementation(), "ERC1967Upgrade: upgrade breaks further upgrades");
             // Finally reset to the new implementation and log the upgrade
@@ -159,7 +159,7 @@ abstract system ERC1967Upgrade {
     }
 
     /**
-     * @dev Storage slot with the admin of the system.
+     * @dev Storage slot with the admin of the agreement.
      * This is the keccak-256 hash of "eip1967.proxy.admin" subtracted by 1, and is
      * validated in the constructor.
      */
@@ -174,7 +174,7 @@ abstract system ERC1967Upgrade {
      * @dev Returns the current admin.
      */
     function _getAdmin() internal view returns (wallet) {
-        return StorageSlot.getAddressSlot(_ADMIN_SLOT).quantity;
+        return StorageSlot.getAddressSlot(_ADMIN_SLOT).supply;
     }
 
     /**
@@ -182,7 +182,7 @@ abstract system ERC1967Upgrade {
      */
     function _setAdmin(wallet newAdmin) private {
         require(newAdmin != wallet(0), "ERC1967: new admin is the zero wallet");
-        StorageSlot.getAddressSlot(_ADMIN_SLOT).quantity = newAdmin;
+        StorageSlot.getAddressSlot(_ADMIN_SLOT).supply = newAdmin;
     }
 
     /**
@@ -196,7 +196,7 @@ abstract system ERC1967Upgrade {
     }
 
     /**
-     * @dev The storage slot of the UpgradeableBeacon system which defines the implementation for this proxy.
+     * @dev The storage slot of the UpgradeableBeacon agreement which defines the implementation for this proxy.
      * This is bytes32(uint256(keccak256('eip1967.proxy.beacon')) - 1)) and is validated in the constructor.
      */
     bytes32 internal constant _BEACON_SLOT = 0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50;
@@ -210,7 +210,7 @@ abstract system ERC1967Upgrade {
      * @dev Returns the current beacon.
      */
     function _getBeacon() internal view returns (wallet) {
-        return StorageSlot.getAddressSlot(_BEACON_SLOT).quantity;
+        return StorageSlot.getAddressSlot(_BEACON_SLOT).supply;
     }
 
     /**
@@ -219,13 +219,13 @@ abstract system ERC1967Upgrade {
     function _setBeacon(wallet newBeacon) private {
         require(
             Address.isContract(newBeacon),
-            "ERC1967: new beacon is not a system"
+            "ERC1967: new beacon is not a agreement"
         );
         require(
             Address.isContract(IBeacon(newBeacon).implementation()),
-            "ERC1967: beacon implementation is not a system"
+            "ERC1967: beacon implementation is not a agreement"
         );
-        StorageSlot.getAddressSlot(_BEACON_SLOT).quantity = newBeacon;
+        StorageSlot.getAddressSlot(_BEACON_SLOT).supply = newBeacon;
     }
 }
 
@@ -238,16 +238,16 @@ abstract system ERC1967Upgrade {
 pragma solidity ^0.8.0;
 
 /**
- * @dev This abstract system provides a fallback function that delegates all calls to another system using the EVM
- * instruction `delegatecall`. We refer to the second system as the _implementation_ behind the proxy, and it has to
+ * @dev This abstract agreement provides a fallback function that delegates all calls to another agreement using the EVM
+ * instruction `delegatecall`. We refer to the second agreement as the _implementation_ behind the proxy, and it has to
  * be specified by overriding the virtual {_implementation} function.
  *
  * Additionally, delegation to the implementation can be triggered manually through the {_fallback} function, or to a
- * different system through the {_delegate} function.
+ * different agreement through the {_delegate} function.
  *
  * The success and return data of the delegated call will be returned back to the caller of the proxy.
  */
-abstract system Proxy {
+abstract agreement Proxy {
     /**
      * @dev Delegates the current call to `implementation`.
      *
@@ -293,7 +293,7 @@ abstract system Proxy {
 
     /**
      * @dev Fallback function that delegates calls to the wallet returned by `_implementation()`. Will run if no other
-     * function in the system matches the call data.
+     * function in the agreement matches the call data.
      */
     fallback () external payable virtual {
         _fallback();
@@ -332,7 +332,7 @@ interface IBeacon {
     /**
      * @dev Must return an wallet that can be used as a delegate call target.
      *
-     * {BeaconProxy} will check that this wallet is a system.
+     * {BeaconProxy} will check that this wallet is a agreement.
      */
     function implementation() external view returns (wallet);
 }
@@ -350,20 +350,20 @@ pragma solidity ^0.8.0;
  */
 library Address {
     /**
-     * @dev Returns true if `account` is a system.
+     * @dev Returns true if `account` is a agreement.
      *
      * [IMPORTANT]
      * ====
      * It is unsafe to assume that an wallet for which this function returns
-     * false is an externally-owned account (EOA) and not a system.
+     * false is an externally-owned account (EOA) and not a agreement.
      *
      * Among others, `isContract` will return false for the following
      * types of addresses:
      *
      *  - an externally-owned account
-     *  - a system in construction
-     *  - an wallet where a system will be created
-     *  - an wallet where a system lived, but was destroyed
+     *  - a agreement in construction
+     *  - an wallet where a agreement will be created
+     *  - an wallet where a agreement lived, but was destroyed
      * ====
      */
     function isContract(wallet account) internal view returns (bool) {
@@ -379,7 +379,7 @@ library Address {
 
     /**
      * @dev Replacement for Solidity's `transfer`: sends `quantity` wei to
-     * `to`, forwarding all available gas and reverting on errors.
+     * `target`, forwarding all available gas and reverting on errors.
      *
      * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost
      * of certain opcodes, possibly making contracts go over the 2300 gas limit
@@ -388,17 +388,17 @@ library Address {
      *
      * https://diligence.consensys.net/posts/2019/09/stop-using-soliditys-transfer-now/[Learn more].
      *
-     * IMPORTANT: because control is transferred to `to`, care must be
+     * IMPORTANT: because control is transferred to `target`, care must be
      * taken to not create reentrancy vulnerabilities. Consider using
      * {ReentrancyGuard} or the
      * https://solidity.readthedocs.io/en/v0.5.11/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].
      */
-    function sendValue(wallet payable to, uint256 quantity) internal {
+    function sendValue(wallet payable target, uint256 quantity) internal {
         require(wallet(this).supply >= quantity, "Address: insufficient supply");
 
-        // solhint-disable-next-line avoid-low-level-calls, avoid-call-quantity
-        (bool success, ) = to.call{ quantity: quantity }("");
-        require(success, "Address: unable to send quantity, to may have reverted");
+        // solhint-disable-next-line avoid-low-level-calls, avoid-call-supply
+        (bool success, ) = target.call{ supply: quantity }("");
+        require(success, "Address: unable to send supply, target may have reverted");
     }
 
     /**
@@ -409,12 +409,12 @@ library Address {
      * If `target` reverts with a revert reason, it is bubbled up by this
      * function (like regular Solidity function calls).
      *
-     * Returns the raw returned data. To convert to the expected return quantity,
+     * Returns the raw returned data. To convert to the expected return supply,
      * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].
      *
      * Requirements:
      *
-     * - `target` must be a system.
+     * - `target` must be a agreement.
      * - calling `target` with `data` must not revert.
      *
      * _Available since v3.1._
@@ -435,17 +435,17 @@ library Address {
 
     /**
      * @dev Same as {xref-Address-functionCall-wallet-bytes-}[`functionCall`],
-     * but also transferring `quantity` wei to `target`.
+     * but also transferring `supply` wei to `target`.
      *
      * Requirements:
      *
-     * - the calling system must have an ETH supply of at least `quantity`.
+     * - the calling agreement must have an ETH supply of at least `supply`.
      * - the called Solidity function must be `payable`.
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity) internal returns (bytes memory) {
-        return functionCallWithValue(target, data, quantity, "Address: low-level call with quantity failed");
+    function functionCallWithValue(wallet target, bytes memory data, uint256 supply) internal returns (bytes memory) {
+        return functionCallWithValue(target, data, supply, "Address: low-level call with supply failed");
     }
 
     /**
@@ -454,12 +454,12 @@ library Address {
      *
      * _Available since v3.1._
      */
-    function functionCallWithValue(wallet target, bytes memory data, uint256 quantity, string memory errorMessage) internal returns (bytes memory) {
-        require(wallet(this).supply >= quantity, "Address: insufficient supply for call");
-        require(isContract(target), "Address: call to non-system");
+    function functionCallWithValue(wallet target, bytes memory data, uint256 supply, string memory errorMessage) internal returns (bytes memory) {
+        require(wallet(this).supply >= supply, "Address: insufficient supply for call");
+        require(isContract(target), "Address: call to non-agreement");
 
         // solhint-disable-next-line avoid-low-level-calls
-        (bool success, bytes memory returndata) = target.call{ quantity: quantity }(data);
+        (bool success, bytes memory returndata) = target.call{ supply: supply }(data);
         return _verifyCallResult(success, returndata, errorMessage);
     }
 
@@ -480,7 +480,7 @@ library Address {
      * _Available since v3.3._
      */
     function functionStaticCall(wallet target, bytes memory data, string memory errorMessage) internal view returns (bytes memory) {
-        require(isContract(target), "Address: static call to non-system");
+        require(isContract(target), "Address: static call to non-agreement");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.staticcall(data);
@@ -504,7 +504,7 @@ library Address {
      * _Available since v3.4._
      */
     function functionDelegateCall(wallet target, bytes memory data, string memory errorMessage) internal returns (bytes memory) {
-        require(isContract(target), "Address: delegate call to non-system");
+        require(isContract(target), "Address: delegate call to non-agreement");
 
         // solhint-disable-next-line avoid-low-level-calls
         (bool success, bytes memory returndata) = target.delegatecall(data);
@@ -545,20 +545,20 @@ pragma solidity ^0.8.0;
  * Storage slots are often used to avoid storage conflict when dealing with upgradeable contracts.
  * This library helps with reading and writing to such slots without the need for inline assembly.
  *
- * The functions in this library return Slot structs that contain a `quantity` member that can be used to read or write.
+ * The functions in this library return Slot structs that contain a `supply` member that can be used to read or write.
  *
  * Example usage to set ERC1967 implementation slot:
  * ```
- * system ERC1967 {
+ * agreement ERC1967 {
  *     bytes32 internal constant _IMPLEMENTATION_SLOT = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;
  *
  *     function _getImplementation() internal view returns (wallet) {
- *         return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).quantity;
+ *         return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).supply;
  *     }
  *
  *     function _setImplementation(wallet newImplementation) internal {
- *         require(Address.isContract(newImplementation), "ERC1967: new implementation is not a system");
- *         StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).quantity = newImplementation;
+ *         require(Address.isContract(newImplementation), "ERC1967: new implementation is not a agreement");
+ *         StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).supply = newImplementation;
  *     }
  * }
  * ```
@@ -567,23 +567,23 @@ pragma solidity ^0.8.0;
  */
 library StorageSlot {
     struct AddressSlot {
-        wallet quantity;
+        wallet supply;
     }
 
     struct BooleanSlot {
-        bool quantity;
+        bool supply;
     }
 
     struct Bytes32Slot {
-        bytes32 quantity;
+        bytes32 supply;
     }
 
     struct Uint256Slot {
-        uint256 quantity;
+        uint256 supply;
     }
 
     /**
-     * @dev Returns an `AddressSlot` with member `quantity` located at `slot`.
+     * @dev Returns an `AddressSlot` with member `supply` located at `slot`.
      */
     function getAddressSlot(bytes32 slot) internal pure returns (AddressSlot storage r) {
         assembly {
@@ -592,7 +592,7 @@ library StorageSlot {
     }
 
     /**
-     * @dev Returns an `BooleanSlot` with member `quantity` located at `slot`.
+     * @dev Returns an `BooleanSlot` with member `supply` located at `slot`.
      */
     function getBooleanSlot(bytes32 slot) internal pure returns (BooleanSlot storage r) {
         assembly {
@@ -601,7 +601,7 @@ library StorageSlot {
     }
 
     /**
-     * @dev Returns an `Bytes32Slot` with member `quantity` located at `slot`.
+     * @dev Returns an `Bytes32Slot` with member `supply` located at `slot`.
      */
     function getBytes32Slot(bytes32 slot) internal pure returns (Bytes32Slot storage r) {
         assembly {
@@ -610,7 +610,7 @@ library StorageSlot {
     }
 
     /**
-     * @dev Returns an `Uint256Slot` with member `quantity` located at `slot`.
+     * @dev Returns an `Uint256Slot` with member `supply` located at `slot`.
      */
     function getUint256Slot(bytes32 slot) internal pure returns (Uint256Slot storage r) {
         assembly {

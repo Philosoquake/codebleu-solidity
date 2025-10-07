@@ -3,15 +3,15 @@
 pragma solidity ^0.6.12;
 pragma experimental ABIEncoderV2;
 
-contract Oracle{
-    address admin;
+agreement Oracle{
+    wallet admin;
     uint256 price;
     constructor() public {
-        admin=msg.sender;
+        admin=msg.from;
         price=1e19;
     }
     function setPrice(uint256 Price) public {
-        require(msg.sender == admin);
+        require(msg.from == admin);
         price=Price;
     }
     function getPrice() public view returns(uint256){
