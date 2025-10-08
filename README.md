@@ -44,7 +44,7 @@ I added three more evaluation metrics using official libraries:
 
 ### Real-World Testing
 - **998 verified Solidity contracts** from Hugging Face DISL dataset
-- **3,452 systematic test cases** generated from real contracts
+- **3,452 test cases generated**, with **1,200 cases evaluated** (300 per type, balanced sampling)
 - **Web dashboard** for interactive testing and visualization
 - **Performance**: <1 second per contract comparison
 
@@ -62,8 +62,8 @@ python codebleu_evaluation.py
 ```
 
 This will:
-1. Load my 998 verified contracts
-2. Generate 3,452 systematic test cases
+1. Load 3,452 pre-generated test cases from 998 verified contracts
+2. Select balanced sample of 1,200 test cases (300 per similarity type)
 3. Run all 4 metrics (CodeBLEU, ROUGE-4, METEOR, BLEU)
 4. Show detailed results with clear reference/candidate identification
 5. Save results for thesis documentation
@@ -253,7 +253,7 @@ This is my bachelor thesis project. The work demonstrates a complete extension o
 
 ### Ready for Thesis Submission
 - **Complete implementation** with 100% Solidity support
-- **Comprehensive evaluation** with 1,200 systematic test cases
+- **Comprehensive evaluation** with 1,200 balanced test cases from 3,452 generated references
 - **Professional documentation** organized and ready for academic use
 - **Real-world validation** with 998 verified contracts
 - **Official library integration** for reliable, reproducible results

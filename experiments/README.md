@@ -40,7 +40,8 @@ python run_validation_server.py --server --run-validations
 cd "types of code similarities"
 python codebleu_evaluation.py
 ```
-- Generates systematic variants for 998 verified contracts (3,452+ test cases)
+- Loads 3,452 pre-generated test cases from 998 verified contracts
+- Selects balanced sample of 1,200 test cases (300 per type) for evaluation
 - Uses official libraries: rouge-score, sacrebleu, nltk
 - Runs CodeBLEU, ROUGE-4, METEOR, and BLEU metrics
 - **Thesis-ready output** with clear reference/candidate identification
@@ -91,9 +92,9 @@ experiments/
     │   ├── 3_results_analysis.md            # Results interpretation
     │   └── 4_code_examples.md               # Concrete examples with code
     ├── test_data/                       # Generated test cases
-    │   └── evaluation_test_cases.json   # 3,452+ test cases
+    │   └── evaluation_test_cases.json   # 3,452 generated test cases
     ├── evaluation_results/              # Evaluation results
-    │   └── codebleu_evaluation_results_*.json  # 1200 test results
+    │   └── codebleu_evaluation_results_*.json  # 1,200 evaluated test results
     ├── references/                      # Generated reference files
     │   └── type*_reference_*.sol        # Actual .sol files for inspection
     └── implementation_approach/         # Documentation
@@ -124,8 +125,9 @@ experiments/
 
 ### 4. `types of code similarities/codebleu_evaluation.py`
 - **Purpose**: Comprehensive CodeBLEU evaluation with official libraries
-- **Input**: Systematic references generated from 998 verified contracts
-- **Output**: Complete analysis with all 4 metrics (1200 balanced test cases)
+- **Input**: 3,452 pre-generated test cases from 998 verified contracts
+- **Sampling**: Selects 1,200 balanced test cases (300 per type)
+- **Output**: Complete analysis with all 4 metrics on 1,200 evaluated cases
 - **Evaluation format**: Clear reference/candidate identification, type numbers (1-4)
 - **Run for evaluation**: Comprehensive results with realistic scores
 
@@ -136,17 +138,18 @@ experiments/
 ### My Key Results:
 1. **Dataset**: 998 verified Solidity contracts from Hugging Face DISL
 2. **Classification**: 80.9% tokens, 17.4% basic, 1.6% unknown, 0.1% advanced
-3. **Test References**: 3,452 systematic references from real contracts
-   - Type 1 (Exact Match): 300 tests (comments/whitespace changes)
-   - Type 2 (Variable Renaming): 300 tests (same structure, renamed variables)
-   - Type 3 (Structural Changes): 300 tests (added/removed functions)
-   - Type 4 (Functional Similarity): 300 tests (cross-category comparisons)
-4. **Official Metrics**: All tests evaluated with official libraries
+3. **Test Generation**: 3,452 systematic test cases from real contracts (863 per type)
+4. **Evaluation**: 1,200 balanced test cases (300 per type)
+   - Type 1 (Exact Match): 300 evaluated (comments/whitespace changes)
+   - Type 2 (Variable Renaming): 300 evaluated (same structure, renamed variables)
+   - Type 3 (Structural Changes): 300 evaluated (reordered/removed/modified functions)
+   - Type 4 (Functional Similarity): 300 evaluated (semantic-preserving transformations)
+5. **Official Metrics**: Evaluation results on 1,200 cases with official libraries
    - **CodeBLEU: 0.823**  (custom Solidity extension)
    - **ROUGE-4 F1: 0.772**  (rouge-score library)
    - **METEOR: 0.891**  (nltk library)
    - **BLEU: 0.877**  (sacrebleu library)
-5. **Validation**: 19 predefined test pairs covering AST, DataFlow, Syntax
+6. **Validation**: 19 predefined test pairs covering AST, DataFlow, Syntax
 
 ### My Main Workflow:
 ```bash

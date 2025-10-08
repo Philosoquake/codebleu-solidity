@@ -9,7 +9,7 @@
 
 ## Executive Summary
 
-This repository contains a complete, validated, thesis-ready implementation of CodeBLEU extended for Solidity smart contracts. The system achieves 0.823 overall similarity score across 3,452 validated test cases, representing excellent performance across all four similarity types. All documentation is professional, comprehensive, and organized for academic submission.
+This repository contains a complete, validated, thesis-ready implementation of CodeBLEU extended for Solidity smart contracts. The system achieves 0.823 overall similarity score on 1,200 balanced test cases (300 per type) sampled from 3,452 generated references, representing excellent performance across all four similarity types. All documentation is professional, comprehensive, and organized for academic submission.
 
 ---
 
@@ -194,14 +194,15 @@ Capabilities:
 - Automated validation ensuring all cases are valid
 - Reference file generation for manual inspection
 
-Test Case Distribution:
-- Type 1: 863 cases - Comment/whitespace addition (tests exact match detection)
-- Type 2: 863 cases - Variable renaming with 30+ semantic mappings (tests dataflow analysis)
-- Type 3: 863 cases - Function reordering (40%), removal (30%), or modification (30%) (tests structural analysis)
-- Type 4: 863 cases - Semantic transformations: loops, assignments, intermediates, reordering (tests functional similarity)
+Test Case Distribution (Generated/Evaluated):
+- Type 1: 863 generated, 300 evaluated - Comment/whitespace addition (tests exact match detection)
+- Type 2: 863 generated, 300 evaluated - Variable renaming with 30+ semantic mappings (tests dataflow analysis)
+- Type 3: 863 generated, 300 evaluated - Function reordering (40%), removal (30%), or modification (30%) (tests structural analysis)
+- Type 4: 863 generated, 300 evaluated - Semantic transformations: loops, assignments, intermediates, reordering (tests functional similarity)
 
 Validation Results:
-- All 3,452 cases verified as valid
+- All 3,452 generated cases verified as valid
+- Balanced sample of 1,200 cases selected for evaluation
 - 0 identical pairs in all types
 - Appropriate length changes for each type
 - Manual inspection confirms transformation quality
@@ -211,8 +212,8 @@ Validation Results:
 **Main Script:** `experiments/types of code similarities/codebleu_evaluation.py`
 
 Features:
-- Loads 3,452 test cases from JSON dataset
-- Balanced sampling (300 per type = 1,200 total)
+- Loads 3,452 pre-generated test cases from JSON dataset
+- Balanced sampling: Selects 300 per type (1,200 total) for evaluation
 - Evaluates all four metrics using official libraries
 - Generates comprehensive results with statistical analysis
 - Saves detailed JSON output for further analysis
@@ -602,9 +603,9 @@ Content Ready:
 ### Chapter 5: Evaluation and Results
 
 Content Ready:
-- Experimental setup: 998 contracts, 3,452 test cases, balanced sampling
+- Experimental setup: 998 contracts, 3,452 generated test cases, 1,200 evaluated with balanced sampling
 - Test case generation: Systematic transformation methodology for each type
-- Evaluation procedure: Multiple metrics, official libraries, statistical analysis
+- Evaluation procedure: Multiple metrics, official libraries, statistical analysis on 1,200 balanced cases
 - Results presentation: Tables, charts, statistical significance
 - Per-type analysis: Detailed breakdown of Type 1, 2, 3, 4 performance
 - Metric comparison: CodeBLEU vs ROUGE-4 vs METEOR vs BLEU
@@ -725,11 +726,11 @@ The metrics successfully discriminate between different similarity levels. Diffe
 Primary Statistics:
 - 998 verified Solidity contracts from Hugging Face DISL dataset
 - 3,452 systematically generated test cases (863 per type)
+- 1,200 test cases evaluated (300 per type, balanced sampling)
 - 206 Solidity-specific keywords for weighted matching
 - 482 lines of DFG_solidity function implementation
 - 30+ semantic variable normalizations
-- 0.823 overall CodeBLEU score
-- 1,200 balanced test cases for evaluation
+- 0.823 overall CodeBLEU score (on 1,200 evaluated cases)
 - 4 independent metrics for cross-validation
 
 ### Strong Points to Emphasize
@@ -813,7 +814,7 @@ All metrics rank similarity types consistently (Type 1 > Type 3 ≈ Type 2 > Typ
 
 This thesis extends CodeBLEU, a state-of-the-art code similarity metric, to support Solidity smart contracts. The original CodeBLEU provides no Solidity support, crashing when processing smart contract code. This work implements comprehensive Solidity integration including 206-keyword vocabulary, 482-line data flow graph extraction function, and 30+ semantic variable normalizations.
 
-The system evaluation uses 3,452 systematically generated test cases from 998 verified contracts, testing four similarity types: exact match, variable renaming, structural modifications, and functional similarity. Results demonstrate excellent performance with 0.932 exact match detection, 0.755 variable renaming handling, 0.862 structural modification detection, and 0.742 functional similarity recognition. The overall score of 0.823 validates the effectiveness of domain-specific enhancements.
+The system generates 3,452 test cases from 998 verified contracts, then evaluates 1,200 balanced cases (300 per type) testing four similarity types: exact match, variable renaming, structural modifications, and functional similarity. Results demonstrate excellent performance with 0.932 exact match detection, 0.755 variable renaming handling, 0.862 structural modification detection, and 0.742 functional similarity recognition. The overall score of 0.823 validates the effectiveness of domain-specific enhancements.
 
 The implementation provides foundation for smart contract analysis applications including automated auditing, code generation evaluation, plagiarism detection, and refactoring validation.
 
@@ -825,6 +826,7 @@ Quantitative Achievements:
 - Created 482-line DFG_solidity function
 - Developed 30+ semantic variable normalizations
 - Generated 3,452 test cases from 998 verified contracts
+- Evaluated 1,200 balanced test cases (300 per type)
 - Achieved 0.823 overall similarity score
 - Tested across 4 similarity types with 4 independent metrics
 
@@ -876,7 +878,8 @@ Have 2-3 concrete code examples ready to show on slides demonstrating key enhanc
 This repository contains complete, validated, thesis-ready implementation with:
 
 - Complete technical implementation achieving 100% Solidity support
-- Comprehensive evaluation with 3,452 test cases from 998 verified contracts
+- Test case generation: 3,452 cases from 998 verified contracts
+- Comprehensive evaluation: 1,200 balanced test cases (300 per type)
 - Excellent results: 0.823 overall score across all similarity types
 - Professional documentation organized for academic submission
 - Systematic methodology with reproducible experiments

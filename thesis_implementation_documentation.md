@@ -35,7 +35,8 @@ This bachelor thesis extends Microsoft's CodeBLEU metric to support Solidity sma
 
 The extension provides:
 - Complete Solidity language support (from 0% to 100% functionality)
-- Comprehensive testing with 998 verified contracts generating 3,452 systematic test cases
+- Test case generation: 3,452 test cases from 998 verified contracts
+- Balanced evaluation: 1,200 test cases (300 per similarity type) for rigorous assessment
 - Multiple metrics using official libraries (CodeBLEU, ROUGE-4, METEOR, BLEU)
 - Real-world validation across 4 types of code similarity
 - Sub-second processing times for typical smart contracts
@@ -47,7 +48,7 @@ The extension provides:
 The work extends an established code similarity metric to a new domain (smart contracts), demonstrating how general-purpose metrics adapt through domain-specific enhancements. The systematic methodology for semantic normalization and test case generation provides a template for extending code metrics to other specialized languages.
 
 **Practical Contribution:**
-The system enables automated similarity evaluation for Solidity smart contracts with 0.823 accuracy, supporting applications including code generation evaluation, security auditing, plagiarism detection, and refactoring validation.
+The system enables automated similarity evaluation for Solidity smart contracts, achieving 0.823 overall score on 1,200 balanced test cases, supporting applications including code generation evaluation, security auditing, plagiarism detection, and refactoring validation.
 
 **Technical Contribution:**
 The implementation includes 482 lines of Solidity-specific DFG extraction, 30+ semantic variable normalizations, multi-stage normalization pipeline, and semantic-preserving transformation methodology for functional similarity evaluation.
@@ -965,15 +966,16 @@ The score of 0.742 demonstrates excellent performance. The system successfully d
 
 ### Test Case Generation
 
-**Total Test Cases:** 3,452 systematically generated references  
+**Total Test Cases Generated:** 3,452 systematically generated references  
+**Evaluation Sample:** 1,200 balanced test cases (300 per type)  
 **Generation Method:** Controlled transformations of source contracts  
 **Validation:** All cases verified for correctness and appropriate similarity level
 
-**Distribution:**
-- Type 1: 863 references (Exact match with comments/whitespace)
-- Type 2: 863 references (Variable renaming with semantic mappings)
-- Type 3: 863 references (Structural modifications - reorder/remove/modify)
-- Type 4: 863 references (Functional similarity - semantic transformations)
+**Distribution (Generated/Evaluated):**
+- Type 1: 863 generated / 300 evaluated (Exact match with comments/whitespace)
+- Type 2: 863 generated / 300 evaluated (Variable renaming with semantic mappings)
+- Type 3: 863 generated / 300 evaluated (Structural modifications - reorder/remove/modify)
+- Type 4: 863 generated / 300 evaluated (Functional similarity - semantic transformations)
 
 **Quality Assurance:**
 
@@ -1589,9 +1591,9 @@ Result: High similarity score recognizing same transfer logic.
 This thesis extends CodeBLEU to support Solidity smart contracts, achieving:
 
 - Complete Language Support: From 0% (complete failure) to 100% (fully functional)
-- Excellent Overall Performance: CodeBLEU score of 0.823 across comprehensive testing
+- Excellent Overall Performance: CodeBLEU score of 0.823 on 1,200 balanced test cases
 - Strong Results Across All Types: Consistent performance from exact matching (0.932) to functional similarity (0.742)
-- Systematic Evaluation: 3,452 test cases derived from 998 verified real-world contracts
+- Systematic Evaluation: 1,200 test cases evaluated from 3,452 generated references derived from 998 verified real-world contracts
 - Professional Implementation: Production-quality code with comprehensive error handling and documentation
 
 ### Key Contributions
