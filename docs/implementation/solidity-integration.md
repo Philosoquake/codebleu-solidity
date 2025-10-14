@@ -78,7 +78,7 @@ def get_tree_sitter_language(lang):
 ### 2. Solidity Keywords: Teaching CodeBLEU the Language
 
 **What I did:**
-I created a comprehensive `solidity.txt` file with 206 Solidity-specific keywords and patterns.
+I created a comprehensive `solidity.txt` file with 205 Solidity-specific keywords organized into 11 categories.
 
 **File: `codebleu-main/codebleu/keywords/solidity.txt`**
 

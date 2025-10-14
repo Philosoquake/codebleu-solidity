@@ -40,8 +40,8 @@ python run_validation_server.py --server --run-validations
 cd "types of code similarities"
 python codebleu_evaluation.py
 ```
-- Loads 3,452 pre-generated test cases from 998 verified contracts
-- Selects balanced sample of 1,200 test cases (300 per type) for evaluation
+- Uses 1,812 test cases: 863 automated (Types 1 & 2), 86 manual (Types 3 & 4)
+- Samples 300 from Types 1 & 2, uses all available manual cases for Types 3 & 4
 - Uses official libraries: rouge-score, sacrebleu, nltk
 - Runs CodeBLEU, ROUGE-4, METEOR, and BLEU metrics
 - **Thesis-ready output** with clear reference/candidate identification
@@ -91,12 +91,16 @@ experiments/
     │   ├── 2_methodology.md                 # Test case generation approach
     │   ├── 3_results_analysis.md            # Results interpretation
     │   └── 4_code_examples.md               # Concrete examples with code
-    ├── test_data/                       # Generated test cases
-    │   └── evaluation_test_cases.json   # 3,452 generated test cases
+    ├── test_data/                       # Test case mappings
+    │   ├── evaluation_test_cases.json   # All test case metadata
+    │   └── manual_type3_type4.json      # Manual Type 3 & 4 cases
     ├── evaluation_results/              # Evaluation results
-    │   └── codebleu_evaluation_results_*.json  # 1,200 evaluated test results
-    ├── references/                      # Generated reference files
-    │   └── type*_reference_*.sol        # Actual .sol files for inspection
+    │   └── codebleu_evaluation_results_*.json  # Detailed test results
+    ├── candidates/                      # Test case candidates
+    │   ├── type1/                       # Type 1 automated candidates
+    │   ├── type2/                       # Type 2 automated candidates
+    │   ├── type3/                       # Type 3 manual candidates
+    │   └── type4/                       # Type 4 manual candidates
     └── implementation_approach/         # Documentation
         └── implementation_approach.md
 ```
@@ -125,9 +129,9 @@ experiments/
 
 ### 4. `types of code similarities/codebleu_evaluation.py`
 - **Purpose**: Comprehensive CodeBLEU evaluation with official libraries
-- **Input**: 3,452 pre-generated test cases from 998 verified contracts
-- **Sampling**: Selects 1,200 balanced test cases (300 per type)
-- **Output**: Complete analysis with all 4 metrics on 1,200 evaluated cases
+- **Input**: 1,812 test cases (863 automated Types 1 & 2, 86 manual Types 3 & 4)
+- **Sampling**: 300 from Types 1 & 2, all available manual cases for Types 3 & 4
+- **Output**: Complete analysis with all 4 metrics
 - **Evaluation format**: Clear reference/candidate identification, type numbers (1-4)
 - **Run for evaluation**: Comprehensive results with realistic scores
 
@@ -138,18 +142,18 @@ experiments/
 ### My Key Results:
 1. **Dataset**: 998 verified Solidity contracts from Hugging Face DISL
 2. **Classification**: 80.9% tokens, 17.4% basic, 1.6% unknown, 0.1% advanced
-3. **Test Generation**: 3,452 systematic test cases from real contracts (863 per type)
-4. **Evaluation**: 1,200 balanced test cases (300 per type)
-   - Type 1 (Exact Match): 300 evaluated (comments/whitespace changes)
-   - Type 2 (Variable Renaming): 300 evaluated (same structure, renamed variables)
-   - Type 3 (Structural Changes): 300 evaluated (reordered/removed/modified functions)
-   - Type 4 (Functional Similarity): 300 evaluated (semantic-preserving transformations)
-5. **Official Metrics**: Evaluation results on 1,200 cases with official libraries
-   - **CodeBLEU: 0.823**  (custom Solidity extension)
-   - **ROUGE-4 F1: 0.772**  (rouge-score library)
-   - **METEOR: 0.891**  (nltk library)
-   - **BLEU: 0.877**  (sacrebleu library)
-6. **Validation**: 19 predefined test pairs covering AST, DataFlow, Syntax
+3. **Test Cases**: 
+   - Type 1: 863 automated cases (comment/whitespace modifications)
+   - Type 2: 863 automated cases (variable renaming with semantic mappings)
+   - Type 3: 45 manual cases (minimal structural changes, 15-25 lines each)
+   - Type 4: 41 manual cases (aggressive transformations, 15-25 lines each)
+4. **Evaluation Results**: All 4 metrics on all types
+   - **Type 1 - CodeBLEU: 0.948**, ROUGE-4: 0.955, METEOR: 0.964, BLEU: 0.936
+   - **Type 2 - CodeBLEU: 0.834**, ROUGE-4: 0.626, METEOR: 0.936, BLEU: 0.857
+   - **Type 3 - CodeBLEU: 0.770**, ROUGE-4: 0.529, METEOR: 0.807, BLEU: 0.690
+   - **Type 4 - CodeBLEU: 0.656**, ROUGE-4: 0.151, METEOR: 0.727, BLEU: 0.420  
+     (Critical: CodeBLEU outperforms pure n-grams by 4.3× for functional similarity!)
+5. **Validation**: 19 predefined test pairs covering AST, DataFlow, Syntax
 
 ### My Main Workflow:
 ```bash

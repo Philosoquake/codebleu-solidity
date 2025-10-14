@@ -68,10 +68,60 @@ def calc_codebleu(
         clean_references.append(clean_ref_list)
 
     # calculate ngram match (BLEU)
+    # IMPROVEMENT: Context-aware tokenization for Solidity
     if tokenizer is None:
-
-        def tokenizer(s):
-            return s.split()
+        if lang == "solidity":
+            def tokenizer(s):
+                """
+                Solidity-aware tokenization with identifier normalization.
+                Normalizes user-defined identifiers to <VAR> to focus on code structure
+                rather than variable naming, improving detection of functionally similar code.
+                """
+                import re
+                
+                # Solidity language keywords (not user-defined names)
+                solidity_keywords = {
+                    # Core language constructs
+                    'function', 'contract', 'modifier', 'event', 'struct', 'enum',
+                    'interface', 'library', 'constructor', 'fallback', 'receive',
+                    'abstract', 'is', 'using', 'import', 'pragma',
+                    # Control flow
+                    'if', 'else', 'for', 'while', 'do', 'break', 'continue', 'return',
+                    'require', 'assert', 'revert', 'emit', 'throw', 'try', 'catch',
+                    # Visibility & state mutability
+                    'public', 'private', 'internal', 'external',
+                    'view', 'pure', 'payable', 'virtual', 'override',
+                    # Data locations
+                    'memory', 'storage', 'calldata', 'constant', 'immutable',
+                    # Types (basic)
+                    'address', 'bool', 'string', 'bytes', 'mapping',
+                    'uint', 'uint8', 'uint16', 'uint32', 'uint64', 'uint128', 'uint256',
+                    'int', 'int8', 'int16', 'int32', 'int64', 'int128', 'int256',
+                    'bytes1', 'bytes2', 'bytes4', 'bytes8', 'bytes16', 'bytes32',
+                    # Special keywords
+                    'msg', 'block', 'tx', 'this', 'super',
+                    'sender', 'value', 'data', 'gas', 'timestamp',
+                    # Operators & literals
+                    'true', 'false', 'null', 'new', 'delete', 'type'
+                }
+                
+                # Simple tokenization by whitespace
+                tokens = s.split()
+                
+                # Normalize user-defined identifiers
+                normalized_tokens = []
+                for token in tokens:
+                    # Keep Solidity keywords and non-alphabetic tokens (operators, punctuation)
+                    if token in solidity_keywords or not token[0].isalpha():
+                        normalized_tokens.append(token)
+                    else:
+                        # Normalize user-defined identifiers to <VAR>
+                        normalized_tokens.append('<VAR>')
+                
+                return normalized_tokens
+        else:
+            def tokenizer(s):
+                return s.split()
 
     tokenized_hyps = [tokenizer(x) for x in clean_hypothesis]
     tokenized_refs = [[tokenizer(x) for x in reference] for reference in clean_references]
@@ -82,7 +132,12 @@ def calc_codebleu(
     with open(keywords_dir / (lang + ".txt"), "r", encoding="utf-8") as f:
         keywords = [x.strip() for x in f.readlines()]
 
+    # Original CodeBLEU keyword weighting (unchanged)
     def make_weights(reference_tokens, key_word_list):
+        """
+        Create token weights: keywords get 1.0, others get 0.2
+        This is the original CodeBLEU weighting strategy.
+        """
         return {token: 1 if token in key_word_list else 0.2 for token in reference_tokens}
 
     tokenized_refs_with_weights = [

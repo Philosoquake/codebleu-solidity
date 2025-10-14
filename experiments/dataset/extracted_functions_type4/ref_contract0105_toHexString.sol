@@ -1,0 +1,17 @@
+// Extracted from: token_contracts/contract_0105.sol
+// Contract: Strings library
+// Function: toHexString (variant 1)
+// Approximate lines: ~35-45
+
+function toHexString(uint256 value) internal pure returns (string memory) {
+    if (value == 0) {
+        return "0x00";
+    }
+    uint256 temp = value;
+    uint256 length = 0;
+    while (temp != 0) {
+        length++;
+        temp >>= 8;
+    }
+    return toHexString(value, length);
+}

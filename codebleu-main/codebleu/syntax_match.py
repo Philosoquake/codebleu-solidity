@@ -33,10 +33,18 @@ def calc_syntax_match(references, candidate, lang):
 
 def corpus_syntax_match(references, candidates, lang, tree_sitter_language=None):
     if not tree_sitter_language:
-        tree_sitter_language = get_tree_sitter_language(lang)
+        try:
+            tree_sitter_language = get_tree_sitter_language(lang)
+        except Exception as e:
+            print(f"Warning: Syntax match calculation failed for {lang}: {str(e)}")
+            return 0.0
 
     parser = Parser()
-    parser.language = tree_sitter_language
+    try:
+        parser.language = tree_sitter_language
+    except Exception as e:
+        print(f"Warning: Syntax match calculation failed for {lang}: {str(e)}")
+        return 0.0
     total_candidate_matches = 0
     total_reference_subtrees = 0
 
@@ -117,7 +125,33 @@ def canonicalize_structure(node_type, children_types):
     """
     Canonicalize structural representations to handle equivalent syntactic constructs.
     This helps identify equivalent code structures that differ only in minor details.
+    
+    IMPROVEMENT: Enhanced AST Pattern Equivalence
+    - Recognizes for ↔ while loop equivalence
+    - Recognizes require ↔ if/revert equivalence
+    - Normalizes intermediate variable patterns
     """
+    # IMPROVEMENT 2A: Normalize loop constructs (for ↔ while ↔ do-while)
+    if node_type in ["for_statement", "while_statement", "do_while_statement"]:
+        # All loops are equivalent at structural level
+        node_type = "loop_construct"
+        # Focus on loop body, not initialization/condition details
+        normalized_children = []
+        for child_type in children_types:
+            if child_type not in ["variable_declaration", "update_expression", "binary_expression"]:
+                normalized_children.append(child_type)
+        children_types = normalized_children
+    
+    # IMPROVEMENT 2B: Normalize validation constructs (require ↔ if/revert)
+    if node_type == "call_expression":
+        # Check if this is a require/assert call
+        if any("require" in str(ct) or "assert" in str(ct) for ct in children_types):
+            node_type = "validation_construct"
+    elif node_type == "if_statement":
+        # Check if this is if + revert pattern (equivalent to require)
+        if any("revert" in str(ct) for ct in children_types):
+            node_type = "validation_construct"
+    
     # Sort children for commutative operations to ensure consistent representation
     if node_type in ["binary_expression", "expression", "parenthesized_expression"]:
         # For expressions, sort children to handle commutative operations
@@ -190,9 +224,10 @@ def canonicalize_structure(node_type, children_types):
                 normalized_children.append(child_type)
         children_types = normalized_children
     
-    # Handle variable declarations more flexibly
+    # IMPROVEMENT 2C: Handle variable declarations more flexibly (normalize intermediate variables)
     if node_type in ["variable_declaration", "variable_declaration_statement"]:
         # Focus on the declaration structure, not the specific variable name
+        # This allows matching: "uint x = a;" with "uint temp = a; uint x = temp;"
         core_children = []
         for child_type in children_types:
             if child_type not in ["identifier"]:

@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 """
-Contract Reference Generator for CodeBLEU-Solidity Evaluation
+Contract Candidate Generator for CodeBLEU-Solidity Evaluation
 
-This module generates 4 types of similarity references for each verified contract
+This module generates 4 types of similarity candidates for each verified contract
 in the dataset to create systematic, realistic test cases for thesis evaluation.
 
-Types of References Generated:
+Terminology:
+- References: Official contracts from dataset/ (DISL Hugging Face)
+- Candidates: AI-generated test cases saved to candidates/
+
+Types of Candidates Generated:
 - Type 1: Exact match with comments/whitespace changes
 - Type 2: Variable renaming (same structure, different variable names)
 - Type 3: Structural modifications (added/removed/reordered functions)
-- Type 4: Functional similarity (different contracts with similar functionality)
+- Type 4: Functional similarity (semantic-preserving transformations)
 
-This replaces the previous random pairing approach with systematic reference generation.
+This creates systematic candidate pairs for evaluation against reference contracts.
 """
 
 import os
@@ -458,11 +462,11 @@ class ContractReferenceGenerator:
         references = []
         reference_id = 1
         
-        # Create references directory if saving files
+        # Create candidates directory if saving files
         if save_files:
-            references_dir = Path("references")
-            references_dir.mkdir(exist_ok=True)
-            print(f" Saving reference files to: {references_dir.absolute()}")
+            candidates_dir = Path("candidates")
+            candidates_dir.mkdir(exist_ok=True)
+            print(f" Saving candidate files to: {candidates_dir.absolute()}")
         
         for category, contract_list in contracts.items():
             print(f"Processing {category}: {len(contract_list)} contracts")
@@ -477,17 +481,17 @@ class ContractReferenceGenerator:
                 type1_content = self.generate_type1_reference(content, filename)
                 type1_filename = f'type1_reference_{filename}'
                 
-                # Save reference file if requested
+                # Save candidate file if requested
                 if save_files:
-                    reference_file = references_dir / type1_filename
-                    with open(reference_file, 'w', encoding='utf-8') as f:
+                    candidate_file = candidates_dir / type1_filename
+                    with open(candidate_file, 'w', encoding='utf-8') as f:
                         f.write(type1_content)
                 
                 references.append({
                     'id': reference_id,
-                    'test_name': type1_filename,
+                    'candidate_name': type1_filename,
                     'reference_name': filename,
-                    'test_code': type1_content,
+                    'candidate_code': type1_content,
                     'reference_code': content,
                     'similarity_type': 1,
                     'category': category,
@@ -499,17 +503,17 @@ class ContractReferenceGenerator:
                 type2_content = self.generate_type2_reference(content, filename)
                 type2_filename = f'type2_reference_{filename}'
                 
-                # Save reference file if requested
+                # Save candidate file if requested
                 if save_files:
-                    reference_file = references_dir / type2_filename
-                    with open(reference_file, 'w', encoding='utf-8') as f:
+                    candidate_file = candidates_dir / type2_filename
+                    with open(candidate_file, 'w', encoding='utf-8') as f:
                         f.write(type2_content)
                 
                 references.append({
                     'id': reference_id,
-                    'test_name': type2_filename,
+                    'candidate_name': type2_filename,
                     'reference_name': filename,
-                    'test_code': type2_content,
+                    'candidate_code': type2_content,
                     'reference_code': content,
                     'similarity_type': 2,
                     'category': category,
@@ -521,17 +525,17 @@ class ContractReferenceGenerator:
                 type3_content = self.generate_type3_reference(content, filename)
                 type3_filename = f'type3_reference_{filename}'
                 
-                # Save reference file if requested
+                # Save candidate file if requested
                 if save_files:
-                    reference_file = references_dir / type3_filename
-                    with open(reference_file, 'w', encoding='utf-8') as f:
+                    candidate_file = candidates_dir / type3_filename
+                    with open(candidate_file, 'w', encoding='utf-8') as f:
                         f.write(type3_content)
                 
                 references.append({
                     'id': reference_id,
-                    'test_name': type3_filename,
+                    'candidate_name': type3_filename,
                     'reference_name': filename,
-                    'test_code': type3_content,
+                    'candidate_code': type3_content,
                     'reference_code': content,
                     'similarity_type': 3,
                     'category': category,
@@ -543,17 +547,17 @@ class ContractReferenceGenerator:
                 type4_content = self.generate_type4_reference(content, filename, contracts)
                 type4_filename = f'type4_reference_{filename}'
                 
-                # Save reference file if requested
+                # Save candidate file if requested
                 if save_files:
-                    reference_file = references_dir / type4_filename
-                    with open(reference_file, 'w', encoding='utf-8') as f:
+                    candidate_file = candidates_dir / type4_filename
+                    with open(candidate_file, 'w', encoding='utf-8') as f:
                         f.write(type4_content)
                 
                 references.append({
                     'id': reference_id,
-                    'test_name': type4_filename,
+                    'candidate_name': type4_filename,
                     'reference_name': filename,
-                    'test_code': type4_content,
+                    'candidate_code': type4_content,
                     'reference_code': content,
                     'similarity_type': 4,
                     'category': category,

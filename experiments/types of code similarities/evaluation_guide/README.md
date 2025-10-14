@@ -79,16 +79,17 @@ This folder contains all evaluation documentation organized in logical reading o
 
 ## Key Results Summary
 
-**Overall Average Scores:**
-- **CodeBLEU**: 0.740 (Excellent for code similarity detection)
-- **ROUGE-4**: 0.694 (Good structural similarity detection)
-- **METEOR**: 0.806 (Outstanding semantic similarity detection)
-- **BLEU**: 0.738 (Excellent token-level precision)
+**Test Case Distribution:**
+- **Type 1**: 863 automated cases (comment/whitespace)
+- **Type 2**: 863 automated cases (variable renaming)
+- **Type 3**: 45 manual cases (minimal structural changes)
+- **Type 4**: 41 manual cases (aggressive transformations)
 
 **Performance by Similarity Type:**
-- **Type 1 (Exact Match)**: 0.935-0.962 (Very High)
-- **Type 2 (Variable Renaming)**: 0.626-0.937 (High, with metric divergence)
-- **Type 3 (Structural Changes)**: 0.882-0.983 (Realistic - substantial modifications)
-- **Type 4 (Functional Similarity)**: 0.264-0.342 (Low, as expected)
+- **Type 1 (Exact Match)**: CodeBLEU 0.948, ROUGE-4 0.955, METEOR 0.964, BLEU 0.936
+- **Type 2 (Variable Renaming)**: CodeBLEU 0.834, ROUGE-4 0.626, METEOR 0.936, BLEU 0.857
+- **Type 3 (Structural Modifications)**: CodeBLEU 0.770, ROUGE-4 0.529, METEOR 0.807, BLEU 0.690
+- **Type 4 (Functional Similarity)**: CodeBLEU 0.656, ROUGE-4 0.151, METEOR 0.727, BLEU 0.420  
+  **Critical Finding:** CodeBLEU outperforms pure n-grams by 4.3× (vs ROUGE-4) and 1.6× (vs BLEU)
 
 ---

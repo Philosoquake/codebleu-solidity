@@ -48,10 +48,18 @@ def calc_dataflow_match(references, candidate, lang, langso_so_file, keywords=No
 
 def corpus_dataflow_match(references, candidates, lang, tree_sitter_language=None,keywords=None):
     if not tree_sitter_language:
-        tree_sitter_language = get_tree_sitter_language(lang)
+        try:
+            tree_sitter_language = get_tree_sitter_language(lang)
+        except Exception as e:
+            print(f"Warning: Dataflow match calculation failed for {lang}: {str(e)}")
+            return 0.0
 
     parser = Parser()
-    parser.language = tree_sitter_language
+    try:
+        parser.language = tree_sitter_language
+    except Exception as e:
+        print(f"Warning: Dataflow match calculation failed for {lang}: {str(e)}")
+        return 0.0
     parser = [parser, dfg_function[lang]]
     match_count = 0
     total_count = 0

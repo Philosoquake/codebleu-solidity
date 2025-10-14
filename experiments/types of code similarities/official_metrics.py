@@ -46,7 +46,8 @@ except LookupError:
     nltk.download('wordnet')
 
 # Add the codebleu-main directory to sys.path for import
-sys.path.append(str(Path(__file__).parent.parent.parent / "codebleu-main"))
+# IMPORTANT: Use insert(0, ...) to prioritize local version over globally installed package
+sys.path.insert(0, str(Path(__file__).parent.parent.parent / "codebleu-main"))
 
 try:
     from codebleu import calc_codebleu

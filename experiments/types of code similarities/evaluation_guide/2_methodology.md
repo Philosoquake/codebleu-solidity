@@ -35,19 +35,28 @@ Systematic reference generation provides:
 ## Dataset Foundation
 
 ### Source: Hugging Face DISL Dataset
-- **Total contracts**: 998 verified Solidity contracts
-- **Quality**: Real-world contracts from actual blockchain projects
-- **Diversity**: Various contract types (ERC-20 tokens, proxies, storage, etc.)
-- **Authenticity**: Uses real contracts, represents actual similarity patterns
+- **Total contracts**: 998 verified Solidity contracts from real blockchain projects
+- **Dataset composition**:
+  - Token contracts (ERC-20/721/1155): 807 files (80.9%)
+  - Basic contracts (storage, simple logic): 174 files (17.4%)
+  - Advanced contracts (complex protocols): 1 file (0.1%)
+  - Unknown/edge cases: 16 files (1.6%)
+- **Quality**: Production-grade smart contracts with realistic patterns
+- **Diversity**: Ranges from 50-line simple contracts to 1000+ line DeFi protocols
+- **Authenticity**: Real code representing actual similarity challenges
 
-### Contract Classification
-Before generating references, I classified contracts into categories:
-- **Basic**: Simple storage and access contracts
-- **Token**: ERC-20 and ERC-721 implementations
-- **Complex**: Multi-contract systems with inheritance
-- **Advanced**: Sophisticated protocols with complex logic
+### Contract Classification Process
+I used AI-assisted classification (GPT-4) to categorize all 998 contracts based on complexity:
+- **Token contracts (807)**: Standard ERC implementations with common patterns
+  - Ideal for Types 1 & 2: Many similar implementations with variable naming variations
+- **Basic contracts (174)**: Simple storage, access control, utility contracts
+  - Used for: Extracting Type 3 & 4 reference functions
+- **Advanced contracts (1)**: Complex multi-contract protocols
+  - Reserved for: Edge case testing
+- **Unknown (16)**: Contracts that don't fit standard categories
+  - Used for: Ensuring robustness across unusual patterns
 
-This classification helps ensure balanced representation across similarity types.
+This systematic classification ensures balanced representation and realistic test diversity.
 
 ---
 
@@ -273,11 +282,11 @@ Each generated reference creates two files:
 ## Statistical Properties
 
 ### Generated Dataset
-- **Total References**: 3,452 (863 contracts × 4 types)
-- **Type 1**: 863 references (Exact match)
-- **Type 2**: 863 references (Variable renaming)
-- **Type 3**: 863 references (Structural changes)
-- **Type 4**: 863 references (Functional similarity)
+- **Total Test Cases**: 1,812
+- **Type 1**: 863 automated candidates (Exact match)
+- **Type 2**: 863 automated candidates (Variable renaming)
+- **Type 3**: 45 manual candidates (Structural modifications)
+- **Type 4**: 41 manual candidates (Functional similarity)
 
 ### Balanced Representation
 - **Contract Types**: Balanced across Basic, Token, Complex, Advanced
@@ -338,7 +347,7 @@ The methodology ensures that my evaluation results are meaningful, interpretable
 ---
 
 **Implementation Files:**
-- `contract_reference_generator.py`: Main generation algorithm
-- `references/`: Generated reference .sol files (3,454 files)
+- `contract_reference_generator.py`: Automated generation for Types 1 & 2
+- `candidates/`: Test case candidate files organized by type
 - `test_data/`: Test case metadata JSON files
-- `codebleu_evaluation.py`: Evaluation script using generated references
+- `codebleu_evaluation.py`: Evaluation script using all test cases

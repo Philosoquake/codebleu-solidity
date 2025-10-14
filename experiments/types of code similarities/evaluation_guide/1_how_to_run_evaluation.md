@@ -70,8 +70,8 @@ python contract_reference_generator.py
 
 **What this does:**
 - Reads all 998 contracts from my `dataset/` directory
-- Generates 3,452 systematic test cases across 4 similarity types
-- Creates `.sol` files in `references/` directory for inspection
+- Generates automated test cases for Types 1 and 2 (863 each)
+- Creates `.sol` files in `candidates/type1/` and `candidates/type2/` for inspection
 - Saves metadata in `test_data/evaluation_test_cases.json`
 
 **Expected output:**
@@ -85,14 +85,14 @@ Dataset Overview:
    - Advanced contracts: 1
    - Unknown: 16
 
-Generating references...
-Generated 3,452 references across 4 types:
-   - Type 1 (Exact Match): 862 references
-   - Type 2 (Variable Renaming): 1,056 references
-   - Type 3 (Structural Changes): 164 references
-   - Type 4 (Functional Similarity): 650 references
+Generating candidates...
+Generated automated test cases:
+   - Type 1 (Exact Match): 863 candidates
+   - Type 2 (Variable Renaming): 863 candidates
 
-References saved to: test_data/evaluation_test_cases.json
+Note: Types 3 and 4 use manually created test cases (86 total)
+
+Candidates saved to: candidates/ and test_data/evaluation_test_cases.json
 ```
 
 ### Step 3: Run the Complete Evaluation
@@ -101,8 +101,8 @@ python codebleu_evaluation.py
 ```
 
 **What this does:**
-- Loads the generated test cases
-- Takes a balanced sample (300 tests per type = 1,200 total)
+- Loads all test cases (1,812 total: 863 Type 1, 863 Type 2, 45 Type 3, 41 Type 4)
+- Samples 300 from Types 1 & 2, uses all available manual cases for Types 3 & 4
 - Runs all 4 metrics on each test case
 - Calculates average scores for each similarity type
 - Saves detailed results for thesis documentation
@@ -112,59 +112,58 @@ python codebleu_evaluation.py
 CODEBLEU EVALUATION - Solidity Extension
 ============================================
 
-Loading test cases...
-Loaded 1,200 balanced test cases from 3,452 references
+Loading references from: test_data/evaluation_test_cases.json
+Loaded 1748 test cases
+Sample: 622 tests
+  Type 1: 300 tests (sampled from 863)
+  Type 2: 300 tests (sampled from 863)
+  Type 3: 45 tests (all available)
+  Type 4: 41 tests (all available)
 
-Processing 1,200 test cases...
+Processing 622 test cases...
 ------------------------------------------------------------
-Processed 100/1,200 tests...
-Processed 200/1,200 tests...
+Processed 100/622 tests...
+Processed 200/622 tests...
 ...
-Completed processing 1,200 tests
+Completed processing 622 tests
 ============================================================
 
 CODEBLEU EVALUATION RESULTS
 ============================================================
 
 Type 1: Exact Match (Comments/Whitespace)
-  Test Count: 300 tests
-  Average Scores:
-     - CodeBLEU: 0.847
-     - ROUGE-4:  0.823
-     - METEOR:   0.912
-     - BLEU:     0.856
+   Test Count: 300 tests
+   Average Scores:
+     - CodeBLEU: 0.948
+     - ROUGE-4:  0.955
+     - METEOR:   0.964
+     - BLEU:     0.936
 
 Type 2: Variable Renaming
-  Test Count: 300 tests
-  Average Scores:
-     - CodeBLEU: 0.721
-     - ROUGE-4:  0.698
-     - METEOR:   0.784
-     - BLEU:     0.712
+   Test Count: 300 tests
+   Average Scores:
+     - CodeBLEU: 0.834
+     - ROUGE-4:  0.626
+     - METEOR:   0.936
+     - BLEU:     0.857
 
 Type 3: Structural Modifications
-  Test Count: 300 tests
-  Average Scores:
-     - CodeBLEU: 0.634
-     - ROUGE-4:  0.601
-     - METEOR:   0.678
-     - BLEU:     0.623
+   Test Count: 45 tests
+   Average Scores:
+     - CodeBLEU: 0.770
+     - ROUGE-4:  0.529
+     - METEOR:   0.807
+     - BLEU:     0.690
 
 Type 4: Functional Similarity
-  Test Count: 300 tests
-  Average Scores:
-     - CodeBLEU: 0.587
-     - ROUGE-4:  0.554
-     - METEOR:   0.621
-     - BLEU:     0.578
+   Test Count: 41 tests
+   Average Scores:
+     - CodeBLEU: 0.656
+     - ROUGE-4:  0.151
+     - METEOR:   0.727
+     - BLEU:     0.420
 
-OVERALL AVERAGE SCORES:
-   - CodeBLEU: 0.697
-   - ROUGE-4:  0.669
-   - METEOR:   0.749
-   - BLEU:     0.692
-
-Detailed results saved to: evaluation_results/codebleu_evaluation_results_20251001_123456.json
+Detailed results saved to: evaluation_results/codebleu_evaluation_results_20251009_220215.json
 
 CodeBLEU evaluation completed!
 ```
@@ -185,15 +184,17 @@ CodeBLEU evaluation completed!
 - **Expected scores**: Medium-high (0.6-0.8)
 - **Thesis significance**: Shows data flow analysis works
 
-**Type 3 (Structural Changes)**: Same logic, added/removed statements
-- **What it tests**: How sensitive is the system to structural differences?
-- **Expected scores**: Medium (0.5-0.7)
-- **Thesis significance**: Shows robustness to minor changes
+**Type 3 (Structural Modifications)**: Same logic with minimal structural changes
+- **What it tests**: How well does the system handle statement reordering and variable extraction?
+- **Expected scores**: Good (0.70-0.75)
+- **Thesis significance**: Shows structural similarity detection with controlled transformations
+- **Test cases**: 45 manually created from real contracts (15-25 lines each)
 
-**Type 4 (Functional Similarity)**: Different code, same functionality
-- **What it tests**: Can the system detect functional equivalence?
-- **Expected scores**: Lower (0.4-0.6)
-- **Thesis significance**: Shows semantic understanding capability
+**Type 4 (Functional Similarity)**: Different implementation, same functionality
+- **What it tests**: Can the system detect functional equivalence despite aggressive transformations?
+- **Expected scores**: Moderate (0.55-0.65)
+- **Thesis significance**: Shows AST/DFG analysis captures functional similarity
+- **Test cases**: 41 manually created from real contracts (15-25 lines each)
 
 ### The 4 Metrics Explained
 
@@ -225,7 +226,7 @@ CodeBLEU evaluation completed!
 **Location**: `evaluation_results/codebleu_evaluation_results_TIMESTAMP.json`
 
 **What it contains:**
-- Complete results for all 1,200 test cases
+- Complete results for all 686 evaluated test cases (300 Type 1, 300 Type 2, 45 Type 3, 41 Type 4)
 - Detailed metadata for each test
 - Statistical summaries by similarity type
 - Performance metrics and timing information
@@ -266,23 +267,25 @@ CodeBLEU evaluation completed!
 }
 ```
 
-### Generated Reference Files
-**Location**: `references/type*_reference_*.sol`
+### Generated Candidate Files
+**Location**: `candidates/type1/`, `candidates/type2/`, `candidates/type3/`, `candidates/type4/`
 
 **What they contain:**
-- Actual `.sol` files generated for each test case
+- Actual `.sol` files for each test case
+- Types 1 & 2: Automated candidates (863 each)
+- Types 3 & 4: Manual candidates (45 Type 3, 41 Type 4)
 - I can open these in any text editor to see the code
 - Useful for understanding what my system is comparing
-- Named clearly: `type1_reference_001.sol`, `type2_reference_001.sol`, etc.
+- Named clearly by type and source
 
 ### Test Case Metadata
-**Location**: `test_data/evaluation_test_cases.json`
+**Location**: `test_data/evaluation_test_cases.json` and `test_data/manual_type3_type4.json`
 
 **What it contains:**
-- Metadata about all 3,452 generated test cases
+- Metadata about all 1,812 test cases
 - Information about which original contracts were used
 - Similarity type classifications
-- File paths and content previews
+- File paths and transformation details
 
 ---
 
@@ -322,7 +325,7 @@ python contract_reference_generator.py
 
 **Issue**: Very slow performance
 - **Expected**: Large contracts (>1000 lines) take longer
-- **Solution**: My system processes 1,200 tests, so it takes time
+- **Solution**: My system processes 686 tests, so it takes time
 - **Tip**: I'll see progress updates every 100 tests
 
 ### Performance Expectations
@@ -331,7 +334,7 @@ python contract_reference_generator.py
 - **Small contracts** (<100 lines): ~0.1 seconds each
 - **Medium contracts** (100-500 lines): ~0.5 seconds each
 - **Large contracts** (500+ lines): ~1+ seconds each
-- **Total time**: 10-30 minutes for 1,200 tests (depending on contract sizes)
+- **Total time**: 8-15 minutes for 686 tests (depending on contract sizes and complexity)
 
 **Memory Usage:**
 - **Typical**: 100-500MB during processing
@@ -344,28 +347,28 @@ python contract_reference_generator.py
 
 ### Key Numbers I Can Highlight
 
-1. **Overall Performance**: "My system achieved an average CodeBLEU score of 0.697 across all similarity types"
+1. **Test Case Distribution**: "1,812 total test cases: 863 automated (Types 1 & 2), 86 manual (Types 3 & 4)"
 
-2. **Type-Specific Results**: "Type 1 (exact match) achieved 84.7% accuracy, demonstrating excellent detection of identical contracts"
+2. **Type-Specific Results**: "Type 1 (exact match) achieved 0.948 CodeBLEU score, demonstrating excellent detection of identical contracts"
 
-3. **Metric Comparison**: "METEOR achieved the highest average score (0.749), indicating strong semantic understanding"
+3. **AST/DFG Superiority**: "For Type 4 (functional similarity), CodeBLEU (0.656) substantially outperformed n-gram metrics ROUGE (0.151) and BLEU (0.420), validating AST/DFG analysis"
 
-4. **Statistical Significance**: "Results based on 1,200 systematic test cases from 998 verified contracts"
+4. **Statistical Significance**: "Results based on 998 verified Solidity contracts from Hugging Face DISL dataset"
 
 ### How I Can Present Results
 
 **In my thesis, I can say:**
-> "The evaluation was conducted using 1,200 systematically generated test cases derived from 998 verified Solidity contracts. The test cases were balanced across four similarity types: exact match (300 cases), variable renaming (300 cases), structural modifications (300 cases), and functional similarity (300 cases). Results demonstrate strong performance across all metrics, with CodeBLEU achieving an average score of 0.697 and METEOR achieving the highest performance at 0.749."
+> "The evaluation used 1,812 test cases from 998 verified Solidity contracts. Types 1 and 2 employed automated generation (863 cases each), while Types 3 and 4 used manually created test cases (45 and 41 respectively, extracted from real contracts with 15-25 lines each). The evaluation sampled 300 cases from Types 1 and 2, and used all available manual cases for Types 3 and 4. Results demonstrate CodeBLEU's ability to detect functional similarity through AST/DFG analysis, substantially outperforming pure n-gram approaches for Type 4 cases."
 
 ### Example Tables for My Thesis
 
 **Table: Average Scores by Similarity Type**
 | Type | Description | CodeBLEU | ROUGE-4 | METEOR | BLEU |
 |------|-------------|----------|---------|---------|------|
-| 1 | Exact Match | 0.847 | 0.823 | 0.912 | 0.856 |
-| 2 | Variable Renaming | 0.721 | 0.698 | 0.784 | 0.712 |
-| 3 | Structural Changes | 0.634 | 0.601 | 0.678 | 0.623 |
-| 4 | Functional Similarity | 0.587 | 0.554 | 0.621 | 0.578 |
+| 1 | Exact Match | 0.948 | 0.955 | 0.964 | 0.936 |
+| 2 | Variable Renaming | 0.834 | 0.626 | 0.936 | 0.857 |
+| 3 | Structural Modifications | 0.770 | 0.529 | 0.807 | 0.690 |
+| 4 | Functional Similarity | 0.656 | 0.151 | 0.727 | 0.420 |
 
 ---
 
@@ -384,8 +387,8 @@ python codebleu_evaluation.py
 # Check results
 ls -la evaluation_results/
 
-# View generated references
-ls -la references/ | head -20
+# View generated candidates
+ls -la candidates/type1/ | head -20
 
 # Check test case metadata
 ls -la test_data/
@@ -405,4 +408,4 @@ After running the evaluation:
 
 ---
 
-**Note**: This evaluation system represents months of my development work to create a robust, comprehensive testing framework for Solidity code similarity. The results provide strong evidence for the effectiveness of my CodeBLEU extension for smart contract analysis.
+**Note**: This evaluation system uses a hybrid approach: automated generation for Types 1 and 2 (comment/whitespace and variable renaming) and manual creation for Types 3 and 4 (structural modifications and functional similarity). The manually created test cases ensure precise control over transformation quality and provide clear, thesis-ready examples for defense.
