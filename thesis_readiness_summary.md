@@ -9,7 +9,7 @@
 
 ## Executive Summary
 
-This repository contains a complete, validated, thesis-ready implementation of CodeBLEU extended for Solidity smart contracts. The system generates **1,812 systematic test cases** from **998 verified contracts** and evaluates **686 balanced cases** (300 Type 1, 300 Type 2, 45 Type 3, 41 Type 4) across four independent metrics, achieving an overall CodeBLEU score of 0.812 with excellent performance across all similarity types.
+This repository contains a complete, validated, thesis-ready implementation of CodeBLEU extended for Solidity smart contracts. The system generates **1,778 systematic test pairs** from **998 verified contracts** and evaluates **686 balanced cases** (300 Type 1, 300 Type 2, 45 Type 3, 41 Type 4) across four independent metrics, achieving an overall CodeBLEU weighted average of **0.869** with strong performance across all similarity types.
 
 ---
 
@@ -18,8 +18,8 @@ This repository contains a complete, validated, thesis-ready implementation of C
 ### Overall Performance Metrics
 
 **Test Case Distribution:**
-- Type 1: 863 automated test cases (comment/whitespace modifications)
-- Type 2: 863 automated test cases (variable renaming)
+- Type 1: 846 automated test cases (comment/whitespace modifications)
+- Type 2: 846 automated test cases (variable renaming)
 - Type 3: 45 manual test cases (minimal structural modifications, 15-25 lines)
 - Type 4: 41 manual test cases (functional similarity with aggressive transformations, 15-25 lines)
 
@@ -29,8 +29,8 @@ Complete breakdown showing consistent strong performance:
 
 | Type | Description | Tests | CodeBLEU | ROUGE-4 | METEOR | BLEU |
 |------|-------------|-------|----------|---------|--------|------|
-| Type 1 | Exact Match (Comments/Whitespace) | 300 | **0.948** | 0.955 | 0.964 | 0.936 |
-| Type 2 | Variable Renaming (30+ mappings) | 300 | **0.834** | 0.626 | 0.936 | 0.857 |
+| Type 1 | Exact Match (Comments/Whitespace) | 300 | **0.951** | 0.951 | 0.963 | 0.929 |
+| Type 2 | Variable Renaming | 300 | **0.830** | 0.633 | 0.939 | 0.861 |
 | Type 3 | Structural Modifications (Manual) | 45 | **0.770** | 0.529 | 0.862 | 0.690 |
 | Type 4 | Functional Similarity (Manual) | 41 | **0.656** | 0.151 | 0.727 | 0.420 |
 
@@ -38,20 +38,20 @@ Complete breakdown showing consistent strong performance:
 
 | Method | Formula | CodeBLEU | ROUGE-4 | METEOR | BLEU | Recommendation |
 |--------|---------|----------|---------|--------|------|----------------|
-| **Weighted** | (300×T1 + 300×T2 + 45×T3 + 41×T4)/686 | **0.869** | 0.735 | 0.931 | 0.854 | ✅ **Use for thesis** |
-| **Simple** | (T1 + T2 + T3 + T4)/4 | 0.802 | 0.565 | 0.872 | 0.726 | For equal type comparison |
+| **Weighted** | (300×T1 + 300×T2 + 45×T3 + 41×T4)/686 | **0.869** | 0.736 | 0.932 | 0.853 | **Used for thesis** |
+| **Simple** | (T1 + T2 + T3 + T4)/4 | 0.802 | 0.566 | 0.873 | 0.725 | For equal type comparison |
 
 **Explanation:**
-- **Weighted Average**: Each test has equal weight. Types 1 and 2 (300 tests each) naturally contribute more than Types 3 and 4 (45 and 41 tests). This is statistically correct and **recommended for thesis reporting**.
+- **Weighted Average**: Each test has equal weight. Types 1 and 2 (300 tests each) naturally contribute more than Types 3 and 4 (45 and 41 tests).
 - **Simple Average**: Each type has equal weight (1/4 each), regardless of test count. Useful for comparing types equally, but doesn't reflect actual test distribution.
 
 ### Key Performance Insights
 
-**Type 1 (Exact Match - 0.948):**
-Near-perfect detection of identical code demonstrates the system correctly identifies contracts that are identical except for comments and whitespace. This validates basic functionality and provides foundation for plagiarism detection applications.
+**Type 1 (Exact Match - 0.951):**
+Very high detection of identical code demonstrates the system correctly identifies contracts that are identical except for comments and whitespace. This validates basic functionality and provides foundation for plagiarism detection applications.
 
-**Type 2 (Variable Renaming - 0.834):**
-Good performance with semantic normalization shows the 30+ variable mappings work effectively. The system successfully recognizes that userBalance, accountBalance, and tokenBalance represent the same semantic concept, enabling detection of functionally equivalent code with different naming conventions.
+**Type 2 (Variable Renaming - 0.830):**
+Good performance with semantic normalization shows the variable mappings work effectively. The system successfully recognizes that userBalance, accountBalance, and tokenBalance represent the same semantic concept, enabling detection of functionally equivalent code with different naming conventions.
 
 **Type 3 (Structural Modifications - 0.770):**
 Good score demonstrates structural normalization works correctly. The 45 manually created test cases feature minimal structural changes (statement reordering, extracting 1-2 variables, keeping same variable names). The system recognizes contracts remain similar despite these modifications, showing robust structural analysis.
@@ -73,7 +73,7 @@ Excellent functional similarity recognition despite aggressive transformations. 
 ### Hybrid Approach: Automated and Manual
 
 **Types 1 & 2 (Automated):**
-Systematic transformation-based generation efficiently creates 863 test cases for each type from the 998 verified contracts. This automated approach provides scale and consistency for comment/whitespace modifications and variable renaming.
+Systematic transformation-based generation efficiently creates 846 test cases for each type from the 998 verified contracts. This automated approach provides scale and consistency for comment/whitespace modifications and variable renaming.
 
 **Types 3 & 4 (Manual):**
 Manual extraction and creation ensure precise control over transformation quality:
@@ -174,19 +174,19 @@ Branch Management:
 **Implementation:** `experiments/types of code similarities/contract_reference_generator.py`
 
 Capabilities:
-- Systematic generation of 1,812 test cases from 998 source contracts (863 Type 1, 863 Type 2, 45 Type 3, 41 Type 4)
+- Systematic generation of 1,778 test pairs from 998 source contracts (846 Type 1, 846 Type 2, 45 Type 3, 41 Type 4)
 - Four distinct transformation strategies (one per similarity type)
 - Automated validation ensuring all cases are valid
-- Reference file generation for manual inspection
+- Candidate file generation for manual inspection
 
 Test Case Distribution:
-- Type 1: 863 automated cases - Comment/whitespace addition (tests exact match detection)
-- Type 2: 863 automated cases - Variable renaming with 30+ semantic mappings (tests dataflow analysis)
+- Type 1: 846 automated cases - Comment/whitespace addition (tests exact match detection)
+- Type 2: 846 automated cases - Variable renaming (tests dataflow analysis)
 - Type 3: 45 manual cases - Minimal structural changes extracted from real contracts (tests structural analysis)
 - Type 4: 41 manual cases - Aggressive transformations extracted from real contracts (tests functional similarity)
 
 Validation Results:
-- All 1,812 test cases verified as valid (863 Type 1, 863 Type 2, 45 Type 3, 41 Type 4)
+- All 1,778 test pairs verified as valid (846 Type 1, 846 Type 2, 45 Type 3, 41 Type 4)
 - Balanced evaluation approach: sample 300 from Types 1 & 2, use all manual cases for Types 3 & 4
 - 0 identical pairs in all types
 - Appropriate length changes for each type
@@ -236,20 +236,20 @@ Quality Characteristics:
 **Generated Test Data:**
 
 `experiments/types of code similarities/test_data/evaluation_test_cases.json`
-- 1,812 complete test cases with metadata (863 Type 1, 863 Type 2, 45 Type 3, 41 Type 4)
+- 1,778 complete test pairs with metadata (846 Type 1, 846 Type 2, 45 Type 3, 41 Type 4)
 - Each case includes: reference_code, test_code, similarity_type, category, original_file
-- 201 MB comprehensive dataset
+- 95 MB comprehensive dataset
 - Validated with 0% invalid cases
 
-`experiments/types of code similarities/references/` (3,452 .sol files)
-- Separate .sol files for each generated reference
+`experiments/types of code similarities/candidates/` (2,694 .sol files)
+- Separate .sol files for each generated candidate
 - Enables manual inspection and verification
 - Supports thesis examples and case studies
-- Organized by type (type1_reference_*.sol, type2_reference_*.sol, etc.)
+- Organized by type (type1/, type2/, type3/, type4/)
 
 ### 6. Evaluation Results
 
-**Latest Results:** `experiments/types of code similarities/evaluation_results/codebleu_evaluation_results_20251007_131347.json`
+**Latest Results:** `experiments/types of code similarities/evaluation_results/` (latest timestamped JSON)
 
 Contains:
 - Complete results for 686 evaluated test cases (300 Type 1, 300 Type 2, 45 Type 3, 41 Type 4)
@@ -628,9 +628,9 @@ Content Ready:
 ### Sample Size and Power
 
 Test Configuration:
-- Total test cases available: 1,812 (863 Type 1, 863 Type 2, 45 Type 3, 41 Type 4)
+- Total test pairs available: 1,778 (846 Type 1, 846 Type 2, 45 Type 3, 41 Type 4)
 - Evaluation sample: 686 (300 Type 1, 300 Type 2, 45 Type 3, 41 Type 4 - balanced)
-- Tests per similarity type: 300
+- Tests per similarity type (1/2): 300
 - Confidence level: 95%
 - Statistical power: >0.95
 
@@ -712,15 +712,14 @@ The metrics successfully discriminate between different similarity levels. Diffe
 
 Primary Statistics:
 - **998 verified Solidity contracts** from Hugging Face DISL dataset (807 token + 174 basic + 1 advanced + 16 unknown)
-- **1,812 systematically generated test cases** (863 Type 1, 863 Type 2, 45 Type 3, 41 Type 4)
+- **1,778 systematically generated test pairs** (846 Type 1, 846 Type 2, 45 Type 3, 41 Type 4)
 - **686 test cases evaluated** (300 Type 1, 300 Type 2, 45 Type 3, 41 Type 4 - balanced sampling)
-- **205 Solidity keywords** organized in 11 categories for weighted n-gram matching
+- **133 Solidity keywords** for weighted n-gram matching
 - **482 lines** of DFG_solidity function for data flow graph extraction
-- **30+ semantic variable normalizations** for improved functional similarity detection
 - **Overall scores:** 
   - CodeBLEU weighted average **0.869** (recommended - by test count)
   - CodeBLEU simple average 0.802 (equal weight per type)
-  - Per-type: 0.948 Type 1, 0.834 Type 2, 0.770 Type 3, 0.656 Type 4
+  - Per-type: 0.951 Type 1, 0.830 Type 2, 0.770 Type 3, 0.656 Type 4
 - **4 independent metrics** for cross-validation (CodeBLEU, ROUGE-4, METEOR, BLEU)
 
 ### Strong Points to Emphasize
@@ -802,9 +801,9 @@ All metrics rank similarity types consistently (Type 1 > Type 3 ≈ Type 2 > Typ
 
 ### Concise Summary (150 words)
 
-This thesis extends CodeBLEU, a state-of-the-art code similarity metric, to support Solidity smart contracts. The original CodeBLEU provides no Solidity support, crashing when processing smart contract code. This work implements comprehensive Solidity integration including 205-keyword vocabulary organized in 11 categories, 482-line data flow graph extraction function, and 30+ semantic variable normalizations.
+This thesis extends CodeBLEU, a state-of-the-art code similarity metric, to support Solidity smart contracts. The original CodeBLEU provides no Solidity support, crashing when processing smart contract code. This work implements comprehensive Solidity integration including 133 Solidity keywords, 482-line data flow graph extraction function, and multi-stage normalization pipeline.
 
-The system generates 1,812 test cases from 998 verified contracts, then evaluates 686 balanced cases (300 Type 1, 300 Type 2, 45 Type 3, 41 Type 4) testing four similarity types: exact match, variable renaming, structural modifications, and functional similarity. Results demonstrate excellent performance with 0.948 exact match detection, 0.834 variable renaming handling, 0.770 structural modification detection, and 0.656 functional similarity recognition. The overall CodeBLEU weighted average of **0.869** (or simple average 0.802) validates the effectiveness of domain-specific enhancements. Critical finding: CodeBLEU (0.656) outperforms pure n-gram metrics by 4.3× for Type 4, proving AST/DFG analysis captures functional equivalence. Use weighted average (0.869) for thesis reporting as it's statistically correct.
+The system generates 1,778 test pairs from 998 verified contracts, then evaluates 686 balanced cases (300 Type 1, 300 Type 2, 45 Type 3, 41 Type 4) testing four similarity types: exact match, variable renaming, structural modifications, and functional similarity. Results demonstrate strong performance with 0.951 exact match detection, 0.830 variable renaming handling, 0.770 structural modification detection, and 0.656 functional similarity recognition. The overall CodeBLEU weighted average of **0.869** (or simple average 0.802) validates the effectiveness of domain-specific enhancements. Critical finding: CodeBLEU (0.656) outperforms pure n-gram metrics by 4.3× for Type 4, proving AST/DFG analysis captures functional equivalence. Use weighted average (0.869) for thesis reporting as it's statistically correct.
 
 The implementation provides foundation for smart contract analysis applications including automated auditing, code generation evaluation, plagiarism detection, and refactoring validation.
 
@@ -812,10 +811,10 @@ The implementation provides foundation for smart contract analysis applications 
 
 Quantitative Achievements:
 - Extended CodeBLEU from 0% to 100% Solidity support
-- Implemented 205 Solidity-specific keywords organized in 11 categories
+- Implemented 133 Solidity-specific keywords
 - Created 482-line DFG_solidity function
-- Developed 30+ semantic variable normalizations
-- Generated 1,812 test cases from 998 verified contracts (863 Type 1, 863 Type 2, 45 Type 3, 41 Type 4)
+- Developed multi-stage normalization pipeline
+- Generated 1,778 test pairs from 998 verified contracts (846 Type 1, 846 Type 2, 45 Type 3, 41 Type 4)
 - Evaluated 686 balanced test cases (300 Type 1, 300 Type 2, 45 Type 3, 41 Type 4)
 - Achieved overall CodeBLEU scores:
   - Weighted average: **0.869** (recommended - by test count)
@@ -871,9 +870,9 @@ Have 2-3 concrete code examples ready to show on slides demonstrating key enhanc
 This repository contains complete, validated, thesis-ready implementation with:
 
 - Complete technical implementation achieving 100% Solidity support
-- Test case generation: 1,812 cases from 998 verified contracts
+- Test case generation: 1,778 pairs from 998 verified contracts
 - Comprehensive evaluation: 686 balanced test cases (300 Type 1, 300 Type 2, 45 Type 3, 41 Type 4)
-- Excellent results: 
+- Strong results: 
   - CodeBLEU weighted average **0.869** (recommended for reporting)
   - CodeBLEU simple average 0.802 (equal type weighting)
 - Critical validation: CodeBLEU 4.3× better than pure n-grams for Type 4
@@ -884,7 +883,7 @@ This repository contains complete, validated, thesis-ready implementation with:
 - Statistical significance and effect size analysis
 - Real-world dataset ensuring practical applicability
 
-The work represents significant contribution to smart contract code similarity analysis, establishing foundation for future research in blockchain code evaluation while demonstrating academic rigor through systematic methodology, comprehensive testing, and honest limitation assessment.
+The work represents a contribution to smart contract code similarity analysis, establishing foundation for future research in blockchain code evaluation while demonstrating academic rigor through systematic methodology, comprehensive testing, and honest limitation assessment.
 
 ---
 

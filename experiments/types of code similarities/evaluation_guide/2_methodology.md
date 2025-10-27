@@ -1,22 +1,21 @@
-# Methodology: Test Case Generation for CodeBLEU Evaluation
+# Methodology: Test Case Generation
 ## Systematic Reference Generation Process
 
-**Author**: Klevi Elezi  
 **Date**: October 2025  
-**Purpose**: Detailed explanation of test case generation methodology
+**Purpose**: Test case generation methodology documentation
 
 ---
 
 ## Overview
 
-This document explains the methodology I used to generate systematic test cases for evaluating my CodeBLEU extension for Solidity smart contracts. Rather than using random code pairings, I developed a systematic approach that generates controlled variations of real contracts to create realistic similarity test cases.
+This document explains the methodology used to generate systematic test cases for evaluating the CodeBLEU extension for Solidity. The approach uses controlled variations of real contracts to create realistic similarity test cases.
 
 ---
 
-## Problem with Random Pairing
+## Rationale
 
-### Original Approach Issues
-My initial approach used random pairing of contracts, which led to several problems:
+### Limitations of Random Pairing
+Random pairing of contracts has several issues:
 
 1. **Uncontrolled Similarity**: Random pairs could be completely unrelated, making evaluation meaningless
 2. **Inconsistent Results**: No way to predict or explain similarity scores
@@ -46,7 +45,7 @@ Systematic reference generation provides:
 - **Authenticity**: Real code representing actual similarity challenges
 
 ### Contract Classification Process
-I used AI-assisted classification (GPT-4) to categorize all 998 contracts based on complexity:
+AI-assisted classification was used to categorize all 998 contracts by complexity:
 - **Token contracts (807)**: Standard ERC implementations with common patterns
   - Ideal for Types 1 & 2: Many similar implementations with variable naming variations
 - **Basic contracts (174)**: Simple storage, access control, utility contracts
@@ -63,12 +62,12 @@ This systematic classification ensures balanced representation and realistic tes
 ## Reference Generation Algorithm
 
 ### Core Process
-For each verified contract, I generate exactly 4 references:
+For each verified contract, 4 types of candidates are generated:
 
-1. **Type 1 Reference**: Exact match with minor modifications
-2. **Type 2 Reference**: Variable renaming preserving structure
-3. **Type 3 Reference**: Structural changes preserving core logic
-4. **Type 4 Reference**: Functional similarity with different implementation
+1. **Type 1 Candidate**: Exact match with comment/whitespace changes
+2. **Type 2 Candidate**: Variable renaming preserving structure
+3. **Type 3 Candidate**: Structural changes preserving core logic (manual)
+4. **Type 4 Candidate**: Functional similarity with different implementation (manual)
 
 ### Implementation Details
 
@@ -283,8 +282,8 @@ Each generated reference creates two files:
 
 ### Generated Dataset
 - **Total Test Cases**: 1,812
-- **Type 1**: 863 automated candidates (Exact match)
-- **Type 2**: 863 automated candidates (Variable renaming)
+- **Type 1**: 846 automated candidates (Exact match)
+- **Type 2**: 846 automated candidates (Variable renaming)
 - **Type 3**: 45 manual candidates (Structural modifications)
 - **Type 4**: 41 manual candidates (Functional similarity)
 
@@ -328,21 +327,21 @@ Each generated reference creates two files:
 ### Mitigation Strategies
 1. **Real Contract Base**: Uses actual contracts from production codebases
 2. **Multiple Types**: Covers wide range of similarity patterns
-3. **Large Dataset**: 863 contracts provide good coverage
+3. **Large Dataset**: 846 contracts provide good coverage
 4. **Quality Controls**: Built-in validation and error handling
 
 ---
 
 ## Conclusion
 
-This systematic reference generation methodology provides a robust foundation for evaluating my CodeBLEU extension for Solidity. By creating controlled variations of real contracts, I can:
+Systematic reference generation provides a foundation for evaluating the CodeBLEU extension for Solidity. Benefits of controlled variations:
 
-1. **Understand Metric Behavior**: Know why each metric scores as it does
-2. **Compare Metrics Fairly**: Test all metrics on same controlled variations
-3. **Validate Implementation**: Ensure my Solidity extensions work correctly
-4. **Support Academic Claims**: Provide evidence-based analysis for my thesis
+1. **Metric Behavior Analysis**: Understand why each metric scores as it does
+2. **Fair Comparison**: Test all metrics on same controlled variations
+3. **Implementation Validation**: Verify Solidity extensions work correctly
+4. **Evidence-Based Analysis**: Support claims with systematic testing
 
-The methodology ensures that my evaluation results are meaningful, interpretable, and suitable for academic publication.
+The methodology produces meaningful, interpretable evaluation results.
 
 ---
 

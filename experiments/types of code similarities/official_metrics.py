@@ -232,7 +232,7 @@ class OfficialMetricsTester:
             print(f"Warning: BLEU calculation failed: {e}")
             return {"bleu_score": 0.0, "bleu_overall": 0.0}
     
-    def calculate_codebleu(self, reference: str, candidate: str) -> float:
+    def calculate_codebleu(self, reference: str, candidate: str) -> Dict[str, float]:
         """
         Calculate CodeBLEU using your extended implementation.
         
@@ -241,7 +241,12 @@ class OfficialMetricsTester:
             candidate: The candidate Solidity code to compare
             
         Returns:
-            CodeBLEU score
+            Dictionary with CodeBLEU score and its components:
+            - codebleu: Overall CodeBLEU score
+            - ngram_match_score: Weighted n-gram match score
+            - weighted_ngram_match_score: Weighted n-gram match score
+            - syntax_match_score: Syntax match score
+            - dataflow_match_score: Data flow graph match score
         """
         try:
             codebleu_result = calc_codebleu(
@@ -250,10 +255,22 @@ class OfficialMetricsTester:
                 lang="solidity",
                 weights=(0.25, 0.25, 0.25, 0.25)
             )
-            return codebleu_result.get("codebleu", 0.0)
+            return {
+                "codebleu": codebleu_result.get("codebleu", 0.0),
+                "ngram_match_score": codebleu_result.get("ngram_match_score", 0.0),
+                "weighted_ngram_match_score": codebleu_result.get("weighted_ngram_match_score", 0.0),
+                "syntax_match_score": codebleu_result.get("syntax_match_score", 0.0),
+                "dataflow_match_score": codebleu_result.get("dataflow_match_score", 0.0)
+            }
         except Exception as e:
             print(f"Warning: CodeBLEU calculation failed: {e}")
-            return 0.0
+            return {
+                "codebleu": 0.0,
+                "ngram_match_score": 0.0,
+                "weighted_ngram_match_score": 0.0,
+                "syntax_match_score": 0.0,
+                "dataflow_match_score": 0.0
+            }
     
     def classify_similarity_type(self, reference: str, candidate: str) -> Dict[str, Any]:
         """
@@ -270,11 +287,11 @@ class OfficialMetricsTester:
         rouge_scores = self.calculate_rouge_4_official(reference, candidate)
         meteor_scores = self.calculate_meteor_official(reference, candidate)
         bleu_scores = self.calculate_bleu_official(reference, candidate)
-        codebleu_score = self.calculate_codebleu(reference, candidate)
+        codebleu_scores = self.calculate_codebleu(reference, candidate)
         
         # Classify similarity type based on CodeBLEU score (most reliable)
         similarity_type = self._determine_similarity_type(
-            rouge_scores, meteor_scores, bleu_scores, codebleu_score
+            rouge_scores, meteor_scores, bleu_scores, codebleu_scores["codebleu"]
         )
         
         return {
@@ -282,9 +299,9 @@ class OfficialMetricsTester:
             "rouge_4": rouge_scores,
             "meteor": meteor_scores,
             "bleu": bleu_scores,
-            "codebleu_score": codebleu_score,
+            "codebleu_scores": codebleu_scores,
             "classification_reasoning": self._get_classification_reasoning(
-                similarity_type, rouge_scores, meteor_scores, bleu_scores, codebleu_score
+                similarity_type, rouge_scores, meteor_scores, bleu_scores, codebleu_scores["codebleu"]
             )
         }
     
@@ -362,7 +379,7 @@ class OfficialMetricsTester:
                     "rouge_4": classification_result["rouge_4"],
                     "meteor": classification_result["meteor"],
                     "bleu": classification_result["bleu"],
-                    "codebleu": classification_result["codebleu_score"]
+                    "codebleu": classification_result["codebleu_scores"]
                 },
                 "classification_reasoning": classification_result["classification_reasoning"],
                 "files": {
@@ -376,7 +393,7 @@ class OfficialMetricsTester:
             # Show key results for milestones
             if verbose or i % 100 == 0 or i == total_tests:
                 print(f"   Type: {result['similarity_type_name']}")
-                print(f"   CodeBLEU: {classification_result['codebleu_score']:.3f}, "
+                print(f"   CodeBLEU: {classification_result['codebleu_scores']['codebleu']:.3f}, "
                       f"ROUGE-4: {classification_result['rouge_4']['rouge_4_f1']:.3f}, "
                       f"METEOR: {classification_result['meteor']['meteor_score']:.3f}, "
                       f"BLEU: {classification_result['bleu']['bleu_overall']:.3f}")
@@ -409,7 +426,7 @@ class OfficialMetricsTester:
             return
         
         # Calculate averages
-        total_cb = sum(r['metrics']['codebleu'] for r in results)
+        total_cb = sum(r['metrics']['codebleu']['codebleu'] for r in results)
         total_rouge = sum(r['metrics']['rouge_4']['rouge_4_f1'] for r in results)
         total_meteor = sum(r['metrics']['meteor']['meteor_score'] for r in results)
         total_bleu = sum(r['metrics']['bleu']['bleu_overall'] for r in results)

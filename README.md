@@ -1,4 +1,4 @@
-# My CodeBLEU Extension for Solidity Smart Contracts
+# CodeBLEU Extension for Solidity Smart Contracts
 ## Bachelor Thesis Project
 
 **Author**: Klevi Elezi  
@@ -7,60 +7,54 @@
 
 ---
 
-## What I Built
+## Overview
 
-I extended Microsoft's CodeBLEU metric to work with Solidity smart contracts. The original CodeBLEU crashed immediately when trying to process Solidity code - it simply didn't support it. My work makes it fully functional for blockchain development.
+This project extends Microsoft's CodeBLEU metric to work with Solidity smart contracts. The original CodeBLEU does not support Solidity and fails when processing smart contract code. This extension provides full Solidity functionality.
 
-### The Problem I Solved
+### Problem Statement
 
-When I first tried to use CodeBLEU with Solidity contracts, here's what happened:
-- **Complete failure**: CodeBLEU only supported Python, Java, C#, etc.
-- **No Solidity parser**: It couldn't understand Solidity syntax at all  
-- **Immediate crashes**: "Unsupported language" errors every time
+Original CodeBLEU with Solidity contracts:
+- **Complete failure**: CodeBLEU only supports Python, Java, C#, etc.
+- **No Solidity parser**: Cannot understand Solidity syntax
+- **Immediate crashes**: "Unsupported language" errors
 
-It works perfectly with Solidity contracts.
+After extension: Fully functional for Solidity contracts.
 
 ---
 
-## What I Actually Built
+## Implementation
 
-### My Core Achievement
+### Core Achievement
 - **Before**: 0% Solidity support (complete failure)
 - **After**: 100% Solidity support (fully functional)
-- **Result**: First working CodeBLEU implementation for Solidity
+- **Result**: Working CodeBLEU implementation for Solidity
 
 ### Four Types of Code Similarity Testing
 
-I designed four distinct similarity types to comprehensively test the metric:
+Four distinct similarity types test the metric comprehensively:
 
-1. **Type 1 (Exact Match - 863 cases)**: Same code, only comments and whitespace differ
-   - Tests: Basic functionality - can the system recognize identical code?
-   - Expected: High scores (>0.90) across all metrics
-   - Actual: CodeBLEU 0.948, ROUGE-4 0.955, METEOR 0.964, BLEU 0.936
+1. **Type 1 (Exact Match - 846 cases)**: Same code, only comments and whitespace differ
+   - Tests: Basic functionality - recognizing identical code
+   - Actual: CodeBLEU 0.951, ROUGE-4 0.951, METEOR 0.963, BLEU 0.929
 
-2. **Type 2 (Variable Renaming - 863 cases)**: Same logic, variables renamed using 30+ semantic mappings
-   - Tests: Dataflow analysis - does semantic normalization work?
-   - Expected: Good scores (0.75-0.85) despite naming differences
-   - Actual: CodeBLEU 0.834, ROUGE-4 0.626, METEOR 0.936, BLEU 0.857
+2. **Type 2 (Variable Renaming - 846 cases)**: Same logic, variables renamed
+   - Tests: Dataflow analysis - semantic normalization
+   - Actual: CodeBLEU 0.830, ROUGE-4 0.633, METEOR 0.939, BLEU 0.861
 
-3. **Type 3 (Structural Modifications - 45 manual cases)**: Minimal structural changes while preserving logic
-   - Tests: Structural normalization with controlled transformations
+3. **Type 3 (Structural Modifications - 45 manual cases)**: Minimal structural changes preserving logic
+   - Tests: Structural normalization
    - Manual extraction: 15-25 line functions from real contracts
-   - Transformations: Reorder 2-3 statements, extract 1-2 intermediate variables, keep same variable names
-   - Expected: Good scores (0.70-0.80)
+   - Transformations: Reorder 2-3 statements, extract 1-2 intermediate variables
    - Actual: CodeBLEU 0.770, ROUGE-4 0.529, METEOR 0.862, BLEU 0.690
 
-4. **Type 4 (Functional Similarity - 41 manual cases)**: Same functionality, aggressive syntactic transformations
-   - Tests: AST/DFG analysis captures functional equivalence
+4. **Type 4 (Functional Similarity - 41 manual cases)**: Same functionality, different implementation
+   - Tests: AST/DFG analysis for functional equivalence
    - Manual extraction: 15-25 line functions from real contracts
-   - Transformations: Rename all variables, change loop styles (for→while), expand operators (+=→=+), add multiple intermediates
-   - Expected: Moderate scores (0.55-0.70) reflecting syntactic differences
+   - Transformations: Rename all variables, change loop styles, expand operators, add intermediates
    - Actual: CodeBLEU 0.656, ROUGE-4 0.151, METEOR 0.727, BLEU 0.420
 
-**Key Insight:** CodeBLEU (0.656) substantially outperforms pure n-gram metrics (ROUGE 0.151, BLEU 0.420) for Type 4, validating that AST/DFG analysis successfully captures functional similarity that token-based approaches miss.
-
-### Additional Metrics I Implemented
-I added three more evaluation metrics using official libraries:
+### Additional Metrics Implemented
+Three additional evaluation metrics using official libraries:
 - **ROUGE-4**: Using `rouge-score` library (Google's implementation)
 - **METEOR**: Using `nltk.translate.meteor_score` (official NLTK)
 - **BLEU**: Using `sacrebleu` library (standardized implementation)
@@ -77,79 +71,69 @@ I added three more evaluation metrics using official libraries:
 - Diverse complexity levels from simple utilities to complex DeFi protocols
 
 **Test Case Generation:**
-- **Total generated**: 1,812 test cases covering all similarity types
+- **Total generated**: 1,778 test cases covering all similarity types
 - **Total evaluated**: 686 test cases (balanced sampling)
-  - Type 1: 300 evaluated from 863 automated cases
-  - Type 2: 300 evaluated from 863 automated cases
+  - Type 1: 300 evaluated from 846 automated cases
+  - Type 2: 300 evaluated from 846 automated cases
   - Type 3: 45 evaluated (all manual cases)
   - Type 4: 41 evaluated (all manual cases)
 
 **Additional Features:**
-- **205 Solidity keywords** for weighted n-gram matching
+- **133 Solidity keywords** for weighted n-gram matching
 - **482-line DFG_solidity function** for data flow analysis
-- **30+ semantic variable normalizations** for improved matching
-- **Web dashboard** for interactive testing and visualization
+- **Web dashboard** for interactive testing
 - **Sub-second processing** for typical smart contracts
 
 ---
 
-## How to Use My System
+## Usage
 
-### Quick Start - Run Everything
+### Quick Start
 ```bash
-# Go to the main evaluation directory
+# Navigate to evaluation directory
 cd experiments/types\ of\ code\ similarities
 
-# Run the complete evaluation (generates test cases + runs analysis)
+# Run evaluation
 python codebleu_evaluation.py
 ```
 
-This will:
-1. Load manually created test cases (86 cases for Types 3 and 4)
+Process:
+1. Load test cases from test_data/evaluation_test_cases.json (1,778 pairs)
 2. Run all 4 metrics (CodeBLEU, ROUGE-4, METEOR, BLEU)
-3. Show detailed results with clear reference/candidate identification
-4. Save results for thesis documentation
+3. Generate detailed results
+4. Save to evaluation_results/
 
-### Manual Testing with My Web Interface
+### Web Interface
 ```bash
-# Start the web server for manual testing
+# Start web server
 cd experiments
 python run_validation_server.py --server
 
-# Then visit:
-# http://localhost:8000/reports/dashboard.html (view results)
-# http://localhost:8000/reports/upload.html (upload files)
+# Access:
+# http://localhost:8000/reports/dashboard.html
+# http://localhost:8000/reports/upload.html
 ```
 
-### Basic CodeBLEU Usage (With Solidity Support)
+### Direct CodeBLEU Usage
 ```bash
-# Install the required dependencies
+# Install dependencies
 pip install tree-sitter tree-sitter-solidity rouge-score sacrebleu nltk
 
-# Use CodeBLEU directly (supports Solidity!)
+# Use CodeBLEU with Solidity
 python -m codebleu --lang solidity contract1.sol contract2.sol
 ```
 
-### Complete Documentation Guide
-For comprehensive understanding, I've organized all evaluation documentation in logical reading order:
+### Documentation
+Evaluation documentation in `experiments/types of code similarities/evaluation_guide/`:
 
-```bash
-# Navigate to the organized documentation
-cd experiments/types\ of\ code\ similarities/evaluation_guide/
-
-# Start with the README for overview
-cat README.md
-
-# Then follow the numbered sequence:
-# 1. How to run the evaluation
-# 2. Understanding the methodology  
-# 3. Interpreting the results
-# 4. Seeing concrete examples
-```
+1. How to run the evaluation
+2. Methodology  
+3. Results interpretation
+4. Code examples
 
 ---
 
-## Technical Changes I Made
+## Technical Changes
 
 ### Files Modified in CodeBLEU Core
 
@@ -157,7 +141,7 @@ cat README.md
    - Added "solidity" to supported languages list
    - Integrated tree-sitter-solidity parser
 
-2. **`codebleu-main/codebleu/keywords/solidity.txt`** (NEW FILE - 205 keywords)
+2. **`codebleu-main/codebleu/keywords/solidity.txt`** (NEW FILE - 133 keywords)
    - Complete Solidity vocabulary organized by category
    - Core constructs: contract, function, modifier, event, struct, enum
    - Data types: uint8-uint256, int8-int256, bytes1-bytes32, address, bool
@@ -180,112 +164,114 @@ cat README.md
    - AST matching for Solidity constructs
    - Structural normalization for contract definitions
 
-### My Testing Framework
+### Testing Framework
 
 1. **`experiments/types of code similarities/codebleu_evaluation.py`**
-   - My main evaluation script with official libraries
-   - Generates balanced test cases (300 per type)
+   - Main evaluation script with official libraries
+   - Evaluates 686 balanced test cases
 
 2. **`experiments/types of code similarities/contract_reference_generator.py`**
-   - Creates systematic test cases from real contracts
-   - Generates 4 types of similarity variants
+   - Generates systematic test cases from contracts
+   - Creates Type 1/2 similarity variants
 
 3. **`experiments/types of code similarities/official_metrics.py`**
    - Implements ROUGE-4, METEOR, BLEU using official libraries
-   - Ensures reliable, standardized results
+   - Standardized results
 
 4. **`experiments/run_validation_server.py`**
-   - My web interface for manual testing
-   - Interactive dashboard for results
+   - Web interface for testing
+   - Interactive dashboard
 
 ---
 
-## My Project Structure
+## Project Structure
 
 ```
 experiments/
-├── types of code similarities/          # My main evaluation framework
-│   ├── codebleu_evaluation.py          # My main script - run this!
+├── types of code similarities/          # Evaluation framework
+│   ├── codebleu_evaluation.py          # Main evaluation script
 │   ├── contract_reference_generator.py # Generates test cases
+│   ├── proper_reference_mapper.py      # Maps candidates to references
 │   ├── official_metrics.py             # Official library implementations
-│   ├── evaluation_guide/               # ORGANIZED DOCUMENTATION
-│   │   ├── README.md                   # Start here - reading guide
-│   │   ├── 1_how_to_run_evaluation.md # How to run the system
-│   │   ├── 2_methodology.md            # Test case generation approach
+│   ├── evaluation_guide/               # Documentation
+│   │   ├── README.md                   # Reading guide
+│   │   ├── 1_how_to_run_evaluation.md  # Execution instructions
+│   │   ├── 2_methodology.md            # Methodology
 │   │   ├── 3_results_analysis.md       # Results interpretation
-│   │   └── 4_code_examples.md          # Concrete examples with code
-│   ├── test_data/                      # Generated test cases
-│   ├── evaluation_results/             # Results from evaluation
-│   ├── references/                     # Generated .sol files (3,454 files)
-│   └── implementation_approach/        # Technical documentation
-├── dataset/                            # My 998 verified contracts
-│   ├── token_contracts/               # 807 files (ERC-20, ERC-721, etc.)
-│   ├── basic_contracts/               # 174 files (simple contracts)
-│   ├── advanced_contracts/            # 1 file (complex protocols)
-│   ├── complex_contracts/             # 0 files (multi-contract systems)
-│   └── unknown/                       # 16 files (unclassified)
-├── reports/                           # My web dashboard files
-│   ├── dashboard.html                 # Results visualization
-│   ├── upload.html                    # File upload interface
-│   └── *.js                          # Dashboard functionality
-└── run_validation_server.py           # My web server for manual testing
+│   │   └── 4_code_examples.md          # Code examples
+│   ├── test_data/                      # Test case data
+│   │   └── evaluation_test_cases.json  # 1,778 pairs
+│   ├── evaluation_results/             # Evaluation results
+│   ├── candidates/                     # Test candidates (2,694 files)
+│   │   ├── type1/ (863 files)
+│   │   ├── type2/ (863 files)
+│   │   ├── type3/ (64 files)
+│   │   └── type4/ (41 files)
+│   └── implementation_approach/        # Technical docs
+├── dataset/                            # 998 verified contracts
+│   ├── token_contracts/                # 807 files
+│   ├── basic_contracts/                # 174 files
+│   ├── extracted_functions_type3/      # 46 files
+│   ├── extracted_functions_type4/      # 41 files
+│   ├── advanced_contracts/             # 1 file
+│   └── unknown/                        # 16 files
+├── reports/                            # Web dashboard
+│   ├── dashboard.html
+│   └── upload.html
+└── run_validation_server.py            # Web server
 ```
 
 ---
 
-## My Results Summary
+## Results Summary
 
-### Performance Results (686 Test Cases)
+### Performance (686 Test Cases)
 
-**Type-Specific Performance:**
+| Type | Tests | CodeBLEU | ROUGE-4 | METEOR | BLEU |
+|------|-------|----------|---------|--------|------|
+| **Type 1** | 300 | **0.951** | 0.951 | 0.963 | 0.929 |
+| **Type 2** | 300 | **0.830** | 0.633 | 0.939 | 0.861 |
+| **Type 3** | 45 | **0.770** | 0.529 | 0.862 | 0.690 |
+| **Type 4** | 41 | **0.656** | 0.151 | 0.727 | 0.420 |
 
-| Type | Tests | CodeBLEU | ROUGE-4 | METEOR | BLEU | Analysis |
-|------|-------|----------|---------|--------|------|----------|
-| **Type 1** | 300 | **0.948** | 0.955 | 0.964 | 0.936 | Near-perfect detection validates basic functionality |
-| **Type 2** | 300 | **0.834** | 0.626 | 0.936 | 0.857 | Strong performance with 30+ semantic mappings |
-| **Type 3** | 45 | **0.770** | 0.529 | 0.862 | 0.690 | Good structural normalization despite reordering |
-| **Type 4** | 41 | **0.656** | 0.151 | 0.727 | 0.420 | Excellent functional similarity recognition |
+**Overall Scores:**
 
-**Overall Average Scores (Two Methods):**
+| Method | CodeBLEU | ROUGE-4 | METEOR | BLEU |
+|--------|----------|---------|--------|------|
+| **Weighted** | **0.869** | 0.736 | 0.932 | 0.853 |
+| **Simple** | 0.802 | 0.566 | 0.873 | 0.725 |
 
-| Method | CodeBLEU | ROUGE-4 | METEOR | BLEU | Use Case |
-|--------|----------|---------|--------|------|----------|
-| **Weighted** (by test count) | **0.869** | 0.735 | 0.931 | 0.854 | **Recommended** - statistically correct |
-| **Simple** (equal per type) | 0.802 | 0.565 | 0.872 | 0.726 | For comparing types equally |
+**Calculation:**
+- **Weighted**: `(300×Type1 + 300×Type2 + 45×Type3 + 41×Type4) / 686`
+- **Simple**: `(Type1 + Type2 + Type3 + Type4) / 4`
 
-**Calculation Methods:**
-- **Weighted Average**: `(300×Type1 + 300×Type2 + 45×Type3 + 41×Type4) / 686` - Each test has equal weight
-- **Simple Average**: `(Type1 + Type2 + Type3 + Type4) / 4` - Each type has equal weight (1/4)
+### Key Features
+- **Enhanced AST Pattern Equivalence**: Recognizes semantically equivalent constructs
+- **Solidity-Specific DFG**: 482-line function for dataflow extraction
+- **Manual Test Cases**: 86 carefully crafted cases for Types 3 & 4
+- **Contract Structure**: Proper Solidity-specific handling
+- **Performance**: Sub-second processing for typical contracts
 
-**Critical Finding:** For Type 4 (functional similarity with aggressive transformations), CodeBLEU (0.656) dramatically outperforms pure n-gram approaches by **4.3× over ROUGE-4** (0.151) and **1.6× over BLEU** (0.420). This validates that AST/DFG analysis successfully captures functional equivalence that token-based metrics completely miss.
-
-### Key Enhancements
-- **Enhanced AST Pattern Equivalence**: Recognizes semantically equivalent constructs (for/while loops, require/if-revert patterns)
-- **Context-Aware Identifier Normalization**: Normalizes user-defined variables to focus on code structure rather than naming
-- **Manual Test Case Creation**: 86 carefully crafted test cases ensure accurate evaluation of structural modifications and functional similarity
-- **Contract structure**: Properly handles Solidity-specific features
-- **Performance**: Sub-second processing for typical smart contracts
-
-### Current Limitations
-- **Complex inheritance**: Sometimes misses similarities in deep inheritance chains
-- **Assembly code**: Limited support for inline assembly
-- **Very large contracts**: Performance degrades with 1000+ line contracts
+### Limitations
+- **Complex inheritance**: Deep inheritance chains may affect accuracy
+- **Assembly code**: Limited inline assembly support
+- **Large contracts**: Performance degrades with 1000+ lines
 
 ---
 
-## Why My Work Matters
+## Impact
 
-### My Academic Contribution
-- **First working CodeBLEU** for Solidity smart contracts
-- **Comprehensive evaluation** with 4 similarity types and multiple metrics
-- **Real-world validation** with 998 verified contracts
-- **Official library integration** for reliable results
+### Academic Contribution
+- Working CodeBLEU for Solidity smart contracts
+- Comprehensive evaluation with 4 similarity types
+- Real-world validation with 998 verified contracts
+- Official library integration
 
-### Practical Impact
-- **Smart contract auditing**: Automated similarity analysis for security reviews
-- **Code generation evaluation**: Assessment of generated smart contract code
-- **Educational tools**: Teaching aids for smart contract development
-- **Research foundation**: Enables academic studies of smart contract patterns
+### Practical Applications
+- Smart contract auditing and security review
+- Code generation evaluation
+- Educational tools
+- Research foundation for smart contract analysis
 
 ---
 
@@ -306,23 +292,22 @@ pip install flask
 
 ## About This Project
 
-This is my bachelor thesis project. The work demonstrates a complete extension of CodeBLEU for Solidity smart contracts, with comprehensive testing and validation.
+Bachelor thesis project extending CodeBLEU for Solidity smart contracts with comprehensive testing and validation.
 
 ### Documentation Structure
-- **Main Overview**: This README.md file
+- **Main Overview**: README.md
 - **Technical Implementation**: `thesis_implementation_documentation.md`
-- **Evaluation Guide**: `experiments/types of code similarities/evaluation_guide/` (organized 1-4)
+- **Evaluation Guide**: `experiments/types of code similarities/evaluation_guide/` (4 documents)
 - **Implementation Approach**: `experiments/types of code similarities/implementation_approach/`
 - **Solidity Integration**: `docs/implementation/solidity-integration.md`
-- **AI Classification**: `docs/implementation/ai-classification-system.md`
 
-### Ready for Thesis Submission
-- **Complete implementation** with 100% Solidity support
-- **Comprehensive evaluation** with 686 balanced test cases from 1,812 systematically generated references
-- **Professional documentation** organized and ready for academic use
-- **Real-world validation** with 998 verified contracts
-- **Official library integration** for reliable, reproducible results
+### Status
+- Complete implementation with 100% Solidity support
+- Comprehensive evaluation with 686 balanced test cases from 1,778 pairs
+- Professional documentation organized for academic use
+- Real-world validation with 998 verified contracts
+- Official library integration for reproducible results
 
 ---
 
-**Note**: This project extends the original CodeBLEU implementation. The base functionality remains unchanged, with enhancements focused specifically on Solidity support.
+**Note**: This project extends the original CodeBLEU implementation with Solidity-specific enhancements.

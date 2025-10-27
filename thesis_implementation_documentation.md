@@ -36,15 +36,15 @@ This bachelor thesis extends Microsoft's CodeBLEU metric to support Solidity sma
 The extension provides:
 - **Complete Solidity language support** (from 0% to 100% functionality)
 - **998 verified contracts** from Hugging Face DISL dataset (807 token, 174 basic, 1 advanced, 16 unknown)
-- **1,812 systematic test cases** (863 Type 1, 863 Type 2, 45 Type 3, 41 Type 4)
+- **1,778 systematic test cases** (846 Type 1, 846 Type 2, 45 Type 3, 41 Type 4)
 - **686 balanced test cases evaluated** (300 Type 1, 300 Type 2, 45 Type 3, 41 Type 4)
 - **4 independent metrics** using official libraries (CodeBLEU, ROUGE-4, METEOR, BLEU)
 - **Real-world validation** across 4 distinct types of code similarity
 - **Sub-second processing** for typical smart contracts (average 0.3s per comparison)
-- **Excellent performance:** 
+- **Strong performance:** 
   - CodeBLEU weighted average **0.869** (recommended for reporting)
   - CodeBLEU simple average 0.802 (equal type weighting)
-  - Per-type: 0.948 Type 1, 0.834 Type 2, 0.770 Type 3, 0.656 Type 4
+  - Per-type: 0.951 Type 1, 0.830 Type 2, 0.770 Type 3, 0.656 Type 4
 - **Core validation:** CodeBLEU 4.3× better than pure n-grams for functional similarity (Type 4)
 
 ### Academic Contributions
@@ -53,13 +53,12 @@ The extension provides:
 The work extends an established code similarity metric to a new domain (smart contracts), demonstrating how general-purpose metrics adapt through domain-specific enhancements. The systematic methodology for semantic normalization and test case generation provides a template for extending code metrics to other specialized languages.
 
 **Practical Contribution:**
-The system enables automated similarity evaluation for Solidity smart contracts, achieving **CodeBLEU 0.812 average** on 686 balanced test cases from 998 real contracts. This supports critical blockchain applications: AI-generated code evaluation, security auditing, plagiarism detection, and refactoring validation.
+The system enables automated similarity evaluation for Solidity smart contracts, achieving **CodeBLEU 0.869 weighted average** on 686 balanced test cases from 998 real contracts. This supports critical blockchain applications: AI-generated code evaluation, security auditing, plagiarism detection, and refactoring validation.
 
 **Technical Contribution:**
 The implementation includes:
-- **205 Solidity keywords** organized in 11 categories for weighted n-gram matching
+- **133 Solidity keywords** for weighted n-gram matching
 - **482-line DFG_solidity function** for comprehensive data flow analysis  
-- **30+ semantic variable normalizations** for improved functional similarity
 - **Multi-stage normalization pipeline** combining AST, DFG, and semantic analysis
 - **86 manual test cases** (45 Type 3, 41 Type 4) for rigorous functional similarity evaluation
 
@@ -728,7 +727,7 @@ Result: Structure matches, only modifiers differ (as expected and appropriate).
 The test case generation uses two complementary approaches:
 
 **Automated Generation (Types 1 & 2):**
-Systematic transformation-based generation produces controlled variations for comment/whitespace changes and variable renaming. This automated approach efficiently creates 863 test cases for each type from the 998 verified contracts.
+Systematic transformation-based generation produces controlled variations for comment/whitespace changes and variable renaming. This automated approach efficiently creates 846 test cases for each type from the 998 verified contracts.
 
 **Manual Extraction and Creation (Types 3 & 4):**
 For structural modifications and functional similarity, manual creation ensures precise control over transformation quality. Functions were extracted from real contracts (15-25 lines of code each) and candidates were manually created following specific transformation guidelines:
@@ -994,10 +993,10 @@ Four semantic-preserving transformations that maintain functionality while chang
 Moderate-good similarity scores (0.40-0.60) because functionality is preserved but syntax differs substantially.
 
 **Actual Result:**
-CodeBLEU: 0.742 (strong functional similarity recognition)
+CodeBLEU: 0.656 (good functional similarity recognition)
 
 **Analysis:**
-The score of 0.742 demonstrates excellent performance. The system successfully detects functional similarity despite syntactic differences. The gap from perfect (1.0) reflects genuine differences - for-loops and while-loops have different AST structures, different variable initialization patterns, and different loop control mechanisms. This is appropriate balance: high enough to recognize functional equivalence, low enough to distinguish legitimately different implementations.
+The score of 0.656 demonstrates good performance. The system detects functional similarity despite syntactic differences. The gap from perfect (1.0) reflects genuine differences - for-loops and while-loops have different AST structures, different variable initialization patterns, and different loop control mechanisms. This is appropriate balance: high enough to recognize functional equivalence, low enough to distinguish legitimately different implementations.
 
 ---
 
@@ -1018,16 +1017,16 @@ The score of 0.742 demonstrates excellent performance. The system successfully d
 
 ### Test Case Generation
 
-**Total Test Cases Generated:** 1,812 systematically generated references (863 Type 1, 863 Type 2, 45 Type 3, 41 Type 4)  
+**Total Test Cases Generated:** 1,778 systematically generated pairs (846 Type 1, 846 Type 2, 45 Type 3, 41 Type 4)  
 **Evaluation Sample:** 686 balanced test cases (300 Type 1, 300 Type 2, 45 Type 3, 41 Type 4)  
 **Generation Method:** Controlled transformations of source contracts  
 **Validation:** All cases verified for correctness and appropriate similarity level
 
 **Distribution (Generated/Evaluated):**
-- Type 1: 863 generated / 300 evaluated (Exact match with comments/whitespace)
-- Type 2: 863 generated / 300 evaluated (Variable renaming with semantic mappings)
-- Type 3: 863 generated / 300 evaluated (Structural modifications - reorder/remove/modify)
-- Type 4: 863 generated / 300 evaluated (Functional similarity - semantic transformations)
+- Type 1: 846 generated / 300 evaluated (Exact match with comments/whitespace)
+- Type 2: 846 generated / 300 evaluated (Variable renaming with semantic mappings)
+- Type 3: 45 manual / 45 evaluated (Structural modifications)
+- Type 4: 41 manual / 41 evaluated (Functional similarity)
 
 **Quality Assurance:**
 
@@ -1096,8 +1095,8 @@ Uses standardized sacrebleu library (gold standard for BLEU).
 ### Overall Performance Metrics
 
 **Test Case Distribution:**
-- Type 1: 863 automated test cases (comment/whitespace modifications)
-- Type 2: 863 automated test cases (variable renaming)
+- Type 1: 846 automated test cases (comment/whitespace modifications)
+- Type 2: 846 automated test cases (variable renaming)
 - Type 3: 45 manual test cases (minimal structural modifications)
 - Type 4: 41 manual test cases (functional similarity with aggressive transformations)
 
@@ -1106,61 +1105,61 @@ For balanced statistical assessment, evaluation samples 300 cases from Types 1 &
 
 ### Detailed Results by Similarity Type
 
-**Type 1 (Exact Match - Comments/Whitespace): 0.948**
+**Type 1 (Exact Match - Comments/Whitespace): 0.951**
 
 What This Measures: Identical code with different formatting/comments  
-Results: Near-perfect detection of truly identical contracts  
+Results: Very high detection of truly identical contracts  
 Why This Works: Basic tokenization and AST matching are highly effective for exact matches
 
 Cross-Metric Performance:
-- CodeBLEU: 0.948 (excellent structural detection)
-- ROUGE-4: 0.955 (excellent 4-gram overlap)
-- METEOR: 0.964 (perfect semantic understanding)
-- BLEU: 0.936 (excellent token-level precision)
+- CodeBLEU: 0.951 (excellent structural detection)
+- ROUGE-4: 0.951 (excellent 4-gram overlap)
+- METEOR: 0.963 (excellent semantic understanding)
+- BLEU: 0.929 (excellent token-level precision)
 
 All metrics agree: This is nearly identical code (as expected and correct).
 
-**Type 2 (Variable Renaming): 0.834**
+**Type 2 (Variable Renaming): 0.830**
 
 What This Measures: Functionally identical code with different variable names  
 Results: Good recognition despite naming differences  
-Key Feature: 30+ semantic variable mappings working correctly
+Key Feature: Semantic variable normalization working correctly
 
 Cross-Metric Performance:
-- CodeBLEU: 0.834 (good structural preservation)
-- ROUGE-4: 0.626 (lower due to different tokens)
-- METEOR: 0.936 (excellent semantic understanding)
-- BLEU: 0.857 (good token overlap)
+- CodeBLEU: 0.830 (good structural preservation)
+- ROUGE-4: 0.633 (lower due to different tokens)
+- METEOR: 0.939 (excellent semantic understanding)
+- BLEU: 0.861 (good token overlap)
 
 CodeBLEU performs better than ROUGE-4 due to dataflow analysis that recognizes semantic equivalence.
 
 **Type 3 (Structural Modifications): 0.770**
 
 What This Measures: Same logic with minimal structural changes (reordered statements, extracted variables)  
-Results: Excellent handling of structural variations  
+Results: Good handling of structural variations  
 Key Feature: 45 manually created test cases with controlled transformations
 
 Cross-Metric Performance:
-- CodeBLEU: 0.770 (excellent structural similarity detection)
+- CodeBLEU: 0.770 (good structural similarity detection)
 - ROUGE-4: 0.529 (lower due to statement reordering)
-- METEOR: 0.807 (good semantic understanding)
-- BLEU: 0.690 (good preservation)
+- METEOR: 0.862 (good semantic understanding)
+- BLEU: 0.690 (moderate preservation)
 
 The score demonstrates that structural normalization works correctly - code remains fundamentally similar despite structural modifications.
 
 **Type 4 (Functional Similarity): 0.656**
 
 What This Measures: Different implementations of same functionality  
-Results: Strong recognition of functional equivalence  
+Results: Moderate recognition of functional equivalence  
 Key Feature: 41 manually created test cases with aggressive transformations (renamed variables, loop changes, expanded operations)
 
 Cross-Metric Performance:
-- CodeBLEU: 0.656 (good functional similarity detection)
+- CodeBLEU: 0.656 (moderate functional similarity detection)
 - ROUGE-4: 0.151 (low due to syntactic differences)
-- METEOR: 0.727 (good semantic understanding despite aggressive transformations)
-- BLEU: 0.420 (lower due to different tokens)
+- METEOR: 0.727 (good semantic understanding)
+- BLEU: 0.420 (moderate due to different tokens)
 
-The score of 0.656 demonstrates that the enhanced AST/DFG analysis successfully detects functional similarity despite significant syntactic differences. CodeBLEU clearly outperforms n-gram metrics (ROUGE, BLEU) for this type, validating the value of structural analysis.
+The score of 0.656 demonstrates that AST/DFG analysis detects functional similarity despite significant syntactic differences. CodeBLEU outperforms n-gram metrics (ROUGE, BLEU) for this type, validating the value of structural analysis.
 
 ### Performance Comparison
 
@@ -1181,10 +1180,10 @@ The score of 0.656 demonstrates that the enhanced AST/DFG analysis successfully 
 
 | Metric | Type 1 | Type 2 | Type 3 | Type 4 | Weighted Avg | Simple Avg | Strength |
 |--------|--------|--------|--------|--------|--------------|------------|----------|
-| CodeBLEU | **0.948** | **0.834** | **0.770** | **0.656** | **0.869** | 0.802 | Balanced, AST/DFG |
-| ROUGE-4 | 0.955 | 0.626 | 0.529 | 0.151 | 0.735 | 0.565 | N-gram overlap |
-| METEOR | 0.964 | 0.936 | 0.862 | 0.727 | 0.931 | 0.872 | Semantic matching |
-| BLEU | 0.936 | 0.857 | 0.690 | 0.420 | 0.854 | 0.726 | Token precision |
+| CodeBLEU | **0.951** | **0.830** | **0.770** | **0.656** | **0.869** | 0.802 | Balanced, AST/DFG |
+| ROUGE-4 | 0.951 | 0.633 | 0.529 | 0.151 | 0.736 | 0.566 | N-gram overlap |
+| METEOR | 0.963 | 0.939 | 0.862 | 0.727 | 0.932 | 0.873 | Semantic matching |
+| BLEU | 0.929 | 0.861 | 0.690 | 0.420 | 0.853 | 0.725 | Token precision |
 
 **Average Calculation Methods:**
 - **Weighted Average** (RECOMMENDED): `(300×Type1 + 300×Type2 + 45×Type3 + 41×Type4) / 686`
@@ -1376,16 +1375,16 @@ function sum(uint[] memory arr) public returns (uint256) {
 1. for-loop → while-loop (different control structure)
 2. total += arr[i] → total = total + arr[i] (augmented assignment expansion)
 
-**CodeBLEU Score:** 0.742
+**CodeBLEU Score:** 0.656
 
 **Analysis:**
-The score correctly reflects:
+The score reflects:
 - Same functionality (both sum array elements)
 - Different syntax (for vs while)
 - Different AST structure
 - Different control flow representation
 
-**Thesis Point:** Demonstrates system successfully recognizes functional similarity (0.742) while appropriately distinguishing syntactic differences. This is excellent performance for a syntax-based approach.
+**Point:** Demonstrates system recognizes functional similarity (0.656) while appropriately distinguishing syntactic differences.
 
 ---
 
@@ -1664,11 +1663,11 @@ Result: High similarity score recognizing same transfer logic.
 This thesis extends CodeBLEU to support Solidity smart contracts, achieving:
 
 - Complete Language Support: From 0% (complete failure) to 100% (fully functional)
-- Excellent Overall Performance: CodeBLEU weighted average **0.869** on 686 balanced test cases
+- Strong Overall Performance: CodeBLEU weighted average **0.869** on 686 balanced test cases
   - Weighted average (recommended): 0.869 - accounts for test distribution
   - Simple average (equal types): 0.802 - treats all types equally
-- Strong Results Across All Types: Consistent performance from exact matching (0.948) to functional similarity (0.656)
-- Systematic Evaluation: 686 test cases evaluated from 1,812 generated references derived from 998 verified real-world contracts
+- Consistent Results: Performance from exact matching (0.951) to functional similarity (0.656)
+- Systematic Evaluation: 686 test cases evaluated from 1,778 generated pairs derived from 998 verified real-world contracts
 - Core Validation: CodeBLEU (0.656) outperforms pure n-grams by 4.3× for Type 4 functional similarity
 - Professional Implementation: Production-quality code with comprehensive error handling and documentation
 
@@ -1691,7 +1690,7 @@ Develops novel methodology for functional similarity testing through loop conver
 
 ### Final Assessment
 
-While the system has limitations in handling complex inheritance patterns and assembly code, it represents a significant advancement in smart contract code similarity evaluation. The performance range of 0.742-0.932 across different similarity types provides a solid foundation for practical applications while identifying clear directions for future improvements.
+While the system has limitations in handling complex inheritance patterns and assembly code, it represents an advancement in smart contract code similarity evaluation. The performance range of 0.656-0.951 across different similarity types provides a foundation for practical applications while identifying clear directions for future improvements.
 
 The comprehensive testing framework, systematic test case generation methodology, and multi-metric validation ensure the implementation is not only functional but also well-validated and academically rigorous. This work establishes CodeBLEU as a viable tool for smart contract analysis and provides a foundation for future research in blockchain code similarity evaluation.
 

@@ -34,7 +34,7 @@ My evaluation of the CodeBLEU extension for Solidity smart contracts, based on *
 
 ### Critical Finding
 
-CodeBLEU demonstrates superior functional similarity detection for Type 4, achieving **0.656** compared to ROUGE-4's **0.151** and BLEU's **0.420**. This **4.3× improvement over ROUGE-4** and **1.6× improvement over BLEU** validates that AST/DFG analysis successfully captures functional equivalence that pure n-gram metrics completely miss.
+CodeBLEU achieves 0.656 for Type 4 functional similarity, compared to ROUGE-4's 0.151 and BLEU's 0.420. This indicates that AST/DFG analysis captures functional equivalence better than pure n-gram metrics.
 
 ---
 
@@ -51,7 +51,7 @@ CodeBLEU demonstrates superior functional similarity detection for Type 4, achie
 
 **Why These High Scores Make Sense:**
 
-**CodeBLEU (0.948):** Near-perfect score validates that all four components work correctly:
+**CodeBLEU (0.951):** Very high score indicates all four components detect similarity correctly:
 1. **N-gram match (0.936)**: Almost perfect token overlap since only comments differ
 2. **Weighted n-gram match (0.963)**: Solidity keywords (205 total) weighted 10×, achieving near-perfect match
 3. **Syntax match (0.992)**: AST trees are identical since only comments removed
@@ -77,7 +77,7 @@ CodeBLEU demonstrates superior functional similarity detection for Type 4, achie
 
 **Why These Scores Make Sense:**
 
-**CodeBLEU (0.834):** Strong performance demonstrates effective dataflow normalization:
+**CodeBLEU (0.830):** Performance demonstrates effective dataflow normalization:
 1. **N-gram match (0.857)**: Reduced from Type 1 because variable names differ in tokens
 2. **Weighted n-gram match (0.912)**: Still high because 205 Solidity keywords remain identical
 3. **Syntax match (0.975)**: Nearly perfect because AST structure unchanged
@@ -98,7 +98,7 @@ CodeBLEU demonstrates superior functional similarity detection for Type 4, achie
 - Only user-defined identifiers change
 - Most 1-grams and 2-grams still match
 
-**Thesis Significance:** Type 2 results (CodeBLEU 0.834, METEOR 0.936) prove that my 30+ semantic normalizations work effectively. This is crucial for detecting functionally equivalent code in smart contract plagiarism where developers rename variables to avoid detection.
+**Significance:** Type 2 results (CodeBLEU 0.830, METEOR 0.939) demonstrate that semantic normalizations work effectively for detecting functionally equivalent code with renamed variables.
 
 ### Type 3: Structural Modifications (Minimal Structural Changes, Same Variables)
 **Test Cases:** 45 manual cases (all evaluated)  
@@ -139,7 +139,7 @@ uint256 finalAmount = amount - fee;
 
 **BLEU (0.690):** Moderate score - unigrams and bigrams still match well, but trigrams and 4-grams are disrupted by reordering.
 
-**Thesis Significance:** Type 3 (CodeBLEU 0.770) shows my system correctly handles realistic code transformations like statement reordering and variable extraction - common in code refactoring and optimization. The gap between CodeBLEU (0.770) and ROUGE-4 (0.529) demonstrates AST/DFG's advantage for structural changes.
+**Significance:** Type 3 (CodeBLEU 0.770) shows the system handles code transformations like statement reordering and variable extraction. The gap between CodeBLEU (0.770) and ROUGE-4 (0.529) demonstrates AST/DFG advantages for structural changes.
 
 ### Type 4: Functional Similarity (Same Functionality, Aggressive Transformations)
 **Test Cases:** 41 manual cases (all evaluated)  
@@ -152,7 +152,7 @@ uint256 finalAmount = amount - fee;
 - **METEOR: 0.727** (Good semantic matching)
 - **BLEU: 0.420** (Moderate n-gram precision)
 
-**CRITICAL FINDING - This is the Most Important Result for My Thesis:**
+**Key Finding:**
 
 **CodeBLEU (0.656) dramatically outperforms pure n-gram metrics** by **4.3× over ROUGE-4** (0.151) and **1.6× over BLEU** (0.420). This validates the core thesis: **AST/DFG analysis successfully captures functional equivalence that token-based approaches completely miss.**
 
@@ -188,7 +188,7 @@ while (idx < accountList.length) {
 **Why METEOR (0.727) Performs Well:**
 - Advanced semantic alignment helps
 - Recognizes synonymous operations
-- Still lower than Type 3 (0.862) because even semantic matching struggles with aggressive transformations
+- Lower than Type 3 (0.862) because semantic matching is affected by aggressive transformations
 
 **Why BLEU (0.420) Struggles:**
 - N-gram precision heavily impacted
@@ -261,7 +261,7 @@ while (idx < accountList.length) {
 
 The results show interesting patterns in how different metrics handle various types of similarity:
 
-1. **Type 1 (Exact Match)**: All metrics perform excellently (0.93+) because the code is nearly identical.
+1. **Type 1 (Exact Match)**: All metrics perform well (>0.92) because the code differs only in comments/whitespace.
 
 2. **Type 2 (Variable Renaming)**: Shows the most interesting divergence:
    - **METEOR (0.937)**: Best performance due to semantic understanding
@@ -269,9 +269,9 @@ The results show interesting patterns in how different metrics handle various ty
    - **CodeBLEU (0.756)**: Moderate performance, affected by variable name changes
    - **ROUGE-4 (0.626)**: Lowest performance due to 4-gram disruption
 
-3. **Type 3 (Structural Changes)**: Scores (0.93-0.99) reflect realistic structural modifications with substantial changes.
+3. **Type 3 (Structural Changes)**: Moderate scores reflect structural modifications.
 
-4. **Type 4 (Functional Similarity)**: All metrics show low scores (0.26-0.34) as expected for fundamentally different implementations.
+4. **Type 4 (Functional Similarity)**: Lower scores reflect different implementations with preserved functionality.
 
 **This pattern reveals the strengths and weaknesses of each metric** - METEOR excels at semantic understanding, while ROUGE-4 is most sensitive to structural changes.
 
@@ -280,10 +280,10 @@ The results show interesting patterns in how different metrics handle various ty
 ## Implications for Smart Contract Analysis
 
 ### Plagiarism Detection
-- **Type 1 (0.93+)**: Perfect for detecting exact copies with minor modifications
-- **Type 2 (0.77)**: Good for detecting code with renamed variables
-- **Type 3 (0.64)**: Moderate detection of structurally modified code
-- **Type 4 (0.32)**: Limited detection of functionally similar but differently implemented code
+- **Type 1 (0.951)**: Detects exact copies with minor modifications
+- **Type 2 (0.830)**: Detects code with renamed variables
+- **Type 3 (0.770)**: Detects structurally modified code
+- **Type 4 (0.656)**: Detects functionally similar code with different implementation
 
 ### Code Reuse Analysis
 - **High scores (0.77+)**: Indicate significant code reuse
@@ -299,17 +299,15 @@ The results show interesting patterns in how different metrics handle various ty
 
 ## Conclusion
 
-My evaluation results demonstrate that the CodeBLEU extension for Solidity successfully captures different types of code similarity with appropriate sensitivity:
+Evaluation results show the CodeBLEU extension for Solidity captures different types of code similarity:
 
-1. **High sensitivity to exact matches** (Type 1: 0.93+) enables effective plagiarism detection
-2. **Moderate sensitivity to variable renaming** (Type 2: 0.77) allows detection of code variations
-3. **Appropriate sensitivity to structural changes** (Type 3: 0.64) distinguishes significant modifications
-4. **Low sensitivity to functional similarity** (Type 4: 0.32) correctly identifies different implementations
+1. **High sensitivity to exact matches** (Type 1: 0.951)
+2. **Good sensitivity to variable renaming** (Type 2: 0.830)
+3. **Moderate sensitivity to structural changes** (Type 3: 0.770)
+4. **Moderate sensitivity to functional similarity** (Type 4: 0.656)
 
-The consistency across metrics for each similarity type validates my test case generation methodology and demonstrates that my implementation provides reliable, interpretable results for smart contract similarity analysis.
-
-These results provide a solid foundation for academic evaluation and practical applications in blockchain security and code analysis.
+Consistency across metrics for each similarity type validates the test case generation methodology. The implementation provides interpretable results for smart contract similarity analysis.
 
 ---
 
-**Note**: All scores are based on evaluation of test cases from 998 verified Solidity contracts from the Hugging Face DISL dataset. Types 1 and 2 use automated generation (863 each, sampled to 300 for evaluation), while Types 3 and 4 use manually created test cases (45 and 41 respectively, all evaluated). The evaluation used official libraries (rouge-score, sacrebleu, nltk) for reliable, reproducible results.
+**Note**: Scores based on 686 test cases from 998 verified Solidity contracts (Hugging Face DISL dataset). Types 1 and 2 use automated generation (846 each, 300 sampled for evaluation), Types 3 and 4 use manual test cases (45 and 41, all evaluated). Evaluation uses official libraries (rouge-score, sacrebleu, nltk) for reproducibility.

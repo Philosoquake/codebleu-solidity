@@ -111,10 +111,10 @@ def run_codebleu_evaluation():
     
     results = []
     type_counts = {1: 0, 2: 0, 3: 0, 4: 0}
-    type_scores = {1: {"codebleu": [], "rouge_4": [], "meteor": [], "bleu": []},
-                  2: {"codebleu": [], "rouge_4": [], "meteor": [], "bleu": []},
-                  3: {"codebleu": [], "rouge_4": [], "meteor": [], "bleu": []},
-                  4: {"codebleu": [], "rouge_4": [], "meteor": [], "bleu": []}}
+    type_scores = {1: {"codebleu": [], "ngram": [], "weighted_ngram": [], "syntax": [], "dataflow": [], "rouge_4": [], "meteor": [], "bleu": []},
+                  2: {"codebleu": [], "ngram": [], "weighted_ngram": [], "syntax": [], "dataflow": [], "rouge_4": [], "meteor": [], "bleu": []},
+                  3: {"codebleu": [], "ngram": [], "weighted_ngram": [], "syntax": [], "dataflow": [], "rouge_4": [], "meteor": [], "bleu": []},
+                  4: {"codebleu": [], "ngram": [], "weighted_ngram": [], "syntax": [], "dataflow": [], "rouge_4": [], "meteor": [], "bleu": []}}
     
     print(f"\n Processing {len(test_cases)} test cases...")
     print("-" * 60)
@@ -134,13 +134,17 @@ def run_codebleu_evaluation():
                 continue
             
             # Calculate metrics
-            codebleu_score = tester.calculate_codebleu(reference_code, candidate_code)
+            codebleu_scores = tester.calculate_codebleu(reference_code, candidate_code)
             rouge_scores = tester.calculate_rouge_4_official(reference_code, candidate_code)
             meteor_scores = tester.calculate_meteor_official(reference_code, candidate_code)
             bleu_scores = tester.calculate_bleu_official(reference_code, candidate_code)
             
-            # Store scores
-            type_scores[similarity_type]["codebleu"].append(codebleu_score)
+            # Store scores (including CodeBLEU components)
+            type_scores[similarity_type]["codebleu"].append(codebleu_scores.get("codebleu", 0.0))
+            type_scores[similarity_type]["ngram"].append(codebleu_scores.get("ngram_match_score", 0.0))
+            type_scores[similarity_type]["weighted_ngram"].append(codebleu_scores.get("weighted_ngram_match_score", 0.0))
+            type_scores[similarity_type]["syntax"].append(codebleu_scores.get("syntax_match_score", 0.0))
+            type_scores[similarity_type]["dataflow"].append(codebleu_scores.get("dataflow_match_score", 0.0))
             type_scores[similarity_type]["rouge_4"].append(rouge_scores.get("rouge_4_f1", 0.0))
             type_scores[similarity_type]["meteor"].append(meteor_scores.get("meteor_score", 0.0))
             type_scores[similarity_type]["bleu"].append(bleu_scores.get("bleu_score", 0.0))
@@ -162,7 +166,13 @@ def run_codebleu_evaluation():
                     "length_difference": abs(len(reference_code) - len(candidate_code))
                 },
                 "metrics": {
-                    "codebleu": codebleu_score,
+                    "codebleu": codebleu_scores.get("codebleu", 0.0),
+                    "codebleu_components": {
+                        "ngram_match_score": codebleu_scores.get("ngram_match_score", 0.0),
+                        "weighted_ngram_match_score": codebleu_scores.get("weighted_ngram_match_score", 0.0),
+                        "syntax_match_score": codebleu_scores.get("syntax_match_score", 0.0),
+                        "dataflow_match_score": codebleu_scores.get("dataflow_match_score", 0.0)
+                    },
                     "rouge_4_precision": rouge_scores.get("rouge_4_precision", 0.0),
                     "rouge_4_recall": rouge_scores.get("rouge_4_recall", 0.0),
                     "rouge_4_f1": rouge_scores.get("rouge_4_f1", 0.0),
@@ -200,6 +210,10 @@ def run_codebleu_evaluation():
             
         # Calculate averages
         avg_codebleu = sum(type_scores[t]["codebleu"]) / count
+        avg_ngram = sum(type_scores[t]["ngram"]) / count
+        avg_weighted_ngram = sum(type_scores[t]["weighted_ngram"]) / count
+        avg_syntax = sum(type_scores[t]["syntax"]) / count
+        avg_dataflow = sum(type_scores[t]["dataflow"]) / count
         avg_rouge = sum(type_scores[t]["rouge_4"]) / count
         avg_meteor = sum(type_scores[t]["meteor"]) / count
         avg_bleu = sum(type_scores[t]["bleu"]) / count
@@ -214,6 +228,10 @@ def run_codebleu_evaluation():
         print(f"   Test Count: {count} tests")
         print(f"   Average Scores:")
         print(f"     - CodeBLEU: {avg_codebleu:.3f}")
+        print(f"         • N-gram Match: {avg_ngram:.3f}")
+        print(f"         • Weighted N-gram Match: {avg_weighted_ngram:.3f}")
+        print(f"         • Syntax Match: {avg_syntax:.3f}")
+        print(f"         • DataFlow Match: {avg_dataflow:.3f}")
         print(f"     - ROUGE-4:  {avg_rouge:.3f}")
         print(f"     - METEOR:   {avg_meteor:.3f}")
         print(f"     - BLEU:     {avg_bleu:.3f}")
@@ -286,6 +304,12 @@ def run_codebleu_evaluation():
                                   "Structural Modifications", "Functional Similarity"][t],
                     "average_scores": {
                         "codebleu": sum(type_scores[t]["codebleu"]) / max(type_counts[t], 1),
+                        "codebleu_components": {
+                            "ngram_match": sum(type_scores[t]["ngram"]) / max(type_counts[t], 1),
+                            "weighted_ngram_match": sum(type_scores[t]["weighted_ngram"]) / max(type_counts[t], 1),
+                            "syntax_match": sum(type_scores[t]["syntax"]) / max(type_counts[t], 1),
+                            "dataflow_match": sum(type_scores[t]["dataflow"]) / max(type_counts[t], 1)
+                        },
                         "rouge_4_f1": sum(type_scores[t]["rouge_4"]) / max(type_counts[t], 1),
                         "meteor": sum(type_scores[t]["meteor"]) / max(type_counts[t], 1),
                         "bleu": sum(type_scores[t]["bleu"]) / max(type_counts[t], 1)
@@ -385,7 +409,7 @@ def evaluate_section_3_tests():
                 candidate_code = f.read()
             
             # Calculate metrics
-            codebleu_score = tester.calculate_codebleu(reference_code, candidate_code)
+            codebleu_scores = tester.calculate_codebleu(reference_code, candidate_code)
             rouge_scores = tester.calculate_rouge_4_official(reference_code, candidate_code)
             meteor_scores = tester.calculate_meteor_official(reference_code, candidate_code)
             bleu_scores = tester.calculate_bleu_official(reference_code, candidate_code)
@@ -395,7 +419,13 @@ def evaluate_section_3_tests():
                 "reference_file": ref_file,
                 "candidate_file": cand_file,
                 "metrics": {
-                    "codebleu": codebleu_score,
+                    "codebleu": codebleu_scores.get("codebleu", 0.0),
+                    "codebleu_components": {
+                        "ngram_match_score": codebleu_scores.get("ngram_match_score", 0.0),
+                        "weighted_ngram_match_score": codebleu_scores.get("weighted_ngram_match_score", 0.0),
+                        "syntax_match_score": codebleu_scores.get("syntax_match_score", 0.0),
+                        "dataflow_match_score": codebleu_scores.get("dataflow_match_score", 0.0)
+                    },
                     "rouge_4_f1": rouge_scores.get("rouge_4_f1", 0.0),
                     "meteor": meteor_scores.get("meteor_score", 0.0),
                     "bleu": bleu_scores.get("bleu_score", 0.0)
@@ -405,7 +435,11 @@ def evaluate_section_3_tests():
             
             # Display result
             print(f" {test_name}:")
-            print(f"   CodeBLEU: {codebleu_score:.3f}")
+            print(f"   CodeBLEU: {codebleu_scores.get('codebleu', 0.0):.3f}")
+            print(f"     • N-gram Match: {codebleu_scores.get('ngram_match_score', 0.0):.3f}")
+            print(f"     • Weighted N-gram: {codebleu_scores.get('weighted_ngram_match_score', 0.0):.3f}")
+            print(f"     • Syntax Match: {codebleu_scores.get('syntax_match_score', 0.0):.3f}")
+            print(f"     • DataFlow Match: {codebleu_scores.get('dataflow_match_score', 0.0):.3f}")
             print(f"   ROUGE-4:  {rouge_scores.get('rouge_4_f1', 0.0):.3f}")
             print(f"   METEOR:   {meteor_scores.get('meteor_score', 0.0):.3f}")
             print(f"   BLEU:     {bleu_scores.get('bleu_score', 0.0):.3f}\n")
@@ -417,6 +451,10 @@ def evaluate_section_3_tests():
     if results:
         total_tests = len(results)
         avg_codebleu = sum(r["metrics"]["codebleu"] for r in results) / total_tests
+        avg_ngram = sum(r["metrics"]["codebleu_components"]["ngram_match_score"] for r in results) / total_tests
+        avg_weighted_ngram = sum(r["metrics"]["codebleu_components"]["weighted_ngram_match_score"] for r in results) / total_tests
+        avg_syntax = sum(r["metrics"]["codebleu_components"]["syntax_match_score"] for r in results) / total_tests
+        avg_dataflow = sum(r["metrics"]["codebleu_components"]["dataflow_match_score"] for r in results) / total_tests
         avg_rouge = sum(r["metrics"]["rouge_4_f1"] for r in results) / total_tests
         avg_meteor = sum(r["metrics"]["meteor"] for r in results) / total_tests
         avg_bleu = sum(r["metrics"]["bleu"] for r in results) / total_tests
@@ -424,6 +462,10 @@ def evaluate_section_3_tests():
         print("=" * 60)
         print(f" SECTION 3 TESTS - AVERAGE SCORES ({total_tests} tests):")
         print(f"   - CodeBLEU: {avg_codebleu:.3f}")
+        print(f"       • N-gram Match: {avg_ngram:.3f}")
+        print(f"       • Weighted N-gram: {avg_weighted_ngram:.3f}")
+        print(f"       • Syntax Match: {avg_syntax:.3f}")
+        print(f"       • DataFlow Match: {avg_dataflow:.3f}")
         print(f"   - ROUGE-4:  {avg_rouge:.3f}")
         print(f"   - METEOR:   {avg_meteor:.3f}")
         print(f"   - BLEU:     {avg_bleu:.3f}")
@@ -438,6 +480,12 @@ def evaluate_section_3_tests():
                 "test_results": results,
                 "average_scores": {
                     "codebleu": avg_codebleu,
+                    "codebleu_components": {
+                        "ngram_match": avg_ngram,
+                        "weighted_ngram_match": avg_weighted_ngram,
+                        "syntax_match": avg_syntax,
+                        "dataflow_match": avg_dataflow
+                    },
                     "rouge_4_f1": avg_rouge,
                     "meteor": avg_meteor,
                     "bleu": avg_bleu,

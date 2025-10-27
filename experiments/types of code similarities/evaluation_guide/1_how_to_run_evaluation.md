@@ -1,45 +1,45 @@
-# How to Run My CodeBLEU Evaluation
-## Complete Guide for My Thesis Testing
+# How to Run CodeBLEU Evaluation
+## Execution Guide
 
-**Author**: Klevi Elezi  
-**Purpose**: Step-by-step guide to run the complete CodeBLEU evaluation I built for my bachelor thesis
+**Date**: October 2025  
+**Purpose**: Instructions for running the CodeBLEU evaluation system
 
 ---
 
-## What This System Does
+## System Overview
 
-This is the complete evaluation system I built for my thesis. It generates systematic test cases from my 998 verified Solidity contracts and evaluates them using 4 different metrics.
+The evaluation system uses 998 verified Solidity contracts to test code similarity detection across 4 metrics.
 
-**What I Get:**
-- Comprehensive similarity analysis across 4 types of code similarity
-- Results from 4 different evaluation metrics (CodeBLEU, ROUGE-4, METEOR, BLEU)
-- Clear reference/candidate identification for my thesis documentation
-- Statistical analysis for my academic writing
+**Output:**
+- Similarity analysis across 4 types of code similarity
+- Results from 4 evaluation metrics (CodeBLEU, ROUGE-4, METEOR, BLEU)
+- Detailed component breakdowns
+- Statistical analysis
 
 ---
 
 ## Prerequisites
 
 ### Required Files
-I need these 2 main files (they should already be in my `types of code similarities/` directory):
+Main scripts in `types of code similarities/` directory:
 
-1. **`codebleu_evaluation.py`** - The main evaluation script I built that does everything
-2. **`contract_reference_generator.py`** - Generates systematic test cases from my contracts
+1. **`codebleu_evaluation.py`** - Main evaluation script
+2. **`proper_reference_mapper.py`** - Maps candidates to references
+3. **`official_metrics.py`** - Metrics implementation
 
 ### Required Dependencies
-I need to make sure I have these Python packages installed:
+Python packages:
 
 ```bash
-# Install all required packages
-pip install tree-sitter tree-sitter-solidity rouge-score sacrebleu nltk flask
+pip install tree-sitter tree-sitter-solidity rouge-score sacrebleu nltk
 
-# If I get errors, I try:
+# If errors occur:
 pip install --upgrade pip
 pip install rouge-score sacrebleu nltk
 ```
 
-### My Dataset
-The system expects my 998 verified Solidity contracts to be in:
+### Dataset
+System expects 998 Solidity contracts in:
 ```
 experiments/dataset/
 ├── token_contracts/      # 807 files (ERC-20, ERC-721, etc.)
@@ -58,74 +58,37 @@ experiments/dataset/
 cd experiments/types\ of\ code\ similarities
 ```
 
-### Step 2: Generate Test Cases (First Time Only)
-**When I run this:**
-- First time running the evaluation
-- If I want fresh test cases
-- If I want to regenerate my contract dataset
-
-```bash
-python contract_reference_generator.py
-```
-
-**What this does:**
-- Reads all 998 contracts from my `dataset/` directory
-- Generates automated test cases for Types 1 and 2 (863 each)
-- Creates `.sol` files in `candidates/type1/` and `candidates/type2/` for inspection
-- Saves metadata in `test_data/evaluation_test_cases.json`
-
-**Expected output:**
-```
-CONTRACT REFERENCE GENERATOR
-================================
-Dataset Overview:
-   - Total contracts: 998
-   - Token contracts: 807
-   - Basic contracts: 174
-   - Advanced contracts: 1
-   - Unknown: 16
-
-Generating candidates...
-Generated automated test cases:
-   - Type 1 (Exact Match): 863 candidates
-   - Type 2 (Variable Renaming): 863 candidates
-
-Note: Types 3 and 4 use manually created test cases (86 total)
-
-Candidates saved to: candidates/ and test_data/evaluation_test_cases.json
-```
-
-### Step 3: Run the Complete Evaluation
+### Step 2: Run the Evaluation
 ```bash
 python codebleu_evaluation.py
 ```
 
-**What this does:**
-- Loads all test cases (1,812 total: 863 Type 1, 863 Type 2, 45 Type 3, 41 Type 4)
-- Samples 300 from Types 1 & 2, uses all available manual cases for Types 3 & 4
+**Process:**
+- Loads test cases from `test_data/evaluation_test_cases.json` (1,778 pairs total)
+- Samples 300 from Types 1 & 2, uses all Type 3 & 4 (686 total tests)
 - Runs all 4 metrics on each test case
-- Calculates average scores for each similarity type
-- Saves detailed results for thesis documentation
+- Calculates average scores per similarity type
+- Saves detailed results
 
 **Expected output:**
 ```
 CODEBLEU EVALUATION - Solidity Extension
-============================================
+============================================================
 
 Loading references from: test_data/evaluation_test_cases.json
-Loaded 1748 test cases
-Sample: 622 tests
-  Type 1: 300 tests (sampled from 863)
-  Type 2: 300 tests (sampled from 863)
+Loaded 1778 test cases
+Sample: 686 tests
+  Type 1: 300 tests (sampled from 846)
+  Type 2: 300 tests (sampled from 846)
   Type 3: 45 tests (all available)
   Type 4: 41 tests (all available)
 
-Processing 622 test cases...
+Processing 686 test cases...
 ------------------------------------------------------------
-Processed 100/622 tests...
-Processed 200/622 tests...
+Processed 100/686 tests...
+Processed 200/686 tests...
 ...
-Completed processing 622 tests
+Completed processing 686 tests
 ============================================================
 
 CODEBLEU EVALUATION RESULTS
@@ -134,25 +97,25 @@ CODEBLEU EVALUATION RESULTS
 Type 1: Exact Match (Comments/Whitespace)
    Test Count: 300 tests
    Average Scores:
-     - CodeBLEU: 0.948
-     - ROUGE-4:  0.955
-     - METEOR:   0.964
-     - BLEU:     0.936
+     - CodeBLEU: 0.951
+     - ROUGE-4:  0.951
+     - METEOR:   0.963
+     - BLEU:     0.929
 
 Type 2: Variable Renaming
    Test Count: 300 tests
    Average Scores:
-     - CodeBLEU: 0.834
-     - ROUGE-4:  0.626
-     - METEOR:   0.936
-     - BLEU:     0.857
+     - CodeBLEU: 0.830
+     - ROUGE-4:  0.633
+     - METEOR:   0.939
+     - BLEU:     0.861
 
 Type 3: Structural Modifications
    Test Count: 45 tests
    Average Scores:
      - CodeBLEU: 0.770
      - ROUGE-4:  0.529
-     - METEOR:   0.807
+     - METEOR:   0.862
      - BLEU:     0.690
 
 Type 4: Functional Similarity
@@ -253,12 +216,12 @@ CodeBLEU evaluation completed!
     // ... other types
   },
   "overall_statistics": {
-    "total_tests": 1200,
-    "average_scores": {
-      "codebleu": 0.697,
-      "rouge_4_f1": 0.669,
-      "meteor": 0.749,
-      "bleu": 0.692
+    "total_tests": 686,
+    "weighted_average": {
+      "codebleu": 0.869,
+      "rouge_4_f1": 0.736,
+      "meteor": 0.932,
+      "bleu": 0.853
     }
   },
   "detailed_results": [

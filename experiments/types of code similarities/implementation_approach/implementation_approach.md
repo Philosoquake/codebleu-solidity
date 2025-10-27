@@ -1,53 +1,50 @@
-# How I Implemented Additional Metrics for My Thesis
-## My Approach to ROUGE-4, METEOR, and BLEU for Solidity Code
+# Implementation of Additional Metrics
+## ROUGE-4, METEOR, and BLEU for Solidity Code
 
-**Author**: Klevi Elezi  
 **Date**: October 2025  
-**Purpose**: Documentation of my implementation approach for additional evaluation metrics
+**Purpose**: Documentation of additional evaluation metrics implementation
 
 ---
 
-## What I Built
+## Overview
 
-For my bachelor thesis, I extended CodeBLEU with additional evaluation metrics to provide a comprehensive comparison framework. The requirements included:
+The CodeBLEU extension includes additional evaluation metrics for comprehensive comparison. Implementation includes:
 
 1. **Four Types of Code Similarity Testing:**
-   - Type 1: Exactly the same code, just different comments and whitespace
-   - Type 2: Same code logic but with renamed variables
-   - Type 3: Same logic but with added, removed, or reordered statements
-   - Type 4: Functionally similar code but with different syntax/implementation
+   - Type 1: Exact match with comments/whitespace changes
+   - Type 2: Variable renaming
+   - Type 3: Structural modifications
+   - Type 4: Functional similarity
 
-2. **Additional Evaluation Metrics Beyond CodeBLEU:**
-   - ROUGE-4 (for structural similarity)
-   - METEOR (for semantic similarity)
-   - BLEU (for token-level precision)
+2. **Evaluation Metrics:**
+   - CodeBLEU (with Solidity extension)
+   - ROUGE-4 (n-gram recall)
+   - METEOR (semantic similarity)
+   - BLEU (token precision)
 
-3. **Dataflow Graph Analysis:**
-   - Compare how data flows through the code
-   - Focus on identifiers and function calls
+3. **Analysis Components:**
+   - N-gram matching
+   - Syntax tree comparison
+   - Dataflow graph analysis
 
-## Why I Chose Official Libraries
+## Library Selection
 
-When I started implementing these additional metrics, I had to decide between building custom implementations or using existing libraries. I chose official libraries for several important reasons:
+Official libraries were chosen for standardization and reproducibility:
 
-### 1. **Academic Credibility**
-- **Peer-reviewed implementations**: These libraries are used in academic research
-- **Standardized approaches**: Everyone uses the same implementations, so results are comparable
-- **No custom bugs**: I don't want to introduce errors in my implementation
-- **Proper edge case handling**: The library maintainers have already solved complex problems
+### Advantages
+- Peer-reviewed implementations
+- Standardized approaches for comparable results
+- Extensively tested
+- Well-documented APIs
+- Scores bounded 0.0-1.0
 
-### 2. **Reliability and Reproducibility**
-- **Official libraries** are extensively tested and maintained
-- **Standardized implementations** ensure my results can be reproduced by others
-- **Well-documented APIs** make the code clear and maintainable
-- **All scores properly bounded** between 0.0 and 1.0 for consistency
+### Academic Benefits
+- Results can be reproduced
+- Implementation is transparent
+- Standards compliance
+- Established in research community
 
-### 3. **Thesis Quality**
-- **Academic standards**: Using official libraries shows I understand research best practices
-- **Transparent approach**: Anyone can verify my implementation by checking the library source code
-- **Professional quality**: Shows I can work with production-ready software
-
-## What Libraries I Used and Why
+## Libraries Used
 
 I chose these specific libraries because they are the gold standard in academic research:
 

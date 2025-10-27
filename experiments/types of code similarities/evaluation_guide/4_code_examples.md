@@ -252,10 +252,10 @@ contract Storage {
 
 | Similarity Type | CodeBLEU | ROUGE-4 | METEOR | BLEU | Key Characteristics |
 |----------------|----------|---------|---------|------|-------------------|
-| **Type 1: Exact Match** | 0.935 | 0.953 | 0.962 | 0.933 | Identical logic, only comments/whitespace differ |
-| **Type 2: Variable Renaming** | 0.756 | 0.626 | 0.937 | 0.857 | Same structure, different variable names |
-| **Type 3: Structural Changes** | 0.959 | 0.933 | 0.983 | 0.882 | Modified structure, preserved core logic |
-| **Type 4: Functional Similarity** | 0.308 | 0.264 | 0.342 | 0.282 | Different implementation, similar purpose |
+| **Type 1: Exact Match** | 0.951 | 0.951 | 0.963 | 0.929 | Identical logic, only comments/whitespace differ |
+| **Type 2: Variable Renaming** | 0.830 | 0.633 | 0.939 | 0.861 | Same structure, different variable names |
+| **Type 3: Structural Changes** | 0.770 | 0.529 | 0.862 | 0.690 | Modified structure, preserved core logic |
+| **Type 4: Functional Similarity** | 0.656 | 0.151 | 0.727 | 0.420 | Different implementation, similar purpose |
 
 ---
 
