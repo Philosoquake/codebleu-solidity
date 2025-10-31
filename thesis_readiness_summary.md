@@ -9,7 +9,7 @@
 
 ## Executive Summary
 
-This repository contains a complete, validated, thesis-ready implementation of CodeBLEU extended for Solidity smart contracts. The system generates **1,778 systematic test pairs** from **998 verified contracts** and evaluates **686 balanced cases** (300 Type 1, 300 Type 2, 45 Type 3, 41 Type 4) across four independent metrics, achieving an overall CodeBLEU weighted average of **0.869** with strong performance across all similarity types.
+This repository contains a complete, validated, thesis-ready implementation of CodeBLEU extended for Solidity smart contracts. The system generates **1,778 systematic test pairs** from **998 verified contracts** and evaluates **686 balanced cases** (300 Type 1, 300 Type 2, 45 Type 3, 41 Type 4) across four independent metrics, achieving an overall CodeBLEU weighted average of **0.890** with strong performance across all similarity types.
 
 ---
 
@@ -29,8 +29,8 @@ Complete breakdown showing consistent strong performance:
 
 | Type | Description | Tests | CodeBLEU | ROUGE-4 | METEOR | BLEU |
 |------|-------------|-------|----------|---------|--------|------|
-| Type 1 | Exact Match (Comments/Whitespace) | 300 | **0.951** | 0.951 | 0.963 | 0.929 |
-| Type 2 | Variable Renaming | 300 | **0.830** | 0.633 | 0.939 | 0.861 |
+| Type 1 | Exact Match (Comments/Whitespace) | 300 | **1.000** | 0.998 | 0.998 | 0.993 |
+| Type 2 | Variable Renaming | 300 | **0.831** | 0.635 | 0.939 | 0.862 |
 | Type 3 | Structural Modifications (Manual) | 45 | **0.770** | 0.529 | 0.862 | 0.690 |
 | Type 4 | Functional Similarity (Manual) | 41 | **0.656** | 0.151 | 0.727 | 0.420 |
 
@@ -38,8 +38,8 @@ Complete breakdown showing consistent strong performance:
 
 | Method | Formula | CodeBLEU | ROUGE-4 | METEOR | BLEU | Recommendation |
 |--------|---------|----------|---------|--------|------|----------------|
-| **Weighted** | (300×T1 + 300×T2 + 45×T3 + 41×T4)/686 | **0.869** | 0.736 | 0.932 | 0.853 | **Used for thesis** |
-| **Simple** | (T1 + T2 + T3 + T4)/4 | 0.802 | 0.566 | 0.873 | 0.725 | For equal type comparison |
+| **Weighted** | (300×T1 + 300×T2 + 45×T3 + 41×T4)/686 | **0.890** | 0.758 | 0.947 | 0.882 | **Used for thesis** |
+| **Simple** | (T1 + T2 + T3 + T4)/4 | 0.814 | 0.578 | 0.882 | 0.741 | For equal type comparison |
 
 **Explanation:**
 - **Weighted Average**: Each test has equal weight. Types 1 and 2 (300 tests each) naturally contribute more than Types 3 and 4 (45 and 41 tests).
@@ -47,10 +47,10 @@ Complete breakdown showing consistent strong performance:
 
 ### Key Performance Insights
 
-**Type 1 (Exact Match - 0.951):**
+**Type 1 (Exact Match - 1.000):**
 Very high detection of identical code demonstrates the system correctly identifies contracts that are identical except for comments and whitespace. This validates basic functionality and provides foundation for plagiarism detection applications.
 
-**Type 2 (Variable Renaming - 0.830):**
+**Type 2 (Variable Renaming - 0.831):**
 Good performance with semantic normalization shows the variable mappings work effectively. The system successfully recognizes that userBalance, accountBalance, and tokenBalance represent the same semantic concept, enabling detection of functionally equivalent code with different naming conventions.
 
 **Type 3 (Structural Modifications - 0.770):**
@@ -78,7 +78,7 @@ Systematic transformation-based generation efficiently creates 846 test cases fo
 **Types 3 & 4 (Manual):**
 Manual extraction and creation ensure precise control over transformation quality:
 
-**Type 3 Manual Process (45 test cases):**
+**Type 1 Manual Process (45 test cases):**
 1. Extract functions from real contracts (15-25 lines of actual code)
 2. Create candidates with minimal structural changes:
    - Reorder 2-3 statements
@@ -717,9 +717,9 @@ Primary Statistics:
 - **133 Solidity keywords** for weighted n-gram matching
 - **482 lines** of DFG_solidity function for data flow graph extraction
 - **Overall scores:** 
-  - CodeBLEU weighted average **0.869** (recommended - by test count)
-  - CodeBLEU simple average 0.802 (equal weight per type)
-  - Per-type: 0.951 Type 1, 0.830 Type 2, 0.770 Type 3, 0.656 Type 4
+  - CodeBLEU weighted average **0.890** (recommended - by test count)
+  - CodeBLEU simple average 0.814 (equal weight per type)
+  - Per-type: 1.000 Type 1, 0.831 Type 2, 0.770 Type 3, 0.656 Type 4
 - **4 independent metrics** for cross-validation (CodeBLEU, ROUGE-4, METEOR, BLEU)
 
 ### Strong Points to Emphasize
@@ -803,7 +803,7 @@ All metrics rank similarity types consistently (Type 1 > Type 3 ≈ Type 2 > Typ
 
 This thesis extends CodeBLEU, a state-of-the-art code similarity metric, to support Solidity smart contracts. The original CodeBLEU provides no Solidity support, crashing when processing smart contract code. This work implements comprehensive Solidity integration including 133 Solidity keywords, 482-line data flow graph extraction function, and multi-stage normalization pipeline.
 
-The system generates 1,778 test pairs from 998 verified contracts, then evaluates 686 balanced cases (300 Type 1, 300 Type 2, 45 Type 3, 41 Type 4) testing four similarity types: exact match, variable renaming, structural modifications, and functional similarity. Results demonstrate strong performance with 0.951 exact match detection, 0.830 variable renaming handling, 0.770 structural modification detection, and 0.656 functional similarity recognition. The overall CodeBLEU weighted average of **0.869** (or simple average 0.802) validates the effectiveness of domain-specific enhancements. Critical finding: CodeBLEU (0.656) outperforms pure n-gram metrics by 4.3× for Type 4, proving AST/DFG analysis captures functional equivalence. Use weighted average (0.869) for thesis reporting as it's statistically correct.
+The system generates 1,778 test pairs from 998 verified contracts, then evaluates 686 balanced cases (300 Type 1, 300 Type 2, 45 Type 3, 41 Type 4) testing four similarity types: exact match, variable renaming, structural modifications, and functional similarity. Results demonstrate strong performance with 1.000 exact match detection, 0.831 variable renaming handling, 0.770 structural modification detection, and 0.656 functional similarity recognition. The overall CodeBLEU weighted average of **0.890** (or simple average 0.814) validates the effectiveness of domain-specific enhancements. Critical finding: CodeBLEU (0.656) outperforms pure n-gram metrics by 4.3× for Type 4, proving AST/DFG analysis captures functional equivalence. Use weighted average (0.890) for thesis reporting as it's statistically correct.
 
 The implementation provides foundation for smart contract analysis applications including automated auditing, code generation evaluation, plagiarism detection, and refactoring validation.
 
@@ -817,8 +817,8 @@ Quantitative Achievements:
 - Generated 1,778 test pairs from 998 verified contracts (846 Type 1, 846 Type 2, 45 Type 3, 41 Type 4)
 - Evaluated 686 balanced test cases (300 Type 1, 300 Type 2, 45 Type 3, 41 Type 4)
 - Achieved overall CodeBLEU scores:
-  - Weighted average: **0.869** (recommended - by test count)
-  - Simple average: 0.802 (equal weight per type)
+  - Weighted average: **0.890** (recommended - by test count)
+  - Simple average: 0.814 (equal weight per type)
 - Core finding: CodeBLEU (0.656) outperforms pure n-grams by 4.3× for Type 4 functional similarity
 - Tested across 4 similarity types with 4 independent metrics
 
@@ -873,8 +873,8 @@ This repository contains complete, validated, thesis-ready implementation with:
 - Test case generation: 1,778 pairs from 998 verified contracts
 - Comprehensive evaluation: 686 balanced test cases (300 Type 1, 300 Type 2, 45 Type 3, 41 Type 4)
 - Strong results: 
-  - CodeBLEU weighted average **0.869** (recommended for reporting)
-  - CodeBLEU simple average 0.802 (equal type weighting)
+  - CodeBLEU weighted average **0.890** (recommended for reporting)
+  - CodeBLEU simple average 0.814 (equal type weighting)
 - Critical validation: CodeBLEU 4.3× better than pure n-grams for Type 4
 - Professional documentation organized for academic submission
 - Systematic methodology with reproducible experiments

@@ -1,0 +1,17 @@
+-e ./codebleu-main
+
+# Core parsing stack for Solidity-aware CodeBLEU
+tree-sitter>=0.22.0,<0.26.0
+tree-sitter-solidity==1.2.12
+
+# Official metric implementations (ROUGE-4, METEOR, BLEU)
+rouge-score>=0.1.2
+sacrebleu>=2.3.1
+nltk>=3.9
+
+# Dataset tooling for DISL contract downloads
+datasets>=3.0.0
+
+# Utility dependencies shared across evaluation scripts
+git+https://github.com/huggingface/evaluate@main
+

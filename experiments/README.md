@@ -1,6 +1,6 @@
 # Experiments - CodeBLEU for Solidity
 
-This directory contains experimental scripts and tools for the bachelor thesis: **"Extending CodeBLEU for Solidity Smart Contracts"**
+This directory contains the tooling used to reproduce the evaluation of the Solidity-aware CodeBLEU extension: dataset preparation, classification, validation, and metric benchmarking.
 
 ---
 
@@ -40,12 +40,11 @@ python run_validation_server.py --server --run-validations
 cd "types of code similarities"
 python codebleu_evaluation.py
 ```
-- Uses 1,778 test cases: 846 Type 1, 846 Type 2, 45 Type 3, 41 Type 4
-- Samples 300 from Types 1 & 2, uses all Type 3 & 4 cases (686 total tests)
-- Uses official libraries: rouge-score, sacrebleu, nltk
-- Runs CodeBLEU, ROUGE-4, METEOR, and BLEU metrics
-- Output includes detailed results with component breakdowns
-- See `evaluation_guide/1_how_to_run_evaluation.md` for detailed instructions
+- Uses 1,778 generated test cases: 846 Type 1, 846 Type 2, 45 Type 3, 41 Type 4
+- Evaluates 686 pairs by default (300 sampled from Type 1/2, all Type 3/4)
+- Invokes CodeBLEU plus ROUGE-4, METEOR, and BLEU via official libraries
+- Produces JSON summaries with component breakdowns in `evaluation_results/`
+- See `evaluation_guide/1_how_to_run_evaluation.md` for step-by-step details
 
 ---
 
@@ -55,7 +54,7 @@ python codebleu_evaluation.py
 experiments/
 ├── download_contracts.py            # Downloads contracts from Hugging Face DISL
 ├── classify_contracts.py            # Classifies and organizes contracts by type
-├── run_validation_server.py         # Validation tests + web server (all 4 metrics)
+├── run_validation_server.py         # Validation tests + web server (CodeBLEU + optional metrics)
 ├── classification_data/
 │   └── contract_classification_results.json    # Classification results
 ├── README.md                        # This file - workflow guide
@@ -139,29 +138,29 @@ experiments/
 
 ---
 
-## Key Results
+## Key Facts
 
-### Dataset
-- 998 verified Solidity contracts from Hugging Face DISL
-- Classification: 80.9% tokens, 17.4% basic, 1.6% unknown, 0.1% advanced
+**Dataset Summary**
+- 998 verified Solidity contracts gathered from the DISL dataset
+- Distribution: 80.9 % token contracts, 17.4 % basic, 1.6 % unknown, 0.1 % advanced
 
-### Test Cases
-- Type 1: 846 pairs (comment/whitespace modifications)
-- Type 2: 846 pairs (variable renaming)
-- Type 3: 45 pairs (structural modifications, manually created)
-- Type 4: 41 pairs (functional similarity, manually created)
-- Total: 1,778 test case pairs
+**Generated Test Pairs**
+- Type 1 (comments/whitespace): 846
+- Type 2 (identifier renaming): 846
+- Type 3 (structural edits, curated): 45
+- Type 4 (functional similarity, curated): 41
+- Total: 1,778
 
-### Evaluation Results (686 tests)
-- **Type 1**: CodeBLEU 0.951, ROUGE-4 0.951, METEOR 0.963, BLEU 0.929
-- **Type 2**: CodeBLEU 0.830, ROUGE-4 0.633, METEOR 0.939, BLEU 0.861
-- **Type 3**: CodeBLEU 0.770, ROUGE-4 0.529, METEOR 0.862, BLEU 0.690
-- **Type 4**: CodeBLEU 0.656, ROUGE-4 0.151, METEOR 0.727, BLEU 0.420
-- **Overall**: CodeBLEU 0.869 (weighted average)
+**Evaluation Results (686 measured pairs, equal weights 0.25)**
+- Type 1: CodeBLEU 1.000, ROUGE-4 0.998, METEOR 0.998, BLEU 0.993
+- Type 2: CodeBLEU 0.831, ROUGE-4 0.635, METEOR 0.939, BLEU 0.862
+- Type 3: CodeBLEU 0.770, ROUGE-4 0.529, METEOR 0.862, BLEU 0.690
+- Type 4: CodeBLEU 0.656, ROUGE-4 0.151, METEOR 0.727, BLEU 0.420
+- Weighted averages: CodeBLEU 0.890, ROUGE-4 0.758, METEOR 0.947, BLEU 0.882
 
-### Validation Tests
-- 19 predefined test pairs (10 evaluated)
-- Coverage: AST matching, DataFlow, Syntax
+**Validation Dataset**
+- 19 predefined comparisons covering AST, data-flow, syntax, and token scenarios
+- Accessible via `run_validation_server.py` or by inspecting the JSON outputs in `results/`
 
 ---
 
@@ -182,10 +181,10 @@ python codebleu_evaluation.py             # Run evaluation
 
 ## Documentation
 
-- `README.md` (this file) - Workflow overview
-- `types of code similarities/evaluation_guide/` - Detailed guides
-- `types of code similarities/implementation_approach/` - Implementation details
-- `classification_data/contract_classification_results.json` - Classification data
+- `README.md` (this file): workflow overview
+- `types of code similarities/evaluation_guide/`: detailed guides
+- `types of code similarities/implementation_approach/`: implementation details
+- `classification_data/contract_classification_results.json`: contract classification output
 
 ---
 

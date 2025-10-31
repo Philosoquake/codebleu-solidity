@@ -1,90 +1,87 @@
 # External Dependencies
 
-This document provides a detailed overview of all external dependencies used in the CodeBLEU project, including their purpose, where they are used, and any platform-specific considerations. Understanding these dependencies is crucial for setting up the development environment, troubleshooting issues, and extending the project to new languages.
+This document provides a detailed overview of all external dependencies used in the Solidity-enabled CodeBLEU project. It focuses on runtime requirements, optional language grammars, and tools that support development and testing workflows.
 
 ## Core Runtime Dependencies
 
-- **tree-sitter** (>=0.22.0,<0.24.0)
-  - **Purpose**: Tree-sitter is a parser generator tool and an incremental parsing library. In CodeBLEU, it is used to parse source code into Abstract Syntax Trees (ASTs) for a variety of programming languages. This enables the project to analyze code structure, extract data flow graphs, and perform syntax-based comparisons.
-  - **Where Used**: Imported and used in `codebleu/utils.py` (for dynamic language loading), `codebleu/syntax_match.py` (for AST comparison), `codebleu/dataflow_match.py` (for DFG extraction), and `codebleu/parser/DFG.py` (for language-specific DFG logic).
-  - **Why Needed**: Without tree-sitter, CodeBLEU would not be able to perform syntax or dataflow-based analysis, which are key to its improved correlation with human code evaluation.
+- **tree-sitter** (>=0.22.0,<0.26.0)
+  - **Purpose**: Incremental parsing framework used to generate ASTs across supported languages.
+  - **Where Used**: `codebleu/utils.py`, `codebleu/syntax_match.py`, `codebleu/dataflow_match.py`, and `codebleu/parser/DFG.py`.
+  - **Notes**: Versions 0.26.0 and above introduce API changes that are not yet integrated; keep upgrades within the pinned range.
+
+- **tree-sitter-solidity** (==1.2.12)
+  - **Purpose**: Solidity grammar binding required for AST and DFG extraction.
+  - **Where Used**: Loaded dynamically via `get_tree_sitter_language("solidity")`.
+  - **Notes**: The pinned version matches the grammar used during benchmarking; regenerate parsers if upgrading.
 
 - **setuptools** (>=61.0.0)
-  - **Purpose**: Used for building, packaging, and distributing the project as a Python package. Required for installation and development workflows.
-  - **Where Used**: Specified in `pyproject.toml` and used by the build system. Not directly imported in the codebase.
+  - **Purpose**: Build backend for installation and packaging.
+  - **Where Used**: Declared in `pyproject.toml`.
 
-## Language-Specific Tree-sitter Packages
+- **rouge-score**, **sacrebleu**, **nltk**
+  - **Purpose**: Provide additional metric components (ROUGE-4, BLEU variants, token utilities) used by CodeBLEU.
+  - **Where Used**: Imported by the metric channels and evaluation scripts.
 
-These are optional dependencies, one per supported language. Each provides the grammar and parser for a specific programming language, enabling tree-sitter to parse code in that language.
+## Language-Specific Grammars
 
-- **tree-sitter-python** (~=0.21)
-- **tree-sitter-go** (~=0.21)
-- **tree-sitter-javascript** (~=0.21)
-- **tree-sitter-ruby** (~=0.21)
-- **tree-sitter-php** (~=0.22)
-- **tree-sitter-java** (~=0.21)
-- **tree-sitter-c-sharp** (~=0.21)
-- **tree-sitter-c** (~=0.21)
-- **tree-sitter-cpp** (~=0.22)
-- **tree-sitter-rust** (~=0.21)
+Tree-sitter grammars for additional languages remain optional but recommended when evaluating multilingual code. Install the packages relevant to your use case:
 
-  - **Where Used**: Dynamically imported in `codebleu/utils.py` by the `get_tree_sitter_language` function. This function selects and loads the correct parser based on the language specified by the user. All parsing and DFG logic in the project depends on these packages being available for the relevant language.
-  - **Why Needed**: To support parsing and analysis for each language. If a language-specific package is not installed, CodeBLEU will raise an error when that language is requested.
-  - **Extending**: To add a new language, install the corresponding tree-sitter package and add logic to `get_tree_sitter_language`.
+- `tree-sitter-python`, `tree-sitter-go`, `tree-sitter-javascript`, `tree-sitter-ruby`, `tree-sitter-php`, `tree-sitter-java`, `tree-sitter-c-sharp`, `tree-sitter-c`, `tree-sitter-cpp`, `tree-sitter-rust`
+  - **Where Used**: Dynamically loaded in `get_tree_sitter_language` when callers select the corresponding language.
+  - **Extending**: Add new grammars by expanding `AVAILABLE_LANGS` and updating the loader logic.
+
+## Dashboard (`evaluate_app`) Requirements
+
+- **FastAPI**, **Uvicorn**, **Pydantic**
+  - Provide the evaluation web service and request validation.
+- **Plotly**, **Pandas**
+  - Power the interactive charts and data summarisation.
+- **Editable installation** (`-e ..` in `requirements.txt`)
+  - Ensures the dashboard reuses the local CodeBLEU package updates without separate publishing steps.
+
+Refer to `codebleu-main/evaluate_app/requirements.txt` for the canonical list and versions.
 
 ## Development and Testing Dependencies
 
-These dependencies are not required for end users, but are essential for developing, testing, and maintaining the project.
+Installed via extras or the repository’s development requirements:
 
-- **pytest** (>=7.0.0,<9.0.0): Unit testing framework.
-- **pytest-cov** (>=4.0.0,<7.0.0): Code coverage reporting for tests.
-- **pytest-mock** (>=3.0.0,<4.0.0): Mocking utilities for tests.
-- **pytest-timeout** (>=2.0.0,<3.0.0): Timeout support for long-running tests.
-- **black** (==24.10.0): Code formatter for consistent style.
-- **mypy** (>=1.0.0,<2.0.0): Static type checker for Python.
-- **flake8** (>=6.0.0,<8.0.0): Linting for code quality.
-- **ruff** (>=0.5.1,<0.10.0): Fast Python linter.
-- **isort** (>=5.0.0,<6.0.0): Import sorting for code style.
-- **nltk** (>=3.0.0,<4.0.0): Natural Language Toolkit, used for some sequence utilities.
-- **types-tree-sitter**: Type stubs for tree-sitter, used for type checking.
+- **pytest**, **pytest-cov**, **pytest-mock**, **pytest-timeout**: Unit tests, coverage, and reliability checks.
+- **black**, **ruff**, **flake8**, **isort**, **mypy**: Formatting, linting, and static analysis.
+- **types-tree-sitter**: Typing support for tree-sitter bindings.
 
-  - **Where Used**: All development and test dependencies are used in the `tests/` directory or as part of the development workflow (e.g., pre-commit hooks, CI/CD pipelines).
-  - **Best Practices**: Install these dependencies in a development environment or virtual environment. They are not needed for end users who only want to run CodeBLEU.
+Use a virtual environment (`python -m venv venv && source venv/bin/activate`) to isolate these tools from system Python installations.
 
-## Where Dependencies Are Used
+## Platform Notes
 
-- **tree-sitter** and language packages: All code parsing, AST, and DFG logic (core metric calculation). If any are missing, the relevant language will not be supported.
-- **pytest** and related: All files in the `tests/` directory, as well as CI/CD workflows.
-- **nltk**: Used in `codebleu/utils.py` for sequence padding and tokenization utilities.
-- **black, mypy, flake8, ruff, isort**: Used for code formatting, linting, and type checking. Not required at runtime.
-
-## Platform-Specific Notes
-
-- **MacOS (M1/ARM64)**: Precompiled tree-sitter grammars may not be available for ARM64. You may need to build them manually from source using pip and the GitHub repository for the relevant language.
-- **Windows**: C++ build tools (such as Visual Studio Build Tools) may be required to build tree-sitter grammars.
-- **Linux**: GCC and build-essential packages are required for building tree-sitter grammars. Manylinux wheels are supported for most dependencies.
+- **macOS (Apple Silicon)**: Some grammars may require compilation from source. Ensure Xcode Command Line Tools are installed (`xcode-select --install`).
+- **Windows**: Install Microsoft Build Tools or Visual Studio for C++ to compile native extensions.
+- **Linux**: GCC/Clang and `build-essential` packages are required for compiling tree-sitter grammars. Manylinux wheels are available for common combinations.
 
 ## Installation Examples
 
-- **Install all supported languages and development dependencies:**
-  ```bash
-  pip install codebleu[all,test]
-  ```
-- **Install for a specific language (e.g., Python):**
-  ```bash
-  pip install codebleu tree-sitter-python
-  ```
-- **Manual installation for unsupported platforms:**
-  ```bash
-  pip install git+https://github.com/tree-sitter/tree-sitter-python.git
-  ```
+```bash
+# Core runtime for Solidity evaluation
+pip install -e .
+pip install "tree-sitter>=0.22.0,<0.26.0" tree-sitter-solidity==1.2.12
+
+# Dashboard dependencies
+pip install -r codebleu-main/evaluate_app/requirements.txt
+
+# Development toolchain
+pip install .[test,dev]
+```
 
 ## Troubleshooting
 
-- If you encounter errors about missing tree-sitter language packages, ensure you have installed the correct package for your language.
-- For build errors on MacOS or Windows, check that you have the necessary build tools installed.
-- For issues with code formatting or linting, ensure all development dependencies are installed and up to date.
+- **Parser import errors**: Verify that the relevant tree-sitter grammar is installed and the pinned versions match the guidance above.
+- **Build failures on upgrade**: Clean the build cache (`pip cache purge`) and reinstall within the supported version ranges.
+- **Metric discrepancies**: Confirm that the same versions are used for both CLI evaluations and the dashboard; mismatched grammars can alter AST layouts and channel scores.
 
-## Extending Dependencies
+## Extensibility
 
-- To add support for a new language, add the relevant tree-sitter package to the optional dependencies in `pyproject.toml`, add a keyword file, and update the parser logic in `utils.py` and `parser/DFG.py`.
+When adding support for new languages or Solc releases:
+
+1. Pin compatible tree-sitter versions and update `requirements` files.
+2. Extend `AVAILABLE_LANGS` and the grammar loader in `codebleu/utils.py`.
+3. Provide keyword lists and DFG handlers mirroring the Solidity approach.
+4. Document changes in this file so contributors know which versions are supported.

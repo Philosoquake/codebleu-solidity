@@ -1,9 +1,7 @@
 # Code Similarity Examples
 ## Concrete Examples for Each Similarity Type
 
-**Author**: Klevi Elezi  
-**Date**: October 2025  
-**Purpose**: Demonstrate how different similarity types work with real Solidity code examples
+Real snippets from the evaluation dataset showing how each similarity type is constructed.
 
 ---
 
@@ -16,7 +14,7 @@ This document provides concrete examples of the four types of code similarity th
 ---
 
 ## Type 1: Exact Match (Comments/Whitespace Changes)
-**Actual Scores**: CodeBLEU: 0.935, ROUGE-4: 0.953, METEOR: 0.962, BLEU: 0.933  
+**Typical Scores**: CodeBLEU ≈ 1.000, ROUGE-4 ≈ 0.998, METEOR ≈ 0.998, BLEU ≈ 0.993  
 **Description**: Only comments and whitespace differ, core code is identical
 
 ### Example 1.1: License and Comment Changes
@@ -70,19 +68,12 @@ contract GnosisSafeProxy {
     }
 ```
 
-**Analysis**: 
-- **Core functionality**: Identical
-- **Structure**: Identical  
-- **Variable names**: Identical
-- **Logic**: Identical
-- **Only differences**: License header, comments, and whitespace
-
-**Why High Scores**: All four CodeBLEU components (n-gram, weighted n-gram, syntax, dataflow) achieve near-perfect scores because the actual code logic is identical. METEOR achieves the highest score (0.962) due to its excellent semantic understanding, while all metrics perform excellently because only superficial changes were made.
+**Analysis:** Only comments and formatting differ; all metrics therefore produce scores at or near 1.0.
 
 ---
 
 ## Type 2: Variable Renaming (Same Logic, Different Names)
-**Actual Scores**: CodeBLEU: 0.756, ROUGE-4: 0.626, METEOR: 0.937, BLEU: 0.857  
+**Typical Scores**: CodeBLEU ≈ 0.83, ROUGE-4 ≈ 0.64, METEOR ≈ 0.94, BLEU ≈ 0.86  
 **Description**: Variable names and some keywords changed, but logic and structure preserved
 
 ### Example 2.1: Address/User Renaming
@@ -117,73 +108,58 @@ system GnosisSafeProxy {
     }
 ```
 
-**Analysis**:
-- **Core functionality**: Identical
-- **Structure**: Identical
-- **Variable names**: `address` → `user`, `_singleton` → `_singleton` (same), `singleton` → `singleton` (same)
-- **Keywords**: `contract` → `system`, `address` → `user`
-- **Logic**: Identical
-
-**Why Divergent Scores**: The metrics show significant divergence for variable renaming:
-- **METEOR (0.937)**: Highest score due to semantic understanding and robust matching algorithms
-- **BLEU (0.857)**: Good score because structure and most keywords are preserved
-- **CodeBLEU (0.756)**: Moderate score as syntax match is high but n-gram components are affected
-- **ROUGE-4 (0.626)**: Lowest score because 4-gram patterns are disrupted by variable name changes
+**Analysis:** Keywords and structure remain the same while user-defined identifiers change. CodeBLEU’s syntax/data-flow components keep the score high, whereas ROUGE-4 suffers from disrupted 4-grams.
 
 ---
 
 ## Type 3: Structural Changes (Added/Removed Statements)
-**Actual Scores**: CodeBLEU: 0.959, ROUGE-4: 0.933, METEOR: 0.983, BLEU: 0.882  
-**Description**: Additional functions or statements added, core logic preserved but structure modified
+**Typical Scores**: CodeBLEU ≈ 0.77, ROUGE-4 ≈ 0.53, METEOR ≈ 0.86, BLEU ≈ 0.69  
+**Description**: Statement reordering or intermediate variables; identifiers left untouched
 
 ### Example 3.1: Added Function
 
 **Reference Code:**
 ```solidity
-contract GnosisSafeProxy {
-    address internal singleton;
-
-    constructor(address _singleton) {
-        require(_singleton != address(0), "Invalid singleton address provided");
-        singleton = _singleton;
-    }
+function safeTransfer(
+    address token,
+    address to,
+    uint256 value
+) internal {
+    // bytes4(keccak256(bytes('transfer(address,uint256)')));
+    (bool success, bytes memory data) = token.call(
+        abi.encodeWithSelector(0xa9059cbb, to, value)
+    );
+    require(
+        success && (data.length == 0 || abi.decode(data, (bool))),
+        'TransferHelper::safeTransfer: transfer failed'
+    );
 }
 ```
 
 **Candidate Code (Type 3):**
 ```solidity
-contract GnosisSafeProxy {
-    address internal singleton;
-
-    constructor(address _singleton) {
-        require(_singleton != address(0), "Invalid singleton address provided");
-        singleton = _singleton;
-
-    // Added function for structural modification
-    function getContractInfo() public pure returns (string memory) {
-        return "This is a modified contract";
-    }
-    }
+function safeTransfer(
+    address token,
+    address to,
+    uint256 value
+) internal {
+    bytes4 selector = 0xa9059cbb;
+    (bool success, bytes memory data) = token.call(
+        abi.encodeWithSelector(selector, to, value)
+    );
+    require(
+        success && (data.length == 0 || abi.decode(data, (bool))),
+        'TransferHelper::safeTransfer: transfer failed'
+    );
 }
 ```
 
-**Analysis**:
-- **Core functionality**: Preserved (constructor logic identical)
-- **Structure**: Modified (added function)
-- **Variable names**: Identical
-- **Logic**: Core logic preserved, additional functionality added
-- **Changes**: Added `getContractInfo()` function
-
-**Why These Scores**: The Type 3 algorithm creates substantial structural changes with multiple new features, resulting in realistic scores:
-- **CodeBLEU (0.959)**: Multiple new state variables, functions, events, and data structures significantly impact contract structure and data flow
-- **ROUGE-4 (0.933)**: Substantial new functions, events, and data structures introduce many new token sequences, reducing 4-gram overlap
-- **METEOR (0.983)**: High score because core functionality is preserved despite structural additions
-- **BLEU (0.882)**: Lower score due to significant additional tokens from new functions, events, structs, and mappings
+**Analysis:** A selector constant is extracted into a variable, changing statement order slightly while preserving functionality. Lexical overlap is reduced, but AST and DFG similarity keep CodeBLEU in the high 0.7 range.
 
 ---
 
 ## Type 4: Functional Similarity (Different Implementation, Same Functionality)
-**Actual Scores**: CodeBLEU: 0.308, ROUGE-4: 0.264, METEOR: 0.342, BLEU: 0.282  
+**Typical Scores**: CodeBLEU ≈ 0.66, ROUGE-4 ≈ 0.15, METEOR ≈ 0.73, BLEU ≈ 0.42  
 **Description**: Completely different code that serves the same purpose
 
 ### Example 4.1: Storage Contract vs Proxy Contract
@@ -233,18 +209,7 @@ contract Storage {
 }
 ```
 
-**Analysis**:
-- **Core functionality**: Both are smart contracts, but serve completely different purposes
-- **Structure**: Completely different (proxy vs storage)
-- **Variable names**: Completely different (`singleton` vs `number`)
-- **Logic**: Completely different (proxy delegation vs value storage)
-- **Purpose**: Both are smart contracts but for different use cases
-
-**Why Low Scores**: All metrics show low scores as expected for fundamentally different implementations:
-- **METEOR (0.342)**: Highest score due to semantic understanding recognizing similar purposes
-- **CodeBLEU (0.308)**: Moderate score as all components are affected by different structure
-- **BLEU (0.282)**: Low score due to different tokens and structure
-- **ROUGE-4 (0.264)**: Lowest score due to minimal 4-gram overlap
+**Analysis:** Despite a different implementation technique, both snippets enforce the same logic; CodeBLEU maintains a mid-0.6 score thanks to strong syntax/data-flow alignment, whereas purely lexical metrics drop sharply.
 
 ---
 
@@ -252,10 +217,10 @@ contract Storage {
 
 | Similarity Type | CodeBLEU | ROUGE-4 | METEOR | BLEU | Key Characteristics |
 |----------------|----------|---------|---------|------|-------------------|
-| **Type 1: Exact Match** | 0.951 | 0.951 | 0.963 | 0.929 | Identical logic, only comments/whitespace differ |
-| **Type 2: Variable Renaming** | 0.830 | 0.633 | 0.939 | 0.861 | Same structure, different variable names |
-| **Type 3: Structural Changes** | 0.770 | 0.529 | 0.862 | 0.690 | Modified structure, preserved core logic |
-| **Type 4: Functional Similarity** | 0.656 | 0.151 | 0.727 | 0.420 | Different implementation, similar purpose |
+| **Type 1: Exact Match** | 1.000 | 0.998 | 0.998 | 0.993 | Identical logic, only comments/whitespace differ |
+| **Type 2: Variable Renaming** | 0.831 | 0.635 | 0.939 | 0.862 | Same structure, different identifier names |
+| **Type 3: Structural Changes** | 0.770 | 0.529 | 0.862 | 0.690 | Statement reordering / extracted intermediates |
+| **Type 4: Functional Similarity** | 0.656 | 0.151 | 0.727 | 0.420 | Different implementation, same behaviour |
 
 ---
 
@@ -294,7 +259,7 @@ All reference files are available in:
 - Organized by type: `type1_reference_*.sol`, `type2_reference_*.sol`, etc.
 - Total: 3,454 generated reference files from 998 original contracts
 
-**Note**: These examples represent real-world Solidity contracts from the Hugging Face DISL dataset, making them representative of actual smart contract similarity patterns.
+**Note**: All examples originate from real Solidity contracts in the DISL dataset, ensuring the patterns reflect production code.
 
 ---
 

@@ -28,14 +28,23 @@ Main scripts in `types of code similarities/` directory:
 3. **`official_metrics.py`** - Metrics implementation
 
 ### Required Dependencies
-Python packages:
+Make sure you are inside the project `venv/` (see the repository README). Then:
 
 ```bash
-pip install tree-sitter tree-sitter-solidity rouge-score sacrebleu nltk
-
-# If errors occur:
-pip install --upgrade pip
+pip install -e ../../codebleu-main
+pip install "tree-sitter>=0.22.0,<0.26.0"
+pip install tree-sitter-solidity==1.2.12
 pip install rouge-score sacrebleu nltk
+```
+
+If NLTK reports missing data the first time, run:
+
+```bash
+python - <<'PY'
+import nltk
+nltk.download('punkt')
+nltk.download('wordnet')
+PY
 ```
 
 ### Dataset
@@ -70,7 +79,7 @@ python codebleu_evaluation.py
 - Calculates average scores per similarity type
 - Saves detailed results
 
-**Expected output:**
+**Example console output (trimmed):**
 ```
 CODEBLEU EVALUATION - Solidity Extension
 ============================================================
@@ -97,18 +106,18 @@ CODEBLEU EVALUATION RESULTS
 Type 1: Exact Match (Comments/Whitespace)
    Test Count: 300 tests
    Average Scores:
-     - CodeBLEU: 0.951
-     - ROUGE-4:  0.951
-     - METEOR:   0.963
-     - BLEU:     0.929
+     - CodeBLEU: 1.000
+     - ROUGE-4:  0.998
+     - METEOR:   0.998
+     - BLEU:     0.993
 
 Type 2: Variable Renaming
    Test Count: 300 tests
    Average Scores:
-     - CodeBLEU: 0.830
-     - ROUGE-4:  0.633
+     - CodeBLEU: 0.831
+     - ROUGE-4:  0.635
      - METEOR:   0.939
-     - BLEU:     0.861
+     - BLEU:     0.862
 
 Type 3: Structural Modifications
    Test Count: 45 tests
@@ -126,7 +135,7 @@ Type 4: Functional Similarity
      - METEOR:   0.727
      - BLEU:     0.420
 
-Detailed results saved to: evaluation_results/codebleu_evaluation_results_20251009_220215.json
+Detailed results saved to: evaluation_results/codebleu_evaluation_results_20251028_134707.json
 
 CodeBLEU evaluation completed!
 ```
@@ -306,32 +315,18 @@ python contract_reference_generator.py
 
 ---
 
-## Using Results in My Thesis
+## Interpreting the Results
 
-### Key Numbers I Can Highlight
+Key numbers to check once the run completes:
 
-1. **Test Case Distribution**: "1,812 total test cases: 863 automated (Types 1 & 2), 86 manual (Types 3 & 4)"
-
-2. **Type-Specific Results**: "Type 1 (exact match) achieved 0.948 CodeBLEU score, demonstrating excellent detection of identical contracts"
-
-3. **AST/DFG Superiority**: "For Type 4 (functional similarity), CodeBLEU (0.656) substantially outperformed n-gram metrics ROUGE (0.151) and BLEU (0.420), validating AST/DFG analysis"
-
-4. **Statistical Significance**: "Results based on 998 verified Solidity contracts from Hugging Face DISL dataset"
-
-### How I Can Present Results
-
-**In my thesis, I can say:**
-> "The evaluation used 1,812 test cases from 998 verified Solidity contracts. Types 1 and 2 employed automated generation (863 cases each), while Types 3 and 4 used manually created test cases (45 and 41 respectively, extracted from real contracts with 15-25 lines each). The evaluation sampled 300 cases from Types 1 and 2, and used all available manual cases for Types 3 and 4. Results demonstrate CodeBLEU's ability to detect functional similarity through AST/DFG analysis, substantially outperforming pure n-gram approaches for Type 4 cases."
-
-### Example Tables for My Thesis
-
-**Table: Average Scores by Similarity Type**
 | Type | Description | CodeBLEU | ROUGE-4 | METEOR | BLEU |
-|------|-------------|----------|---------|---------|------|
-| 1 | Exact Match | 0.948 | 0.955 | 0.964 | 0.936 |
-| 2 | Variable Renaming | 0.834 | 0.626 | 0.936 | 0.857 |
-| 3 | Structural Modifications | 0.770 | 0.529 | 0.807 | 0.690 |
+|------|-------------|----------|---------|--------|------|
+| 1 | Exact Match | 1.000 | 0.998 | 0.998 | 0.993 |
+| 2 | Variable Renaming | 0.831 | 0.635 | 0.939 | 0.862 |
+| 3 | Structural Modifications | 0.770 | 0.529 | 0.862 | 0.690 |
 | 4 | Functional Similarity | 0.656 | 0.151 | 0.727 | 0.420 |
+
+Weighted averages (each test counted once) should read: CodeBLEU 0.890, ROUGE-4 0.758, METEOR 0.947, BLEU 0.882.
 
 ---
 
@@ -367,8 +362,7 @@ After running the evaluation:
 2. **Inspect Examples**: Look at some generated `.sol` files to understand test cases
 3. **Analyze Patterns**: Look for any unexpected results or patterns
 4. **Document Findings**: Use the results in my thesis evaluation section
-5. **Consider Extensions**: Think about additional tests I might want to run
 
 ---
 
-**Note**: This evaluation system uses a hybrid approach: automated generation for Types 1 and 2 (comment/whitespace and variable renaming) and manual creation for Types 3 and 4 (structural modifications and functional similarity). The manually created test cases ensure precise control over transformation quality and provide clear, thesis-ready examples for defense.
+**Note**: The evaluation suite combines automated generation (Types 1 and 2) with manually curated scenarios (Types 3 and 4). The manual cases ensure precise control over structural and functional transformations.

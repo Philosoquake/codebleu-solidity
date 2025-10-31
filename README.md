@@ -1,45 +1,32 @@
 # CodeBLEU Extension for Solidity Smart Contracts
-## Bachelor Thesis Project
-
-**Author**: Klevi Elezi  
-**Date**: October 2025  
-**University**: TUHH - Bachelor Thesis - Data Engineering
+Originally authored by Klevi Elezi (TUHH, October 2025). The repository is maintained as an open resource for anyone who needs a Solidity-aware variant of CodeBLEU.
 
 ---
 
 ## Overview
 
-This project extends Microsoft's CodeBLEU metric to work with Solidity smart contracts. The original CodeBLEU does not support Solidity and fails when processing smart contract code. This extension provides full Solidity functionality.
+This project extends Microsoft's CodeBLEU metric to work with Solidity smart contracts. The original CodeBLEU does not support Solidity and fails when processing smart-contract code; this extension adds the missing language support and releases the result as a general-purpose toolkit.
 
-### Problem Statement
+### Highlights
 
-Original CodeBLEU with Solidity contracts:
-- **Complete failure**: CodeBLEU only supports Python, Java, C#, etc.
-- **No Solidity parser**: Cannot understand Solidity syntax
-- **Immediate crashes**: "Unsupported language" errors
-
-After extension: Fully functional for Solidity contracts.
+- Adds Solidity to the list of languages supported by CodeBLEU (tree-sitter based parsing, Solidity-specific keyword weighting, syntax and data-flow handling).
+- Ships with a reproducible evaluation dataset and tooling so results can be regenerated or extended.
+- Provides charts, documentation, and scripts that demonstrate how the extension behaves across clone types and against text-only baselines.
 
 ---
 
 ## Implementation
 
-### Core Achievement
-- **Before**: 0% Solidity support (complete failure)
-- **After**: 100% Solidity support (fully functional)
-- **Result**: Working CodeBLEU implementation for Solidity
-
-### Four Types of Code Similarity Testing
-
-Four distinct similarity types test the metric comprehensively:
+### Supported Clone Types
+Four similarity regimes are covered in the evaluation suite:
 
 1. **Type 1 (Exact Match - 846 cases)**: Same code, only comments and whitespace differ
    - Tests: Basic functionality - recognizing identical code
-   - Actual: CodeBLEU 0.951, ROUGE-4 0.951, METEOR 0.963, BLEU 0.929
+   - Actual: CodeBLEU 1.000, ROUGE-4 0.998, METEOR 0.998, BLEU 0.993
 
 2. **Type 2 (Variable Renaming - 846 cases)**: Same logic, variables renamed
    - Tests: Dataflow analysis - semantic normalization
-   - Actual: CodeBLEU 0.830, ROUGE-4 0.633, METEOR 0.939, BLEU 0.861
+   - Actual: CodeBLEU 0.831, ROUGE-4 0.635, METEOR 0.939, BLEU 0.862
 
 3. **Type 3 (Structural Modifications - 45 manual cases)**: Minimal structural changes preserving logic
    - Tests: Structural normalization
@@ -59,16 +46,16 @@ Three additional evaluation metrics using official libraries:
 - **METEOR**: Using `nltk.translate.meteor_score` (official NLTK)
 - **BLEU**: Using `sacrebleu` library (standardized implementation)
 
-### Comprehensive Real-World Testing
+### Evaluation Dataset
 
-**Dataset:**
-- **998 verified Solidity contracts** from Hugging Face DISL dataset
-  - Token contracts (ERC-20/721/1155): 807 files (80.9%)
-  - Basic contracts: 174 files (17.4%)
-  - Advanced contracts: 1 file (0.1%)
-  - Unknown/edge cases: 16 files (1.6%)
-- Real-world code from production blockchain projects
-- Diverse complexity levels from simple utilities to complex DeFi protocols
+- **Source:** 998 verified Solidity contracts from the DISL dataset (Hugging Face)
+- **Composition:**
+  - **998 verified Solidity contracts** from Hugging Face DISL dataset
+    - Token contracts (ERC-20/721/1155): 807 files (80.9%)
+    - Basic contracts: 174 files (17.4%)
+    - Advanced contracts: 1 file (0.1%)
+    - Unknown/edge cases: 16 files (1.6%)
+  - Real-world code from production blockchain projects with diverse complexity
 
 **Test Case Generation:**
 - **Total generated**: 1,778 test cases covering all similarity types
@@ -78,17 +65,17 @@ Three additional evaluation metrics using official libraries:
   - Type 3: 45 evaluated (all manual cases)
   - Type 4: 41 evaluated (all manual cases)
 
-**Additional Features:**
-- **133 Solidity keywords** for weighted n-gram matching
-- **482-line DFG_solidity function** for data flow analysis
-- **Web dashboard** for interactive testing
-- **Sub-second processing** for typical smart contracts
+**Additional Capabilities:**
+- 133 Solidity keywords curated for weighted n-gram matching
+- Solidity-specific data-flow extractor (482 line implementation)
+- Web dashboard (`experiments/run_validation_server.py`) for ad-hoc comparisons
+- Typical evaluations run within seconds per code pair
 
 ---
 
 ## Usage
 
-### Quick Start
+### Quick Start (CLI evaluation)
 ```bash
 # Navigate to evaluation directory
 cd experiments/types\ of\ code\ similarities
@@ -97,11 +84,10 @@ cd experiments/types\ of\ code\ similarities
 python codebleu_evaluation.py
 ```
 
-Process:
-1. Load test cases from test_data/evaluation_test_cases.json (1,778 pairs)
-2. Run all 4 metrics (CodeBLEU, ROUGE-4, METEOR, BLEU)
-3. Generate detailed results
-4. Save to evaluation_results/
+Workflow:
+1. Load test pairs from `test_data/evaluation_test_cases.json` (1,778 pairs).
+2. Execute CodeBLEU, ROUGE-4, METEOR, and BLEU over a balanced subset (686 evaluations by default).
+3. Results are written to `evaluation_results/` with full metric breakdowns.
 
 ### Web Interface
 ```bash
@@ -124,12 +110,31 @@ python -m codebleu --lang solidity contract1.sol contract2.sol
 ```
 
 ### Documentation
-Evaluation documentation in `experiments/types of code similarities/evaluation_guide/`:
+The `experiments/types of code similarities/evaluation_guide/` folder contains:
+1. Execution guide
+2. Methodology notes
+3. Results analysis
+4. Worked examples
 
-1. How to run the evaluation
-2. Methodology  
-3. Results interpretation
-4. Code examples
+### Virtual Environment & Dependency Setup
+
+- Create or reuse the bundled virtual environment before running any scripts:
+  ```bash
+  python -m venv venv        # only needed the first time
+  source venv/bin/activate   # Windows: venv\Scripts\activate
+  ```
+  Reactivate this environment each time you open a new shell to avoid falling back to the system Python (which can trigger tree-sitter incompatibilities).
+- With the environment active, install the consolidated dependency set:
+  ```bash
+  pip install -r requirements_solidity.txt
+  ```
+  The list includes the local CodeBLEU package (`-e ./codebleu-main`), tree-sitter parser stack, official metric libraries, Hugging Face `datasets`, and the shared `evaluate` dependency used across scripts such as `codebleu_evaluation.py`, `run_validation_server.py`, `download_contracts.py`, `official_metrics.py`, `classify_contracts.py`, and `proper_reference_mapper.py`.
+- To verify everything is ready, run:
+  ```bash
+  python -c "import tree_sitter, tree_sitter_solid ity"
+  python -m codebleu --help
+  ```
+  Both commands should complete without raising import errors.
 
 ---
 
@@ -227,19 +232,19 @@ experiments/
 
 ### Performance (686 Test Cases)
 
-| Type | Tests | CodeBLEU | ROUGE-4 | METEOR | BLEU |
-|------|-------|----------|---------|--------|------|
-| **Type 1** | 300 | **0.951** | 0.951 | 0.963 | 0.929 |
-| **Type 2** | 300 | **0.830** | 0.633 | 0.939 | 0.861 |
-| **Type 3** | 45 | **0.770** | 0.529 | 0.862 | 0.690 |
-| **Type 4** | 41 | **0.656** | 0.151 | 0.727 | 0.420 |
+| Type | Description | Tests | CodeBLEU | ROUGE-4 | METEOR | BLEU |
+|------|-------------|-------|----------|---------|--------|------|
+| Type 1 | Exact Match (Comments/Whitespace) | 300 | **1.000** | 0.998 | 0.998 | 0.993 |
+| Type 2 | Variable Renaming | 300 | **0.831** | 0.635 | 0.939 | 0.862 |
+| Type 3 | Structural Modifications (Manual) | 45 | **0.770** | 0.529 | 0.862 | 0.690 |
+| Type 4 | Functional Similarity (Manual) | 41 | **0.656** | 0.151 | 0.727 | 0.420 |
 
 **Overall Scores:**
 
 | Method | CodeBLEU | ROUGE-4 | METEOR | BLEU |
 |--------|----------|---------|--------|------|
-| **Weighted** | **0.869** | 0.736 | 0.932 | 0.853 |
-| **Simple** | 0.802 | 0.566 | 0.873 | 0.725 |
+| **Weighted** | **0.890** | 0.758 | 0.947 | 0.882 |
+| **Simple** | 0.814 | 0.578 | 0.882 | 0.741 |
 
 **Calculation:**
 - **Weighted**: `(300×Type1 + 300×Type2 + 45×Type3 + 41×Type4) / 686`
@@ -254,8 +259,8 @@ experiments/
 
 ### Limitations
 - **Complex inheritance**: Deep inheritance chains may affect accuracy
-- **Assembly code**: Limited inline assembly support
-- **Large contracts**: Performance degrades with 1000+ lines
+- **Inline assembly**: Limited coverage of Solidity assembly constructs
+- **Very large contracts**: Performance degrades noticeably beyond ~1,000 LOC
 
 ---
 
@@ -277,16 +282,8 @@ experiments/
 
 ## Dependencies
 
-```bash
-# Core CodeBLEU dependencies
-pip install tree-sitter tree-sitter-solidity
-
-# Official metrics libraries
-pip install rouge-score sacrebleu nltk
-
-# Web dashboard (optional)
-pip install flask
-```
+- The recommended installation path is `pip install -r requirements_solidity.txt` inside an activated virtual environment. This pulls in the local CodeBLEU package, tree-sitter grammars, Hugging Face tooling, and official metric libraries in one step.
+- For manual installs or custom version pinning, refer to `requirements_solidity.txt` as the source of truth; all dependencies used by CLI scripts, dataset utilities, the validation server, and reference mappers are enumerated there.
 
 ---
 
@@ -294,19 +291,19 @@ pip install flask
 
 Bachelor thesis project extending CodeBLEU for Solidity smart contracts with comprehensive testing and validation.
 
-### Documentation Structure
-- **Main Overview**: README.md
-- **Technical Implementation**: `thesis_implementation_documentation.md`
-- **Evaluation Guide**: `experiments/types of code similarities/evaluation_guide/` (4 documents)
-- **Implementation Approach**: `experiments/types of code similarities/implementation_approach/`
-- **Solidity Integration**: `docs/implementation/solidity-integration.md`
+### Documentation Index
+- `README.md`: high-level overview and usage
+- `thesis_implementation_documentation.md`: detailed technical design and rationale
+- `experiments/types of code similarities/evaluation_guide/`: execution + methodology notes
+- `experiments/types of code similarities/implementation_approach/`: details on official metrics integration
+- `docs/implementation/solidity-integration.md`: parser integration walkthrough
 
-### Status
-- Complete implementation with 100% Solidity support
-- Comprehensive evaluation with 686 balanced test cases from 1,778 pairs
-- Professional documentation organized for academic use
-- Real-world validation with 998 verified contracts
-- Official library integration for reproducible results
+### Current Status
+- Solidity support integrated and validated across all components
+- Evaluation scripts and datasets included for reproducibility
+- Documentation preserved and updated for community use
+- Compatible with tree-sitter 0.22–0.25 and `tree-sitter-solidity` 1.2.12
+- Additional contributions and extensions are welcome
 
 ---
 

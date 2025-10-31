@@ -1,8 +1,7 @@
 # Methodology: Test Case Generation
 ## Systematic Reference Generation Process
 
-**Date**: October 2025  
-**Purpose**: Test case generation methodology documentation
+This document describes how the evaluation benchmark constructs controlled Solidity similarity pairs.
 
 ---
 
@@ -45,7 +44,7 @@ Systematic reference generation provides:
 - **Authenticity**: Real code representing actual similarity challenges
 
 ### Contract Classification Process
-AI-assisted classification was used to categorize all 998 contracts by complexity:
+AI-assisted classification groups the 998 contracts by complexity:
 - **Token contracts (807)**: Standard ERC implementations with common patterns
   - Ideal for Types 1 & 2: Many similar implementations with variable naming variations
 - **Basic contracts (174)**: Simple storage, access control, utility contracts
@@ -59,10 +58,9 @@ This systematic classification ensures balanced representation and realistic tes
 
 ---
 
-## Reference Generation Algorithm
+## Reference Generation Process
 
-### Core Process
-For each verified contract, 4 types of candidates are generated:
+For each verified contract we create four variations:
 
 1. **Type 1 Candidate**: Exact match with comment/whitespace changes
 2. **Type 2 Candidate**: Variable renaming preserving structure
@@ -72,102 +70,24 @@ For each verified contract, 4 types of candidates are generated:
 ### Implementation Details
 
 #### Type 1: Exact Match (Comments/Whitespace Changes)
-**Algorithm:**
-```python
-def generate_type1_reference(original_code):
-    # Add or modify comments
-    modified_code = add_random_comments(original_code)
-    
-    # Modify whitespace and formatting
-    modified_code = modify_whitespace(modified_code)
-    
-    # Change license headers
-    modified_code = change_license_header(modified_code)
-    
-    return modified_code
-```
-
-**Specific Changes:**
-- Add/remove comment blocks (`/* */`)
-- Modify single-line comments (`//`)
-- Change SPDX license identifiers
-- Adjust indentation and spacing
-- Preserve all functional code exactly
-
-**Actual Score Range**: 0.935-0.962 (Very High)
+- Automated script adjusts comments, SPDX headers, and whitespace.
+- No executable code is altered; semantics remain identical.
+- Observed CodeBLEU scores: typically 0.99–1.00.
 
 #### Type 2: Variable Renaming (Same Logic, Different Names)
-**Algorithm:**
-```python
-def generate_type2_reference(original_code):
-    # Create variable name mappings
-    mappings = create_variable_mappings()
-    
-    # Replace variable names systematically
-    modified_code = replace_variable_names(original_code, mappings)
-    
-    # Replace some keywords with synonyms
-    modified_code = replace_keywords(modified_code)
-    
-    return modified_code
-```
+- Automated script applies consistent renaming based on predefined mappings (e.g., `owner → admin`, `value → amount`).
+- Solidity keywords remain untouched; control flow stays identical.
+- Observed CodeBLEU scores: ~0.80–0.85 with METEOR near 0.94.
 
-**Specific Changes:**
-- Replace variable names: `owner` → `admin`, `value` → `amount`
-- Replace keywords: `contract` → `system`, `address` → `user`
-- Preserve function names and logic structure
-- Maintain all control flow and data flow
+#### Type 3: Structural Modifications (Manual)
+- Manually curated library of 45 reference functions (15–25 lines each).
+- Modifications include statement reordering, extracting intermediate variables, and small control-flow adjustments while keeping identifiers intact.
+- Observed CodeBLEU scores: ~0.74–0.79.
 
-**Actual Score Range**: 0.626-0.937 (High, with significant metric divergence)
-
-#### Type 3: Structural Changes (Added/Removed Statements)
-**Algorithm:**
-```python
-def generate_type3_reference(original_code):
-    # Add new functions
-    modified_code = add_utility_functions(original_code)
-    
-    # Modify existing functions (add statements)
-    modified_code = add_statements_to_functions(modified_code)
-    
-    # Reorder function declarations
-    modified_code = reorder_functions(modified_code)
-    
-    return modified_code
-```
-
-**Specific Changes:**
-- Add utility functions (getters, setters, info functions)
-- Add require statements for additional validation
-- Add emit statements for events
-- Reorder function declarations
-- Preserve core business logic
-
-**Actual Score Range**: 0.882-0.983 (Realistic - substantial modifications)
-
-#### Type 4: Functional Similarity (Different Implementation, Same Functionality)
-**Algorithm:**
-```python
-def generate_type4_reference(original_code):
-    # Find a different contract with similar functionality
-    similar_contract = find_similar_contract(original_code)
-    
-    # Extract relevant functionality
-    modified_code = extract_similar_functionality(similar_contract)
-    
-    # Ensure same basic purpose (e.g., both are storage contracts)
-    modified_code = ensure_functional_similarity(modified_code)
-    
-    return modified_code
-```
-
-**Specific Changes:**
-- Use different contract from dataset with similar purpose
-- Different variable names and structure
-- Different implementation approach
-- Same basic functionality (e.g., both store/retrieve data)
-
-**Actual Score Range**: 0.264-0.342 (Low, as expected)
+#### Type 4: Functional Similarity (Manual)
+- 41 functions rewritten manually to preserve behavior while changing implementation style.
+- Techniques: rename every identifier, change loop constructs, expand compound operators, introduce intermediate variables.
+- Observed CodeBLEU scores: ~0.63–0.67 (with data-flow scores often above 0.90).
 
 ---
 
@@ -281,11 +201,11 @@ Each generated reference creates two files:
 ## Statistical Properties
 
 ### Generated Dataset
-- **Total Test Cases**: 1,812
-- **Type 1**: 846 automated candidates (Exact match)
-- **Type 2**: 846 automated candidates (Variable renaming)
-- **Type 3**: 45 manual candidates (Structural modifications)
-- **Type 4**: 41 manual candidates (Functional similarity)
+- **Total test cases**: 1,778 (in evaluation JSON)
+- **Type 1**: 846 automated candidates
+- **Type 2**: 846 automated candidates
+- **Type 3**: 45 manual candidates
+- **Type 4**: 41 manual candidates
 
 ### Balanced Representation
 - **Contract Types**: Balanced across Basic, Token, Complex, Advanced
@@ -319,16 +239,14 @@ Each generated reference creates two files:
 ## Limitations and Considerations
 
 ### Potential Limitations
-1. **Generated Modifications**: References are systematically generated variations
-2. **Limited Complexity**: May not capture all real-world similarity patterns
-3. **Static Dataset**: Based on fixed set of contracts
-4. **Manual Validation**: Requires some manual quality checking
+1. Automated transformations (Types 1 & 2) emphasise specific forms of similarity.
+2. Manual curation limits the total number of Type 3/4 pairs but ensures correctness.
+3. Dataset snapshot reflects a specific DISL download (998 contracts).
 
 ### Mitigation Strategies
-1. **Real Contract Base**: Uses actual contracts from production codebases
-2. **Multiple Types**: Covers wide range of similarity patterns
-3. **Large Dataset**: 846 contracts provide good coverage
-4. **Quality Controls**: Built-in validation and error handling
+1. Base everything on production-grade Solidity sources.
+2. Provide source code for every candidate/reference pair to allow inspection.
+3. Supply scripts so additional pairs can be generated if the dataset changes.
 
 ---
 
@@ -345,8 +263,8 @@ The methodology produces meaningful, interpretable evaluation results.
 
 ---
 
-**Implementation Files:**
-- `contract_reference_generator.py`: Automated generation for Types 1 & 2
-- `candidates/`: Test case candidate files organized by type
-- `test_data/`: Test case metadata JSON files
-- `codebleu_evaluation.py`: Evaluation script using all test cases
+**Key Files:**
+- `contract_reference_generator.py`: automated generation for Types 1 & 2
+- `candidates/`: candidate Solidity snippets organized by type
+- `test_data/evaluation_test_cases.json`: metadata for all comparisons
+- `codebleu_evaluation.py`: evaluation script consuming the metadata

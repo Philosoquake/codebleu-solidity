@@ -1,15 +1,8 @@
 # CodeBLEU Evaluation Guide
 
-**Date**: October 2025  
-**Purpose**: Documentation for CodeBLEU evaluation system
+Documentation for the evaluation toolkit. Files are organised for easy navigation:
 
----
-
-## Reading Order
-
-This folder contains all evaluation documentation organized in logical reading order:
-
-### **1. how_to_run_evaluation.md** - START HERE
+### **1. how_to_run_evaluation.md**
 **What it covers**: Step-by-step instructions for running the complete evaluation
 - Prerequisites and dependencies
 - Complete workflow from start to finish
@@ -18,7 +11,7 @@ This folder contains all evaluation documentation organized in logical reading o
 
 Read this first for execution instructions.
 
-### **2. methodology.md** - Test Case Generation
+### **2. methodology.md**
 **Content**: Test case generation methodology
 - Reference generation process
 - Four types of similarity testing
@@ -27,7 +20,7 @@ Read this first for execution instructions.
 
 Explains how test cases were created.
 
-### **3. results_analysis.md** - Results Interpretation
+### **3. results_analysis.md**
 **Content**: Analysis of evaluation results
 - Metric performance by similarity type
 - Score explanations
@@ -36,7 +29,7 @@ Explains how test cases were created.
 
 Explains what the results indicate.
 
-### **4. code_examples.md** - Code Examples
+### **4. code_examples.md**
 **Content**: Concrete examples with Solidity code
 - Code examples for each similarity type
 - Before/after comparisons
@@ -56,36 +49,20 @@ Shows practical examples.
 
 ---
 
-## Usage in Thesis
+## Results Snapshot (latest run)
 
-### Evaluation Chapter
-- Results interpretation: `3_results_analysis.md`
-- Code examples: `4_code_examples.md`
+**Test case inventory**
+- Type 1: 846 pairs (comments/whitespace)
+- Type 2: 846 pairs (identifier renaming)
+- Type 3: 45 pairs (manual structural edits)
+- Type 4: 41 pairs (manual functional rewrites)
+- Total represented in metadata: 1,778 pairs
 
-### Methodology Chapter
-- Test case generation: `2_methodology.md`
-- Transformation strategies
-
-### Implementation Chapter
-- Execution workflow: `1_how_to_run_evaluation.md`
-- Testing approach
-
----
-
-## Results Summary
-
-### Test Cases
-- Type 1: 846 pairs (comment/whitespace)
-- Type 2: 846 pairs (variable renaming)
-- Type 3: 45 pairs (structural modifications)
-- Type 4: 41 pairs (functional similarity)
-- Total: 1,778 pairs
-
-### Evaluation (686 tests)
-- Type 1: CodeBLEU 0.951, ROUGE-4 0.951, METEOR 0.963, BLEU 0.929
-- Type 2: CodeBLEU 0.830, ROUGE-4 0.633, METEOR 0.939, BLEU 0.861
+**Evaluated sample (686 pairs, equal weights 0.25)**
+- Type 1: CodeBLEU 1.000, ROUGE-4 0.998, METEOR 0.998, BLEU 0.993
+- Type 2: CodeBLEU 0.831, ROUGE-4 0.635, METEOR 0.939, BLEU 0.862
 - Type 3: CodeBLEU 0.770, ROUGE-4 0.529, METEOR 0.862, BLEU 0.690
 - Type 4: CodeBLEU 0.656, ROUGE-4 0.151, METEOR 0.727, BLEU 0.420
-- Overall: CodeBLEU 0.869 (weighted average)
+- Weighted averages: CodeBLEU 0.890, ROUGE-4 0.758, METEOR 0.947, BLEU 0.882
 
 ---
