@@ -157,8 +157,9 @@ The `experiments/types of code similarities/evaluation_guide/` folder contains:
    - Security patterns: onlyOwner, nonReentrant, whenNotPaused
 
 3. **`codebleu-main/codebleu/parser/DFG.py`**
-   - Created `DFG_solidity()` function for data flow analysis
-   - Handles Solidity-specific constructs (storage vs memory, modifiers)
+   - Created `DFG_solidity()` function (482 lines)
+   - Tracks data flow within functions (intra-procedural)
+   - Handles variable dependencies and commutative operations
 
 4. **`codebleu-main/codebleu/dataflow_match.py`**
    - Semantic equivalence checking
@@ -307,4 +308,4 @@ Bachelor thesis project extending CodeBLEU for Solidity smart contracts with com
 
 ---
 
-**Note**: This project extends the original CodeBLEU implementation with Solidity-specific enhancements.
+**Note**: This project extends the original CodeBLEU implementation with Solidity-specific enhancements.# codebleu-solidity
